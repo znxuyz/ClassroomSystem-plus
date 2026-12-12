@@ -143,7 +143,7 @@ const ARC_ALCHEMY = [
     text: '鹽晶護殼:得 14 護盾,身邊 2 格鹽圈 3 秒讓怪減速 40%' },
   /* 七金屬(對應七曜) */
   { id: 'lead',   glyph: '♄︎', name: 'Lead · 鉛',      zh: '沉鉛', cat: 'metal', elem: 'phys',  fx: 'alLead',   dmg: 18,
-    text: '慢速大鉛球 18 點,被打中的怪減速 50% 3 秒' },
+    text: '慢速大鉛球 18 點並減速 50% 3 秒,撞到牆會彈回來 2 次(每彈一次可以再打同一隻)' },
   { id: 'tin',    glyph: '♃︎', name: 'Tin · 錫',       zh: '錫盾', cat: 'metal', elem: 'none',  fx: 'alTin',
     text: '得 16 護盾,下一招範圍 +30%' },
   { id: 'iron',   glyph: '♂︎', name: 'Iron · 鐵',      zh: '鐵屑', cat: 'metal', elem: 'phys',  fx: 'alIron',   dmg: 7,
@@ -158,7 +158,7 @@ const ARC_ALCHEMY = [
     text: '穿透金光 30 點;被它打倒的怪多掉 2 枚金幣' },
   /* 黑化 Nigredo */
   { id: 'calcine',  glyph: '煅', name: 'Calcination · 煅燒',  zh: '煅燒', cat: 'nigredo', elem: 'fire',   fx: 'alCalcine',  dmg: 16,
-    text: '以自己為中心噴出火環,2.4 格內 16 點' },
+    text: '二段:腳下火環 2.4 格內 16 點 → 燒剩的灰炸開 3.4 格內 10 點,再燒 2 秒每秒 3 點' },
   { id: 'dissolve', glyph: '溶', name: 'Dissolution · 溶解',  zh: '溶解', cat: 'nigredo', elem: 'poison', fx: 'alDissolve',
     text: '鎖定處王水池 3 秒:每 0.5 秒 5 點,泡到的怪受傷 +15%' },
   { id: 'putrefy',  glyph: '腐', name: 'Putrefaction · 腐化', zh: '腐化', cat: 'nigredo', elem: 'poison', fx: 'alPutrefy',  dmg: 8,
@@ -181,15 +181,15 @@ const ARC_ALCHEMY = [
   { id: 'fixate',   glyph: '固', name: 'Fixation · 固定',     zh: '固定', cat: 'rubedo', elem: 'none', fx: 'alFixate',
     text: '3 格內的怪被定在原地(減速 90%)2 秒;自己 Armor +3 3 秒' },
   { id: 'multiply', glyph: '殖', name: 'Multiplication · 增殖', zh: '增殖', cat: 'rubedo', elem: 'holy', fx: 'alMultiply', dmg: 10,
-    text: '分裂出 4 顆追蹤紅丹,各 10 點' },
+    text: '一顆紅丹 10 點,打中或飛到盡頭裂成 4 顆追蹤小紅丹,各 9 點' },
   { id: 'project',  glyph: '投', name: 'Projection · 投射',   zh: '投射', cat: 'rubedo', elem: 'fire', fx: 'alProject', dmg: 34,
-    text: '投出紅色酊劑:穿透 34 點,落點爆炸 12 點' }
+    text: '二段:紅色酊劑穿透 34 點,落點炸開 12 點 → 0.35 秒後同一點噴出火柱 14 點並推開' }
 ];
 
 const ARC_ALCHEMY_COMBOS = [
   /* 相鄰金屬嬗變(鉛→錫→鐵→銅→水銀→銀→金) */
   { id: 'alPewter',   name: '鉛錫嬗變 · 灰錫重錘', cards: ['lead', 'tin'],     fx: 'acPewter',
-    text: '從天砸下重錘 36 點,2 格內減速 60% 3 秒;得 12 護盾' },
+    text: '先得 12 護盾,蓄力 0.45 秒後重錘砸下 2.4 格內 44 點,減速 60% 3 秒' },
   { id: 'alSteel',    name: '錫鐵嬗變 · 百煉鋼',   cards: ['tin', 'iron'],     fx: 'acSteel',
     text: '鋼針暴雨:前方 12 發各 9 點' },
   { id: 'alBronze',   name: '鐵銅嬗變 · 青銅巨人', cards: ['iron', 'copper'],  fx: 'acBronze',
@@ -204,7 +204,7 @@ const ARC_ALCHEMY_COMBOS = [
     text: '金色酊劑 45 點穿透;被它打中的怪每隻掉 2 枚金幣' },
   /* 同一階段任兩道工序 */
   { id: 'alNigredo2', name: '黑化反應 · 腐土',     need: { cat: 'nigredo', n: 2 }, fx: 'acStage2', st: 'nigredo',
-    text: '鎖定處 3 格毒沼 4 秒:每 0.5 秒 7 點,受傷 +15%' },
+    text: '在鎖定處埋下腐土 8 秒,有怪踩到就炸開 14 點,並冒出 3 格毒沼 4 秒:每 0.5 秒 7 點,受傷 +15%' },
   { id: 'alAlbedo2',  name: '白化反應 · 淨化',     need: { cat: 'albedo', n: 2 },  fx: 'acStage2', st: 'albedo',
     text: '回 12 血;4 格內的怪 14 點並推開' },
   { id: 'alCitrin2',  name: '黃化反應 · 黃金比例', need: { cat: 'citrin', n: 2 },  fx: 'acStage2', st: 'citrin',
@@ -221,10 +221,10 @@ const ARC_ALCHEMY_COMBOS = [
   { id: 'alCitrin3',  name: '黃化大成 · 黃金日輪', need: { cat: 'citrin', n: 3 },  fx: 'acStage3', st: 'citrin', ult: true,
     text: '日輪繞身 6 秒,8 道光刃各 20 點,打倒的怪掉金幣' },
   { id: 'alRubedo3',  name: '紅化大成 · 不死鳥',   need: { cat: 'rubedo', n: 3 },  fx: 'acStage3', st: 'rubedo', ult: true,
-    text: '不死鳥衝過全場 60 點火傷;5 秒內第一次致命傷改成回 30 血' },
+    text: '化成不死鳥向前衝 7 格,沿路 60 點火傷,身後火路燒 2 秒,盡頭炸開 30 點;5 秒內第一次致命傷改成回 30 血' },
   /* v2.9.6 補齊 7 個大招 */
   { id: 'alOpus',     name: '大業 · 鉛化黃金',     cards: ['lead', 'gold', 'project'],     fx: 'acOpus', ult: true,
-    text: '全場灌鉛減速 60% 3 秒;1 秒後金光灑落全場 90 點,打倒的怪各掉 3 枚金幣' },
+    text: '二段:全場灌鉛 20 點、減速 60% 3 秒並往你身邊拉 → 1 秒後金光灑落全場 90 點,打倒的怪各掉 3 枚金幣' },
   { id: 'alWedding',  name: '化學婚禮 · 雌雄同體', cards: ['sulfur', 'azoth', 'conjoin'], fx: 'acWedding', ult: true,
     text: '日王與月后繞身 6 秒,輪流朝最近的怪射出日炎、月霜(減速),每 0.4 秒一發 20 點;回 20 血' }
 ];

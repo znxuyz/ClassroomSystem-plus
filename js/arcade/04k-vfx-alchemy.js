@@ -825,4 +825,5 @@
       hit: (e, info) => info && info.elem === 'ice' ? chip(e, { color: SILVER, cell: 'snow', n: 5, spin: 4 }) : chip(e, { color: AMBER, cell: 'flame', n: 5, grav: 2, up: 2 })
     }
   });
+  V.al = { gear, flask, throwFlask, bubbling, bird, birdTex, splash, ringFire, crystals, coins, feathers, EMERALD, AMBER, COPPER, GOLD, SILVER, LEAD, RED, FIRE, PURPLE };
 })();

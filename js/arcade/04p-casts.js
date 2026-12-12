@@ -32,7 +32,11 @@ const ArcCast = {
     aTide: [0, 0.45],
     gzHeWood: [0, 0.22, 0.44],
     gzQiHeaven: [0, 0.4, 0.8],
-    gzQiHuman: [0, 0.4, 0.8]
+    gzQiHuman: [0, 0.4, 0.8],
+    alCalcine: [0, 0.45],
+    alProject: 0.35,
+    alPewter: 0.45,
+    alOpus: [0, 1]
   },
 
   /* 反彈彈:打中後找下一隻還沒打過的怪彈過去,最多 n 次,每次傷害乘 k */
@@ -802,4 +806,104 @@ Object.assign(ArcFx, {
         homing: true, speed: 13, life: 2, size: 0.8, glyph: '劍', card: id }) });
     }
   };
+})();
+
+/* ═════════ 煉金術 ═════════ */
+(() => {
+  const base = { alMultiply: ArcFx.alMultiply, acStage2: ArcFx.acStage2, acStage3: ArcFx.acStage3 };
+  Object.assign(ArcFx, {
+    /* 鉛(反彈):慢速大鉛球撞牆彈回來 2 次,打中 18 點並減速 50% 3 秒;每彈一次可以再打同一隻 */
+    alLead(G, c) {
+      ArcCast.rebound(G, { ang: c.aim, dmg: 18, elem: 'phys', color: 0x8890a0, speed: 8, size: 1.4, r: 0.6, life: 3, pierce: 99, glyph: '♄', card: 'lead',
+        onHit: e => G.status(e, 'slow', 3, 0.5) }, 2);
+    },
+    /* 煅燒(二段):腳下火環 2.4 格 16 點 → 燒剩的灰炸開 3.4 格 10 點,再燒 2 秒每秒 3 點 */
+    alCalcine(G) {
+      const [, t2] = ArcCast.T.alCalcine;
+      G.aoe(G.p.x, G.p.z, 2.4, 16, { elem: 'fire', card: 'calcine', color: ARC_ELEM_COLOR.fire });
+      G.later.push({ t: t2, fn: () => {
+        G.aoe(G.p.x, G.p.z, 3.4, 10, { elem: 'fire', card: 'calcine', color: 0x3a3030, onHit: e => arcDot(G, e, 3, 2, 1, { elem: 'fire', card: 'calcine' }) });
+        G.shake = 0.15;
+      } });
+    },
+    /* 增殖(分裂):一顆紅丹 10 點,打中或飛到盡頭裂成 4 顆追蹤小紅丹各 9 點 */
+    alMultiply(G, c, n, dmg, id, healHit) {
+      if (n || (c.def && c.def.id !== 'multiply')) return base.alMultiply(G, c, n, dmg, id, healHit);
+      ArcCast.split(G, { ang: c.aim, dmg: 10, elem: 'holy', color: 0xff5050, speed: 12, size: 1, life: 0.55, glyph: '殖', card: 'multiply' }, 4,
+        { dmg: 9, elem: 'holy', color: 0xff5050, speed: 10, homing: true, life: 1.6, size: 0.6, spread: 3.2, card: 'multiply', atEnd: true });
+    },
+    /* 投射(二段):紅色酊劑穿透 34 點,落點炸開 12 點 → 0.35 秒後同一點再噴一道火柱 14 點並推開 */
+    alProject(G, c) {
+      G.shoot({ ang: c.aim, dmg: 34, elem: 'fire', color: 0xff4040, speed: 14, pierce: 99, life: 0.9, size: 1.2, glyph: '投', card: 'project',
+        onEnd: b => {
+          G.aoe(b.x, b.z, 1.6, 12, { elem: 'fire', card: 'project', color: 0xff6040 });
+          const x = b.x, z = b.z;
+          G.later.push({ t: ArcCast.T.alProject, fn: () => {
+            G.aoe(x, z, 2.2, 14, { elem: 'fire', card: 'project', color: 0xff3020, onHit: e => G.knock(e, Math.atan2(e.x - x, e.z - z), 1.4) });
+            G.shake = 0.2;
+          } });
+        } });
+    },
+    /* 灰錫重錘(蓄力):先得 12 護盾,蓄力 0.45 秒後重錘砸下 2.4 格 44 點,減速 60% 3 秒 */
+    acPewter(G, c) {
+      const pt = arcTargetPoint(G, c.aim, 4);
+      G._pewterPt = pt;
+      G.addShield(12);
+      ArcCast.charge(G, ArcCast.T.alPewter, () => {
+        G.aoe(pt.x, pt.z, 2.4, 44, { elem: 'phys', card: 'alPewter', color: 0x8890a0, onHit: e => G.status(e, 'slow', 3, 0.6) });
+        G.shake = 0.35;
+      });
+    },
+    /* 腐土(陷阱):埋下腐土 8 秒,有怪踩到就炸開 14 點,並冒出 3 格毒沼 4 秒(每 0.5 秒 7 點、受傷 +15%) */
+    acStage2(G, c) {
+      if (c.def.st !== 'nigredo') return base.acStage2(G, c);
+      const pt = arcTargetPoint(G, c.aim, 4), id = c.def.id;
+      ArcCast.trap(G, { x: pt.x, z: pt.z, r: 1.4, life: 8, color: 0x7a5aa8,
+        trigger: z => {
+          G.aoe(z.x, z.z, 2, 14, { elem: 'poison', card: id, color: 0x7a5aa8 });
+          G.zone({ x: z.x, z: z.z, r: 3, life: 4, tick: 0.5, color: 0x7a5aa8,
+            onEnemy: e => { G.damage(e, 7, { elem: 'poison', src: 'card', card: id }); G.status(e, 'vuln', 0.7, 0.15); } });
+        } });
+    },
+    /* 不死鳥(穿身):化成火鳳穿過前方 7 格,沿路 60 點,身後火路 2 秒每 0.5 秒 6 點,盡頭炸開 30 點;5 秒內第一次致命傷改成回 30 血 */
+    acStage3(G, c) {
+      if (c.def.st !== 'rubedo') return base.acStage3(G, c);
+      const id = c.def.id, x0 = G.p.x, z0 = G.p.z;
+      G.p.phoenix = G.time + 5;
+      G.buff('phoenix', 5, { icon: '🔥' });
+      ArcCast.pierce(G, c.aim, 7, 22, { dmg: 60, elem: 'fire', card: id, phoenix: true,
+        end: () => {
+          const L = Math.hypot(G.p.x - x0, G.p.z - z0);
+          for (let d = 0.6; d < L; d += 1.1) {
+            G.zone({ x: x0 + Math.sin(c.aim) * d, z: z0 + Math.cos(c.aim) * d, r: 0.8, life: 2, tick: 0.5, color: 0xff6030, field: true, phoenixTrail: true,
+              onEnemy: e => G.damage(e, 6, { elem: 'fire', src: 'card', card: id, noCrit: true }) });
+          }
+          G.aoe(G.p.x, G.p.z, 2.4, 30, { elem: 'fire', card: id, color: 0xff6030 });
+          G.shake = 0.35;
+        } });
+      G.p.iframe = Math.max(G.p.iframe, 0.5);
+    },
+    /* 大業(二段):全場灌鉛 20 點、減速 60% 3 秒並往你身邊拉 → 1 秒後金光灑落全場 90 點,打倒的怪各掉 3 枚金幣 */
+    acOpus(G) {
+      const [, t2] = ArcCast.T.alOpus;
+      G.enemies.slice().forEach(e => {
+        if (e.spawn > 0) return;
+        G.damage(e, 20, { elem: 'phys', src: 'card', card: 'alOpus' });
+        if (e.hp <= 0) return;
+        G.status(e, 'slow', 3, 0.6);
+        const d = Math.hypot(G.p.x - e.x, G.p.z - e.z);
+        if (!e.boss && d > 2) G.knock(e, Math.atan2(G.p.x - e.x, G.p.z - e.z), Math.min(2.5, d * 0.4));
+      });
+      G.shock(G.p.x, G.p.z, 12, 0x8a8aa0);
+      G.later.push({ t: t2, fn: () => {
+        G.enemies.slice().forEach(e => {
+          if (e.spawn > 0) return;
+          G.damage(e, 90, { elem: 'holy', src: 'card', card: 'alOpus' });
+          alGoldOnKill(G, e, 3);
+        });
+        G.shock(G.p.x, G.p.z, 12, 0xffd040);
+        G.shake = 0.4;
+      } });
+    }
+  });
 })();
