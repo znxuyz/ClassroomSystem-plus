@@ -18,7 +18,11 @@ const ArcCast = {
   T: {
     hagalaz: [0.35, 0.65, 0.95],
     fateSpikes: [0, 0.38, 0.8],
-    stormSym: [0, 0.3, 0.62]
+    stormSym: [0, 0.3, 0.62],
+    magician: [0, 0.18, 0.36],
+    tScepter: [0, 0.38],
+    tCrown: [0, 0.4, 0.8],
+    tGallows: [0, 0.6]
   },
 
   /* 反彈彈:打中後找下一隻還沒打過的怪彈過去,最多 n 次,每次傷害乘 k */
@@ -164,6 +168,34 @@ const ArcCast = {
     G.dash(ang, d, d / dur, { leap: h, pass: true, cast: 'leap', from, end: () => land(from) });
     G.p.iframe = Math.max(G.p.iframe, dur + 0.15);
     return G.p.dash;
+  },
+
+  /* 迴旋:飛出去 out 秒後轉回主角手上,去程、回程各打一次 */
+  boomerang(G, o, out) {
+    return G.shoot(Object.assign({ pierce: 99, ignoreWalls: true, life: 2, cast: 'boomerang' }, o, {
+      steer: (b, dt) => {
+        b.age = (b.age || 0) + dt;
+        if (!b.back) {
+          b.ang += (o.curve || 0) * dt;
+          if (b.age > out) { b.back = true; b.hit.clear(); if (b.onTurn) b.onTurn(b); }
+        } else {
+          const want = Math.atan2(G.p.x - b.x, G.p.z - b.z);
+          b.ang = G.turnTo(b.ang, want, dt * 9);
+          b.speed = Math.min(o.backSpeed || 20, b.speed + dt * 18);
+          if (Math.hypot(G.p.x - b.x, G.p.z - b.z) < 0.7) b.done = true;
+        }
+        b.vx = Math.sin(b.ang) * b.speed; b.vz = Math.cos(b.ang) * b.speed;
+      } }));
+  },
+
+  /* 直線光束(一瞬間):從主角往 ang 打出一道長 len、寬 w 的光,碰到牆就停;回傳打到的怪 */
+  line(G, ang, len, w, fn) {
+    let d = len;
+    while (d > 0.6 && G.blocked(G.p.x + Math.sin(ang) * d, G.p.z + Math.cos(ang) * d, 0.05)) d -= 0.4;
+    const hits = arcInLine(G, G.p.x, G.p.z, ang, d, w);
+    hits.forEach(e => fn(e));
+    G._lineLen = d;
+    return hits;
   },
 
   /* 穿身突刺:往前衝,穿過一排怪(不撞開),每隻打一次;衝完叫 end(打到的怪, 起點) */
@@ -337,5 +369,129 @@ Object.assign(ArcFx, {
       G.aoe(G.p.x, G.p.z, 2.3, 14, { elem: 'holy', card: 'whiteHorse', onHit: e => G.status(e, 'stun', 1) });
       G.shake = 0.2;
     });
+  }
+});
+
+/* ═════════ 塔羅 ═════════ */
+Object.assign(ArcFx, {
+  /* 魔術師 I:自動三段,火、冰、雷三顆元素球依序射出 */
+  tMagician(G, c) {
+    ARC_TRI_ELEM.forEach((el, i) => G.later.push({ t: ArcCast.T.magician[i], fn: () => {
+      G.shoot({ ang: c.aim + (i - 1) * 0.08, dmg: 8, elem: el, color: ARC_ELEM_COLOR[el], size: 0.8, glyph: 'I', card: 'magician', cast: 'combo', stage: i,
+        onHit: e => { if (el === 'ice') G.status(e, 'slow', 1.5, 0.3); G.puff(e.x, e.z, ARC_ELEM_COLOR[el], 1); } });
+    } }));
+  },
+  /* 皇帝 IV:躍起砸地 */
+  tEmperor(G, c) {
+    ArcCast.leap(G, c.aim, 2.4, 0.32, 1.4, () => {
+      const x = G.p.x, z = G.p.z;
+      G.aoe(x, z, 2.2, 22, { elem: 'phys', card: 'emperor', color: 0xf2c85a, onHit: e => G.knock(e, Math.atan2(e.x - x, e.z - z), 2.5) });
+      G.shake = 0.22;
+    });
+  },
+  /* 教皇 V:釘住目標,符燒完時炸開 */
+  tHierophant(G, c) {
+    const t = G.inCone(c.aim, 10, 0.6) || G.nearest(G.p.x, G.p.z, 8);
+    if (!t) return;
+    G.bolt(G.p.x, G.p.z, t.x, t.z, 0xfff2a0);
+    G.status(t, 'stun', 1.5);
+    ArcCast.mark(G, t, { dur: 1.5, color: 0xfff2a0,
+      boom: z => G.aoe(z.x, z.z, 1.6, 12, { elem: 'holy', card: 'hierophant', color: 0xfff2a0 }) });
+  },
+  /* 戀人 VI:愛心打中後分成兩顆小愛心 */
+  tLovers(G, c) {
+    ArcCast.split(G, { ang: c.aim, dmg: 4, elem: 'holy', color: 0xff9ac8, size: 0.9, glyph: '♥', card: 'lovers',
+      onHit: e => { G.status(e, 'turn', 3); G.puff(e.x, e.z, 0xff9ac8, 1); } }, 2,
+      { dmg: 3, elem: 'holy', color: 0xff9ac8, size: 0.55, card: 'lovers', spread: 1.4, speed: 10, life: 0.7, homing: null,
+        onHit: e => G.status(e, 'turn', 3) });
+  },
+  /* 正義 VIII:往前一道正義光束,把受過的傷還給整排的怪 */
+  tJustice(G, c) {
+    const amt = Math.max(10, (G.p.lastHurt || 0) * 1.5);
+    ArcCast.line(G, c.aim, 10, 1.1, e => G.damage(e, amt, { elem: 'holy', src: 'card', card: 'justice', noCrit: true }));
+    G.shake = 0.15;
+  },
+  /* 惡魔 XV:鎖鏈光束連住前方 1 秒,每 0.25 秒吸血 */
+  tDevil(G, c) {
+    ArcCast.beam(G, { ang: c.aim, dur: 1, len: 7, w: 0.8, dmg: 4, cd: 0.25, elem: 'dark', card: 'devil', color: 0xc04060,
+      onHit: () => G.heal(4) });
+    G.buff('devil', 3, { dr: -0.3, icon: 'XV' });
+  },
+
+  /* 帝國權杖:自動二段,先震地,再推出一圈元素波 */
+  tcScepter(G, c) {
+    const el = G.pick(ARC_TRI_ELEM);
+    const pt = arcAhead(G, c.aim, 1.4);
+    G._scepterEl = el;
+    G.aoe(pt.x, pt.z, 2.2, 15, { elem: 'phys', card: 'tScepter', color: 0xf2c85a });
+    G.shake = 0.15;
+    G.later.push({ t: ArcCast.T.tScepter[1], fn: () => {
+      G.aoe(pt.x, pt.z, 3.4, 30, { elem: el, card: 'tScepter', color: ARC_ELEM_COLOR[el],
+        onHit: e => G.knock(e, Math.atan2(e.x - pt.x, e.z - pt.z), 3) });
+      G.shake = 0.25;
+    } });
+  },
+  /* 三位一體‧聖王加冕:自動三段 */
+  tcCrown(G) {
+    const T = ArcCast.T.tCrown;
+    G.addShield(30);
+    G.aoe(G.p.x, G.p.z, 3, 30, { elem: 'holy', card: 'tCrown', color: 0xffe070 });
+    G.shake = 0.2;
+    G.later.push({ t: T[1], fn: () => {
+      G.aoe(G.p.x, G.p.z, 5, 60, { elem: 'holy', card: 'tCrown', color: 0xffe070, onHit: e => G.status(e, 'stun', 2) });
+      G.shake = 0.35;
+    } });
+    G.later.push({ t: T[2], fn: () => {
+      for (let i = 0; i < 2; i++) {
+        const a = i * Math.PI + G.rand();
+        G.dropHeart(G.p.x + Math.sin(a) * 1.5, G.p.z + Math.cos(a) * 1.5);
+      }
+    } });
+  },
+  /* 鋼鐵戰車:穿身衝過一整排,衝完身後再碾一次 */
+  tcIron(G, c) {
+    G.p.invuln = Math.max(G.p.invuln, 0.7);
+    ArcCast.pierce(G, c.aim, 7, 28, { dmg: 60, card: 'tIron', elem: 'phys',
+      end: hits => G.later.push({ t: 0.15, fn: () => hits.forEach(e => {
+        if (e.hp > 0 && G.enemies.includes(e)) G.damage(e, 20, { elem: 'phys', src: 'card', card: 'tIron' });
+      }) }) });
+    G.shake = 0.2;
+  },
+  /* 審判日的因果報應:天秤蓄力 0.5 秒後落下 */
+  tcKarma(G) {
+    ArcCast.charge(G, 0.5, () => {
+      G.aoe(G.p.x, G.p.z, 6, 120, { elem: 'holy', card: 'tKarma', color: 0xff8a7a });
+      G.enemies.forEach(e => { if (!e.boss && e.hp > 0) G.status(e, 'turn', 3); });
+      G.buff('karma', 5, { icon: '⚖' });
+      G.shake = 0.4;
+    });
+  },
+  /* 靈魂死神:鐮刀飛出去再繞回手上,去回各打一次;打死回血 */
+  tcReaper(G, c) {
+    ArcCast.boomerang(G, { ang: c.aim, dmg: 25, elem: 'dark', color: 0xc04080, speed: 14, size: 1.3, r: 0.8, glyph: '☠', card: 'tReaper', curve: 0,
+      onHit: e => { if (e.hp <= 0) G.heal(20); } }, 0.36);
+  },
+  /* 倒懸之鐮:自動二段,先倒吊定住,再十字鐮刀環掃 */
+  tcGallows(G) {
+    G.aoe(G.p.x, G.p.z, 3.5, 20, { elem: 'dark', card: 'tGallows', color: 0xa98cff, onHit: e => G.status(e, 'stun', 0.8) });
+    G.later.push({ t: ArcCast.T.tGallows[1], fn: () => {
+      for (let k = 0; k < 4; k++) G.arcFx(G.p.x, G.p.z, k * Math.PI / 2, 3.5, 0xb0a0ff, 1.7);
+      G.aoe(G.p.x, G.p.z, 3.5, 40, { elem: 'dark', card: 'tGallows',
+        onHit: e => { if (!e.boss && e.hp < e.maxHp * 0.2) G.damage(e, e.hp + 99, { elem: 'true', src: 'card', card: 'tGallows', noCrit: true }); } });
+      G.shake = 0.25;
+    } });
+  },
+  /* 末日審判‧月蝕:時停期間全場打上印記,時間一動一起引爆 */
+  tcDoom(G) {
+    G.bulletTime(1.5, 1);
+    G.enemies.slice().forEach(e => {
+      if (e.spawn > 0) return;
+      ArcCast.mark(G, e, { dur: 1.5, color: 0x8090d0, boom: () => {
+        if (e.hp <= 0 || !G.enemies.includes(e)) return;
+        G.damage(e, Math.max(5, e.hp * (e.boss ? 0.15 : 0.3)), { elem: 'true', src: 'card', card: 'tDoom', noCrit: true });
+        if (e.hp > 0) G.damage(e, 60, { elem: 'dark', src: 'card', card: 'tDoom' });
+      } });
+    });
+    G.later.push({ t: 1.5, fn: () => { G.shock(G.p.x, G.p.z, 12, 0xfff2a0); G.shake = 0.45; } });
   }
 });

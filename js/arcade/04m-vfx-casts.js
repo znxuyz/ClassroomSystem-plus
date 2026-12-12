@@ -477,3 +477,341 @@
   });
   delete SG.ultLightDefault;
 })();
+
+/* ═════════ 塔羅:配合新出手方式的長相 ═════════ */
+(() => {
+  if (typeof ArcVfx === 'undefined') return;
+  const V = ArcVfx, SK = ArcVfxSkill, SG = ArcVfxSig, TAU = Math.PI * 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const ahead = (G, a, d) => ({ x: G.p.x + Math.sin(a) * d, z: G.p.z + Math.cos(a) * d });
+  const rings = (x, z, r, c, h, o) => V.shockRings && V.shockRings(x, z, r, c, h, o);
+  const GOLD = 0xf2c85a, PINK = 0xff8ac0, PURPLE = 0xa98cff, RED = 0xff5a6a, MOON = 0x8090d0;
+  const EL = { fire: 0xff6a20, ice: 0x8fdcff, thunder: 0x9ab8ff };
+  const base = {};
+  ['tMagician', 'tEmperor', 'tLovers', 'tcScepter', 'tcCrown', 'tcIron', 'tcKarma', 'tcReaper', 'tcSupernova', 'tcDoom', 'tDevil'].forEach(k => { base[k] = SK[k]; });
+  const call = (k, G, c, m) => { if (base[k]) base[k](G, c, m); };
+
+  /* 死神的鐮刀刃(畫成一彎月牙,轉著飛) */
+  const bladeTex = () => V.paint('reaperBlade', 128, 128, (g, w, h) => {
+    g.translate(w / 2, h / 2);
+    const gr = g.createRadialGradient(0, 0, 10, 0, 0, 60);
+    gr.addColorStop(0, 'rgba(255,220,240,1)'); gr.addColorStop(0.6, 'rgba(220,80,150,0.95)'); gr.addColorStop(1, 'rgba(120,20,60,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(0, 0, 58, -0.2, Math.PI * 1.15); g.arc(-10, -6, 46, Math.PI * 1.1, -0.35, true); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 3;
+    g.beginPath(); g.arc(0, 0, 57, -0.15, Math.PI * 1.1); g.stroke();
+  });
+
+  Object.assign(SK, {
+    /* 魔術師 I(三段):每一段手上先聚一團該元素的光,一顆一顆打出去 */
+    tMagician(G, c) {
+      ['fire', 'ice', 'thunder'].forEach((el, i) => V.later(ArcCast.T.magician[i] + 0.02, () => {
+        const h = ahead(G, c.aim, 0.8), col = EL[el];
+        V.flash(h.x, 0.9, h.z, col, 1.6, 0.12);
+        V.streak(h.x, 0.9, h.z, col, 1.2 + i * 0.3, 0.22);
+        V.burst(h.x, 0.9, h.z, { n: V.N(6), cell: el === 'fire' ? 'flame' : el === 'ice' ? 'snow' : 'spark', rot: 0, stretch: el === 'thunder', color: 0xffffff, color1: col, speed: 3, up: 1, size: 0.35, life: 0.3, drag: 3 });
+        V.glyph(h.x, 1.8, h.z, ['I', 'II', 'III'][i], col, { size: 0.6 + i * 0.15, life: 0.4, rise: 0.4 });
+        V.kick(0.05 + i * 0.03);
+      }));
+      V.glyph(G.p.x, 2.4, G.p.z, '∞', GOLD, { size: 1, life: 0.7, rise: 0.3 });
+    },
+
+    /* 皇帝 IV(躍起砸地):權杖高舉、金光拖尾躍起,落地四塊石板敲開 */
+    tEmperor(G, c) {
+      const d = G.p.dash, f = G.p;
+      const land = ahead(G, c.aim, 2.4);
+      V.tele(land.x, land.z, { r: 2.2, color: GOLD, dur: 0.3, hold: 0.1, op: 0.7 });
+      V.glyph(f.x, 0.2, f.z, 'IV', GOLD, { size: 1.2, life: 0.4, rise: 0.1 });
+      V.wall(f.x, f.z, { r0: 0.3, r1: 1.2, h: 0.5, color: GOLD, hot: 0xfff2c0, life: 0.3, pow: 2.5 });
+      const on = () => (G.p.dash === d && d ? { x: G.p.x, y: (G.p.lift || 0) + 0.9, z: G.p.z } : null);
+      V.ribbon({ track: on, color: GOLD, hot: 0xfff2c0, w: 1, n: 14, life: 0.28 });
+      V.halo({ track: on, color: 0xffb040, hot: 0xfff2c0, size: 2, layers: [[1, 0.3], [0.4, 0.8]], life: 0.5 });
+      if (!d) return;
+      const old = d.end;
+      d.end = () => {
+        if (old) old();
+        const x = G.p.x, z = G.p.z;
+        rings(x, z, 2.4, GOLD, 0xfff2c0);
+        V.streak(x, 0.6, z, 0xffe080, 2, 0.3);
+        if (V.hotCracks) V.hotCracks(x, z, 2, 0xffb040);
+        V.rays(x, 1, z, { color: GOLD, size: 4, life: 0.35, op: 0.6 });
+        V.hitstop(0.06);
+      };
+    },
+
+    /* 教皇 V(印記):金鍊把目標鎖住,頭上一個 V 慢慢燒完,燒完炸成十字金光 */
+    tHierophant(G, c, m) {
+      m.zones.filter(z => z.cast === 'mark').forEach(z => {
+        const t = z.target;
+        const on = () => (z.life > 0 && t.hp > 0 && G.enemies.includes(t) ? { x: t.x, y: 1, z: t.z } : null);
+        V.halo({ track: on, color: 0xffd860, hot: 0xfff6c8, size: 2, layers: [[1, 0.25], [0.4, 0.5]], life: z.life, pulse: 6 });
+        V.mark(t.x, t.z, { map: 'hexgrid', r: 1.2, color: 0xffd860, alpha: 0.5, life: z.life, spin: 0.6, track: () => { const p = on(); return p ? { x: p.x, z: p.z } : null; } });
+        z.onBoom = (zz) => {
+          const x = zz.x, y = zz.z;
+          V.beam(x, 6, y, x, 0, y, { w: 1.1, color: 0xffd860, hot: 0xffffff, life: 0.35, grow: 0.05, scroll: -20 });
+          [0, Math.PI / 2].forEach(a => V.beam(x - Math.sin(a) * 1.6, 1, y - Math.cos(a) * 1.6, x + Math.sin(a) * 1.6, 1, y + Math.cos(a) * 1.6, { w: 0.5, color: 0xffd860, hot: 0xffffff, life: 0.3, grow: 0.05 }));
+          rings(x, y, 1.9, 0xffd860, 0xffffff);
+          V.streak(x, 1, y, 0xfff0b0, 1.8, 0.3);
+          V.burst(x, 1, y, { n: V.N(12), cell: 'twinkle', color: 0xffffff, color1: 0xffd860, speed: 4, up: 2, size: 0.4, life: 0.6, drag: 2 });
+          V.glyph(x, 2.2, y, 'V', 0xfff0b0, { size: 1.4, life: 0.5, rise: 0.6 });
+          V.light(x, y, 0xffe080, 1.6, 0.35);
+          V.kick(0.12);
+          V.hitstop(0.05);
+        };
+      });
+    },
+
+    /* 戀人 VI(分裂):愛心碰到就裂成兩顆,一左一右追出去 */
+    tLovers(G, c, m) {
+      call('tLovers', G, c, m);
+      m.bullets.forEach(b => {
+        b.childCx = 'loversMini';
+        b.onSplit = (bb, x, z) => {
+          V.streak(x, 1, z, 0xffb0d8, 1.6, 0.25);
+          rings(x, z, 1.4, PINK, 0xffffff, { life: 0.25, y: 0.5 });
+          V.burst(x, 1, z, { n: V.N(10), cell: 'heart', color: 0xffffff, color1: PINK, speed: 4, up: 1.5, size: 0.4, life: 0.7, rot: 0, blend: 1 });
+          V.glyph(x, 1.8, z, 'VI', 0xffd0e8, { size: 0.8, life: 0.45, rise: 0.4 });
+        };
+      });
+    },
+
+    /* 正義 VIII(直線光束):天秤一揮,一把光劍從手上筆直刺穿整排 */
+    tJustice(G, c) {
+      const a = c.aim, L = G._lineLen || 10, x = G.p.x, z = G.p.z;
+      const sx = x + Math.sin(a) * 0.6, sz = z + Math.cos(a) * 0.6, ex = x + Math.sin(a) * L, ez = z + Math.cos(a) * L;
+      V.gather(sx, 1, sz, { color: 0xfff2a0, n: 10, r: 1.1, dur: 0.06 });
+      V.glyph(x, 2.6, z, '⚖', 0xfff2a0, { size: 1.3, life: 0.6, rise: 0.4 });
+      V.beam(sx, 1, sz, ex, 1, ez, { w: 1.5, color: GOLD, hot: 0xffffff, life: 0.4, grow: 0.04, scroll: 30, noise: 0.5 });
+      V.beam(sx, 1, sz, ex, 1, ez, { w: 0.45, color: 0xfff6c8, hot: 0xffffff, life: 0.5, grow: 0.03, scroll: 40 });
+      V.streak(x, z, a, L, 0xfff2a0, { w: 1.6, life: 0.6, y: 0.1 });
+      V.streak(sx, 1, sz, 0xffffff, 2.4, 0.25);
+      V.rays(sx, 1, sz, { color: GOLD, size: 3.6, life: 0.3, op: 0.7 });
+      for (let d = 2; d < L; d += 2) V.later(d * 0.012, () => V.burst(x + Math.sin(a) * d, 1, z + Math.cos(a) * d, { n: 3, cell: 'twinkle', color: 0xffffff, color1: GOLD, speed: 2.5, up: 1.5, size: 0.35, life: 0.5, drag: 2 }));
+      V.flash(ex, 1, ez, 0xfff2c0, 2.4, 0.2);
+      V.light(x + Math.sin(a) * L / 2, z + Math.cos(a) * L / 2, 0xffe080, 1.8, 0.35);
+      V.speedLines(0xfff2a0, 0.25, 0.25);
+      V.kick(0.15);
+      V.hitstop(0.05);
+    },
+
+    /* 惡魔 XV(持續光束):暗紅鎖鏈連住前方 1 秒,血一路被抽回身上 */
+    tDevil(G, c, m) {
+      call('tDevil', G, c, m);
+      const z = m.zones.find(q => q.cast === 'beam');
+      if (!z) return;
+      const live = z.max + 0.1;
+      const ends = () => {
+        if (z.life <= -0.1) return null;
+        const a = z.ang;
+        return [G.p.x + Math.sin(a) * 0.5, 0.9, G.p.z + Math.cos(a) * 0.5, G.p.x + Math.sin(a) * z.len, 0.9, G.p.z + Math.cos(a) * z.len];
+      };
+      const e0 = ends();
+      V.beam(e0[0], e0[1], e0[2], e0[3], e0[4], e0[5], { w: 0.35, color: 0xc04060, hot: 0xffc0d0, life: live, grow: 0.06, scroll: -14, track: ends, fade: 0.15 });
+      V.beam(e0[0], e0[1], e0[2], e0[3], e0[4], e0[5], { w: 1, color: 0x601020, hot: 0xc04060, life: live, grow: 0.06, noise: 1, scroll: -8, track: ends, fade: 0.15, op: 0.75 });
+      V.halo({ track: () => { const p = ends(); return p ? { x: p[3], y: p[4], z: p[5] } : null; }, color: 0xc04060, hot: 0xffc0d0, size: 1.8, layers: [[1, 0.3], [0.4, 0.8]], life: live, pulse: 12 });
+      V.glyph(G.p.x, 2.4, G.p.z, 'XV', 0xff6080, { size: 1, life: 1.1, rise: 0.4 });
+      let acc = 0;
+      z.vfxTick = (zz, dt) => {
+        const p = ends();
+        if (!p) return;
+        acc += dt;
+        if (acc < 0.03) return;
+        acc = 0;
+        const k = rand(0.6, 1), px = p[0] + (p[3] - p[0]) * k, pz = p[2] + (p[5] - p[2]) * k;
+        V.emit({ x: px, y: 0.9, z: pz, vx: (p[0] - px) * 3, vy: 0, vz: (p[2] - pz) * 3, cell: 'drop', color: 0xff8090, color1: 0x901030, size: 0.32, life: 0.33, rot: 0, blend: 1 });
+      };
+    },
+
+    /* 帝國權杖(二段):權杖砸地 → 隔一拍元素沿地面炸成一圈牆 */
+    tcScepter(G, c, m) {
+      call('tcScepter', G, c, m);
+      const p = ahead(G, c.aim, 1.4);
+      V.glyph(p.x, 2.2, p.z, 'IV', GOLD, { size: 1, life: 0.4, rise: 0.4 });
+      V.later(ArcCast.T.tScepter[1] + 0.02, () => {
+        const col = EL[G._scepterEl] || GOLD;
+        V.wall(p.x, p.z, { r0: 0.6, r1: 3.6, h: 1.6, color: col, hot: 0xffffff, life: 0.5, pow: 2, op: 0.75 });
+        V.nova(p.x, 0.5, p.z, { r: 3.6, color: col, life: 0.3, flatY: 0.4 });
+        rings(p.x, p.z, 3.8, col, 0xffffff);
+        V.streak(p.x, 0.8, p.z, col, 2.4, 0.3);
+        V.glyph(p.x, 2.4, p.z, 'I·IV', col, { size: 1.1, life: 0.5, rise: 0.5 });
+        V.kick(0.2);
+        V.hitstop(0.05);
+      });
+    },
+
+    /* 三位一體‧聖王加冕(三段):護盾 → 天降三道金柱 → 一頂金冠落在頭上 */
+    tcCrown(G, c, m) {
+      call('tcCrown', G, c, m);
+      const T = ArcCast.T.tCrown;
+      V.later(0.02, () => { V.glyph(G.p.x, 2.6, G.p.z, 'III', 0xffe070, { size: 1, life: 0.4, rise: 0.4 }); rings(G.p.x, G.p.z, 3.2, GOLD, 0xffffff); });
+      V.later(T[1] + 0.02, () => {
+        const x = G.p.x, z = G.p.z;
+        for (let i = 0; i < 3; i++) {
+          const a = i / 3 * TAU, px = x + Math.sin(a) * 2.4, pz = z + Math.cos(a) * 2.4;
+          V.beam(px, 8, pz, px, 0, pz, { w: 1, color: GOLD, hot: 0xffffff, life: 0.5, grow: 0.05, scroll: -18 });
+          V.nova(px, 0.4, pz, { r: 1.4, color: GOLD, life: 0.3, flatY: 0.4 });
+        }
+        V.wall(x, z, { r0: 0.8, r1: 5.2, h: 2, color: 0xffe070, hot: 0xffffff, life: 0.5, pow: 2.2, op: 0.7 });
+        rings(x, z, 5.4, GOLD, 0xffffff);
+        V.glyph(x, 2.8, z, 'IV', 0xffe070, { size: 1.4, life: 0.45, rise: 0.5 });
+        V.flash(x, 1.5, z, 0xfff2c0, 5, 0.18, 'flare');
+        V.kick(0.35);
+        V.hitstop(0.08);
+      });
+      V.later(T[2] + 0.02, () => {
+        const x = G.p.x, z = G.p.z;
+        for (let i = 0; i < 8; i++) {
+          const a = i / 8 * TAU;
+          V.solid({ kind: 'spire', mode: 'grow', x: x + Math.sin(a) * 0.55, y: 2.1, z: z + Math.cos(a) * 0.55, color: 0xe8b830, h: i % 2 ? 0.35 : 0.6, w: 0.16, t: 0.08, hold: 0.9, sink: 0.3 });
+        }
+        V.halo({ track: () => ({ x: G.p.x, y: 2.3, z: G.p.z }), color: GOLD, hot: 0xfff2c0, size: 2.2, layers: [[1, 0.3], [0.4, 0.8]], life: 1.2, fade: 0.3 });
+        V.glyph(x, 3.2, z, 'V', 0xffe070, { size: 1.2, life: 0.6, rise: 0.4 });
+        V.rain(x, z, { n: 26, r: 4, dur: 0.6, cell: 'twinkle', color: 0xffffff, color1: GOLD, size: 0.4 });
+        V.rays(x, 2.2, z, { color: GOLD, size: 5, life: 0.5, op: 0.6 });
+      });
+    },
+
+    /* 鋼鐵戰車(穿身):銀色衝鋒穿過一整排,衝完身後一整條路再碾一次 */
+    tcIron(G, c, m) {
+      call('tcIron', G, c, m);
+      const d = G.p.dash, from = m.from || G.p;
+      if (!d) return;
+      const old = d.end;
+      d.end = () => {
+        if (old) old();
+        const ex = G.p.x, ez = G.p.z;
+        V.later(0.15, () => {
+          const len = Math.hypot(ex - from.x, ez - from.z), n = V.N(Math.max(3, Math.floor(len / 0.8)));
+          for (let i = 0; i <= n; i++) {
+            const k = i / n, px = from.x + (ex - from.x) * k, pz = from.z + (ez - from.z) * k;
+            V.later(k * 0.1, () => {
+              V.solid({ kind: 'slab', mode: 'grow', x: px, y: 0, z: pz, ang: c.aim + Math.PI / 2, color: 0x9aa8c8, h: 0.5, w: 1.4, t: 0.06, hold: 0.25, sink: 0.3 });
+              V.burst(px, 0.4, pz, { n: 3, cell: 'spark', stretch: true, color: 0xffffff, color1: 0xc8d0e0, speed: 5, up: 2, size: 0.3, life: 0.3 });
+            });
+          }
+          V.mark((from.x + ex) / 2, (from.z + ez) / 2, { map: 'cracks', r: len * 0.55, color: 0x2a2a38, alpha: 0.5, normal: true, life: 1.6 });
+          V.glyph(ex, 2, ez, 'VII', 0xe0e8ff, { size: 1.2, life: 0.5, rise: 0.5 });
+          V.kick(0.2);
+        });
+      };
+    },
+
+    /* 審判日的因果報應(蓄力):天秤在頭上越來越亮,0.5 秒後紅金光柱貫穿全場 */
+    tcKarma(G, c, m) {
+      call('tcKarma', G, c, m);
+      const t = 0.5, x = G.p.x, z = G.p.z;
+      V.glyph(x, 3.6, z, '⚖', 0xffd0a0, { size: 2.4, life: t + 0.5, rise: 0.4 });
+      V.gather(x, 1.2, z, { color: RED, c0: 0xfff0c0, n: 24, r: 4, dur: t });
+      V.wall(x, z, { r0: 4, r1: 0.8, h: 2.4, color: RED, hot: 0xfff0c0, life: t + 0.05, twist: 2, spin: 5, follow: true, op: 0.5, grow: 1 });
+      V.halo({ track: () => ({ x: G.p.x, y: 1.4, z: G.p.z }), color: RED, hot: 0xfff0c0, size: 3, layers: [[1, 0.25], [0.4, 0.7]], life: t + 0.05, pulse: 20 });
+      V.later(t + 0.02, () => {
+        const px = G.p.x, pz = G.p.z;
+        V.beam(px, 10, pz, px, 0, pz, { w: 3, color: RED, hot: 0xfff0c0, life: 0.6, grow: 0.05, scroll: -25 });
+        for (let i = 0; i < 6; i++) {
+          const a = i / 6 * TAU + 0.3, bx = px + Math.sin(a) * 4, bz = pz + Math.cos(a) * 4;
+          V.later(i * 0.03, () => V.beam(bx, 8, bz, bx, 0, bz, { w: 0.8, color: 0xff9a6a, hot: 0xffffff, life: 0.4, grow: 0.04, scroll: -20 }));
+        }
+        rings(px, pz, 6.5, RED, 0xfff0c0, { life: 0.4 });
+        V.flash(px, 1.5, pz, 0xffe0c0, 7, 0.2, 'flare');
+        V.speedLines(0xffb090, 0.45, 0.4);
+        V.light(px, pz, 0xff8a6a, 3, 0.8);
+        V.kick(0.5);
+        V.hitstop(0.12, 0.9);
+      });
+    },
+
+    /* 靈魂死神(迴旋):一把深紅鐮刀轉著飛出去,拖著黑羽,轉個彎又回到手上 */
+    tcReaper(G, c, m) {
+      call('tcReaper', G, c, m);
+      m.bullets.filter(b => b.cast === 'boomerang').forEach(b => {
+        if (b.mesh) b.mesh.visible = false;
+        const on = () => (b.dead || b.done || !G.bullets.includes(b) ? null : { x: b.x, y: 0.9, z: b.z });
+        let spin = 0;
+        V.sprite(bladeTex(), b.x, 0.9, b.z, { add: true, color: 0xffffff, w: 2.6, h: 2.6, life: 2.2, update: (k, dt, s, it) => {
+          const p = on();
+          if (!p) { it.dead = true; return; }
+          spin += dt * 16;
+          s.position.set(p.x, p.y, p.z);
+          s.material.rotation = -spin;
+        } });
+        V.halo({ track: on, color: 0xc04080, hot: 0xffc0e0, size: 2.4, layers: [[1, 0.3], [0.35, 0.6]], life: 2.2 });
+        V.ribbon({ track: on, color: 0x601040, hot: 0xff80c0, w: 1.6, n: 16, life: 0.25 });
+        V.aura({ life: 2, every: 0.05, track: on, fn: (x, z) => V.emit({ x, y: 0.9, z, vx: rand(-1, 1), vy: rand(0, 0.6), vz: rand(-1, 1), cell: 'feather', color: 0x3a1840, size: 0.4, life: 0.8, grav: -1, spin: 4, blend: 1 }) });
+        b.onTurn = (bb) => {
+          V.flash(bb.x, 0.9, bb.z, 0xff90c8, 2.2, 0.15);
+          rings(bb.x, bb.z, 1.4, 0xc04080, 0xffc0e0, { life: 0.25, y: 0.6 });
+          V.glyph(bb.x, 1.8, bb.z, 'XIII', 0xff90c8, { size: 0.8, life: 0.4, rise: 0.4 });
+        };
+      });
+    },
+
+    /* 倒懸之鐮(二段):先倒吊 —— 星星倒著往上掉、紫光把周圍定住;再十字鐮刀環掃 */
+    tcGallows(G) {
+      const x = G.p.x, z = G.p.z, t2 = ArcCast.T.tGallows[1];
+      V.tele(x, z, { r: 3.5, color: PURPLE, dur: t2, hold: 0.05, op: 0.6 });
+      V.glyph(x, 2.6, z, 'XII', 0xd0c0ff, { size: 1, life: t2 + 0.2, rise: -0.3 });
+      V.dome(x, z, { r: 1, color: PURPLE, life: t2 + 0.1, follow: true, op: 0.4 });
+      V.wall(x, z, { r0: 3.4, r1: 3.5, h: 1.4, color: PURPLE, hot: 0xffffff, life: t2, op: 0.4, scroll: 2, fin: 0.1 });
+      V.aura({ life: t2, every: 0.025, fn: (px, pz) => { const a = rand(0, TAU), d = rand(0.5, 3.4); V.emit({ x: px + Math.sin(a) * d, y: 0.2, z: pz + Math.cos(a) * d, vy: rand(2, 4), cell: 'twinkle', color: 0xffffff, color1: PURPLE, size: 0.32, life: 0.6 }); } });
+      V.later(t2 + 0.02, () => {
+        V.wall(G.p.x, G.p.z, { r0: 0.4, r1: 3.8, h: 1.2, color: 0x8a70e0, hot: 0xffffff, life: 0.4, pow: 2.2, op: 0.7 });
+        rings(G.p.x, G.p.z, 3.9, PURPLE, 0xffffff);
+        V.glyph(G.p.x, 2.4, G.p.z, 'XIII', 0xd0c0ff, { size: 1.2, life: 0.45, rise: 0.5 });
+        V.kick(0.25);
+        V.hitstop(0.06);
+      });
+    },
+
+    /* 宇宙超新星大爆炸(蓄力):時停的 1.5 秒裡,身上一顆太陽越縮越小、越來越亮,最後炸滿全場 */
+    tcSupernova(G, c, m) {
+      call('tcSupernova', G, c, m);
+      const T = 1.5;
+      let el = 0;
+      V.halo({ track: () => { el += 1 / 60; return { x: G.p.x, y: 1.4, z: G.p.z }; }, color: 0xffa040, hot: 0xffffff, size: 4, layers: [[1, 0.35], [0.5, 0.6], [0.2, 1]], life: T, pulse: 30 });
+      V.wall(G.p.x, G.p.z, { r0: 6, r1: 0.6, h: 3, color: 0xffc060, hot: 0xffffff, life: T, twist: 1.5, spin: 3, follow: true, op: 0.35, grow: T });
+      V.later(T + 0.02, () => {
+        const x = G.p.x, z = G.p.z;
+        V.nova(x, 1, z, { r: 12, color: 0xffd070, hot: 0xffffff, life: 0.5 });
+        V.wall(x, z, { r0: 1, r1: 12, h: 3, color: 0xffb040, hot: 0xffffff, life: 0.6, pow: 2, op: 0.7 });
+        rings(x, z, 12, 0xffc060, 0xffffff, { life: 0.5 });
+        V.rays(x, 1.5, z, { color: 0xffd070, size: 12, life: 0.6, op: 0.7 });
+        V.flash(x, 1.5, z, 0xfff6e0, 12, 0.25, 'flare');
+        V.speedLines(0xfff0c0, 0.55, 0.45, { out: true });
+        V.rain(x, z, { n: 40, r: 8, dur: 0.8, cell: 'spark', color: 0xffffff, color1: 0xffc060, size: 0.4 });
+        V.light(x, z, 0xffd070, 4, 1);
+        V.kick(0.6);
+        V.hitstop(0.14, 0.95);
+      });
+    },
+
+    /* 末日審判‧月蝕(印記):時停時每隻怪頭上升起一輪黑月,時間一動黑月一起墜落爆開 */
+    tcDoom(G, c, m) {
+      call('tcDoom', G, c, m);
+      m.zones.filter(z => z.cast === 'mark').forEach((z, i) => {
+        const t = z.target;
+        const on = () => (z.life > 0 && t.hp > 0 && G.enemies.includes(t) ? { x: t.x, y: 2.2, z: t.z } : null);
+        V.later(i * 0.04, () => V.glyph(t.x, 2.2, t.z, '☾', 0xc8d0ff, { size: 1, life: Math.max(0.3, z.life - i * 0.04), rise: 0, track: () => { const p = on(); return p ? { x: p.x, z: p.z } : null; } }));
+        V.halo({ track: on, color: MOON, hot: 0x1a1430, size: 1.6, layers: [[1, 0.35], [0.45, 0.9]], life: z.life });
+        V.mark(t.x, t.z, { map: 'swirl', r: 1, color: 0x30285a, alpha: 0.5, normal: true, life: z.life, spin: 1, track: () => { const p = on(); return p ? { x: p.x, z: p.z } : null; } });
+        z.onBoom = (zz) => {
+          const x = zz.x, y = zz.z;
+          V.beam(x, 5, y, x, 0, y, { w: 0.9, color: MOON, hot: 0xfff2a0, life: 0.4, grow: 0.04, scroll: -20 });
+          V.nova(x, 0.8, y, { r: 1.8, color: 0xc8d0ff, hot: 0xfff2a0, life: 0.3 });
+          rings(x, y, 1.8, MOON, 0xfff2a0);
+          V.burst(x, 1, y, { n: V.N(8), cell: 'twinkle', color: 0xfff2a0, color1: MOON, speed: 4, up: 2, size: 0.4, life: 0.5 });
+        };
+      });
+      V.later(1.52, () => { V.speedLines(0xc8d0ff, 0.4, 0.35); V.hitstop(0.1, 0.9); });
+    }
+  });
+
+  Object.assign(SG, {
+    /* 戀人分裂出來的小愛心 */
+    loversMini: {
+      orb: { color: PINK, hot: 0xffffff, halo: 1, core: 0.4, pulse: 12,
+        trail: (b) => { if (Math.random() < 0.5) V.emit({ x: b.x, y: 0.8, z: b.z, vy: rand(0.4, 1), cell: 'heart', color: 0xffd0e8, color1: PINK, size: 0.25, life: 0.45, rot: 0, blend: 1 }); },
+        end: (b) => V.burst(b.x, 0.9, b.z, { n: 6, cell: 'heart', color: 0xffd0e8, color1: PINK, speed: 2.5, up: 1, size: 0.35, life: 0.6, rot: 0, blend: 1 }) },
+      hit: (e) => V.burst(e.x, 1.2, e.z, { n: 4, cell: 'heart', color: 0xffffff, color1: PINK, speed: 1.5, up: 1.5, size: 0.4, life: 0.8, rot: 0, blend: 1 })
+    }
+  });
+})();
