@@ -217,7 +217,7 @@ const ARC_ASTRO = [
   { id: 'cancer', glyph: '♋︎', name: 'Cancer',      zh: '巨蟹', cat: 'water', elem: 'water', fx: 'aWater', sign: 'cancer',
     text: '蟹殼水盾:周圍怪物潮濕(受火、雷傷 +30%)5 秒,自己得 4 護盾' },
   { id: 'scorpio',glyph: '♏︎', name: 'Scorpio',     zh: '天蠍', cat: 'water', elem: 'water', fx: 'aWater', sign: 'scorpio',
-    text: '毒針連刺:螫最近的 3 隻怪,潮濕 5 秒並中毒每秒 4 點 3 秒' },
+    text: '毒針自動三連刺:一刺一隻(怪不夠就回頭刺),每刺潮濕 5 秒並中毒每秒 4 點 3 秒,第三刺多 8 點' },
   { id: 'pisces', glyph: '♓︎', name: 'Pisces',      zh: '雙魚', cat: 'water', elem: 'water', fx: 'aWater', sign: 'pisces',
     text: '雙魚迴游:兩條水魚繞身游開,周圍怪物潮濕 5 秒,自己回 4 血' },
   /* 風象:順風,移速 +25%(4 秒) */
@@ -229,11 +229,11 @@ const ARC_ASTRO = [
     text: '水瓶傾注:移速 +25% 4 秒,倒出一圈水風推開周圍怪物並解除減速' },
   /* 土象:石化地面,10 點、20% 暈眩 1 秒 */
   { id: 'taurus', glyph: '♉︎', name: 'Taurus',      zh: '金牛', cat: 'earth', elem: 'phys', fx: 'aEarth', sign: 'taurus',
-    text: '蠻牛踏地:前方地面石化 3 秒,每秒 10 點,35% 暈眩 1 秒' },
+    text: '蠻牛蓄力 0.5 秒後踏地:2.6 格 24 點必暈 0.6 秒,地面石化 3 秒每秒 10 點,35% 暈眩' },
   { id: 'virgo',  glyph: '♍︎', name: 'Virgo',       zh: '處女', cat: 'earth', elem: 'phys', fx: 'aEarth', sign: 'virgo',
     text: '豐收晶田:前方長出金色晶石 3 秒,每秒 10 點,20% 暈眩;回 4 血' },
   { id: 'capricorn', glyph: '♑︎', name: 'Capricorn', zh: '摩羯', cat: 'earth', elem: 'phys', fx: 'aEarth', sign: 'capricorn',
-    text: '山羊石角:前方石角破土 3 秒,每秒 10 點,20% 暈眩;Armor +2 4 秒' },
+    text: '山羊石角陷阱(6 秒):怪踩到才破土 22 點暈 0.6 秒,再石化 3 秒每秒 10 點;Armor +2 4 秒' },
   /* 行星 */
   { id: 'pSun',     glyph: '☉︎', name: 'Sun',     zh: '太陽',   cat: 'planet', elem: 'fire',    fx: 'pSun',     dmg: 26,
     text: '巨大追蹤小太陽,26 點火傷' },
@@ -254,7 +254,7 @@ const ARC_ASTRO = [
   { id: 'pNeptune', glyph: '♆︎', name: 'Neptune', zh: '海王星', cat: 'planet', elem: 'water',   fx: 'pNeptune', dmg: 15,
     text: '巨浪 15 點,把前方怪物推開 4 格' },
   { id: 'pPluto',   glyph: '♇︎', name: 'Pluto',   zh: '冥王星', cat: 'planet', elem: 'dark',    fx: 'pPluto',   dmg: 20,
-    text: '死光 20 點;目標 2 秒內死亡會屍爆 40 點' }
+    text: '死光 20 點並留下冥王印,1.5 秒後引爆 20 點;目標 2 秒內死亡會屍爆 40 點' }
 ];
 
 const ARC_ASTRO_COMBOS = [
@@ -277,11 +277,11 @@ const ARC_ASTRO_COMBOS = [
     text: '全場每秒 15 點 5 秒,每次 30% 暈眩' },
   /* 行星 */
   { id: 'aSunMoon',   name: '日月同輝',     cards: ['pSun', 'pMoon'],       fx: 'acSunMoon',
-    text: '太極星輪貫穿全場,65 點' },
+    text: '太陽輪貫穿出去 65 點,在盡頭翻成月輪飛回來再打 30 點' },
   { id: 'aNova',      name: '重力超新星',   cards: ['pUranus', 'pMars'],    fx: 'acNova',
-    text: '黑洞聚怪,火箭全數轉向引爆 80 點' },
+    text: '二段:黑洞聚怪 1.4 秒、火箭轉向飛進去,接著炸成超新星 80 點並把怪震開' },
   { id: 'aTide',      name: '潮汐死光破',   cards: ['pNeptune', 'pPluto'],  fx: 'acTide',
-    text: '巨浪 55 點,死光連鎖 4 個目標爆破' },
+    text: '二段:巨浪 55 點推開怪,浪頭一停冥王死光連鎖 4 個目標各 20 點' },
   { id: 'aVenusMars', name: '金火相會',     cards: ['pVenus', 'pMars'],     fx: 'acVenusMars',
     text: '8 枚愛心火箭追蹤各 9 點,命中的怪攻擊力 -20% 4 秒' },
   { id: 'aGreatConj', name: '木土大合相',   cards: ['pJupiter', 'pSaturn'], fx: 'acGreatConj',

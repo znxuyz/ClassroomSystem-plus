@@ -782,4 +782,6 @@
       zap: (...a) => K.pMoon.zap(...a), hit: hitOf(SILVER, 'moon', { n: 3, spin: 8 }), ultLight: 0xc8d0ff
     }
   });
+  /* 給 04m(新出手方式)借用的星空小工具 */
+  V.astro = { sky, constellation, planet, meteor, blackHole, orbitLine, rockStomp, earthZone, SIGNS };
 })();

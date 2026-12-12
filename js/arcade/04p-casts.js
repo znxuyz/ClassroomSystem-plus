@@ -25,7 +25,11 @@ const ArcCast = {
     tGallows: [0, 0.6],
     qian: [0, 0.2, 0.4],
     iDual: [0, 0.5],
-    iShi: [0, 0.35]
+    iShi: [0, 0.35],
+    scorpio: [0, 0.16, 0.32],
+    taurus: 0.5,
+    aNova: [0, 1.4],
+    aTide: [0, 0.45]
   },
 
   /* 反彈彈:打中後找下一隻還沒打過的怪彈過去,最多 n 次,每次傷害乘 k */
@@ -573,3 +577,116 @@ Object.assign(ArcFx, {
     });
   }
 });
+
+/* ═════════ 西洋占星 ═════════ */
+(() => {
+  const baseWater = ArcFx.aWater, baseEarth = ArcFx.aEarth;
+  Object.assign(ArcFx, {
+    /* 天蠍:自動三連刺,一刺一隻(怪不夠就回頭刺同一隻),每刺潮濕 + 中毒,第三刺多 8 點 */
+    aWater(G, c, big) {
+      if (big || c.def.sign !== 'scorpio') return baseWater(G, c, big);
+      const near = G.enemies.filter(e => e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) <= 5)
+        .sort((a, b) => Math.hypot(a.x - G.p.x, a.z - G.p.z) - Math.hypot(b.x - G.p.x, b.z - G.p.z));
+      G._sting = [];
+      ArcCast.T.scorpio.forEach((t, i) => G.later.push({ t, fn: () => {
+        const live = near.filter(e => e.hp > 0 && G.enemies.includes(e));
+        const e = live[i % Math.max(1, live.length)];
+        G._sting[i] = e || null;
+        if (!e) return;
+        e._sting = G.time;
+        G.status(e, 'wet', 5, 0.3);
+        G.zone({ x: e.x, z: e.z, r: 0.01, life: 3, tick: 1, mech: true,
+          onTick: () => { if (e.hp > 0) G.damage(e, 4, { elem: 'poison', src: 'card', card: 'scorpio', noCrit: true }); } });
+        if (i === 2) G.damage(e, 8, { elem: 'poison', src: 'card', card: 'scorpio' });
+      } }));
+    },
+    /* 金牛(蓄力):低頭蓄力 0.5 秒,一腳踏地 2.6 格 24 點必暈 0.6 秒,再留下石化地 3 秒
+       摩羯(陷阱):石角埋在地上,怪踩到才破土 22 點暈 0.6 秒,再留石化地 3 秒;出手就有 Armor +2 4 秒 */
+    aEarth(G, c, big) {
+      const sign = c.def.sign;
+      if (big || (sign !== 'taurus' && sign !== 'capricorn')) return baseEarth(G, c, big);
+      const pt = arcTargetPoint(G, c.aim, 3);
+      const field = (x, z) => G.zone({ x, z, r: 2.3, life: 3, tick: 1, color: 0xd8b070, field: true,
+        onEnemy: e => {
+          G.damage(e, 10, { elem: 'phys', src: 'card', card: c.def.id });
+          if (e.hp > 0 && G.rand() < (sign === 'taurus' ? 0.35 : 0.2)) G.status(e, 'stun', 1);
+        },
+        onTick: zz => G.spikeFx(zz.x + (G.rand() - 0.5) * zz.r, zz.z + (G.rand() - 0.5) * zz.r, 0xb09060) });
+      if (sign === 'taurus') {
+        G._taurusPt = pt;
+        ArcCast.charge(G, ArcCast.T.taurus, () => {
+          G.aoe(pt.x, pt.z, 2.6, 24, { elem: 'phys', card: 'taurus', onHit: e => G.status(e, 'stun', 0.6) });
+          field(pt.x, pt.z);
+          G.shake = 0.3;
+        });
+        return;
+      }
+      G.buff('capricorn', 4, { mod: { Armor: 2 }, icon: '♑︎' });
+      ArcCast.trap(G, { x: pt.x, z: pt.z, r: 1.3, life: 6, arm: 0.3, color: 0xd8b070,
+        trigger: z => {
+          G.aoe(z.x, z.z, 1.9, 22, { elem: 'phys', card: 'capricorn', onHit: e => G.status(e, 'stun', 0.6) });
+          field(z.x, z.z);
+          G.shake = 0.2;
+        } });
+    },
+    /* 冥王星(印記):死光 20 點,打中的怪身上留下冥印 1.5 秒,到時引爆 20 點(周圍 1.6 格);
+       印記期間死掉就照舊屍爆 40 點 */
+    pPluto(G, c) {
+      G.shoot({ ang: c.aim, dmg: 20, elem: 'dark', color: 0x9050d0, speed: 26, life: 0.5, size: 0.7, glyph: '♇', card: 'pPluto',
+        onHit: e => {
+          e._pluto = G.time;
+          if (e.hp <= 0) return;
+          const mz = ArcCast.mark(G, e, { dur: 1.5, color: 0x9050d0, boom: z => {
+            if (z.lost) return;
+            G.aoe(z.x, z.z, 1.6, 20, { elem: 'dark', card: 'pPluto' });
+          } });
+          if (mz) mz.tag = 'pluto';
+        } });
+    },
+    /* 日月同輝(迴旋):太陽輪貫穿出去 65 點,轉回來變成月輪再打一次 30 點 */
+    acSunMoon(G, c) {
+      ArcCast.boomerang(G, { ang: c.aim, dmg: 65, elem: 'fire', color: 0xfff0c0, speed: 13, size: 1.8, r: 0.9, glyph: '☯', card: 'aSunMoon', life: 2.6, backSpeed: 18,
+        onTurn: b => { b.dmg = 30; b.elem = 'dark'; } }, 0.55);
+    },
+    /* 重力超新星(二段):黑洞先把怪吸在一起,1.4 秒後炸成超新星 80 點並把怪往外震開 */
+    acNova(G, c) {
+      const pt = arcAhead(G, c.aim, 3.5);
+      G._novaPt = pt;
+      G.zone({ x: pt.x, z: pt.z, r: 1.6, life: ArcCast.T.aNova[1], tick: 0.05, color: 0x6040a0, spin: 9,
+        onTick: () => arcPull(G, pt.x, pt.z, 6, 0.35),
+        end: () => {
+          G.aoe(pt.x, pt.z, 3.2, 80, { elem: 'fire', card: 'aNova', color: 0xff6040,
+            onHit: e => { if (e.hp > 0 && !e.boss) G.knock(e, Math.atan2(e.x - pt.x, e.z - pt.z), 2.2); } });
+          G.puff(pt.x, pt.z, 0xffa060, 3.5);
+          G.shake = 0.4;
+        } });
+      for (let i = 0; i < 5; i++) {
+        G.later.push({ t: 0.6 + i * 0.1, fn: () => G.shoot({ ang: Math.atan2(pt.x - G.p.x, pt.z - G.p.z) + (G.rand() - 0.5), dmg: 6,
+          elem: 'fire', color: 0xff6040, speed: 14, size: 0.5, card: 'aNova', homing: { x: pt.x, z: pt.z, hp: 1 }, life: 1 }) });
+      }
+    },
+    /* 潮汐死光破(二段):先推出巨浪 55 點,浪頭一停,死光從浪裡跳出連鎖 4 個目標各 20 點 */
+    acTide(G, c) {
+      G.shoot({ ang: c.aim, dmg: 55, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 13, life: 0.7, r: 1.5, size: 2.6,
+        pierce: 99, card: 'aTide', onHit: e => G.knock(e, c.aim, 3) });
+      const t0 = ArcCast.T.aTide[1];
+      G.later.push({ t: t0, fn: () => {
+        const crest = arcAhead(G, c.aim, 5.5);
+        G._tideFrom = crest;
+        let from = crest;
+        const seen = new Set();
+        for (let j = 0; j < 4; j++) {
+          const t = G.nearest(from.x, from.z, j ? 6 : 10, e => !seen.has(e));
+          if (!t) break;
+          seen.add(t);
+          const a = from;
+          G.later.push({ t: j * 0.12, fn: () => {
+            G.bolt(a.x, a.z, t.x, t.z, 0x9050d0);
+            G.aoe(t.x, t.z, 1.2, 20, { elem: 'dark', card: 'aTide', color: 0x9050d0 });
+          } });
+          from = { x: t.x, z: t.z };
+        }
+      } });
+    }
+  });
+})();
