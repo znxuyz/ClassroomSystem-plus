@@ -815,3 +815,169 @@
     }
   });
 })();
+
+/* ═════════ 易經:配合新出手方式的長相(水墨、金、硃砂) ═════════ */
+(() => {
+  if (typeof ArcVfx === 'undefined') return;
+  const V = ArcVfx, SK = ArcVfxSkill, TAU = Math.PI * 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const ahead = (G, a, d) => ({ x: G.p.x + Math.sin(a) * d, z: G.p.z + Math.cos(a) * d });
+  const rings = (x, z, r, c, h, o) => V.shockRings && V.shockRings(x, z, r, c, h, o);
+  const GOLD = 0xe8c070, INK = 0x101018, EARTH = 0xc8a050, THUNDER = 0xa8c0ff, POISON = 0x8ad040, ICE = 0x8fdcff, FIRE = 0xff6a30, WATER = 0x4aa8ff;
+  const base = {};
+  ['iQian', 'iZhen', 'iDui', 'icSplit', 'icDual', 'icShi', 'icDaxu'].forEach(k => { base[k] = SK[k]; });
+  const call = (k, G, c, m) => { if (base[k]) try { base[k](G, c, m); } catch (e) { console.warn('vfx', k, e); } };
+  const M = (o) => Object.assign({ bullets: [], zones: [], fx: [], decoys: [], from: null }, o);
+  const newest = (G, card, n) => G.bullets.filter(b => b.card === card).slice(-(n || 1));
+
+  Object.assign(SK, {
+    /* 乾 ☰(三段):三掌一掌比一掌大,每掌前一道金色筆鋒,第三掌震出一圈陽爻 */
+    iQian(G, c) {
+      ArcCast.T.qian.forEach((t, i) => V.later(t + 0.02, () => {
+        call('iQian', G, c, M({ bullets: newest(G, 'qian') }));
+        const h = ahead(G, c.aim, 0.9);
+        V.flash(h.x, 0.9, h.z, 0xfff0c0, 1.4 + i * 0.5, 0.12);
+        V.streak(h.x, 0.9, h.z, GOLD, 1.2 + i * 0.4, 0.22);
+        V.glyph(h.x, 1.9, h.z, ['一', '二', '三'][i], GOLD, { size: 0.7 + i * 0.2, life: 0.4, rise: 0.4 });
+        V.kick(0.05 + i * 0.05);
+        if (i === 2) { rings(h.x, h.z, 1.6, GOLD, 0xfff6d8, { y: 0.8 }); V.speedLines(GOLD, 0.25, 0.22); }
+      }));
+    },
+
+    /* 坤 ☷(屏障牆):大地隆起一排黃土石板,牆面浮著坤卦,子彈打上去濺起土塵 */
+    iKun(G, c, m) {
+      m.zones.filter(z => z.cast === 'wall').forEach(z => {
+        const a = z.ang, sa = Math.cos(a), ca = -Math.sin(a), L = z.len, n = 6;
+        for (let i = 0; i < n; i++) {
+          const k = (i / (n - 1) - 0.5) * L;
+          V.later(i * 0.035, () => {
+            V.solid({ kind: 'slab', mode: 'grow', x: z.x + sa * k, y: 0, z: z.z + ca * k, ang: a, color: 0xb8945a, h: 1.3 + (i % 2) * 0.25, w: 0.66, t: 0.12, hold: Math.max(0.4, z.life - 0.5), sink: 0.4 });
+            V.burst(z.x + sa * k, 0.3, z.z + ca * k, { n: 3, cell: 'smoke', color: 0xc8a878, speed: 1.5, size: 0.8, size1: 1.4, life: 0.7, alpha: 0.35, flat: true });
+          });
+        }
+        V.glyph(z.x, 2.1, z.z, '☷', 0xfff0c0, { size: 1.4, life: z.life, rise: 0.1 });
+        V.mark(z.x, z.z, { map: 'cracks', r: L * 0.6, color: 0x2a2010, alpha: 0.5, normal: true, life: z.life + 0.5 });
+        V.kick(0.12);
+        z.onBlock = (zz, b) => {
+          V.burst(b.x, 0.8, b.z, { n: V.N(6), cell: 'smoke', color: 0xd8c098, speed: 2.5, size: 0.5, size1: 1, life: 0.45, alpha: 0.5, blend: 1 });
+          V.debris(b.x, 0.8, b.z, { n: 3, color: 0x8a7458, speed: 3, up: 2, size: 0.1 });
+          V.flash(b.x, 0.8, b.z, 0xfff0c0, 1.1, 0.1);
+        };
+      });
+    },
+
+    /* 震 ☳(穿身):化成一道雷衝過去,衝完每隻被穿過的怪頭上再劈一道 */
+    iZhen(G, c, m) {
+      call('iZhen', G, c, m);
+      const d = G.p.dash;
+      V.ribbon({ track: () => (G.p.dash === d && d ? { x: G.p.x, y: 0.8, z: G.p.z } : null), color: THUNDER, hot: 0xffffff, w: 0.9, n: 14, life: 0.25 });
+      V.halo({ track: () => (G.p.dash === d && d ? { x: G.p.x, y: 0.8, z: G.p.z } : null), color: THUNDER, hot: 0xffffff, size: 2, layers: [[1, 0.3], [0.4, 0.9]], life: 0.4 });
+      V.glyph(G.p.x, 2.2, G.p.z, '☳', THUNDER, { size: 1.2, life: 0.5, rise: 0.4 });
+    },
+
+    /* 兌 ☱(陷阱):地上埋一顆會鼓動的毒囊,怪一踩就破成毒沼 */
+    iDui(G, c, m) {
+      m.zones.filter(z => z.cast === 'trap').forEach(z => {
+        const on = () => (z.fired || z.life <= 0 ? null : { x: z.x, y: 0.35, z: z.z });
+        V.tele(z.x, z.z, { r: z.r, color: POISON, dur: 0.12, hold: 0.2, op: 0.6 });
+        V.halo({ track: on, color: POISON, hot: 0xeaffc0, size: 1.6, layers: [[1, 0.3], [0.45, 0.7]], life: z.life, pulse: 5 });
+        V.mark(z.x, z.z, { map: 'swirl', r: z.r, color: 0x1a3010, alpha: 0.5, normal: true, life: z.life + 0.2, spin: 0.4, track: () => { const p = on(); return p ? { x: p.x, z: p.z } : null; } });
+        V.glyph(z.x, 0.15, z.z, '☱', 0xc8f0a0, { size: 1.2, life: z.life, rise: 0, track: () => { const p = on(); return p ? { x: p.x, z: p.z } : null; } });
+        V.aura({ life: z.life, every: 0.2, track: on, fn: (x, zz) => V.emit({ x: x + rand(-0.4, 0.4), y: 0.1, z: zz + rand(-0.4, 0.4), vy: rand(0.3, 0.8), cell: 'bubble', color: 0xeaffc0, color1: POISON, size: 0.3, size1: 0.45, life: 0.7 }) });
+        const n0 = { v: 0 };
+        z.onTrigger = (zz) => {
+          const pool = G.zones.filter(q => !q.mech && Math.hypot(q.x - zz.x, q.z - zz.z) < 0.1).slice(-1);
+          call('iDui', G, c, M({ zones: pool }));
+          V.nova(zz.x, 0.5, zz.z, { r: 2.2, color: POISON, hot: 0xeaffc0, life: 0.3, flatY: 0.4 });
+          rings(zz.x, zz.z, 2.2, POISON, 0xeaffc0);
+          V.burst(zz.x, 0.5, zz.z, { n: V.N(16), cell: 'splash', color: 0xd8ffb0, color1: POISON, speed: 5, up: 4, size: 0.4, life: 0.7, grav: -10, blend: 1 });
+          V.streak(zz.x, 0.6, zz.z, 0xc8ff90, 1.6, 0.25);
+          V.kick(0.12);
+          V.hitstop(0.04);
+        };
+      });
+    },
+
+    /* 天崩地裂(分裂):一大塊金邊岩石砸出去,撞上就崩成五塊碎石扇開 */
+    icSplit(G, c, m) {
+      call('icSplit', G, c, m);
+      m.bullets.forEach(b => {
+        const on = () => (b.dead || b.done || !G.bullets.includes(b) ? null : { x: b.x, y: 0.8, z: b.z });
+        V.halo({ track: on, color: GOLD, hot: 0xfff0c0, size: 2.2, layers: [[1, 0.3], [0.4, 0.8]], life: 0.7 });
+        b.onSplit = (bb, x, z) => {
+          V.nova(x, 0.6, z, { r: 1.8, color: GOLD, hot: 0xfff6d8, life: 0.25 });
+          rings(x, z, 1.8, GOLD, 0xfff6d8, { y: 0.4 });
+          V.debris(x, 0.6, z, { n: V.N(10), color: 0x8a7458, speed: 5, up: 4, size: 0.16 });
+          V.mark(x, z, { map: 'cracks', r: 1.4, color: 0x2a2010, alpha: 0.6, normal: true, life: 2 });
+          V.glyph(x, 1.8, z, '☷', GOLD, { size: 1, life: 0.4, rise: 0.4 });
+          G.bullets.filter(q => q.parentB === bb).forEach(q => {
+            q.vfxTrail = q2 => V.emit({ x: q2.x, y: 0.7, z: q2.z, cell: 'spark', stretch: true, vx: Math.sin(q2.ang) * 4, vz: Math.cos(q2.ang) * 4, color: 0xffffff, color1: GOLD, size: 0.35, life: 0.18 });
+          });
+          V.kick(0.14);
+          V.hitstop(0.04);
+        };
+      });
+    },
+
+    /* 水火既濟(大招,二段):天上先砸下一片冰雹,隔一拍太極翻面,地火燒起來 */
+    icDual(G, c) {
+      const pt = G._dualPt || ahead(G, c.aim, 4);
+      V.mark(pt.x, pt.z, { map: 'frost', r: 4.6, color: 0x5aa8e0, alpha: 0.4, normal: true, life: 1.2, grow: 0.3 });
+      for (let i = 0; i < V.N(14); i++) {
+        const a = rand(0, TAU), d = Math.sqrt(Math.random()) * 4, x = pt.x + Math.sin(a) * d, z = pt.z + Math.cos(a) * d;
+        V.meteor(x, z, rand(0.05, 0.35), { h: 6, lean: 0.8, kind: 'shard', size: rand(0.25, 0.45), color: ICE, hot: 0xffffff, rockColor: 0xd8f4ff, trail: 0.3,
+          land: () => V.burst(x, 0.2, z, { n: 3, cell: 'snow', color: 0xffffff, color1: ICE, speed: 2, up: 2, size: 0.3, life: 0.5 }) });
+      }
+      V.glyph(pt.x, 2.6, pt.z, '☵', ICE, { size: 1.3, life: 0.5, rise: 0.4 });
+      V.later(ArcCast.T.iDual[1] + 0.02, () => {
+        const z = G.zones.filter(q => !q.mech && Math.hypot(q.x - pt.x, q.z - pt.z) < 0.1).slice(-1);
+        call('icDual', G, c, M({ zones: z }));
+        V.wall(pt.x, pt.z, { r0: 0.6, r1: 4.6, h: 2.2, color: FIRE, hot: 0xfff0b0, life: 0.5, pow: 2, op: 0.7 });
+        rings(pt.x, pt.z, 4.8, FIRE, 0xfff0b0);
+        V.glyph(pt.x, 2.8, pt.z, '☲', 0xffb070, { size: 1.5, life: 0.5, rise: 0.5 });
+        V.flash(pt.x, 1.2, pt.z, 0xffe0b0, 5, 0.16, 'flare');
+        V.light(pt.x, pt.z, FIRE, 2.4, 0.6);
+        V.kick(0.3);
+        V.hitstop(0.07);
+      });
+    },
+
+    /* 地水師(二段):土盾隆起,隔一拍盾後甩出三道水鞭 */
+    icShi(G, c, m) {
+      call('icShi', G, c, M({ decoys: m.decoys }));
+      const pt = ahead(G, c.aim, 1.4);
+      V.glyph(pt.x, 2.3, pt.z, '☷', 0xfff0c0, { size: 1, life: 0.4, rise: 0.3 });
+      V.later(ArcCast.T.iShi[1] + 0.02, () => {
+        call('icShi', G, c, M({ bullets: newest(G, 'iShi', 3) }));
+        V.wall(pt.x, pt.z, { r0: 0.4, r1: 1.6, h: 1.4, color: WATER, hot: 0xe0f4ff, life: 0.35, pow: 2.4, op: 0.7 });
+        V.burst(pt.x, 0.8, pt.z, { n: V.N(14), cell: 'splash', color: 0xe0f4ff, color1: WATER, speed: 5, up: 3, size: 0.4, life: 0.6, grav: -10, blend: 1 });
+        V.glyph(pt.x, 2.5, pt.z, '☵', 0xa8d8ff, { size: 1.2, life: 0.45, rise: 0.4 });
+        V.kick(0.12);
+      });
+    },
+
+    /* 山天大畜(躍起砸地):人躍起,頭上壓著一座山,砸下時山落在落點 */
+    icDaxu(G, c) {
+      const d = G.p.dash, f = G.p;
+      V.wall(f.x, f.z, { r0: 0.3, r1: 1.2, h: 0.5, color: GOLD, hot: 0xfff0c0, life: 0.3, pow: 2.5 });
+      const on = () => (G.p.dash === d && d ? { x: G.p.x, y: (G.p.lift || 0) + 0.9, z: G.p.z } : null);
+      V.ribbon({ track: on, color: GOLD, hot: 0xfff6d8, w: 1, n: 14, life: 0.3 });
+      V.ribbon({ track: () => { const p = on(); return p ? { x: p.x, y: p.y + 0.4, z: p.z } : null; }, color: INK, hot: 0x5a5040, w: 0.6, n: 14, life: 0.4, ov: 0.4 });
+      V.glyph(f.x, 2.4, f.z, '☶', GOLD, { size: 1.2, life: 0.5, rise: 0.6 });
+      if (!d) return;
+      const old = d.end;
+      d.end = () => {
+        const n0 = G.zones.length;
+        if (old) old();
+        call('icDaxu', G, c, M({ zones: G.zones.slice(n0).filter(q => !q.mech) }));
+        const x = G.p.x, z = G.p.z;
+        rings(x, z, 2.6, GOLD, 0xfff6d8);
+        if (V.hotCracks) V.hotCracks(x, z, 2.2, GOLD);
+        V.debris(x, 0.3, z, { n: V.N(10), color: 0x8a7458, speed: 5, up: 5, size: 0.16 });
+        V.glyph(x, 2.6, z, '大畜', GOLD, { size: 1.2, life: 0.55, rise: 0.5 });
+        V.kick(0.25);
+        V.hitstop(0.06);
+      };
+    }
+  });
+})();

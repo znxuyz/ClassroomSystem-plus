@@ -22,7 +22,10 @@ const ArcCast = {
     magician: [0, 0.18, 0.36],
     tScepter: [0, 0.38],
     tCrown: [0, 0.4, 0.8],
-    tGallows: [0, 0.6]
+    tGallows: [0, 0.6],
+    qian: [0, 0.2, 0.4],
+    iDual: [0, 0.5],
+    iShi: [0, 0.35]
   },
 
   /* 反彈彈:打中後找下一隻還沒打過的怪彈過去,最多 n 次,每次傷害乘 k */
@@ -493,5 +496,80 @@ Object.assign(ArcFx, {
       } });
     });
     G.later.push({ t: 1.5, fn: () => { G.shock(G.p.x, G.p.z, 12, 0xfff2a0); G.shake = 0.45; } });
+  }
+});
+
+/* ═════════ 易經 ═════════ */
+Object.assign(ArcFx, {
+  /* 乾 ☰:自動三段推掌,最後一掌把怪推開 */
+  iQian(G, c) {
+    const D = [8, 8, 12];
+    ArcCast.T.qian.forEach((t, i) => G.later.push({ t, fn: () => {
+      G.shoot({ ang: c.aim, dmg: D[i], elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1 + i * 0.2, r: 0.5 + i * 0.1, glyph: '☰', card: 'qian', cast: 'combo', stage: i,
+        onHit: e => G.knock(e, c.aim, i === 2 ? 2 : 0.5) });
+    } }));
+  },
+  /* 坤 ☷:前方隆起一道黃土牆,擋子彈 4 秒 */
+  iKun(G, c) {
+    const pt = arcAhead(G, c.aim, 1.6);
+    ArcCast.wall(G, { x: pt.x, z: pt.z, ang: c.aim, len: 3.6, life: 4, color: 0xc8a050 });
+  },
+  /* 震 ☳:化成閃電穿身衝過一排怪,衝過後每隻再落雷 */
+  iZhen(G, c) {
+    ArcCast.pierce(G, c.aim, 4, 20, { dmg: 18, elem: 'thunder', card: 'zhen',
+      end: hits => G.later.push({ t: 0.12, fn: () => hits.forEach(e => {
+        if (e.hp <= 0 || !G.enemies.includes(e)) return;
+        G.bolt(e.x, e.z - 4, e.x, e.z, ARC_ELEM_COLOR.thunder);
+        G.damage(e, 8, { elem: 'thunder', src: 'card', card: 'zhen' });
+      }) }) });
+  },
+  /* 兌 ☱:毒囊埋在地上,踩到才爆成毒沼 */
+  iDui(G, c) {
+    const pt = arcTargetPoint(G, c.aim, 3);
+    ArcCast.trap(G, { x: pt.x, z: pt.z, r: 1.4, life: 6, arm: 0.3, color: ARC_ELEM_COLOR.poison,
+      trigger: z => G.zone({ x: z.x, z: z.z, r: 1.9, life: 4, tick: 1, color: ARC_ELEM_COLOR.poison, field: true,
+        onEnemy: e => G.damage(e, 6, { elem: 'poison', src: 'card', card: 'dui' }) }) });
+  },
+
+  /* 天崩地裂:一大塊岩石砸出去,打中或到盡頭裂成 5 塊碎石 */
+  icSplit(G, c) {
+    ArcCast.split(G, { ang: c.aim, dmg: 20, elem: 'phys', color: 0xd8b070, speed: 14, life: 0.55, size: 1.4, r: 0.7, card: 'iSplit' }, 5,
+      { dmg: 8, elem: 'phys', color: 0xd8b070, speed: 14, life: 0.4, size: 0.6, card: 'iSplit', spread: 1.6, atEnd: true });
+    G.shake = 0.15;
+  },
+  /* 水火既濟(大招,二段):先降冰雹,接著地火燒起 */
+  icDual(G, c) {
+    const pt = arcTargetPoint(G, c.aim, 4);
+    G._dualPt = pt;
+    G.aoe(pt.x, pt.z, 4.5, 40, { elem: 'ice', card: 'iDual', color: ARC_ELEM_COLOR.ice, onHit: e => G.status(e, 'slow', 2, 0.4) });
+    G.shake = 0.2;
+    G.later.push({ t: ArcCast.T.iDual[1], fn: () => {
+      G.zone({ x: pt.x, z: pt.z, r: 4.5, life: 3.5, tick: 0.5, color: 0xff9a7a, spin: 1.2, field: true,
+        onEnemy: e => G.damage(e, 16, { elem: 'fire', src: 'card', card: 'iDual' }) });
+      G.shake = 0.25;
+    } });
+  },
+  /* 地水師(二段):先立土盾,盾後再射出三道水鞭 */
+  icShi(G, c) {
+    const pt = arcAhead(G, c.aim, 1.4);
+    G.decoy(60, 4, pt);
+    G.spikeFx(pt.x, pt.z, 0xc8a050);
+    G.later.push({ t: ArcCast.T.iShi[1], fn: () => {
+      [-0.3, 0, 0.3].forEach(d => G.shoot({ x: pt.x, z: pt.z, ang: c.aim + d, dmg: 14, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 17,
+        life: 0.5, size: 0.9, pierce: 99, glyph: '☵', card: 'iShi', onHit: e => G.knock(e, c.aim + d, 2) }));
+    } });
+  },
+  /* 山天大畜:躍到鎖定處砸下,落地留下重力場 */
+  icDaxu(G, c) {
+    const pt = arcTargetPoint(G, c.aim, 3.5);
+    const dist = Math.hypot(pt.x - G.p.x, pt.z - G.p.z), ang = Math.atan2(pt.x - G.p.x, pt.z - G.p.z);
+    ArcCast.leap(G, dist > 0.3 ? ang : c.aim, Math.max(0.5, dist), 0.4, 1.8, () => {
+      const x = G.p.x, z = G.p.z;
+      G.aoe(x, z, 1.8, 30, { elem: 'phys', card: 'iDaxu', color: 0xf0d27a });
+      G.spikeFx(x, z, 0xb0a080);
+      G.zone({ x, z, r: 2.4, life: 3, tick: 0.25, color: 0xb0a080, spin: -1.2, field: true,
+        onEnemy: e => G.status(e, 'slow', 0.4, 0.8) });
+      G.shake = 0.2;
+    });
   }
 });
