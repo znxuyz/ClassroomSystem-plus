@@ -382,7 +382,7 @@ const ArcGame = {
     this.enemies = []; this.bullets = []; this.ebullets = []; this.zones = [];
     (this.orbit || []).forEach(o => this.removeMesh(o));
     this.fx = []; this.pickups = []; this.decoys = []; this.orbit = []; this.later = [];
-    this.timeScale = 1; this.bt = 0;
+    this.timeScale = 1; this.bt = 0; this._camPush = 1;
     this.time = 0;
     if (this.opt.save) this.restore(this.opt.save);
     else this.beginFloor(this.opt.floor || 1);
@@ -2493,7 +2493,7 @@ const ArcGame = {
   /* ---------- 畫面 ---------- */
   draw() {
     if (!this.scene) return;
-    const p = this.p, k = this._camK || 1;
+    const p = this.p, k = (this._camK || 1) * (this._camPush || 1);   // _camPush:大招出手時鏡頭推近一下
     /* 鏡頭跟著主角,但不要跑出場地太多 */
     const cx = Math.max(-this.W + 7, Math.min(this.W - 7, p.x)) * 0.85;
     const cz = Math.max(-this.H + 3, Math.min(this.H - 3, p.z)) * 0.6;

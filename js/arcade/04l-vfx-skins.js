@@ -245,24 +245,14 @@
     o = o || {};
     const G = this.G;
     if (!G || !G.camera) return;
-    const mat = new THREE.MeshBasicMaterial({ color, map: o.vignette ? vigTex() : null, transparent: true, depthTest: false, depthWrite: false,
-      blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending, opacity: 0 });
-    const m = new THREE.Mesh(this.plane(), mat);
-    /* 暗下來的那種畫在特效底下:場景變暗,招式本身照樣亮 */
-    m.renderOrder = o.under ? 4 : 99;
-    m.frustumCulled = false;
-    const fin = o.fin == null ? 0.04 : o.fin, dir = new THREE.Vector3();
-    return this.add(m, life, (k, dt, it) => {
-      const cam = G.camera, el = it.max - it.life;
-      cam.getWorldDirection(dir);
-      m.position.copy(cam.position).addScaledVector(dir, 1.0);
-      m.quaternion.copy(cam.quaternion);
-      /* 剛好蓋滿畫面,暗角才會落在畫面邊緣 */
-      const hh = 2 * Math.tan(cam.fov * Math.PI / 360) * 1.04;
-      m.scale.set(hh * cam.aspect, hh, 1);
+    const mat = hudMat(color, o.vignette ? vigTex() : null, o.add);
+    const fin = o.fin == null ? 0.04 : o.fin;
+    /* 剛好蓋滿畫面,暗角才會落在畫面邊緣;暗下來的那種畫在特效底下(場景變暗,招式本身照樣亮) */
+    return hud(mat, life, (k, el, it) => {
       const a = el < fin ? el / fin : Math.pow(it.life / Math.max(0.001, it.max - fin), o.pow || 1.4);
       mat.opacity = op * Math.min(1, a);
-    }, { mat });
+      return { w: 1.02, h: 1.02 };
+    }, o.under ? 4 : 99);
   };
   /* 地上發亮的裂痕,亮一下再慢慢冷成焦黑 */
   const hotCracks = (x, z, r, hot, o) => {
@@ -272,11 +262,160 @@
     V.mark(x, z, { map: o.map || 'cracks', r, color: o.cool || 0x1a1008, alpha: 0.6, normal: true, life: o.life || 2.2, rot, grow: 0.08 });
   };
 
+  /* ═════════ 華麗層(v2.9.9):高價造型常用的演出手法 ═════════
+     鏡頭推近、上下黑邊、速度線、大招名牌、橫向鏡頭光、跟著走的多層光暈、天上落下的火星 */
+  /* 貼在鏡頭前的一張平面(掛在鏡頭底下,鏡頭晃、推近都跟著走)。
+     fn 回傳 {x, y, w, h, rot},單位是畫面寬高的比例(中心 0,0) */
+  const hud = (mat, life, fn, ro, end) => {
+    const G = V.G;
+    if (!G || !G.camera) return null;
+    const cam = G.camera;
+    if (!cam.parent && V.scene) V.scene.add(cam);
+    const m = new THREE.Mesh(V.plane(), mat);
+    m.renderOrder = ro || 98;
+    m.frustumCulled = false;
+    const place = (k, el, it) => {
+      const hh = 2 * Math.tan(cam.fov * Math.PI / 360), hw = hh * cam.aspect;
+      const r = fn(k, el, it, cam) || {};
+      m.position.set((r.x || 0) * hw, (r.y || 0) * hh, -1);
+      m.rotation.set(0, 0, r.rot || 0);
+      m.scale.set((r.w == null ? 1 : r.w) * hw * 1.02, (r.h == null ? 1 : r.h) * hh * 1.02, 1);
+    };
+    const it = V.add(m, life, (k, dt, it) => place(k, it.max - it.life, it), { mat, end, parent: cam });
+    place(0, 0, it);
+    return it;
+  };
+  const hudMat = (color, map, add) => new THREE.MeshBasicMaterial({ color, map: map || null, transparent: true, depthTest: false, depthWrite: false,
+    blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, opacity: 0 });
+  /* 鏡頭推近再拉回(f < 1 是推近) */
+  V.push = function (f, tin, hold, tout) {
+    const G = this.G;
+    if (!G) return;
+    const o = new THREE.Object3D();
+    this.add(o, tin + hold + tout, (k, dt, it) => {
+      const el = it.max - it.life;
+      const a = el < tin ? ease.out(el / tin) : el < tin + hold ? 1 : 1 - ease.out((el - tin - hold) / tout);
+      G._camPush = lerp(1, f, a);
+    }, { end: () => { G._camPush = 1; } });
+  };
+  /* 電影黑邊:上下各滑進一條 */
+  V.letterbox = function (life, h) {
+    const H = h || 0.1;
+    [1, -1].forEach(s => {
+      const mat = hudMat(0x000000);
+      hud(mat, life, (k, el, it) => {
+        const a = el < 0.12 ? ease.out(el / 0.12) : it.life < 0.2 ? it.life / 0.2 : 1;
+        mat.opacity = 0.9;
+        return { y: s * (0.5 - H * a / 2), h: H * a + 0.002 };
+      }, 97);
+    });
+  };
+  /* 速度線:從畫面邊緣往中心集中的一條條光(漫畫的集中線) */
+  let _sl = null;
+  const slTex = () => {
+    if (_sl) return _sl;
+    const S = 512, c = V.canvas(S), g = c.getContext('2d');
+    g.translate(S / 2, S / 2);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 110; i++) {
+      const a = Math.random() * TAU, r0 = S * rand(0.2, 0.36), r1 = S * 0.74, w = rand(0.8, 3.2);
+      g.save(); g.rotate(a);
+      const gr = g.createLinearGradient(r0, 0, r1, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.45, `rgba(255,255,255,${rand(0.25, 0.85).toFixed(2)})`); gr.addColorStop(1, 'rgba(255,255,255,0.15)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(r0, 0); g.lineTo(r1, -w); g.lineTo(r1, w); g.fill(); g.restore();
+    }
+    _sl = new THREE.CanvasTexture(c);
+    return _sl;
+  };
+  V.speedLines = function (color, op, life, o) {
+    o = o || {};
+    const mat = hudMat(color, slTex(), true), rot = Math.random() * TAU;
+    hud(mat, life, (k, el, it, cam) => {
+      mat.opacity = op * Math.min(1, el / 0.04) * (1 - k) * (1 - k);
+      const s = o.out ? lerp(0.95, 1.5, ease.out(k)) : lerp(1.7, 1.05, ease.out(k));
+      return { w: s * 1.25, h: s * 1.25 * cam.aspect, rot: rot + el * (o.spin || 0.4) };
+    }, 96);
+  };
+  /* 大招名牌:一條暗色緞帶從左邊滑進來,上面是招式名 */
+  V.banner = function (text, color, life, o) {
+    o = o || {};
+    const W = 1024, H = 200, c = this.canvas(W, H), g = c.getContext('2d');
+    const hex = '#' + new THREE.Color(color).getHexString();
+    const gr = g.createLinearGradient(0, 0, W, 0);
+    gr.addColorStop(0, 'rgba(8,4,2,0)'); gr.addColorStop(0.18, 'rgba(8,4,2,0.78)'); gr.addColorStop(0.82, 'rgba(8,4,2,0.78)'); gr.addColorStop(1, 'rgba(8,4,2,0)');
+    g.fillStyle = gr; g.fillRect(0, H * 0.16, W, H * 0.68);
+    const ln = g.createLinearGradient(0, 0, W, 0);
+    ln.addColorStop(0, 'rgba(255,255,255,0)'); ln.addColorStop(0.3, hex); ln.addColorStop(0.7, hex); ln.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = ln; g.fillRect(0, H * 0.16, W, 5); g.fillRect(0, H * 0.84 - 5, W, 5);
+    g.font = `bold ${Math.round(H * 0.44)}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = hex; g.shadowBlur = 28; g.fillStyle = '#ffffff';
+    g.fillText(text, W / 2, H / 2 + 3); g.fillText(text, W / 2, H / 2 + 3);
+    g.shadowBlur = 0;
+    if (o.sub) { g.font = `bold ${Math.round(H * 0.16)}px serif`; g.fillStyle = hex; g.fillText(o.sub, W / 2, H * 0.84 + 16); }
+    const tex = new THREE.CanvasTexture(c), mat = hudMat(0xffffff, tex);
+    hud(mat, life, (k, el, it, cam) => {
+      const tin = 0.16, u = Math.min(1, el / tin);
+      mat.opacity = Math.min(u * 1.5, it.life < 0.22 ? it.life / 0.22 : 1);
+      const x = el < tin ? lerp(-0.4, 0, ease.out(u)) : (el - tin) * 0.03;
+      const w = 0.6;
+      return { x, y: o.y == null ? -0.33 : o.y, w, h: w * cam.aspect * H / W };
+    }, 99, () => tex.dispose());
+  };
+  /* 橫向鏡頭光:一條細長的光掃過命中點(高價造型命中時最常見的那一道) */
+  V.streak = function (x, y, z, color, size, life) {
+    const mat = new THREE.SpriteMaterial({ map: this.tex('glow'), color, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+    const s = new THREE.Sprite(mat);
+    s.position.set(x, y, z);
+    s.renderOrder = 27;
+    return this.add(s, life || 0.3, (k) => {
+      const e = ease.out(Math.min(1, k * 3));
+      s.scale.set(size * (1.5 + 6.5 * e), size * 0.16 * (1 - k * 0.5), 1);
+      mat.opacity = (1 - k) * (1 - k) * 0.9;
+    });
+  };
+  /* 跟著東西走的多層光暈:外層大而淡、內層小而亮,會呼吸 */
+  V.halo = function (o) {
+    const layers = o.layers || [[1, 0.5], [0.4, 0.9]];
+    layers.forEach(([sz, op], i) => {
+      const mat = new THREE.SpriteMaterial({ map: this.tex('glow'), color: i === layers.length - 1 && o.hot != null ? o.hot : o.color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+      const s = new THREE.Sprite(mat);
+      s.renderOrder = 22 + i;
+      let t = Math.random() * 6;
+      this.add(s, o.life || 6, (k, dt, it) => {
+        const p = o.track();
+        if (!p) { it.dead = true; return; }
+        t += dt;
+        const el = it.max - it.life;
+        s.position.set(p.x, p.y, p.z);
+        s.scale.setScalar(o.size * sz * (1 + Math.sin(t * (o.pulse || 9) + i) * 0.08));
+        mat.opacity = op * (o.op == null ? 1 : o.op) * Math.min(1, el / 0.08) * (o.fade ? Math.min(1, it.life / o.fade) : 1);
+      });
+    });
+  };
+  /* 從天上落下的火星 / 星屑(只是一陣,不會一直下) */
+  V.rain = function (x, z, o) {
+    const n = V.N(o.n || 30), R = o.r || 4;
+    for (let i = 0; i < n; i++) {
+      V.later(rand(0, o.dur || 0.6), () => {
+        const a = rand(0, TAU), d = Math.sqrt(Math.random()) * R;
+        V.emit({ x: x + Math.sin(a) * d, y: rand(3, 5), z: z + Math.cos(a) * d, vx: o.vx || 0, vy: -rand(4, 7), vz: 0, cell: o.cell || 'spark', stretch: true, color: o.color, color1: o.color1 == null ? o.color : o.color1, size: o.size || 0.35, size1: 0.05, life: rand(0.5, 0.8) });
+      });
+    }
+  };
+  /* 一圈往外擴散、會變細的光環(兩道,有前後) */
+  const shockRings = (x, z, r, color, hot, o) => {
+    o = o || {};
+    V.decal(x, z, { tex: 'ring', r: r, r0: 0.3, color: hot, life: o.life || 0.3, alpha: 0.9, y: o.y });
+    V.later(0.06, () => V.decal(x, z, { tex: 'ring', r: r * 1.5, r0: 0.4, color, life: (o.life || 0.3) * 1.4, alpha: 0.6, y: o.y }));
+  };
+
   /* ═════════ 盧恩 · 戰神 ᛏ:背後浮出一把符文巨劍,掃過整個扇形,劍光後留下殘影 ═════════ */
   const GOLD = 0xffc23a;
   SK.slash = function (G, c) {
     V.gather(G.p.x, 1.1, G.p.z, { color: 0xffc060, n: V.N(14), r: 1.6, dur: 0.08 });
     V.glyph(G.p.x, 2.8, G.p.z - 0.4, 'ᛏ', GOLD, { size: 1.1, life: 0.35, rise: 0.4 });
+    V.speedLines(0xffb040, 0.3, 0.24);
+    V.halo({ track: () => ({ x: G.p.x, y: 1.1, z: G.p.z }), color: 0xff9a20, hot: 0xffe0a0, size: 3, life: 0.3, fade: 0.2 });
   };
   /* 一把實體大劍掃過扇形(戰神、干將共用):劍身、殘影、劍光,停下那一下劈開地面
      c: L(劍長) y col hot edge arc(劍光顏色) flip(反方向掃) sweep(秒) glyph impact(fn(cx, cz)) */
@@ -293,10 +432,18 @@
     const bl = V.form(Object.assign({ shape: 'blade', parent: arm.inner, y: 0.45, s: L, life: 0.34, fin: 0.06, fout: 0.16 }, look));
     V.form({ shape: 'fuller', parent: arm.inner, y: 0.45, z: 0.06, s: L, color: 0xfff6e8, hot: 0xffffff, life: 0.34, fin: 0.06, fout: 0.16, body: 0.9, ov: 0.3, ro: 24 });
     let lastG = -1;
+    /* 劍尖一團多層光暈跟著掃,沿路甩出火星 */
+    const tip = { x, y: Y, z }, tipD = 0.45 + L * 0.86;
+    V.halo({ track: () => (piv.parent ? tip : null), color: c.arc, hot: c.hot, size: 2.2, layers: [[1, 0.45], [0.45, 0.8], [0.18, 1]], life: 0.34, fade: 0.16 });
     holder(piv, 0.34, (k, dt, it) => {
       const el = it.max - it.life, u = Math.min(1, el / sweep), e = ease.out(u);
       const ang = lerp(a0, a1, e);
       piv.rotation.y = ang;
+      tip.x = x + Math.sin(ang) * tipD; tip.z = z + Math.cos(ang) * tipD;
+      if (u < 1) for (let i = 0; i < 3; i++) {
+        const d = rand(0.4, 1) * tipD;
+        V.emit({ x: x + Math.sin(ang) * d, y: Y + rand(-0.15, 0.15), z: z + Math.cos(ang) * d, vx: Math.sin(ang) * rand(1, 4), vy: rand(0.5, 2.5), vz: Math.cos(ang) * rand(1, 4), cell: 'spark', stretch: true, color: 0xffffff, color1: c.arc, size: rand(0.25, 0.45), size1: 0.04, life: rand(0.2, 0.35), drag: 3 });
+      }
       arm.inner.rotation.y = (1 - e) * 0.5 * f;
       const gi = Math.floor(u * 5);
       if (u < 1 && gi !== lastG && V.lk() > 0.6) {
@@ -309,6 +456,8 @@
     bl.it.end = () => { if (piv.parent) piv.parent.remove(piv); };
     V.slashBase({ x, z, ang: o.ang, r: r * 1.02, wide: wide + 0.3, color: c.arc, hot: c.hot, thick: 0.45, dur: sweep, life: 0.4, y: 0.9, tilt: 0.12, sparks: false, flip: c.flip });
     V.slashBase({ x, z, ang: o.ang, r: r * 0.86, wide: wide + 0.2, color: c.hot, hot: 0xfff8f0, thick: 0.1, dur: sweep * 0.9, life: 0.3, y: 1.0, sparks: false, flip: c.flip });
+    /* 劍氣:同一刀再推出去一道更遠、更細的光弧 */
+    V.later(sweep * 0.7, () => V.slashBase({ x, z, ang: o.ang, r: r * 1.35, wide: wide + 0.1, color: c.arc, hot: c.hot, thick: 0.18, dur: sweep * 0.8, life: 0.3, y: 0.7, sparks: false, flip: c.flip }));
     V.later(sweep, () => c.impact(x + Math.sin(o.ang) * r * 0.62, z + Math.cos(o.ang) * r * 0.62, o.ang));
   };
   SG.slash = Object.assign({}, SG.slash, {
@@ -322,6 +471,10 @@
       V.glyph(cx, 0.4, cz, 'ᛏ', 0xffe8a0, { size: 2.2, life: 0.9, rise: 0.1 });
       V.burst(cx, 0.4, cz, { n: V.N(14), cell: 'twinkle', color: 0xffffff, color1: GOLD, speed: 2, up: 3, size: 0.35, life: 1, grav: -2, drag: 2 });
       V.screen(0x402810, 0.12, 0.14, { add: true, vignette: true });
+      V.streak(cx, 0.9, cz, 0xffb040, 1.6, 0.32);
+      shockRings(cx, cz, 1.6, 0xff9020, 0xffe0a0);
+      V.burst(cx, 0.5, cz, { n: V.N(18), cell: 'spark', stretch: true, color: 0xffffff, color1: 0xffa030, speed: 11, up: 3, size: 0.45, life: 0.32, drag: 2.5 });
+      V.later(0.1, () => V.nova(cx, 0.4, cz, { r: 2.6, color: 0xff8a20, hot: 0xffd080, life: 0.3, op: 0.18, flatY: 0.25 }));
       V.kick(0.24);
     } }),
     hit: (e) => {
@@ -355,10 +508,13 @@
     });
     const t0 = V.G.time;
     let t = 0;
+    V.halo({ track: () => (b.dead ? null : { x: b.x, y: 1.05, z: b.z }), color: 0xff7a18, hot: 0xffe8a0, size: 3.6, layers: [[1, 0.4], [0.5, 0.6], [0.2, 0.9]], life: live, pulse: 14 });
     holder(R.outer, live, (k, dt, it) => {
       t += dt;
       if (b.dead) { it.dead = true; return; }
       const ang = Math.atan2(b.vx, b.vz);
+      /* 翅尖甩出的小火星 */
+      if (Math.random() < 0.8) { const sd = Math.random() < 0.5 ? 1 : -1; V.emit({ x: b.x + Math.cos(ang) * sd * 1.4, y: 1.05, z: b.z - Math.sin(ang) * sd * 1.4, vx: -b.vx * 0.2 + rand(-1, 1), vy: rand(0, 1.5), vz: -b.vz * 0.2 + rand(-1, 1), cell: 'spark', stretch: true, color: 0xfff0c0, color1: EMBER, size: 0.3, size1: 0.03, life: 0.3, drag: 2 }); }
       R.outer.position.set(b.x, 1.0 + Math.sin(t * 9) * 0.06, b.z);
       R.outer.rotation.y = ang + Math.PI;
       /* 拍翅:往上收、往下壓,壓下去時快 */
@@ -385,6 +541,8 @@
     V.flash(bx, 1.8, bz, 0xff9020, 1.3, 0.25);
     V.decal(G.p.x, G.p.z, { tex: 'ring', r: 1.6, r0: 0.4, color: SUN, life: 0.35, alpha: 0.5 });
     V.glyph(bx, 2.6, bz - 0.4, '丙', 0xffe0a0, { size: 1, life: 0.35, rise: 0.5 });
+    V.speedLines(0xff9030, 0.28, 0.22, { out: true });
+    V.streak(bx, 1.8, bz, 0xffa040, 1.4, 0.28);
     m.bullets.forEach(b => {
       V.orb(b, { halo: 0, core: 0 });
       firebird(b);
@@ -411,6 +569,10 @@
       V.burst(x, 0.8, z, { n: V.N(16), cell: 'feather', color: 0xfff0c0, color1: 0xff8a30, speed: 5, up: 3, size: 0.5, life: 1, spin: 6, grav: -2, drag: 1.5 });
       V.burst(x, 0.5, z, { n: V.N(20), cell: 'flame', color: 0xffe0a0, color1: EMBER, speed: 4, up: 3, size: 0.7, size1: 0.1, life: 0.5, drag: 2 });
       V.light(x, z, 0xffa040, 3.5, 0.4);
+      V.streak(x, 1.2, z, 0xffa040, 2, 0.35);
+      shockRings(x, z, r, EMBER, 0xffe0a0);
+      V.halo({ track: () => ({ x, y: 1.4, z }), color: 0xff7a18, hot: 0xfff0c0, size: 5, layers: [[1, 0.45], [0.4, 0.8]], life: 0.45, fade: 0.35 });
+      V.rain(x, z, { n: 16, r: r * 1.2, dur: 0.4, color: 0xfff0c0, color1: EMBER, size: 0.3 });
       V.kick(0.2); V.hitstop(0.05);
     }
   });
@@ -430,6 +592,8 @@
     const eyeMat = new THREE.SpriteMaterial({ map: V.tex('glow'), color: dark ? 0xffffff : 0x101018, transparent: true, depthWrite: false, blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending });
     const eye = new THREE.Sprite(eyeMat); eye.scale.setScalar(0.3); eye.position.set(0, 0.28 * S, 0.12); eye.renderOrder = 26; R.inner.add(eye);
     const P = { x: o.x, y: 0.75, z: o.z };
+    /* 白魚一身柔光;黑魚帶一圈紫色的月暈,黑白在畫面上都看得清楚 */
+    V.halo({ track: () => (o.life <= 0 ? null : { x: o.x, y: 0.8, z: o.z }), color: dark ? 0x5040a0 : 0xffe8c0, hot: dark ? 0x9080ff : 0xffffff, size: dark ? 2.2 : 2.4, layers: [[1, dark ? 0.35 : 0.4], [0.4, dark ? 0.4 : 0.7]], life: o.life + 0.2, pulse: 6 });
     V.ribbon({ track: () => (o.life <= 0 ? null : P), color: dark ? 0x1a1a24 : 0xffffff, hot: dark ? 0x2a2a3a : 0xffffff, w: 0.55, n: 20, life: 0.35, ov: dark ? 1 : 0.6 });
     let t = Math.random() * 3;
     holder(R.outer, o.life + 0.2, (k, dt, it) => {
@@ -446,7 +610,9 @@
       fins.forEach((f, i) => { f.rotation.z = Math.sin(t * 9 + i) * 0.3; });
       const back = 0.5;
       P.x = o.x - Math.sin(head) * back; P.z = o.z - Math.cos(head) * back;
-      if (Math.random() < 0.35) {
+      if (Math.random() < 0.3) V.emit({ x: o.x + rand(-0.4, 0.4), y: rand(0.5, 1.1), z: o.z + rand(-0.4, 0.4), vy: 0.6, cell: 'twinkle', color: 0xffffff, color1: dark ? 0x9080ff : 0xffe0a0, size: 0.28, life: 0.4 });
+      if (Math.random() < dt * 3) V.mark(P.x, P.z, { map: 'swirl', r: 0.7, color: dark ? 0x0e0e14 : 0xffffff, alpha: dark ? 0.35 : 0.25, normal: dark, life: 0.8, spin: 2, grow: 0.6 });
+      if (Math.random() < 0.5) {
         if (dark) V.emit({ x: P.x, y: 0.7, z: P.z, cell: 'ink', color: INK, size: 0.5, size1: 1.1, life: 0.6, alpha: 0.55, blend: 1 });
         else V.emit({ x: P.x, y: 0.8, z: P.z, cell: 'wisp', color: 0xffffff, color1: PAPER, size: 0.6, size1: 0.1, life: 0.45, spin: 3 });
       }
@@ -459,6 +625,9 @@
     V.burst(G.p.x, 0.5, G.p.z, { n: V.N(10), cell: 'ink', color: INK, speed: 3, up: 1, size: 0.6, size1: 1.2, life: 0.6, alpha: 0.6, blend: 1 });
     V.burst(G.p.x, 0.6, G.p.z, { n: V.N(10), cell: 'wisp', color: 0xffffff, color1: PAPER, speed: 3, up: 1.5, size: 0.7, life: 0.5, spin: 4 });
     fish.forEach((o, i) => koi(o, i === 1));
+    V.speedLines(0xf0ecff, 0.22, 0.3, { spin: -2 });
+    shockRings(G.p.x, G.p.z, 2.2, 0x6a6a90, 0xffffff);
+    V.streak(G.p.x, 1, G.p.z, 0xe8e0ff, 1.4, 0.3);
     if (SK._icTwoGround) SK._icTwoGround(G);
   };
   /* 地上的太極圖沿用易經檔裡的畫法(見 04h):這裡只畫一圈墨暈 */
@@ -485,6 +654,7 @@
       V.scene.add(flask);
       V.form({ shape: 'flask', parent: flask, s: 1.3, color: 0x9ad8e8, hot: 0xffffff, edge: 0xe0fff0, life: T + 0.02, fin: 0, fout: 0, body: 0.3, rim: 1.6, flow: 0.5, ns: 2, ov: 0.85 });
       V.form({ shape: 'liquid', parent: flask, s: 1.3, color: 0x7ad030, hot: 0xe0ffa0, life: T + 0.02, fin: 0, fout: 0, body: 0.75, rim: 0.8, flow: 4, ns: 5 });
+      V.halo({ track: () => (flask.parent ? flask.position : null), color: 0x70d040, hot: 0xe0ffc0, size: 2.2, layers: [[1, 0.4], [0.4, 0.7]], life: T + 0.05 });
       holder(flask, T, (k) => {
         flask.position.set(lerp(fx, z.x, k), 1 + Math.sin(k * Math.PI) * 2.4 - k * 0.6, lerp(fz, z.z, k));
         flask.rotation.set(k * 7, 0.4, k * 3);
@@ -509,6 +679,15 @@
         if (V.circle) V.circle(x, zz, { school: 'alchemy', r: r * 1.05, color: ACID, life: z.life - 0.2, spin: 0.4, alpha: 0.55 });
         hotCracks(x, zz, r * 0.95, 0xc8ff60, { cool: 0x182808, hot: 1.2, life: z.life });
         V.light(x, zz, 0xa0ff60, 1.4, 0.3);
+        V.streak(x, 0.7, zz, 0xa0f060, 1.5, 0.3);
+        shockRings(x, zz, r * 0.9, 0x60b020, 0xeaffc0);
+        /* 第二波:毒雲往上冒成一朵,酸液再濺一圈 */
+        V.later(0.08, () => {
+          for (let i = 0; i < V.N(10); i++) V.emit({ x: x + rand(-0.5, 0.5), y: 0.4, z: zz + rand(-0.5, 0.5), vx: rand(-0.6, 0.6), vy: rand(2.5, 4), vz: rand(-0.6, 0.6), cell: 'smoke', color: 0xd0ff90, color1: 0x2a4a10, size: 0.8, size1: 2, life: 0.9, alpha: 0.45, blend: 1, drag: 1.5 });
+          const n2 = V.N(14);
+          for (let i = 0; i < n2; i++) { const a = rand(0, TAU); V.emit({ x, y: 0.3, z: zz, vx: Math.sin(a) * rand(4, 6), vy: rand(2, 4), vz: Math.cos(a) * rand(4, 6), cell: 'drop', rot: 0, color: 0xf0ffd0, color1: ACID, size: 0.35, life: 0.5, grav: -16 }); }
+        });
+        V.burst(x, 0.5, zz, { n: V.N(12), cell: 'twinkle', color: 0xffffff, color1: ACID, speed: 4, up: 3, size: 0.3, life: 0.6, grav: -2 });
         V.kick(0.1);
       });
     });
@@ -539,7 +718,10 @@
       /* 五顆星亮起,照五角星的筆順連線 */
       const H = 3.6, R = 1.5, pts = [];
       for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; pts.push([x + Math.sin(a) * R, H + Math.cos(a) * R * 0.5, z - 0.6 + Math.cos(a) * R * 0.3]); }
-      pts.forEach((q, i) => V.later(i * 0.025, () => V.flash(q[0], q[1], q[2], 0xe8f8ff, 1.1, 0.35, 'flare')));
+      pts.forEach((q, i) => V.later(i * 0.025, () => {
+        V.flash(q[0], q[1], q[2], 0xe8f8ff, 1.1, 0.35, 'flare');
+        V.halo({ track: () => ({ x: q[0], y: q[1], z: q[2] }), color: 0x4aa0ff, hot: 0xffffff, size: 1.4, layers: [[1, 0.5], [0.35, 1]], life: 0.3, fade: 0.12, pulse: 20 });
+      }));
       const order = [0, 2, 4, 1, 3, 0];
       for (let i = 0; i < 5; i++) {
         const A = pts[order[i]], B = pts[order[i + 1]];
@@ -553,6 +735,7 @@
         V.scene.add(g);
         V.form({ shape: 'star', parent: g, s: 0.8, color: 0x58b8ff, hot: 0xffffff, edge: 0xffffff, life: fall + 0.02, fin: 0.05, fout: 0, body: 0.55, rim: 1.3, flow: 3, ns: 3, y0: -1, y1: 1 });
         const S = { x, y: H, z: z - 0.6 };
+        V.halo({ track: () => (S.done ? null : S), color: 0x3a8aff, hot: 0xe8f8ff, size: 2.2, layers: [[1, 0.35], [0.45, 0.55], [0.18, 0.9]], life: fall + 0.05 });
         V.ribbon({ track: () => (S.done ? null : S), color: SKY, hot: 0xffffff, w: 1.1, n: 14, life: 0.25 });
         holder(g, fall, (k) => {
           const e = ease.in(k);
@@ -581,6 +764,15 @@
       V.debris(x, 0.4, z, { kind: 'shard', n: 6, color: 0xc8ecff, speed: 4.5, up: 5, size: 0.15 });
       V.light(x, z, 0x9ad8ff, 2, 0.3);
       V.screen(0x102040, 0.15, 0.16, { add: true, vignette: true });
+      V.streak(x, 0.8, z, 0x8ad0ff, 1.8, 0.35);
+      V.speedLines(0x9ad8ff, 0.25, 0.25, { out: true });
+      shockRings(x, z, 2, 0x3a90e0, 0xe0f4ff);
+      /* 五道星光柱從碎星落點立起來 */
+      for (let i = 0; i < 5; i++) {
+        const a = i / 5 * TAU + 0.3, px = x + Math.sin(a) * 2.2, pz = z + Math.cos(a) * 2.2;
+        V.later(0.12 + i * 0.03, () => { V.beam(px, 0, pz, px, 3.2, pz, { w: 0.22, color: SKY, hot: 0xffffff, life: 0.3, grow: 0.05, noise: 0.15, scroll: 4, fade: 0.5 }); V.flash(px, 0.3, pz, 0xc8ecff, 1, 0.25, 'flare'); });
+      }
+      V.rain(x, z, { n: 14, r: 2.6, dur: 0.5, cell: 'star', color: 0xffffff, color1: SKY, size: 0.3 });
       V.kick(0.18); V.hitstop(0.06);
     }
   });
@@ -589,7 +781,12 @@
   const FIRE = 0xff7a20;
   SK.acSunThrone = function (G, c, m) {
     const x = G.p.x, z = G.p.z, DROP = 0.32, H0 = 8, H1 = 2.4;
-    V.screen(0x08040a, 0.75, 1.1, { vignette: true, under: true, fin: 0.06, pow: 2 });
+    V.screen(0x08040a, 0.85, 1.3, { vignette: true, under: true, fin: 0.06, pow: 2 });
+    /* 大招演出:電影黑邊、招式名牌、鏡頭推近,太陽落地那一下再彈回去 */
+    V.letterbox(1.5, 0.09);
+    V.banner('烈日王座', 0xffa040, 1.4, { sub: '占星 · 大招' });
+    V.push(0.84, 0.26, 0.04, 0.35);
+    V.speedLines(0xffb050, 0.4, 0.36);
     /* 王座:十二道火柱一根接一根升起 */
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * TAU;
@@ -614,6 +811,7 @@
         anim: (k, el, mm) => { mm.scale.y = mm.scale.x * (1 + Math.sin(el * 30 + i) * 0.15); } });
     }
     V.flash(x, H0, z, 0xff9030, 4, DROP + 0.1);
+    V.halo({ track: () => (sun.parent ? sun.position : null), color: 0xff6a10, hot: 0xfff0c0, size: 5.5, layers: [[1, 0.22], [0.5, 0.35], [0.25, 0.6]], life: DROP + 0.05, pulse: 18 });
     holder(sun, DROP, (k, dt) => {
       const e = ease.in(k);
       sun.position.set(x, lerp(H0, H1, e) - (k > 0.85 ? (k - 0.85) / 0.15 * 1.6 : 0), z);
@@ -635,6 +833,13 @@
       V.light(x, z, 0xffa040, 2.5, 1);
       /* 每隻怪腳下噴出一根火柱 */
       G.enemies.forEach((e, i) => { if (e.spawn <= 0) V.later(0.03 + i * 0.02, () => { V.wall(e.x, e.z, { r0: 0.2, r1: 0.6, h: 3.2, color: FIRE, hot: 0xffe0a0, life: 0.5, rise: 0.05, scroll: 6, op: 0.55, hShrink: true }); V.flash(e.x, 0.8, e.z, 0xffc060, 2, 0.25); }); });
+      V.streak(x, 1.4, z, 0xff9a30, 4, 0.5);
+      V.speedLines(0xffc060, 0.45, 0.4, { out: true });
+      shockRings(x, z, 6, FIRE, 0xfff0c0, { life: 0.45 });
+      V.halo({ track: () => ({ x, y: 1.6, z }), color: 0xff5a10, hot: 0xffc060, size: 8, layers: [[1, 0.2], [0.4, 0.35]], life: 0.7, fade: 0.55 });
+      /* 餘震:再一波熱浪,天上落下一陣火星 */
+      V.later(0.22, () => { V.nova(x, 0.6, z, { r: 11, color: 0xff5010, hot: 0xffa040, life: 0.5, op: 0.18, flatY: 0.3 }); V.kick(0.25); });
+      V.rain(x, z, { n: 40, r: 7, dur: 0.9, color: 0xfff0c0, color1: FIRE, size: 0.4 });
       V.kick(0.5); V.hitstop(0.1, 0.9);
     });
     /* 火海:地上一圈慢慢轉的火 */
@@ -653,6 +858,8 @@
   const STEEL = 0xbfd0ff, STEEL_HOT = 0xf4f8ff;
   SK.gzGeng = function (G, c) {
     V._gengN = 1;   // 第一段已經在出手時掃過了
+    /* 一、二、三:三段各亮一個小字,玩家看得出這招還沒打完 */
+    ['一', '二', '三'].forEach((ch, i) => V.later([0, 0.22, 0.5][i], () => V.glyph(G.p.x + 1.7, 1.5, G.p.z + 0.2, ch, i === 2 ? 0xffffff : 0xc8d8ff, { size: i === 2 ? 1 : 0.8, life: 0.3, rise: 0.3 })));
     V.gather(G.p.x, 1.1, G.p.z, { color: STEEL, n: V.N(12), r: 1.5, dur: 0.08 });
     V.glyph(G.p.x, 2.8, G.p.z - 0.4, '庚', 0xe6eeff, { size: 1.1, life: 0.35, rise: 0.4 });
   };
@@ -674,6 +881,9 @@
           const el = it.max - it.life, d = ease.out(Math.min(1, el / 0.1)) * (L - 2.2);
           R.outer.position.set(x + sx * d, 1.0, z + sz * d);
         });
+        V.speedLines(0xc8d8ff, 0.3, 0.22);
+        V.push(0.93, 0.06, 0.04, 0.2);
+        V.halo({ track: () => (R.outer.parent ? { x: R.outer.position.x + sx * 2.3, y: 1, z: R.outer.position.z + sz * 2.3 } : null), color: 0x6a8ae0, hot: 0xffffff, size: 2.2, layers: [[1, 0.45], [0.3, 1]], life: 0.3, fade: 0.15 });
         V.beam(x, 1, z, x + sx * L, 1, z + sz * L, { w: 0.5, color: 0x6a8ae0, hot: 0xeef4ff, life: 0.22, grow: 0.08, noise: 0.3, scroll: -10 });
         for (let i = 0; i < 3; i++) V.later(0.03 + i * 0.035, () => {
           const d = 1.6 + i * 1.2;
@@ -684,6 +894,8 @@
           V.debris(x + sx * (L - 0.6), 0.3, z + sz * (L - 0.6), { n: 8, ang: a, spread: 0.8, color: 0x7a8090, speed: 8, up: 4, size: 0.2 });
           V.glyph(x + sx * 2.2, 0.4, z + sz * 2.2, '劍', 0xe6eeff, { size: 2, life: 0.8, rise: 0.1 });
           V.screen(0x20304a, 0.14, 0.16, { add: true, vignette: true });
+          V.streak(x + sx * (L - 0.6), 1, z + sz * (L - 0.6), 0xa8c8ff, 1.8, 0.35);
+          shockRings(x + sx * (L - 0.6), z + sz * (L - 0.6), 1.6, 0x6a8ae0, 0xeef4ff);
           V.hitstop(0.08, 0.9);
         });
         return;
@@ -707,6 +919,7 @@
     V.scene.add(g);
     const R = flat(0, 0, 0, 0, g);
     V.form({ shape: 'blade', parent: R.inner, y: -0.3, s: 1.5, color: 0x6a90d8, hot: 0xf0f6ff, edge: 0xffffff, life: 3, fin: 0.08, fout: 0, body: 0.55, rim: 1.3, flow: 5, ns: 3 });
+    V.halo({ track: () => (b.dead || b.done ? null : { x: b.x, y: 0.9, z: b.z }), color: 0x5a80e0, hot: 0xf0f6ff, size: 2, layers: [[1, 0.4], [0.35, 0.8]], life: 3, pulse: 16 });
     V.ribbon({ track: () => (b.dead || b.done ? null : { x: b.x, y: 0.9, z: b.z }), color: MOYE, hot: 0xffffff, w: 0.7, n: 18, life: 0.25 });
     let t = 0, wasBack = false;
     holder(g, 3, (k, dt, it) => {
@@ -715,7 +928,8 @@
         if (b.done) {
           /* 回到手上:一圈銀光收進主角身上 */
           V.flash(G.p.x, 1, G.p.z, 0xc8dcff, 1.3, 0.2, 'flare');
-          V.decal(G.p.x, G.p.z, { tex: 'ring', r: 1.1, r0: 0.3, color: MOYE, life: 0.25, alpha: 0.7 });
+          shockRings(G.p.x, G.p.z, 1.2, 0x5a80e0, 0xe8f0ff);
+          V.streak(G.p.x, 1, G.p.z, 0xc8dcff, 1.2, 0.25);
         }
         it.dead = true; return;
       }
@@ -726,6 +940,7 @@
         V.flash(b.x, 0.9, b.z, 0xc8dcff, 1.2, 0.18, 'flare');
         V.decal(b.x, b.z, { tex: 'ring', r: 0.9, r0: 0.1, color: MOYE, life: 0.22, alpha: 0.7 });
       }
+      if (Math.random() < 0.7) { const a = t * 26 * (b.side || 1); V.emit({ x: b.x + Math.sin(a) * 0.9, y: 0.9, z: b.z + Math.cos(a) * 0.9, vx: Math.cos(a) * 3, vz: -Math.sin(a) * 3, vy: 0.5, cell: 'spark', stretch: true, color: 0xffffff, color1: MOYE, size: 0.28, size1: 0.03, life: 0.2, drag: 3 }); }
       if (Math.random() < 0.6) V.emit({ x: b.x + rand(-0.3, 0.3), y: rand(0.7, 1.1), z: b.z + rand(-0.3, 0.3), cell: 'twinkle', color: 0xffffff, color1: MOYE, size: 0.3, life: 0.35 });
     });
   };
@@ -755,6 +970,8 @@
       V.mark(z.x, z.z, { map: 'swirl', r: z.r * 1.05, color: 0x0a2a58, alpha: 0.7, normal: true, life: L, spin: -7, grow: 0.15 });
       V.mark(z.x, z.z, { map: 'swirl', r: z.r * 0.95, color: 0x60b0ff, alpha: 0.7, life: L, spin: -9, grow: 0.15, rot: 1 });
       V.mark(z.x, z.z, { map: 'swirl', r: z.r * 0.6, color: FOAM, alpha: 0.6, life: L, spin: -13, grow: 0.15, rot: 2 });
+      V.speedLines(0x8ac8ff, 0.22, Math.min(0.6, z.life), { spin: -3 });
+      V.halo({ track: () => ({ x: z.x, y: 0.4, z: z.z }), color: 0x1a60c0, hot: 0x9ad8ff, size: z.r * 2.2, layers: [[1, 0.3], [0.35, 0.5]], life: L, fade: 0.25, pulse: 5 });
       V.wall(z.x, z.z, { r0: z.r * 0.2, r1: z.r * 0.95, h: 1.1, top: 0.3, color: SEA, hot: FOAM, life: L, op: 0.4, twist: -3, scroll: 3, spin: -4, rep: 8, fin: 0.12, fade: 0.25 });
     }, tick: (z, dt) => {
       /* 白浪沿著螺旋往中心捲 */
@@ -790,6 +1007,10 @@
       V.mark(x, z, { map: 'swirl', r: r, color: 0x2a6ab0, alpha: 0.4, life: 1.2, spin: -2, grow: 0.2 });
       V.nova(x, 0.5, z, { r: r * 1.1, color: SEA, hot: 0xa0d8ff, life: 0.3, op: 0.3, flatY: 0.4 });
       V.glyph(x, 1.2, z, '鯤', FOAM, { size: 2.2, life: 0.8, rise: 0.5 });
+      V.streak(x, 1.2, z, 0x8ad0ff, 2, 0.4);
+      shockRings(x, z, r, SEA, FOAM);
+      V.halo({ track: () => ({ x, y: 1.5, z }), color: 0x2a78d8, hot: 0xd8f0ff, size: 5, layers: [[1, 0.35], [0.4, 0.6]], life: 0.6, fade: 0.45 });
+      V.rain(x, z, { n: 18, r: r * 1.3, dur: 0.6, cell: 'drop', color: 0xffffff, color1: 0x60b0ff, size: 0.35 });
       V.kick(0.2); V.hitstop(0.05);
     }
   });
