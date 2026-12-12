@@ -29,7 +29,10 @@ const ArcCast = {
     scorpio: [0, 0.16, 0.32],
     taurus: 0.5,
     aNova: [0, 1.4],
-    aTide: [0, 0.45]
+    aTide: [0, 0.45],
+    gzHeWood: [0, 0.22, 0.44],
+    gzQiHeaven: [0, 0.4, 0.8],
+    gzQiHuman: [0, 0.4, 0.8]
   },
 
   /* 反彈彈:打中後找下一隻還沒打過的怪彈過去,最多 n 次,每次傷害乘 k */
@@ -689,4 +692,114 @@ Object.assign(ArcFx, {
       } });
     }
   });
+})();
+
+/* 撞牆反彈:子彈碰到牆或柱子就照鏡面反射彈回來,最多 n 次;每彈一次可以再打同一隻怪 */
+ArcCast.rebound = function (G, o, n) {
+  const b = G.shoot(Object.assign({ ignoreWalls: true, cast: 'rebound' }, o, {
+    steer: (b, dt) => {
+      const nx = b.x + b.vx * dt, nz = b.z + b.vz * dt;
+      if (!G.blocked(nx, nz, 0.05)) return;
+      if ((b.rb || 0) >= n) { b.done = true; return; }
+      const bx = G.blocked(nx, b.z, 0.05), bz = G.blocked(b.x, nz, 0.05);
+      if (bx || !bz) b.vx = -b.vx;
+      if (bz || !bx) b.vz = -b.vz;
+      if (!bx && !bz) {
+        /* 撞到圓柱:沿柱心法線反射 */
+        const pl = (G.pillars || []).find(q => Math.hypot(nx - q.x, nz - q.z) < q.r + 0.05);
+        if (pl) {
+          const a = Math.atan2(b.x - pl.x, b.z - pl.z), ux = Math.sin(a), uz = Math.cos(a);
+          const vx0 = -b.vx, vz0 = -b.vz, d = vx0 * ux + vz0 * uz;
+          b.vx = vx0 - 2 * d * ux; b.vz = vz0 - 2 * d * uz;
+        }
+      }
+      b.ang = Math.atan2(b.vx, b.vz);
+      b.rb = (b.rb || 0) + 1;
+      b.hit.clear();
+      if (o.onRebound) o.onRebound(b);
+      if (b.onRebound) b.onRebound(b);
+    } }));
+  return b;
+};
+
+/* ═════════ 天干地支 ═════════ */
+Object.assign(ArcFx, {
+  /* 丁火(持續光束):燭龍睜眼吐出 1.5 秒火光,左右掃過前方 6 格,同一隻怪每 0.25 秒 5 點 */
+  gzDing(G, c) {
+    gzFlow(G, c);
+    ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1.5, len: 6, w: 1, dmg: 5, cd: 0.25, elem: 'fire', card: 'ding', color: GZ_C.fire });
+  },
+  /* 午火(穿身):天馬穿過一排怪衝 4.5 格,沿路 16 點,身後留下 2 秒火路;移速 +40% 3 秒 */
+  gzHorse(G, c) {
+    gzFlow(G, c);
+    const x0 = G.p.x, z0 = G.p.z;
+    ArcCast.pierce(G, c.aim, 4.5, 20, { dmg: 16, elem: 'fire', card: 'horse',
+      end: () => {
+        const L = Math.hypot(G.p.x - x0, G.p.z - z0);
+        for (let d = 0.6; d < L; d += 1.1) {
+          G.zone({ x: x0 + Math.sin(c.aim) * d, z: z0 + Math.cos(c.aim) * d, r: 0.7, life: 2, tick: 0.5, color: GZ_C.fire, field: true, horseTrail: true,
+            onEnemy: e => G.damage(e, 4, { elem: 'fire', src: 'card', card: 'horse', noCrit: true }) });
+        }
+      } });
+    G.buff('horse', 3, { speed: 0.4, icon: '午' });
+  },
+  /* 戌土(印記):天狗追咬 20 點並易傷 3 秒;咬痕會在這隻怪下一次受傷時炸開 18 點(3 秒沒挨打就自己炸) */
+  gzDog(G, c) {
+    gzFlow(G, c);
+    gzBeast(G, c.aim, { dmg: 20, elem: 'dark', color: 0x9a7ad8, speed: 13, homing: true, glyph: '犬', card: 'dog',
+      onHit: e => {
+        G.status(e, 'vuln', 3, 0.2);
+        if (e.hp <= 0) return;
+        const mz = ArcCast.mark(G, e, { dur: 3, color: 0x9a7ad8, boom: z => {
+          if (z.lost) return;
+          G.aoe(z.x, z.z, 1.5, 18, { elem: 'dark', card: 'dog' });
+        } });
+        if (!mz) return;
+        mz.tag = 'dog';
+        const hp0 = e.hp, a0 = mz.anim;
+        mz.anim = (z, dt) => {
+          if (a0) a0(z, dt);
+          if (!z.trig && !z.lost && e.hp < hp0 - 0.5) { z.trig = true; z.life = Math.min(z.life, 0.001); }
+        };
+      } });
+  },
+  /* 乙庚合・萬劍歸宗(反彈):8 把飛劍射向四面八方,撞到牆會彈回來 2 次,各 16 點穿透 */
+  gcHeMetal(G, c) {
+    gzFlow(G, c);
+    for (let i = 0; i < 8; i++) {
+      ArcCast.rebound(G, { ang: c.aim + i * Math.PI / 4, dmg: 16, elem: 'phys', color: GZ_C.metal, speed: 16, pierce: 99, life: 1.6,
+        size: 0.8, glyph: '劍', card: 'gzHeMetal' }, 2);
+    }
+  },
+  /* 丁壬合・萬木森羅(三段):左排、右排木刺先後破土,最後正中一排最長的 30 點 */
+  gcHeWood(G, c) {
+    gzFlow(G, c);
+    const [t1, t2, t3] = ArcCast.T.gzHeWood, x = G.p.x, z = G.p.z;
+    const line = (d, n, dmg) => arcSpikeLine(G, x, z, c.aim + d, n, dmg,
+      { color: GZ_C.wood, elem: 'phys', card: 'gzHeWood', onHit: e => G.status(e, 'slow', 2, 0.5) });
+    G.later.push({ t: t1, fn: () => line(-0.4, 6, 16) });
+    G.later.push({ t: t2, fn: () => line(0.4, 6, 16) });
+    G.later.push({ t: t3, fn: () => { line(0, 9, 30); G.shake = 0.2; } });
+  }
+});
+(() => {
+  const baseQi = ArcFx.gcQi;
+  ArcFx.gcQi = function (G, c) {
+    if (c.def.id !== 'gzQiHuman') return baseQi(G, c);
+    /* 人中三奇(三段):北冥巨浪推開全場 40 點 → 鯤化為鵬,回 20 血、得 20 護盾 → 6 把莫邪飛劍追擊各 22 點 */
+    gzFlow(G, c);
+    const id = c.def.id, [, t2, t3] = ArcCast.T.gzQiHuman;
+    G.enemies.slice().forEach(e => {
+      if (e.spawn > 0) return;
+      G.damage(e, 40, { elem: 'water', src: 'card', card: id });
+      if (e.hp > 0) { G.status(e, 'wet', 4, 0.3); G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 3); }
+    });
+    G.shock(G.p.x, G.p.z, 12, GZ_C.water);
+    G.shake = 0.35;
+    G.later.push({ t: t2, fn: () => { G.heal(20); G.addShield(20); } });
+    for (let i = 0; i < 6; i++) {
+      G.later.push({ t: t3 + i * 0.06, fn: () => gzBeast(G, c.aim + i * Math.PI / 3, { dmg: 22, elem: 'phys', color: GZ_C.metal,
+        homing: true, speed: 13, life: 2, size: 0.8, glyph: '劍', card: id }) });
+    }
+  };
 })();

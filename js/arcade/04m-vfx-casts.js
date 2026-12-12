@@ -1151,3 +1151,175 @@
     }
   });
 })();
+
+/* ═════════ 天干地支:配合新出手方式的長相(黃符、朱紅、金、大字光影) ═════════ */
+(() => {
+  if (typeof ArcVfx === 'undefined' || !ArcVfx.gz) return;
+  const V = ArcVfx, SK = ArcVfxSkill, Z = V.gz, C = Z.C, TAU = Math.PI * 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const rings = (x, z, r, c, h, o) => V.shockRings && V.shockRings(x, z, r, c, h, o);
+  const GOLD = Z.GOLD, VERM = Z.VERM, DOG = 0x9a7ad8;
+  const base = {};
+  ['gzDing', 'gzHorse', 'gzDog', 'gcHeMetal', 'gcHeWood', 'gcQi'].forEach(k => { base[k] = SK[k]; });
+  const call = (k, G, c, m) => { if (base[k]) try { base[k](G, c, m); } catch (e) { console.warn('vfx', k, e); } };
+  const alive = (G, e) => e && e.hp > 0 && G.enemies.includes(e);
+  const big = (x, z, ch, color, o) => {
+    o = o || {};
+    const size = o.size || 2.2, life = o.life || 0.6, y = o.y || 1.8;
+    V.sprite(Z.charTex(ch), x, y, z, { add: true, color, w: size, h: size, life, update: (k, dt, s, it) => {
+      s.scale.setScalar(size * (0.7 + 0.4 * Math.min(1, k / 0.2)));
+      it.mat.opacity = Math.min(1, k / 0.1) * (k > 0.5 ? (1 - k) / 0.5 : 1);
+    } });
+  };
+
+  Object.assign(SK, {
+    /* 丁火 · 燭龍(光束):燭龍的巨眼在身後睜開,吐出一道左右掃的火光,地上燒出一道焦痕 */
+    gzDing(G, c, m) {
+      const z = m.zones.find(q => q.cast === 'beam');
+      Z.shadow(G.p.x, G.p.z, '燭', C.fire, { follow: true, size: 3, life: 1.8 });
+      Z.fu(G.p.x, G.p.z, '丁', { follow: true, dx: -0.7, life: 0.8 });
+      if (!z) return;
+      const live = z.max + 0.1;
+      const ends = () => {
+        if (z.life <= -0.1) return null;
+        const a = z.ang;
+        return [G.p.x + Math.sin(a) * 0.5, 1, G.p.z + Math.cos(a) * 0.5, G.p.x + Math.sin(a) * z.len, 0.8, G.p.z + Math.cos(a) * z.len];
+      };
+      const e0 = ends();
+      V.beam(e0[0], e0[1], e0[2], e0[3], e0[4], e0[5], { w: 1.3, color: C.fire, hot: 0xffe0a0, life: live, grow: 0.08, noise: 1, scroll: -18, track: ends, fade: 0.2, op: 0.85 });
+      V.beam(e0[0], e0[1], e0[2], e0[3], e0[4], e0[5], { w: 0.45, color: 0xfff0c0, hot: 0xffffff, life: live, grow: 0.06, scroll: -26, track: ends, fade: 0.2 });
+      V.halo({ track: () => { const p = ends(); return p ? { x: p[0], y: 1, z: p[2] } : null; }, color: C.fire, hot: 0xfff0c0, size: 2, layers: [[1, 0.3], [0.4, 0.8]], life: live, pulse: 10 });
+      V.halo({ track: () => { const p = ends(); return p ? { x: p[3], y: 0.6, z: p[5] } : null; }, color: VERM, hot: 0xffe0a0, size: 2.2, layers: [[1, 0.3], [0.4, 0.7]], life: live, pulse: 14 });
+      V.light(G.p.x, G.p.z, C.fire, 2, live);
+      let acc = 0;
+      z.vfxTick = (zz, dt) => {
+        const p = ends();
+        if (!p) return;
+        acc += dt;
+        if (acc < 0.04) return;
+        acc = 0;
+        V.emit({ x: p[3] + rand(-0.3, 0.3), y: 0.3, z: p[5] + rand(-0.3, 0.3), vy: rand(1.5, 3), cell: 'flame', color: 0xffe0a0, color1: C.fire, size: 0.8, size1: 0.1, life: 0.45, rot: 0 });
+        V.mark(p[3], p[5], { map: 'scorch', r: 0.7, color: 0x1a0804, alpha: 0.4, normal: true, life: 1.6 });
+        const k = rand(0.2, 1);
+        V.emit({ x: p[0] + (p[3] - p[0]) * k, y: 0.9, z: p[2] + (p[5] - p[2]) * k, vy: rand(0.5, 1.5), cell: 'spark', color: 0xffffff, color1: C.fire, size: 0.3, life: 0.35 });
+      };
+    },
+
+    /* 午火 · 天馬(穿身):化成一匹火焰天馬穿過怪群,蹄下留一條燒著的火路 */
+    gzHorse(G, c) {
+      const d = G.p.dash, on = () => (G.p.dash === d && d ? { x: G.p.x, y: 0.8, z: G.p.z } : null);
+      Z.fu(G.p.x, G.p.z, '午', { follow: true, dx: -0.7, life: 0.7 });
+      V.ribbon({ track: on, color: C.fire, hot: 0xfff0c0, w: 1.1, n: 16, life: 0.35 });
+      V.halo({ track: on, color: C.fire, hot: 0xfff0c0, size: 2.4, layers: [[1, 0.3], [0.4, 0.8]], life: 0.4 });
+      V.sprite(Z.charTex('馬'), G.p.x, 1.4, G.p.z, { add: true, color: 0xffa060, w: 2.2, h: 2.2, life: 0.45, update: (k, dt, s, it) => {
+        const p = on();
+        if (p) s.position.set(p.x, 1.4, p.z);
+        it.mat.opacity = 0.8 * (1 - k);
+      } });
+      V.aura({ life: 0.3, every: 0.015, track: on, fn: (x, z) => V.emit({ x: x + rand(-0.3, 0.3), y: 0.3, z: z + rand(-0.3, 0.3), vy: rand(1, 2.5), cell: 'flame', color: 0xffe0a0, color1: C.fire, size: 0.8, size1: 0.1, life: 0.45, rot: 0 }) });
+      V.later(0.3, () => G.zones.filter(q => q.horseTrail && !q._v).forEach(q => {
+        q._v = 1;
+        V.mark(q.x, q.z, { map: 'scorch', r: 0.9, color: 0x1a0804, alpha: 0.5, normal: true, life: q.life + 0.5 });
+        q.vfxTick = (qq, dt) => { if (Math.random() < dt * 10) V.emit({ x: qq.x + rand(-0.5, 0.5), y: 0.1, z: qq.z + rand(-0.5, 0.5), vy: rand(1, 2), cell: 'flame', color: 0xffe0a0, color1: C.fire, size: 0.6, size1: 0.05, life: 0.5, rot: 0 }); };
+      }));
+      if (d) {
+        const old = d.end;
+        d.end = () => {
+          if (old) old();
+          V.flash(G.p.x, 0.9, G.p.z, 0xfff0c0, 2.4, 0.12);
+          rings(G.p.x, G.p.z, 1.6, C.fire, 0xfff0c0, { y: 0.4 });
+          V.kick(0.12);
+        };
+      }
+    },
+
+    /* 戌土 · 天狗(印記):天狗咬下去留一枚紫月牙印,這隻怪下一次挨打時月牙裂開炸出月蝕 */
+    gzDog(G, c, m) {
+      call('gzDog', G, c, m);
+      V.aura({ life: 1.9, every: 0.03, follow: false, x: 0, z: 0, fn: () => {
+        G.zones.filter(z => z.tag === 'dog' && !z._v).forEach(z => {
+          z._v = 1;
+          const t = z.target, on = () => (alive(G, t) && z.life > 0 ? { x: t.x, z: t.z } : null), life = z.life;
+          V.glyph(z.x, 2, z.z, '戌', 0xe8d8ff, { size: 0.8, life, rise: 0, track: on });
+          V.decal(z.x, z.z, { tex: 'ring', r: 1, r0: 0.75, color: DOG, life, hold: true, spin: 3, alpha: 0.7, track: on });
+          V.aura({ life, every: 0.2, follow: false, x: 0, z: 0, fn: () => { const p = on(); if (p) V.emit({ x: p.x, y: 1.4, z: p.z, cell: 'moon', color: 0xe8d8ff, color1: DOG, size: 0.6, size1: 0.9, life: 0.35, spin: 4, alpha: 0.7 }); } });
+          z.onBoom = zz => {
+            if (zz.lost) return;
+            V.emit({ x: zz.x, y: 1.2, z: zz.z, cell: 'moon', color: 0xffffff, color1: DOG, size: 2.4, size1: 0.6, life: 0.4, spin: 10 });
+            V.emit({ x: zz.x, y: 0.9, z: zz.z, cell: 'glow', color: 0x000000, size: 2.2, size1: 0.3, life: 0.2, blend: 1, alpha: 0.8 });
+            V.nova(zz.x, 0.9, zz.z, { r: 1.7, color: DOG, hot: 0xf0e8ff, life: 0.3 });
+            rings(zz.x, zz.z, 1.7, DOG, 0xf0e8ff, { y: 0.5 });
+            big(zz.x, zz.z, '犬', DOG, { size: 1.8, life: 0.45, y: 2 });
+            V.kick(0.12);
+            V.hitstop(0.04);
+          };
+        });
+      } });
+    },
+
+    /* 萬劍歸宗(反彈):八把飛劍射出去,撞牆時迸出火花彈回來,彈越多次越亮 */
+    gcHeMetal(G, c, m) {
+      call('gcHeMetal', G, c, m);
+      rings(G.p.x, G.p.z, 2.4, C.metal, 0xffffff, { y: 0.6 });
+      m.bullets.forEach(b => {
+        V.ribbon({ track: () => (b.dead || b.done || !G.bullets.includes(b) ? null : { x: b.x, y: 0.8, z: b.z }), color: 0x8ab0ff, hot: 0xffffff, w: 0.35, n: 12, life: 0.2 });
+        b.onRebound = bb => {
+          V.flash(bb.x, 0.8, bb.z, 0xffffff, 1.2 + bb.rb * 0.4, 0.1);
+          V.burst(bb.x, 0.8, bb.z, { n: 8, cell: 'spark', stretch: true, color: 0xffffff, color1: 0x8ab0ff, speed: 6, size: 0.4, life: 0.22 });
+          V.mark(bb.x, bb.z, { map: 'cracks', r: 0.5, color: 0x202030, alpha: 0.4, normal: true, life: 1 });
+          if (bb.rb === 2) V.glyph(bb.x, 1.6, bb.z, '劍', 0xe8f0ff, { size: 0.8, life: 0.4, rise: 0.4 });
+        };
+      });
+    },
+
+    /* 萬木森羅(三段):左一排、右一排竹林先後破土,最後正中一排最長最粗 */
+    gcHeWood(G, c) {
+      const [t1, t2, t3] = ArcCast.T.gzHeWood, x = G.p.x, z = G.p.z;
+      Z.shadow(x, z, '木', C.wood, { follow: true, life: 1.2 });
+      Z.fu(x, z, '合', { follow: true, dx: -0.7, life: 0.8 });
+      Z.ground(Z.wuxingTex(), x, z, { r: 2.4, r0: 0.8, life: 1.1, spin: 1, color: C.wood });
+      [[t1, -0.4], [t2, 0.4], [t3, 0]].forEach(([t, d], i) => V.later(t + 0.02, () => {
+        const a = c.aim + d, L = i === 2 ? 8 : 5.6;
+        V.tele(x + Math.sin(a) * 0.6, z + Math.cos(a) * 0.6, { shape: 'line', ang: a, len: L, w: i === 2 ? 1.2 : 0.8, color: C.wood, dur: 0.06, hold: 0.25, op: 0.6 });
+        V.glyph(x + Math.sin(a) * 1.5, 1.6, z + Math.cos(a) * 1.5, ['甲', '乙', '森'][i], i === 2 ? 0xd8ffd0 : 0xa8f0b0, { size: i === 2 ? 1.2 : 0.8, life: 0.45, rise: 0.4 });
+        if (i === 2) {
+          V.later(0.35, () => { const ex = x + Math.sin(a) * L * 0.8, ez = z + Math.cos(a) * L * 0.8; rings(ex, ez, 1.6, C.wood, 0xeaffd8); V.burst(ex, 0.6, ez, { n: V.N(14), cell: 'leaf', color: 0xeaffd8, color1: C.wood, speed: 4, up: 3, size: 0.4, life: 0.9, spin: 6, grav: -4 }); });
+          V.kick(0.16);
+        }
+      }));
+    },
+
+    /* 人中三奇(三段):北冥巨浪 → 鯤化為鵬(金色羽翼護身) → 莫邪六劍出鞘 */
+    gzQiHuman(G, c, m) {
+      call('gcQi', G, c, m);
+      const [, t2, t3] = ArcCast.T.gzQiHuman;
+      V.later(t2 + 0.02, () => {
+        big(G.p.x, G.p.z - 0.5, '鵬', GOLD, { size: 3, life: 0.8, y: 2.6 });
+        V.wall(G.p.x, G.p.z, { r0: 0.4, r1: 1.8, h: 2.4, color: GOLD, hot: 0xfff6d8, life: 0.5, twist: 2, spin: 5, op: 0.6, follow: true });
+        V.burst(G.p.x, 1.4, G.p.z, { n: V.N(18), cell: 'feather', color: 0xfff6d0, color1: GOLD, speed: 4, up: 2, size: 0.5, life: 1, spin: 5, grav: -2 });
+        rings(G.p.x, G.p.z, 2.4, GOLD, 0xfff6d8);
+        V.light(G.p.x, G.p.z, GOLD, 2.2, 0.6);
+        V.kick(0.15);
+      });
+      V.later(t3 + 0.02, () => {
+        big(G.p.x, G.p.z - 0.5, '劍', C.metal, { size: 2.6, life: 0.6, y: 2.6 });
+        V.flash(G.p.x, 1.4, G.p.z, 0xffffff, 3, 0.14, 'flare');
+        rings(G.p.x, G.p.z, 2, C.metal, 0xffffff, { y: 0.8 });
+        V.speedLines(0xd8e8ff, 0.35, 0.3);
+      });
+    },
+
+    /* 天上三奇(三段):建木 → 不周山 → 干將;每段一個大字,段與段之間地上的三奇盤轉一格 */
+    gzQiHeaven(G, c, m) {
+      call('gcQi', G, c, m);
+      const T = ArcCast.T.gzQiHeaven;
+      ['建', '山', '劍'].forEach((ch, i) => V.later(T[i] + 0.02, () => {
+        const col = [C.wood, C.earth, C.metal][i];
+        big(G.p.x, G.p.z - 0.5, ch, col, { size: 2.4 + i * 0.3, life: 0.5, y: 2.8 });
+        rings(G.p.x, G.p.z, 1.6 + i * 0.6, col, 0xffffff, { y: 0.3 });
+        V.kick(0.1 + i * 0.08);
+        if (i === 2) { V.speedLines(0xe8f0ff, 0.35, 0.3); V.hitstop(0.08, 0.85); }
+      }));
+    }
+  });
+})();

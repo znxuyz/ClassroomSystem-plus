@@ -40,7 +40,7 @@ const ARC_GANZHI = [
   { id: 'bing', glyph: '丙', name: '丙火 · 金烏',   zh: '金烏',   cat: 'fire',  elem: 'fire',    fx: 'gzBing', dmg: 24,
     text: '三足金烏化成追蹤火球 24 點,落地再炸一圈 10 點' },
   { id: 'ding', glyph: '丁', name: '丁火 · 燭龍',   zh: '燭龍',   cat: 'fire',  elem: 'fire',    fx: 'gzDing', dmg: 14,
-    text: '燭龍睜眼噴火:前方扇形 14 點,之後 2 秒每 0.5 秒再燒 4 點' },
+    text: '燭龍睜眼:吐出 1.5 秒火光束,左右掃過前方 6 格,同一隻怪每 0.25 秒 5 點' },
   { id: 'wu',   glyph: '戊', name: '戊土 · 不周山', zh: '不周山', cat: 'earth', elem: 'phys',    fx: 'gzWu',   dmg: 22,
     text: '天柱砸落:鎖定處 22 點、40% 暈眩 1 秒;自己 Armor +3 4 秒' },
   { id: 'ji',   glyph: '己', name: '己土 · 息壤',   zh: '息壤',   cat: 'earth', elem: 'phys',    fx: 'gzJi',
@@ -67,7 +67,7 @@ const ARC_GANZHI = [
   { id: 'snake',   glyph: '巳', name: '巳火 · 騰蛇', zh: '騰蛇', cat: 'fire',  elem: 'poison',  fx: 'gzSnake',   dmg: 10,
     text: '追蹤騰蛇 10 點,再中毒每秒 5 點 4 秒' },
   { id: 'horse',   glyph: '午', name: '午火 · 天馬', zh: '天馬', cat: 'fire',  elem: 'fire',    fx: 'gzHorse',   dmg: 16,
-    text: '天馬奔騰:向前衝 4 格,沿路 16 點火傷;移速 +40% 3 秒' },
+    text: '天馬穿過一排怪衝 4.5 格,沿路 16 點,身後火路燒 2 秒每 0.5 秒 4 點;移速 +40% 3 秒' },
   { id: 'goat',    glyph: '未', name: '未土 · 祥羊', zh: '祥羊', cat: 'earth', elem: 'holy',    fx: 'gzGoat',
     text: '祥羊祈福:回 10 血、得 6 護盾' },
   { id: 'monkey',  glyph: '申', name: '申金 · 靈猴', zh: '靈猴', cat: 'metal', elem: 'phys',    fx: 'gzMonkey',  dmg: 8,
@@ -75,7 +75,7 @@ const ARC_GANZHI = [
   { id: 'rooster', glyph: '酉', name: '酉金 · 金雞', zh: '金雞', cat: 'metal', elem: 'holy',    fx: 'gzRooster', dmg: 10,
     text: '金雞報曉:身邊 3 格內 10 點,全部暈眩 0.8 秒' },
   { id: 'dog',     glyph: '戌', name: '戌土 · 天狗', zh: '天狗', cat: 'earth', elem: 'dark',    fx: 'gzDog',     dmg: 20,
-    text: '天狗食月:追蹤咬擊 20 點,被咬的怪受到傷害 +20% 3 秒' },
+    text: '天狗追咬 20 點並易傷 +20% 3 秒;咬痕在這隻怪下次挨打時炸開 18 點(3 秒沒挨打也會炸)' },
   { id: 'pig',     glyph: '亥', name: '亥水 · 福豬', zh: '福豬', cat: 'water', elem: 'none',    fx: 'gzPig',
     text: '福豬護體:得 18 護盾,Armor +2 4 秒' }
 ];
@@ -85,11 +85,11 @@ const ARC_GANZHI_COMBOS = [
   { id: 'gzHeEarth', name: '甲己合・化土 · 天柱崩', cards: ['jia', 'ji'],    fx: 'gcHeEarth', el: 'earth',
     text: '鎖定處山崩 3 格,30 點並暈眩 1 秒' },
   { id: 'gzHeMetal', name: '乙庚合・化金 · 萬劍歸宗', cards: ['yi', 'geng'], fx: 'gcHeMetal', el: 'metal',
-    text: '8 把飛劍向四面八方射出,各 16 點穿透' },
+    text: '8 把飛劍向四面八方射出,各 16 點穿透,撞到牆會彈回來 2 次' },
   { id: 'gzHeWater', name: '丙辛合・化水 · 滄海橫流', cards: ['bing', 'xin'], fx: 'gcHeWater', el: 'water',
     text: '前方大扇形巨浪 28 點,推開並弄濕' },
   { id: 'gzHeWood',  name: '丁壬合・化木 · 萬木森羅', cards: ['ding', 'ren'], fx: 'gcHeWood', el: 'wood',
-    text: '三排木刺往前方展開各 20 點,被刺中的怪減速 50% 2 秒' },
+    text: '三段:左排、右排木刺各 16 點,最後正中一排最長 30 點;刺中減速 50% 2 秒' },
   { id: 'gzHeFire',  name: '戊癸合・化火 · 天火流星', cards: ['wu', 'gui'],   fx: 'gcHeFire', el: 'fire',
     text: '鎖定處隕石 40 點,留下火海 3 秒每 0.5 秒 5 點' },
   /* 地支六合 */
@@ -116,11 +116,11 @@ const ARC_GANZHI_COMBOS = [
     text: '12 把劍繞身 6 秒各 18 點,並朝四方齊射一輪' },
   /* 三奇(大招,v2.9.6 補齊 7 個):三張天干。el 是收尾那一招的五行(五行相生看這個) */
   { id: 'gzQiHeaven', name: '甲戊庚・天上三奇 · 開天闢地', cards: ['jia', 'wu', 'geng'], fx: 'gcQi', el: 'metal', ult: true,
-    text: '建木一排木刺 40 點 → 不周山砸落 60 點、暈眩 1.5 秒 → 干將劍氣橫掃前方 60 點' },
+    text: '自動三段:建木一排木刺 40 點 → 不周山砸落 60 點、暈眩 1.5 秒 → 干將劍氣橫掃前方 60 點' },
   { id: 'gzQiEarth',  name: '乙丙丁・地下三奇 · 燭照九幽', cards: ['yi', 'bing', 'ding'], fx: 'gcQi', el: 'fire', ult: true,
     text: '燭龍照亮全場 4 秒:每 0.5 秒 8 點火傷、藤蔓減速 60%;5 隻金烏追蹤各 30 點' },
   { id: 'gzQiHuman',  name: '壬癸辛・人中三奇 · 鯤鵬化劍', cards: ['ren', 'gui', 'xin'], fx: 'gcQi', el: 'water', ult: true,
-    text: '北冥巨浪推開全場 40 點並弄濕;回 20 血、得 20 護盾;6 把莫邪飛劍追擊各 22 點' }
+    text: '自動三段:北冥巨浪推開全場 40 點並弄濕 → 鯤化為鵬回 20 血、得 20 護盾 → 6 把莫邪飛劍追擊各 22 點' }
 ];
 
 /* ═════════ 煉金術 ═════════ */

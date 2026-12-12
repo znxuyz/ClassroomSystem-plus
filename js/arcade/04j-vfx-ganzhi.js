@@ -727,4 +727,6 @@
     gzQiHuman: { shock: (x, z, r) => { const R = Math.min(r, 9); V.wall(x, z, { r0: 0.6, r1: R, h: 2, top: 0.6, color: C.water, hot: 0xe8f6ff, life: 0.9, op: 0.45, scroll: -3, pow: 2 }); V.nova(x, 0.4, z, { r: R * 0.9, color: C.water, hot: 0xffffff, life: 0.5, op: 0.35, flatY: true }); V.kick(0.3); },
       orb: beast(0xd8e8ff, { halo: 0.9, core: 0.3, ribbon: { w: 0.4, color: 0x8ab0ff } }), hit: H(0xd8e8ff, 'spark', { speed: 7 }), ultLight: 0xa0d0ff }
   });
+  /* 給 04m(新出手方式)借用的符籙小工具 */
+  V.gz = { charTex, shadow, slam, clouds, fu, fuFly, ground, wuxingTex, beastTrail, C, GOLD, VERM };
 })();
