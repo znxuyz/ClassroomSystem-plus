@@ -408,6 +408,9 @@
     V.decal(x, z, { tex: 'ring', r: r, r0: 0.3, color: hot, life: o.life || 0.3, alpha: 0.9, y: o.y });
     V.later(0.06, () => V.decal(x, z, { tex: 'ring', r: r * 1.5, r0: 0.4, color, life: (o.life || 0.3) * 1.4, alpha: 0.6, y: o.y }));
   };
+  /* 給其他檔案(04m-vfx-casts.js)共用 */
+  V.shockRings = shockRings;
+  V.hotCracks = hotCracks;
 
   /* ═════════ 盧恩 · 戰神 ᛏ:背後浮出一把符文巨劍,掃過整個扇形,劍光後留下殘影 ═════════ */
   const GOLD = 0xffc23a;

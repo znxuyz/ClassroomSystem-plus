@@ -1,0 +1,341 @@
+/* ============================================
+   秘儀地城 · 新出手方式(v3.0)
+   ────────────────────────────────────────────
+   原本 227 招的出手方式多半是「發射、斬擊、繞身、地面圈」幾種,
+   看起來很像。這裡加上 12 種新的出手方式,並把一部分招式改用新的方式出手:
+     反彈彈、分裂彈、陷阱、持續光束、標記後引爆、蓄力重擊、
+     躍起砸地、穿身突刺、屏障牆、吸入、迴旋、連段(自動二段、三段)。
+   ArcCast 是共用的做法;下面的 Object.assign(ArcFx, …) 是改過的招式,
+   會蓋掉 04-effects.js 等檔案裡同名的效果。長相在 04m-vfx-casts.js。
+
+   每個做法會在生出來的子彈、地形上留下記號(b.cast、z.cast)與
+   掛勾(z.onTrigger、z.onBlock、z.onStage…),特效層包住這些掛勾來畫畫面,
+   這裡只管傷害與判定。
+============================================ */
+
+const ArcCast = {
+  /* 連段各段的時間(特效層照同一張表對拍子) */
+  T: {
+    hagalaz: [0.35, 0.65, 0.95],
+    fateSpikes: [0, 0.38, 0.8],
+    stormSym: [0, 0.3, 0.62]
+  },
+
+  /* 反彈彈:打中後找下一隻還沒打過的怪彈過去,最多 n 次,每次傷害乘 k */
+  bounce(G, o, n, k, range) {
+    const hit = new Set();
+    const fire = (opt, left) => {
+      const user = opt.onHit;
+      return G.shoot(Object.assign({}, opt, { hit: new Set(hit), cast: 'bounce', hop: n - left,
+        onHit: (e, b) => {
+          hit.add(e);
+          if (user) user(e, b);
+          if (left <= 0) return;
+          const t = G.nearest(e.x, e.z, range || 6, x => !hit.has(x));
+          if (!t) return;
+          b.done = true;
+          const nb = fire(Object.assign({}, opt, { x: e.x, z: e.z, ang: Math.atan2(t.x - e.x, t.z - e.z), dmg: Math.max(1, Math.round(opt.dmg * k)),
+            life: 0.8, homing: t, turn: 14 }), left - 1);
+          if (b.onBounce) b.onBounce(b, nb, e);
+        } }));
+    };
+    return fire(o, n);
+  },
+
+  /* 分裂彈:打中(或飛到盡頭)時在那一點裂成 n 顆小彈,往前方散開 */
+  split(G, o, n, sub) {
+    const user = o.onHit;
+    const burst = (b, x, z, skip) => {
+      if (b.splitDone) return;
+      b.splitDone = true;
+      const spread = sub.spread == null ? 1.2 : sub.spread;
+      for (let i = 0; i < n; i++) {
+        const a = b.ang + (n === 1 ? 0 : (i / (n - 1) - 0.5) * spread);
+        const s = G.shoot(Object.assign({ x, z, ang: a, speed: 11, life: 0.5, size: 0.5, cast: 'splitChild', cx: b.childCx }, sub, { hit: new Set(skip ? [skip] : []) }));
+        s.parentB = b;
+      }
+      if (b.onSplit) b.onSplit(b, x, z);
+    };
+    return G.shoot(Object.assign({}, o, { cast: 'split',
+      onHit: (e, b) => { if (user) user(e, b); b.done = true; burst(b, e.x, e.z, e); },
+      onEnd: b => { if (!b.splitDone && b.life <= 0 && sub.atEnd) burst(b, b.x, b.z, null); } }));
+  },
+
+  /* 陷阱:先埋在地上,過 arm 秒後有怪踩進 r 就觸發 */
+  trap(G, o) {
+    return G.zone({ x: o.x, z: o.z, r: o.r || 1.2, life: o.life || 6, tick: 0.05, color: o.color, cast: 'trap', mech: true, armT: o.arm == null ? 0.3 : o.arm,
+      onTick: z => {
+        if (z.fired || G.time - z.t0 < z.armT) return;
+        const e = G.enemies.find(x => x.spawn <= 0 && x.hp > 0 && Math.hypot(x.x - z.x, x.z - z.z) < z.r + x.r * 0.5);
+        if (!e) return;
+        z.fired = true;
+        z.life = 0;
+        if (o.trigger) o.trigger(z, e);
+        if (z.onTrigger) z.onTrigger(z, e);
+      } });
+  },
+
+  /* 持續光束:從主角身上射出,持續 dur 秒,可以左右掃;同一隻怪每 cd 秒吃一次 */
+  beam(G, o) {
+    const last = new Map();
+    const a0 = o.ang, sweep = o.sweep || 0;
+    const z = G.zone({ x: G.p.x, z: G.p.z, r: 0.5, life: o.dur, tick: o.tick || 0.05, color: o.color, cast: 'beam', mech: true, follow: true,
+      len: o.len, w: o.w, ang: a0 - sweep / 2,
+      anim: (z) => {
+        const k = 1 - Math.max(0, z.life) / z.max;
+        z.ang = a0 + (k - 0.5) * sweep;
+        /* 打到牆就停 */
+        let d = o.len;
+        while (d > 0.6 && G.blocked(G.p.x + Math.sin(z.ang) * d, G.p.z + Math.cos(z.ang) * d, 0.05)) d -= 0.4;
+        z.len = d;
+      },
+      onTick: z => {
+        arcInLine(G, G.p.x, G.p.z, z.ang, z.len, o.w).forEach(e => {
+          if (G.time - (last.get(e) || -9) < (o.cd || 0.2)) return;
+          last.set(e, G.time);
+          G.damage(e, o.dmg, { elem: o.elem, src: 'card', card: o.card });
+          if (o.onHit && e.hp > 0) o.onHit(e, z);
+        });
+      } });
+    return z;
+  },
+
+  /* 標記後引爆:印記跟著目標,時間到或目標死掉時炸開 */
+  mark(G, t, o) {
+    return G.zone({ x: t.x, z: t.z, r: 0.6, life: o.dur, tick: 9, color: o.color, cast: 'mark', mech: true, target: t,
+      anim: z => {
+        if (t.hp > 0 && G.enemies.includes(t)) { z.x = t.x; z.z = t.z; z.mesh.position.set(z.x, 0.05, z.z); }
+        else if (!z.lost) { z.lost = true; z.life = Math.min(z.life, 0.001); }
+      },
+      end: z => { o.boom(z); if (z.onBoom) z.onBoom(z); } });
+  },
+
+  /* 屏障牆:在 (x,z) 立一道垂直於 ang、長 len 的牆,擋下敵方子彈,把碰到的怪推回去 */
+  wall(G, o) {
+    const sa = Math.sin(o.ang), ca = Math.cos(o.ang);
+    const z = G.zone({ x: o.x, z: o.z, r: o.len / 2, life: o.life, tick: 0.02, color: o.color, cast: 'wall', mech: true, ang: o.ang, len: o.len, blocked: 0,
+      onTick: z => {
+        for (let i = G.ebullets.length - 1; i >= 0; i--) {
+          const b = G.ebullets[i];
+          const dx = b.x - z.x, dz = b.z - z.z;
+          const across = dx * sa + dz * ca;          // 離牆面多遠(牆的正前方是 +)
+          const along = Math.abs(dx * ca - dz * sa);  // 沿著牆多遠
+          if (Math.abs(across) < 0.45 && along < z.len / 2 + 0.2) {
+            z.blocked++;
+            if (z.onBlock) z.onBlock(z, b);
+            G.removeMesh(b); G.ebullets.splice(i, 1);
+          }
+        }
+        G.enemies.forEach(e => {
+          if (e.spawn > 0 || e.boss) return;
+          const dx = e.x - z.x, dz = e.z - z.z;
+          const across = dx * sa + dz * ca, along = Math.abs(dx * ca - dz * sa);
+          if (Math.abs(across) < 0.4 + e.r && along < z.len / 2 + e.r) {
+            const push = (across >= 0 ? 1 : -1) * (0.4 + e.r - Math.abs(across) + 0.05);
+            G.moveCircle(e, sa * push, ca * push);
+          }
+        });
+      } });
+    return z;
+  },
+
+  /* 吸入:r 範圍內的小怪往中心拉,life 秒後 end */
+  vortex(G, o) {
+    return G.zone({ x: o.x, z: o.z, r: o.r, life: o.life, tick: 0.1, color: o.color, cast: 'vortex', mech: true,
+      onEnemy: (e, z) => {
+        const d = Math.hypot(z.x - e.x, z.z - e.z);
+        if (d > 0.35 && !e.boss) G.knock(e, Math.atan2(z.x - e.x, z.z - e.z), Math.min(o.pull || 1.1, d * 0.45));
+        if (o.onEnemy) o.onEnemy(e, z);
+      },
+      end: z => o.end && o.end(z) });
+  },
+
+  /* 蓄力:等 t 秒才出手(方向在按下的那一刻就定了) */
+  charge(G, t, fn) {
+    G.p.charging = Math.max(G.p.charging || 0, t);
+    G.later.push({ t, fn });
+  },
+
+  /* 躍起砸地:跳到 ang 方向 dist 格,落地時叫 land */
+  leap(G, ang, dist, dur, h, land) {
+    let d = dist;
+    while (d > 0.5 && G.blocked(G.p.x + Math.sin(ang) * d, G.p.z + Math.cos(ang) * d, G.p.r)) d -= 0.5;
+    const from = { x: G.p.x, z: G.p.z };
+    G.dash(ang, d, d / dur, { leap: h, pass: true, cast: 'leap', from, end: () => land(from) });
+    G.p.iframe = Math.max(G.p.iframe, dur + 0.15);
+    return G.p.dash;
+  },
+
+  /* 穿身突刺:往前衝,穿過一排怪(不撞開),每隻打一次;衝完叫 end(打到的怪, 起點) */
+  pierce(G, ang, dist, speed, o) {
+    const hits = [], from = { x: G.p.x, z: G.p.z };
+    G.dash(ang, dist, speed, Object.assign({}, o, { pass: true, cast: 'pierce', from,
+      onHit: e => { hits.push(e); if (o.onHit) o.onHit(e); },
+      end: () => o.end && o.end(hits, from) }));
+    return G.p.dash;
+  }
+};
+
+/* ═════════ 盧恩 ═════════ */
+Object.assign(ArcFx, {
+  /* 財富 ᚠ:金幣彈打中後彈向下一隻,最多彈 2 次 */
+  goldBolt(G, c) {
+    ArcCast.bounce(G, { ang: c.aim, dmg: 12, elem: 'phys', color: ARC_ELEM_COLOR.gold, glyph: 'ᚠ', card: 'fehu', coin: true,
+      onHit: e => { if (G.rand() < 0.15) G.dropGold(e.x, e.z, 1); } }, 2, 0.75, 6);
+  },
+  /* 收穫 ᛃ:荊棘先埋在地上,怪踩到才長出來 */
+  thorns(G, c) {
+    const pt = arcTargetPoint(G, c.aim, 3.5);
+    ArcCast.trap(G, { x: pt.x, z: pt.z, r: 1.3, life: 6, arm: 0.3, color: 0x9be070,
+      trigger: z => {
+        G.aoe(z.x, z.z, 1.7, 8, { elem: 'phys', card: 'jera', onHit: e => G.status(e, 'slow', 1.2, 0.6) });
+        G.zone({ x: z.x, z: z.z, r: 1.7, life: 3, tick: 1, tt: 1, color: 0x9be070, cast: 'thornBed',
+          onEnemy: e => G.damage(e, 5, { elem: 'phys', src: 'card', card: 'jera' }) });
+      } });
+  },
+  /* 冰雹 ᚺ:自動三段,三顆冰雹依序砸在同一處,一顆比一顆大 */
+  hail(G, c) {
+    const pt = arcTargetPoint(G, c.aim, 4);
+    const R = [0.8, 1.05, 1.45], D = [6, 8, 12];
+    ArcCast.T.hagalaz.forEach((t, i) => G.later.push({ t, fn: () => {
+      G.aoe(pt.x, pt.z, R[i], D[i], { elem: 'ice', card: 'hagalaz', onHit: e => { if (i === 2) G.status(e, 'slow', 1.5, 0.3); } });
+      if (G.ownedRelic('hailCore')) {
+        for (let k = 0; k < 3; k++) {
+          G.shoot({ x: pt.x, z: pt.z, ang: k / 3 * Math.PI * 2 + G.rand(), speed: 8, life: 0.4, dmg: 5,
+                    elem: 'ice', color: ARC_ELEM_COLOR.ice, size: 0.45, src: 'relic' });
+        }
+      }
+    } }));
+    G._hailPt = pt;
+  },
+  /* 冰 ᛁ:寒冰射線持續 1 秒,往前左右掃過 */
+  iceRay(G, c) {
+    const notch = G.ownedRelic('isaNotch');
+    ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1, len: 9, w: 0.9, dmg: 3, cd: 0.2, elem: 'ice', card: 'isa', color: ARC_ELEM_COLOR.ice,
+      onHit: e => {
+        const wasSlow = e.st.slow && e.st.slow.t > 0;
+        G.status(e, 'slow', 2, 0.3);
+        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.6); }
+      } });
+  },
+  /* 匱乏 ᚾ:打上詛咒印記(攻擊減半 5 秒),印記結束或目標倒下時炸開 */
+  curse(G, c) {
+    const t = G.inCone(c.aim, 10, 0.6);
+    if (!t) { G.puff(G.p.x, G.p.z, ARC_ELEM_COLOR.dark, 1.4); return; }
+    G.bolt(G.p.x, G.p.z, t.x, t.z, ARC_ELEM_COLOR.dark);
+    G.status(t, 'weaken', 5, 0.5);
+    G.damage(t, 6, { elem: 'dark', src: 'card', card: 'nauthiz' });
+    t._cursed = true;
+    ArcCast.mark(G, t, { dur: 5, color: ARC_ELEM_COLOR.dark,
+      boom: z => G.aoe(z.x, z.z, 1.8, 14, { elem: 'dark', card: 'nauthiz' }) });
+  },
+  /* 野牛 ᚢ:衝過一排怪,身後再補一圈震波 */
+  charge(G, c) {
+    const horn = G.ownedRelic('uruzHorn');
+    ArcCast.pierce(G, c.aim, 5.5, 17, { dmg: 18, card: 'uruz', elem: 'phys',
+      trail: (x, z) => G.puff(x, z, 0xc8a070, 0.8),
+      end: (hits, from) => {
+        G.later.push({ t: 0.12, fn: () => {
+          const a = c.aim, sa = Math.cos(a), ca = -Math.sin(a);
+          hits.forEach(e => {
+            if (e.hp <= 0) return;
+            G.damage(e, 8, { elem: 'phys', src: 'card', card: 'uruz' });
+            const side = (e.x - from.x) * sa + (e.z - from.z) * ca >= 0 ? 1 : -1;
+            if (e.hp > 0) G.knock(e, Math.atan2(sa * side, ca * side), 1.1);
+            if (horn) for (let k = 0; k < 3; k++) G.shoot({ x: e.x, z: e.z, ang: G.rand() * Math.PI * 2, speed: 9, life: 0.35,
+              dmg: 8, color: 0xc8a070, size: 0.45, src: 'relic' });
+          });
+        } });
+      } });
+    G.shake = 0.12;
+  },
+  /* 火炬 ᚲ:火球打中後裂成 3 顆小火球 */
+  fireball(G, c) {
+    const wick = G.ownedRelic('kenazWick');
+    ArcCast.split(G, { ang: c.aim, dmg: 15, elem: 'fire', color: ARC_ELEM_COLOR.fire, size: 1.05, glyph: 'ᚲ', card: 'kenaz',
+      onHit: e => { if (wick) e._wick = G.time; } }, 3,
+      { dmg: 6, elem: 'fire', color: ARC_ELEM_COLOR.fire, card: 'kenaz', speed: 10, life: 0.5, size: 0.5, spread: 1.3,
+        onHit: e => { if (wick) e._wick = G.time; } });
+  },
+  /* 保護 ᛉ:前方立一道符文牆,擋子彈 4 秒 */
+  aegis(G, c) {
+    const pt = arcAhead(G, c.aim, 1.6);
+    ArcCast.wall(G, { x: pt.x, z: pt.z, ang: c.aim, len: 3.4, life: 4, color: 0xffe080 });
+  },
+  /* 太陽 ᛋ:三顆小太陽繞著身邊轉 */
+  sunAura(G) {
+    for (let i = 0; i < 3; i++) {
+      G.orbitAdd({ rad: 1.7, speed: 4, life: 3, color: 0xffb040, size: 0.9, group: 'sowilo', cast: 'orbitSun',
+        onTouch: e => G.damage(e, 6, { elem: 'fire', src: 'card', card: 'sowilo' }) });
+    }
+  },
+  /* 信使 ᚨ:蓄力 0.35 秒,風波變大 */
+  gust(G, c) {
+    const a = c.aim;
+    ArcCast.charge(G, 0.35, () => G.shoot({ ang: a, dmg: 12, elem: 'wind', color: ARC_ELEM_COLOR.wind, speed: 15, life: 0.6, r: 1.4, size: 2.6,
+      pierce: 99, card: 'ansuz', glyph: 'ᚨ', cast: 'charged', onHit: e => G.knock(e, a, 2.5) }));
+  },
+  /* 命運突刺暴劫(大招):自動三段 —— 八方地刺、外圈地刺、中心巨刺擊飛 */
+  fateSpikes(G) {
+    const [t1, t2, t3] = ArcCast.T.fateSpikes;
+    const x = G.p.x, z = G.p.z;
+    G.later.push({ t: t1, fn: () => {
+      for (let i = 0; i < 8; i++) arcSpikeLine(G, x, z, i / 8 * Math.PI * 2, 4, 12, { color: 0xc0a0ff, card: 'fateSpikes' });
+      G.shake = 0.15;
+    } });
+    G.later.push({ t: t2, fn: () => {
+      for (let i = 0; i < 8; i++) {
+        const a = (i + 0.5) / 8 * Math.PI * 2;
+        arcSpikeLine(G, x + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4, a, 5, 12, { color: 0xc0a0ff, card: 'fateSpikes' });
+      }
+      G.shake = 0.2;
+    } });
+    G.later.push({ t: t3, fn: () => {
+      G.aoe(x, z, 3, 40, { elem: 'phys', card: 'fateSpikes',
+        onHit: e => { G.knock(e, Math.atan2(e.x - x, e.z - z), 1.6); G.status(e, 'stun', 0.6); } });
+      G.shake = 0.4;
+    } });
+  },
+  /* 諸神黃昏(大招):蓄力 0.4 秒,巨劍再劈下 */
+  ragnarok(G, c) {
+    const a = c.aim;
+    ArcCast.charge(G, 0.4, () => {
+      const R = 5.5, W = 2.3;
+      G.arcFx(G.p.x, G.p.z, a, R, 0xff9a3a, W);
+      G.later.push({ t: 0.08, fn: () => G.arcFx(G.p.x, G.p.z, a, R * 0.8, 0xfff0a0, W) });
+      arcInFan(G, G.p.x, G.p.z, a, R, W).forEach(e => G.damage(e, 220, { elem: 'fire', src: 'card', card: 'ragnarok', crit: true }));
+      G.shake = 0.45;
+    });
+  },
+  /* 連鎖風暴交響曲(大招):自動三段,三道閃電一道比一道強,各自連鎖 */
+  stormSym(G) {
+    const D = [35, 45, 60], J = [4, 5, 6];
+    ArcCast.T.stormSym.forEach((t, k) => G.later.push({ t, fn: () => {
+      let from = { x: G.p.x, z: G.p.z };
+      const seen = new Set();
+      for (let j = 0; j <= J[k]; j++) {
+        const e = G.nearest(from.x, from.z, j === 0 ? 12 : 6, x => !seen.has(x));
+        if (!e) break;
+        seen.add(e);
+        G.bolt(from.x, from.z, e.x, e.z, ARC_ELEM_COLOR.thunder);
+        G.damage(e, D[k], { elem: 'thunder', src: 'card', card: 'stormSym' });
+        from = { x: e.x, z: e.z };
+      }
+      G.shake = 0.15 + k * 0.08;
+    } }));
+  },
+  /* 歡愉的饋贈:前方捲起旋風,把怪吸到中間,再 10 點並發呆 2 秒 */
+  joyGift(G, c) {
+    const pt = arcAhead(G, c.aim, 3.2);
+    ArcCast.vortex(G, { x: pt.x, z: pt.z, r: 3.6, life: 0.7, pull: 1.3, color: ARC_ELEM_COLOR.wind,
+      end: z => G.aoe(z.x, z.z, 2.2, 10, { elem: 'phys', card: 'joyGift', onHit: e => G.status(e, 'charm', 2) }) });
+  },
+  /* 白馬躍遷:躍向前方,回 15 血,落地震暈周圍 */
+  whiteHorse(G, c) {
+    G.heal(15);
+    ArcCast.leap(G, c.aim, 4, 0.38, 1.6, () => {
+      G.aoe(G.p.x, G.p.z, 2.3, 14, { elem: 'holy', card: 'whiteHorse', onHit: e => G.status(e, 'stun', 1) });
+      G.shake = 0.2;
+    });
+  }
+});

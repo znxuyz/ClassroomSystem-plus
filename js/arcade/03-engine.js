@@ -1224,14 +1224,17 @@ const ArcGame = {
           d.hit.add(e);
           this.damage(e, d.dmg, { elem: d.elem || 'phys', src: 'card', card: d.card });
           if (d.onHit) d.onHit(e);
-          this.knock(e, d.ang, 1.2);
+          if (!d.pass) this.knock(e, d.ang, 1.2);   // 穿身突刺(v3.0):直接穿過去,不把怪撞開
         }
       });
     }
     if (d.trail && (d._tt = (d._tt || 0) - dt) <= 0) { d._tt = 0.08; d.trail(p.x, p.z); }
+    /* 躍起砸地(v3.0):照衝了多遠畫一道拋物線,主角離地 */
+    if (d.leap) { d.len0 = d.len0 || d.left + step; p.lift = Math.sin(Math.PI * Math.min(1, 1 - d.left / d.len0)) * d.leap; }
     if (d.left <= 0 || moved < step * 0.3) {
       const end = d.end;
       p.dash = null;
+      p.lift = 0;
       if (end) end();
     }
   },
@@ -1955,8 +1958,9 @@ const ArcGame = {
   zone(o) {
     const S = this.shared();
     const z = Object.assign({ tick: 0.5, tt: 0, life: 3, r: 2, color: 0xffffff }, o);
-    z.life *= this.stat('Terrain_Duration_Multiplier');
-    if (!o.relic && !this._inRelic) { z.life *= this.boostK('dur'); z.r *= this.boostK('range'); }
+    /* mech:出手方式用的看不見的判定區(光束、印記、陷阱、屏障牆…),不算流派地形 */
+    if (!z.mech) z.life *= this.stat('Terrain_Duration_Multiplier');
+    if (!o.relic && !this._inRelic && !z.mech) { z.life *= this.boostK('dur'); z.r *= this.boostK('range'); }
     z.max = z.life;
     /* 遺物自己生的地形不算「流派地形」,不會再觸發地形類遺物 */
     z.relic = !!(o.relic || this._inRelic);
@@ -1970,11 +1974,12 @@ const ArcGame = {
     m.rotation.x = -Math.PI / 2;
     m.scale.setScalar(z.r * 2);
     m.position.set(z.x, 0.05, z.z);
+    if (z.mech) m.visible = false;
     this.scene.add(m);
     z.mesh = m;
     if (z.deco) z.deco(z);
     this.zones.push(z);
-    if (!z.relic) this.emit('onZone', z);
+    if (!z.relic && !z.mech) this.emit('onZone', z);
     return z;
   },
 
@@ -2002,7 +2007,7 @@ const ArcGame = {
     if (typeof ArcVfx !== 'undefined' && ArcVfx.P) ArcVfx.zoneTick(z, dt);
     if (z.life <= 0) {
       if (z.end) z.end(z);
-      if (!z.relic) this.emit('onZoneEnd', z);
+      if (!z.relic && !z.mech) this.emit('onZoneEnd', z);
       this.removeMesh(z);
       (z.extra || []).forEach(m => this.removeMesh(m));
       this.zones.splice(i, 1);
@@ -2511,7 +2516,7 @@ const ArcGame = {
     this.sun.target.updateMatrixWorld();
     /* 主角 */
     const hold = this.pHolder;
-    hold.position.set(p.x, 0, p.z);
+    hold.position.set(p.x, p.lift || 0, p.z);
     this.pArrow.rotation.y = p.face;
     const blink = p.iframe > 0 && Math.floor(this.time * 20) % 2 === 0;
     this.pBody.visible = !blink;
