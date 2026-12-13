@@ -92,7 +92,9 @@
   /* ═════════ 爆開:光環兩道、放射光、發亮後冷掉的裂痕、實體一閃、火星落下 ═════════ */
   const impact = (x, z, r, elem, o) => {
     o = o || {};
-    const E = elOf(elem), k = clamp(r / 2, 0.5, 2.2), lite = busy();
+    const key = o.key != null ? o.key : V._cur, C = cfgOf[key];
+    const E = tint(elOf(elem), C), k = clamp(r / 2, 0.5, 2.2), lite = busy();
+    if (C && C.fl && !lite) C.fl.forEach(n => FL[n] && FL[n](x, z, o.small ? Math.max(r, 1.4) : r, E, C, key));
     const school = V.G && V.G.opt && V.G.opt.school;
     rings(x, z, r, E.c, E.h, { y: 0.3 });
     V.halo({ track: () => ({ x, y: 1.1, z }), color: E.c, hot: E.h, size: Math.min(5.5, 1.8 + r * 1.1), layers: [[1, 0.2], [0.45, 0.32], [0.16, 0.6]], life: 0.42, fade: 0.32, pulse: 14 });
@@ -101,7 +103,7 @@
     V.rays(x, 0.9, z, { color: E.c, size: 1.8 + 1.8 * k, life: 0.32, op: 0.6 });
     if (V.nova) V.nova(x, 0.5, z, { r: r * 0.9, color: E.c, hot: E.h, life: 0.32, op: 0.32, flatY: 0.4 });
     V.streak(x, 0.8, z, E.h, 0.9 + 0.5 * k, 0.32);
-    body(x, 1, z, E, { shape: shapeOf(o.key || V._cur || '', elem || 'none'), s: 0.6 + 0.4 * k, life: 0.45, rise: 0.9, grow: 0.5 });
+    body(x, 1, z, E, { shape: (C && C.shape) || shapeOf(key || '', elem || 'none'), s: 0.6 + 0.4 * k, life: 0.45, rise: 0.9, grow: 0.5 });
     if (o.small) return;
     V.mark(x, z, { map: SCHOOL_MAP[school] || E.map, r: r * 0.95, color: E.c, alpha: 0.5, life: 0.7, grow: 0.1, spin: 0.8 });
     if (E.cool != null && V.hotCracks) V.hotCracks(x, z, r * 0.75, E.h, { cool: E.cool, map: E.map === 'frost' ? 'frost' : 'cracks', life: 1.8 });
@@ -127,7 +129,7 @@
     const t = V.G ? V.G.time : 0;
     if (t - hitT > 0.1) { hitT = t; hitN = 0; }
     if (++hitN > 4) return;
-    const E = elOf(info.elem), big = info.crit || info.amt >= 22;
+    const E = tint(elOf(info.elem), cfgOf[V._cur != null ? V._cur : V.fxOfCard(info.card)]), big = info.crit || info.amt >= 22;
     V.flash(e.x, 0.9, e.z, E.c, big ? 1.4 : 0.8, 0.1);
     V.streak(e.x, 0.9, e.z, E.c, big ? 1 : 0.6, 0.2);
     V.decal(e.x, e.z, { tex: 'ring', r: big ? 1.3 : 0.9, r0: 0.25, color: E.h, life: 0.22, alpha: 0.75 });
@@ -137,10 +139,10 @@
 
   /* ═════════ 子彈:多層會呼吸的光暈、轉著的發光實體、沿路的元素粒子、飛完的一下光 ═════════ */
   const bulletLux = (b) => {
-    const E = elOf(b.elem || keyElem[b.cx]), s = b.size || 0.6;
+    const C = cfgOf[b.cx], E = tint(elOf(b.elem || keyElem[b.cx]), C), s = b.size || 0.6;
     const live = () => (b.dead || b.done || !V.G || !V.G.bullets.includes(b) ? null : { x: b.x, y: 0.8, z: b.z });
     V.halo({ track: live, color: E.c, hot: E.h, size: s * 2, layers: [[1, 0.18], [0.45, 0.35], [0.18, 0.7]], life: Math.max(0.3, (b.life || 1) + 0.1), pulse: 12 });
-    if (s >= 0.4) body(b.x, 0.8, b.z, E, { shape: shapeOf(b.cx, b.elem || keyElem[b.cx] || 'none'), s: clamp(s * 1.25, 0.6, 1.5), dir: () => Math.atan2(b.vx || 0, b.vz || 1), spin: 10, life: Math.max(0.3, Math.min(4, (b.life || 1) + 0.05)), fout: 0.08, track: live });
+    if (s >= 0.4) body(b.x, 0.8, b.z, E, { shape: (C && C.shape) || shapeOf(b.cx, b.elem || keyElem[b.cx] || 'none'), s: clamp(s * 1.25, 0.6, 1.5), dir: () => Math.atan2(b.vx || 0, b.vz || 1), spin: 10, life: Math.max(0.3, Math.min(4, (b.life || 1) + 0.05)), fout: 0.08, track: live });
     let acc = 0, last = null;
     V.add(new THREE.Object3D(), Math.max(0.3, Math.min(6, (b.life || 1) + 0.2)), (k, dt, it) => {
       const p = live();
@@ -161,7 +163,7 @@
 
   /* ═════════ 出手:能量往手上收、身上一圈呼吸的光、牌上的符號浮起來 ═════════ */
   const castLux = (G, def) => {
-    const E = elOf(def.elem || keyElem[V.keyOf(def)]), combo = !!(def.cards || def.need);
+    const E = tint(elOf(def.elem || keyElem[V.keyOf(def)]), cfgOf[V.keyOf(def)]), combo = !!(def.cards || def.need);
     const me = () => ({ x: G.p.x, y: 1.1, z: G.p.z });
     V.gather(G.p.x, 1.1, G.p.z, { color: E.c, n: V.N(combo ? 18 : 12), r: combo ? 2 : 1.5, dur: 0.1 });
     V.halo({ track: me, color: E.c, hot: E.h, size: combo ? 3.2 : 2.4, layers: [[1, 0.2], [0.4, 0.45]], life: 0.35, fade: 0.25 });
@@ -176,7 +178,7 @@
   /* ═════════ 地形:腳下的紋路慢慢轉、邊緣冒元素粒子 ═════════ */
   const zoneLux = (z) => {
     if (z.mech || z.relic || !(z.r > 0.3) || z.r > 9) return;
-    const E = elOf(z.elem || keyElem[z.cx] || V.elemOf(z.color)), school = V.G && V.G.opt && V.G.opt.school;
+    const E = tint(elOf(z.elem || keyElem[z.cx] || V.elemOf(z.color)), cfgOf[z.cx]), school = V.G && V.G.opt && V.G.opt.school;
     const alive = () => (z.life > 0 && V.G && V.G.zones.includes(z) ? z : null);
     const life = Math.max(0.3, Math.min(12, z.life || 1));
     V.mark(z.x, z.z, { map: SCHOOL_MAP[school] || E.map, r: z.r, color: E.c, alpha: 0.32, life, grow: 0.25, spin: 0.5, track: alive });
@@ -191,6 +193,91 @@
     });
   };
 
+
+
+  /* ═════════ 每一招的專屬設定:顏色、實體造型、動作、命中時的收尾招式 ═════════
+     move:sweep 從手上掃出去 / drop 從天上砸進預告圈 / rise 從地形升起 / self 在身上浮起 /
+          orbit 繞身轉 / dash 貼身拖影 / none 不放主角;沒寫就照這招實際生出的東西自動挑。
+     fl:命中時的收尾(可疊):pillars 光柱一圈、pillar 中央巨柱、bloom 碎成小實體飛散、
+          crown 頭頂一圈小星、spikes 地上冒尖刺、glyphs 牌上的符號往外炸、coins 金幣噴泉、
+          chains 地上鎖鏈往外拉、wings 一對翅膀張開、vortex 漩渦往內收。 */
+  const CFG = V.luxCfg = V.luxCfg || {};
+  const cfgOf = {}, defOf = {};
+  const tint = (E, C) => (C && (C.c != null || C.cell || C.h != null)) ? Object.assign({}, E, { c: C.c != null ? C.c : E.c, h: C.h != null ? C.h : E.h, cell: C.cell || E.cell, rain: C.rain || C.cell || E.rain }) : E;
+  const flyForm = (shape, E, s, life, fn) => {
+    if (forms > 34) return;
+    forms++;
+    const g = new THREE.Group();
+    V.scene.add(g);
+    V.form({ shape, parent: g, s, color: E.c, hot: E.h, edge: 0xffffff, life: life + 0.02, fin: 0.04, fout: Math.min(0.3, life * 0.5), body: 0.6, rim: 1.3, flow: 4, ns: 3 });
+    V.add(g, life, (k, dt) => fn(g, k, dt), { end: () => { forms--; } });
+  };
+  const FL = {
+    pillars(x, z, r, E) {
+      const n = 5, R = Math.max(1.2, r * 0.95);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU + 0.3, px = x + Math.sin(a) * R, pz = z + Math.cos(a) * R;
+        V.later(0.08 + i * 0.03, () => { V.beam(px, 0, pz, px, 3, pz, { w: 0.22, color: E.c, hot: E.h, life: 0.32, grow: 0.05, noise: 0.15, scroll: 4, fade: 0.5 }); V.flash(px, 0.3, pz, E.h, 1, 0.22, 'flare'); });
+      }
+    },
+    pillar(x, z, r, E) {
+      V.beam(x, 0, z, x, 6, z, { w: 0.5 + r * 0.25, color: E.c, hot: E.h, life: 0.42, grow: 0.06, noise: 0.25, scroll: 5, fade: 0.45 });
+      V.flash(x, 1.2, z, E.h, 2.4 + r * 0.4, 0.22, 'flare');
+      V.screen(E.c, 0.14, 0.18, { add: true, vignette: true });
+    },
+    bloom(x, z, r, E, C, key) {
+      const shape = (C && C.shape) || shapeOf(key, 'none');
+      for (let i = 0; i < 5; i++) {
+        const a = i / 5 * TAU + 0.3, D = 1 + r * 0.8;
+        flyForm(shape, E, 0.34, 0.55, (g, k) => { const d = 0.3 + (1 - (1 - k) * (1 - k)) * D; g.position.set(x + Math.sin(a) * d, 0.5 + Math.sin(k * Math.PI) * 1.3, z + Math.cos(a) * d); g.rotation.set(-1, 0, k * 9); });
+      }
+    },
+    crown(x, z, r, E) {
+      const n = 8, R = 0.9 + r * 0.35;
+      for (let i = 0; i < n; i++) {
+        const a0 = i / n * TAU;
+        flyForm('star', E, 0.2, 0.7, (g, k) => { const a = a0 + k * 3; g.position.set(x + Math.sin(a) * R, 1.6 + k * 0.8, z + Math.cos(a) * R * 0.8); g.rotation.set(-1, 0, k * 10); });
+      }
+      V.halo({ track: () => ({ x, y: 2, z }), color: E.c, hot: E.h, size: 2 + r * 0.6, layers: [[1, 0.2], [0.35, 0.5]], life: 0.6, fade: 0.3 });
+    },
+    spikes(x, z, r, E) {
+      V.spires(x, z, { n: 7, r: Math.max(0.8, r * 0.75), ring: true, color: E.c, h: 1.2 + r * 0.25, w: 0.4, kind: 'crystal', stagger: 0.02, dustColor: E.c, lean: 0.5 });
+      V.spires(x, z, { n: 3, r: 0.3, color: E.h, h: 1.8 + r * 0.3, w: 0.5, kind: 'crystal', dust: false });
+    },
+    glyphs(x, z, r, E, C, key) {
+      const d = defOf[key], ch = d && d.glyph;
+      if (!ch) return FL.crown(x, z, r, E);
+      V.glyph(x, 1.4, z, ch, E.h, { size: 1.6, life: 0.5, rise: 0.5 });
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * TAU, D = 1 + r * 0.7;
+        V.later(i * 0.02, () => { const t0 = V.G.time; V.glyph(x, 1, z, ch, E.c, { size: 0.65, life: 0.55, rise: 0.9, track: () => { const k = Math.min(1, (V.G.time - t0) / 0.4); const e = 1 - (1 - k) * (1 - k); return { x: x + Math.sin(a) * D * e, z: z + Math.cos(a) * D * e }; } }); });
+      }
+    },
+    coins(x, z, r, E) {
+      V.burst(x, 0.6, z, { n: V.N(18), cell: 'coin', color: 0xfff0b0, color1: 0xffb020, speed: 3.5, up: 7, size: 0.4, life: 1, grav: -14, spin: 6 });
+      V.rain(x, z, { n: 12, r: 1.6 + r * 0.5, dur: 0.5, cell: 'coin', color: 0xfff0b0, color1: 0xffb020, size: 0.32 });
+    },
+    chains(x, z, r, E) {
+      const n = 6, R = 1.4 + r * 0.8;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU + 0.2;
+        V.beam(x, 0.3, z, x + Math.sin(a) * R, 0.3, z + Math.cos(a) * R, { w: 0.18, color: E.c, hot: E.h, life: 0.4, grow: 0.08, noise: 0.35, scroll: -6, fade: 0.5 });
+      }
+      V.mark(x, z, { map: 'hexgrid', r: R * 0.8, color: E.c, alpha: 0.45, life: 0.7, spin: -1 });
+    },
+    wings(x, z, r, E) {
+      [-1, 1].forEach(sd => flyForm('wing', E, 0.9 + r * 0.15, 0.6, (g, k) => {
+        g.position.set(x + sd * 0.2, 1.1 + k * 0.4, z);
+        const open = 1 - (1 - Math.min(1, k * 2.2)) ** 2;
+        g.rotation.set(-0.7, 0, sd * (0.2 + open * 1.1));
+        g.scale.set(sd, 1, 1);
+      }));
+    },
+    vortex(x, z, r, E) {
+      V.mark(x, z, { map: 'swirl', r: 1.2 + r * 0.6, color: E.c, alpha: 0.6, life: 0.8, grow: -0.3, spin: 6 });
+      V.gather(x, 0.8, z, { color: E.c, n: V.N(16), r: 1.5 + r * 0.6, dur: 0.3, cell: E.cell });
+    }
+  };
 
   /* ═════════ 主角形體:每招都有一個「看得見的東西」在做動作 ═════════
      樣品好看的關鍵是有一個發光的實體在動(劍掃過、星晶砸下、金烏飛撲),
@@ -259,10 +346,38 @@
       S.x = x0 + sx * D * e; S.z = z0 + sz * D * e; S.y = 1 + Math.sin(k * Math.PI) * 0.5;
     }, { end: () => { S.done = true; V.flash(S.x, 1, S.z, E.h, 1.6, 0.16, 'flare'); V.rays(S.x, 0.9, S.z, { color: E.c, size: 2.4, life: 0.25, op: 0.5 }); } });
   };
+  const heroSelf = (G, E, shape, big, def) => {
+    const S = { x: G.p.x, y: 0.4, z: G.p.z }, life = big ? 1.1 : 0.8;
+    const track = () => (S.done ? null : S);
+    body(S.x, 0.4, S.z, E, { shape, s: big ? 1.8 : 1.3, life, fin: 0.08, fout: 0.3, track, spin: 5 });
+    V.halo({ track, color: E.c, hot: E.h, size: big ? 4.2 : 3, layers: [[1, 0.22], [0.45, 0.45], [0.16, 0.8]], life, fade: 0.3 });
+    V.halo({ track: () => (S.done ? null : { x: G.p.x, y: 1, z: G.p.z }), color: E.c, hot: E.h, size: big ? 3.4 : 2.4, layers: [[1, 0.2], [0.4, 0.4]], life, fade: 0.3 });
+    V.mark(G.p.x, G.p.z, { map: 'rays', r: big ? 2.8 : 1.9, color: E.c, alpha: 0.55, life: life + 0.2, grow: 0.15, spin: 1.2, track: () => (S.done ? null : { x: G.p.x, z: G.p.z }) });
+    rings(G.p.x, G.p.z, big ? 2.6 : 1.8, E.c, E.h, { y: 0.2 });
+    V.beam(G.p.x, 0, G.p.z, G.p.x, big ? 5 : 3.4, G.p.z, { w: big ? 0.7 : 0.45, color: E.c, hot: E.h, life: 0.4, grow: 0.06, noise: 0.2, scroll: 5, fade: 0.5 });
+    V.rain(G.p.x, G.p.z, { n: big ? 26 : 14, r: big ? 3 : 2, dur: 0.6, cell: E.rain || E.cell, color: E.h, color1: E.c, size: 0.32 });
+    if (def && def.glyph) V.glyph(G.p.x, 2.6, G.p.z, def.glyph, E.h, { size: big ? 1.5 : 1.1, life: life, rise: 0.8, track: () => ({ x: G.p.x, z: G.p.z }) });
+    if (big) { V.screen(E.c, 0.16, 0.25, { add: true, vignette: true }); V.speedLines(E.c, 0.3, 0.3, { out: true }); V.kick(0.12); }
+    V.add(new THREE.Object3D(), life, (k) => { S.x = G.p.x; S.z = G.p.z; S.y = 0.4 + 2.2 * (1 - (1 - k) * (1 - k)); }, { end: () => { S.done = true; } });
+  };
+  const heroOrbit = (G, E, shape, n, dur) => {
+    for (let i = 0; i < n; i++) {
+      const a0 = i / n * TAU;
+      flyForm(shape, E, 0.5, dur, (g, k) => { const a = a0 + k * dur * 6; g.position.set(G.p.x + Math.sin(a) * 1.5, 1 + Math.sin(k * 12 + i) * 0.15, G.p.z + Math.cos(a) * 1.5); g.rotation.set(-0.9, 0, k * 14); });
+    }
+    V.halo({ track: () => ({ x: G.p.x, y: 1, z: G.p.z }), color: E.c, hot: E.h, size: 3.4, layers: [[1, 0.18], [0.4, 0.35]], life: dur, fade: 0.3 });
+  };
   const hero = (G, c, m, key) => {
     if (!on(key) || !c || !c.def) return;
-    const E = elOf(c.def.elem || keyElem[key]), elem = (c.def.elem && EL[c.def.elem]) ? c.def.elem : 'none';
-    const shape = shapeOf(key, elem), combo = !!(c.def.cards || c.def.need || c.kind === 'combo' || c.def.ult);
+    const C = cfgOf[key];
+    const E = tint(elOf(c.def.elem || keyElem[key]), C), elem = (c.def.elem && EL[c.def.elem]) ? c.def.elem : 'none';
+    const shape = (C && C.shape) || shapeOf(key, elem), combo = !!(c.def.cards || c.def.need || c.kind === 'combo' || c.def.ult);
+    const mv = C && C.move;
+    if (mv === 'none') return;
+    if (mv === 'self') return heroSelf(G, E, shape, !!(c.def.ult || C.big), c.def);
+    if (mv === 'orbit') return heroOrbit(G, E, shape, C.n || 3, C.dur || 1.4);
+    if (mv === 'dash') { if (G.p.dash) heroDash(G, E, shape); else heroSweep(G, c.aim != null ? c.aim : G.p.face, E, shape, combo); return; }
+    if (mv === 'sweep') return heroSweep(G, c.aim != null ? c.aim : G.p.face, E, shape, combo);
     let did = false;
     (m.fx || []).forEach(f => {
       if (did >= 3 || !f.mesh || f.mesh.children.length !== 2 || !(f.life > 0.12)) return;
@@ -286,6 +401,8 @@
       const k = V.keyOf(def);
       if (k == null || seen.has(k) || skip.has(k)) return;
       seen.add(k);
+      defOf[k] = def;
+      if (CFG[def.id]) cfgOf[k] = CFG[def.id];
       const f = SK[k] || SK[def.fx];
       SK[k] = function (G, c, m) {
         if (f) f.apply(this, arguments);
@@ -296,7 +413,7 @@
     if (typeof ARC_RUNE_COMBOS !== 'undefined') each(ARC_RUNE_COMBOS);
     if (typeof ARC_DECKS !== 'undefined') for (const d in ARC_DECKS) { each(ARC_DECKS[d].cards); each(ARC_DECKS[d].combos); }
   };
-  installHero();
+  V.luxInstall = installHero;
 
   /* ═════════ 接到共用流程上 ═════════ */
   const wrap = (k, after) => {
@@ -318,7 +435,7 @@
     const t = V.G ? V.G.time : 0;
     if (t - (lastBoom[V._cur] == null ? -9 : lastBoom[V._cur]) < 0.25) return;
     lastBoom[V._cur] = t;
-    impact(x, z, r || 1.5, keyElem[V._cur] || V.elemOf(color));
+    impact(x, z, r || 1.5, keyElem[V._cur] || V.elemOf(color), { key: V._cur });
   });
   /* 命中時記下來,這一格畫完再把同一招的命中點合成一次「爆開」:
      各招自己畫的爆炸不一定經過共用流程,用實際打到的位置最準 */
