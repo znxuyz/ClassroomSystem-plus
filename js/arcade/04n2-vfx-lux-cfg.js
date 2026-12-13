@@ -210,5 +210,48 @@
     gzTigerPig:   { shape: 'blade',  c: 0xff9a20, h: 0xfff0c8, move: 'dash', fl: ['spikes', 'vortex'] }
   });
 
+  /* ── 鍊金:燒瓶、金屬與四階段(黑白黃紅),實體多是燒瓶、液體、金屬徽與火鳥 ── */
+  Object.assign(C, {
+    azoth:      { shape: 'liquid', c: 0x40c0e0, h: 0xf0ffff, fl: ['bloom'] },
+    calcine:    { shape: 'flask',  c: 0xff5a10, h: 0xffe8a0, fl: ['pillars'] },
+    coagulate:  { shape: 'crest',  c: 0xb08a50, h: 0xfff0d0, fl: ['spikes'] },
+    conjoin:    { shape: 'star',   c: 0xff80c0, h: 0xfff0c0, move: 'orbit', n: 2, dur: 1.4 },
+    copper:     { shape: 'crest',  c: 0xe07a40, h: 0xffe0c8, fl: ['bloom'] },
+    distill:    { shape: 'flask',  c: 0x3aa0e0, h: 0xf0faff, fl: ['pillar'] },
+    ferment:    { shape: 'flask',  c: 0x90c030, h: 0xf0ffc0, fl: ['bloom', 'vortex'] },
+    fixate:     { shape: 'crest',  c: 0xa080ff, h: 0xf0e8ff, fl: ['chains'] },
+    gold:       { shape: 'sphere', c: GOLD,     h: GOLDH,    fl: ['coins', 'crown'] },
+    iron:       { shape: 'blade',  c: 0x8a96a8, h: 0xf0f4ff, fl: ['spikes'] },
+    lead:       { shape: 'sphere', c: 0x6a7080, h: 0xd8dce8, fl: ['spikes', 'pillar'] },
+    multiply:   { shape: 'star',   c: 0xffc040, h: 0xfff8e0, move: 'orbit', n: 4, dur: 1.4 },
+    project:    { shape: 'flame',  c: 0xff6a20, h: 0xffe8c0, fl: ['pillar'] },
+    putrefy:    { shape: 'liquid', c: 0x6a9a20, h: 0xe0ffb0, fl: ['vortex'] },
+    quick:      { shape: 'liquid', c: 0xa8c0e0, h: 0xffffff, move: 'dash' },
+    salt:       { shape: 'star',   c: 0xd8e8ff, h: 0xffffff, cell: 'snow', fl: ['spikes'] },
+    separate:   { shape: 'blade',  c: 0x40d0b0, h: 0xe8fff8, fl: ['wings'] },
+    silver:     { shape: 'crest',  c: 0xa0c8ff, h: 0xffffff, fl: ['bloom', 'spikes'] },
+    sublime:    { shape: 'wing',   c: 0x70e0d0, h: 0xf4fffc, move: 'self' },
+    sulfur:     { shape: 'flame',  c: 0xffb020, h: 0xfff4c0, fl: ['pillars', 'bloom'] },
+    tin:        { shape: 'crest',  c: 0xb8c0c8, h: 0xffffff, move: 'self' },
+    alAlbedo2:  { shape: 'wing',   c: 0xd8e8ff, h: 0xffffff, fl: ['bloom'] },
+    alAlbedo3:  { shape: 'bird',   c: 0xe0ecff, h: 0xffffff, fl: ['wings', 'pillars', 'crown'] },
+    alAmalgam:  { shape: 'liquid', c: 0xe08a50, h: 0xf0f4ff, fl: ['vortex', 'bloom'] },
+    alBronze:   { shape: 'crest',  c: 0xc08040, h: 0xffe8c8, fl: ['spikes', 'pillar', 'crown'] },
+    alCitrin2:  { shape: 'star',   c: 0xffc020, h: 0xfff8d0, fl: ['glyphs', 'bloom'] },
+    alCitrin3:  { shape: 'sphere', c: 0xffb010, h: 0xfff8d0, fl: ['crown', 'pillars', 'bloom'] },
+    alElectrum: { shape: 'blade',  c: 0xe8d080, h: 0xffffff, fl: ['pillar', 'chains'] },
+    alLunar:    { shape: 'sphere', c: 0xa0b8ff, h: 0xffffff, fl: ['glyphs', 'bloom'] },
+    alMidas:    { shape: 'sphere', c: GOLD,     h: GOLDH,    fl: ['coins', 'crown', 'pillars'] },
+    alNigredo2: { shape: 'liquid', c: 0x5a3a80, h: 0xd8c8f0, fl: ['vortex'] },
+    alNigredo3: { shape: 'bird',   c: 0x4a2a90, h: 0xd0c0ff, fl: ['wings', 'vortex', 'pillars'] },
+    alOpus:     { shape: 'flask',  c: GOLD,     h: GOLDH,    fl: ['pillar', 'crown', 'pillars', 'coins'] },
+    alPewter:   { shape: 'crest',  c: 0x8a90a0, h: 0xe8ecf4, fl: ['spikes', 'pillar'] },
+    alRubedo2:  { shape: 'flame',  c: 0xe02030, h: 0xffd0c0, fl: ['bloom'] },
+    alRubedo3:  { shape: 'bird',   c: 0xff2a20, h: 0xffe8a0, fl: ['wings', 'pillars', 'pillar'] },
+    alSteel:    { shape: 'blade',  c: 0x90a8c8, h: 0xffffff, fl: ['spikes', 'pillar'] },
+    alStone:    { shape: 'star',   c: 0xff3050, h: 0xfff0c0, fl: ['pillar', 'crown', 'vortex', 'pillars'] },
+    alWedding:  { shape: 'sphere', c: 0xff6080, h: 0xe8f0ff, fl: ['wings', 'vortex', 'crown', 'bloom'] }
+  });
+
   ArcVfx.luxInstall();
 })();
