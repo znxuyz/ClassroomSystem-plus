@@ -874,6 +874,170 @@
   };
   V.ultPlay = (G, id) => play(G, { id }, { aim: G.p.face }, G.zones.length);   // 測試用
 
+  /* ═════════ 單招與組合技(分派開放):輕量版 ═════════
+     出手:腳下一小圈本派法陣 + 粒子往身上收;彈幕:GPU 粒子拖尾,消失時小爆;
+     命中與爆炸:序列火球 + 衝擊環 + 火星 + 一下泛光(0.6 秒),不暗場、不晃。 */
+  const SK_ON = { rune: 1 };                                    // 已經做好的派(一批一批開)
+  const SCH = {
+    rune:    { m: R_, k: [0, 1], spark: 1 },
+    tarot:   { m: AL, k: [1, 0], spark: 1 },
+    iching:  { m: IC, k: [2, 0], spark: 0 },
+    astro:   { m: AS, k: [1, 1], spark: 1 },
+    ganzhi:  { m: AS, k: [0, 2], spark: 0 },
+    alchemy: { m: AL, k: [2, 1], spark: 0 }
+  };
+  const ELC = { fire: [0xff5a10, 0xffb040, 0xffe8c0], ice: [0x48b8ff, 0x2a6cff, 0xe0f6ff], water: [0x3a90ff, 0x20c8e0, 0xd8f4ff],
+    thunder: [0x9a7aff, 0x5ab0ff, 0xf0ecff], wind: [0x30d8c0, 0x90ffb0, 0xe0fff8], earth: [0xd08a30, 0x8a5a20, 0xfff0c8],
+    holy: [0xffc040, 0xffe080, 0xfff8e0], dark: [0x8a40ff, 0x401870, 0xead8ff], wood: [0x5ab838, 0xb0e040, 0xe8ffd0],
+    gold: [0xffb020, 0xffe070, 0xfff4d0], metal: [0xc8d0e0, 0x8090b0, 0xf4f8ff], poison: [0x80e040, 0x40a020, 0xe8ffd0],
+    none: [0xa0a8ff, 0x7080e0, 0xeef0ff] };
+  const KS = {};                                                  // key → { pal, sch, combo }
+  const skIndex = () => {
+    if (KS._done || typeof ARC_DECKS === 'undefined' || !V.keyOf) return;
+    KS._done = true;
+    const cfg = V.luxCfg || {};
+    for (const sch in ARC_DECKS) {
+      const D = ARC_DECKS[sch];
+      [[D.cards, 0], [D.combos, 1]].forEach(([list, combo]) => (list || []).forEach(def => {
+        if (!def || !def.fx || def.ult) return;
+        const k = V.keyOf(def), C = cfg[def.id], E = ELC[def.el || def.elem] || ELC.none;
+        let pal = E;
+        if (C && C.c != null) {
+          const c2 = col3(C.c).lerp(col3(E[1]), 0.45).getHex();
+          pal = [C.c, c2, C.h != null ? C.h : E[2]];
+        }
+        if (pal[2] === 0xffffff) pal = [pal[0], pal[1], col3(pal[0]).lerp(col3(0xffffff), 0.75).getHex()];
+        if (k != null && !KS[k]) KS[k] = { pal, sch, combo, id: def.id };
+        if (!KS[def.fx]) KS[def.fx] = KS[k];
+      }));
+    }
+  };
+  const skOn = (key) => {
+    const G = V.G;
+    if (key == null || U.dead || !G || !G.opt || !SK_ON[G.opt.school] || !allowed(G)) return null;
+    skIndex();
+    const k = KS[key];
+    return k && SK_ON[k.sch] ? k : null;
+  };
+  const skReady = (G) => { U.scene = G.scene; geo(); pool(); atlas(); patchRender(G.renderer); };
+  const skPulse = (pal, b) => { if (!(U.sk > 0) && U.act <= 0) { U.perf.t = 0; U.perf.n = 0; } U.sk = Math.max(U.sk || 0, 1.1); U.bloomK = Math.max(U.bloomK, b); if (U.act <= 0) U.pal = pal; };
+  const skImpact = (x, z, r, K, big) => {
+    const pal = K.pal, Sx = SCH[K.sch], s = clamp(r / 1.4, 0.75, 1.7) * (big ? 1.2 : 1);
+    boom(x, 0.6 * s, z, 1.8 * s, pal, { life: 0.6, op: 0.85 });
+    boom(x + rand(-0.3, 0.3), 0.45 * s, z + rand(-0.3, 0.3), 1.2 * s, pal, { life: 0.5, c2: 1, op: 0.7 });
+    shockRing(x, z, 2.4 * s + r * 0.4, pal, { life: 0.45 });
+    if (big) shockRing(x, z, 3.4 * s + r * 0.5, pal, { life: 0.6, c2: 1, op: 0.6 });
+    if (big || K.combo) rays(x, 0.9, z, 2.4 * s, pal, { life: 0.3, n: 8 + (K.combo ? 4 : 0), op: 0.5 });
+    circle(x, z, 0.9 * s + r * 0.35, pal, { motif: Sx.m, n: 6, g: 10, life: 0.7, tin: 0.08, spin: 2 });
+    burst({ x, y: 0.5, z, n: (big ? 120 : 75) * s, mode: 'sphere', sp: [3, 9 * s], life: [0.3, 0.8], size: [0.1, 0.24], c1: pal[0], c2: pal[1], mix: 0.8, drag: 2.4, grav: 3.5, kind: Sx.k[0] });
+    burst({ x, y: 0.3, z, n: 40 * s, mode: 'ring', sp: [4, 7 * s], life: [0.25, 0.5], size: [0.22, 0.42], c1: pal[0], c2: pal[1], drag: 3.5, kind: Sx.k[1] });
+    burst({ x, y: 0.2, z, n: 24 * s, mode: 'up', r: 0.8 * s, sp: [2, 5], life: [0.6, 1.1], size: [0.06, 0.14], c1: pal[2], c2: pal[1], drag: 0.8, grav: -0.4, kind: 2 });
+    wave(x, z, big ? 0.45 : 0.3, 0.2, 0.42);
+    skPulse(pal, big ? 0.3 : 0.22);
+  };
+  const skLast = {};
+  let skPend = [];
+  const skTrails = new Map();
+  const skZones = [];
+  const skHook = (name, fn) => {
+    const f = V[name];
+    if (typeof f !== 'function') return;
+    V[name] = function () {
+      const r = f.apply(this, arguments);
+      if (!U.dead) try { fn.apply(this, arguments); } catch (e) { console.warn('skillGL', name, e); }
+      return r;
+    };
+  };
+  skHook('castMark', (G, ctx) => {
+    const def = ctx && ctx.def;
+    if (!def || def.ult) return;
+    const K = skOn(V.keyOf(def));
+    if (!K) return;
+    skReady(G);
+    const p = G.p, Sx = SCH[K.sch], R = K.combo ? 1.6 : 1.15;
+    circle(p.x, p.z, R, K.pal, { motif: Sx.m, n: K.combo ? 8 : 6, g: 12, life: K.combo ? 0.9 : 0.6, tin: 0.15, spin: 1.2 });
+    burst({ x: p.x, y: 0.8, z: p.z, n: K.combo ? 60 : 35, mode: 'in', r: R * 1.4, h: 1.6, sp: [4, 7], life: [0.22, 0.32], size: [0.08, 0.18], c1: K.pal[0], c2: K.pal[2], drag: 0.01, kind: Sx.k[0], swirl: 2 });
+    skPulse(K.pal, K.combo ? 0.32 : 0.24);
+  });
+  skHook('trail', (b) => {
+    if (!b || b.src !== 'card') return;
+    let T = skTrails.get(b);
+    if (T === undefined) {
+      const K = skOn(b.cx);
+      T = K && skTrails.size < 40 ? { K, acc: 0 } : null;
+      skTrails.set(b, T);
+      if (T) skReady(V.G);
+    }
+    if (!T) return;
+    T.acc += 1;
+    if (T.acc % 2) return;
+    const pal = T.K.pal;
+    burst({ x: b.x, y: 0.8, z: b.z, n: 5, mode: 'sphere', sp: [0.2, 1], life: [0.25, 0.45], size: [0.3, 0.5], c1: pal[0], c2: pal[1], drag: 3, kind: 0 });
+    burst({ x: b.x, y: 0.8, z: b.z, n: 1, mode: 'sphere', sp: [0, 0.2], life: [0.08, 0.12], size: [0.7, 0.9], c1: pal[2], c2: pal[0], drag: 3, kind: 0 });
+    burst({ x: b.x, y: 0.8, z: b.z, n: 1, mode: 'sphere', sp: [0.5, 1.5], life: [0.3, 0.5], size: [0.05, 0.1], c1: pal[2], c2: pal[0], drag: 2, kind: SCH[T.K.sch].k[1] });
+  });
+  skHook('bulletEnd', (b) => {
+    const T = skTrails.get(b);
+    skTrails.delete(b);
+    if (!T) return;
+    const pal = T.K.pal;
+    boom(b.x, 0.8, b.z, 1.1, pal, { life: 0.4 });
+    burst({ x: b.x, y: 0.8, z: b.z, n: 30, mode: 'sphere', sp: [1.5, 5], life: [0.2, 0.45], size: [0.08, 0.18], c1: pal[2], c2: pal[0], drag: 3, grav: 2, kind: SCH[T.K.sch].k[0] });
+    skPulse(pal, 0.3);
+  });
+  skHook('shock', (x, z, r) => {
+    const key = V._cur, K = skOn(key);
+    if (!K) return;
+    const t = V.G.time;
+    if (t - (skLast[key] == null ? -9 : skLast[key]) < 0.25) return;
+    skLast[key] = t;
+    skReady(V.G);
+    skImpact(x, z, r || 1.5, K, (r || 1.5) >= 2.2);
+  });
+  skHook('hit', (e, info) => {
+    if (!info || info.src !== 'card' || !e || skPend.length > 24) return;
+    const key = V._cur != null ? V._cur : (V.fxOfCard ? V.fxOfCard(info.card) : null);
+    if (skOn(key)) skPend.push({ x: e.x, z: e.z, key, amt: info.amt || 0, crit: info.crit });
+  });
+  skHook('zoneLook', (z) => {
+    if (!z || z.mech || z.relic) return;
+    const K = skOn(z.cx);
+    if (!K) return;
+    skReady(V.G);
+    const life = Math.min(z.life || 2, 3);
+    circle(z.x, z.z, z.r * 1.05, K.pal, { motif: SCH[K.sch].m, n: 8, g: 14, life, tin: 0.25, spin: 0.6 });
+    shockRing(z.x, z.z, z.r * 1.8, K.pal, { life: 0.4, op: 0.55 });
+    if (skZones.length < 12) skZones.push({ z, K, acc: 0 });
+  });
+  const skUpdate = (dt) => {
+    const G = V.G;
+    if (!G) return;
+    if (skPend.length) {
+      const groups = {};
+      skPend.forEach(h => (groups[h.key] = groups[h.key] || []).push(h));
+      skPend = [];
+      for (const key in groups) {
+        const hs = groups[key], K = skOn(key);
+        if (!K || G.time - (skLast[key] == null ? -9 : skLast[key]) < 0.35) continue;
+        skLast[key] = G.time;
+        let x = 0, z = 0; hs.forEach(h => { x += h.x; z += h.z; }); x /= hs.length; z /= hs.length;
+        const sum = hs.reduce((a, h) => a + h.amt, 0);
+        const r = clamp(Math.max(...hs.map(h => Math.hypot(h.x - x, h.z - z))) + 1, 1.1, 3.5);
+        skReady(G);
+        skImpact(x, z, hs.length < 2 && !hs[0].crit ? 1.1 : r, K, sum >= 40 || hs.length >= 3);
+      }
+    }
+    for (let i = skZones.length - 1; i >= 0; i--) {
+      const Z = skZones[i], z = Z.z;
+      if (!(z.life > 0) || G.zones.indexOf(z) < 0) { skZones.splice(i, 1); continue; }
+      Z.acc += dt * Math.min(30, 8 + z.r * 6);
+      const n = Math.floor(Z.acc); Z.acc -= n;
+      if (n > 0) burst({ x: z.x, y: 0.15, z: z.z, n, mode: 'disc', r: z.r * 0.95, sp: [0.6, 1.6], life: [0.6, 1.1], size: [0.06, 0.16], c1: Z.K.pal[0], c2: Z.K.pal[2], drag: 0.5, kind: SCH[Z.K.sch].k[1] });
+    }
+    if (skTrails.size > 60) skTrails.clear();
+  };
+  V.skillGL = { on: SK_ON, keys: KS, index: skIndex };
+
   /* ═════════ 接上引擎 ═════════ */
   const origCastFx = ArcGame.castFx;
   ArcGame.castFx = function (fx, ctx) {
@@ -881,11 +1045,19 @@
     const will = def && def.ult && ctx.kind === 'combo' && ULT[def.id] && allowed(this);
     let r;
     if (will) {
-      U.tameF = def.id === 'iLiangyi' ? 1 : WEAK[def.id] ? 0.38 : 0.62; U.tamePal = ULT[def.id].c;
+      U.tameF = def.id === 'iLiangyi' ? 1 : HARD[def.id] != null ? HARD[def.id] : WEAK[def.id] ? 0.38 : 0.62; U.tamePal = ULT[def.id].c;
       if (this.scene) hookScene(this);
       U.orig++;
       try { r = origCastFx.apply(this, arguments); } finally { U.orig--; }
-    } else r = origCastFx.apply(this, arguments);
+    } else {
+      const K = def && !def.ult && V.keyOf ? skOn(V.keyOf(def)) : null;   // 單招:原本那層白光也染成本招顏色
+      if (K) {
+        if (this.scene) hookScene(this);
+        U.tameF = 0.8; U.tamePal = K.pal;
+        U.orig++;
+        try { r = origCastFx.apply(this, arguments); } finally { U.orig--; }
+      } else r = origCastFx.apply(this, arguments);
+    }
     if (def && def.ult && ctx.kind === 'combo') {
       try { play(this, def, ctx, z0); } catch (e) { U.dead = true; console.warn('ultGL', e); }
     }
@@ -894,6 +1066,7 @@
 
   /* 原本那層大招特效在新版底下調暗一些、把偏白的顏色染成本派主色,不然疊上泛光整片發白 */
   const WEAK = { blizzard: 1, nirvana: 1, tKarma: 1, tSupernova: 1, iDual: 1, iLiangyi: 1, iThunder: 1, gzQiEarth: 1, gzQiHuman: 1, gzSanMetal: 1, alOpus: 1 };
+  const HARD = { tSupernova: 0.05, gzQiHuman: 0.12, gzSanMetal: 0.12 };
   U.orig = 0;
   const tmpC = new THREE.Color();
   const tame = (obj) => {
@@ -934,6 +1107,17 @@
     if ((U.orig > 0 || U.act > 0) && mesh && !U.dead) try { tame(mesh); } catch (e) { }   // 大招期間其他特效(含命中、拖尾)也一起收一點
     return r;
   };
+  const origEmit = V.emit;           // 舊特效的粒子池:大招期間也收一點、白色染成本派色
+  V.emit = function (o) {
+    if ((U.orig > 0 || U.act > 0) && o && !U.dead && U.tameF < 1 && U.tamePal) {
+      const f = U.tameF, tint = U.tamePal[0];
+      const w = (c) => c == null || (c & 0xff) + ((c >> 8) & 0xff) + ((c >> 16) & 0xff) > 590;
+      o = Object.assign({}, o, { alpha: (o.alpha == null ? 1 : o.alpha) * (0.4 + 0.6 * f) });
+      if (w(o.color)) o.color = col3(o.color == null ? 0xffffff : o.color).lerp(col3(tint), 0.5).getHex();
+      if (o.color1 != null && w(o.color1)) o.color1 = col3(o.color1).lerp(col3(tint), 0.5).getHex();
+    }
+    return origEmit.call(this, o);
+  };
   const origLater = V.later;
   V.later = function (t, fn) {
     if (U.orig > 0) { const f0 = fn; fn = function () { U.orig++; try { return f0.apply(this, arguments); } finally { U.orig--; } }; }
@@ -943,7 +1127,9 @@
   const origUpdate = V.update;
   V.update = function (dt) {
     const r = origUpdate.apply(this, arguments);
-    if (!U.scene || U.dead) return r;
+    if (U.dead) return r;
+    try { skUpdate(dt); } catch (e) { console.warn('skillGL', e); }
+    if (!U.scene) return r;
     try {
       U.now += dt;
       for (let i = U.timers.length - 1; i >= 0; i--) {
@@ -971,6 +1157,16 @@
         /* 太慢就關:大招期間平均每格超過 34ms(低於 30fps) */
         U.perf.t += dt; U.perf.n++;
         if (U.perf.n >= 24 && U.perf.t / U.perf.n > 0.034) { U.dead = true; markSlow(); U.act = 0; }
+      } else if (U.sk > 0) {         // 單招的泛光:很短,不暗場
+        U.sk -= dt;
+        U.bloomK = Math.max(0, U.bloomK - dt * 0.9);
+        /* 暗場平滑地進出,避免整個畫面一閃一閃 */
+        const tgt = U.sk > 0.45 ? 1 : Math.max(0, U.sk / 0.45);
+        U.skDim = (U.skDim || 0) + (tgt - (U.skDim || 0)) * Math.min(1, dt * (tgt > (U.skDim || 0) ? 5 : 2.5));
+        U.dim = 0.24 * U.skDim; U.vig = 0.12 * U.skDim; U.ca = 0;
+        if (U.sk <= 0 && U.skDim > 0.015) U.sk = 1e-4;   // 等暗場退乾淨才切回一般畫面
+        U.perf.t += dt; U.perf.n++;
+        if (U.perf.n >= 40 && U.perf.t / U.perf.n > 0.034) { U.dead = true; markSlow(); U.sk = 0; }
       }
       const G = this.G;
       if (PS) {
@@ -989,7 +1185,7 @@
   V.reset = function () {
     const r = origReset.apply(this, arguments);
     try {
-      U.items.forEach(drop); U.items = []; U.timers = []; U.waves = []; U.act = 0; U.flashK = 0;
+      U.items.forEach(drop); U.items = []; U.timers = []; U.waves = []; U.act = 0; U.flashK = 0; U.sk = 0; U.skDim = 0; skPend = []; skTrails.clear(); skZones.length = 0;
       if (PS) { for (let i = 0; i < PN; i++) PS.a.aT.array[i * 4] = -1e4; PS.dirty = true; PS.a.aT.needsUpdate = true; }
     } catch (e) { }
     return r;
@@ -1017,9 +1213,9 @@
     if (U.act > 0 && !U.dead) {        // 大招期間不晃、不推鏡頭,只留主要那一下的輕晃
       this._camPush = 1;
       this.shake = U.shk > 0 ? U.shk : 0;
-    }
+    } else if (!U.dead && this.opt && SK_ON[this.opt.school] && this.shake > 0.06) this.shake = 0.06;   // 單招也只輕輕晃
     const r = origDraw.apply(this, arguments);
-    if (U.act > 0 && !U.dead && this.renderer && this.scene) {
+    if ((U.act > 0 || U.sk > 0) && !U.dead && this.renderer && this.scene) {
       try { compose(this); } catch (e) { U.dead = true; U.act = 0; console.warn('ultGL post', e); }
     }
     if (U._saved && this.camera) { this.camera.position.copy(U._saved); this.camera.updateMatrixWorld(); U._saved = null; }
