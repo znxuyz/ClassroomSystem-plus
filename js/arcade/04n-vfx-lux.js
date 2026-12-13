@@ -63,6 +63,15 @@
     recent.push(t);
     return recent.length > 4;
   };
+  /* 同一招一直重複打(持續光束、每 0.5 秒跳一次的區域):第一下照常,0.8 秒內再打到的只做輕量版,免得每下都閃一大團白光 */
+  const repT = {};
+  const repeated = (key) => {
+    if (key == null) return false;
+    const t = V.G ? V.G.time : 0;
+    const prev = repT[key];
+    repT[key] = t;
+    return prev != null && t >= prev && t - prev < 0.8;
+  };
   let forms = 0;
 
   /* 一個會轉、會發亮、出現和消失時邊緣燒開的實體(樣品的「專屬形體」) */
@@ -93,11 +102,12 @@
   const impact = (x, z, r, elem, o) => {
     o = o || {};
     const key = o.key != null ? o.key : V._cur, C = cfgOf[key];
-    const E = tint(elOf(elem), C), k = clamp(r / 2, 0.5, 2.2), lite = busy();
+    const rep = repeated(key);
+    const E = tint(elOf(elem), C), k = clamp(r / 2, 0.5, 2.2), lite = busy() || rep;
     if (C && C.fl && !lite) C.fl.forEach(n => FL[n] && FL[n](x, z, o.small ? Math.max(r, 1.4) : r, E, C, key));
     const school = V.G && V.G.opt && V.G.opt.school;
-    rings(x, z, r, E.c, E.h, { y: 0.3 });
-    V.halo({ track: () => ({ x, y: 1.1, z }), color: E.c, hot: E.h, size: Math.min(5.5, 1.8 + r * 1.1), layers: [[1, 0.2], [0.45, 0.32], [0.16, 0.6]], life: 0.42, fade: 0.32, pulse: 14 });
+    rings(x, z, rep ? Math.min(r, 1.4) : r, E.c, E.h, { y: 0.3 });
+    V.halo({ track: () => ({ x, y: 1.1, z }), color: E.c, hot: E.h, size: Math.min(rep ? 1.6 : 5.5, 1.8 + r * 1.1), layers: [[1, 0.2], [0.45, 0.32], [0.16, 0.6]], life: 0.42, fade: 0.32, pulse: 14 });
     V.burst(x, 0.6, z, { n: V.N(Math.round(8 + 7 * k)), cell: E.cell, stretch: E.cell === 'spark', color: E.h, color1: E.c, speed: 3 + 2.5 * k, up: 2.5, size: 0.38, size1: 0.06, life: 0.7, grav: E.grav, drag: 1.2, spin: 4 });
     if (lite) return;
     V.rays(x, 0.9, z, { color: E.c, size: 1.8 + 1.8 * k, life: 0.32, op: 0.6 });

@@ -926,6 +926,15 @@
     /* 淡色系(塔羅的粉紫、白色系)的火球很容易變成一大片白霧,透明度跟著顏色亮度往下調 */
     const lum = (K.lum != null) ? K.lum : (K.lum = (() => { const c = col3(pal[0]); return 0.3 * c.r + 0.59 * c.g + 0.11 * c.b; })());
     const pale = lum > 0.62 ? clamp(1 - (lum - 0.62) * 1.6, 0.5, 1) : 1, rr = Math.min(r, 3);
+    /* 同一招 0.8 秒內又打到(持續光束、一跳一跳的區域):只留小火花和光環,不再每下爆一團光 */
+    const t = V.G ? V.G.time : 0, rep = K._lt != null && t >= K._lt && t - K._lt < 0.8;
+    K._lt = t;
+    if (rep) {
+      boom(x, 0.5, z, 0.8, pal, { life: 0.35, op: 0.35 * pale });
+      shockRing(x, z, 1.4 + rr * 0.2, pal, { life: 0.35, op: 0.6 * pale });
+      burst({ x, y: 0.5, z, n: 30, mode: 'sphere', sp: [3, 7], life: [0.25, 0.6], size: [0.08, 0.2], c1: pal[0], c2: pal[1], mix: 0.8, drag: 2.4, grav: 3.5, kind: Sx.k[0] });
+      return;
+    }
     boom(x, 0.6 * s, z, 1.6 * s, pal, { life: 0.55, op: 0.85 * pale });
     boom(x + rand(-0.3, 0.3), 0.45 * s, z + rand(-0.3, 0.3), 1.1 * s, pal, { life: 0.45, c2: 1, op: 0.7 * pale });
     shockRing(x, z, 2.2 * s + rr * 0.4, pal, { life: 0.45, op: pale });
