@@ -54,5 +54,48 @@
     nirvana:     { shape: 'wing',  c: 0x48d080, h: 0xfff0b0, cell: 'leaf', move: 'self', fl: ['pillars', 'crown'] }
   });
 
+  /* ── 塔羅:大阿爾克那,紫金與星光,實體多是權杖、聖徽、羽翼與星 ── */
+  Object.assign(C, {
+    fool:        { shape: 'wing',  c: 0x40d0ff, h: 0xf0fcff, move: 'dash', fl: ['glyphs'] },
+    magician:    { shape: 'blade', c: 0xc050ff, h: 0xf4e0ff, fl: ['glyphs', 'bloom'] },
+    priestess:   { shape: 'crest', c: 0x6a7cff, h: 0xe8ecff, move: 'self' },
+    empress:     { shape: 'wing',  c: 0x58d070, h: 0xfff0c0, cell: 'leaf', move: 'self' },
+    emperor:     { shape: 'crest', c: 0xe0a030, h: 0xfff0c0, fl: ['pillar', 'crown'] },
+    hierophant:  { shape: 'crest', c: GOLD,     h: GOLDH,    move: 'self', fl: ['pillars'] },
+    lovers:      { shape: 'star',  c: 0xff5aa8, h: 0xffe0f0, cell: 'heart', move: 'orbit', n: 2, dur: 1.4 },
+    chariot:     { shape: 'bird',  c: 0xe08a30, h: 0xfff0c8, move: 'dash', fl: ['spikes'] },
+    strength:    { shape: 'flame', c: 0xff7a20, h: 0xffe8b0, move: 'self', big: true },
+    hermit:      { shape: 'star',  c: 0xffc860, h: 0xfff8e0, move: 'self' },
+    wheel:       { shape: 'star',  c: 0xd0a030, h: 0xfff0c0, move: 'orbit', n: 4, dur: 1.6 },
+    justice:     { shape: 'blade', c: 0xffb830, h: 0xfff6d8, fl: ['pillar', 'chains'] },
+    hanged:      { shape: 'crest', c: 0x7a50ff, h: 0xe8e0ff, fl: ['chains'] },
+    death:       { shape: 'blade', c: 0x9a30ff, h: 0xe0c8ff, fl: ['wings', 'glyphs'] },
+    temperance:  { shape: 'wing',  c: 0x48c0e0, h: 0xfff0c0, move: 'self', fl: ['bloom'] },
+    devil:       { shape: 'flame', c: 0xe02050, h: 0xffc0d0, fl: ['chains', 'vortex'] },
+    tower:       { shape: 'blade', c: 0x5a70ff, h: 0xe8ecff, fl: ['pillar', 'pillars', 'spikes'] },
+    moon:        { shape: 'crest', c: 0x6a50e0, h: 0xe0e0ff, fl: ['vortex', 'glyphs'] },
+    sun:         { shape: 'star',  c: 0xff8a10, h: 0xfff4c0, fl: ['bloom', 'crown', 'pillars'] },
+    judgement:   { shape: 'wing',  c: GOLD,     h: GOLDH,    fl: ['pillar', 'wings'] },
+    world:       { shape: 'star',  c: 0xb070ff, h: 0xfff0c0, fl: ['vortex', 'crown', 'bloom'] },
+    tBabel:      { shape: 'blade', c: 0x6a5aff, h: 0xfff0c0, fl: ['pillars', 'spikes', 'chains', 'pillar'] },
+    tBalance:    { shape: 'crest', c: 0x48b8e0, h: 0xfff0c0, fl: ['pillar', 'bloom'] },
+    tCrown:      { shape: 'crest', c: GOLD,     h: GOLDH,    fl: ['crown', 'pillars', 'wings'] },
+    tDoom:       { shape: 'blade', c: 0x7a40ff, h: 0xfff0c0, fl: ['vortex', 'pillar', 'wings'] },
+    tEclipse:    { shape: 'star',  c: 0xff8a30, h: 0xe0e0ff, move: 'orbit', n: 2, dur: 1.6 },
+    tGallows:    { shape: 'blade', c: 0x8a30e0, h: 0xe8d0ff, fl: ['chains', 'wings'] },
+    tGarden:     { shape: 'wing',  c: 0x58d070, h: 0xfff0c0, cell: 'leaf', fl: ['bloom', 'crown'] },
+    tGenesis:    { shape: 'star',  c: 0x50c0ff, h: 0xfff8e0, fl: ['vortex', 'glyphs', 'crown', 'pillars'] },
+    tHidden:     { shape: 'star',  c: 0xd0a040, h: 0xfff4d8, move: 'orbit', n: 3, dur: 1.6 },
+    tIron:       { shape: 'bird',  c: 0xe07a20, h: 0xfff0c8, move: 'dash', fl: ['spikes', 'pillar'] },
+    tKarma:      { shape: 'blade', c: 0xffb030, h: 0xfff6d8, fl: ['chains', 'pillars', 'wings'] },
+    tReaper:     { shape: 'blade', c: 0xb020c0, h: 0xffc8f0, fl: ['vortex', 'wings'] },
+    tRevelation: { shape: 'wing',  c: 0x7a8aff, h: 0xf4f6ff, fl: ['glyphs', 'bloom'] },
+    tReverse:    { shape: 'star',  c: 0xe0a030, h: 0xfff0c0, move: 'orbit', n: 5, dur: 2, fl: ['crown'] },
+    tScepter:    { shape: 'blade', c: 0xd060ff, h: 0xfff0c0, fl: ['pillar', 'crown'] },
+    tStarJudge:  { shape: 'star',  c: 0xffc040, h: 0xfff8e0, fl: ['pillars', 'wings'] },
+    tSupernova:  { shape: 'star',  c: 0xff6a20, h: 0xfff8e0, fl: ['bloom', 'pillars', 'crown', 'vortex'] },
+    tVow:        { shape: 'star',  c: 0xff5aa8, h: 0xfff0c0, cell: 'heart', fl: ['chains', 'bloom'] }
+  });
+
   ArcVfx.luxInstall();
 })();
