@@ -82,24 +82,52 @@ Object.assign(ArcFx, {
       onEnemy: e => G.status(e, 'slow', 0.7, 0.3),
       onTick: z => { z.hp = (z.hp || 0) + 1; if (z.hp % 2 === 0) G.heal(2); } });
   },
+  /* 干將三段劍(v2.9.8):橫斬 → 回斬 → 突刺,自動連出,主角移動時跟著主角 */
   gzGeng(G, c) {
     gzFlow(G, c);
-    G.arcFx(G.p.x, G.p.z, c.aim, 3.2, GZ_C.metal, true);
-    arcInFan(G, G.p.x, G.p.z, c.aim, 3.2, 2.2).forEach(e => G.damage(e, 28, { elem: 'phys', src: 'card', card: 'geng' }));
+    const a = c.aim, C = { elem: 'phys', src: 'card', card: 'geng' };
+    G.arcFx(G.p.x, G.p.z, a, 3.2, GZ_C.metal, 2.2);
+    arcInFan(G, G.p.x, G.p.z, a, 3.2, 2.2).forEach(e => G.damage(e, 8, C));
+    G.later.push({ t: 0.22, fn: () => {
+      G.arcFx(G.p.x, G.p.z, a, 3.2, GZ_C.metal, 2.2);
+      arcInFan(G, G.p.x, G.p.z, a, 3.2, 2.2).forEach(e => G.damage(e, 8, C));
+    } });
+    G.later.push({ t: 0.5, fn: () => {
+      G.arcFx(G.p.x, G.p.z, a, 5, GZ_C.metal, 0.3);
+      arcInLine(G, G.p.x, G.p.z, a, 5, 1.4).forEach(e => { G.damage(e, 12, C); if (e.hp > 0) G.knock(e, a, 1.2); });
+    } });
   },
+  /* 莫邪迴旋飛劍(v2.9.8):兩把劍往外飛、繞回主角手上,去程和回程各打一次 */
   gzXin(G, c) {
     gzFlow(G, c);
-    [-0.15, 0.15].forEach(d => G.shoot({ ang: c.aim + d, dmg: 14, elem: 'holy', color: 0xd8e8ff, speed: 18, pierce: 99, life: 0.8,
-      size: 0.8, glyph: '辛', card: 'xin' }));
+    [-1, 1].forEach(side => G.shoot({ ang: c.aim + side * 0.35, dmg: 7, elem: 'holy', color: 0xd8e8ff, speed: 13, pierce: 99, life: 1.8,
+      size: 0.8, glyph: '辛', card: 'xin', ignoreWalls: true, side,
+      steer: (b, dt) => {
+        b.age = (b.age || 0) + dt;
+        if (!b.back) {
+          /* 去程:往外側彎一點 */
+          b.ang += side * -0.9 * dt;
+          if (b.age > 0.42) { b.back = true; b.hit.clear(); }
+        } else {
+          const want = Math.atan2(G.p.x - b.x, G.p.z - b.z);
+          b.ang = G.turnTo(b.ang, want, dt * 9);
+          b.speed = Math.min(20, b.speed + dt * 18);
+          if (Math.hypot(G.p.x - b.x, G.p.z - b.z) < 0.7) b.done = true;
+        }
+        b.vx = Math.sin(b.ang) * b.speed; b.vz = Math.cos(b.ang) * b.speed;
+      } }));
     G.addShield(10);
   },
+  /* 北冥漩渦(v2.9.8):前方捲起漩渦把怪吸到中間,再爆開 16 點並弄濕(Boss 不會被吸) */
   gzRen(G, c) {
     gzFlow(G, c);
-    G.arcFx(G.p.x, G.p.z, c.aim, 5, GZ_C.water, true);
-    arcInFan(G, G.p.x, G.p.z, c.aim, 5, 1.4).forEach(e => {
-      G.damage(e, 16, { elem: 'water', src: 'card', card: 'ren' });
-      if (e.hp > 0) { G.status(e, 'wet', 4, 0.3); G.knock(e, c.aim, 1.5); }
-    });
+    const pt = arcTargetPoint(G, c.aim, 3.5);
+    G.zone({ x: pt.x, z: pt.z, r: 2.8, life: 0.75, tick: 0.1, color: GZ_C.water,
+      onEnemy: (e, z) => {
+        const d = Math.hypot(z.x - e.x, z.z - e.z);
+        if (d > 0.35) G.knock(e, Math.atan2(z.x - e.x, z.z - e.z), Math.min(1.1, d * 0.45));
+      },
+      end: z => G.aoe(z.x, z.z, 2.2, 16, { elem: 'water', card: 'ren', color: GZ_C.water, onHit: e => G.status(e, 'wet', 4, 0.3) }) });
   },
   gzGui(G, c) {
     gzFlow(G, c);
@@ -309,6 +337,49 @@ Object.assign(ArcFx, {
       }
     }
     G.shake = 0.35;
+  },
+
+  /* ═════════ 三奇(大招,v2.9.6) ═════════ */
+  gcQi(G, c) {
+    gzFlow(G, c);
+    const id = c.def.id;
+    if (id === 'gzQiHeaven') {
+      arcSpikeLine(G, G.p.x, G.p.z, c.aim, 9, 40, { color: GZ_C.wood, elem: 'phys', card: id });
+      G.later.push({ t: 0.4, fn: () => {
+        const pt = arcTargetPoint(G, c.aim, 4);
+        G.spikeFx(pt.x, pt.z, GZ_C.earth);
+        G.aoe(pt.x, pt.z, 2.6, 60, { elem: 'phys', card: id, color: GZ_C.earth, onHit: e => G.status(e, 'stun', 1.5) });
+        G.shake = 0.3;
+      } });
+      G.later.push({ t: 0.8, fn: () => {
+        G.arcFx(G.p.x, G.p.z, c.aim, 5, GZ_C.metal, 2.6);
+        arcInFan(G, G.p.x, G.p.z, c.aim, 5, 2.6).forEach(e => G.damage(e, 60, { elem: 'phys', src: 'card', card: id }));
+        G.shake = 0.25;
+      } });
+    } else if (id === 'gzQiEarth') {
+      const R = Math.max(G.W, G.H) * 1.2;
+      G.zone({ x: 0, z: 0, r: R, life: 4, tick: 0.5, color: GZ_C.fire, spin: 0.25,
+        onEnemy: e => { G.damage(e, 8, { elem: 'fire', src: 'card', card: id, noCrit: true }); G.status(e, 'slow', 0.7, 0.6); } });
+      for (let i = 0; i < 5; i++) {
+        G.later.push({ t: 0.15 + i * 0.12, fn: () => gzBeast(G, c.aim + (i - 2) * 0.35, { dmg: 30, elem: 'fire', color: 0xffc040,
+          homing: true, speed: 11, life: 2.4, glyph: '烏', card: id }) });
+      }
+      G.shake = 0.3;
+    } else {
+      G.enemies.slice().forEach(e => {
+        if (e.spawn > 0) return;
+        G.damage(e, 40, { elem: 'water', src: 'card', card: id });
+        if (e.hp > 0) { G.status(e, 'wet', 4, 0.3); G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 3); }
+      });
+      G.shock(G.p.x, G.p.z, 12, GZ_C.water);
+      G.heal(20);
+      G.addShield(20);
+      for (let i = 0; i < 6; i++) {
+        G.later.push({ t: 0.35 + i * 0.1, fn: () => gzBeast(G, c.aim + i * Math.PI / 3, { dmg: 22, elem: 'phys', color: GZ_C.metal,
+          homing: true, speed: 13, life: 2, size: 0.8, glyph: '劍', card: id }) });
+      }
+      G.shake = 0.35;
+    }
   },
 
   /* ═════════ 煉金術:三原質 ═════════ */
@@ -530,6 +601,36 @@ Object.assign(ArcFx, {
         life: 1.8, size: 1.8, r: 0.9, ignoreWalls: true, glyph: '鳳', card: id }));
     }
     G.shake = 0.35;
+  },
+  /* v2.9.6 補的兩個大招 */
+  acOpus(G) {
+    G.enemies.forEach(e => { if (e.spawn <= 0) G.status(e, 'slow', 3, 0.6); });
+    G.shock(G.p.x, G.p.z, 12, 0x8a8aa0);
+    G.later.push({ t: 1, fn: () => {
+      G.enemies.slice().forEach(e => {
+        if (e.spawn > 0) return;
+        G.damage(e, 90, { elem: 'holy', src: 'card', card: 'alOpus' });
+        alGoldOnKill(G, e, 3);
+      });
+      G.shock(G.p.x, G.p.z, 12, 0xffd040);
+      G.shake = 0.4;
+    } });
+  },
+  acWedding(G) {
+    G.heal(20);
+    const sun = G.orbitAdd({ group: 'alWedding', life: 6, rad: 1.5, speed: 2.4, color: 0xffb040, size: 1 });
+    const moon = G.orbitAdd({ group: 'alWedding', life: 6, rad: 1.5, speed: 2.4, color: 0xd8e8ff, size: 1 });
+    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 0.01, life: 6, tick: 0.4, color: 0xffd860,
+      onTick: z => {
+        const isSun = (z.n = (z.n || 0) + 1) % 2 === 1;
+        const o = isSun ? sun : moon;
+        const t = G.nearest(o.x, o.z, 10);
+        if (!t) return;
+        G.shoot({ x: o.x, z: o.z, ang: Math.atan2(t.x - o.x, t.z - o.z), dmg: 20, elem: isSun ? 'fire' : 'ice',
+          color: isSun ? 0xffb040 : 0xd8e8ff, speed: 15, size: 0.7, homing: true, glyph: isSun ? '☉' : '☽', card: 'alWedding',
+          onHit: e => { if (!isSun) G.status(e, 'slow', 1, 0.3); } });
+      } });
+    G.shake = 0.2;
   }
 });
 

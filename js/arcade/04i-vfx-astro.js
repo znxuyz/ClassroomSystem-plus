@@ -216,7 +216,7 @@
     sky(z.x, z.z, z.r * 1.1, { life: z.life, alpha: 0.55 });
     if (sign === 'aries') {
       meteor(z.x, z.z, 0.22, FIRE, 1.2);
-      V.later(0.22, () => { V.shock(z.x, z.z, z.r + 0.5, FIRE); V.decal(z.x, z.z, { tex: 'crack', r: z.r, r0: z.r * 0.8, color: FIRE, life: 1.5, hold: true }); V.elemBurst(z.x, 0.5, z.z, 'fire', 1.6); });
+      V.later(0.22, () => V.decal(z.x, z.z, { tex: 'crack', r: z.r, r0: z.r * 0.8, color: FIRE, life: 1.5, hold: true }));
     } else if (sign === 'leo') {
       /* 獅子:身邊一圈像鬃毛的火焰往外放射 */
       for (let i = 0; i < 24; i++) {
@@ -224,7 +224,7 @@
         V.emit({ x: z.x + Math.sin(a) * 0.6, y: 0.4, z: z.z + Math.cos(a) * 0.6, vx: Math.sin(a) * 5, vy: 1.2, vz: Math.cos(a) * 5, cell: 'flame', color: 0xffe0a0, color1: FIRE, size: 0.9, size1: 0.2, life: 0.5, drag: 3, rot: 0 });
       }
       V.decal(z.x, z.z, { tex: 'ring', r: z.r * 1.2, r0: 0.4, color: 0xffc060, life: 0.6 });
-      V.light(z.x, z.z, 0xffa040, 4, 0.5);
+      V.light(z.x, z.z, 0xffa040, 2, 0.5);
     } else {
       /* 射手:遠處下一陣小流星雨 */
       for (let i = 0; i < 4; i++) {
@@ -253,19 +253,23 @@
     };
   };
   const waterWave = (G, R, sign, big) => {
-    for (let i = 0; i < 3; i++) V.later(i * 0.12, () => V.decal(G.p.x, G.p.z, { tex: 'ring', r: R, r0: 0.5, color: WATER, life: 0.7, alpha: 0.8 - i * 0.2 }));
-    V.burst(G.p.x, 0.3, G.p.z, { n: 20, cell: 'drop', color: 0xe0f4ff, color1: WATER, speed: R * 1.4, up: 1, size: 0.4, life: 0.6, grav: -10, rot: 0 });
+    /* 只有巨蟹(和共鳴、大招)是一圈一圈的潮水;天蠍是毒針,雙魚是兩條魚 */
+    if (big || sign === 'cancer') {
+      for (let i = 0; i < 3; i++) V.later(i * 0.12, () => V.decal(G.p.x, G.p.z, { tex: 'ring', r: R, r0: 0.5, color: WATER, life: 0.7, alpha: 0.8 - i * 0.2 }));
+      V.burst(G.p.x, 0.3, G.p.z, { n: 20, cell: 'drop', color: 0xe0f4ff, color1: WATER, speed: R * 1.4, up: 1, size: 0.4, life: 0.6, grav: -10, rot: 0 });
+    }
     G.enemies.forEach(e => {
       if (e.spawn > 0 || Math.hypot(e.x - G.p.x, e.z - G.p.z) > R) return;
+      if (sign === 'scorpio' && e._sting !== G.time) return;
       V.emit({ x: e.x, y: 1.4, z: e.z, cell: 'drop', color: 0xe0f4ff, color1: WATER, size: 0.6, life: 0.7, vy: 0.5, rot: 0 });
       if (sign === 'scorpio') V.burst(e.x, 0.8, e.z, { n: 5, cell: 'bubble', color: 0xe8c0ff, color1: VIOLET, speed: 1.5, up: 2, size: 0.35, life: 0.7 });
     });
     if (sign === 'cancer') V.dome(G.p.x, G.p.z, { r: 1.3, color: WATER, life: 1.2, op: 0.7 });
     if (sign === 'pisces') {
-      V.aura({ life: 1, every: 0.02, fn: (x, z, dt, k) => {
+      V.aura({ life: 1.2, every: 0.02, fn: (x, z, dt, k) => {
         for (let f = 0; f < 2; f++) {
-          const a = k * 9 + f * Math.PI;
-          V.emit({ x: x + Math.sin(a) * 1.2, y: 1, z: z + Math.cos(a) * 1.2, cell: 'wisp', color: 0xffffff, color1: f ? WATER : 0x9affe0, size: 0.5, size1: 0.1, life: 0.4 });
+          const a = k * 9 + f * Math.PI, rr = 1 + k * 2.5;
+          V.emit({ x: x + Math.sin(a) * rr, y: 1, z: z + Math.cos(a) * rr, cell: Math.random() < 0.3 ? 'drop' : 'wisp', color: 0xffffff, color1: f ? WATER : 0x9affe0, size: 0.6, size1: 0.1, life: 0.4 });
         }
       } });
     }
@@ -279,7 +283,6 @@
     if (sign === 'gemini') G.decoys.slice(-1).forEach(d => { constellation(d.x, d.z, 'gemini', { size: 1.6, life: 0.9 }); sky(d.x, d.z, 1.1, { life: 0.8, track: () => d }); });
     if (sign === 'libra') V.dome(G.p.x, G.p.z, { r: 1.2, color: AIR, life: 0.9, op: 0.6 });
     if (sign === 'aquarius') {
-      V.shock(G.p.x, G.p.z, 2.2, AIR);
       V.burst(G.p.x, 0.4, G.p.z, { n: 16, cell: 'drop', color: 0xffffff, color1: WATER, speed: 6, up: 1.5, size: 0.4, life: 0.5, grav: -10, rot: 0 });
     }
   };
@@ -289,6 +292,7 @@
     /* 火象(牡羊/獅子/射手):地上開一片星空,火從星空裡竄出來 */
     aFire(G, c, m) {
       const sign = c.def.sign;
+      signConst(sign, FIRE);
       m.zones.forEach(z => fireZone(G, z, sign, false));
       m.bullets.forEach(b => {
         b.vfxTrail = b => {
@@ -298,11 +302,11 @@
       });
     },
     /* 水象(巨蟹/天蠍/雙魚):三圈水波從身上擴散出去 */
-    aWater(G, c) { waterWave(G, 5, c.def.sign, false); },
+    aWater(G, c) { signConst(c.def.sign, WATER); waterWave(G, 5, c.def.sign, false); },
     /* 風象(雙子/天秤/水瓶):身邊捲起一圈帶著星光的風 */
-    aAir(G, c) { airBuff(G, 4, c.def.sign, false); },
+    aAir(G, c) { signConst(c.def.sign, AIR); airBuff(G, 4, c.def.sign, false); },
     /* 土象(金牛/處女/摩羯):星空裡長出金色的晶石 */
-    aEarth(G, c, m) { m.zones.forEach(z => earthZone(G, z, c.def.sign)); },
+    aEarth(G, c, m) { signConst(c.def.sign, EARTH); m.zones.forEach(z => earthZone(G, z, c.def.sign)); },
 
     /* 太陽:一顆小太陽慢慢飛,日冕的火焰一直往外噴 */
     pSun(G, c, m) {
@@ -314,17 +318,17 @@
         };
         b.vfxEnd = b => {
           s.dead = true;
-          V.flash(b.x, 1, b.z, 0xffd080, 6, 0.35, 'flare');
-          V.elemBurst(b.x, 0.8, b.z, 'fire', 1.8);
-          V.decal(b.x, b.z, { tex: 'ring', r: 2.4, r0: 0.4, color: 0xffb040, life: 0.5 });
-          V.light(b.x, b.z, 0xffa040, 4, 0.4);
+          V.nova(b.x, 0.9, b.z, { r: 2.4, color: 0xffb040, hot: 0xfff6d0, life: 0.4, op: 0.5 });
+          V.wall(b.x, b.z, { r0: 0.4, r1: 0.9, h: 3, color: 0xff8a30, hot: 0xffe0a0, life: 0.5, rise: 0.1, twist: 2, scroll: 5, op: 0.5, hShrink: true });
+          V.mark(b.x, b.z, { map: 'scorch', r: 1.6, color: 0x1a0804, alpha: 0.55, normal: true, life: 2 });
+          V.light(b.x, b.z, 0xffa040, 2, 0.4); V.kick(0.15);
         };
       });
     },
     /* 月亮:頭上一彎銀色的月亮,銀色的月光一個一個彈過去 */
     pMoon(G) {
-      V.emit({ x: G.p.x, y: 2.8, z: G.p.z, cell: 'moon', color: 0xffffff, color1: SILVER, size: 1.8, life: 1, rot: -0.4 });
-      V.flash(G.p.x, 2.8, G.p.z, SILVER, 3, 0.6);
+      V.emit({ x: G.p.x, y: 2.8, z: G.p.z, cell: 'moon', color: 0xdce6ff, color1: SILVER, size: 1.5, life: 1, rot: -0.4, alpha: 0.8 });
+      V.rays(G.p.x, 2.8, G.p.z, { color: SILVER, size: 1.6, life: 0.5, op: 0.18 });
       V.burst(G.p.x, 2.6, G.p.z, { n: 10, cell: 'twinkle', color: 0xffffff, color1: SILVER, speed: 2, size: 0.35, life: 0.7 });
     },
     /* 水星:原地留下一個殘影,一瞬間閃到前面,中間一道青色的光 */
@@ -358,7 +362,7 @@
           V.emit({ x: b.x, y: 0.8, z: b.z, vx: rand(-0.4, 0.4), vy: rand(0, 0.5), vz: rand(-0.4, 0.4), cell: 'smoke', color: 0x8a6a6a, color1: 0x3a2a2a, size: 0.4, size1: 0.9, life: 0.5, alpha: 0.4 });
           V.emit({ x: b.x, y: 0.8, z: b.z, cell: 'flame', color: 0xffe0a0, color1: 0xff4020, size: 0.5, size1: 0.1, life: 0.2 });
         };
-        b.vfxEnd = b => { V.elemBurst(b.x, 0.8, b.z, 'fire', 1); V.decal(b.x, b.z, { tex: 'crack', r: 0.7, r0: 0.6, color: 0xff6040, life: 0.8, hold: true }); };
+        b.vfxEnd = b => { V.nova(b.x, 0.8, b.z, { r: 0.9, color: 0xff6040, hot: 0xfff0d0, life: 0.25, op: 0.5 }); V.decal(b.x, b.z, { tex: 'crack', r: 0.7, r0: 0.6, color: 0xff6040, life: 0.8, hold: true }); };
       }));
     },
     /* 木星:身後浮出一顆巨大的木星,身上罩一層琥珀色的護盾 */
@@ -414,7 +418,6 @@
     acRes(G, c, m) {
       const el = c.def.el, sign = { fire: 'leo', water: 'cancer', air: 'libra', earth: 'taurus' }[el];
       sky(G.p.x, G.p.z, 3, { life: 1.4, alpha: 0.7 });
-      V.circle(G.p.x, G.p.z, { r: 3, color: EL[el], life: 1.2, school: 'astro', spin: 1 });
       if (el === 'fire') m.zones.forEach(z => fireZone(G, z, sign, true));
       if (el === 'earth') m.zones.forEach(z => earthZone(G, z, sign));
       if (el === 'water') waterWave(G, 10, sign, true);
@@ -449,7 +452,7 @@
           V.emit({ x: b.x, y: 1, z: b.z, cell: 'flare', color: 0xfff0c0, size: 1.2, size1: 0.2, life: 0.3 });
           V.emit({ x: b.x + rand(-0.6, 0.6), y: 1, z: b.z + rand(-0.6, 0.6), cell: 'twinkle', color: 0xffffff, color1: Math.random() < 0.5 ? 0xffc040 : SILVER, size: 0.4, life: 0.6 });
         };
-        b.vfxEnd = b => { V.flash(b.x, 1, b.z, 0xfff0c0, 6, 0.4, 'flare'); V.elemBurst(b.x, 0.8, b.z, 'holy', 2); };
+        b.vfxEnd = b => { V.nova(b.x, 1, b.z, { r: 2.2, color: 0xffc040, hot: 0xffffff, life: 0.4, op: 0.5 }); V.wall(b.x, b.z, { r0: 0.3, r1: 2, h: 0.8, color: SILVER, hot: 0xffffff, life: 0.45, op: 0.4, twist: 3, spin: 6 }); };
       });
     },
     /* 重力超新星:先是黑洞把敵人吸進去,火星彈飛進黑洞裡,最後炸成一顆超新星 */
@@ -457,12 +460,8 @@
       m.zones.forEach(z => {
         blackHole(z.x, z.z, 0.9, z.life, VIOLET);
         V.later(z.life, () => {
-          V.flash(z.x, 1.2, z.z, 0xffd0a0, 10, 0.45, 'flare');
-          V.shock(z.x, z.z, 3.5, 0xff8040);
-          V.decal(z.x, z.z, { tex: 'ring', r: 5, r0: 0.5, color: 0xffffff, life: 0.5 });
-          V.burst(z.x, 1, z.z, { n: 40, cell: 'twinkle', color: 0xffffff, color1: 0xff9040, speed: 10, size: 0.5, life: 0.8, drag: 1.5 });
-          V.elemBurst(z.x, 1, z.z, 'fire', 2.4);
-          V.light(z.x, z.z, 0xffa060, 6, 0.6);
+          V.burst(z.x, 1, z.z, { n: V.N(40), cell: 'twinkle', color: 0xffffff, color1: 0xff9040, speed: 10, size: 0.5, life: 0.8, drag: 1.5 });
+          V.light(z.x, z.z, 0xffa060, 2.2, 0.6);
         });
       });
     },
@@ -496,7 +495,293 @@
         V.emit({ x: x + sx * d + sz * off, y: rand(0.2, 2), z: z + sz * d - sx * off, vx: sx * 3, vy: 1, vz: sz * 3, cell: 'twinkle', color: 0xffffff, color1: 0xffe08a, size: 0.45, life: 0.5 });
       } });
       for (let i = 0; i < 6; i++) V.later(i * 0.5, () => V.pillar(G.p.x + sx * 7, G.p.z + sz * 7, { r: 0.6, h: 7, color: 0xffe08a, life: 0.5 }));
-      V.light(G.p.x + sx * 6, G.p.z + sz * 6, 0xffe08a, 5, 3);
+      V.light(G.p.x + sx * 6, G.p.z + sz * 6, 0xffe08a, 2, 3);
+    },
+
+    /* ═══ v2.9.6 補的組合與大招 ═══ */
+    /* 金火相會:金星與火星在頭上相會,一串粉紅與火紅的心形火箭追出去 */
+    acVenusMars(G, c) {
+      planet('pVenus', G.p.x - 0.6, 2.6, G.p.z, { size: 0.8, life: 0.9 });
+      planet('pMars', G.p.x + 0.6, 2.6, G.p.z, { size: 0.8, life: 0.9 });
+      /* 火箭是一枚一枚排隊射出的,這段時間裡新冒出來的都換上愛心拖尾 */
+      const heart = b => V.emit({ x: b.x, y: 0.8, z: b.z, cell: Math.random() < 0.6 ? 'heart' : 'flame', rot: 0, color: 0xffe0f0, color1: b.color, size: 0.4, size1: 0.05, life: 0.3 });
+      V.aura({ life: 0.6, every: 0.02, fn: () => {
+        G.bullets.forEach(b => { if (b.card === 'aVenusMars' && !b.vfxTrail) b.vfxTrail = heart; });
+      } });
+    },
+    /* 木土大合相:木星與土星疊在頭上,身體變大,六顆隕石沿著土星環轉 */
+    acGreatConj(G) {
+      planet('pJupiter', G.p.x, 3.8, G.p.z, { size: 2.2, life: 5, move: (k, s) => s.position.set(G.p.x - 0.5, 3.8 + Math.sin(k * 8) * 0.08, G.p.z + 0.3) });
+      planet('pSaturn', G.p.x, 3.8, G.p.z, { size: 1.6, life: 5, move: (k, s) => s.position.set(G.p.x + 0.9, 3.4, G.p.z + 0.4) });
+      V.dome(G.p.x, G.p.z, { r: 1.6, color: 0xffc080, life: 5, op: 0.5, follow: true });
+      orbitLine(G.p.x, G.p.z, 2, { life: 5, follow: true, color: 0xf0dcaa, alpha: 0.7 });
+      const rocks = G.orbit.filter(o => o.group === 'greatConj').slice(-6);
+      V.aura({ life: 5, every: 0.04, fn: () => rocks.forEach(o => {
+        if (o.life <= 0) return;
+        V.emit({ x: o.x, y: 0.8, z: o.z, cell: 'shard', color: 0xfff0c8, color1: 0xc0a060, size: 0.4, size1: 0.05, life: 0.35, rot: 0 });
+      }) });
+      ArcVfxSig.acGreatConj.shock(G.p.x, G.p.z, 2.4);
+    },
+    /* 水星入雙子:原地亮起雙子座,兩個分身各自站在星空裡,冰晶炸開 */
+    acMercGemini(G, c, m) {
+      if (ArcVfxSkill.pMercury) ArcVfxSkill.pMercury(G, c, m);
+      constellation(m.from.x, m.from.z, 'gemini', { size: 2, life: 1.2, color: CYAN });
+      m.decoys.forEach(d => sky(d.x, d.z, 0.9, { life: 3, track: () => d, alpha: 0.7 }));
+      V.burst(m.from.x, 0.6, m.from.z, { n: 20, cell: 'shard', color: 0xffffff, color1: CYAN, speed: 5, up: 1.5, size: 0.4, life: 0.6, grav: -8, spin: 6 });
+    },
+    /* 冥王入天蠍:頭上亮起天蠍座,三道紫黑死光像蠍尾一樣刺出去 */
+    acPlutoScorp(G, c, m) {
+      constellation(G.p.x, G.p.z, 'scorpio', { size: 2.4, life: 1.1, color: VIOLET });
+      if (ArcVfxSkill.pPluto) ArcVfxSkill.pPluto(G, c, m);
+      m.bullets.forEach(b => V.streak(G.p.x, G.p.z, b.ang, 12, VIOLET, { w: 0.5, life: 0.4 }));
+    },
+    /* 烈日王座‧太陽歸位(大招):太陽落在頭上,獅子座與牡羊座一左一右亮起,全場燒紅,腳下一圈火海 */
+    acSunThrone(G, c, m) {
+      planet('pSun', G.p.x, 4, G.p.z, { size: 3, life: 1.6, move: (k, s) => s.position.set(G.p.x, 4 + k * 0.4, G.p.z) });
+      constellation(G.p.x - 2, G.p.z, 'leo', { size: 2.4, life: 1.4, color: FIRE });
+      constellation(G.p.x + 2, G.p.z, 'aries', { size: 2, life: 1.4, color: FIRE });
+      V.rays(G.p.x, 3, G.p.z, { color: 0xffd080, size: 5, life: 0.6, op: 0.35 });
+      G.enemies.forEach(e => { if (e.spawn <= 0) meteor(e.x, e.z, 0.3, FIRE, 0.7); });
+      m.zones.forEach(z => {
+        sky(G.p.x, G.p.z, z.r, { life: z.life, alpha: 0.45, follow: true });
+        z.vfxTick = (z, dt) => {
+          if (Math.random() < dt * 22) {
+            const a = rand(0, 6.28), d = Math.sqrt(Math.random()) * z.r;
+            V.emit({ x: z.x + Math.sin(a) * d, y: 0.15, z: z.z + Math.cos(a) * d, vy: rand(1.5, 2.6), cell: 'flame', rot: 0, color: 0xfff0b0, color1: FIRE, size: rand(0.6, 1), size1: 0.1, life: 0.55 });
+          }
+        };
+      });
+      V.light(G.p.x, G.p.z, 0xffa040, 2.2, 1.2);
+    },
+    /* 滿月潮汐‧月神降臨(大招):一輪滿月升起,潮水往外推三圈,銀色月刃在敵人之間彈跳 */
+    acMoonTide(G) {
+      planet('pMoon', G.p.x, 4.2, G.p.z, { size: 2.6, life: 2.2, move: (k, s) => s.position.set(G.p.x, 3.6 + k * 0.8, G.p.z) });
+      constellation(G.p.x - 1.8, G.p.z, 'cancer', { size: 1.8, life: 1.3, color: WATER });
+      constellation(G.p.x + 1.8, G.p.z, 'taurus', { size: 1.8, life: 1.3, color: EARTH });
+      sky(G.p.x, G.p.z, 12, { life: 1.8, alpha: 0.45, open: 0.5 });
+      waterWave(G, 12, 'cancer', true);
+      V.aura({ life: 1.4, every: 0.06, fn: () => {
+        const e = G.enemies[Math.floor(Math.random() * G.enemies.length)];
+        if (e) V.burst(e.x, 1, e.z, { n: 4, cell: 'moon', color: 0xffffff, color1: SILVER, speed: 2.5, size: 0.5, life: 0.5, spin: 8 });
+      } });
+      V.light(G.p.x, G.p.z, 0xc8d0ff, 2, 1.2);
     }
   });
+
+  /* ═════════ 招牌(v2.9.7):每個星座、每顆行星各有自己的衝擊 ═════════
+     以前十二星座只分四種(火海、水波、風、石地),同一象長得一樣;
+     現在每個星座有自己的形狀:羊角、獅鬃、火箭、蟹殼、毒針、雙魚、
+     分身、秤盤、水瓶、踏地、晶田、石角。 */
+  const K = ArcVfxSig, TAU = Math.PI * 2;
+  const chip = (e, o) => {
+    V.emit({ x: e.x, y: 0.8, z: e.z, cell: 'glow', color: o.color, size: 1, size1: 1.6, life: 0.15, alpha: 0.7 });
+    const cell = o.cell || 'twinkle';
+    V.burst(e.x, 0.8, e.z, { n: o.n || 6, cell, stretch: cell === 'spark', color: 0xffffff, color1: o.color, speed: o.speed || 5, up: o.up == null ? 0.8 : o.up,
+      size: o.size || 0.4, size1: 0.05, life: o.life || 0.4, drag: 3, grav: o.grav == null ? -6 : o.grav, spin: o.spin || 0, rot: 0 });
+    if (o.kind) V.debris(e.x, 0.7, e.z, { kind: o.kind, n: 2, color: o.kc || o.color, speed: 3.5, up: 4, size: 0.15, life: 0.7 });
+  };
+  const hitOf = (color, cell, o) => (e) => chip(e, Object.assign({ color, cell }, o || {}));
+  const jet = (x, z, h, color) => V.wall(x, z, { r0: 0.2, r1: 0.4, h, color: color || FIRE, hot: 0xffe0a0, life: 0.4, rise: 0.08, twist: 2, scroll: 4, op: 0.55, hShrink: true });
+  const fireZone2 = { circle: false, init: (z) => V.mark(z.x, z.z, { map: 'scorch', r: z.r, color: 0x1a0804, alpha: 0.5, normal: true, life: z.life, grow: 0.3 }) };
+  const firePuff = (x, z) => { jet(x, z, 1.4); V.burst(x, 0.2, z, { n: 3, cell: 'twinkle', color: 0xffffff, color1: FIRE, speed: 1.5, up: 2, size: 0.3, life: 0.5 }); };
+  const ownEnemies = (r, x, z) => V.G.enemies.filter(e => e.spawn <= 0 && Math.hypot(e.x - x, e.z - z) <= r);
+  const tide = (x, z, r, col, o) => {
+    o = o || {};
+    V.wall(x, z, { r0: 0.6, r1: r, h: o.h || 1.4, top: 0.5, color: col, hot: 0xe8f6ff, life: o.life || 0.6, op: 0.45, scroll: -3, pow: 2 });
+    V.nova(x, 0.4, z, { r: r * 0.9, color: col, hot: 0xffffff, life: 0.4, op: 0.35, flatY: true });
+    V.burst(x, 0.3, z, { n: V.N(18), cell: 'drop', color: 0xe8f6ff, color1: col, speed: r * 1.4, up: 2.5, size: 0.4, life: 0.6, grav: -12, rot: 0 });
+  };
+  const windRing = (x, z, r, col, o) => {
+    o = o || {};
+    V.wall(x, z, { r0: 0.5, r1: r, h: o.h || 1.2, color: col, hot: 0xffffff, life: 0.45, twist: 4, spin: 9, op: o.op || 0.4 });
+    V.burst(x, 0.6, z, { n: V.N(12), cell: Math.random() < 0.5 ? 'wisp' : 'leaf', color: 0xffffff, color1: col, speed: r * 2, up: 1, size: 0.45, life: 0.45, spin: 8, drag: 2 });
+  };
+  const rockStomp = (x, z, k) => {
+    V.solid({ kind: 'slab', mode: 'grow', x, y: 0, z, ang: Math.random() * TAU, color: 0x9a8460, h: 0.7 * k, w: 0.9, t: 0.3, hold: 0.5, sink: 0.3 });
+    V.debris(x, 0.3, z, { n: 4, color: 0x8a7458, speed: 3, up: 4, size: 0.16 });
+    V.mark(x, z, { map: 'cracks', r: 0.9 * k, color: 0x2a1c0c, alpha: 0.55, normal: true, life: 1.6 });
+  };
+  const signConst = (sign, col) => constellation(V.G.p.x, V.G.p.z, sign, { follow: true, size: 1.8, life: 0.9, color: col });
+
+  Object.assign(K, {
+    /* ─── 火象 ─── */
+    aries: {
+      zone: fireZone2, puff: firePuff,
+      shock: (x, z, r) => {
+        const p = V.G.p, a = Math.atan2(x - p.x, z - p.z);
+        /* 兩支彎彎的火焰羊角從主角往前撞出去 */
+        for (const s of [-1, 1]) V.slashBase({ x: p.x, z: p.z, ang: a + s * 0.35, r: Math.hypot(x - p.x, z - p.z) + r * 0.6, wide: 0.5, color: FIRE });
+        V.nova(x, 0.6, z, { r: r * 1.2, color: FIRE, hot: 0xfff0b0, life: 0.35, op: 0.5 });
+        V.debris(x, 0.4, z, { n: 6, color: 0x5a3a2a, speed: 5, up: 4, size: 0.16 });
+        V.burst(x, 0.5, z, { n: V.N(16), cell: 'flame', rot: 0, color: 0xffe0a0, color1: FIRE, speed: 6, up: 2, size: 0.7, size1: 0.1, life: 0.45, drag: 2 });
+        V.kick(0.25); V.hitstop(0.06, 0.85);
+      },
+      hit: hitOf(FIRE, 'flame', { grav: 2, up: 2 })
+    },
+    leo: {
+      zone: { circle: false, init: (z) => {
+        V.wall(z.x, z.z, { r0: 0.4, r1: z.r * 1.1, h: 1.6, color: 0xffa040, hot: 0xfff0b0, life: 0.55, rise: 0.1, twist: 1.5, scroll: 5, op: 0.55, pow: 2 });
+        V.rays(z.x, 1.2, z.z, { color: 0xffc060, size: 4, life: 0.5, op: 0.2, spin: 1 });
+        fireZone2.init(z);
+      } },
+      puff: firePuff, hit: hitOf(0xffa040, 'flame', { grav: 2, up: 2 })
+    },
+    sagittarius: {
+      orb: { color: FIRE, hot: 0xfff0b0, halo: 1, core: 0.35, ribbon: { w: 0.4, color: 0xff5020 } },
+      zone: fireZone2, puff: firePuff,
+      hit: (e) => { chip(e, { color: FIRE, cell: 'spark', n: 7, speed: 7 }); jet(e.x, e.z, 1.6); V.hitstop(0.03, 0.8); }
+    },
+    /* ─── 水象 ─── */
+    cancer: {
+      shock: (x, z, r) => {
+        tide(x, z, r, WATER);
+        V.later(0.1, () => V.wall(V.G.p.x, V.G.p.z, { r0: 1.1, r1: 1.3, h: 1.6, top: 0.6, color: 0x6ab8ff, hot: 0xe8f6ff, life: 1.1, op: 0.4, follow: true, fin: 0.2, scroll: 1 }));
+      },
+      hit: hitOf(WATER, 'drop', { n: 4 })
+    },
+    scorpio: {
+      shock: (x, z) => {
+        const G = V.G;
+        /* 毒針從頭上的天蠍座彎下來,一根一根刺進被選中的怪 */
+        G.enemies.filter(e => e._sting === G.time).forEach((e, i) => V.later(i * 0.08, () => {
+          V.beam(x, 3, z, e.x, 0.9, e.z, { w: 0.18, color: 0xb070ff, hot: 0xf0d8ff, life: 0.3, grow: 0.06, scroll: 12, op: 0.7 });
+          V.burst(e.x, 0.9, e.z, { n: 8, cell: 'bubble', color: 0xf0d8ff, color1: 0x9050d0, speed: 2.5, up: 2, size: 0.35, life: 0.7, grav: 1 });
+          V.mark(e.x, e.z, { map: 'swirl', r: 0.7, color: 0x2a1040, alpha: 0.5, normal: true, life: 1.4 });
+          V.hitstop(0.03, 0.8);
+        }));
+      },
+      hit: hitOf(0x9050d0, 'bubble', { n: 4, speed: 2, grav: 1 })
+    },
+    pisces: {
+      shock: (x, z, r) => {
+        V.nova(x, 0.4, z, { r: r * 0.8, color: WATER, hot: 0xe0fff4, life: 0.45, op: 0.3, flatY: true });
+        V.mark(x, z, { map: 'swirl', r: 2, color: 0x0a3050, alpha: 0.4, normal: true, life: 1.2, spin: 3 });
+        V.burst(x, 0.3, z, { n: V.N(10), cell: 'heart', color: 0xe0fff0, color1: 0x5ae0a0, speed: 0.8, up: 2.5, size: 0.3, life: 1, grav: 1.5, rot: 0 });
+      },
+      hit: hitOf(WATER, 'drop', { n: 4 })
+    },
+    /* ─── 風象 ─── */
+    gemini: {
+      puff: (x, z) => {
+        windRing(x, z, 1.5, AIR);
+        V.G.decoys.slice(-1).forEach(d => { V.wall(d.x, d.z, { r0: 0.5, r1: 0.7, h: 2, color: CYAN, hot: 0xffffff, life: 0.6, rise: 0.1, op: 0.5, scroll: 4 }); V.beam(x, 1, z, d.x, 1, d.z, { w: 0.15, color: CYAN, hot: 0xffffff, life: 0.3, op: 0.6 }); });
+      }
+    },
+    libra: {
+      puff: (x, z) => {
+        windRing(x, z, 1.4, AIR, { op: 0.3 });
+        V.mark(x, z, { map: 'hexgrid', r: 1.4, color: 0xffe8a0, alpha: 0.5, life: 1, grow: 0.2, track: () => V.G.p });
+        for (const s of [-1, 1]) V.emit({ x: x + s * 0.9, y: 1.6, z, cell: 'ring', color: 0xffffff, color1: 0xffe08a, size: 0.9, size1: 0.5, life: 0.8, vy: s * 0.6 });
+      }
+    },
+    aquarius: {
+      puff: (x, z) => V.burst(x, 1.8, z, { n: V.N(14), cell: 'drop', color: 0xe8f6ff, color1: WATER, speed: 3, up: 3, size: 0.35, life: 0.7, grav: -12, rot: 0 }),
+      shock: (x, z, r) => { windRing(x, z, r, AIR); tide(x, z, r, 0x80d8ff, { h: 0.8 }); V.hitstop(0.04, 0.85); },
+      hit: hitOf(AIR, 'wisp')
+    },
+    /* ─── 土象 ─── */
+    taurus: {
+      zone: { circle: false, init: (z) => { V.mark(z.x, z.z, { map: 'cracks', r: z.r, color: 0x2a1c0c, alpha: 0.55, normal: true, life: z.life }); rockStomp(z.x, z.z, 1.6); V.kick(0.3); V.hitstop(0.05); } },
+      spike: (x, z) => rockStomp(x, z, 1),
+      hit: hitOf(EARTH, 'spark', { kind: 'rock', kc: 0x8a7458 })
+    },
+    virgo: {
+      zone: { circle: false, init: (z) => V.mark(z.x, z.z, { map: 'hexgrid', r: z.r, color: 0xd8b060, alpha: 0.45, life: z.life, grow: 0.3 }) },
+      spike: (x, z) => {
+        V.solid({ kind: 'shard', mode: 'grow', x, y: 0, z, color: 0xffe090, h: 0.9, w: 0.3, hold: 0.6, sink: 0.3 });
+        V.burst(x, 0.3, z, { n: 5, cell: 'leaf', color: 0xfff6c0, color1: 0xd8c060, speed: 1.5, up: 2.5, size: 0.35, life: 0.8, spin: 4 });
+      },
+      hit: hitOf(0xffe090, 'twinkle', { kind: 'shard', kc: 0xffe090 })
+    },
+    capricorn: {
+      zone: { circle: false, init: (z) => V.mark(z.x, z.z, { map: 'cracks', r: z.r, color: 0x2a1c0c, alpha: 0.5, normal: true, life: z.life }) },
+      spike: (x, z) => {
+        const a = Math.random() * TAU;
+        for (const s of [-1, 1]) V.solid({ kind: 'spire', mode: 'grow', x: x + Math.sin(a) * s * 0.25, y: 0, z: z + Math.cos(a) * s * 0.25, rx: s * 0.45, color: 0x8a7a5a, h: 1.2, w: 0.3, hold: 0.5, sink: 0.4 });
+        V.debris(x, 0.3, z, { n: 3, color: 0x8a7458, speed: 2.5, up: 3, size: 0.14 });
+      },
+      hit: hitOf(EARTH, 'spark', { kind: 'rock', kc: 0x8a7458 })
+    },
+
+    /* ─── 行星 ─── */
+    pSun: { orb: { color: 0xffb040, hot: 0xfff6d0, halo: 1.6, core: 0.6 }, hit: hitOf(0xffb040, 'flame', { grav: 2, up: 2 }) },
+    pMoon: { zap: (x1, y1, z1, x2, y2, z2) => {
+      V.zapBase(x1, 1.2, z1, x2, 0.9, z2, SILVER, { w: 0.22, branches: 0 });
+      V.emit({ x: x2, y: 1.1, z: z2, cell: 'moon', color: 0xffffff, color1: SILVER, size: 1.1, size1: 0.4, life: 0.35, spin: 10 });
+    }, hit: hitOf(SILVER, 'moon', { n: 3, spin: 8 }) },
+    pMercury: { shock: (x, z, r) => {
+      V.nova(x, 0.6, z, { r: r * 1.1, color: CYAN, hot: 0xffffff, life: 0.35, op: 0.45 });
+      V.spires(x, z, { n: 6, r: r * 0.6, ring: true, kind: 'shard', color: 0xd8f4ff, h: 0.9, w: 0.25, lean: 0.5, hold: 0.5, dust: false });
+      V.mark(x, z, { map: 'frost', r: r, color: 0x5aa8e0, alpha: 0.5, normal: true, life: 1.6 });
+    }, hit: hitOf(CYAN, 'snow', { kind: 'shard', kc: 0xd8f4ff }) },
+    pVenus: { orb: { color: 0xff9ac8, hot: 0xffffff, halo: 0.9, core: 0.3, ribbon: { w: 0.35 } }, hit: hitOf(0xff9ac8, 'heart', { n: 5, grav: 1 }) },
+    pMars: { orb: { color: 0xff6040, hot: 0xfff0d0, halo: 0.7, core: 0.25 }, hit: (e) => { chip(e, { color: 0xff6040, cell: 'spark', n: 5, speed: 6 }); jet(e.x, e.z, 0.9, 0xff6040); } },
+    pJupiter: {},
+    pSaturn: { hit: (e) => { chip(e, { color: 0xd8c090, cell: 'spark', n: 6, speed: 6, kind: 'rock', kc: 0x8a7458 }); V.kick(0.08); } },
+    pUranus: { zone: { circle: false } },
+    pNeptune: { orb: { color: WATER, hot: 0xe8f6ff, halo: 2.2, core: 0.7, ribbon: { w: 2, color: 0x2a5ad0 } }, hit: (e) => { chip(e, { color: WATER, cell: 'drop', n: 7 }); V.hitstop(0.03, 0.8); } },
+    pPluto: { orb: { color: 0x9050d0, hot: 0xe8d0ff, halo: 0.8, core: 0.25, ribbon: { w: 0.3, color: 0x3a1060 } }, hit: hitOf(0x9050d0, 'spark', { speed: 7 }) },
+
+    /* ─── 星象共鳴:同一象的星座疊在一起,比單張大一號 ─── */
+    aResFire: { zone: { circle: false, init: (z) => { fireZone2.init(z); V.wall(z.x, z.z, { r0: 0.4, r1: z.r, h: 2, color: 0xffa040, hot: 0xfff0b0, life: 0.6, rise: 0.12, twist: 2, scroll: 5, op: 0.5, pow: 2 }); } }, puff: (x, z) => { firePuff(x, z); if (Math.random() < 0.3) V.meteor(x, z, 0.3, { color: FIRE, size: 0.5 }); }, hit: hitOf(FIRE, 'flame', { grav: 2, up: 2 }), ultLight: 0xffb080 },
+    aResWater: { shock: (x, z, r) => { tide(x, z, Math.min(r, 9), WATER, { h: 2, life: 0.9 }); V.later(0.25, () => tide(x, z, 6, 0x3a80d0, { h: 1 })); V.kick(0.2); }, hit: hitOf(WATER, 'drop', { n: 4 }) },
+    aResAir: { puff: (x, z) => windRing(x, z, 2, AIR), shock: (x, z, r) => windRing(x, z, r, AIR, { h: 1.6, op: 0.35 }), hit: hitOf(AIR, 'wisp') },
+    aResEarth: { zone: { circle: false, init: (z) => { V.mark(z.x, z.z, { map: 'cracks', r: z.r, color: 0x2a1c0c, alpha: 0.55, normal: true, life: z.life }); V.spires(z.x, z.z, { n: 8, r: z.r * 0.85, ring: true, kind: 'spire', color: 0x8a7a5a, h: 1.3, w: 0.4, lean: 0.4, hold: 1, dustColor: 0x8a7458 }); V.kick(0.3); } },
+      spike: (x, z) => rockStomp(x, z, 1.2), hit: hitOf(EARTH, 'spark', { kind: 'rock', kc: 0x8a7458 }) },
+
+    /* ─── 星河結界:各自降下不同的天災 ─── */
+    aRealmFire: { zone: { circle: false }, puff: (x, z) => V.meteor(x, z, 0.4, { color: FIRE, size: 0.8, land: () => { V.mark(x, z, { map: 'scorch', r: 1.2, color: 0x1a0804, alpha: 0.6, normal: true, life: 2.5 }); jet(x, z, 2.4); } }), hit: hitOf(FIRE, 'flame', { grav: 2 }), ultLight: 0xff9060 },
+    aRealmWater: { zone: { circle: false }, puff: (x, z) => {
+      V.mark(x, z, { map: 'swirl', r: 1.6, color: 0x0a2a50, alpha: 0.5, normal: true, life: 1.5, spin: 4 });
+      V.wall(x, z, { r0: 1.4, r1: 0.3, h: 0.6, color: WATER, hot: 0xe8f6ff, life: 0.8, twist: 4, spin: 8, op: 0.45 });
+    }, hit: hitOf(WATER, 'drop', { n: 4 }), ultLight: 0x80b8ff },
+    aRealmAir: { zone: { circle: false }, zap: (x1, y1, z1, x2, y2, z2) => {
+      V.zapBase(x2 + (Math.random() - 0.5), 7, z2 + (Math.random() - 0.5), x2, 0.2, z2, 0xc0d8ff, { w: 0.25, branches: 2 });
+      V.mark(x2, z2, { map: 'cracks', r: 0.8, color: 0x101018, alpha: 0.5, normal: true, life: 1.2 });
+    }, hit: hitOf(0xc0d8ff, 'spark', { speed: 7 }), ultLight: 0xc0e0ff },
+    aRealmEarth: { zone: { circle: false }, spike: (x, z) => {
+      V.spires(x, z, { n: 3, r: 0.5, kind: 'spire', color: 0x8a7a5a, h: 1.6, w: 0.45, lean: 0.3, hold: 0.8, dustColor: 0x8a7458 });
+      V.mark(x, z, { map: 'cracks', r: 1, color: 0x2a1c0c, alpha: 0.5, normal: true, life: 1.6 });
+    }, hit: hitOf(EARTH, 'spark', { kind: 'rock', kc: 0x8a7458 }), ultLight: 0xffd8a0 },
+
+    /* ─── 組合 ─── */
+    acSunMoon: { orb: { color: 0xfff0c0, hot: 0xffffff, halo: 1.6, core: 0.5, ribbon: { w: 1, color: 0xffc040 } }, hit: (e) => chip(e, Math.random() < 0.5 ? { color: 0xffc040, cell: 'flame', grav: 2 } : { color: SILVER, cell: 'moon' }) },
+    acNova: {
+      zone: { circle: false },
+      shock: (x, z, r) => {
+        V.nova(x, 1, z, { r: r * 1.3, color: 0xff8040, hot: 0xfff0d0, life: 0.5, op: 0.55 });
+        V.wall(x, z, { r0: 0.5, r1: r * 1.4, h: 1.2, color: 0xff9040, hot: 0xffffff, life: 0.5, op: 0.45 });
+        V.rays(x, 1.2, z, { color: 0xffd0a0, size: 6, life: 0.45, op: 0.35 });
+        V.mark(x, z, { map: 'scorch', r: r * 1.2, color: 0x1a0804, alpha: 0.6, normal: true, life: 2.5 });
+        V.kick(0.35); V.hitstop(0.08);
+      },
+      puff: () => {}, orb: { color: 0xff6040, hot: 0xfff0d0, halo: 0.7, core: 0.25 },
+      hit: hitOf(0xff8040, 'spark', { speed: 7 })
+    },
+    acTide: {
+      orb: { color: WATER, hot: 0xe8f6ff, halo: 2.4, core: 0.8, ribbon: { w: 2.4, color: 0x2a5ad0 } },
+      zap: (x1, y1, z1, x2, y2, z2) => V.zapBase(x1, 0.9, z1, x2, 0.9, z2, 0x9050d0, { w: 0.24, branches: 1 }),
+      shock: (x, z, r) => { V.nova(x, 0.8, z, { r: r * 1.2, color: 0x9050d0, hot: 0xe8d0ff, life: 0.35, op: 0.5 }); V.mark(x, z, { map: 'swirl', r, color: 0x2a1040, alpha: 0.5, normal: true, life: 1.2 }); },
+      hit: hitOf(WATER, 'drop', { n: 5 })
+    },
+    acNine: { hit: hitOf(0xffe08a, 'twinkle', { n: 5 }), ultLight: 0xffe8a0 },
+    acVenusMars: { orb: { color: 0xff7aa0, hot: 0xffffff, halo: 0.7, core: 0.25 }, hit: (e) => chip(e, { color: 0xff7aa0, cell: Math.random() < 0.5 ? 'heart' : 'flame', grav: 1 }) },
+    acGreatConj: {
+      shock: (x, z, r) => { V.nova(x, 0.8, z, { r: r * 1.1, color: 0xffc080, hot: 0xfff6e0, life: 0.4, op: 0.4 }); V.spires(x, z, { n: 6, r: r * 0.8, ring: true, kind: 'rock', color: 0xc0a060, h: 0.6, w: 0.45, hold: 0.4, dust: false }); V.kick(0.2); },
+      hit: (e) => { chip(e, { color: 0xd8c090, cell: 'spark', n: 6, speed: 6, kind: 'rock', kc: 0x8a7458 }); V.kick(0.08); }
+    },
+    acMercGemini: { shock: (...a) => K.pMercury.shock(...a), hit: hitOf(CYAN, 'snow', { kind: 'shard', kc: 0xd8f4ff }) },
+    acPlutoScorp: { orb: { color: 0x9050d0, hot: 0xe8d0ff, halo: 0.8, core: 0.25, ribbon: { w: 0.4, color: 0x3a1060 } }, hit: (e) => { chip(e, { color: 0x9050d0, cell: 'bubble', n: 6, speed: 3, grav: 1 }); V.hitstop(0.03, 0.8); } },
+    acSunThrone: {
+      shock: (x, z, r) => { V.nova(x, 1, z, { r: Math.min(r, 8), color: 0xffb040, hot: 0xfff6d0, life: 0.6, op: 0.45 }); V.wall(x, z, { r0: 1, r1: Math.min(r, 8), h: 1.6, color: FIRE, hot: 0xffe0a0, life: 0.6, op: 0.4, scroll: 4 }); V.kick(0.4); V.hitstop(0.08); },
+      zone: { circle: false, init: (z) => V.wall(z.x, z.z, { r0: z.r * 0.9, r1: z.r, h: 0.9, color: FIRE, hot: 0xffe0a0, life: z.life, twist: 2, spin: 2, scroll: 3, op: 0.4, follow: true, fin: 0.3, fade: 0.2 }) },
+      puff: firePuff, hit: hitOf(0xffb040, 'flame', { grav: 2, up: 2 }), ultLight: 0xffc080
+    },
+    acMoonTide: {
+      shock: (x, z, r) => { tide(x, z, Math.min(r, 9), WATER, { h: 1.8, life: 0.9 }); V.later(0.3, () => tide(x, z, 6, SILVER, { h: 0.8 })); V.kick(0.3); },
+      zap: (...a) => K.pMoon.zap(...a), hit: hitOf(SILVER, 'moon', { n: 3, spin: 8 }), ultLight: 0xc8d0ff
+    }
+  });
+  /* 給 04m(新出手方式)借用的星空小工具 */
+  V.astro = { sky, constellation, planet, meteor, blackHole, orbitLine, rockStomp, earthZone, SIGNS };
 })();

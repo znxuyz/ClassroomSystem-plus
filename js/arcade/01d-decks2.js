@@ -8,7 +8,7 @@
        名字換成神話:建木、纏龍藤、金烏、燭龍、不周山、息壤、干將、莫邪、北冥、甘霖。
      · 十二地支 = 十二生肖的「召喚」。
      · 分類照五行(木火土金水),顏色也是五行色。
-     · 組合:天干五合(2 張)、地支六合(2 張)、三合局(3 張大招)。
+     · 組合:天干五合(2 張)、地支六合(2 張)、三合局與三奇(3 張大招)。
      · 流派特性「五行相生」:這一次施法的五行,剛好是上一次「生」出來的
        (木→火→土→金→水→木),傷害 +25%。
 
@@ -16,7 +16,8 @@
      · 三原質(硫、汞、鹽)+ 七金屬(鉛錫鐵銅水銀銀金)+ 十二道工序
        (黑化、白化、黃化、紅化各三道)= 22 張。
      · 組合:相鄰金屬嬗變(2 張)、同一階段任 2 道工序(2 張)、
-       同一階段 3 道工序(大招)、硫汞鹽 = 賢者之石(大招)、金 + 投射 = 點石成金。
+       同一階段 3 道工序(大招)、硫汞鹽 = 賢者之石(大招)、金 + 投射 = 點石成金、
+       鉛 + 金 + 投射 = 大業、硫 + 汞 + 結合 = 化學婚禮(大招)。
 ============================================ */
 
 /* ═════════ 天干地支 ═════════ */
@@ -39,17 +40,17 @@ const ARC_GANZHI = [
   { id: 'bing', glyph: '丙', name: '丙火 · 金烏',   zh: '金烏',   cat: 'fire',  elem: 'fire',    fx: 'gzBing', dmg: 24,
     text: '三足金烏化成追蹤火球 24 點,落地再炸一圈 10 點' },
   { id: 'ding', glyph: '丁', name: '丁火 · 燭龍',   zh: '燭龍',   cat: 'fire',  elem: 'fire',    fx: 'gzDing', dmg: 14,
-    text: '燭龍睜眼噴火:前方扇形 14 點,之後 2 秒每 0.5 秒再燒 4 點' },
+    text: '燭龍睜眼:吐出 1.5 秒火光束,左右掃過前方 6 格,同一隻怪每 0.25 秒 5 點' },
   { id: 'wu',   glyph: '戊', name: '戊土 · 不周山', zh: '不周山', cat: 'earth', elem: 'phys',    fx: 'gzWu',   dmg: 22,
     text: '天柱砸落:鎖定處 22 點、40% 暈眩 1 秒;自己 Armor +3 4 秒' },
   { id: 'ji',   glyph: '己', name: '己土 · 息壤',   zh: '息壤',   cat: 'earth', elem: 'phys',    fx: 'gzJi',
     text: '腳下長出會自己生長的神土 4 秒:每秒回 2 血,踩進來的怪減速 30%' },
   { id: 'geng', glyph: '庚', name: '庚金 · 干將',   zh: '干將',   cat: 'metal', elem: 'phys',    fx: 'gzGeng', dmg: 28,
-    text: '雄劍干將橫掃前方大扇形,28 點' },
+    text: '干將三段劍:橫斬、回斬各 8 點,最後往前突刺 12 點並擊退' },
   { id: 'xin',  glyph: '辛', name: '辛金 · 莫邪',   zh: '莫邪',   cat: 'metal', elem: 'holy',    fx: 'gzXin',  dmg: 14,
-    text: '雌劍莫邪化成兩道穿透飛劍各 14 點;得 10 護盾' },
+    text: '莫邪化成兩把迴旋飛劍,飛出去和繞回來各打 7 點;得 10 護盾' },
   { id: 'ren',  glyph: '壬', name: '壬水 · 北冥',   zh: '北冥',   cat: 'water', elem: 'water',   fx: 'gzRen',  dmg: 16,
-    text: '北冥巨浪 16 點,把前方的怪推開並弄濕' },
+    text: '北冥漩渦把前方的怪吸到一處,再爆開 16 點並弄濕' },
   { id: 'gui',  glyph: '癸', name: '癸水 · 甘霖',   zh: '甘霖',   cat: 'water', elem: 'water',   fx: 'gzGui',
     text: '鎖定處降下甘霖 4 秒:每 0.5 秒 4 點、潮濕減速 30%;自己回 6 血' },
   /* 十二地支(生肖) */
@@ -66,7 +67,7 @@ const ARC_GANZHI = [
   { id: 'snake',   glyph: '巳', name: '巳火 · 騰蛇', zh: '騰蛇', cat: 'fire',  elem: 'poison',  fx: 'gzSnake',   dmg: 10,
     text: '追蹤騰蛇 10 點,再中毒每秒 5 點 4 秒' },
   { id: 'horse',   glyph: '午', name: '午火 · 天馬', zh: '天馬', cat: 'fire',  elem: 'fire',    fx: 'gzHorse',   dmg: 16,
-    text: '天馬奔騰:向前衝 4 格,沿路 16 點火傷;移速 +40% 3 秒' },
+    text: '天馬穿過一排怪衝 4.5 格,沿路 16 點,身後火路燒 2 秒每 0.5 秒 4 點;移速 +40% 3 秒' },
   { id: 'goat',    glyph: '未', name: '未土 · 祥羊', zh: '祥羊', cat: 'earth', elem: 'holy',    fx: 'gzGoat',
     text: '祥羊祈福:回 10 血、得 6 護盾' },
   { id: 'monkey',  glyph: '申', name: '申金 · 靈猴', zh: '靈猴', cat: 'metal', elem: 'phys',    fx: 'gzMonkey',  dmg: 8,
@@ -74,7 +75,7 @@ const ARC_GANZHI = [
   { id: 'rooster', glyph: '酉', name: '酉金 · 金雞', zh: '金雞', cat: 'metal', elem: 'holy',    fx: 'gzRooster', dmg: 10,
     text: '金雞報曉:身邊 3 格內 10 點,全部暈眩 0.8 秒' },
   { id: 'dog',     glyph: '戌', name: '戌土 · 天狗', zh: '天狗', cat: 'earth', elem: 'dark',    fx: 'gzDog',     dmg: 20,
-    text: '天狗食月:追蹤咬擊 20 點,被咬的怪受到傷害 +20% 3 秒' },
+    text: '天狗追咬 20 點並易傷 +20% 3 秒;咬痕在這隻怪下次挨打時炸開 18 點(3 秒沒挨打也會炸)' },
   { id: 'pig',     glyph: '亥', name: '亥水 · 福豬', zh: '福豬', cat: 'water', elem: 'none',    fx: 'gzPig',
     text: '福豬護體:得 18 護盾,Armor +2 4 秒' }
 ];
@@ -84,11 +85,11 @@ const ARC_GANZHI_COMBOS = [
   { id: 'gzHeEarth', name: '甲己合・化土 · 天柱崩', cards: ['jia', 'ji'],    fx: 'gcHeEarth', el: 'earth',
     text: '鎖定處山崩 3 格,30 點並暈眩 1 秒' },
   { id: 'gzHeMetal', name: '乙庚合・化金 · 萬劍歸宗', cards: ['yi', 'geng'], fx: 'gcHeMetal', el: 'metal',
-    text: '8 把飛劍向四面八方射出,各 16 點穿透' },
+    text: '8 把飛劍向四面八方射出,各 16 點穿透,撞到牆會彈回來 2 次' },
   { id: 'gzHeWater', name: '丙辛合・化水 · 滄海橫流', cards: ['bing', 'xin'], fx: 'gcHeWater', el: 'water',
     text: '前方大扇形巨浪 28 點,推開並弄濕' },
   { id: 'gzHeWood',  name: '丁壬合・化木 · 萬木森羅', cards: ['ding', 'ren'], fx: 'gcHeWood', el: 'wood',
-    text: '三排木刺往前方展開各 20 點,被刺中的怪減速 50% 2 秒' },
+    text: '三段:左排、右排木刺各 16 點,最後正中一排最長 30 點;刺中減速 50% 2 秒' },
   { id: 'gzHeFire',  name: '戊癸合・化火 · 天火流星', cards: ['wu', 'gui'],   fx: 'gcHeFire', el: 'fire',
     text: '鎖定處隕石 40 點,留下火海 3 秒每 0.5 秒 5 點' },
   /* 地支六合 */
@@ -112,7 +113,14 @@ const ARC_GANZHI_COMBOS = [
   { id: 'gzSanFire',  name: '寅午戌・三合火局 · 金烏焚天', cards: ['tiger', 'horse', 'dog'],  fx: 'gcSan', el: 'fire',  ult: true,
     text: '十隻金烏從天而降,每隻砸中 40 點火傷' },
   { id: 'gzSanMetal', name: '巳酉丑・三合金局 · 干將莫邪劍陣', cards: ['snake', 'rooster', 'ox'], fx: 'gcSan', el: 'metal', ult: true,
-    text: '12 把劍繞身 6 秒各 18 點,並朝四方齊射一輪' }
+    text: '12 把劍繞身 6 秒各 18 點,並朝四方齊射一輪' },
+  /* 三奇(大招,v2.9.6 補齊 7 個):三張天干。el 是收尾那一招的五行(五行相生看這個) */
+  { id: 'gzQiHeaven', name: '甲戊庚・天上三奇 · 開天闢地', cards: ['jia', 'wu', 'geng'], fx: 'gcQi', el: 'metal', ult: true,
+    text: '自動三段:建木一排木刺 40 點 → 不周山砸落 60 點、暈眩 1.5 秒 → 干將劍氣橫掃前方 60 點' },
+  { id: 'gzQiEarth',  name: '乙丙丁・地下三奇 · 燭照九幽', cards: ['yi', 'bing', 'ding'], fx: 'gcQi', el: 'fire', ult: true,
+    text: '燭龍照亮全場 4 秒:每 0.5 秒 8 點火傷、藤蔓減速 60%;5 隻金烏追蹤各 30 點' },
+  { id: 'gzQiHuman',  name: '壬癸辛・人中三奇 · 鯤鵬化劍', cards: ['ren', 'gui', 'xin'], fx: 'gcQi', el: 'water', ult: true,
+    text: '自動三段:北冥巨浪推開全場 40 點並弄濕 → 鯤化為鵬回 20 血、得 20 護盾 → 6 把莫邪飛劍追擊各 22 點' }
 ];
 
 /* ═════════ 煉金術 ═════════ */
@@ -135,7 +143,7 @@ const ARC_ALCHEMY = [
     text: '鹽晶護殼:得 14 護盾,身邊 2 格鹽圈 3 秒讓怪減速 40%' },
   /* 七金屬(對應七曜) */
   { id: 'lead',   glyph: '♄︎', name: 'Lead · 鉛',      zh: '沉鉛', cat: 'metal', elem: 'phys',  fx: 'alLead',   dmg: 18,
-    text: '慢速大鉛球 18 點,被打中的怪減速 50% 3 秒' },
+    text: '慢速大鉛球 18 點並減速 50% 3 秒,撞到牆會彈回來 2 次(每彈一次可以再打同一隻)' },
   { id: 'tin',    glyph: '♃︎', name: 'Tin · 錫',       zh: '錫盾', cat: 'metal', elem: 'none',  fx: 'alTin',
     text: '得 16 護盾,下一招範圍 +30%' },
   { id: 'iron',   glyph: '♂︎', name: 'Iron · 鐵',      zh: '鐵屑', cat: 'metal', elem: 'phys',  fx: 'alIron',   dmg: 7,
@@ -150,7 +158,7 @@ const ARC_ALCHEMY = [
     text: '穿透金光 30 點;被它打倒的怪多掉 2 枚金幣' },
   /* 黑化 Nigredo */
   { id: 'calcine',  glyph: '煅', name: 'Calcination · 煅燒',  zh: '煅燒', cat: 'nigredo', elem: 'fire',   fx: 'alCalcine',  dmg: 16,
-    text: '以自己為中心噴出火環,2.4 格內 16 點' },
+    text: '二段:腳下火環 2.4 格內 16 點 → 燒剩的灰炸開 3.4 格內 10 點,再燒 2 秒每秒 3 點' },
   { id: 'dissolve', glyph: '溶', name: 'Dissolution · 溶解',  zh: '溶解', cat: 'nigredo', elem: 'poison', fx: 'alDissolve',
     text: '鎖定處王水池 3 秒:每 0.5 秒 5 點,泡到的怪受傷 +15%' },
   { id: 'putrefy',  glyph: '腐', name: 'Putrefaction · 腐化', zh: '腐化', cat: 'nigredo', elem: 'poison', fx: 'alPutrefy',  dmg: 8,
@@ -173,15 +181,15 @@ const ARC_ALCHEMY = [
   { id: 'fixate',   glyph: '固', name: 'Fixation · 固定',     zh: '固定', cat: 'rubedo', elem: 'none', fx: 'alFixate',
     text: '3 格內的怪被定在原地(減速 90%)2 秒;自己 Armor +3 3 秒' },
   { id: 'multiply', glyph: '殖', name: 'Multiplication · 增殖', zh: '增殖', cat: 'rubedo', elem: 'holy', fx: 'alMultiply', dmg: 10,
-    text: '分裂出 4 顆追蹤紅丹,各 10 點' },
+    text: '一顆紅丹 10 點,打中或飛到盡頭裂成 4 顆追蹤小紅丹,各 9 點' },
   { id: 'project',  glyph: '投', name: 'Projection · 投射',   zh: '投射', cat: 'rubedo', elem: 'fire', fx: 'alProject', dmg: 34,
-    text: '投出紅色酊劑:穿透 34 點,落點爆炸 12 點' }
+    text: '二段:紅色酊劑穿透 34 點,落點炸開 12 點 → 0.35 秒後同一點噴出火柱 14 點並推開' }
 ];
 
 const ARC_ALCHEMY_COMBOS = [
   /* 相鄰金屬嬗變(鉛→錫→鐵→銅→水銀→銀→金) */
   { id: 'alPewter',   name: '鉛錫嬗變 · 灰錫重錘', cards: ['lead', 'tin'],     fx: 'acPewter',
-    text: '從天砸下重錘 36 點,2 格內減速 60% 3 秒;得 12 護盾' },
+    text: '先得 12 護盾,蓄力 0.45 秒後重錘砸下 2.4 格內 44 點,減速 60% 3 秒' },
   { id: 'alSteel',    name: '錫鐵嬗變 · 百煉鋼',   cards: ['tin', 'iron'],     fx: 'acSteel',
     text: '鋼針暴雨:前方 12 發各 9 點' },
   { id: 'alBronze',   name: '鐵銅嬗變 · 青銅巨人', cards: ['iron', 'copper'],  fx: 'acBronze',
@@ -196,7 +204,7 @@ const ARC_ALCHEMY_COMBOS = [
     text: '金色酊劑 45 點穿透;被它打中的怪每隻掉 2 枚金幣' },
   /* 同一階段任兩道工序 */
   { id: 'alNigredo2', name: '黑化反應 · 腐土',     need: { cat: 'nigredo', n: 2 }, fx: 'acStage2', st: 'nigredo',
-    text: '鎖定處 3 格毒沼 4 秒:每 0.5 秒 7 點,受傷 +15%' },
+    text: '在鎖定處埋下腐土 8 秒,有怪踩到就炸開 14 點,並冒出 3 格毒沼 4 秒:每 0.5 秒 7 點,受傷 +15%' },
   { id: 'alAlbedo2',  name: '白化反應 · 淨化',     need: { cat: 'albedo', n: 2 },  fx: 'acStage2', st: 'albedo',
     text: '回 12 血;4 格內的怪 14 點並推開' },
   { id: 'alCitrin2',  name: '黃化反應 · 黃金比例', need: { cat: 'citrin', n: 2 },  fx: 'acStage2', st: 'citrin',
@@ -213,13 +221,18 @@ const ARC_ALCHEMY_COMBOS = [
   { id: 'alCitrin3',  name: '黃化大成 · 黃金日輪', need: { cat: 'citrin', n: 3 },  fx: 'acStage3', st: 'citrin', ult: true,
     text: '日輪繞身 6 秒,8 道光刃各 20 點,打倒的怪掉金幣' },
   { id: 'alRubedo3',  name: '紅化大成 · 不死鳥',   need: { cat: 'rubedo', n: 3 },  fx: 'acStage3', st: 'rubedo', ult: true,
-    text: '不死鳥衝過全場 60 點火傷;5 秒內第一次致命傷改成回 30 血' }
+    text: '化成不死鳥向前衝 7 格,沿路 60 點火傷,身後火路燒 2 秒,盡頭炸開 30 點;5 秒內第一次致命傷改成回 30 血' },
+  /* v2.9.6 補齊 7 個大招 */
+  { id: 'alOpus',     name: '大業 · 鉛化黃金',     cards: ['lead', 'gold', 'project'],     fx: 'acOpus', ult: true,
+    text: '二段:全場灌鉛 20 點、減速 60% 3 秒並往你身邊拉 → 1 秒後金光灑落全場 90 點,打倒的怪各掉 3 枚金幣' },
+  { id: 'alWedding',  name: '化學婚禮 · 雌雄同體', cards: ['sulfur', 'azoth', 'conjoin'], fx: 'acWedding', ult: true,
+    text: '日王與月后繞身 6 秒,輪流朝最近的怪射出日炎、月霜(減速),每 0.4 秒一發 20 點;回 20 血' }
 ];
 
 ARC_DECKS.ganzhi = { cats: ARC_GANZHI_CATS, cards: ARC_GANZHI, combos: ARC_GANZHI_COMBOS, title: '干支組合表',
-  hint: '天干五合、地支六合是 2 張的組合技;三合局 3 張是大招。照「木→火→土→金→水」的順序施法,五行相生傷害 +25%。' };
+  hint: '天干五合、地支六合是 2 張的組合技;三合局(三張地支)和三奇(三張天干)是大招。照「木→火→土→金→水」的順序施法,五行相生傷害 +25%。' };
 ARC_DECKS.alchemy = { cats: ARC_ALCHEMY_CATS, cards: ARC_ALCHEMY, combos: ARC_ALCHEMY_COMBOS, title: '煉金配方表',
-  hint: '相鄰的兩種金屬可以嬗變;同一階段任 2 道工序是反應,3 道是大成;硫 + 汞 + 鹽是賢者之石。' };
+  hint: '相鄰的兩種金屬可以嬗變;同一階段任 2 道工序是反應,3 道是大成;硫 + 汞 + 鹽是賢者之石,鉛 + 金 + 投射是大業,硫 + 汞 + 結合是化學婚禮。' };
 
 ARC_SCHOOLS.push(
   { id: 'ganzhi', name: '天干地支', icon: '甲', ready: true,

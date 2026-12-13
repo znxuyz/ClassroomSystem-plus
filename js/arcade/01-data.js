@@ -6,7 +6,7 @@
 
      · ARC_STATS      玩家 16 項基礎屬性(表一)
      · ARC_SCHOOLS    四個流派;第一版只有盧恩符文做完,其他顯示「製作中」
-     · ARC_RUNES      盧恩 22 張單牌 + 14 個組合(表二)
+     · ARC_RUNES      盧恩 22 張單牌 + 18 個組合(11 個組合技、7 個大招)
      · ARC_ENEMIES    一般敵人 / 精英 / 小 Boss / 大 Boss / 十層雙階段 Boss
      · ARC_RELICS     遺物(表三的子集:有程式效果的才進掉落池)
      · ARC_ACHIEVEMENTS / ARC_TALENTS  局外成長
@@ -73,33 +73,33 @@ const ARC_RUNE_CATS = {
 
 const ARC_RUNES = [
   { id: 'fehu',    glyph: 'ᚠ', name: 'Fehu',    zh: '財富',   cat: 'wealth', elem: 'phys',  fx: 'goldBolt',  dmg: 12,
-    text: '射出金幣彈,命中時 15% 掉額外金幣' },
+    text: '射出金幣彈 12 點,打中後彈向下一隻(最多 2 次),命中時 15% 掉金幣' },
   { id: 'jera',    glyph: 'ᛃ', name: 'Jera',    zh: '收穫',   cat: 'wealth', elem: 'phys',  fx: 'thorns',    dmg: 5, dur: 3,
-    text: '前方種下荊棘,每秒 5 點,3 秒' },
+    text: '前方埋下荊棘陷阱(6 秒),怪踩到就長出荊棘:8 點並纏住,之後每秒 5 點 3 秒' },
   { id: 'othala',  glyph: 'ᛟ', name: 'Othala',  zh: '領土',   cat: 'wealth', elem: 'none',  fx: 'ward',      dur: 5,
     text: '張開領域,站在裡面受傷 -20%,5 秒' },
   { id: 'hagalaz', glyph: 'ᚺ', name: 'Hagalaz', zh: '冰雹',   cat: 'trial',  elem: 'ice',   fx: 'hail',      dmg: 8, n: 3,
-    text: '天空砸下 3 顆冰雹,每顆 8 點冰傷' },
+    text: '自動三段:三顆冰雹依序砸在同一處,一顆比一顆大(6/8/12 點冰傷)' },
   { id: 'isa',     glyph: 'ᛁ', name: 'Isa',     zh: '冰',     cat: 'trial',  elem: 'ice',   fx: 'iceRay',    dmg: 10,
-    text: '寒冰射線 10 點,減速 30% 2 秒(穿透)' },
+    text: '寒冰射線持續 1 秒,往前左右掃過:每 0.2 秒 3 點並減速 30%(穿透)' },
   { id: 'nauthiz', glyph: 'ᚾ', name: 'Nauthiz', zh: '匱乏',   cat: 'trial',  elem: 'dark',  fx: 'curse',     dur: 5,
-    text: '詛咒前方目標,攻擊力減半 5 秒' },
+    text: '詛咒前方目標:攻擊力減半 5 秒,印記結束時炸開 14 點' },
   { id: 'thurisaz',glyph: 'ᚦ', name: 'Thurisaz',zh: '巨人',   cat: 'trial',  elem: 'phys',  fx: 'spikes',    dmg: 15,
     text: '前方地面一排地刺,15 點' },
   { id: 'perthro', glyph: 'ᛈ', name: 'Perthro', zh: '命運之杯',cat: 'trial', elem: 'none',  fx: 'random',
     text: '隨機施放另一張盧恩的單發技能' },
-  { id: 'uruz',    glyph: 'ᚢ', name: 'Uruz',    zh: '野牛',   cat: 'might',  elem: 'phys',  fx: 'charge',    dmg: 20,
-    text: '向前霸體衝撞,20 點' },
-  { id: 'kenaz',   glyph: 'ᚲ', name: 'Kenaz',   zh: '火炬',   cat: 'might',  elem: 'fire',  fx: 'fireball',  dmg: 18,
-    text: '射出火球,18 點火傷' },
+  { id: 'uruz',    glyph: 'ᚢ', name: 'Uruz',    zh: '野牛',   cat: 'might',  elem: 'phys',  fx: 'charge',    dmg: 18,
+    text: '向前霸體穿身衝撞 18 點,衝過後路徑再震一次 8 點並把怪往兩側推開' },
+  { id: 'kenaz',   glyph: 'ᚲ', name: 'Kenaz',   zh: '火炬',   cat: 'might',  elem: 'fire',  fx: 'fireball',  dmg: 15,
+    text: '射出火球 15 點,打中後裂成 3 顆小火球(各 6 點)' },
   { id: 'algiz',   glyph: 'ᛉ', name: 'Algiz',   zh: '保護',   cat: 'might',  elem: 'none',  fx: 'aegis',     dur: 4,
-    text: '擋下 1 次飛行道具,4 秒' },
+    text: '前方立起一道符文牆 4 秒,擋下所有打過來的子彈,怪碰到會被推回去' },
   { id: 'tiwaz',   glyph: 'ᛏ', name: 'Tiwaz',   zh: '戰神',   cat: 'might',  elem: 'phys',  fx: 'slash',     dmg: 35,
     text: '前方重斬,35 點' },
   { id: 'sowilo',  glyph: 'ᛋ', name: 'Sowilo',  zh: '太陽',   cat: 'might',  elem: 'fire',  fx: 'sunAura',   dmg: 6, dur: 3,
-    text: '身邊太陽光環,每 0.5 秒 6 點,3 秒' },
-  { id: 'ansuz',   glyph: 'ᚨ', name: 'Ansuz',   zh: '信使',   cat: 'bond',   elem: 'wind',  fx: 'gust',      dmg: 8,
-    text: '風之波 8 點,擊退 2 格' },
+    text: '三顆小太陽繞著身邊轉 3 秒,碰到怪 6 點火傷' },
+  { id: 'ansuz',   glyph: 'ᚨ', name: 'Ansuz',   zh: '信使',   cat: 'bond',   elem: 'wind',  fx: 'gust',      dmg: 12,
+    text: '蓄力 0.35 秒後放出大風波 12 點,擊退 2.5 格' },
   { id: 'raidho',  glyph: 'ᚱ', name: 'Raidho',  zh: '旅行',   cat: 'bond',   elem: 'none',  fx: 'haste',     dur: 3,
     text: '移動速度 +30%,3 秒' },
   { id: 'gebo',    glyph: 'ᚷ', name: 'Gebo',    zh: '禮物',   cat: 'bond',   elem: 'phys',  fx: 'hook',      dmg: 5,
@@ -120,7 +120,9 @@ const ARC_RUNES = [
 
 /* ---------- 盧恩:組合技與大招 ----------
    cards:要選哪幾張(順序不拘);三張的是大招,要 50 能量並觸發子彈時間。
-   表上兩個缺牌的組合已補:曜日護盾 = ᛉ+ᛋ,戰神狂暴怒火 = ᚢ+ᛉ+ᛏ。 */
+   表上兩個缺牌的組合已補:曜日護盾 = ᛉ+ᛋ,戰神狂暴怒火 = ᚢ+ᛉ+ᛏ。
+   六派平衡(v2.9.6):每一派都是 11 個組合技、7 個大招。盧恩補了巨人的枷鎖、
+   歡愉的饋贈、破曉輪迴三個組合技(都是同一類的兩張)。 */
 const ARC_RUNE_COMBOS = [
   { id: 'goldRain',   name: '金幣雨',           cards: ['fehu', 'jera'],            fx: 'goldRain',
     text: '3 秒金幣雨,每枚 10 點,另得 6 金幣' },
@@ -135,21 +137,27 @@ const ARC_RUNE_COMBOS = [
   { id: 'blizzard',   name: '末日寒冬暴風雪',   cards: ['hagalaz', 'isa', 'nauthiz'], fx: 'blizzard', ult: true,
     text: '暴風雪每秒 12 點 5 秒,敵人受傷 +40%' },
   { id: 'fateSpikes', name: '命運突刺暴劫',     cards: ['perthro', 'thurisaz', 'hagalaz'], fx: 'fateSpikes', ult: true,
-    text: '八方地刺,每根 30 點並擊飛' },
+    text: '自動三段:八方地刺 12 點 → 外圈地刺 12 點 → 中心巨刺 40 點擊飛' },
   { id: 'fireChariot',name: '烈火戰車',         cards: ['uruz', 'kenaz'],           fx: 'fireChariot',
     text: '衝撞 30 點,路徑燃燒每秒 8 點 3 秒' },
   { id: 'sunShield',  name: '曜日護盾',         cards: ['algiz', 'sowilo'],         fx: 'sunShield',
     text: '擋 1 次傷害,周圍怪物致盲 2 秒' },
   { id: 'ragnarok',   name: '諸神黃昏‧曜日斬', cards: ['kenaz', 'tiwaz', 'sowilo'], fx: 'ragnarok', ult: true,
-    text: '220 點火焰巨斬,必定爆擊' },
+    text: '蓄力 0.4 秒後劈下 220 點火焰巨斬,必定爆擊' },
   { id: 'berserk',    name: '戰神狂暴怒火',     cards: ['uruz', 'algiz', 'tiwaz'],  fx: 'berserk', ult: true,
     text: '6 秒:攻擊 +50%、移速 +30%、補牌快一倍、霸體' },
   { id: 'windTrail',  name: '風之軌跡',         cards: ['ansuz', 'raidho'],         fx: 'windTrail',
     text: '4 秒移速 +40%,每 0.5 秒推開周圍怪物' },
   { id: 'stormSym',   name: '連鎖風暴交響曲',   cards: ['ansuz', 'raidho', 'mannaz'], fx: 'stormSym', ult: true,
-    text: '三道閃電各 45 點,連鎖彈跳 6 次' },
+    text: '自動三段:三道閃電依序落下,一道比一道強(35/45/60 點),各自連鎖彈跳' },
+  { id: 'giantChain', name: '巨人的枷鎖',       cards: ['thurisaz', 'nauthiz'],     fx: 'giantChain',
+    text: '一排地刺 18 點,被刺中的怪攻擊力減半 4 秒' },
+  { id: 'joyGift',    name: '歡愉的饋贈',       cards: ['gebo', 'wunjo'],           fx: 'joyGift',
+    text: '前方捲起旋風,把怪吸到中間,接著 10 點並發呆 2 秒' },
+  { id: 'dawnCycle',  name: '破曉輪迴',         cards: ['eihwaz', 'dagaz'],         fx: 'dawnCycle',
+    text: '消耗 5% 生命:立刻補 2 張牌、解除異常、得 15 護盾' },
   { id: 'whiteHorse', name: '白馬躍遷',         cards: ['ehwaz', 'berkano'],        fx: 'whiteHorse',
-    text: '瞬移、回 15 血,落地暈眩周圍 1 秒' },
+    text: '白馬躍向前方 4 格、回 15 血,落地震暈周圍 1 秒(14 點)' },
   { id: 'nirvana',    name: '世界樹之涅槃',     cards: ['eihwaz', 'berkano', 'dagaz'], fx: 'nirvana', ult: true,
     text: '生命全滿,全場怪物 50 點神聖傷害' }
 ];

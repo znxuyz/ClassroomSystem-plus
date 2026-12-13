@@ -326,6 +326,34 @@ const ArcFx = {
     G.heal(15);
     G.aoe(G.p.x, G.p.z, 2.3, 10, { elem: 'holy', card: 'whiteHorse', color: 0xffffff, onHit: e => G.status(e, 'stun', 1) });
   },
+  /* v2.9.6 補的三個組合技 */
+  giantChain(G, c) {
+    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 8, 18, { color: 0xb8a070, elem: 'phys', card: 'giantChain',
+      onHit: e => G.status(e, 'weaken', 4, 0.5) });
+    G.shake = 0.15;
+  },
+  joyGift(G, c) {
+    const front = arcAhead(G, c.aim, 1.3);
+    const foes = arcInFan(G, G.p.x, G.p.z, c.aim, 7, 1.8);
+    foes.forEach((e, i) => {
+      G.bolt(G.p.x, G.p.z, e.x, e.z, ARC_ELEM_COLOR.wind);
+      if (!e.boss) {
+        const ox = front.x + (i % 3 - 1) * 0.5, oz = front.z + (Math.floor(i / 3) % 3 - 1) * 0.5;
+        G.moveCircle(e, ox - e.x, oz - e.z);
+      }
+      G.damage(e, 10, { elem: 'phys', src: 'card', card: 'joyGift' });
+      if (e.hp > 0) G.status(e, 'charm', 2);
+    });
+    G.puff(front.x, front.z, 0xffd0e8, 1.6);
+  },
+  dawnCycle(G) {
+    G.p.hp = Math.max(1, G.p.hp - Math.ceil(G.p.hp * 0.05));
+    G.p.slow.t = 0;
+    G.addShield(15);
+    G.drawNow(2);
+    G.shock(G.p.x, G.p.z, 2.2, ARC_ELEM_COLOR.holy);
+    ArcUI.refresh();
+  },
   nirvana(G) {
     G.heal(G.stat('Max_HP'));
     G.enemies.slice().forEach(e => { if (e.spawn <= 0) G.damage(e, 50, { elem: 'holy', src: 'card', card: 'nirvana' }); });

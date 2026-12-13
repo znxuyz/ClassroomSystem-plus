@@ -382,7 +382,7 @@ const ArcGame = {
     this.enemies = []; this.bullets = []; this.ebullets = []; this.zones = [];
     (this.orbit || []).forEach(o => this.removeMesh(o));
     this.fx = []; this.pickups = []; this.decoys = []; this.orbit = []; this.later = [];
-    this.timeScale = 1; this.bt = 0;
+    this.timeScale = 1; this.bt = 0; this._camPush = 1;
     this.time = 0;
     if (this.opt.save) this.restore(this.opt.save);
     else this.beginFloor(this.opt.floor || 1);
@@ -1027,14 +1027,33 @@ const ArcGame = {
     const V = typeof ArcVfx !== 'undefined' && ArcVfx.P;
     const mark = V ? { b: this.bullets.length, z: this.zones.length, f: this.fx.length, d: this.decoys.length,
                        from: { x: this.p.x, z: this.p.z } } : null;
-    if (f) f(this, ctx);
-    const sk = V && typeof ArcVfxSkill !== 'undefined' && ArcVfxSkill[fx];
-    if (sk) {
-      try {
-        sk(this, ctx, { bullets: this.bullets.slice(mark.b), zones: this.zones.slice(mark.z),
-                        fx: this.fx.slice(mark.f), decoys: this.decoys.slice(mark.d), from: mark.from });
-      } catch (err) { console.warn('vfx', fx, err); }
-    }
+    /* 特效的「這一招」記號:這一招生出來的子彈、地形、延遲動作都記著 fx,
+       之後命中、爆炸時特效才知道該用哪一招的樣子(只影響畫面) */
+    const prevCx = V ? ArcVfx._cur : null, later0 = V ? new Set(this.later) : null;
+    const vk = V && ArcVfx.keyOf && ctx && ctx.def ? (ArcVfx.keyOf(ctx.def) || fx) : fx;
+    if (V) ArcVfx._cur = vk;
+    try {
+      if (f) f(this, ctx);
+      const sk = V && typeof ArcVfxSkill !== 'undefined' && (ArcVfxSkill[vk] || ArcVfxSkill[fx]);
+      if (sk) {
+        try {
+          sk(this, ctx, { bullets: this.bullets.slice(mark.b), zones: this.zones.slice(mark.z),
+                          fx: this.fx.slice(mark.f), decoys: this.decoys.slice(mark.d), from: mark.from });
+        } catch (err) { console.warn('vfx', vk, err); }
+      }
+      if (V) {
+        this.later.forEach(l => { if (!later0.has(l) && l.cx == null) l.cx = vk; });
+        if (this.p.dash && this.p.dash.cx == null) this.p.dash.cx = vk;
+      }
+    } finally { if (V) ArcVfx._cur = prevCx; }
+  },
+
+  /* 在某一招的特效記號下做事(只影響畫面挑哪一種樣子) */
+  vcx(cx, fn) {
+    if (cx == null || typeof ArcVfx === 'undefined') return fn();
+    const prev = ArcVfx._cur;
+    ArcVfx._cur = cx;
+    try { return fn(); } finally { ArcVfx._cur = prev; }
   },
 
   /* 立刻多補一張(Eihwaz)或補滿 */
@@ -1067,7 +1086,15 @@ const ArcGame = {
     for (let i = this.later.length - 1; i >= 0; i--) {
       const l = this.later[i];
       l.t -= dt;
-      if (l.t <= 0) { this.later.splice(i, 1); l.fn(); }
+      if (l.t <= 0) {
+        this.later.splice(i, 1);
+        if (l.cx == null) l.fn();
+        else {
+          const n0 = this.later.length;
+          this.vcx(l.cx, l.fn);
+          for (let k = n0; k < this.later.length; k++) if (this.later[k].cx == null) this.later[k].cx = l.cx;
+        }
+      }
     }
     if (this.phase === 'intro') {
       this.phaseT -= dt;
@@ -1103,7 +1130,7 @@ const ArcGame = {
     for (let i = p.buffs.length - 1; i >= 0; i--) {
       const b = p.buffs[i];
       b.t -= dt;
-      if (b.tick) b.tick(dt);
+      if (b.tick) { if (b.cx == null) b.tick(dt); else this.vcx(b.cx, () => b.tick(dt)); }
       if (b.t <= 0) { p.buffs.splice(i, 1); if (b.end) b.end(); ArcUI.refresh(); }
     }
     if (p.slow.t > 0) p.slow.t -= dt;
@@ -1173,13 +1200,16 @@ const ArcGame = {
 
   /* ---------- 衝撞 / 瞬移 ---------- */
   dash(ang, dist, speed, o) {
-    this.p.dash = Object.assign({ ang, left: dist, speed, hit: new Set() }, o || {});
+    this.p.dash = Object.assign({ ang, left: dist, speed, hit: new Set(), cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null }, o || {});
     this.emitCard('onDash', { x: this.p.x, z: this.p.z, ang, dist });
     this.p.face = ang;
     this.p.moveTarget = null;
   },
 
   updateDash(dt) {
+    return this.vcx(this.p.dash && this.p.dash.cx, () => this._updateDash(dt));
+  },
+  _updateDash(dt) {
     const p = this.p, d = p.dash;
     const step = Math.min(d.left, d.speed * dt);
     const ox = p.x, oz = p.z;
@@ -1194,14 +1224,17 @@ const ArcGame = {
           d.hit.add(e);
           this.damage(e, d.dmg, { elem: d.elem || 'phys', src: 'card', card: d.card });
           if (d.onHit) d.onHit(e);
-          this.knock(e, d.ang, 1.2);
+          if (!d.pass) this.knock(e, d.ang, 1.2);   // 穿身突刺(v3.0):直接穿過去,不把怪撞開
         }
       });
     }
     if (d.trail && (d._tt = (d._tt || 0) - dt) <= 0) { d._tt = 0.08; d.trail(p.x, p.z); }
+    /* 躍起砸地(v3.0):照衝了多遠畫一道拋物線,主角離地 */
+    if (d.leap) { d.len0 = d.len0 || d.left + step; p.lift = Math.sin(Math.PI * Math.min(1, 1 - d.left / d.len0)) * d.leap; }
     if (d.left <= 0 || moved < step * 0.3) {
       const end = d.end;
       p.dash = null;
+      p.lift = 0;
       if (end) end();
     }
   },
@@ -1713,7 +1746,7 @@ const ArcGame = {
 
   buff(id, dur, o) {
     this.p.buffs = this.p.buffs.filter(b => b.id !== id);
-    this.p.buffs.push(Object.assign({ id, t: dur, max: dur }, o));
+    this.p.buffs.push(Object.assign({ id, t: dur, max: dur, cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null }, o));
     ArcUI.refresh();
   },
 
@@ -1762,6 +1795,7 @@ const ArcGame = {
                               color: 0xffffff, size: 0.8, src: 'card', hit: new Set() }, o);
     if (this._pierceCast && b.src === 'card') { b.pierce = 99; b.dmg += 5; }
     b.vx = Math.sin(b.ang) * b.speed; b.vz = Math.cos(b.ang) * b.speed;
+    if (b.cx == null && b.src === 'card' && typeof ArcVfx !== 'undefined') b.cx = ArcVfx._cur;
     const g = new THREE.Group();
     const glow = new THREE.Sprite(this.glowMat(b.color, 0.95));
     glow.scale.setScalar(b.size * 1.6);
@@ -1827,22 +1861,27 @@ const ArcGame = {
           b.vx = Math.sin(b.ang) * b.speed; b.vz = Math.cos(b.ang) * b.speed;
         }
       }
+      if (b.steer) b.steer(b, dt, this);
       b.x += b.vx * dt; b.z += b.vz * dt;
-      let dead = b.life <= 0 || (!b.ignoreWalls && this.blocked(b.x, b.z, 0.05));
+      let dead = b.life <= 0 || b.done || (!b.ignoreWalls && this.blocked(b.x, b.z, 0.05));
       if (!dead) {
         for (const e of this.enemies) {
           if (e.spawn > 0 || b.hit.has(e)) continue;
           if (Math.hypot(e.x - b.x, e.z - b.z) < e.r + b.r) {
             b.hit.add(e);
-            this.damage(e, b.dmg, { elem: b.elem, src: b.src, card: b.card, crit: b.crit });
-            if (b.onHit) b.onHit(e, b);
+            this.vcx(b.cx, () => {
+              this.damage(e, b.dmg, { elem: b.elem, src: b.src, card: b.card, crit: b.crit });
+              if (b.onHit) b.onHit(e, b);
+            });
             if (b.pierce-- <= 0) { dead = true; break; }
           }
         }
       }
       if (dead) {
-        if (b.onEnd) b.onEnd(b);
-        if (typeof ArcVfx !== 'undefined') ArcVfx.bulletEnd(b);
+        this.vcx(b.cx, () => {
+          if (b.onEnd) b.onEnd(b);
+          if (typeof ArcVfx !== 'undefined') ArcVfx.bulletEnd(b);
+        });
         this.removeMesh(b);
         this.bullets.splice(i, 1);
       } else {
@@ -1919,11 +1958,13 @@ const ArcGame = {
   zone(o) {
     const S = this.shared();
     const z = Object.assign({ tick: 0.5, tt: 0, life: 3, r: 2, color: 0xffffff }, o);
-    z.life *= this.stat('Terrain_Duration_Multiplier');
-    if (!o.relic && !this._inRelic) { z.life *= this.boostK('dur'); z.r *= this.boostK('range'); }
+    /* mech:出手方式用的看不見的判定區(光束、印記、陷阱、屏障牆…),不算流派地形 */
+    if (!z.mech) z.life *= this.stat('Terrain_Duration_Multiplier');
+    if (!o.relic && !this._inRelic && !z.mech) { z.life *= this.boostK('dur'); z.r *= this.boostK('range'); }
     z.max = z.life;
     /* 遺物自己生的地形不算「流派地形」,不會再觸發地形類遺物 */
     z.relic = !!(o.relic || this._inRelic);
+    if (z.cx == null && !z.relic && typeof ArcVfx !== 'undefined') z.cx = ArcVfx._cur;
     z.t0 = this.time;
     z.r0 = z.r;
     z.dmgSum = 0;
@@ -1933,38 +1974,43 @@ const ArcGame = {
     m.rotation.x = -Math.PI / 2;
     m.scale.setScalar(z.r * 2);
     m.position.set(z.x, 0.05, z.z);
+    if (z.mech) m.visible = false;
     this.scene.add(m);
     z.mesh = m;
     if (z.deco) z.deco(z);
     this.zones.push(z);
-    if (!z.relic) this.emit('onZone', z);
+    if (!z.relic && !z.mech) this.emit('onZone', z);
     return z;
   },
 
   updateZones(dt) {
     for (let i = this.zones.length - 1; i >= 0; i--) {
       const z = this.zones[i];
-      z.life -= dt;
-      if (z.follow) { z.x = this.p.x; z.z = this.p.z; z.mesh.position.set(z.x, 0.05, z.z); }
-      z.tt -= dt;
-      if (z.tt <= 0) {
-        z.tt = z.tick;
-        if (z.onEnemy) this.enemies.slice().forEach(e => {
-          if (e.spawn <= 0 && e.hp > 0 && Math.hypot(e.x - z.x, e.z - z.z) < z.r + e.r * 0.5) z.onEnemy(e, z);
-        });
-        if (z.onTick) z.onTick(z);
-      }
-      if (z.spin) z.mesh.rotation.z += dt * z.spin;
-      z.mesh.material.opacity = 0.85 * Math.min(1, z.life / 0.4) * (0.85 + Math.sin(this.time * 6) * 0.15);
-      if (z.anim) z.anim(z, dt);
-      if (typeof ArcVfx !== 'undefined' && ArcVfx.P) ArcVfx.zoneTick(z, dt);
-      if (z.life <= 0) {
-        if (z.end) z.end(z);
-        if (!z.relic) this.emit('onZoneEnd', z);
-        this.removeMesh(z);
-        (z.extra || []).forEach(m => this.removeMesh(m));
-        this.zones.splice(i, 1);
-      }
+      if (z.cx != null) { this.vcx(z.cx, () => this.updateZone(z, i, dt)); continue; }
+      this.updateZone(z, i, dt);
+    }
+  },
+  updateZone(z, i, dt) {
+    z.life -= dt;
+    if (z.follow) { z.x = this.p.x; z.z = this.p.z; z.mesh.position.set(z.x, 0.05, z.z); }
+    z.tt -= dt;
+    if (z.tt <= 0) {
+      z.tt = z.tick;
+      if (z.onEnemy) this.enemies.slice().forEach(e => {
+        if (e.spawn <= 0 && e.hp > 0 && Math.hypot(e.x - z.x, e.z - z.z) < z.r + e.r * 0.5) z.onEnemy(e, z);
+      });
+      if (z.onTick) z.onTick(z);
+    }
+    if (z.spin) z.mesh.rotation.z += dt * z.spin;
+    z.mesh.material.opacity = 0.85 * Math.min(1, z.life / 0.4) * (0.85 + Math.sin(this.time * 6) * 0.15);
+    if (z.anim) z.anim(z, dt);
+    if (typeof ArcVfx !== 'undefined' && ArcVfx.P) ArcVfx.zoneTick(z, dt);
+    if (z.life <= 0) {
+      if (z.end) z.end(z);
+      if (!z.relic && !z.mech) this.emit('onZoneEnd', z);
+      this.removeMesh(z);
+      (z.extra || []).forEach(m => this.removeMesh(m));
+      this.zones.splice(i, 1);
     }
   },
 
@@ -2072,7 +2118,7 @@ const ArcGame = {
     s.scale.setScalar(o.size || 0.7);
     this.scene.add(s);
     const it = Object.assign({ ang: this.rand() * Math.PI * 2, rad: 1.2, speed: 3, life: 5, x: this.p.x, z: this.p.z,
-                               hitT: new Map(), mesh: s }, o);
+                               hitT: new Map(), mesh: s, cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null }, o);
     this.orbit.push(it);
     /* 同一批平均分布在圓上 */
     const same = this.orbit.filter(x => x.group && x.group === it.group);
@@ -2094,7 +2140,7 @@ const ArcGame = {
           const last = o.hitT.get(e) || -9;
           if (this.time - last < 0.5) return;
           o.hitT.set(e, this.time);
-          if (o.onTouch) o.onTouch(e);
+          if (o.onTouch) this.vcx(o.cx, () => o.onTouch(e));
           else this.damage(e, o.dmg, { elem: o.elem || 'phys', src: 'relic' });
         });
       }
@@ -2240,7 +2286,8 @@ const ArcGame = {
       g.add(c);
     }
     g.position.set(x, 0, z);
-    if (typeof ArcVfx !== 'undefined' && ArcVfx.P) ArcVfx.spike(x, z, color);
+    /* 招牌自己畫了地刺(回傳 true)就藏起這組共用的錐子 */
+    if (typeof ArcVfx !== 'undefined' && ArcVfx.P && ArcVfx.spike(x, z, color) === true) g.visible = false;
     this.addFx(g, 0.6, (f, k) => {
       const up = k < 0.2 ? k / 0.2 : k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
       g.children.forEach(c => { c.position.y = c.scale.y * 0.5 * up - 0.1; });
@@ -2451,7 +2498,7 @@ const ArcGame = {
   /* ---------- 畫面 ---------- */
   draw() {
     if (!this.scene) return;
-    const p = this.p, k = this._camK || 1;
+    const p = this.p, k = (this._camK || 1) * (this._camPush || 1);   // _camPush:大招出手時鏡頭推近一下
     /* 鏡頭跟著主角,但不要跑出場地太多 */
     const cx = Math.max(-this.W + 7, Math.min(this.W - 7, p.x)) * 0.85;
     const cz = Math.max(-this.H + 3, Math.min(this.H - 3, p.z)) * 0.6;
@@ -2469,7 +2516,7 @@ const ArcGame = {
     this.sun.target.updateMatrixWorld();
     /* 主角 */
     const hold = this.pHolder;
-    hold.position.set(p.x, 0, p.z);
+    hold.position.set(p.x, p.lift || 0, p.z);
     this.pArrow.rotation.y = p.face;
     const blink = p.iframe > 0 && Math.floor(this.time * 20) % 2 === 0;
     this.pBody.visible = !blink;

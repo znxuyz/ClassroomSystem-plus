@@ -281,7 +281,7 @@
           inkDot(b.x, 0.6, b.z, 0.35, { alpha: 0.35, life: 0.4 });
         };
         b.vfxEnd = b => {
-          V.elemBurst(b.x, 0.8, b.z, 'phys', 1.2);
+          V.nova(b.x, 0.8, b.z, { r: 1.2, color: GOLD, hot: 0xfff6d8, life: 0.25, op: 0.5 });
           barsOut(b.x, b.z, 3, GOLD, { size: 0.8 });
           bloom(b.x, b.z, 0.9, { life: 0.8, n: 5 });
         };
@@ -303,11 +303,13 @@
     iLi(G, c, m) {
       m.fx.forEach(f => {
         const p = f.mesh.position;
+        f.mesh.visible = false;
+        V.tele(p.x, p.z, { r: 1.2, color: FIRE, dur: 0.25, hold: 0.05, op: 0.65 });
         V.later(0.25, () => {
           bloom(p.x, p.z, 1.5, { ink: 0x2a0800, wash: 0xffb080, life: 1.1, verm: true });
           ground(sealTex('101'), p.x, p.z, { r: 0.9, r0: 1.6, life: 0.9, alpha: 0.9, grow: 0.15 });
           V.burst(p.x, 0.3, p.z, { n: 20, cell: 'flame', color: 0xffe0a0, color1: FIRE, speed: 2.5, up: 2, size: 0.9, size1: 0.2, life: 0.7, grav: 4, rot: 0 });
-          V.light(p.x, p.z, FIRE, 4, 0.4);
+          V.light(p.x, p.z, FIRE, 2, 0.4);
         });
       });
     },
@@ -388,8 +390,8 @@
         V.emit({ x: x + Math.sin(a) * d, y: rand(0.3, 1.5), z: z + Math.cos(a) * d, vx: -Math.sin(a) * d / 0.4 + Math.cos(a) * 2, vz: -Math.cos(a) * d / 0.4 - Math.sin(a) * 2,
           cell: white ? 'wisp' : 'ink', color: white ? 0xffffff : INK, color1: white ? PAPER : INK, size: white ? 0.45 : 0.4, size1: 0.1, life: 0.4, blend: white ? 0 : 1, alpha: white ? 1 : 0.7 });
       } });
-      V.emit({ x: G.p.x, y: 1, z: G.p.z, cell: 'glow', color: PAPER, size: 3, size1: 4, life: 0.6, alpha: 0.6 });
-      V.light(G.p.x, G.p.z, 0xfff6e0, 2.5, 0.6);
+      V.emit({ x: G.p.x, y: 1, z: G.p.z, cell: 'glow', color: PAPER, size: 3, size1: 4, life: 0.6, alpha: 0.35 });
+      V.light(G.p.x, G.p.z, 0xfff6e0, 1.5, 0.6);
     },
 
     /* ═══ 組合 ═══ */
@@ -404,7 +406,7 @@
       m.bullets.forEach(b => {
         b.vfxTrail = b => V.emit({ x: b.x, y: 0.7, z: b.z, cell: 'spark', stretch: true, vx: Math.sin(b.ang || c.aim) * 4, vz: Math.cos(b.ang || c.aim) * 4, color: 0xffffff, color1: GOLD, size: 0.45, life: 0.2 });
       });
-      V.light(cx, cz, GOLD, 3, 0.4);
+      V.light(cx, cz, GOLD, 1.5, 0.4);
     },
     /* 乾坤挪移(大招):一個巨大的太極在地上狂轉,八卦圈收緊,把敵人捲進去後炸成墨 */
     icShift(G, c, m) {
@@ -426,7 +428,7 @@
           V.shock(z.x, z.z, z.r + 1, GOLD);
           barsOut(z.x, z.z, 16, GOLD, { speed: 9, size: 1, life: 0.8 });
           V.emit({ x: z.x, y: 1, z: z.z, cell: 'flare', color: 0xfff6e0, size: 6, size1: 2, life: 0.3 });
-          V.light(z.x, z.z, GOLD, 5, 0.6);
+          V.light(z.x, z.z, GOLD, 2.5, 0.6);
         });
       });
     },
@@ -524,7 +526,7 @@
         V.burst(e.x, 0.3, e.z, { n: 6, cell: 'bubble', color: 0xeaffc0, color1: POISON, speed: 1.5, up: 2, size: 0.4, life: 0.8 });
         for (let i = 0; i < 2; i++) V.emit({ x: e.x + rand(-0.3, 0.3), y: 3.5, z: e.z, vy: -6, cell: 'yin', color: 0xeaffc0, color1: POISON, size: 0.8, life: 0.5, rot: 0 });
       });
-      V.light(G.p.x, G.p.z, POISON, 4, 0.8);
+      V.light(G.p.x, G.p.z, POISON, 2, 0.8);
     },
     /* 兩儀:一黑一白兩條魚繞著身體游,各自拖著墨與光的尾巴 */
     icTwo(G) {
@@ -537,6 +539,317 @@
         });
       } });
       ground(taijiTex('#f4eedc', '#121218'), G.p.x, G.p.z, { r: 0.9, r0: 0.3, life: 5, spin: 3.2, follow: true, alpha: 0.35, fade: 0.1 });
+    },
+
+    /* ═══ v2.9.6 重卦 ═══ */
+    /* 火天大有:一團朱墨的火從天上墜下,落地暈開一大灘紅墨 */
+    icDayou(G, c, m) {
+      m.fx.slice(0, 1).forEach(f => {
+        const p = f.mesh.position;
+        V.emit({ x: p.x, y: 7, z: p.z, vy: -7 / 0.3, cell: 'flare', color: 0xfff0c0, size: 2.4, life: 0.3 });
+        for (let i = 1; i <= 6; i++) V.emit({ x: p.x, y: 7 + i * 0.5, z: p.z, vy: -7 / 0.3, cell: 'flame', rot: 0, color: 0xffe0a0, color1: FIRE, size: 1.6 - i * 0.18, life: 0.3 + i * 0.02 });
+        V.later(0.3, () => {
+          bloom(p.x, p.z, 3, { ink: 0x3a0a00, wash: 0xffb080, life: 1.4, verm: true });
+          V.burst(p.x, 0.4, p.z, { n: 30, cell: 'flame', rot: 0, color: 0xfff0b0, color1: FIRE, speed: 7, up: 1.5, size: 1, size1: 0.1, life: 0.7, grav: 2 });
+          V.light(p.x, p.z, FIRE, 2.5, 0.6);
+        });
+      });
+    },
+    /* 地水師:一道土牆浮出來,三筆水墨鞭從牆後抽出去 */
+    icShi(G, c, m) {
+      m.decoys.forEach(d => {
+        bloom(d.x, d.z, 1.2, { ink: 0x1a1608, wash: 0xd8c8a0, life: 4, alpha: 0.6 });
+        V.sprite(mountainTex(), d.x, 0.8, d.z, { w: 2.4, h: 1.5, life: 4, update: (k, dt, s, it) => {
+          s.position.set(d.x, -0.2 + Math.min(1, k * 16) * 0.9, d.z);
+          it.mat.opacity = 0.9 * Math.min(1, (1 - k) * 8);
+        } });
+      });
+      m.bullets.forEach(b => {
+        stroke(G.p.x, G.p.z, b.ang, 7, { w: 0.6, color: WATER, add: true, life: 0.6, dur: 0.28 });
+        b.vfxTrail = b => inkDot(b.x, 0.6, b.z, 0.5, { color: 0x0a2040, alpha: 0.5, life: 0.5 });
+      });
+    },
+    /* 雷火豐:雷光裹著人衝出去,身後一筆燒紅的墨 */
+    icFeng(G, c, m) {
+      stroke(m.from.x, m.from.z, c.aim, 4.5, { w: 1.2, life: 2.4, dur: 0.22 });
+      stroke(m.from.x, m.from.z, c.aim, 4.5, { w: 0.7, color: FIRE, add: true, life: 2.4, dur: 0.22 });
+      V.aura({ life: 0.25, every: 0.02, fn: (x, z) => {
+        if (Math.random() < 0.5) V.zap(x + rand(-0.8, 0.8), 0.3, z + rand(-0.8, 0.8), x, 1.1, z, THUNDER, { life: 0.12, quiet: true });
+      } });
+      m.zones.forEach(z => {
+        z.vfxTick = (z, dt) => {
+          if (Math.random() < dt * 14) {
+            const d = rand(0, 4.5);
+            V.emit({ x: z.x + Math.sin(c.aim) * d + rand(-0.4, 0.4), y: 0.15, z: z.z + Math.cos(c.aim) * d + rand(-0.4, 0.4), vy: rand(1.2, 2.2), cell: 'flame', rot: 0, color: 0xffe0a0, color1: FIRE, size: 0.6, size1: 0.1, life: 0.5 });
+          }
+        };
+      });
+    },
+    /* 水風井:身邊一圈水墨旋渦,水滴與竹葉繞著轉 */
+    icJing(G) {
+      ground(sealTex('011010'), G.p.x, G.p.z, { r: 0.9, r0: 0.4, life: 4, follow: true, alpha: 0.3, spin: 2, fade: 0.1 });
+      V.aura({ life: 4, every: 0.025, fn: (x, z) => {
+        const a = G.time * 8 + rand(0, 0.6), r = 1.8;
+        V.emit({ x: x + Math.sin(a) * r, y: rand(0.2, 1.2), z: z + Math.cos(a) * r, vx: Math.cos(a) * 5, vz: -Math.sin(a) * 5,
+          cell: Math.random() < 0.6 ? 'drop' : 'leaf', color: 0xe8f6ff, color1: WATER, size: 0.45, life: 0.35, spin: 6 });
+        if (Math.random() < 0.3) inkDot(x + Math.sin(a + 3) * r, 0.4, z + Math.cos(a + 3) * r, 0.4, { color: 0x0a2040, alpha: 0.3, life: 0.4 });
+      } });
+    },
+    /* 山天大畜:金色的天光壓著一座小山落下,山影把那塊地鎮住 */
+    icDaxu(G, c, m) {
+      m.zones.forEach(z => {
+        V.pillar(z.x, z.z, { r: 1.4, h: 7, color: GOLD, life: 0.5 });
+        bloom(z.x, z.z, z.r, { ink: 0x1a1608, wash: 0xd8c8a0, life: z.life, alpha: 0.55 });
+        V.sprite(mountainTex(), z.x, 1, z.z - 0.4, { w: z.r * 2, h: z.r * 1.2, life: z.life, update: (k, dt, s, it) => {
+          s.position.y = 3 - 2.4 * Math.min(1, k * z.life / 0.25);
+          it.mat.opacity = 0.85 * Math.min(1, (1 - k) * z.life / 0.4);
+        } });
+        z.vfxTick = (z, dt) => {
+          z._rp = (z._rp || 0) - dt;
+          if (z._rp <= 0) { z._rp = 0.5; V.decal(z.x, z.z, { tex: 'ring', r: 0.3, r0: z.r, color: GOLD, life: 0.6, alpha: 0.6, ease: 'lin' }); }
+        };
+      });
+    },
+    /* 澤風大過:墨綠的毒旋風往前走,捲著水泡與落葉 */
+    icDaguo(G, c, m) {
+      m.zones.forEach(z => {
+        z.vfxTick = (z, dt) => {
+          for (let i = 0; i < 2; i++) {
+            const h = rand(0, 3), a = G.time * 10 + h * 1.5 + rand(0, 0.5), r = 0.3 + h * 0.4;
+            V.emit({ x: z.x + Math.sin(a) * r, y: h, z: z.z + Math.cos(a) * r, vx: Math.cos(a) * 5, vz: -Math.sin(a) * 5, vy: 1,
+              cell: Math.random() < 0.5 ? 'bubble' : 'leaf', color: 0xeaffc0, color1: POISON, size: 0.45, life: 0.35, spin: 6 });
+          }
+          if (Math.random() < dt * 5) inkDot(z.x, 0.3, z.z, 0.8, { color: 0x0e2a10, alpha: 0.4, life: 0.8 });
+        };
+      });
+    },
+    /* 無極生太極‧兩儀陣(大招):腳下鋪開一個大太極加八卦,黑白兩股氣一直往陣心轉 */
+    icLiangyi(G, c, m) {
+      m.zones.forEach(z => {
+        const L = z.life;
+        V.decal(z.x, z.z, { tex: 'disc', r: z.r * 1.2, r0: z.r, color: PAPER, alpha: 0.25, life: L, hold: true });
+        ground(taijiTex('#f4eedc', '#121218'), z.x, z.z, { r: z.r * 0.85, r0: 0.5, life: L, spin: 0.8, alpha: 0.6, grow: 0.08 });
+        ground(baguaTex(), z.x, z.z, { r: z.r * 1.1, r0: z.r * 1.5, life: L, spin: -0.5, color: GOLD, add: true, alpha: 0.7 });
+        barsOut(z.x, z.z, 12, GOLD, { speed: 7, size: 0.9, life: 0.7 });
+        z.vfxTick = (z, dt) => {
+          if (Math.random() < dt * 12) {
+            const a = rand(0, 6.28), d = z.r * rand(0.6, 1), white = Math.random() < 0.5;
+            V.emit({ x: z.x + Math.sin(a) * d, y: 0.4, z: z.z + Math.cos(a) * d, vx: Math.cos(a) * 3, vz: -Math.sin(a) * 3, vy: 0.4,
+              cell: white ? 'yang' : 'yin', color: white ? 0xffffff : INK, color1: white ? PAPER : INK, size: 0.5, life: 0.6, blend: white ? 0 : 1, rot: rand(-1, 1) });
+          }
+        };
+        V.light(z.x, z.z, 0xfff6e0, 1.5, 0.8);
+      });
+    },
+    /* 重艮‧泰山壓頂(大招):一座巨大的水墨山從天上壓下來,落地墨浪四濺 */
+    icTaishan(G, c, m) {
+      m.fx.slice(0, 1).forEach(f => {
+        const p = f.mesh.position;
+        seal(p.x, p.z, '001001', { size: 1.4, y: 4 });
+        V.sprite(mountainTex(), p.x, 8, p.z, { w: 9, h: 5.6, life: 1.4, update: (k, dt, s, it) => {
+          const t = k * 1.4;
+          s.position.y = t < 0.5 ? 8 - 7.6 * Math.pow(t / 0.5, 2) : 0.4 + 2.4;
+          it.mat.opacity = Math.min(1, k * 6) * (t > 1 ? (1.4 - t) / 0.4 : 1);
+        } });
+        V.later(0.5, () => {
+          bloom(p.x, p.z, 4.4, { ink: 0x1a1608, wash: 0xd8c8a0, life: 1.8, verm: true });
+          V.decal(p.x, p.z, { tex: 'crack', r: 4.6, r0: 3.6, color: GOLD, life: 2, hold: true });
+          V.burst(p.x, 0.3, p.z, { n: 30, cell: 'splash', color: INK, speed: 9, up: 1.5, size: 0.5, life: 0.7, grav: -12, blend: 1 });
+          V.burst(p.x, 0.4, p.z, { n: 16, cell: 'smoke', color: 0xd8c8a0, speed: 4, size: 1.4, size1: 2.6, life: 1.2, alpha: 0.35, flat: true });
+          V.light(p.x, p.z, GOLD, 2.5, 0.7);
+        });
+      });
+    },
+    /* 重巽‧風雨大作(大招):整片天壓著墨雲,斜斜的雨絲一直下,身邊一圈捲風 */
+    icFengyu(G, c, m) {
+      const big = m.zones.find(z => z.r > 5);
+      if (big) {
+        V.decal(G.p.x, G.p.z, { tex: 'disc', r: 16, r0: 10, color: 0x0a1a30, normal: true, alpha: 0.35, life: big.life, hold: true });
+        big.vfxTick = (z, dt) => {
+          const n = Math.round(dt * 110);
+          for (let i = 0; i < n; i++) {
+            const x = G.p.x + rand(-12, 12), zz = G.p.z + rand(-8, 8);
+            V.emit({ x, y: rand(3, 5), z: zz, vx: 3, vy: -12, vz: 0, cell: 'spark', stretch: true, color: 0xe8f6ff, color1: WATER, size: 0.35, life: 0.35 });
+          }
+          if (Math.random() < dt * 3) V.emit({ x: G.p.x + rand(-10, 10), y: 4.8, z: G.p.z + rand(-6, 6), vx: 1, cell: 'cloud', color: 0x4a5068, color1: 0x2a2e40, size: 2.4, size1: 3, life: 2, alpha: 0.4, blend: 1, fadeIn: 0.2 });
+        };
+      }
+      V.aura({ life: 5, every: 0.03, fn: (x, z) => {
+        const a = G.time * 9 + rand(0, 0.5), r = 1.8;
+        V.emit({ x: x + Math.sin(a) * r, y: rand(0.2, 1.4), z: z + Math.cos(a) * r, vx: Math.cos(a) * 5, vz: -Math.sin(a) * 5,
+          cell: 'wisp', color: 0xf0fff6, color1: WIND, size: 0.5, life: 0.35, spin: 6 });
+      } });
+    }
+  });
+
+  /* ═════════ 招牌(v2.9.7):取代共用的印章、光圈、元素爆炸 ═════════
+     水墨的底 + 每一卦自己的實體:土盾是石板、離是火柱、坎是水鞭、
+     震是落雷、艮是山石、巽是風牆、兌是毒沼。 */
+  const TAU = Math.PI * 2;
+  const chip = (e, o) => {
+    V.emit({ x: e.x, y: 0.8, z: e.z, cell: 'glow', color: o.color, size: 1, size1: 1.7, life: 0.15, alpha: 0.75 });
+    const cell = o.cell || 'splash';
+    V.burst(e.x, 0.8, e.z, { n: o.n || 6, cell, stretch: cell === 'spark', color: o.hot == null ? 0xffffff : o.hot, color1: o.color, speed: o.speed || 5, up: o.up == null ? 0.8 : o.up,
+      size: o.size || 0.4, size1: 0.06, life: o.life || 0.4, drag: 3, grav: o.grav == null ? -8 : o.grav, spin: o.spin || 0, rot: 0, blend: o.blend === false ? 0 : 1 });
+    if (o.kind) V.debris(e.x, 0.7, e.z, { kind: o.kind, n: o.kn || 2, color: o.kc == null ? o.color : o.kc, speed: 3.5, up: 4, size: 0.15, life: 0.7 });
+    if (Math.random() < 0.5) inkDot(e.x, 0.6, e.z, 0.5, { alpha: 0.35, life: 0.5 });
+  };
+  const inkHit = (color, cell, o) => (e) => chip(e, Object.assign({ color, cell }, o || {}));
+  /* 土盾:三塊石板從地底頂起,面向主角 */
+  const earthWall = (x, z, hold) => {
+    const p = V.G.p, a = Math.atan2(x - p.x, z - p.z);
+    for (let i = -1; i <= 1; i++) {
+      const sx = x + Math.cos(a) * i * 0.75, sz = z - Math.sin(a) * i * 0.75;
+      V.later((i + 1) * 0.03, () => V.solid({ kind: 'slab', mode: 'grow', x: sx, y: 0, z: sz, ang: a, color: 0xa08a60, h: 1.4 - Math.abs(i) * 0.25, w: 0.75, t: 0.1, hold, sink: 0.4 }));
+    }
+    V.mark(x, z, { map: 'cracks', r: 1.4, color: 0x2a1c0c, alpha: 0.55, normal: true, life: hold + 0.5 });
+    V.debris(x, 0.3, z, { n: 6, color: 0x8a7458, speed: 3, up: 5, size: 0.16 });
+    V.burst(x, 0.2, z, { n: 8, cell: 'smoke', color: 0xc8a878, speed: 2.5, flat: true, size: 0.9, size1: 1.6, life: 0.8, alpha: 0.4, blend: 1, drag: 2 });
+    V.kick(0.12);
+  };
+  /* 地上的一根火柱 */
+  const firePillar = (x, z, r, h) => {
+    V.wall(x, z, { r0: r * 0.5, r1: r * 0.8, h, color: FIRE, hot: 0xffe0a0, life: 0.6, rise: 0.12, twist: 2, scroll: 4, op: 0.6, hShrink: true });
+    V.nova(x, 0.5, z, { r: r * 1.2, color: FIRE, hot: 0xfff0b0, life: 0.3, op: 0.55 });
+    V.burst(x, 0.3, z, { n: 16, cell: 'flame', rot: 0, color: 0xffc060, color1: 0xc8300a, speed: 2.5, up: h * 1.2, size: 0.8, size1: 0.1, life: 0.6, grav: 2, blend: 1 });
+    V.mark(x, z, { map: 'scorch', r: r * 1.1, color: 0x1a0804, alpha: 0.6, normal: true, life: 2.5 });
+    V.light(x, z, FIRE, 1.5, 0.4);
+  };
+  /* 一圈風牆(跟著主角) */
+  const windWall = (r, life, color, op) => V.wall(V.G.p.x, V.G.p.z, { r0: r * 0.85, r1: r, h: 1.5, color, hot: 0xffffff, life, twist: 4, spin: 7, scroll: 2, op, follow: true, fin: 0.2, fade: 0.15 });
+  /* 落雷:墨雲下一道電 */
+  const strike = (x, z) => {
+    V.zapBase(x + (Math.random() - 0.5) * 1.2, 6, z + (Math.random() - 0.5) * 1.2, x, 0.2, z, THUNDER, { w: 0.24, branches: 2 });
+    V.mark(x, z, { map: 'cracks', r: 0.9, color: 0x101018, alpha: 0.6, normal: true, life: 1.5 });
+    V.burst(x, 0.3, z, { n: 6, cell: 'spark', stretch: true, color: 0xffffff, color1: THUNDER, speed: 5, up: 2, size: 0.35, life: 0.25 });
+  };
+  /* 泰山、山天大畜的山:一圈石柱 + 石塊噴開 */
+  const quake = (x, z, r, k) => {
+    V.wall(x, z, { r0: 0.6, r1: r, h: 0.8 * k, color: 0xc8a060, hot: 0xfff0c8, life: 0.45, op: 0.5 });
+    V.spires(x, z, { n: Math.round(6 * k + 4), r: r * 0.8, ring: true, kind: 'spire', color: 0x8a7a5a, h: 1.3 * k, w: 0.45, lean: 0.4, hold: 0.7, dustColor: 0x8a7458, dustK: 2 });
+    V.debris(x, 0.5, z, { n: Math.round(8 * k), color: 0x7a6a50, speed: 5 * k, up: 6, size: 0.22 });
+    V.mark(x, z, { map: 'cracks', r: r * 1.05, color: 0x1a1208, alpha: 0.6, normal: true, life: 2.5 });
+    V.kick(0.25 * k); V.hitstop(0.05 + 0.04 * k, 0.88);
+  };
+  const waterOrb = { color: WATER, hot: 0xe8f6ff, halo: 1.2, core: 0.45, ribbon: { w: 0.9, color: 0x2a7ad0 } };
+
+  Object.assign(ArcVfxSig, {
+    iQian: { hit: inkHit(GOLD, 'yang', { n: 4, speed: 4, blend: false }) },
+    iKun: { spike: (x, z) => earthWall(x, z, 3.6) },
+    iLi: { shock: false, puff: (x, z) => firePillar(x, z, 1.2, 4.5), hit: inkHit(FIRE, 'flame', { grav: 2, up: 2 }) },
+    iKan: { orb: waterOrb, hit: (e) => { chip(e, { color: WATER, cell: 'drop', n: 7, speed: 5 }); V.hitstop(0.03, 0.8); } },
+    iZhen: {
+      puff: (x, z) => { V.zapBase(x, 0.2, z, x + (Math.random() - 0.5) * 1.6, 0.9, z + (Math.random() - 0.5) * 1.6, THUNDER, { w: 0.12, branches: 0 }); V.mark(x, z, { map: 'scorch', r: 0.5, color: 0x101018, alpha: 0.5, normal: true, life: 1.4 }); },
+      hit: (e) => { chip(e, { color: THUNDER, cell: 'spark', n: 8, speed: 7, blend: false }); V.hitstop(0.05, 0.8); }
+    },
+    iXun: { zone: { circle: false, init: (z) => windWall(1.7, z.life, WIND, 0.35) } },
+    iGen: { zone: { circle: false, init: (z) => { V.spires(z.x, z.z, { n: 6, r: z.r * 0.9, ring: true, kind: 'rock', color: 0x8a7a5a, h: 0.6, w: 0.5, lean: 0.2, hold: z.life - 0.3, dust: false }); V.mark(z.x, z.z, { map: 'cracks', r: z.r, color: 0x2a1c0c, alpha: 0.45, normal: true, life: z.life }); } } },
+    iDui: { zone: { circle: false }, hit: inkHit(POISON, 'bubble', { n: 4, speed: 2, grav: 1 }) },
+    iTaiji: { shock: (x, z) => { V.wall(x, z, { r0: 0.4, r1: 1.8, h: 1, color: PAPER, hot: 0xffffff, life: 0.45, twist: 3, spin: 10, op: 0.5 }); V.rays(x, 1, z, { color: 0xfff6e0, size: 2.6, life: 0.35, op: 0.5 }); } },
+
+    icSplit: { orb: { color: 0xd8b070, hot: 0xfff0c8, halo: 1.1, core: 0.4, ribbon: { w: 0.5 }, end: (b) => V.debris(b.x, 0.7, b.z, { n: 3, color: 0x8a7458, speed: 3, up: 4, size: 0.14 }) },
+      hit: (e) => { chip(e, { color: 0xd8b070, cell: 'spark', n: 6, speed: 7, blend: false, kind: 'rock', kc: 0x8a7458 }); V.hitstop(0.03, 0.8); } },
+    icShift: {
+      zone: { circle: false },
+      shock: (x, z, r) => { V.nova(x, 0.6, z, { r: r * 1.1, color: 0x3a3a48, hot: PAPER, life: 0.45, op: 0.35 }); quake(x, z, r, 1.3); V.rays(x, 1.2, z, { color: GOLD, size: 5, life: 0.4, op: 0.3 }); },
+      hit: inkHit(GOLD, 'ink', { n: 5, speed: 4 }), ultLight: 0xfff0d0
+    },
+    icSteam: {
+      zone: { circle: false },
+      shock: (x, z, r) => {
+        V.nova(x, 0.6, z, { r: r * 1.1, color: 0xd0e8ff, hot: 0xffffff, life: 0.4, op: 0.45 });
+        V.wall(x, z, { r0: 0.4, r1: r, h: 2.4, color: 0xe8f4ff, hot: 0xffffff, life: 0.6, rise: 0.15, op: 0.4, twist: 1 });
+        V.burst(x, 0.6, z, { n: 14, cell: 'smoke', color: 0xf4f8ff, speed: 3, up: 4, size: 1.4, size1: 3, life: 1.4, alpha: 0.6, blend: 1, drag: 1.5, grav: 1 });
+        V.kick(0.2); V.hitstop(0.06);
+      },
+      puff: (x, z) => V.burst(x, 0.3, z, { n: 2, cell: 'smoke', color: 0xf0f6ff, speed: 0.6, up: 1.6, size: 1, size1: 2.2, life: 1.2, alpha: 0.4, blend: 1, grav: 0.6 }),
+      hit: inkHit(0xe0f0ff, 'drop', { n: 4 })
+    },
+    icDual: {
+      zone: { circle: false },
+      puff: (x, z, color) => {
+        if (color === ARC_ELEM_COLOR.ice) {
+          V.solid({ kind: 'shard', mode: 'phys', x, y: 5, z, vx: 0, vy: -14, vz: 0, grav: 0, size: 0.45, color: 0xd8f4ff, life: 0.34, spin: 4 });
+          V.later(0.34, () => { V.burst(x, 0.3, z, { n: 8, cell: 'snow', color: 0xffffff, color1: ICE, speed: 3, up: 2, size: 0.3, life: 0.5, blend: 1 }); V.mark(x, z, { map: 'frost', r: 0.9, color: 0x5aa8e0, alpha: 0.5, normal: true, life: 1.6 }); V.debris(x, 0.3, z, { kind: 'shard', n: 3, color: 0xd8f4ff, speed: 3, up: 3, size: 0.1 }); });
+        } else {
+          V.wall(x, z, { r0: 0.3, r1: 0.5, h: 2, color: FIRE, hot: 0xffe0a0, life: 0.45, rise: 0.1, twist: 2, scroll: 4, op: 0.55, hShrink: true });
+          V.mark(x, z, { map: 'scorch', r: 0.8, color: 0x1a0804, alpha: 0.5, normal: true, life: 1.6 });
+        }
+      },
+      hit: (e) => chip(e, Math.random() < 0.5 ? { color: FIRE, cell: 'flame', grav: 2 } : { color: ICE, cell: 'snow' }),
+      ultLight: 0xffc0a0
+    },
+    icRush: {
+      puff: (x, z) => V.burst(x, 0.4, z, { n: 3, cell: 'leaf', color: 0xe0fff0, color1: WIND, speed: 3, up: 1.5, size: 0.35, life: 0.6, spin: 8, blend: 1, drag: 2 }),
+      zap: (x1, y1, z1, x2, y2, z2, color, o) => V.zapBase(x1, y1, z1, x2, y2, z2, THUNDER, Object.assign({ w: 0.14 }, o)),
+      hit: (e) => { chip(e, { color: THUNDER, cell: 'spark', n: 9, speed: 8, blend: false }); V.hitstop(0.06, 0.85); }
+    },
+    icThunder: {
+      zone: { circle: false, init: (z) => {
+        V.wall(z.x, z.z, { r0: 0.9, r1: 1.4, top: 2.4, h: 7, color: 0x5a6a90, hot: 0xd8e4ff, life: z.life, twist: 5, spin: 8, scroll: 3, op: 0.3, rise: 0.4, fin: 0.3, fade: 0.15 });
+        V.mark(z.x, z.z, { map: 'swirl', r: z.r, color: 0x1a1c2a, alpha: 0.45, normal: true, life: z.life, grow: 0.4, spin: 2 });
+      }, tick: (z, dt) => {
+        if (Math.random() < dt * 30) { const a = Math.random() * TAU, h = Math.random() * 6, r = 1 + h * 0.25; V.emit({ x: z.x + Math.sin(a) * r, y: h, z: z.z + Math.cos(a) * r, vx: Math.cos(a) * 6, vy: 1.5, vz: -Math.sin(a) * 6, cell: Math.random() < 0.5 ? 'leaf' : 'wisp', color: 0xe8f0ff, color1: 0x8a9ac0, size: 0.4, life: 0.4, spin: 8, blend: 1 }); }
+      } },
+      zap: (x1, y1, z1, x2, y2, z2) => strike(x2, z2),
+      hit: (e) => chip(e, { color: THUNDER, cell: 'spark', n: 6, speed: 6, blend: false }),
+      ultLight: 0xb0c0ff
+    },
+    icGravity: {
+      zone: { circle: false, tick: (z, dt) => { z._g = (z._g || 0) - dt; if (z._g <= 0) { z._g = 0.7; V.wall(z.x, z.z, { r0: z.r, r1: 0.3, h: 0.35, color: POISON, hot: 0xeaffc0, life: 0.7, op: 0.4, ease: (k) => k * k }); } } },
+      hit: inkHit(POISON, 'bubble', { n: 4, speed: 2, grav: 1 })
+    },
+    icSwamp: {
+      zone: { circle: false },
+      puff: (x, z) => {
+        V.mark(x, z, { map: 'swirl', r: 1.2, color: 0x1a3010, alpha: 0.6, normal: true, life: 3.5, grow: 0.3, spin: 1 });
+        V.spires(x, z, { n: 4, r: 0.6, ring: true, kind: 'spire', color: 0x3a5a20, h: 1.1, w: 0.3, lean: -0.6, hold: 3.6, dust: false });
+        V.burst(x, 0.2, z, { n: 8, cell: 'bubble', color: 0xeaffc0, color1: POISON, speed: 1.5, up: 2, size: 0.35, life: 0.9, grav: 0.5 });
+      },
+      hit: inkHit(POISON, 'bubble', { n: 3, speed: 2, grav: 1 }), ultLight: 0xc0f0a0
+    },
+    icTwo: { hit: (e) => chip(e, Math.random() < 0.5 ? { color: PAPER, cell: 'wisp', blend: false } : { color: INK, cell: 'ink' }) },
+    icDayou: { shock: (x, z, r) => { firePillar(x, z, r * 0.6, 6); V.wall(x, z, { r0: 0.5, r1: r, h: 0.8, color: FIRE, hot: 0xffe0a0, life: 0.4, op: 0.5 }); V.kick(0.25); V.hitstop(0.07); }, hit: inkHit(FIRE, 'flame', { grav: 2, up: 2 }) },
+    icShi: { spike: (x, z) => earthWall(x, z, 3.6), orb: waterOrb, hit: (e) => chip(e, { color: WATER, cell: 'drop', n: 7, speed: 5 }) },
+    icFeng: {
+      zone: { circle: false },
+      puff: (x, z) => { V.burst(x, 0.2, z, { n: 3, cell: 'flame', rot: 0, color: 0xffc060, color1: 0xc8300a, speed: 1.5, up: 2, size: 0.6, size1: 0.05, life: 0.5, blend: 1 }); V.mark(x, z, { map: 'scorch', r: 0.6, color: 0x1a0804, alpha: 0.55, normal: true, life: 2.4 }); },
+      zap: (x1, y1, z1, x2, y2, z2, color, o) => V.zapBase(x1, y1, z1, x2, y2, z2, THUNDER, Object.assign({ w: 0.12 }, o)),
+      hit: (e) => { chip(e, { color: FIRE, cell: 'flame', n: 6, grav: 2 }); V.hitstop(0.05, 0.8); }
+    },
+    icJing: { zone: { circle: false, init: (z) => windWall(1.9, z.life, WATER, 0.35) }, hit: inkHit(WATER, 'drop', { n: 5 }) },
+    icDaxu: {
+      zone: { circle: false },
+      shock: (x, z, r) => { V.beam(x, 8, z, x, 0.2, z, { w: 0.9, color: GOLD, hot: 0xfff6d8, life: 0.3, grow: 0.05, scroll: -16, op: 0.55 }); quake(x, z, r, 0.8); },
+      spike: () => {},
+      hit: (e) => chip(e, { color: GOLD, cell: 'spark', n: 6, speed: 6, blend: false, kind: 'rock', kc: 0x8a7458 })
+    },
+    icDaguo: {
+      zone: { circle: false, tick: (z, dt) => {
+        z._w = (z._w || 0) - dt;
+        if (z._w <= 0) { z._w = 0.22; V.wall(z.x, z.z, { r0: 0.6, r1: z.r, h: 2.2, top: 1.5, color: 0x5a9a30, hot: 0xeaffc0, life: 0.4, twist: 4, spin: 9, op: 0.35 }); }
+        if (Math.random() < dt * 20) { const a = Math.random() * TAU; V.emit({ x: z.x + Math.sin(a) * z.r, y: Math.random() * 2, z: z.z + Math.cos(a) * z.r, vx: Math.cos(a) * 5, vy: 1, vz: -Math.sin(a) * 5, cell: Math.random() < 0.5 ? 'bubble' : 'leaf', color: 0xeaffc0, color1: POISON, size: 0.35, life: 0.4, spin: 6, blend: 1 }); }
+      } },
+      hit: inkHit(POISON, 'bubble', { n: 3, speed: 2, grav: 1 })
+    },
+    icLiangyi: {
+      zone: { circle: false },
+      shock: (x, z, r) => {
+        V.wall(x, z, { r0: 0.5, r1: r, h: 1, color: PAPER, hot: 0xffffff, life: 0.45, op: 0.32, twist: 3, spin: 6 });
+        V.wall(x, z, { r0: 0.3, r1: r * 0.8, h: 0.7, color: 0x202028, hot: 0x606070, life: 0.5, op: 0.6, ov: 1, twist: -3, spin: -6 });
+        V.kick(0.3); V.hitstop(0.08);
+      },
+      hit: (e) => chip(e, Math.random() < 0.5 ? { color: PAPER, cell: 'wisp', blend: false } : { color: INK, cell: 'ink' }), ultLight: 0xfff6e0
+    },
+    icTaishan: {
+      shock: (x, z, r) => { quake(x, z, r, 1.6); V.nova(x, 0.5, z, { r: r * 1.1, color: 0xc8a060, hot: 0xfff0c8, life: 0.45, op: 0.45 }); },
+      spike: (x, z) => V.spires(x, z, { n: 3, r: 0.5, kind: 'spire', color: 0x8a7a5a, h: 2, w: 0.55, lean: 0.25, hold: 0.9, dustColor: 0x8a7458 }),
+      hit: (e) => chip(e, { color: 0xd8b070, cell: 'spark', n: 7, speed: 7, blend: false, kind: 'rock', kn: 3, kc: 0x8a7458 }), ultLight: 0xffe0b0
+    },
+    icFengyu: {
+      zone: { circle: false, init: (z) => { if (z.r < 5) windWall(1.9, z.life, WIND, 0.35); } },
+      puff: (x, z) => { V.mark(x, z, { map: 'swirl', r: 0.7, color: 0x0a2040, alpha: 0.4, normal: true, life: 1 }); V.burst(x, 0.2, z, { n: 5, cell: 'drop', color: 0xe8f6ff, color1: WATER, speed: 2, up: 2.5, size: 0.25, life: 0.45, grav: -12, blend: 1 }); },
+      hit: inkHit(WATER, 'drop', { n: 4 }), ultLight: 0xa0c8ff
     }
   });
 })();

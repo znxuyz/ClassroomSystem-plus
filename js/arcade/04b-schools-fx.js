@@ -285,6 +285,60 @@ Object.assign(ArcFx, {
     } });
   },
 
+  /* v2.9.6 補的塔羅組合技與大招 */
+  tcRevelation(G, c) {
+    ArcFx.blink(G, c);
+    G.buff('revelation', 3, { speed: 0.3, icon: '0' });
+    G.p.pierceN = 3;
+    G.buff('priestess', 20, { icon: 'II', end: () => { G.p.pierceN = 0; } });
+  },
+  tcCrown(G) {
+    G.addShield(30);
+    G.aoe(G.p.x, G.p.z, 5, 90, { elem: 'holy', card: 'tCrown', color: 0xffe070, onHit: e => G.status(e, 'stun', 2) });
+    for (let i = 0; i < 2; i++) {
+      const a = i * Math.PI + G.rand();
+      G.later.push({ t: 0.3, fn: () => G.dropHeart(G.p.x + Math.sin(a) * 1.5, G.p.z + Math.cos(a) * 1.5) });
+    }
+    G.shake = 0.35;
+  },
+  tcVow(G, c) {
+    G.arcFx(G.p.x, G.p.z, c.aim, 4.2, 0xff9ac8, 2);
+    arcInFan(G, G.p.x, G.p.z, c.aim, 4.2, 2).forEach(e => {
+      G.damage(e, 30, { elem: 'holy', src: 'card', card: 'tVow' });
+      if (e.hp > 0 && !e.boss) G.status(e, 'turn', 3);
+    });
+  },
+  tcReverse(G) {
+    G.later.push({ t: 0, fn: () => G.newHand() });
+    G.p.stealth = 2;
+    G.buff('reverseHide', 2, { icon: 'IX' });
+    G.aoe(G.p.x, G.p.z, 3.4, 60, { elem: 'holy', card: 'tReverse', color: 0xffd060 });
+    G.buff('reverse', 6, { atk: 0.6, icon: 'X' });
+    G.shake = 0.3;
+  },
+  tcGallows(G) {
+    G.buff('hanged', 1, { dr: 0.8, root: true, icon: 'XII' });
+    G.later.push({ t: 1, fn: () => {
+      for (let k = 0; k < 4; k++) G.arcFx(G.p.x, G.p.z, k * Math.PI / 2, 3.5, 0xb0a0ff, 1.7);
+      G.aoe(G.p.x, G.p.z, 3.5, 55, { elem: 'dark', card: 'tGallows',
+        onHit: e => { if (!e.boss && e.hp < e.maxHp * 0.2) G.damage(e, e.hp + 99, { elem: 'true', src: 'card', card: 'tGallows', noCrit: true }); } });
+      G.shake = 0.2;
+    } });
+  },
+  tcDoom(G) {
+    G.bulletTime(1.5, 1);
+    G.shock(G.p.x, G.p.z, 9, 0x8090d0);
+    G.later.push({ t: 1.5, fn: () => {
+      G.enemies.slice().forEach(e => {
+        if (e.spawn > 0) return;
+        G.damage(e, Math.max(5, e.hp * (e.boss ? 0.15 : 0.3)), { elem: 'true', src: 'card', card: 'tDoom', noCrit: true });
+        if (e.hp > 0) G.damage(e, 60, { elem: 'dark', src: 'card', card: 'tDoom' });
+      });
+      G.shock(G.p.x, G.p.z, 12, 0xfff2a0);
+      G.shake = 0.45;
+    } });
+  },
+
   /* ═════════ 易經卜卦 ═════════ */
   iQian(G, c) {
     G.shoot({ ang: c.aim, dmg: 20, elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1.3, r: 0.6, glyph: '☰', card: 'qian',
@@ -405,6 +459,94 @@ Object.assign(ArcFx, {
     }
   },
 
+  /* v2.9.6 補的重卦(兩卦疊成六十四卦) */
+  icDayou(G, c) {
+    const pt = arcTargetPoint(G, c.aim, 4);
+    const m = G.ringMark(pt.x, pt.z, 3, ARC_ELEM_COLOR.fire, 0.3);
+    G.later.push({ t: 0.3, fn: () => {
+      G.removeMesh(m);
+      G.aoe(pt.x, pt.z, 3, 40, { elem: 'fire', card: 'iDayou', color: ARC_ELEM_COLOR.fire,
+        onHit: e => G.knock(e, Math.atan2(e.x - pt.x, e.z - pt.z), 2.5) });
+      G.shake = 0.2;
+    } });
+  },
+  icShi(G, c) {
+    const pt = arcAhead(G, c.aim, 1.4);
+    G.decoy(60, 4, pt);
+    G.spikeFx(pt.x, pt.z, 0xc8a050);
+    [-0.3, 0, 0.3].forEach(d => G.shoot({ ang: c.aim + d, dmg: 14, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 17,
+      life: 0.5, size: 0.9, pierce: 99, glyph: '☵', card: 'iShi', onHit: e => G.knock(e, c.aim + d, 2) }));
+  },
+  icFeng(G, c) {
+    const sx = G.p.x, sz = G.p.z, a = c.aim;
+    G.dash(a, 4.5, 22, { dmg: 24, elem: 'thunder', card: 'iFeng', trail: (x, z) => G.puff(x, z, ARC_ELEM_COLOR.fire, 0.8) });
+    const m = G.lineMark(sx, sz, a, 4.5, 1.2, ARC_ELEM_COLOR.fire, 2.2);
+    G.zone({ x: sx, z: sz, r: 0.01, life: 2.2, tick: 0.5, color: ARC_ELEM_COLOR.fire,
+      onTick: () => arcInLine(G, sx, sz, a, 4.5, 1.2).forEach(e => G.damage(e, 5, { elem: 'fire', src: 'card', card: 'iFeng', noCrit: true })),
+      end: () => G.removeMesh(m) });
+  },
+  icJing(G) {
+    G.buff('jing', 4, { icon: '䷯', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.9) });
+    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 1.9, life: 4, tick: 0.5, color: ARC_ELEM_COLOR.water, spin: 4,
+      onEnemy: e => {
+        G.damage(e, 6, { elem: 'water', src: 'card', card: 'iJing' });
+        if (e.hp > 0) G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.2);
+      } });
+  },
+  icDaxu(G, c) {
+    const pt = arcTargetPoint(G, c.aim, 3.5);
+    G.aoe(pt.x, pt.z, 1.8, 30, { elem: 'phys', card: 'iDaxu', color: 0xf0d27a });
+    G.spikeFx(pt.x, pt.z, 0xb0a080);
+    G.zone({ x: pt.x, z: pt.z, r: 2.4, life: 3, tick: 0.25, color: 0xb0a080, spin: -1.2, field: true,
+      onEnemy: e => G.status(e, 'slow', 0.4, 0.8) });
+    G.shake = 0.15;
+  },
+  icDaguo(G, c) {
+    const a = c.aim, start = arcAhead(G, a, 1.5);
+    G.zone({ x: start.x, z: start.z, r: 1.8, life: 3, tick: 0.5, color: ARC_ELEM_COLOR.poison, spin: 5, field: true,
+      anim: (z, dt) => {
+        const nx = z.x + Math.sin(a) * 2.4 * dt, nz = z.z + Math.cos(a) * 2.4 * dt;
+        if (G.blocked(nx, nz, 0.5)) return;
+        z.x = nx; z.z = nz;
+        z.mesh.position.set(z.x, 0.05, z.z);
+      },
+      onEnemy: e => G.damage(e, 6, { elem: 'poison', src: 'card', card: 'iDaguo' }),
+      onTick: z => arcPull(G, z.x, z.z, 3, 0.4) });
+  },
+  icLiangyi(G) {
+    const x = G.p.x, z = G.p.z, R = 4;
+    G.aoe(x, z, R, 40, { elem: 'holy', card: 'iLiangyi', color: 0xf0f0f0 });
+    G.zone({ x, z, r: R, life: 6, tick: 1, color: 0xe8e8f0, spin: 0.8, field: true,
+      onEnemy: e => G.damage(e, 15, { elem: 'holy', src: 'card', card: 'iLiangyi' }),
+      onTick: zz => { if (Math.hypot(G.p.x - zz.x, G.p.z - zz.z) < zz.r) G.heal(3); } });
+    G.shake = 0.3;
+  },
+  icTaishan(G, c) {
+    const pt = arcTargetPoint(G, c.aim, 4);
+    const m = G.ringMark(pt.x, pt.z, 4, 0xc8a050, 0.5);
+    G.later.push({ t: 0.5, fn: () => {
+      G.removeMesh(m);
+      G.aoe(pt.x, pt.z, 4, 120, { elem: 'phys', card: 'iTaishan', color: 0xd8b070, onHit: e => G.status(e, 'stun', 2) });
+      for (let i = 0; i < 8; i++) {
+        const k = i / 8 * Math.PI * 2;
+        G.spikeFx(pt.x + Math.sin(k) * 3, pt.z + Math.cos(k) * 3, 0xb09060);
+      }
+      G.shake = 0.5;
+    } });
+  },
+  icFengyu(G) {
+    G.zone({ x: 0, z: 0, r: Math.max(G.W, G.H) * 1.2, life: 5, tick: 1, color: ARC_ELEM_COLOR.water, spin: 0.4,
+      onEnemy: e => {
+        G.damage(e, 14, { elem: 'water', src: 'card', card: 'iFengyu' });
+        G.status(e, 'wet', 1.2, 0.3);
+        G.status(e, 'slow', 1.2, 0.4);
+      },
+      onTick: () => { for (let i = 0; i < 5; i++) G.puff((G.rand() * 2 - 1) * G.W, (G.rand() * 2 - 1) * G.H, ARC_ELEM_COLOR.water, 1); } });
+    G.buff('fengyu', 5, { icon: '☴', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.9) });
+    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 1.9, life: 5, tick: 9, color: ARC_ELEM_COLOR.wind, spin: 5 });
+    G.shake = 0.35;
+  },
+
   /* ═════════ 西洋占星 ═════════ */
   aFire(G, c, big) {
     const sign = c.def.sign;
@@ -412,7 +554,12 @@ Object.assign(ArcFx, {
     const pt = sign === 'leo' ? { x: G.p.x, z: G.p.z }
       : sign === 'sagittarius' ? arcTargetPoint(G, c.aim, 5.5) : arcTargetPoint(G, c.aim, 2.8);
     const r = (sign === 'leo' ? 2.4 : 1.7) * Math.sqrt(k);
-    if (sign === 'aries') G.aoe(pt.x, pt.z, r, 10, { elem: 'fire', card: 'aries', color: ARC_ELEM_COLOR.fire });
+    if (sign === 'aries') G.aoe(pt.x, pt.z, r, 10, { elem: 'fire', card: 'aries', color: ARC_ELEM_COLOR.fire,
+      onHit: e => G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 2) });
+    /* 獅子:出手時身邊爆出一圈火環,把貼身的怪推開 */
+    if (sign === 'leo') G.enemies.forEach(e => {
+      if (e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < r + e.r) G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.5);
+    });
     if (sign === 'sagittarius') G.shoot({ ang: c.aim, dmg: 10, elem: 'fire', color: ARC_ELEM_COLOR.fire, homing: true, size: 0.7, card: 'sagittarius' });
     G.zone({ x: pt.x, z: pt.z, r, life: big ? 7 : 3, tick: 1, color: ARC_ELEM_COLOR.fire, field: true,
       onEnemy: e => G.damage(e, 8, { elem: 'fire', src: 'card', card: c.def.id || 'aFire' }),
@@ -421,12 +568,17 @@ Object.assign(ArcFx, {
   aWater(G, c, big) {
     const sign = c.def.sign;
     const R = big ? 99 : 5;
+    /* 天蠍:不是一圈水波,而是毒針螫最近的 3 隻怪 */
+    const stung = sign === 'scorpio' ? new Set(G.enemies.filter(e => e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) <= R)
+      .sort((a, b) => Math.hypot(a.x - G.p.x, a.z - G.p.z) - Math.hypot(b.x - G.p.x, b.z - G.p.z)).slice(0, 3)) : null;
     G.enemies.forEach(e => {
       if (e.spawn > 0 || Math.hypot(e.x - G.p.x, e.z - G.p.z) > R) return;
+      if (stung && !stung.has(e)) return;
+      if (stung) e._sting = G.time;
       G.status(e, 'wet', big ? 8 : 5, 0.3);
       if (big) G.status(e, 'slow', 8, 0.3);
       if (sign === 'scorpio') G.zone({ x: e.x, z: e.z, r: 0.01, life: 3, tick: 1,
-        onTick: () => { if (e.hp > 0) G.damage(e, 3, { elem: 'poison', src: 'card', card: 'scorpio', noCrit: true }); } });
+        onTick: () => { if (e.hp > 0) G.damage(e, 4, { elem: 'poison', src: 'card', card: 'scorpio', noCrit: true }); } });
     });
     if (sign === 'cancer') G.addShield(4);
     if (sign === 'pisces') G.heal(4);
@@ -587,6 +739,68 @@ Object.assign(ArcFx, {
   },
   acNine(G, c) {
     arcBeam(G, c.aim, 14, 1.6, 3, 0.5, 45, { color: 0xffe08a, elem: 'true', card: 'aNine' });
+    G.shake = 0.3;
+  },
+  /* v2.9.6 補的行星配對與大招 */
+  acVenusMars(G, c) {
+    for (let i = 0; i < 8; i++) {
+      G.later.push({ t: i * 0.06, fn: () => G.shoot({ ang: c.aim + (i - 3.5) * 0.12, dmg: 9, elem: 'fire', color: i % 2 ? 0xff6040 : 0xff9ac8,
+        speed: 15, size: 0.55, glyph: '♥', card: 'aVenusMars', homing: true, turn: 4,
+        onHit: e => G.status(e, 'weaken', 4, 0.2) }) });
+    }
+  },
+  acGreatConj(G) {
+    G.addShield(30);
+    if (G.pHolder) G.pHolder.scale.setScalar(1.6);
+    G.buff('greatConj', 5, { mod: { Armor: 3 }, icon: '♃︎', end: () => {
+      G.p.shield = Math.max(0, G.p.shield - 30);
+      if (G.pHolder) G.pHolder.scale.setScalar(1);
+      ArcUI.refresh();
+    } });
+    for (let k = 0; k < 6; k++) {
+      G.orbitAdd({ rad: 2, speed: 2.6, life: 5, color: 0xd8c090, size: 0.8, group: 'greatConj',
+        onTouch: e => G.damage(e, 16, { elem: 'phys', src: 'card', card: 'aGreatConj' }) });
+    }
+  },
+  acMercGemini(G, c) {
+    const from = ArcFx.blink(G, c);
+    const side = c.aim + Math.PI / 2;
+    [-1, 1].forEach(k => G.decoy(20, 3, { x: from.x + Math.sin(side) * k * 0.8, z: from.z + Math.cos(side) * k * 0.8 }));
+    G.aoe(from.x, from.z, 2, 20, { elem: 'ice', card: 'aMercGemini', color: ARC_ELEM_COLOR.ice, onHit: e => G.status(e, 'slow', 2, 0.4) });
+  },
+  acPlutoScorp(G, c) {
+    [-0.25, 0, 0.25].forEach(d => G.shoot({ ang: c.aim + d, dmg: 24, elem: 'dark', color: 0x9050d0, speed: 26, life: 0.5, size: 0.7,
+      glyph: '♇', card: 'aPlutoScorp', onHit: e => {
+        e._pluto = G.time;
+        arcDot(G, e, 5, 4, 1, { elem: 'poison', card: 'aPlutoScorp' });
+      } }));
+  },
+  acSunThrone(G) {
+    G.enemies.slice().forEach(e => { if (e.spawn <= 0) G.damage(e, 100, { elem: 'fire', src: 'card', card: 'aSunThrone' }); });
+    G.shock(G.p.x, G.p.z, 12, 0xffb040);
+    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 3.2, life: 5, tick: 1, color: ARC_ELEM_COLOR.fire, spin: 1,
+      onEnemy: e => G.damage(e, 12, { elem: 'fire', src: 'card', card: 'aSunThrone' }) });
+    G.shake = 0.4;
+  },
+  acMoonTide(G) {
+    G.enemies.forEach(e => {
+      if (e.spawn > 0) return;
+      G.status(e, 'wet', 5, 0.3);
+      G.status(e, 'slow', 5, 0.5);
+    });
+    G.shock(G.p.x, G.p.z, 12, ARC_ELEM_COLOR.water);
+    G.heal(20);
+    let from = { x: G.p.x, z: G.p.z }, last = null;
+    for (let j = 0; j < 10; j++) {
+      G.later.push({ t: 0.1 + j * 0.12, fn: () => {
+        const t = G.nearest(from.x, from.z, j ? 7 : 12, e => e !== last);
+        if (!t) return;
+        G.bolt(from.x, from.z, t.x, t.z, 0xc8d0ff);
+        G.damage(t, 28, { elem: 'dark', src: 'card', card: 'aMoonTide' });
+        from = { x: t.x, z: t.z };
+        last = t;
+      } });
+    }
     G.shake = 0.3;
   }
 });
