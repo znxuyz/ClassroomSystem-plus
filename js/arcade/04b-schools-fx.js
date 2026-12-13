@@ -554,7 +554,12 @@ Object.assign(ArcFx, {
     const pt = sign === 'leo' ? { x: G.p.x, z: G.p.z }
       : sign === 'sagittarius' ? arcTargetPoint(G, c.aim, 5.5) : arcTargetPoint(G, c.aim, 2.8);
     const r = (sign === 'leo' ? 2.4 : 1.7) * Math.sqrt(k);
-    if (sign === 'aries') G.aoe(pt.x, pt.z, r, 10, { elem: 'fire', card: 'aries', color: ARC_ELEM_COLOR.fire });
+    if (sign === 'aries') G.aoe(pt.x, pt.z, r, 10, { elem: 'fire', card: 'aries', color: ARC_ELEM_COLOR.fire,
+      onHit: e => G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 2) });
+    /* 獅子:出手時身邊爆出一圈火環,把貼身的怪推開 */
+    if (sign === 'leo') G.enemies.forEach(e => {
+      if (e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < r + e.r) G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.5);
+    });
     if (sign === 'sagittarius') G.shoot({ ang: c.aim, dmg: 10, elem: 'fire', color: ARC_ELEM_COLOR.fire, homing: true, size: 0.7, card: 'sagittarius' });
     G.zone({ x: pt.x, z: pt.z, r, life: big ? 7 : 3, tick: 1, color: ARC_ELEM_COLOR.fire, field: true,
       onEnemy: e => G.damage(e, 8, { elem: 'fire', src: 'card', card: c.def.id || 'aFire' }),
@@ -563,12 +568,17 @@ Object.assign(ArcFx, {
   aWater(G, c, big) {
     const sign = c.def.sign;
     const R = big ? 99 : 5;
+    /* 天蠍:不是一圈水波,而是毒針螫最近的 3 隻怪 */
+    const stung = sign === 'scorpio' ? new Set(G.enemies.filter(e => e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) <= R)
+      .sort((a, b) => Math.hypot(a.x - G.p.x, a.z - G.p.z) - Math.hypot(b.x - G.p.x, b.z - G.p.z)).slice(0, 3)) : null;
     G.enemies.forEach(e => {
       if (e.spawn > 0 || Math.hypot(e.x - G.p.x, e.z - G.p.z) > R) return;
+      if (stung && !stung.has(e)) return;
+      if (stung) e._sting = G.time;
       G.status(e, 'wet', big ? 8 : 5, 0.3);
       if (big) G.status(e, 'slow', 8, 0.3);
       if (sign === 'scorpio') G.zone({ x: e.x, z: e.z, r: 0.01, life: 3, tick: 1,
-        onTick: () => { if (e.hp > 0) G.damage(e, 3, { elem: 'poison', src: 'card', card: 'scorpio', noCrit: true }); } });
+        onTick: () => { if (e.hp > 0) G.damage(e, 4, { elem: 'poison', src: 'card', card: 'scorpio', noCrit: true }); } });
     });
     if (sign === 'cancer') G.addShield(4);
     if (sign === 'pisces') G.heal(4);

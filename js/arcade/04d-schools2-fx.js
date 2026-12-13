@@ -82,24 +82,52 @@ Object.assign(ArcFx, {
       onEnemy: e => G.status(e, 'slow', 0.7, 0.3),
       onTick: z => { z.hp = (z.hp || 0) + 1; if (z.hp % 2 === 0) G.heal(2); } });
   },
+  /* 干將三段劍(v2.9.8):橫斬 → 回斬 → 突刺,自動連出,主角移動時跟著主角 */
   gzGeng(G, c) {
     gzFlow(G, c);
-    G.arcFx(G.p.x, G.p.z, c.aim, 3.2, GZ_C.metal, true);
-    arcInFan(G, G.p.x, G.p.z, c.aim, 3.2, 2.2).forEach(e => G.damage(e, 28, { elem: 'phys', src: 'card', card: 'geng' }));
+    const a = c.aim, C = { elem: 'phys', src: 'card', card: 'geng' };
+    G.arcFx(G.p.x, G.p.z, a, 3.2, GZ_C.metal, 2.2);
+    arcInFan(G, G.p.x, G.p.z, a, 3.2, 2.2).forEach(e => G.damage(e, 8, C));
+    G.later.push({ t: 0.22, fn: () => {
+      G.arcFx(G.p.x, G.p.z, a, 3.2, GZ_C.metal, 2.2);
+      arcInFan(G, G.p.x, G.p.z, a, 3.2, 2.2).forEach(e => G.damage(e, 8, C));
+    } });
+    G.later.push({ t: 0.5, fn: () => {
+      G.arcFx(G.p.x, G.p.z, a, 5, GZ_C.metal, 0.3);
+      arcInLine(G, G.p.x, G.p.z, a, 5, 1.4).forEach(e => { G.damage(e, 12, C); if (e.hp > 0) G.knock(e, a, 1.2); });
+    } });
   },
+  /* 莫邪迴旋飛劍(v2.9.8):兩把劍往外飛、繞回主角手上,去程和回程各打一次 */
   gzXin(G, c) {
     gzFlow(G, c);
-    [-0.15, 0.15].forEach(d => G.shoot({ ang: c.aim + d, dmg: 14, elem: 'holy', color: 0xd8e8ff, speed: 18, pierce: 99, life: 0.8,
-      size: 0.8, glyph: '辛', card: 'xin' }));
+    [-1, 1].forEach(side => G.shoot({ ang: c.aim + side * 0.35, dmg: 7, elem: 'holy', color: 0xd8e8ff, speed: 13, pierce: 99, life: 1.8,
+      size: 0.8, glyph: '辛', card: 'xin', ignoreWalls: true, side,
+      steer: (b, dt) => {
+        b.age = (b.age || 0) + dt;
+        if (!b.back) {
+          /* 去程:往外側彎一點 */
+          b.ang += side * -0.9 * dt;
+          if (b.age > 0.42) { b.back = true; b.hit.clear(); }
+        } else {
+          const want = Math.atan2(G.p.x - b.x, G.p.z - b.z);
+          b.ang = G.turnTo(b.ang, want, dt * 9);
+          b.speed = Math.min(20, b.speed + dt * 18);
+          if (Math.hypot(G.p.x - b.x, G.p.z - b.z) < 0.7) b.done = true;
+        }
+        b.vx = Math.sin(b.ang) * b.speed; b.vz = Math.cos(b.ang) * b.speed;
+      } }));
     G.addShield(10);
   },
+  /* 北冥漩渦(v2.9.8):前方捲起漩渦把怪吸到中間,再爆開 16 點並弄濕(Boss 不會被吸) */
   gzRen(G, c) {
     gzFlow(G, c);
-    G.arcFx(G.p.x, G.p.z, c.aim, 5, GZ_C.water, true);
-    arcInFan(G, G.p.x, G.p.z, c.aim, 5, 1.4).forEach(e => {
-      G.damage(e, 16, { elem: 'water', src: 'card', card: 'ren' });
-      if (e.hp > 0) { G.status(e, 'wet', 4, 0.3); G.knock(e, c.aim, 1.5); }
-    });
+    const pt = arcTargetPoint(G, c.aim, 3.5);
+    G.zone({ x: pt.x, z: pt.z, r: 2.8, life: 0.75, tick: 0.1, color: GZ_C.water,
+      onEnemy: (e, z) => {
+        const d = Math.hypot(z.x - e.x, z.z - e.z);
+        if (d > 0.35) G.knock(e, Math.atan2(z.x - e.x, z.z - e.z), Math.min(1.1, d * 0.45));
+      },
+      end: z => G.aoe(z.x, z.z, 2.2, 16, { elem: 'water', card: 'ren', color: GZ_C.water, onHit: e => G.status(e, 'wet', 4, 0.3) }) });
   },
   gzGui(G, c) {
     gzFlow(G, c);

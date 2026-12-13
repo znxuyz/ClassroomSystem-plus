@@ -1278,6 +1278,7 @@ const ArcVfx = {
   },
   zoneTick(z, dt) {
     if (z.vfxTick) z.vfxTick(z, dt);
+    if (z.mech) return;   // 出手方式的判定區(光束、印記…)不冒地形的粒子
     const th = this.THEMES[this.G.opt.school];
     if (th && th.zone && !z.relic && Math.random() < dt * 5) th.zone(z);
     const m = z.mesh && z.mesh.material;
