@@ -490,8 +490,9 @@ const ArcVfxSig = {};
     m.scale.setScalar(r * 2);
     return this.add(m, life, (k, dt, it) => {
       const el = it.max - it.life;
-      const g = o.grow ? Math.min(1, el / o.grow) : 1;
-      m.scale.setScalar(r * 2 * (0.4 + 0.6 * ease.out(g)));
+      // grow 正數:從 0.4 倍長到原大;負數:從原大往內收到 0.4 倍(舊寫法負數會算出巨大比例)
+      const g = o.grow ? Math.min(1, el / Math.abs(o.grow)) : 1;
+      m.scale.setScalar(r * 2 * (0.4 + 0.6 * (o.grow < 0 ? 1 - ease.out(g) : ease.out(g))));
       mat.opacity = a0 * Math.min(1, it.life / (life * 0.5)) * (o.fin ? Math.min(1, el / o.fin) : 1);
       if (o.spin) m.rotation.z += o.spin * dt;
       if (o.track) { const p = o.track(); if (p) m.position.set(p.x, m.position.y, p.z); }
