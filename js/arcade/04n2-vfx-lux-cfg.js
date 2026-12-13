@@ -170,5 +170,45 @@
     aVenusMars:  { shape: 'sphere', c: 0xff5a80, h: 0xffe8f0, move: 'orbit', n: 2, dur: 1.4, fl: ['bloom'] }
   });
 
+  /* ── 干支:五行與神獸,朱砂、青玉、金鐵,實體多是神獸、法劍與五行之物 ── */
+  Object.assign(C, {
+    jia:          { shape: 'blade',  c: 0x40b860, h: 0xe8ffd8, cell: 'leaf', fl: ['spikes', 'pillar'] },
+    yi:           { shape: 'fin',    c: 0x58c040, h: 0xf0ffc8, cell: 'leaf', fl: ['chains', 'bloom'] },
+    ding:         { shape: 'flame',  c: 0xff4a20, h: 0xffe8b0, fl: ['pillar', 'wings'] },
+    wu:           { shape: 'crest',  c: 0xb08040, h: 0xfff0d0, fl: ['spikes', 'pillar'] },
+    ji:           { shape: 'crest',  c: 0xc09050, h: 0xfff4d8, fl: ['spikes', 'bloom'] },
+    gui:          { shape: 'liquid', c: 0x3a9ae0, h: 0xe8f8ff, fl: ['bloom', 'pillars'] },
+    rat:          { shape: 'blade',  c: 0x6a8ab0, h: 0xe8f0ff, move: 'dash' },
+    ox:           { shape: 'crest',  c: 0x8a7050, h: 0xf0e0c8, move: 'dash', fl: ['spikes'] },
+    tiger:        { shape: 'blade',  c: 0xff9a20, h: 0xfff0c8, move: 'dash', fl: ['spikes'] },
+    rabbit:       { shape: 'sphere', c: 0xc0c8ff, h: 0xffffff, move: 'orbit', n: 2, dur: 1.4 },
+    dragon:       { shape: 'fish',   c: 0x3a8aff, h: 0xe8f4ff, fl: ['pillar', 'vortex'] },
+    snake:        { shape: 'fin',    c: 0x60c030, h: 0xe8ffc0, fl: ['vortex', 'chains'] },
+    horse:        { shape: 'wing',   c: 0xff6a20, h: 0xfff0c0, move: 'dash', fl: ['pillars'] },
+    goat:         { shape: 'wing',   c: 0xffc860, h: 0xfff8e0, move: 'self' },
+    monkey:       { shape: 'star',   c: 0xd0a050, h: 0xfff4d8, move: 'orbit', n: 3, dur: 1.4 },
+    rooster:      { shape: 'bird',   c: GOLD,     h: GOLDH,    fl: ['crown', 'bloom'] },
+    dog:          { shape: 'wing',   c: 0x7a40c0, h: 0xe8d8ff, move: 'dash', fl: ['vortex'] },
+    pig:          { shape: 'sphere', c: 0xff90b8, h: 0xfff0f6, cell: 'heart', fl: ['coins'] },
+    gzDragonRooster: { shape: 'bird', c: GOLD,    h: 0xe8f4ff, fl: ['wings', 'pillar'] },
+    gzHeEarth:    { shape: 'crest',  c: 0xb08040, h: 0xfff0d0, fl: ['pillar', 'spikes', 'pillars'] },
+    gzHeFire:     { shape: 'flame',  c: 0xff5010, h: 0xffe8a0, fl: ['pillars', 'bloom'] },
+    gzHeMetal:    { shape: 'blade',  c: 0xd0c0a0, h: 0xffffff, fl: ['pillars', 'spikes'] },
+    gzHeWater:    { shape: 'fish',   c: 0x2a80e8, h: 0xe0f0ff, fl: ['vortex', 'pillars'] },
+    gzHeWood:     { shape: 'blade',  c: 0x40b860, h: 0xf0ffd0, cell: 'leaf', fl: ['spikes', 'bloom'] },
+    gzHorseGoat:  { shape: 'sphere', c: 0xffa040, h: 0xe8ecff, move: 'orbit', n: 2, dur: 1.6 },
+    gzQiEarth:    { shape: 'flame',  c: 0xff6a30, h: 0xffe8c0, fl: ['pillars', 'wings', 'crown', 'pillar'] },
+    gzQiHeaven:   { shape: 'blade',  c: GOLD,     h: GOLDH,    fl: ['pillar', 'spikes', 'pillars', 'crown'] },
+    gzQiHuman:    { shape: 'fish',   c: 0x3a90ff, h: 0xfff0c0, fl: ['wings', 'vortex', 'pillars'] },
+    gzRabbitDog:  { shape: 'sphere', c: 0x8a70e0, h: 0xf0f0ff, fl: ['vortex', 'glyphs'] },
+    gzRatOx:      { shape: 'crest',  c: 0xd0a040, h: 0xfff0c8, move: 'dash', fl: ['coins', 'spikes'] },
+    gzSanFire:    { shape: 'bird',   c: 0xff5010, h: 0xfff0a0, fl: ['pillars', 'wings', 'bloom', 'pillar'] },
+    gzSanMetal:   { shape: 'blade',  c: 0xe0d0b0, h: 0xffffff, fl: ['pillars', 'spikes', 'crown', 'chains'] },
+    gzSanWater:   { shape: 'fish',   c: 0x2a70e0, h: 0xe0f0ff, fl: ['vortex', 'pillars', 'bloom', 'pillar'] },
+    gzSanWood:    { shape: 'blade',  c: 0x40b860, h: 0xf0ffd0, cell: 'leaf', fl: ['spikes', 'pillars', 'crown', 'bloom'] },
+    gzSnakeMonkey:{ shape: 'fin',    c: 0x80c030, h: 0xf0ffc0, fl: ['vortex', 'glyphs'] },
+    gzTigerPig:   { shape: 'blade',  c: 0xff9a20, h: 0xfff0c8, move: 'dash', fl: ['spikes', 'vortex'] }
+  });
+
   ArcVfx.luxInstall();
 })();
