@@ -75,6 +75,7 @@
   const add = (obj, life, upd, end) => {
     const it = { obj, life, el: 0, upd, end };
     obj.frustumCulled = false;
+    obj._tamed = true;
     U.scene.add(obj);
     U.items.push(it);
     if (upd) upd(0, 0, 0, it);
@@ -362,8 +363,8 @@
           float den = v.r, heat = v.g / max(.001, v.r);
           vec3 col = mix(uC2 * .7, uC2, smoothstep(.1, .45, heat));
           col = mix(col, uC1, smoothstep(.5, .9, heat));
-          col = mix(col, vec3(1.), smoothstep(.85, 1., heat) * .6);
-          gl_FragColor = vec4(col * (.45 + .7 * heat), den * uA * .6);
+          col = mix(col, vec3(1.), smoothstep(.9, 1., heat) * .35);
+          gl_FragColor = vec4(col * (.42 + .55 * heat), den * uA * .55);
         }`
     });
     const m = new THREE.Mesh(geo().plane, mat);
@@ -381,7 +382,7 @@
   const PN = 4096;
   let PS = null;
   const pool = () => {
-    if (PS) { if (PS.pts.parent !== U.scene) U.scene.add(PS.pts); return PS; }
+    if (PS) { PS.pts._tamed = true; if (PS.pts.parent !== U.scene) U.scene.add(PS.pts); return PS; }
     const T = THREE, gg = new T.BufferGeometry();
     const A = (n) => new T.BufferAttribute(new Float32Array(PN * n), n).setUsage(T.DynamicDrawUsage);
     const at0 = { position: A(3), aV: A(3), aO: A(3), aT: A(4), aC: A(3), aC2: A(3), aK: A(4) };
@@ -420,6 +421,7 @@
     const pts = new T.Points(gg, mat);
     pts.frustumCulled = false; pts.renderOrder = 44;
     gg.userData.shared = true; mat.userData.shared = true;
+    pts._tamed = true;
     U.scene.add(pts);
     PS = { pts, gg, mat, a: at0, i: 0, dirty: false };
     return PS;
@@ -607,7 +609,7 @@
 
   /* ═════════ 演出零件 ═════════ */
   const wave = (x, z, str, size, max) => {
-    U.waves.push({ x, z, t: 0, max: max || 0.7, str: str || 1, size: size || 0.45 });
+    U.waves.push({ x, z, t: 0, max: max || 0.7, str: (str || 1) * 0.55, size: size || 0.45 });
     if (U.waves.length > 4) U.waves.shift();
   };
   const flash = (c, k) => { const q = col3(c); U.flash = [q.r, q.g, q.b]; U.flashK = Math.min(0.12, Math.max(U.flashK, k || 0.1)); };
@@ -622,8 +624,8 @@
     burst({ x, y: 0.3, z, n: 80 * s, mode: 'up', r: 1.2 * s, sp: [2, 6], life: [0.8, 1.6], size: [0.06, 0.14], c1: pal[2], c2: pal[1], drag: 0.6, grav: -0.5, kind: 2 });
     wave(x, z, o.str || 1, 0.32 + 0.2 * s, 0.75);
     flash(pal[2], (o.fl == null ? 0.45 : o.fl) * 0.35);
-    U.bloomK = Math.max(U.bloomK, 0.6);
-    if (V.kick) V.kick(0.18 + 0.2 * s);
+    U.bloomK = Math.max(U.bloomK, U.weak ? 0.4 : 0.52);
+    if (s >= 1.1 && !U.kicked) { U.kicked = true; U.shk = 0.1; }   // 只在主要那一下輕晃一次
     S('boom', 0.6 + 0.5 * s);
   };
   const gather = (x, z, R, pal, dur) => {
@@ -699,7 +701,6 @@
         shockRing(px, pz, 2, pal, { life: 0.4 });
         burst({ x: px, y: 0.2, z: pz, n: 60, mode: 'sphere', sp: [3, 8], life: [0.3, 0.7], size: [0.08, 0.18], c1: pal[2], c2: pal[0], drag: 2, grav: 6, kind: 1 });
         flash(pal[2], 0.08); U.bloomK = Math.max(U.bloomK, 0.55); wave(px, pz, 0.5, 0.25, 0.4);
-        if (V.kick) V.kick(0.12);
         S('zap');
       });
       if (C.rainy) for (let i = 0; i < 12; i++) at(i * 0.13, () => burst({ x, z, n: 50, mode: 'down', r: R * 1.8, sp: [12, 16], wind: 0.25, life: [0.4, 0.6], size: [0.05, 0.1], c1: pal[0], c2: pal[2], drag: 0, kind: 0 }));
@@ -718,7 +719,6 @@
         for (let i = 0; i < 6; i++) at(0.03 * i, () => { const t = (i / 5) * 2 - 1; boom(x + dx * L * t * 0.8, 0.6, z + dz * L * t * 0.8, 1.4, pc, { life: 0.6, op: 0.7 }); });
         burst({ x, y: 0.7, z, n: 200, mode: 'sphere', sp: [4, 12], life: [0.3, 0.8], size: [0.08, 0.2], c1: pc[2], c2: pc[0], drag: 2.5, kind: 1 });
         wave(x, z, 1.1, 0.5, 0.6); flash(pc[2], 0.12); U.bloomK = Math.max(U.bloomK, 0.6);
-        if (V.kick) V.kick(0.35);
         S('whoosh', 0.25, false); S('boom', 0.7);
       });
       at(0.3 + cuts * 0.32, () => punch(x, z, 1.1, pal, { str: 1.2 }));
@@ -761,7 +761,6 @@
         boom(x, 1.6, z, 6, pal, { life: 1.3, c2: 1 });
         shockRing(x, z, R * 3.2, pal, { life: 1.1, c2: 1 });
         burst({ x, y: 0.3, z, n: 150, mode: 'sphere', sp: [5, 10], upK: 1.4, life: [0.8, 1.4], size: [0.12, 0.26], c1: pal[1], c2: 0x221a14, drag: 0.6, grav: 9, kind: 2 });
-        if (V.kick) V.kick(0.6);
       });
       at(T0 + 0.35, () => punch(x + rand(-1, 1), z + rand(-1, 1), 0.7, pal));
     },
@@ -842,6 +841,17 @@
     return { x: p.x + Math.sin(a) * 4, z: p.z - Math.cos(a) * 4, R: 3 };
   };
 
+  const hookScene = (G) => {
+    if (!G.scene._ultAdd) {          // 引擎直接丟進場景的特效(衝擊環、光球)也一起收
+      G.scene._ultAdd = true;
+      const sa = G.scene.add;
+      G.scene.add = function (o) {
+        const r = sa.apply(this, arguments);
+        if ((U.orig > 0 || U.act > 0) && o && !o._tamed && !U.dead) try { tame(o); } catch (e) { }
+        return r;
+      };
+    }
+  };
   const play = (G, def, ctx, z0) => {
     const C = ULT[def.id];
     if (!C || !allowed(G)) return;
@@ -853,13 +863,13 @@
     /* 鏡頭往大招中心挪一點(主角在畫面下方,敵人在上緣,不挪的話爆點會被切掉) */
     let bx = cx - G.p.x, bz = cz - G.p.z; const bl = Math.hypot(bx, bz), bm = 3.2;
     if (bl > bm) { bx *= bm / bl; bz *= bm / bl; }
-    U.cam = { x: bx * 0.8, z: bz * 0.85 };
+    U.cam = { x: bx * 0.45, z: bz * 0.5 };
     patchRender(G.renderer);
     U.act = U.actMax = 3.2;
     U.vig = 0.42; U.bloomK = 0.35; U.dim = 0;
     U.perf.t = 0; U.perf.n = 0;
     circle(cx, cz, T.R * 1.25, pal, { motif: C.m, n: C.n, g: C.m === IC ? 8 : C.m === AS ? 12 : 16, life: 2.8, spin: C.sw ? 0.5 * Math.sign(C.sw) : 0.4 });
-    if (V.push) V.push(0.94, 0.22, 1.4, 0.6);
+    U.kicked = false; U.shk = 0; U.weak = !!WEAK[def.id];
     ARC[C.a](cx, cz, T.R, pal, C);
   };
   V.ultPlay = (G, id) => play(G, { id }, { aim: G.p.face }, G.zones.length);   // 測試用
@@ -868,11 +878,66 @@
   const origCastFx = ArcGame.castFx;
   ArcGame.castFx = function (fx, ctx) {
     const def = ctx && ctx.def, z0 = this.zones ? this.zones.length : 0;
-    const r = origCastFx.apply(this, arguments);
+    const will = def && def.ult && ctx.kind === 'combo' && ULT[def.id] && allowed(this);
+    let r;
+    if (will) {
+      U.tameF = def.id === 'iLiangyi' ? 1 : WEAK[def.id] ? 0.38 : 0.62; U.tamePal = ULT[def.id].c;
+      if (this.scene) hookScene(this);
+      U.orig++;
+      try { r = origCastFx.apply(this, arguments); } finally { U.orig--; }
+    } else r = origCastFx.apply(this, arguments);
     if (def && def.ult && ctx.kind === 'combo') {
       try { play(this, def, ctx, z0); } catch (e) { U.dead = true; console.warn('ultGL', e); }
     }
     return r;
+  };
+
+  /* 原本那層大招特效在新版底下調暗一些、把偏白的顏色染成本派主色,不然疊上泛光整片發白 */
+  const WEAK = { blizzard: 1, nirvana: 1, tKarma: 1, tSupernova: 1, iDual: 1, iLiangyi: 1, iThunder: 1, gzQiEarth: 1, gzQiHuman: 1, gzSanMetal: 1, alOpus: 1 };
+  U.orig = 0;
+  const tmpC = new THREE.Color();
+  const tame = (obj) => {
+    const f = U.tameF, tint = col3(U.tamePal[0]);
+    if (obj._tamed && !obj.material) return;
+    obj.traverse(o => {
+      if (!o.material || o._tamed) return;
+      o._tamed = true;
+      const ms = [].concat(o.material);
+      if (!ms.some(m => m.transparent)) return;
+      const b0 = o.onBeforeRender, a0 = o.onAfterRender;
+      o.onBeforeRender = function (r, sc, cam, g, m) {
+        if (b0) b0.apply(this, arguments);
+        if (!m || !m.transparent) return;
+        if (m.blending !== THREE.AdditiveBlending && !(m.color && m.color.r + m.color.g + m.color.b > 1.5) && !m.uniforms) return;   // 深色的(陰陽魚的黑)不動
+        m._tO = m.opacity; m.opacity *= f;
+        const u = m.uniforms;
+        if (u) {             // 舊特效的著色器用 uOp / uF 當淡入淡出、uH / uC 當顏色
+          m._tU = {};
+          ['uOp', 'uF', 'uFlash'].forEach(n => { if (u[n] && typeof u[n].value === 'number') { m._tU[n] = u[n].value; u[n].value *= f; } });
+          ['uH', 'uC'].forEach(n => { const c = u[n] && u[n].value; if (c && c.isColor && c.r + c.g + c.b > 2.3) { m._tU[n] = c.getHex(); c.lerp(tint, 0.55); } });
+        }
+        if (m.color && m.color.r + m.color.g + m.color.b > 2.3) { m._tC = m.color.getHex(); tmpC.copy(m.color).lerp(tint, 0.55); m.color.copy(tmpC); }
+      };
+      o.onAfterRender = function (r, sc, cam, g, m) {
+        if (m && m._tO != null) {
+          m.opacity = m._tO; m._tO = null;
+          if (m._tU && m.uniforms) { for (const n in m._tU) { const v = m.uniforms[n]; if (v) { if (v.value && v.value.isColor) v.value.setHex(m._tU[n]); else v.value = m._tU[n]; } } m._tU = null; }
+          if (m._tC != null) { m.color.setHex(m._tC); m._tC = null; }
+        }
+        if (a0) a0.apply(this, arguments);
+      };
+    });
+  };
+  const origAdd = V.add;
+  V.add = function (mesh) {
+    const r = origAdd.apply(this, arguments);
+    if ((U.orig > 0 || U.act > 0) && mesh && !U.dead) try { tame(mesh); } catch (e) { }   // 大招期間其他特效(含命中、拖尾)也一起收一點
+    return r;
+  };
+  const origLater = V.later;
+  V.later = function (t, fn) {
+    if (U.orig > 0) { const f0 = fn; fn = function () { U.orig++; try { return f0.apply(this, arguments); } finally { U.orig--; } }; }
+    return origLater.call(this, t, fn);
   };
 
   const origUpdate = V.update;
@@ -895,6 +960,7 @@
       U.waves.forEach(w => { w.t += dt; });
       U.waves = U.waves.filter(w => w.t < w.max);
       U.flashK = Math.max(0, U.flashK - dt * 2.6);
+      if (U.shk > 0) U.shk = Math.max(0, U.shk - dt);
       if (U.act > 0) {
         U.act -= dt;
         const fade = U.act < 0.5 ? Math.max(0, U.act / 0.5) : 1;
@@ -937,7 +1003,7 @@
     R.render = function (scene, cam) {
       const G = V.G;
       if (U.act > 0 && U.cam && !U._saved && G && cam === G.camera && !U.dead) {
-        const el = U.actMax - U.act, e = Math.min(1, el / 0.35, U.act / 0.7);
+        const el = U.actMax - U.act, e = Math.min(1, el / 0.6, U.act / 1.0);
         const k = e * e * (3 - 2 * e);
         U._saved = cam.position.clone();
         cam.position.x += U.cam.x * k; cam.position.z += U.cam.z * k;
@@ -948,6 +1014,10 @@
   };
   const origDraw = ArcGame.draw;
   ArcGame.draw = function () {
+    if (U.act > 0 && !U.dead) {        // 大招期間不晃、不推鏡頭,只留主要那一下的輕晃
+      this._camPush = 1;
+      this.shake = U.shk > 0 ? U.shk : 0;
+    }
     const r = origDraw.apply(this, arguments);
     if (U.act > 0 && !U.dead && this.renderer && this.scene) {
       try { compose(this); } catch (e) { U.dead = true; U.act = 0; console.warn('ultGL post', e); }
