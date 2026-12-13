@@ -97,5 +97,35 @@
     tVow:        { shape: 'star',  c: 0xff5aa8, h: 0xfff0c0, cell: 'heart', fl: ['chains', 'bloom'] }
   });
 
+  /* ── 易經:八卦與太極,墨色配玉色,實體多是卦印、太極球、山石與水火 ── */
+  Object.assign(C, {
+    qian:      { shape: 'crest',  c: GOLD,     h: GOLDH,    fl: ['pillar', 'glyphs'] },
+    kun:       { shape: 'crest',  c: 0xb08040, h: 0xfff0d0, fl: ['spikes'] },
+    zhen:      { shape: 'blade',  c: 0x5a6cff, h: 0xe8ecff, fl: ['pillar', 'chains'] },
+    xun:       { shape: 'wing',   c: 0x30c890, h: 0xd8fff0, fl: ['vortex'] },
+    kan:       { shape: 'fish',   c: 0x1a80e8, h: 0xd8f0ff, fl: ['bloom'] },
+    li:        { shape: 'bird',   c: 0xff5010, h: 0xffe8a0, fl: ['pillars'] },
+    gen:       { shape: 'crest',  c: 0x9a7a50, h: 0xf0e0c8, fl: ['spikes', 'pillar'] },
+    dui:       { shape: 'liquid', c: 0x60c040, h: 0xe8ffc0, fl: ['bloom'] },
+    taiji:     { shape: 'sphere', c: 0x40c8b0, h: 0xffffff, move: 'orbit', n: 2, dur: 1.6 },
+    iDaguo:    { shape: 'wing',   c: 0x40b890, h: 0xe8fff0, fl: ['vortex', 'bloom'] },
+    iDaxu:     { shape: 'crest',  c: 0xd0a040, h: 0xfff0c8, fl: ['spikes', 'crown'] },
+    iDayou:    { shape: 'star',   c: 0xff8a20, h: 0xfff4c8, fl: ['bloom', 'crown'] },
+    iDual:     { shape: 'sphere', c: 0xff6020, h: 0xc8e8ff, fl: ['pillars', 'vortex', 'spikes'] },
+    iFeng:     { shape: 'blade',  c: 0xff8a30, h: 0xe8ecff, fl: ['pillar', 'bloom'] },
+    iFengyu:   { shape: 'wing',   c: 0x30b8a0, h: 0xd8f8ff, fl: ['vortex', 'pillars', 'wings'] },
+    iGravity:  { shape: 'sphere', c: 0x8a30d0, h: 0xe8c8ff, fl: ['vortex', 'chains'] },
+    iJing:     { shape: 'fish',   c: 0x2a9ad0, h: 0xe0f8ff, fl: ['pillar', 'bloom'] },
+    iLiangyi:  { shape: 'sphere', c: 0x40c8b0, h: 0xffffff, fl: ['vortex', 'glyphs', 'crown', 'pillars'] },
+    iRush:     { shape: 'wing',   c: 0x4a8cff, h: 0xe8f4ff, move: 'dash', fl: ['chains'] },
+    iShi:      { shape: 'blade',  c: 0x3a80c0, h: 0xe0f0ff, fl: ['spikes', 'pillars'] },
+    iShift:    { shape: 'sphere', c: 0x6a50e0, h: 0xfff0c0, fl: ['vortex', 'glyphs', 'wings', 'pillar'] },
+    iSplit:    { shape: 'blade',  c: 0xc08030, h: 0xfff0c8, fl: ['spikes', 'pillar', 'pillars'] },
+    iSteam:    { shape: 'flame',  c: 0xff7040, h: 0xf0f8ff, fl: ['bloom', 'pillars'] },
+    iSwamp:    { shape: 'crest',  c: 0x70a040, h: 0xf0ffc8, fl: ['spikes', 'vortex', 'pillars'] },
+    iTaishan:  { shape: 'crest',  c: 0xa08050, h: 0xfff0d0, fl: ['spikes', 'pillar', 'crown', 'pillars'] },
+    iThunder:  { shape: 'blade',  c: 0x5a60ff, h: 0xf0f0ff, fl: ['vortex', 'pillar', 'pillars', 'chains'] }
+  });
+
   ArcVfx.luxInstall();
 })();
