@@ -127,5 +127,48 @@
     iThunder:  { shape: 'blade',  c: 0x5a60ff, h: 0xf0f0ff, fl: ['vortex', 'pillar', 'pillars', 'chains'] }
   });
 
+  /* ── 占星:星座與行星,深藍夜空配星光,實體多是星晶、行星球與星座生物 ── */
+  Object.assign(C, {
+    aries:       { shape: 'flame',  c: 0xff4a20, h: 0xffe0b0, move: 'dash', fl: ['spikes'] },
+    taurus:      { shape: 'crest',  c: 0xc08a40, h: 0xfff0d0, fl: ['spikes', 'pillar'] },
+    gemini:      { shape: 'star',   c: 0x40d0c0, h: 0xe8fff8, move: 'orbit', n: 2, dur: 1.4 },
+    cancer:      { shape: 'crest',  c: 0x3a90e0, h: 0xe0f0ff, move: 'self' },
+    leo:         { shape: 'flame',  c: 0xff9020, h: 0xfff0b0, fl: ['crown', 'bloom'] },
+    virgo:       { shape: 'wing',   c: 0xd0b060, h: 0xfff8e0, cell: 'leaf', move: 'self' },
+    libra:       { shape: 'blade',  c: 0x60c8e0, h: 0xf0fcff, fl: ['chains', 'pillar'] },
+    scorpio:     { shape: 'blade',  c: 0x8a30d0, h: 0xe8c8ff, fl: ['spikes', 'vortex'] },
+    sagittarius: { shape: 'blade',  c: 0xff6a30, h: 0xffe8c0, fl: ['pillars'] },
+    capricorn:   { shape: 'crest',  c: 0x8a7a60, h: 0xf0e8d8, fl: ['spikes'] },
+    aquarius:    { shape: 'liquid', c: 0x30b0e0, h: 0xe8f8ff, fl: ['vortex', 'bloom'] },
+    pisces:      { shape: 'fish',   c: 0x3a80ff, h: 0xe0f0ff, move: 'orbit', n: 2, dur: 1.5 },
+    pSun:        { shape: 'sphere', c: 0xff8a10, h: 0xfff8d0, fl: ['bloom', 'crown', 'pillar'] },
+    pMoon:       { shape: 'sphere', c: 0x8a90ff, h: 0xf0f0ff, fl: ['glyphs', 'bloom'] },
+    pMercury:    { shape: 'sphere', c: 0x50b8ff, h: 0xe8f8ff, move: 'orbit', n: 3, dur: 1.4 },
+    pVenus:      { shape: 'sphere', c: 0xff80b8, h: 0xfff0f6, cell: 'heart', fl: ['bloom'] },
+    pMars:       { shape: 'sphere', c: 0xff3a20, h: 0xffd8c0, fl: ['spikes', 'pillar'] },
+    pJupiter:    { shape: 'sphere', c: 0xe0a060, h: 0xfff4e0, fl: ['vortex', 'crown'] },
+    pSaturn:     { shape: 'sphere', c: 0xc0a070, h: 0xfff0d8, fl: ['chains', 'vortex'] },
+    pUranus:     { shape: 'sphere', c: 0x40d8e0, h: 0xe8ffff, fl: ['pillar', 'glyphs'] },
+    pNeptune:    { shape: 'sphere', c: 0x2a60ff, h: 0xd8e8ff, fl: ['vortex', 'pillars'] },
+    pPluto:      { shape: 'sphere', c: 0x6a2ab0, h: 0xe0c8ff, fl: ['vortex', 'chains'] },
+    aGreatConj:  { shape: 'sphere', c: 0xd09a50, h: 0xfff4e0, fl: ['vortex', 'pillars', 'crown'] },
+    aMercGemini: { shape: 'star',   c: 0x40d0e0, h: 0xf0ffff, move: 'orbit', n: 4, dur: 1.6 },
+    aMoonTide:   { shape: 'sphere', c: 0x7a80ff, h: 0xf4f4ff, fl: ['vortex', 'pillars', 'wings', 'glyphs'] },
+    aNine:       { shape: 'star',   c: 0xffc040, h: 0xfff8e0, fl: ['pillars', 'pillar', 'crown', 'glyphs'] },
+    aNova:       { shape: 'star',   c: 0xb050ff, h: 0xfff0ff, fl: ['vortex', 'bloom', 'pillar'] },
+    aPlutoScorp: { shape: 'blade',  c: 0x7a20c0, h: 0xe8c8ff, fl: ['vortex', 'spikes', 'chains'] },
+    aRealmAir:   { shape: 'wing',   c: 0x30c8a0, h: 0xe0fff4, fl: ['vortex', 'pillars', 'wings'] },
+    aRealmEarth: { shape: 'crest',  c: 0xb08040, h: 0xfff0d0, fl: ['spikes', 'pillars', 'pillar'] },
+    aRealmFire:  { shape: 'flame',  c: 0xff4a10, h: 0xffe8a0, fl: ['pillars', 'bloom', 'pillar'] },
+    aRealmWater: { shape: 'fish',   c: 0x2a80e8, h: 0xe0f0ff, fl: ['vortex', 'pillars', 'bloom'] },
+    aResAir:     { shape: 'wing',   c: 0x30c8a0, h: 0xe0fff4, fl: ['vortex'] },
+    aResEarth:   { shape: 'crest',  c: 0xb08040, h: 0xfff0d0, fl: ['spikes'] },
+    aResFire:    { shape: 'flame',  c: 0xff5010, h: 0xffe8a0, fl: ['bloom'] },
+    aResWater:   { shape: 'fish',   c: 0x2a80e8, h: 0xe0f0ff, fl: ['bloom'] },
+    aSunMoon:    { shape: 'sphere', c: 0xffa030, h: 0xe8ecff, move: 'orbit', n: 2, dur: 1.6, fl: ['crown'] },
+    aTide:       { shape: 'blade',  c: 0x3a90ff, h: 0xf0f8ff, fl: ['pillar', 'vortex'] },
+    aVenusMars:  { shape: 'sphere', c: 0xff5a80, h: 0xffe8f0, move: 'orbit', n: 2, dur: 1.4, fl: ['bloom'] }
+  });
+
   ArcVfx.luxInstall();
 })();
