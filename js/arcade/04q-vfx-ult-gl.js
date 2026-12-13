@@ -877,7 +877,7 @@
   /* ═════════ 單招與組合技(分派開放):輕量版 ═════════
      出手:腳下一小圈本派法陣 + 粒子往身上收;彈幕:GPU 粒子拖尾,消失時小爆;
      命中與爆炸:序列火球 + 衝擊環 + 火星 + 一下泛光(0.6 秒),不暗場、不晃。 */
-  const SK_ON = { rune: 1 };                                    // 已經做好的派(一批一批開)
+  const SK_ON = { rune: 1, tarot: 1 };                                    // 已經做好的派(一批一批開)
   const SCH = {
     rune:    { m: R_, k: [0, 1], spark: 1 },
     tarot:   { m: AL, k: [1, 0], spark: 1 },
@@ -922,19 +922,59 @@
   const skReady = (G) => { U.scene = G.scene; geo(); pool(); atlas(); patchRender(G.renderer); };
   const skPulse = (pal, b) => { if (!(U.sk > 0) && U.act <= 0) { U.perf.t = 0; U.perf.n = 0; } U.sk = Math.max(U.sk || 0, 1.1); U.bloomK = Math.max(U.bloomK, b); if (U.act <= 0) U.pal = pal; };
   const skImpact = (x, z, r, K, big) => {
-    const pal = K.pal, Sx = SCH[K.sch], s = clamp(r / 1.4, 0.75, 1.7) * (big ? 1.2 : 1);
-    boom(x, 0.6 * s, z, 1.8 * s, pal, { life: 0.6, op: 0.85 });
-    boom(x + rand(-0.3, 0.3), 0.45 * s, z + rand(-0.3, 0.3), 1.2 * s, pal, { life: 0.5, c2: 1, op: 0.7 });
-    shockRing(x, z, 2.4 * s + r * 0.4, pal, { life: 0.45 });
-    if (big) shockRing(x, z, 3.4 * s + r * 0.5, pal, { life: 0.6, c2: 1, op: 0.6 });
+    const pal = K.pal, Sx = SCH[K.sch], s = clamp(r / 1.4, 0.75, 1.3) * (big ? 1.15 : 1);
+    /* 淡色系(塔羅的粉紫、白色系)的火球很容易變成一大片白霧,透明度跟著顏色亮度往下調 */
+    const lum = (K.lum != null) ? K.lum : (K.lum = (() => { const c = col3(pal[0]); return 0.3 * c.r + 0.59 * c.g + 0.11 * c.b; })());
+    const pale = lum > 0.62 ? clamp(1 - (lum - 0.62) * 1.6, 0.5, 1) : 1, rr = Math.min(r, 3);
+    boom(x, 0.6 * s, z, 1.6 * s, pal, { life: 0.55, op: 0.85 * pale });
+    boom(x + rand(-0.3, 0.3), 0.45 * s, z + rand(-0.3, 0.3), 1.1 * s, pal, { life: 0.45, c2: 1, op: 0.7 * pale });
+    shockRing(x, z, 2.2 * s + rr * 0.4, pal, { life: 0.45, op: pale });
+    if (big) shockRing(x, z, 3.0 * s + rr * 0.5, pal, { life: 0.55, c2: 1, op: 0.5 * pale });
     if (big || K.combo) rays(x, 0.9, z, 2.4 * s, pal, { life: 0.3, n: 8 + (K.combo ? 4 : 0), op: 0.5 });
-    circle(x, z, 0.9 * s + r * 0.35, pal, { motif: Sx.m, n: 6, g: 10, life: 0.7, tin: 0.08, spin: 2 });
+    circle(x, z, 0.9 * s + rr * 0.35, pal, { motif: Sx.m, n: 6, g: 10, life: 0.7, tin: 0.08, spin: 2 });
     burst({ x, y: 0.5, z, n: (big ? 120 : 75) * s, mode: 'sphere', sp: [3, 9 * s], life: [0.3, 0.8], size: [0.1, 0.24], c1: pal[0], c2: pal[1], mix: 0.8, drag: 2.4, grav: 3.5, kind: Sx.k[0] });
     burst({ x, y: 0.3, z, n: 40 * s, mode: 'ring', sp: [4, 7 * s], life: [0.25, 0.5], size: [0.22, 0.42], c1: pal[0], c2: pal[1], drag: 3.5, kind: Sx.k[1] });
     burst({ x, y: 0.2, z, n: 24 * s, mode: 'up', r: 0.8 * s, sp: [2, 5], life: [0.6, 1.1], size: [0.06, 0.14], c1: pal[2], c2: pal[1], drag: 0.8, grav: -0.4, kind: 2 });
     wave(x, z, big ? 0.45 : 0.3, 0.2, 0.42);
     skPulse(pal, big ? 0.3 : 0.22);
   };
+  /* 舊特效在大範圍招式會鋪出整片發亮的地面貼圖、漩渦和光球,把畫面洗成一片白。
+     新特效層開著時(不是大招期間),把這些「會發光的大片東西」收小、調淡;深色的地面痕跡不動。 */
+  const skWashOn = () => { const G = V.G; return U.act <= 0 && !U.dead && G && G.opt && SK_ON[G.opt.school] && allowed(G); };
+  const capWrap = (name, fix) => {
+    const f = V[name];
+    if (typeof f !== 'function') return;
+    V[name] = function () {
+      const a = Array.prototype.slice.call(arguments);
+      if (skWashOn()) { const i = a.findIndex(v => v && typeof v === 'object'); if (i >= 0) { const o = fix(a[i]); if (o) a[i] = o; } }
+      return f.apply(this, a);
+    };
+  };
+  capWrap('mark', (o) => {
+    if (o.normal) return null;
+    const r = o.r || 1, al = o.alpha == null ? 1 : o.alpha;
+    if (o.map === 'swirl') return Object.assign({}, o, { r: Math.min(r, 2.6), alpha: al * 0.45 });
+    if (r > 3.2) return Object.assign({}, o, { r: 3.2 + (r - 3.2) * 0.3, alpha: al * 0.55 });
+    return null;
+  });
+  capWrap('nova', (o) => (o.r || 0) > 3.5 ? Object.assign({}, o, { r: 3.5 + (o.r - 3.5) * 0.3, op: (o.op == null ? 1 : o.op) * 0.6 }) : null);
+  capWrap('halo', (o) => (o.size || 0) > 3.2 ? Object.assign({}, o, { size: 3.2 + (o.size - 3.2) * 0.3 }) : null);
+  capWrap('decal', (o) => !o.normal && (o.r || 0) > 3.2 ? Object.assign({}, o, { r: 3.2 + (o.r - 3.2) * 0.3, alpha: (o.alpha == null ? 1 : o.alpha) * 0.55 }) : null);
+  capWrap('rays', (o) => (o.size || 0) > 3.2 ? Object.assign({}, o, { size: 3.2 + (o.size - 3.2) * 0.3, op: (o.op == null ? 1 : o.op) * 0.7 }) : null);
+  if (typeof V.flash === 'function') {       // 大顆的閃光貼片:收小
+    const origFlash = V.flash;
+    V.flash = function (x, y, z, color, size, life, tex) {
+      if (size > 3 && skWashOn()) size = 3 + (size - 3) * 0.35;
+      return origFlash.call(this, x, y, z, color, size, life, tex);
+    };
+  }
+  if (typeof V.screen === 'function') {      // 整個畫面加亮的閃光:新層開著時減半
+    const origScreen = V.screen;
+    V.screen = function (color, op, life, o) {
+      if (o && o.add && skWashOn()) op = op * 0.5;
+      return origScreen.call(this, color, op, life, o);
+    };
+  }
   const skLast = {};
   let skPend = [];
   const skTrails = new Map();
