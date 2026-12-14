@@ -1117,7 +1117,7 @@
   const WEAK = { blizzard: 1, nirvana: 1, tKarma: 1, tSupernova: 1, iDual: 1, iLiangyi: 1, iThunder: 1, gzQiEarth: 1, gzQiHuman: 1, gzSanMetal: 1, alOpus: 1 };
   const HARD = { tSupernova: 0.05, gzQiHuman: 0.12, gzSanMetal: 0.12 };
   U.orig = 0;
-  const tmpC = new THREE.Color();
+  let tmpC = null;   // three.js 用到才載入,第一次用時再建
   const tame = (obj) => {
     const f = U.tameF, tint = col3(U.tamePal[0]);
     if (obj._tamed && !obj.material) return;
@@ -1138,7 +1138,7 @@
           ['uOp', 'uF', 'uFlash'].forEach(n => { if (u[n] && typeof u[n].value === 'number') { m._tU[n] = u[n].value; u[n].value *= f; } });
           ['uH', 'uC'].forEach(n => { const c = u[n] && u[n].value; if (c && c.isColor && c.r + c.g + c.b > 2.3) { m._tU[n] = c.getHex(); c.lerp(tint, 0.55); } });
         }
-        if (m.color && m.color.r + m.color.g + m.color.b > 2.3) { m._tC = m.color.getHex(); tmpC.copy(m.color).lerp(tint, 0.55); m.color.copy(tmpC); }
+        if (m.color && m.color.r + m.color.g + m.color.b > 2.3) { m._tC = m.color.getHex(); (tmpC = tmpC || new THREE.Color()).copy(m.color).lerp(tint, 0.55); m.color.copy(tmpC); }
       };
       o.onAfterRender = function (r, sc, cam, g, m) {
         if (m && m._tO != null) {

@@ -77,7 +77,7 @@
   flex-wrap: wrap;
   gap: 4px;
   background: var(--paper-shadow);
-  border-radius: var(--r-card);
+  border-radius: var(--r-tile);
   padding: 4px;
 }
 
