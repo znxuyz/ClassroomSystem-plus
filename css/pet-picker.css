@@ -70,12 +70,14 @@
 
 /* ---------- 系列分頁(先選系列,再選一隻) ----------
    跟排行榜「個人 / 小組」同一種分段切換:一條淺底,選到的那一格浮起來 */
+/* 十個系列:一格一格照字的長度排、排不下就換行(固定欄數的話,
+   手機上不是字被切掉就是排成五列) */
 .pet-series-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   background: var(--paper-shadow);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-card);
   padding: 4px;
 }
 
@@ -109,11 +111,8 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* 手機:四格排不下,改 2×2,外框跟著從膠囊改成圓角方塊(內圓角 = 外 12 − 內距 4) */
-@media (max-width: 480px) {
-  .pet-series-tabs { grid-template-columns: repeat(2, 1fr); border-radius: var(--r-card); }
-  .pet-series-tab { border-radius: var(--r-tile); }
-}
+/* 一格的寬度跟著字走;兩列以上時每一列撐滿(flex-grow),不會右邊空一截 */
+.pet-series-tabs > .pet-series-tab { flex: 1 1 auto; white-space: nowrap; }
 
 .pet-series-count {
   font-size: 11px;

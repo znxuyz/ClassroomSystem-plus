@@ -1174,8 +1174,4 @@ body.arc-open { overflow: hidden; }
 }
 
 /* 成就頁的分類(學園 / 遊戲大廳):跟守護獸系列同一種分段切換,只有兩格 */
-.ach-cat-tabs { grid-template-columns: repeat(2, 1fr); max-width: 360px; margin-bottom: 14px; }
-@media (max-width: 480px) {
-  .ach-cat-tabs { border-radius: var(--r-pill); }
-  .ach-cat-tabs .pet-series-tab { border-radius: var(--r-pill); }
-}
+.ach-cat-tabs { display: grid; grid-template-columns: repeat(2, 1fr); max-width: 360px; margin-bottom: 14px; border-radius: var(--r-pill); }
