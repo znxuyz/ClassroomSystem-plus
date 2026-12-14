@@ -89,7 +89,7 @@
 }
 .hud-class-switch option { color: var(--ink); }
 .hud-name { font-size: 15px; font-weight: 600; }
-.hud-pet { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+.hud-pet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-top: 6px; }
 .hud-pet-name { font-size: 17px; font-weight: 700; }
 .hud-stage { font-size: 11px; opacity: .8; letter-spacing: .08em; }
 .hud-bar {
@@ -464,7 +464,7 @@ a.room-mail:focus-visible {
   .hud-card { min-width: 0; padding: 8px 6px; text-align: center; }
   .hud-who, .hud-pet, .hud-points { display: block; }
   .hud-class, .hud-stage, .hud-xp, .hud-points span,
-  .hud-pet-name, .hud-class-switch { display: none; }
+  .hud-pet-name, .hud-class-switch, .hud-rename { display: none; }
   .hud-name { font-size: 11px; }
   .hud-points { margin-top: 6px; padding-top: 6px; }
   .hud-points strong { font-size: 16px; }
