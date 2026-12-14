@@ -457,6 +457,59 @@
   line-height: 1.7;
 }
 
+/* 搶地規則一句話:一直看得到,不必打開「規則」才知道
+   要在幾秒內湊幾分、沒湊滿會歸零 */
+.war-rule-line {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  background: var(--paper-warm);
+  border-radius: var(--r-tile);
+  padding: 6px 10px;
+  margin-top: 6px;
+}
+
+.war-rule-line strong { color: var(--ink); }
+
+/* 我們組正在搶的地:分數與倒數 */
+.war-battles {
+  margin-top: 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-tile);
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.war-battles-title {
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.war-battle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 3px 0;
+}
+
+.war-battle-row + .war-battle-row { border-top: 1px dashed var(--hairline); }
+
+.war-battle-who { font-weight: 700; color: var(--ink); }
+
+.war-battle-pts { color: var(--ink-soft); }
+
+.war-battle-clock {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--sunset);
+  white-space: nowrap;
+}
+
+.war-battles-more { font-size: 11px; color: var(--ink-muted); }
+
 .war-legend {
   font-size: 11px;
   color: var(--ink-muted);

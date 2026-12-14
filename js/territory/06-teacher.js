@@ -347,7 +347,7 @@ async function applyLiveSettings() {
       `這次調整會影響整場戰況的重新計算,所以會先把目前的地圖鎖成快照。\n\n` +
       `· 已經打下來的地維持不變\n` +
       `· 作答紀錄不會被刪,舊題目不會重新開放\n` +
-      (inBattle > 0 ? `· 目前有 ${inBattle} 格正在交戰,會重新開始累積\n` : '') +
+      (inBattle > 0 ? `· 目前有 ${inBattle} 格正在交戰,累積的分數和剩下的時間都會保留,時間到時用新的門檻判定\n` : '') +
       `· 新的設定從現在開始生效\n\n要套用嗎?`)) return;
 
   try {
@@ -357,11 +357,7 @@ async function applyLiveSettings() {
       /* 鎖住現況:存成快照,並把壓縮點推到最後一筆事件。
          舊紀錄不刪 —— 刪了「誰答過哪一題」就跟著消失,舊題目會重新開放。
          不讀就等於不算,效果一樣,而且順便省下大家的讀取量。 */
-      merged.snapshot = Territory.snapshotOf(TerritoryGame.map);
-      merged.battles = Territory.battlesOf(TerritoryGame.map);
-      merged.compactedAt = TerritoryGame.events.length
-        ? TerritoryGame.events[TerritoryGame.events.length - 1].at
-        : (c.compactedAt || 0);
+      Object.assign(merged, TerritoryGame.compaction());
     }
     await Cloud.saveTerritoryConfig(state.classId, merged);
 
@@ -549,12 +545,8 @@ async function compactTerritory() {
     toast('壓縮中…');
     await Cloud.saveTerritoryConfig(state.classId, {
       ...c,
-      snapshot: Territory.snapshotOf(TerritoryGame.map),
-      battles: Territory.battlesOf(TerritoryGame.map),
-      // 壓縮點用最後一筆事件的時間,不是現在 —— 否則這一瞬間剛寫進來的會被跳過
-      compactedAt: TerritoryGame.events.length
-        ? TerritoryGame.events[TerritoryGame.events.length - 1].at
-        : (c.compactedAt || 0)
+      // 用壓縮點那一刻的伺服器時間重播,不受這台電腦時鐘快慢影響(見 TerritoryGame.compaction)
+      ...TerritoryGame.compaction()
     });
     toast(`✦ 已壓縮 ${n} 筆戰況`);
   } catch (e) {

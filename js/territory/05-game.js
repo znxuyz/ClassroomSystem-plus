@@ -96,7 +96,14 @@ const TerritoryGame = {
     const watching = hasGame && (this.isTeacherSide() || this._live);
 
     this._stream('unsubEvents', watching,
-      () => Cloud.watchTerritoryEvents(cid, list => { this.events = list; this.rebuild(); }, since),
+      () => {
+        this._seen = null;            // 重接之後第一包是舊事件,不能拿來對時
+        return Cloud.watchTerritoryEvents(cid, list => {
+          this.noteServerTime(list);
+          this.events = list;
+          this.rebuild();
+        }, since);
+      },
       () => { this.events = []; });
 
     /* 嘗試紀錄是所有集合裡最大的一份(每點開一題就一筆,換題、答對的
@@ -143,9 +150,44 @@ const TerritoryGame = {
     resetMapAnimState();
   },
 
+  /* ---------- 伺服器時間 ----------
+     爭奪的 90 秒是用伺服器時間算的(事件的 at 由伺服器蓋章),
+     但每台電腦自己的時鐘可能快或慢好幾十秒。用本機時間去判斷
+     「爭奪結束了沒」,快的那台就會提早把爭奪收掉,分數看起來歸零。
+
+     對時的方法:新事件一送到,它的伺服器時間減掉本機收到的時間,
+     就是「伺服器比本機快多少」再扣掉網路延遲。延遲只會讓差值變小,
+     所以取看過的最大值,就是最接近真實的估計。
+     只算新進來的事件 —— 一連上時收到的那一包是早就寫好的舊事件,
+     拿來算會差好幾分鐘。 */
+  _offset: 0,
+  _synced: false,
+  _seen: null,
+
+  now() { return Date.now() + this._offset; },
+
+  noteServerTime(list) {
+    const t = Date.now();
+    if (!this._seen) {
+      this._seen = new Set(list.map(e => e.id));
+      return;
+    }
+    let best = null;
+    list.forEach(e => {
+      if (this._seen.has(e.id)) return;
+      this._seen.add(e.id);
+      const d = e.at - t;
+      if (best === null || d > best) best = d;
+    });
+    if (best === null) return;
+    // 第一個樣本直接採用;之後只往大的方向修(延遲只會讓估計偏小)
+    if (!this._synced || best > this._offset) this._offset = best;
+    this._synced = true;
+  },
+
   rebuild() {
     if (!this.config) { this.map = {}; return; }
-    const r = Territory.replay(this.config, this.events, Date.now(), this.attempts,
+    const r = Territory.replay(this.config, this.events, this.now(), this.attempts,
                                this.fails, this.shielded);
     this.map = r.map;
     this.log = r.log;
@@ -164,7 +206,7 @@ const TerritoryGame = {
     if (!this.isTeacherSide() || !this._cid) return;
     if (!this.config || (this.config.wrongPenalty || 0) <= 0) return;
 
-    Territory.failedAttempts(this.config, this.events, this.attempts, Date.now(), this.fails)
+    Territory.failedAttempts(this.config, this.events, this.attempts, this.now(), this.fails)
       .forEach(f => {
         if (this.fails[f.id] || this._written.has(f.id)) return;
         this._written.add(f.id);
@@ -201,23 +243,42 @@ const TerritoryGame = {
     if (this.events.length < this.COMPACT_AT) return;
     if (Date.now() - (this._lastCompact || 0) < this.COMPACT_COOLDOWN) return;
 
-    /* 壓縮點用「最後一筆被納入快照的事件」的時間,不是現在 ——
-       用現在的話,這一瞬間剛寫進來的事件會被跳過,那一格就不見了。 */
-    const since = this.events[this.events.length - 1].at;
     this._lastCompact = Date.now();
     const n = this.events.length;
 
-    Cloud.saveTerritoryConfig(this._cid, {
-      ...c,
-      snapshot: Territory.snapshotOf(this.map),
-      battles: Territory.battlesOf(this.map),
-      compactedAt: since
-    }).then(() => {
+    Cloud.saveTerritoryConfig(this._cid, { ...c, ...this.compaction() }).then(() => {
       console.info(`[蜂巢戰紀] 已自動壓縮 ${n} 筆戰況,之後只讀新的`);
     }).catch(e => {
       console.warn('[蜂巢戰紀] 自動壓縮失敗:', e.message);
       this._lastCompact = 0;        // 失敗就讓它下次再試
     });
+  },
+
+  /* 壓縮要存的三樣東西:快照、打到一半的爭奪、壓縮點。
+
+     壓縮點用「最後一筆被納入快照的事件」的時間,不是現在 ——
+     用現在的話,這一瞬間剛寫進來的事件會被跳過,那一格就不見了。
+
+     快照也必須是「在壓縮點那一刻」的戰況,不能直接拿畫面上的地圖:
+     畫面上的地圖是用這台電腦的時鐘重播的。老師電腦時鐘快一分鐘,
+     還在 90 秒裡的爭奪就會被提早判定結束、沒湊滿的分數被丟掉,
+     而且這個結果被寫進快照,全班都跟著歸零 —— 學生之後再答對,
+     只能從 0 重新開一場。所以這裡用伺服器的壓縮點時間重播一次,
+     而且只放壓縮點以前的失手紀錄,之後的那幾筆壓縮完還會再讀到。 */
+  compaction() {
+    const c = this.config;
+    const evs = this.events;
+    const since = evs.length ? evs[evs.length - 1].at : (c.compactedAt || 0);
+    const upTo = x => x && x.at <= since;
+    const fails = {};
+    Object.entries(this.fails || {}).forEach(([k, f]) => { if (upTo(f)) fails[k] = f; });
+    const r = Territory.replay(c, evs, since, (this.attempts || []).filter(upTo),
+                               fails, this.shielded);
+    return {
+      snapshot: Territory.snapshotOf(r.map),
+      battles: Territory.battlesOf(r.map),
+      compactedAt: since
+    };
   },
 
   myTargets(groupIdx) {
