@@ -57,7 +57,7 @@ const PetEngine = {
   },
 
   /* 選守護獸的畫面(老師幫學生選的彈窗、學生自己選,兩邊共用)。
-     一次擺 44 隻太多,所以先選系列(上面一排分頁)、再選這個系列裡的一隻。
+     一次擺 120 隻太多,所以先選系列(上面一排分頁)、再選這個系列裡的一隻。
      卡片放守護神獸那一階的圖 —— 讓孩子看到牠最後會長成什麼樣子;圖載不到就用 emoji。
      pickFn / seriesFn 是點下去要呼叫的函式名稱(字串),例如 'StudentApp.pickPet' */
   pickerHtml(selectedId, seriesId, pickFn, seriesFn) {

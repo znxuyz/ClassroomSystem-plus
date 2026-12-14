@@ -1,5 +1,5 @@
 /* ============================================
-   守護獸資料:先分系列,選的時候先選系列再選物種(一次擺 44 隻太多)
+   守護獸資料:先分系列,選的時候先選系列再選物種(一次擺 120 隻太多)
    新增物種:assets/pets/ 放好四張圖(去背工具 tools/clean-pet.py)→ 這裡加一行 → STAGE_ICONS 加一行。
    prompt 與檔名:docs/守護獸生成prompt.md
 ============================================ */
@@ -7,19 +7,31 @@ const PET_SERIES = [
   { id: 'taiwan',  name: '台灣特有種', desc: '牠們都是台灣特有種,真實住在這座島上。' },
   { id: 'china',   name: '中國神話',   desc: '古書裡記載的神獸,守護四方、帶來好運。' },
   { id: 'greek',   name: '希臘神話',   desc: '希臘英雄故事裡的奇幻生物。' },
-  { id: 'western', name: '歐美傳說',   desc: '歐洲和美洲流傳的神祕生物。' }
+  { id: 'western', name: '歐美傳說',   desc: '歐洲和美洲流傳的神祕生物。' },
+  { id: 'cthulhu', name: '克蘇魯神話', desc: '從深海與星空來的古神,其實很可愛。' },
+  { id: 'norse',   name: '北歐神話',   desc: '世界樹上下的神獸,陪著北歐眾神冒險。' },
+  { id: 'paleo',   name: '古生物',     desc: '很久很久以前真的活在地球上的生物。' },
+  { id: 'element', name: '元素精靈',   desc: '火、水、風、土……每一種元素都有一位精靈。' },
+  { id: 'zodiac',  name: '星座守護獸', desc: '十二星座各有一位守護獸,找找你的星座。' },
+  { id: 'flower',  name: '花之精靈',   desc: '花朵變成的小動物,一年四季輪流開。' }
 ];
 
 /* 遊戲大廳裡,同一個系列的守護獸拿到同一種開局加成。
    放在這裡(而不是 js/arcade/)是因為選守護獸的畫面要先讀得到 ——
    孩子選系列的時候就看得到「在秘儀地城裡有什麼加成」。
-   四個系列各加一種不同的屬性,強度刻意拉平:沒有哪一系是「選錯了」。
+   十個系列各加一種不同的屬性,強度刻意拉平:沒有哪一系是「選錯了」。
    mod 的鍵對到 ARC_STATS(js/arcade/01-data.js)。 */
 const PET_SERIES_GAME = {
   taiwan:  { game: '秘儀地城', name: '山林韌性', text: '生命上限 +15',       mod: { Max_HP: 15 } },
   china:   { game: '秘儀地城', name: '天機',     text: '預知接下來 2 張牌,每層可免費重洗手牌 1 次', mod: { Foresight: 2, Free_Reroll: 1 } },
   greek:   { game: '秘儀地城', name: '英雄之力', text: '所有傷害 +8%',       mod: { Base_Attack_Multiplier: 0.08 } },
-  western: { game: '秘儀地城', name: '古老魔法', text: '爆擊率 +6%',         mod: { Crit_Rate: 0.06 } }
+  western: { game: '秘儀地城', name: '古老魔法', text: '爆擊率 +6%',         mod: { Crit_Rate: 0.06 } },
+  cthulhu: { game: '秘儀地城', name: '不可名狀', text: '控制效果時間 +25%', mod: { CC_Duration_Multiplier: 0.25 } },
+  norse:   { game: '秘儀地城', name: '狂戰之血', text: '爆擊傷害 +30%',     mod: { Crit_Damage: 0.3 } },
+  paleo:   { game: '秘儀地城', name: '遠古甲殼', text: '每層開頭護盾 +20',  mod: { startShield: 20 } },
+  element: { game: '秘儀地城', name: '元素調和', text: '受到的元素傷害 -15%', mod: { Elemental_Resistance: 0.15 } },
+  zodiac:  { game: '秘儀地城', name: '星軌',     text: '每層開頭能量 +30',  mod: { startEnergy: 30 } },
+  flower:  { game: '秘儀地城', name: '花之輕步', text: '移動速度 +10%、地形持續時間 +15%', mod: { Move_Speed: 0.5, Terrain_Duration_Multiplier: 0.15 } }
 };
 
 const PET_SPECIES = [
@@ -69,7 +81,89 @@ const PET_SPECIES = [
   { id: 'nessie',   series: 'western', name: '尼斯水怪', icon: '🦕', desc: '湖裡的神祕長頸怪' },
   { id: 'carbuncle', series: 'western', name: '卡邦克爾', icon: '💎', desc: '額頭有紅寶石的小獸' },
   { id: 'bigfoot',  series: 'western', name: '大腳怪',   icon: '🦍', desc: '森林裡的大腳毛怪' },
-  { id: 'cockatrice', series: 'western', name: '雞蛇',   icon: '🐓', desc: '公雞和龍的混合體' }
+  { id: 'cockatrice', series: 'western', name: '雞蛇',   icon: '🐓', desc: '公雞和龍的混合體' },
+  { id: 'faerie',   series: 'western', name: '精靈龍',   icon: '🧚', desc: '有蝴蝶翅膀的小小龍' },
+  { id: 'selkie',   series: 'western', name: '塞爾凱',   icon: '🦭', desc: '脫下海豹皮就變成人' },
+  { id: 'gargoyle', series: 'western', name: '石像鬼',   icon: '🗿', desc: '屋頂上守夜的石像' },
+  { id: 'kelpie',   series: 'western', name: '凱爾派',   icon: '🐎', desc: '水草鬃毛的水中馬' },
+
+  { id: 'cthulhu',  series: 'cthulhu', name: '克蘇魯',       icon: '🐙', desc: '沉睡在海底城市的古神' },
+  { id: 'shoggoth', series: 'cthulhu', name: '修格斯',       icon: '🫧', desc: '會變形的黏黏果凍' },
+  { id: 'deepone',  series: 'cthulhu', name: '深潛者',       icon: '🐸', desc: '住在深海的魚人' },
+  { id: 'migo',     series: 'cthulhu', name: '米戈',         icon: '🍄', desc: '從冥王星飛來的蕈菇' },
+  { id: 'elderthing', series: 'cthulhu', name: '古老者',     icon: '⭐', desc: '星形頭的遠古學者' },
+  { id: 'nightgaunt', series: 'cthulhu', name: '夜魘',       icon: '🦇', desc: '沒有臉的夜之飛行者' },
+  { id: 'yith',     series: 'cthulhu', name: '伊斯人',       icon: '🐚', desc: '穿越時間的圖書館員' },
+  { id: 'ulthar',   series: 'cthulhu', name: '烏撒之貓',     icon: '🐈‍⬛', desc: '夢境裡守護的貓' },
+  { id: 'hastur',   series: 'cthulhu', name: '哈斯塔',       icon: '👑', desc: '披著黃色斗篷的王' },
+  { id: 'byakhee',  series: 'cthulhu', name: '拜亞基',       icon: '🪽', desc: '在星星之間飛行' },
+  { id: 'tindalos', series: 'cthulhu', name: '廷達羅斯獵犬', icon: '🔷', desc: '從角落鑽出來的獵犬' },
+  { id: 'zoog',     series: 'cthulhu', name: '祖格',         icon: '🐭', desc: '夢境森林的小老鼠' },
+
+  { id: 'fenrir',   series: 'norse', name: '芬里爾',     icon: '🐺', desc: '越長越大的巨狼' },
+  { id: 'sleipnir', series: 'norse', name: '斯雷普尼爾', icon: '🐴', desc: '奧丁的八足神駒' },
+  { id: 'jormungandr', series: 'norse', name: '耶夢加得', icon: '🐍', desc: '繞住世界的大海蛇' },
+  { id: 'ratatoskr', series: 'norse', name: '拉塔托斯克', icon: '🐿️', desc: '在世界樹上跑來跑去傳話' },
+  { id: 'huginn',   series: 'norse', name: '奧丁的渡鴉', icon: '🐦‍⬛', desc: '每天飛遍世界帶回消息' },
+  { id: 'tanngrisnir', series: 'norse', name: '索爾的山羊', icon: '🐐', desc: '幫雷神拉戰車' },
+  { id: 'nidhogg',  series: 'norse', name: '尼德霍格',   icon: '🐉', desc: '啃咬世界樹根的黑龍' },
+  { id: 'eikthyrnir', series: 'norse', name: '埃克休尼爾', icon: '🦌', desc: '角上流出河水的雄鹿' },
+  { id: 'gullinbursti', series: 'norse', name: '古林博斯帝', icon: '🐗', desc: '金色鬃毛會發光的野豬' },
+  { id: 'freyjacats', series: 'norse', name: '芙蕾雅的貓', icon: '🐈', desc: '幫女神拉車的森林貓' },
+  { id: 'audhumla', series: 'norse', name: '奧德姆拉',   icon: '🐄', desc: '世界最初的大母牛' },
+  { id: 'vidofnir', series: 'norse', name: '維德佛尼爾', icon: '🐓', desc: '站在世界樹頂的金雞' },
+
+  { id: 'trex',     series: 'paleo', name: '暴龍',     icon: '🦖', desc: '最有名的大肉食恐龍' },
+  { id: 'triceratops', series: 'paleo', name: '三角龍', icon: '🦏', desc: '頭上有三支角' },
+  { id: 'stegosaurus', series: 'paleo', name: '劍龍', icon: '🦕', desc: '背上一排骨板' },
+  { id: 'pteranodon', series: 'paleo', name: '無齒翼龍', icon: '🪶', desc: '會飛的大翼龍' },
+  { id: 'ankylosaurus', series: 'paleo', name: '甲龍', icon: '🛡️', desc: '尾巴有大骨鎚' },
+  { id: 'mammoth',  series: 'paleo', name: '長毛象',   icon: '🦣', desc: '冰河時期的毛毛大象' },
+  { id: 'smilodon', series: 'paleo', name: '劍齒虎',   icon: '🐯', desc: '兩根長長的大牙' },
+  { id: 'ammonite', series: 'paleo', name: '菊石',     icon: '🐚', desc: '螺旋殼的古代海洋生物' },
+  { id: 'brachiosaurus', series: 'paleo', name: '腕龍', icon: '🦒', desc: '脖子長到樹頂' },
+  { id: 'velociraptor', series: 'paleo', name: '迅猛龍', icon: '🦎', desc: '跑得很快的聰明獵手' },
+  { id: 'megalodon', series: 'paleo', name: '巨齒鯊',  icon: '🦈', desc: '史上最大的鯊魚' },
+  { id: 'dodo',     series: 'paleo', name: '渡渡鳥',   icon: '🐦', desc: '不會飛的胖胖鳥' },
+
+  { id: 'salamander', series: 'element', name: '火精靈', icon: '🔥', desc: '尾巴燒著小火焰' },
+  { id: 'undine',   series: 'element', name: '水精靈',   icon: '💧', desc: '水滴做成的精靈' },
+  { id: 'sylph',    series: 'element', name: '風精靈',   icon: '🍃', desc: '乘著風飛翔' },
+  { id: 'gnome',    series: 'element', name: '土精靈',   icon: '🪨', desc: '住在地底的小工匠' },
+  { id: 'raiju',    series: 'element', name: '雷精靈',   icon: '⚡', desc: '跟著閃電一起落下' },
+  { id: 'frost',    series: 'element', name: '冰精靈',   icon: '❄️', desc: '摸起來涼涼的' },
+  { id: 'lumen',    series: 'element', name: '光精靈',   icon: '✨', desc: '照亮黑暗的小光點' },
+  { id: 'umbra',    series: 'element', name: '闇精靈',   icon: '🌑', desc: '躲在影子裡的害羞精靈' },
+  { id: 'steel',    series: 'element', name: '鋼精靈',   icon: '⚙️', desc: '亮晶晶的金屬身體' },
+  { id: 'cosmo',    series: 'element', name: '星精靈',   icon: '🌟', desc: '身上有一片星空' },
+  { id: 'dream',    series: 'element', name: '夢精靈',   icon: '💤', desc: '晚上帶來好夢' },
+  { id: 'venom',    series: 'element', name: '毒精靈',   icon: '☠️', desc: '看起來可怕其實很溫柔' },
+
+  { id: 'aries',    series: 'zodiac', name: '牡羊座', icon: '♈', desc: '3/21–4/19,勇敢衝第一' },
+  { id: 'taurus',   series: 'zodiac', name: '金牛座', icon: '♉', desc: '4/20–5/20,穩重可靠' },
+  { id: 'gemini',   series: 'zodiac', name: '雙子座', icon: '♊', desc: '5/21–6/21,點子最多' },
+  { id: 'cancer',   series: 'zodiac', name: '巨蟹座', icon: '♋', desc: '6/22–7/22,最會照顧人' },
+  { id: 'leo',      series: 'zodiac', name: '獅子座', icon: '♌', desc: '7/23–8/22,天生的領袖' },
+  { id: 'virgo',    series: 'zodiac', name: '處女座', icon: '♍', desc: '8/23–9/22,細心又整齊' },
+  { id: 'libra',    series: 'zodiac', name: '天秤座', icon: '♎', desc: '9/23–10/23,公平的和事佬' },
+  { id: 'scorpio',  series: 'zodiac', name: '天蠍座', icon: '♏', desc: '10/24–11/22,神祕又專注' },
+  { id: 'sagittarius', series: 'zodiac', name: '射手座', icon: '♐', desc: '11/23–12/21,愛冒險' },
+  { id: 'capricorn', series: 'zodiac', name: '摩羯座', icon: '♑', desc: '12/22–1/19,一步一步往上爬' },
+  { id: 'aquarius', series: 'zodiac', name: '水瓶座', icon: '♒', desc: '1/20–2/18,與眾不同' },
+  { id: 'pisces',   series: 'zodiac', name: '雙魚座', icon: '♓', desc: '2/19–3/20,溫柔愛幻想' },
+
+  { id: 'blossom',  series: 'flower', name: '櫻花兔',     icon: '🌸', desc: '春天櫻花樹下的兔子' },
+  { id: 'bellflower', series: 'flower', name: '桔梗貓',   icon: '🪻', desc: '戴著桔梗花的小貓' },
+  { id: 'sunflower', series: 'flower', name: '向日葵倉鼠', icon: '🌻', desc: '永遠面向太陽' },
+  { id: 'lavender', series: 'flower', name: '薰衣草羊',   icon: '💜', desc: '身上香香的小羊' },
+  { id: 'rose',     series: 'flower', name: '玫瑰狐',     icon: '🌹', desc: '尾巴是一朵玫瑰' },
+  { id: 'lotus',    series: 'flower', name: '睡蓮鴨',     icon: '🪷', desc: '坐在睡蓮上的小鴨' },
+  { id: 'hydrangea', series: 'flower', name: '繡球蝸牛',  icon: '🐌', desc: '殼上開滿繡球花' },
+  { id: 'plum',     series: 'flower', name: '梅花鶴',     icon: '🏵️', desc: '冬天開梅花的鶴' },
+  { id: 'tulip',    series: 'flower', name: '鬱金香刺蝟', icon: '🌷', desc: '刺是一片片花瓣' },
+  { id: 'lily',     series: 'flower', name: '百合天鵝',   icon: '🦢', desc: '百合花一樣潔白' },
+  { id: 'dandelion', series: 'flower', name: '蒲公英小雞', icon: '🐥', desc: '一吹就飄起來' },
+  { id: 'morningglory', series: 'flower', name: '牽牛花蜂鳥', icon: '🐦', desc: '早上最早起床' }
 ];
 
 const STAGE_NAMES = ['靈卵', '幼獸', '成獸', '守護神獸'];

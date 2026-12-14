@@ -272,7 +272,7 @@ chibi Formosan macaque, compact round build, warm grey-brown fur, unmistakable p
 chibi sage monkey deity, larger wise evolved form, fur glowing silver-gold, pink face radiating warm light, third eye opening on forehead with white light, sacred peaches and scroll orbit it, flower storm surrounds body, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 台灣雲豹 `leopard` 
+### 台灣雲豹 `leopard` (已在系統裡)
 
 **靈卵** → `leopard-egg.png`
 
@@ -298,7 +298,7 @@ chibi young adult Formosan clouded leopard, pale tawny-grey fur with large dark 
 chibi mythical evolved Formosan clouded leopard, pale tawny-grey fur with large dark cloud-shaped blotches, very long thick tail, long upper fangs that look cute, larger majestic legendary form, silver moon collar, misty mountain cloud energy, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 台灣長鬃山羊 `serow` 
+### 台灣長鬃山羊 `serow` (已在系統裡)
 
 **靈卵** → `serow-egg.png`
 
@@ -324,7 +324,7 @@ chibi young adult Formosan serow, dark brown goat with short pointed black horns
 chibi mythical evolved Formosan serow, dark brown goat with short pointed black horns, shaggy mane on the neck, pale throat patch, larger majestic legendary form, golden horn caps, rocky cliff crystals and mountain wind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 黑面琵鷺 `spoonbill`  🟦深藍底
+### 黑面琵鷺 `spoonbill` (已在系統裡) 🟦深藍底
 
 **靈卵** → `spoonbill-egg.png`
 
@@ -350,7 +350,7 @@ chibi young adult black-faced spoonbill, white feathers, black spoon-shaped bill
 chibi mythical evolved black-faced spoonbill, white feathers, black spoon-shaped bill and black face, golden-yellow crest in breeding season, larger majestic legendary form, golden crest crown, wetland water ripples and sunset glow, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 台灣白海豚 `dolphin`  🟦深藍底
+### 台灣白海豚 `dolphin` (已在系統裡) 🟦深藍底
 
 **靈卵** → `dolphin-egg.png`
 
@@ -380,7 +380,7 @@ chibi mythical evolved Taiwanese humpback dolphin, pastel pink and white skin wi
 
 ## 中國神話
 
-### 麒麟 `qilin` 
+### 麒麟 `qilin` (已在系統裡)
 
 **靈卵** → `qilin-egg.png`
 
@@ -406,7 +406,7 @@ chibi young adult Chinese qilin, deer-like body covered in small golden-orange s
 chibi mythical evolved Chinese qilin, deer-like body covered in small golden-orange scales, one short antler-horn, flowing cream mane, flame-tipped tail, small hooves, larger majestic legendary form, red-and-gold ceremonial armor, holy golden clouds and soft flames, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 鳳凰 `fenghuang` 
+### 鳳凰 `fenghuang` (已在系統裡)
 
 **靈卵** → `fenghuang-egg.png`
 
@@ -432,7 +432,7 @@ chibi young adult Chinese fenghuang phoenix chick, crimson and gold plumage, thr
 chibi mythical evolved Chinese fenghuang phoenix chick, crimson and gold plumage, three-feather crest, long tail feathers with orange and violet eye-spots, larger majestic legendary form, golden feather crown, rising sunfire wings, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 貔貅 `pixiu` 
+### 貔貅 `pixiu` (已在系統裡)
 
 **靈卵** → `pixiu-egg.png`
 
@@ -458,7 +458,7 @@ chibi young adult Chinese pixiu, plump lion-like body, two small curled horns, c
 chibi mythical evolved Chinese pixiu, plump lion-like body, two small curled horns, curly mane, stubby wings on the back, round belly, deep indigo fur with gold accents, larger majestic legendary form, gold coins orbiting around it, gold chest armor, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 九尾狐 `ninetail`  🟦深藍底
+### 九尾狐 `ninetail` (已在系統裡) 🟦深藍底
 
 **靈卵** → `ninetail-egg.png`
 
@@ -484,7 +484,7 @@ chibi young adult Chinese nine-tailed fox, snow-white fur with pink-violet tips,
 chibi mythical evolved Chinese nine-tailed fox, snow-white fur with pink-violet tips, 9 fluffy tails, larger majestic legendary form, nine fanned-out tails, floating blue-violet foxfire orbs, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 白澤 `baize`  🟦深藍底
+### 白澤 `baize` (已在系統裡) 🟦深藍底
 
 **靈卵** → `baize-egg.png`
 
@@ -510,7 +510,7 @@ chibi young adult Chinese baize, wise white lion-goat creature, two curled pale-
 chibi mythical evolved Chinese baize, wise white lion-goat creature, two curled pale-gold horns, flowing white mane, a small third-eye mark on the forehead, gentle scholarly look, larger majestic legendary form, floating ancient bamboo scrolls, golden wisdom light, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 獬豸 `xiezhi` 
+### 獬豸 `xiezhi` (已在系統裡)
 
 **靈卵** → `xiezhi-egg.png`
 
@@ -536,7 +536,7 @@ chibi young adult Chinese xiezhi, goat-like beast of justice, single straight ho
 chibi mythical evolved Chinese xiezhi, goat-like beast of justice, single straight horn, dark blue fur, cream beard and belly, determined eyes, larger majestic legendary form, golden judge's breastplate, shining horn, scales-of-justice light, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 年獸 `nian` 
+### 年獸 `nian` (已在系統裡)
 
 **靈卵** → `nian-egg.png`
 
@@ -562,7 +562,7 @@ chibi young adult Chinese Nian beast, round red lion-like body, single short hor
 chibi mythical evolved Chinese Nian beast, round red lion-like body, single short horn, fluffy golden mane, big toothy grin, not scary, larger majestic legendary form, gold Lunar New Year ornaments, red lanterns and firecracker sparkles, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 玄武 `xuanwu` 
+### 玄武 `xuanwu` (已在系統裡)
 
 **靈卵** → `xuanwu-egg.png`
 
@@ -588,7 +588,7 @@ chibi young adult Chinese xuanwu, small black-tortoise with a dark navy shell ca
 chibi mythical evolved Chinese xuanwu, small black-tortoise with a dark navy shell carved with gold patterns, a little friendly blue snake coiled around the shell, larger majestic legendary form, golden shell armor, swirling dark-blue water and rune circle, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 青龍 `qinglong` 
+### 青龍 `qinglong` (已在系統裡)
 
 **靈卵** → `qinglong-egg.png`
 
@@ -614,7 +614,7 @@ chibi young adult Chinese azure dragon, long serpentine body with sky-blue and d
 chibi mythical evolved Chinese azure dragon, long serpentine body with sky-blue and deep-blue scales, cream belly, small antlers, flowing white whiskers and mane, larger majestic legendary form, gold dragon pearl, swirling azure clouds and rain, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 白虎 `baihu`  🟦深藍底
+### 白虎 `baihu` (已在系統裡) 🟦深藍底
 
 **靈卵** → `baihu-egg.png`
 
@@ -640,7 +640,7 @@ chibi young adult Chinese white tiger cub, snow-white fur with soft grey stripes
 chibi mythical evolved Chinese white tiger cub, snow-white fur with soft grey stripes, the character 王 shaped stripes on the forehead, sky-blue eyes, larger majestic legendary form, silver-gold general's armor, autumn west-wind and metal glints, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 朱雀 `zhuque` 
+### 朱雀 `zhuque` (已在系統裡)
 
 **靈卵** → `zhuque-egg.png`
 
@@ -666,7 +666,7 @@ chibi young adult Chinese vermilion bird, sleek vermilion-red plumage, golden fl
 chibi mythical evolved Chinese vermilion bird, sleek vermilion-red plumage, golden flame-shaped tail plumes, a small star mark on the forehead, larger majestic legendary form, southern star constellation, blazing vermilion flames, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 鯤鵬 `kunpeng` 
+### 鯤鵬 `kunpeng` (已在系統裡)
 
 **靈卵** → `kunpeng-egg.png`
 
@@ -696,7 +696,7 @@ chibi mythical evolved Chinese peng, the kun whale transformed into a giant blue
 
 ## 希臘神話
 
-### 天馬 `pegasus`  🟦深藍底
+### 天馬 `pegasus` (已在系統裡) 🟦深藍底
 
 **靈卵** → `pegasus-egg.png`
 
@@ -722,7 +722,7 @@ chibi young adult Pegasus, white pony with feathered wings, sky-blue mane and ta
 chibi mythical evolved Pegasus, white pony with feathered wings, sky-blue mane and tail, golden hooves, larger majestic legendary form, Greek golden laurel crown, bronze chest plate, wind and starlight, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 雅典娜的貓頭鷹 `owl` 
+### 雅典娜的貓頭鷹 `owl` (已在系統裡)
 
 **靈卵** → `owl-egg.png`
 
@@ -748,7 +748,7 @@ chibi young adult Athena's little owl, one single owl, soft cocoa-brown feathers
 chibi mythical evolved Athena's little owl, one single owl, soft cocoa-brown feathers with cream spots, big round golden eyes, small ear tufts, small bronze Greek helmet with a crest, golden olive branch, glowing moon and wisdom runes, larger majestic legendary form, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 獅鷲 `griffin` 
+### 獅鷲 `griffin` (已在系統裡)
 
 **靈卵** → `griffin-egg.png`
 
@@ -774,7 +774,7 @@ chibi young adult Griffin, eagle head and wings with golden-brown feathers, lion
 chibi mythical evolved Griffin, eagle head and wings with golden-brown feathers, lion body with sandy fur, white feathered chest, larger majestic legendary form, bronze Greek armor, golden sun-ray energy, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 海馬駒 `hippocampus` 
+### 海馬駒 `hippocampus` (已在系統裡)
 
 **靈卵** → `hippocampus-egg.png`
 
@@ -800,7 +800,7 @@ chibi young adult Hippocampus, pony front half with fin-shaped mane, curled fish
 chibi mythical evolved Hippocampus, pony front half with fin-shaped mane, curled fish tail with deep-blue scales, coral-pink fins, larger majestic legendary form, Poseidon trident emblem, swirling water and bubbles, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 奇美拉 `chimera` 
+### 奇美拉 `chimera` (已在系統裡)
 
 **靈卵** → `chimera-egg.png`
 
@@ -826,7 +826,7 @@ chibi young adult Chimera, cute lion cub with an orange mane and only one head, 
 chibi mythical evolved Chimera, cute lion cub with an orange mane and only one head, small curled goat horns on its head, a purple scaly snake-patterned tail with an arrow-shaped tip, larger majestic legendary form, bronze Greek armor, three-colored flame aura (orange, white, purple), cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 斯芬克斯 `sphinx` 
+### 斯芬克斯 `sphinx` (已在系統裡)
 
 **靈卵** → `sphinx-egg.png`
 
@@ -852,7 +852,7 @@ chibi young adult Sphinx as a sandy lion-cat with eagle wings, blue-and-gold str
 chibi mythical evolved Sphinx as a sandy lion-cat with eagle wings, blue-and-gold striped headdress, calm clever eyes, larger majestic legendary form, golden headdress and collar, floating riddle runes, desert sun glow, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 厄律曼托斯野豬 `boar` 
+### 厄律曼托斯野豬 `boar` (已在系統裡)
 
 **靈卵** → `boar-egg.png`
 
@@ -878,7 +878,7 @@ chibi young adult Erymanthian boar as a cute round little boar, one single head,
 chibi mythical evolved Erymanthian boar as a cute round little boar, one single head, chestnut-brown bristly fur, white snow-cap patch on its forehead and white socks, big ivory tusks, bronze Greek armor plates, swirling snowflakes and mountain wind, larger majestic legendary form, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 金羊 `goldenram`  🟦深藍底
+### 金羊 `goldenram` (已在系統裡) 🟦深藍底
 
 **靈卵** → `goldenram-egg.png`
 
@@ -904,7 +904,7 @@ chibi young adult Chrysomallos the golden ram, fluffy shimmering golden fleece, 
 chibi mythical evolved Chrysomallos the golden ram, fluffy shimmering golden fleece, curled horns, small white feathered wings, larger majestic legendary form, Greek laurel crown, radiant golden fleece light, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 涅墨亞獅 `nemean` 
+### 涅墨亞獅 `nemean` (已在系統裡)
 
 **靈卵** → `nemean-egg.png`
 
@@ -930,7 +930,7 @@ chibi young adult Nemean lion cub, golden fur that shines like metal, thick fluf
 chibi mythical evolved Nemean lion cub, golden fur that shines like metal, thick fluffy mane, larger majestic legendary form, invincible golden pelt cloak, sun-bronze aura, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 刻律涅亞金角鹿 `hind` 
+### 刻律涅亞金角鹿 `hind` (已在系統裡)
 
 **靈卵** → `hind-egg.png`
 
@@ -956,7 +956,7 @@ chibi young adult Ceryneian hind, graceful fawn with golden antlers and bronze h
 chibi mythical evolved Ceryneian hind, graceful fawn with golden antlers and bronze hooves, soft fawn coat with white spots, larger majestic legendary form, Artemis silver moon bow emblem, moonlight and wind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 斯廷法利斯銅鳥 `stymphalian` 
+### 斯廷法利斯銅鳥 `stymphalian` (已在系統裡)
 
 **靈卵** → `stymphalian-egg.png`
 
@@ -982,7 +982,7 @@ chibi young adult Stymphalian bird as a cute bronze-feathered bird, shiny metall
 chibi mythical evolved Stymphalian bird as a cute bronze-feathered bird, shiny metallic bronze plumage, sharp feather tips, friendly, larger majestic legendary form, bronze feather storm, metal sparks, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 赫拉的孔雀 `argus` 
+### 赫拉的孔雀 `argus` (已在系統裡)
 
 **靈卵** → `argus-egg.png`
 
@@ -1012,7 +1012,7 @@ chibi mythical evolved Hera's peacock chick, royal blue body, long tail with eye
 
 ## 歐美神話/傳說
 
-### 獨角獸 `unicorn`  🟦深藍底
+### 獨角獸 `unicorn` (已在系統裡) 🟦深藍底
 
 **靈卵** → `unicorn-egg.png`
 
@@ -1038,7 +1038,7 @@ chibi young adult Unicorn, white pony, spiral golden horn, pastel rainbow mane i
 chibi mythical evolved Unicorn, white pony, spiral golden horn, pastel rainbow mane in pink, lavender and sky blue, golden hooves, larger majestic legendary form, silver knight barding, rainbow starlight, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 西方龍 `dragon` 
+### 西方龍 `dragon` (已在系統裡)
 
 **靈卵** → `dragon-egg.png`
 
@@ -1064,7 +1064,7 @@ chibi young adult European dragon, red scales, cream belly plates, bat-like wing
 chibi mythical evolved European dragon, red scales, cream belly plates, bat-like wings, two small horns, larger majestic legendary form, gold-trimmed knight armor, fire breath, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 克拉肯 `kraken` 
+### 克拉肯 `kraken` (已在系統裡)
 
 **靈卵** → `kraken-egg.png`
 
@@ -1090,7 +1090,7 @@ chibi young adult Kraken as a cute round octopus, deep violet skin, pink suckers
 chibi mythical evolved Kraken as a cute round octopus, deep violet skin, pink suckers, eight curly tentacles, larger majestic legendary form, gold anchor emblem, swirling ocean whirlpool, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 鹿角兔 `jackalope` 
+### 鹿角兔 `jackalope` (已在系統裡)
 
 **靈卵** → `jackalope-egg.png`
 
@@ -1116,7 +1116,7 @@ chibi young adult Jackalope, fluffy tan rabbit with small antelope antlers, whit
 chibi mythical evolved Jackalope, fluffy tan rabbit with small antelope antlers, white cotton tail, larger majestic legendary form, glowing silver antlers, moonlight and stardust, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 尼斯水怪 `nessie` 
+### 尼斯水怪 `nessie` (已在系統裡)
 
 **靈卵** → `nessie-egg.png`
 
@@ -1142,7 +1142,7 @@ chibi young adult Loch Ness monster, cute plesiosaur with long neck, dusty blue-
 chibi mythical evolved Loch Ness monster, cute plesiosaur with long neck, dusty blue-grey skin, lighter belly, little flippers, larger majestic legendary form, tartan sash with gold brooch, swirling misty lake water, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 卡邦克爾 `carbuncle` 
+### 卡邦克爾 `carbuncle` (已在系統裡)
 
 **靈卵** → `carbuncle-egg.png`
 
@@ -1168,7 +1168,7 @@ chibi young adult Carbuncle, small fox-squirrel creature with lavender-cream fur
 chibi mythical evolved Carbuncle, small fox-squirrel creature with lavender-cream fur, long fluffy tail, a bright red gem on its forehead, larger majestic legendary form, the forehead gem glowing, ruby light and floating crystal shards, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 大腳怪 `bigfoot` 
+### 大腳怪 `bigfoot` (已在系統裡)
 
 **靈卵** → `bigfoot-egg.png`
 
@@ -1194,7 +1194,7 @@ chibi young adult Bigfoot (Sasquatch), shaggy brown fur, huge furry feet, gentle
 chibi mythical evolved Bigfoot (Sasquatch), shaggy brown fur, huge furry feet, gentle shy smile, empty hands, larger majestic legendary form, gold leaf-shaped (not green) forest ornaments, autumn leaves swirling in orange and gold, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 雞蛇 `cockatrice` 
+### 雞蛇 `cockatrice` (已在系統裡)
 
 **靈卵** → `cockatrice-egg.png`
 
@@ -1220,7 +1220,7 @@ chibi young adult Cockatrice, rooster chick with red comb, orange-gold feathers,
 chibi mythical evolved Cockatrice, rooster chick with red comb, orange-gold feathers, small bat-like wings, curly purple serpent tail, larger majestic legendary form, knight crest helmet, sunrise light and feather sparks, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 精靈龍 `faerie` 
+### 精靈龍 `faerie` (已在系統裡)
 
 **靈卵** → `faerie-egg.png`
 
@@ -1246,7 +1246,7 @@ chibi young adult faerie dragon, tiny pastel lilac dragon with butterfly wings, 
 chibi mythical evolved faerie dragon, tiny pastel lilac dragon with butterfly wings, sparkly antennae, larger majestic legendary form, glittering fairy dust and a flower-petal crown, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 塞爾凱 `selkie` 
+### 塞爾凱 `selkie` (已在系統裡)
 
 **靈卵** → `selkie-egg.png`
 
@@ -1272,7 +1272,7 @@ chibi young adult selkie, cute grey seal pup with big dark eyes, a shimmering si
 chibi mythical evolved selkie, cute grey seal pup with big dark eyes, a shimmering silver seal-skin cape, larger majestic legendary form, moonlit sea, silver seal-skin cape glowing, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 石像鬼 `gargoyle` 
+### 石像鬼 `gargoyle` (已在系統裡)
 
 **靈卵** → `gargoyle-egg.png`
 
@@ -1298,7 +1298,7 @@ chibi young adult gargoyle, cute small stone-grey winged imp with tiny horns, pe
 chibi mythical evolved gargoyle, cute small stone-grey winged imp with tiny horns, perched like a statue, friendly, larger majestic legendary form, stained-glass light rays, stone wings opening, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 凱爾派 `kelpie` 
+### 凱爾派 `kelpie` (已在系統裡)
 
 **靈卵** → `kelpie-egg.png`
 
@@ -1328,7 +1328,7 @@ chibi mythical evolved kelpie, water horse with deep indigo coat, flowing water-
 
 ## 克蘇魯神話
 
-### 克蘇魯 `cthulhu` 
+### 克蘇魯 `cthulhu` (已在系統裡)
 
 **靈卵** → `cthulhu-egg.png`
 
@@ -1354,7 +1354,7 @@ chibi young adult baby Cthulhu, cute and friendly not scary, round teal-blue hea
 chibi mythical evolved baby Cthulhu, cute and friendly not scary, round teal-blue head with short face tentacles, tiny bat-like purple wings, chubby body, big sparkly eyes, larger majestic legendary form, ancient gold crown and runic ornaments, deep-sea whirlpool and starry abyss glow, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 修格斯 `shoggoth` 
+### 修格斯 `shoggoth` (已在系統裡)
 
 **靈卵** → `shoggoth-egg.png`
 
@@ -1380,7 +1380,7 @@ chibi young adult Shoggoth as a cute friendly blob slime, iridescent black-purpl
 chibi mythical evolved Shoggoth as a cute friendly blob slime, iridescent black-purple jelly body with rainbow sheen, many little round blinking eyes, happy, larger majestic legendary form, gold rings floating around it, rainbow bubble energy, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 深潛者 `deepone` 
+### 深潛者 `deepone` (已在系統裡)
 
 **靈卵** → `deepone-egg.png`
 
@@ -1406,7 +1406,7 @@ chibi young adult Deep One as a cute friendly little fish-folk, blue-grey scales
 chibi mythical evolved Deep One as a cute friendly little fish-folk, blue-grey scales, big round fish eyes, fin ears, webbed hands, gill frills, not scary, larger majestic legendary form, coral-gold tiara and shell armor, rising bubbles and ocean light, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 米戈 `migo` 
+### 米戈 `migo` (已在系統裡)
 
 **靈卵** → `migo-egg.png`
 
@@ -1432,7 +1432,7 @@ chibi young adult Mi-Go as a cute friendly fungus-crab alien, pink-coral shell b
 chibi mythical evolved Mi-Go as a cute friendly fungus-crab alien, pink-coral shell body, mushroom-cap head that glows softly, translucent membrane wings, small pincers, not scary, larger majestic legendary form, silver space gear, floating crystal cylinders, cosmic glow, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 古老者 `elderthing` 
+### 古老者 `elderthing` (已在系統裡)
 
 **靈卵** → `elderthing-egg.png`
 
@@ -1458,7 +1458,7 @@ chibi young adult Elder Thing as a cute friendly barrel-shaped creature, lavende
 chibi mythical evolved Elder Thing as a cute friendly barrel-shaped creature, lavender-grey ridged body, starfish-shaped head with little eyes on each tip, folded fan wings, not scary, larger majestic legendary form, Antarctic ice-crystal armor, aurora light in blue and violet, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 夜魘 `nightgaunt` 
+### 夜魘 `nightgaunt` (已在系統裡)
 
 **靈卵** → `nightgaunt-egg.png`
 
@@ -1484,7 +1484,7 @@ chibi young adult Nightgaunt as a cute friendly shadow bat-imp, smooth black bod
 chibi mythical evolved Nightgaunt as a cute friendly shadow bat-imp, smooth black body, small curved horns, bat wings, tail, a smiling face with two glowing round eyes (not faceless), not scary, larger majestic legendary form, silver crescent moon emblem, night clouds and starlight, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 伊斯人 `yith` 
+### 伊斯人 `yith` (已在系統裡)
 
 **靈卵** → `yith-egg.png`
 
@@ -1510,7 +1510,7 @@ chibi young adult Great Race of Yith as a cute friendly cone-shaped creature, cr
 chibi mythical evolved Great Race of Yith as a cute friendly cone-shaped creature, cream ridged cone body, two little claw arms, one stalk with a big round eye, a small trumpet-flower tail stalk, not scary, larger majestic legendary form, floating golden clocks and time-spiral runes, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 烏撒之貓 `ulthar` 
+### 烏撒之貓 `ulthar` (已在系統裡)
 
 **靈卵** → `ulthar-egg.png`
 
@@ -1536,7 +1536,7 @@ chibi young adult Cat of Ulthar, mysterious elegant black cat with a white star 
 chibi mythical evolved Cat of Ulthar, mysterious elegant black cat with a white star on the chest, glowing amber eyes, cute and friendly, larger majestic legendary form, moonlit dreamlands aura, floating star lanterns, silver collar with a moonstone, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 哈斯塔 `hastur` 
+### 哈斯塔 `hastur` (已在系統裡)
 
 **靈卵** → `hastur-egg.png`
 
@@ -1562,7 +1562,7 @@ chibi young adult Hastur as a cute little creature wearing a big tattered yellow
 chibi mythical evolved Hastur as a cute little creature wearing a big tattered yellow hooded cloak, only two glowing eyes and small tentacles peeking out, friendly not scary, larger majestic legendary form, golden yellow cloak flowing, mysterious star Aldebaran glow, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 拜亞基 `byakhee` 
+### 拜亞基 `byakhee` (已在系統裡)
 
 **靈卵** → `byakhee-egg.png`
 
@@ -1588,7 +1588,7 @@ chibi young adult Byakhee as a cute friendly winged star creature, mix of bat an
 chibi mythical evolved Byakhee as a cute friendly winged star creature, mix of bat and bird, purple-grey body, star-shaped wing tips, not scary, larger majestic legendary form, flying across a starry void, cosmic wind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 廷達羅斯獵犬 `tindalos` 
+### 廷達羅斯獵犬 `tindalos` (已在系統裡)
 
 **靈卵** → `tindalos-egg.png`
 
@@ -1614,7 +1614,7 @@ chibi young adult Hound of Tindalos as a cute angular crystal puppy, sharp geome
 chibi mythical evolved Hound of Tindalos as a cute angular crystal puppy, sharp geometric body made of blue-violet crystal facets, friendly, not scary, larger majestic legendary form, time-angle portal and geometric light, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 祖格 `zoog` 
+### 祖格 `zoog` (已在系統裡)
 
 **靈卵** → `zoog-egg.png`
 
@@ -1644,7 +1644,7 @@ chibi mythical evolved Zoog, tiny brown mouse-like dreamlands creature with a li
 
 ## 北歐神話
 
-### 芬里爾 `fenrir` 
+### 芬里爾 `fenrir` (已在系統裡)
 
 **靈卵** → `fenrir-egg.png`
 
@@ -1670,7 +1670,7 @@ chibi young adult Fenrir as a fluffy wolf pup, silver-grey fur, icy blue eyes, a
 chibi mythical evolved Fenrir as a fluffy wolf pup, silver-grey fur, icy blue eyes, a broken rune-chain bracelet on one paw, larger majestic legendary form, Viking gold armor with knotwork, icy blue rune energy, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 斯雷普尼爾 `sleipnir` 
+### 斯雷普尼爾 `sleipnir` (已在系統裡)
 
 **靈卵** → `sleipnir-egg.png`
 
@@ -1696,7 +1696,7 @@ chibi young adult Sleipnir, Odin's pony with four sturdy legs and fluffy feather
 chibi mythical evolved Sleipnir, Odin's pony with four sturdy legs and fluffy feathered hooves, a gold eight-spoke rune mark on its flank, dapple-grey coat, braided white mane with gold beads, larger majestic legendary form, gold Viking barding, storm-cloud and lightning speed lines, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 耶夢加得 `jormungandr` 
+### 耶夢加得 `jormungandr` (已在系統裡)
 
 **靈卵** → `jormungandr-egg.png`
 
@@ -1722,7 +1722,7 @@ chibi young adult Jörmungandr as a cute sea serpent, deep blue scales, light-bl
 chibi mythical evolved Jörmungandr as a cute sea serpent, deep blue scales, light-blue belly, small fin crest, coiled into a ring biting its own tail playfully, larger majestic legendary form, gold knotwork crown, giant ocean wave ring around it, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 拉塔托斯克 `ratatoskr` 
+### 拉塔托斯克 `ratatoskr` (已在系統裡)
 
 **靈卵** → `ratatoskr-egg.png`
 
@@ -1748,7 +1748,7 @@ chibi young adult Ratatoskr, energetic red squirrel, huge fluffy tail, a tiny ru
 chibi mythical evolved Ratatoskr, energetic red squirrel, huge fluffy tail, a tiny rune scroll satchel, mischievous grin, larger majestic legendary form, glowing golden world-tree branch emblem (not green), message runes flying around, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 奧丁的渡鴉 `huginn` 
+### 奧丁的渡鴉 `huginn` (已在系統裡)
 
 **靈卵** → `huginn-egg.png`
 
@@ -1774,7 +1774,7 @@ chibi young adult Huginn, Odin's raven, one single chubby black raven, glossy bl
 chibi mythical evolved Huginn, Odin's raven, one single chubby black raven, glossy blue-black feathers, a gold thought rune on its forehead and a silver memory rune on its chest, larger majestic legendary form, gold Viking helmets, swirling rune circle and silver light, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 索爾的山羊 `tanngrisnir`  🟦深藍底
+### 索爾的山羊 `tanngrisnir` (已在系統裡) 🟦深藍底
 
 **靈卵** → `tanngrisnir-egg.png`
 
@@ -1800,7 +1800,7 @@ chibi young adult Thor's goat, fluffy white goat kid, curled bronze horns, a tin
 chibi mythical evolved Thor's goat, fluffy white goat kid, curled bronze horns, a tiny hammer pendant, larger majestic legendary form, Thor-style winged helmet, crackling blue lightning, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 尼德霍格 `nidhogg` 
+### 尼德霍格 `nidhogg` (已在系統裡)
 
 **靈卵** → `nidhogg-egg.png`
 
@@ -1826,7 +1826,7 @@ chibi young adult Níðhöggr as a cute dark dragon, deep purple scales, small c
 chibi mythical evolved Níðhöggr as a cute dark dragon, deep purple scales, small curved horns, bat wings, gnawing a root playfully, not scary, larger majestic legendary form, gold knotwork armor, purple underworld mist, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 埃克休尼爾 `eikthyrnir`  🟦深藍底
+### 埃克休尼爾 `eikthyrnir` (已在系統裡) 🟦深藍底
 
 **靈卵** → `eikthyrnir-egg.png`
 
@@ -1852,7 +1852,7 @@ chibi young adult Eikþyrnir, majestic white stag fawn, branching antlers with l
 chibi mythical evolved Eikþyrnir, majestic white stag fawn, branching antlers with little water droplets dripping from the tips, soft blue spots, larger majestic legendary form, glowing silver antlers, flowing waterfall streams from the antlers, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 古林博斯帝 `gullinbursti` 
+### 古林博斯帝 `gullinbursti` (已在系統裡)
 
 **靈卵** → `gullinbursti-egg.png`
 
@@ -1878,7 +1878,7 @@ chibi young adult Gullinbursti, cute golden boar piglet with glowing golden bris
 chibi mythical evolved Gullinbursti, cute golden boar piglet with glowing golden bristles, larger majestic legendary form, golden bristles lighting the night, Viking gold harness, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 芙蕾雅的貓 `freyjacats` 
+### 芙蕾雅的貓 `freyjacats` (已在系統裡)
 
 **靈卵** → `freyjacats-egg.png`
 
@@ -1904,7 +1904,7 @@ chibi young adult Freyja's fluffy forest cat, one single cat, grey-blue fur with
 chibi mythical evolved Freyja's fluffy forest cat, one single cat, grey-blue fur with a cream face and chest, lynx-tufted ears, larger majestic legendary form, Freyja's golden chariot harness, amber and gold sparkles, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 奧德姆拉 `audhumla`  🟦深藍底
+### 奧德姆拉 `audhumla` (已在系統裡) 🟦深藍底
 
 **靈卵** → `audhumla-egg.png`
 
@@ -1930,7 +1930,7 @@ chibi young adult Auðumbla, the primordial cow as a cute calf, white with pale 
 chibi mythical evolved Auðumbla, the primordial cow as a cute calf, white with pale blue patches, licking a block of salt ice, larger majestic legendary form, glacier ice and milky rivers of light, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 維德佛尼爾 `vidofnir` 
+### 維德佛尼爾 `vidofnir` (已在系統裡)
 
 **靈卵** → `vidofnir-egg.png`
 
@@ -1960,7 +1960,7 @@ chibi mythical evolved Víðópnir, golden rooster chick on the world tree, glea
 
 ## 古生物
 
-### 暴龍 `trex` 
+### 暴龍 `trex` (已在系統裡)
 
 **靈卵** → `trex-egg.png`
 
@@ -1986,7 +1986,7 @@ chibi young adult baby Tyrannosaurus rex, orange-red with darker stripes, cream 
 chibi mythical evolved baby Tyrannosaurus rex, orange-red with darker stripes, cream belly, tiny arms, big head, toothy happy grin, larger majestic legendary form, gold armored plates, volcanic fire and roaring shockwave, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 三角龍 `triceratops` 
+### 三角龍 `triceratops` (已在系統裡)
 
 **靈卵** → `triceratops-egg.png`
 
@@ -2012,7 +2012,7 @@ chibi young adult baby Triceratops, sky-blue skin, cream frill with pink spots, 
 chibi mythical evolved baby Triceratops, sky-blue skin, cream frill with pink spots, three short horns, larger majestic legendary form, gold-rimmed frill, ground-shaking dust and crystal shards, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 劍龍 `stegosaurus` 
+### 劍龍 `stegosaurus` (已在系統裡)
 
 **靈卵** → `stegosaurus-egg.png`
 
@@ -2038,7 +2038,7 @@ chibi young adult baby Stegosaurus, lavender-purple skin, rows of pink and orang
 chibi mythical evolved baby Stegosaurus, lavender-purple skin, rows of pink and orange back plates, spiky tail, larger majestic legendary form, glowing back plates, gold tail spikes, energy pulse, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 無齒翼龍 `pteranodon` 
+### 無齒翼龍 `pteranodon` (已在系統裡)
 
 **靈卵** → `pteranodon-egg.png`
 
@@ -2064,7 +2064,7 @@ chibi young adult baby Pteranodon, coral-orange wings, long head crest, pale yel
 chibi mythical evolved baby Pteranodon, coral-orange wings, long head crest, pale yellow belly, larger majestic legendary form, gold crest ornament, sky wind streaks and clouds, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 甲龍 `ankylosaurus` 
+### 甲龍 `ankylosaurus` (已在系統裡)
 
 **靈卵** → `ankylosaurus-egg.png`
 
@@ -2090,7 +2090,7 @@ chibi young adult baby Ankylosaurus, sandy-brown armored back with round studs, 
 chibi mythical evolved baby Ankylosaurus, sandy-brown armored back with round studs, club tail, larger majestic legendary form, gold armor shell, mighty tail club with rock shockwave, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 長毛象 `mammoth` 
+### 長毛象 `mammoth` (已在系統裡)
 
 **靈卵** → `mammoth-egg.png`
 
@@ -2116,7 +2116,7 @@ chibi young adult baby woolly mammoth, shaggy reddish-brown fur, small curled iv
 chibi mythical evolved baby woolly mammoth, shaggy reddish-brown fur, small curled ivory tusks, fluffy ears, larger majestic legendary form, gold tusk caps, ice-age snowstorm and frost crystals, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 劍齒虎 `smilodon` 
+### 劍齒虎 `smilodon` (已在系統裡)
 
 **靈卵** → `smilodon-egg.png`
 
@@ -2142,7 +2142,7 @@ chibi young adult baby Smilodon, tawny fur, two long cute saber teeth, short tai
 chibi mythical evolved baby Smilodon, tawny fur, two long cute saber teeth, short tail, larger majestic legendary form, gold collar, amber ice-age energy, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 菊石 `ammonite` 
+### 菊石 `ammonite` (已在系統裡)
 
 **靈卵** → `ammonite-egg.png`
 
@@ -2168,7 +2168,7 @@ chibi young adult cute ammonite, spiral shell in pearly pink and gold, little sq
 chibi mythical evolved cute ammonite, spiral shell in pearly pink and gold, little squid face with tentacles peeking out, larger majestic legendary form, glowing golden spiral, ancient sea bubbles, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 腕龍 `brachiosaurus` 
+### 腕龍 `brachiosaurus` (已在系統裡)
 
 **靈卵** → `brachiosaurus-egg.png`
 
@@ -2194,7 +2194,7 @@ chibi young adult baby Brachiosaurus, long neck, soft sky-blue skin with cream s
 chibi mythical evolved baby Brachiosaurus, long neck, soft sky-blue skin with cream spots, larger majestic legendary form, towering cloud-high neck, gold armor bands, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 迅猛龍 `velociraptor` 
+### 迅猛龍 `velociraptor` (已在系統裡)
 
 **靈卵** → `velociraptor-egg.png`
 
@@ -2220,7 +2220,7 @@ chibi young adult baby Velociraptor with fluffy feathers, orange and cream pluma
 chibi mythical evolved baby Velociraptor with fluffy feathers, orange and cream plumage, sickle claw, larger majestic legendary form, speed lines and gold feather armor, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 巨齒鯊 `megalodon` 
+### 巨齒鯊 `megalodon` (已在系統裡)
 
 **靈卵** → `megalodon-egg.png`
 
@@ -2246,7 +2246,7 @@ chibi young adult baby Megalodon, round chubby shark, steel-blue body, white bel
 chibi mythical evolved baby Megalodon, round chubby shark, steel-blue body, white belly, big toothy grin, larger majestic legendary form, giant ocean wave, gold fin armor, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 渡渡鳥 `dodo` 
+### 渡渡鳥 `dodo` (已在系統裡)
 
 **靈卵** → `dodo-egg.png`
 
@@ -2276,7 +2276,7 @@ chibi mythical evolved dodo, round grey-blue bird, big hooked yellow beak, tiny 
 
 ## 元素精靈
 
-### 火精靈 `salamander` 
+### 火精靈 `salamander` (已在系統裡)
 
 **靈卵** → `salamander-egg.png`
 
@@ -2302,7 +2302,7 @@ chibi young adult fire spirit salamander, orange-red lizard, flame-shaped mane a
 chibi mythical evolved fire spirit salamander, orange-red lizard, flame-shaped mane and tail tip, warm yellow eyes, larger majestic legendary form, blazing fire crown, swirling flame ring, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 水精靈 `undine` 
+### 水精靈 `undine` (已在系統裡)
 
 **靈卵** → `undine-egg.png`
 
@@ -2328,7 +2328,7 @@ chibi young adult water spirit, translucent blue water-jelly seal pup, fin ears,
 chibi mythical evolved water spirit, translucent blue water-jelly seal pup, fin ears, bubbles inside its body, larger majestic legendary form, pearl tiara, spiraling water streams, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 風精靈 `sylph`  🟦深藍底
+### 風精靈 `sylph` (已在系統裡) 🟦深藍底
 
 **靈卵** → `sylph-egg.png`
 
@@ -2354,7 +2354,7 @@ chibi young adult wind spirit, fluffy white flying ferret, long cloud-like tail,
 chibi mythical evolved wind spirit, fluffy white flying ferret, long cloud-like tail, sky-blue swirl markings, larger majestic legendary form, feather-wing cape, whirlwind and floating feathers, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 土精靈 `gnome` 
+### 土精靈 `gnome` (已在系統裡)
 
 **靈卵** → `gnome-egg.png`
 
@@ -2380,7 +2380,7 @@ chibi young adult earth spirit, small round rock armadillo, warm brown stone she
 chibi mythical evolved earth spirit, small round rock armadillo, warm brown stone shell, glowing amber crystals on its back, larger majestic legendary form, gold rock armor, rising crystal pillars, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 雷精靈 `raiju` 
+### 雷精靈 `raiju` (已在系統裡)
 
 **靈卵** → `raiju-egg.png`
 
@@ -2406,7 +2406,7 @@ chibi young adult thunder spirit, yellow-and-purple electric wolf pup, lightning
 chibi mythical evolved thunder spirit, yellow-and-purple electric wolf pup, lightning-bolt tail, larger majestic legendary form, crackling lightning mane, thunder clouds, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 冰精靈 `frost`  🟦深藍底
+### 冰精靈 `frost` (已在系統裡) 🟦深藍底
 
 **靈卵** → `frost-egg.png`
 
@@ -2432,7 +2432,7 @@ chibi young adult ice spirit, snow-white arctic fox, ice crystal antlers, pale b
 chibi mythical evolved ice spirit, snow-white arctic fox, ice crystal antlers, pale blue eyes, larger majestic legendary form, ice crystal crown, snowstorm and glittering frost, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 光精靈 `lumen`  🟦深藍底
+### 光精靈 `lumen` (已在系統裡) 🟦深藍底
 
 **靈卵** → `lumen-egg.png`
 
@@ -2458,7 +2458,7 @@ chibi young adult light spirit, fluffy golden-white owl chick, small halo above 
 chibi mythical evolved light spirit, fluffy golden-white owl chick, small halo above the head, larger majestic legendary form, radiant halo wings, beams of holy light, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 闇精靈 `umbra` 
+### 闇精靈 `umbra` (已在系統裡)
 
 **靈卵** → `umbra-egg.png`
 
@@ -2484,7 +2484,7 @@ chibi young adult dark spirit, sleek purple-black shadow cat, crescent moon mark
 chibi mythical evolved dark spirit, sleek purple-black shadow cat, crescent moon marks, violet eyes, friendly, larger majestic legendary form, shadow cape, floating violet moons and stars, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 鋼精靈 `steel` 
+### 鋼精靈 `steel` (已在系統裡)
 
 **靈卵** → `steel-egg.png`
 
@@ -2510,7 +2510,7 @@ chibi young adult steel spirit, silver metallic hedgehog with shiny metal quills
 chibi mythical evolved steel spirit, silver metallic hedgehog with shiny metal quills, gear-shaped pupils, larger majestic legendary form, steel armor, spinning gears and metal sparks, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 星精靈 `cosmo` 
+### 星精靈 `cosmo` (已在系統裡)
 
 **靈卵** → `cosmo-egg.png`
 
@@ -2536,7 +2536,7 @@ chibi young adult star spirit, baby whale floating in the air, dark navy body fu
 chibi mythical evolved star spirit, baby whale floating in the air, dark navy body full of galaxies and stars, larger majestic legendary form, swirling galaxy and shooting stars, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 夢精靈 `dream` 
+### 夢精靈 `dream` (已在系統裡)
 
 **靈卵** → `dream-egg.png`
 
@@ -2562,7 +2562,7 @@ chibi young adult dream spirit, pastel pink-and-lilac baby tapir (baku), sleepy 
 chibi mythical evolved dream spirit, pastel pink-and-lilac baby tapir (baku), sleepy eyes, floating on a small cloud, larger majestic legendary form, floating dream bubbles and moon, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 毒精靈 `venom` 
+### 毒精靈 `venom` (已在系統裡)
 
 **靈卵** → `venom-egg.png`
 
@@ -2592,7 +2592,7 @@ chibi mythical evolved poison spirit, cute violet poison dart frog with bright b
 
 ## 星座守護獸
 
-### 牡羊座 `aries` 
+### 牡羊座 `aries` (已在系統裡)
 
 **靈卵** → `aries-egg.png`
 
@@ -2618,7 +2618,7 @@ chibi young adult Aries lamb, fluffy cream wool, golden curly horns, dreamy star
 chibi mythical evolved Aries lamb, fluffy cream wool, golden curly horns, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, gold ram-horn spirals, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 金牛座 `taurus` 
+### 金牛座 `taurus` (已在系統裡)
 
 **靈卵** → `taurus-egg.png`
 
@@ -2644,7 +2644,7 @@ chibi young adult Taurus calf, soft white-and-lilac coat, small gold horns, flow
 chibi mythical evolved Taurus calf, soft white-and-lilac coat, small gold horns, flower-shaped nose ring of stars, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, a gold bull-horn crown, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 雙子座 `gemini` 
+### 雙子座 `gemini` (已在系統裡)
 
 **靈卵** → `gemini-egg.png`
 
@@ -2670,7 +2670,7 @@ chibi young adult Gemini kitten, one single kitten whose fur is split down the m
 chibi mythical evolved Gemini kitten, one single kitten whose fur is split down the middle, left half silver-white and right half gold, one silver eye and one gold eye, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, twin star halos, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 巨蟹座 `cancer` 
+### 巨蟹座 `cancer` (已在系統裡)
 
 **靈卵** → `cancer-egg.png`
 
@@ -2696,7 +2696,7 @@ chibi young adult Cancer crab, pearly coral-pink shell, big round eyes on stalks
 chibi mythical evolved Cancer crab, pearly coral-pink shell, big round eyes on stalks, small claws, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, a silver moon-shell armor, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 獅子座 `leo` 
+### 獅子座 `leo` (已在系統裡)
 
 **靈卵** → `leo-egg.png`
 
@@ -2722,7 +2722,7 @@ chibi young adult Leo lion cub, golden fur, fluffy sun-like mane, dreamy starry-
 chibi mythical evolved Leo lion cub, golden fur, fluffy sun-like mane, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, a radiant sun-gold mane crown, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 處女座 `virgo`  🟦深藍底
+### 處女座 `virgo` (已在系統裡) 🟦深藍底
 
 **靈卵** → `virgo-egg.png`
 
@@ -2748,7 +2748,7 @@ chibi young adult Virgo white dove, soft white feathers, a little crown of golde
 chibi mythical evolved Virgo white dove, soft white feathers, a little crown of golden wheat, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, golden wheat-ear wings, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 天秤座 `libra`  🟦深藍底
+### 天秤座 `libra` (已在系統裡) 🟦深藍底
 
 **靈卵** → `libra-egg.png`
 
@@ -2774,7 +2774,7 @@ chibi young adult Libra snowy owl, round fluffy white body, a tiny golden balanc
 chibi mythical evolved Libra snowy owl, round fluffy white body, a tiny golden balance-scale pendant, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, floating golden balance scales, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 天蠍座 `scorpio` 
+### 天蠍座 `scorpio` (已在系統裡)
 
 **靈卵** → `scorpio-egg.png`
 
@@ -2800,7 +2800,7 @@ chibi young adult Scorpio as a cute round scorpion, glossy deep-violet shell, he
 chibi mythical evolved Scorpio as a cute round scorpion, glossy deep-violet shell, heart-shaped tail tip, friendly, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, a ruby star heart and violet star trail, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 射手座 `sagittarius` 
+### 射手座 `sagittarius` (已在系統裡)
 
 **靈卵** → `sagittarius-egg.png`
 
@@ -2826,7 +2826,7 @@ chibi young adult Sagittarius foal, chestnut pony with a tiny star bow and arrow
 chibi mythical evolved Sagittarius foal, chestnut pony with a tiny star bow and arrow quiver on its back, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, a gold star bow shooting a comet arrow, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 摩羯座 `capricorn` 
+### 摩羯座 `capricorn` (已在系統裡)
 
 **靈卵** → `capricorn-egg.png`
 
@@ -2852,7 +2852,7 @@ chibi young adult Capricorn sea-goat, goat front with small curled horns and a c
 chibi mythical evolved Capricorn sea-goat, goat front with small curled horns and a curled fish tail, steel-blue and silver, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, a sea-foam and starlight crown, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 水瓶座 `aquarius` 
+### 水瓶座 `aquarius` (已在系統裡)
 
 **靈卵** → `aquarius-egg.png`
 
@@ -2878,7 +2878,7 @@ chibi young adult Aquarius sea otter, holding a small starry water jar pouring s
 chibi mythical evolved Aquarius sea otter, holding a small starry water jar pouring sparkling water, dreamy starry-night palette of navy, violet and gold, tiny gold constellation stars dotted on its body, larger majestic legendary form, a flowing starry water stream circle, zodiac constellation circle glowing behind, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 雙魚座 `pisces` 
+### 雙魚座 `pisces` (已在系統裡)
 
 **靈卵** → `pisces-egg.png`
 
@@ -2908,7 +2908,7 @@ chibi mythical evolved Pisces little koi-like fish, one single fish, coral-pink 
 
 ## 花之精靈
 
-### 櫻花兔 `blossom`  🟦深藍底
+### 櫻花兔 `blossom` (已在系統裡) 🟦深藍底
 
 **靈卵** → `blossom-egg.png`
 
@@ -2934,7 +2934,7 @@ chibi young adult cherry blossom bunny, white fur with pale pink ears, a crown o
 chibi mythical evolved cherry blossom bunny, white fur with pale pink ears, a crown of pink cherry blossoms, petals on its tail, no leaves, larger majestic legendary form, pink cherry blossom storm, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 桔梗貓 `bellflower` 
+### 桔梗貓 `bellflower` (已在系統裡)
 
 **靈卵** → `bellflower-egg.png`
 
@@ -2960,7 +2960,7 @@ chibi young adult bellflower kitten, lilac-blue fur, star-shaped violet-blue bel
 chibi mythical evolved bellflower kitten, lilac-blue fur, star-shaped violet-blue bellflowers as ear decorations, no leaves, larger majestic legendary form, floating bellflower lanterns, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 向日葵倉鼠 `sunflower` 
+### 向日葵倉鼠 `sunflower` (已在系統裡)
 
 **靈卵** → `sunflower-egg.png`
 
@@ -2986,7 +2986,7 @@ chibi young adult sunflower hamster, golden-orange fur, a sunflower blossom on i
 chibi mythical evolved sunflower hamster, golden-orange fur, a sunflower blossom on its head, round cheeks full of seeds, no leaves, larger majestic legendary form, giant sunflower halo and warm sunshine, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 薰衣草羊 `lavender` 
+### 薰衣草羊 `lavender` (已在系統裡)
 
 **靈卵** → `lavender-egg.png`
 
@@ -3012,7 +3012,7 @@ chibi young adult lavender lamb, fluffy pale purple wool, sprigs of lavender flo
 chibi mythical evolved lavender lamb, fluffy pale purple wool, sprigs of lavender flowers tucked in the wool, no leaves, larger majestic legendary form, drifting lavender petals and soft purple mist, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 玫瑰狐 `rose` 
+### 玫瑰狐 `rose` (已在系統裡)
 
 **靈卵** → `rose-egg.png`
 
@@ -3038,7 +3038,7 @@ chibi young adult rose fox, soft pastel pink fur, a pink rose behind one ear, ta
 chibi mythical evolved rose fox, soft pastel pink fur, a pink rose behind one ear, tail tip like rose petals, no leaves, larger majestic legendary form, swirling rose petals and a rose-gold tiara, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 睡蓮鴨 `lotus` 
+### 睡蓮鴨 `lotus` (已在系統裡)
 
 **靈卵** → `lotus-egg.png`
 
@@ -3064,7 +3064,7 @@ chibi young adult lotus duckling, white fluffy duckling sitting inside a pale pi
 chibi mythical evolved lotus duckling, white fluffy duckling sitting inside a pale pink lotus flower, no leaves, larger majestic legendary form, blooming lotus throne on rippling water, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 繡球蝸牛 `hydrangea` 
+### 繡球蝸牛 `hydrangea` (已在系統裡)
 
 **靈卵** → `hydrangea-egg.png`
 
@@ -3090,7 +3090,7 @@ chibi young adult hydrangea snail, cute snail whose shell is a ball of blue and 
 chibi mythical evolved hydrangea snail, cute snail whose shell is a ball of blue and lilac hydrangea flowers, raindrops, no leaves, larger majestic legendary form, gentle rain sparkles and a rainbow, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 梅花鶴 `plum`  🟦深藍底
+### 梅花鶴 `plum` (已在系統裡) 🟦深藍底
 
 **靈卵** → `plum-egg.png`
 
@@ -3116,7 +3116,7 @@ chibi young adult plum blossom crane chick, white feathers, red crown, a sprig o
 chibi mythical evolved plum blossom crane chick, white feathers, red crown, a sprig of red-and-white plum blossoms, no leaves, larger majestic legendary form, plum blossoms and falling snowflakes, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 鬱金香刺蝟 `tulip` 
+### 鬱金香刺蝟 `tulip` (已在系統裡)
 
 **靈卵** → `tulip-egg.png`
 
@@ -3142,7 +3142,7 @@ chibi young adult tulip hedgehog, soft pink spines shaped like tulip petals, a r
 chibi mythical evolved tulip hedgehog, soft pink spines shaped like tulip petals, a red tulip on its back, no leaves, larger majestic legendary form, tulip field of red pink and yellow, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 百合天鵝 `lily`  🟦深藍底
+### 百合天鵝 `lily` (已在系統裡) 🟦深藍底
 
 **靈卵** → `lily-egg.png`
 
@@ -3168,7 +3168,7 @@ chibi young adult lily cygnet, white fluffy baby swan with a white lily on its h
 chibi mythical evolved lily cygnet, white fluffy baby swan with a white lily on its head, no leaves, larger majestic legendary form, lily blossoms and a glowing lake, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, plain solid deep navy blue background, no gradient, --ar 1:1 --niji 6
 ```
 
-### 蒲公英小雞 `dandelion` 
+### 蒲公英小雞 `dandelion` (已在系統裡)
 
 **靈卵** → `dandelion-egg.png`
 
@@ -3194,7 +3194,7 @@ chibi young adult dandelion chick, round yellow chick with a fluffy white dandel
 chibi mythical evolved dandelion chick, round yellow chick with a fluffy white dandelion-seed puff on its head, no leaves, larger majestic legendary form, dandelion seeds floating in the wind, golden flower ornaments, cute chibi legendary guardian spirit, big sparkling eyes, adorable expression despite epic power, colorful magical aura glowing around body, rainbow energy particles and star sparkles swirling, dramatic light beams shooting outward, floating sacred symbols and elemental effects, pokemon legendary style but chibi and cute, clean white background, --ar 1:1 --niji 6
 ```
 
-### 牽牛花蜂鳥 `morningglory` 
+### 牽牛花蜂鳥 `morningglory` (已在系統裡)
 
 **靈卵** → `morningglory-egg.png`
 

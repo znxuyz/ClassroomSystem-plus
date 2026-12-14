@@ -222,7 +222,7 @@ for (const [w, h, tag] of [[1440, 1000, '1440'], [1024, 800, '1024'], [390, 844,
       clearStudentSelection();
     }
 
-    /* 選守護獸:先選系列再選物種(44 隻放一起太多) */
+    /* 選守護獸:先選系列再選物種(120 隻放一起太多) */
     openPetPicker(state.students[5].id);
     const tabs = [...document.querySelectorAll('#petPickerGrid .pet-series-tab')];
     const seriesWith = PET_SERIES.filter(x => PET_SPECIES.some(p => p.series === x.id));

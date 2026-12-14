@@ -147,8 +147,10 @@ const ArcVfxSig = {};
     P.list.push(s);
     return s;
   };
-  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+  /* three.js 是用到才載入的,暫存物件等第一次更新時再建,載入時不能碰 THREE */
+  let _m, _q, _e, _p, _s;
   V.kitUpdate = function (dt) {
+    if (!_m) { _m = new THREE.Matrix4(); _q = new THREE.Quaternion(); _e = new THREE.Euler(); _p = new THREE.Vector3(); _s = new THREE.Vector3(); }
     const K = this._kit;
     if (!K) return;
     for (const k in K.pools) {
