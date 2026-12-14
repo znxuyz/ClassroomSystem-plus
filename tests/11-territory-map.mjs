@@ -131,6 +131,16 @@ const lines = await page.evaluate(() => {
   t.ok('而且畫出擴散的光環', host.querySelectorAll('.tg-taken').length === 2);
   t.ok('光環不吃點擊',
     [...host.querySelectorAll('.tg-taken')].every(g => getComputedStyle(g).pointerEvents === 'none'));
+  /* 會動的東西(可攻擊格的呼吸、剛拿下的閃光)只能在上層。
+     放進底圖的話,慢的電腦每一格畫面都要重畫整張地圖(含雲的模糊),會卡。 */
+  const bgSvg = host.querySelector('svg.hex-map');
+  const fxSvg = host.querySelector('svg.hex-map-fx');
+  t.ok('會動的東西都在上層,底圖不會動',
+    !!fxSvg && !bgSvg.querySelector('animate, .tg-taken, .hex.attackable')
+    && fxSvg.querySelectorAll('.tg-taken').length === 2);
+  t.ok('上層和底圖疊得剛好',
+    !!fxSvg && Math.abs(fxSvg.getBoundingClientRect().width - bgSvg.getBoundingClientRect().width) < 1
+    && Math.abs(fxSvg.getBoundingClientRect().top - bgSvg.getBoundingClientRect().top) < 1);
 
   host.innerHTML = renderHexMap(config, map, { zoom: 1, groupIdx: 0 });
   t.ok('同樣的戰況再繪一次就不會再閃',

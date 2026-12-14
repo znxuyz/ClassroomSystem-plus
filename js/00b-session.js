@@ -345,6 +345,8 @@ function applyBlobToState(blob) {
   state.territoryWeekly = blob.territoryWeekly || { ...TERRITORY_WEEKLY_DEFAULTS };
   state.attendanceAward = { ...ATTENDANCE_AWARD_DEFAULTS, ...(blob.attendanceAward || {}) };
   state.arcade = { ...ARCADE_DEFAULTS, ...(blob.arcade || {}) };
+  /* 遊戲大廳改成每個遊戲分開買:舊班的通行證換成每個遊戲各一件(下次儲存時寫回) */
+  if (state.arcade.enabled && typeof ArcadeShop !== 'undefined') ArcadeShop.syncShelf(state.arcade);
   state.blockTasks = blob.blockTasks || [];
   state.badgeLog = blob.badgeLog || { t: 0, day: '', prev: '', at: '' };
   state.selectedStudentId = null;

@@ -55,6 +55,10 @@ Object.assign(StudentApp, {
           <span class="hud-pet-name">${escapeHtml(
             s.petName || (species ? species.name : '守護獸'))}</span>
           <span class="hud-stage">${STAGE_NAMES[stage]}</span>
+          ${(s.renameLeft || 0) > 0 ? `
+            <button class="btn btn-ghost btn-small student-rename-btn hud-rename"
+                    onclick="StudentApp.renamePet()"
+                    title="用掉一張改名卡">✎ 改名(剩 ${s.renameLeft})</button>` : ''}
         </div>
         <div class="hud-bar" role="progressbar" aria-valuenow="${pct}"
              aria-valuemin="0" aria-valuemax="100"
@@ -303,7 +307,11 @@ Object.assign(StudentApp, {
         <div class="pc-pet-top">
           <div class="pc-pet-img">${PetEngine.getIcon(s)}</div>
           <div>
-            <div class="pc-pet-name">${escapeHtml(s.petName || '守護獸')}</div>
+            <div class="pc-pet-name">${escapeHtml(s.petName || '守護獸')}
+              ${(s.renameLeft || 0) > 0 ? `
+                <button class="btn btn-ghost btn-small student-rename-btn"
+                        onclick="StudentApp.renamePet()"
+                        title="用掉一張改名卡">✎ 改名(剩 ${s.renameLeft})</button>` : ''}</div>
             <div class="pc-pet-stage">${STAGE_NAMES[stage]}</div>
             <div class="pc-pet-xp">累積經驗 ${s.totalPoints}${
               next ? ` · 再 ${Math.max(0, next - s.totalPoints)} 進化` : ' · 已達最高階段'}</div>

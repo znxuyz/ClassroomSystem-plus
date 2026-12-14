@@ -64,6 +64,8 @@ const r = await page.evaluate(async () => {
   out.probeUrl = out.lastUrl;
   out.probeCache = out.lastCache;
   out.different = await asIf('<script src="js/a.js?v=99999999z"></script>');
+  /* 踩過:最上面的 css 版號和 js 差一個字,以前會永遠判成舊版,按更新也一直跳 */
+  out.cssFirst = await asIf('<link rel="stylesheet" href="css/a.css?v=99999999z"><script src="js/a.js?v=' + out.mine + '"></script>');
   out.offline = await asIf(null);
 
   /* 橫幅 */
@@ -100,6 +102,7 @@ ok('問伺服器時會繞過快取,不然問到的也是舊的',
    r.probeCache + ' · ' + r.probeUrl);
 ok('版號一樣就安靜', r.same === 'ok', r.same);
 ok('版號不一樣就是舊版', r.different === 'stale', r.different);
+ok('只比 <script> 的版號 —— css 版號不同不會一直跳更新', r.cssFirst === 'ok', r.cssFirst);
 ok('**問不到的時候不可以跳** —— 離線的教室會被一直打擾',
    r.offline === 'unknown', r.offline);
 

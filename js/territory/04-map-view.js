@@ -85,12 +85,89 @@ function _hexScrollRestore() {
   _hexScrollLock = false;
 }
 
+/* ============================================
+   慢的電腦:自動降低特效
+   ────────────────────────────────────────────
+   學校的電腦快慢差很多。快的電腦照樣有柔邊的雲與會呼吸的可攻擊格;
+   慢的電腦會在第一次打開地圖時量一下畫面順不順(mapFxProbe),
+   太卡就改成「省電畫法」:雲不模糊、可攻擊的格子不呼吸(見 CSS 的 .tg-lowfx)。
+   外觀上的東西一樣都不少,只是少了這兩種最吃效能的效果。
+
+   量到慢就記在這台電腦上(localStorage),下次一打開就直接用省電畫法,
+   不用每次都先卡一下。 */
+let _mapLowFx = null;
+let _mapFxProbing = false;
+
+function _mapFxStore(v) {
+  try {
+    if (v == null) localStorage.removeItem('tgLowFx');
+    else localStorage.setItem('tgLowFx', v);
+  } catch (e) { /* 無痕模式或停用儲存:只在這一次有效 */ }
+}
+
+function _mapFxApply() {
+  if (typeof document === 'undefined' || !document.documentElement) return;
+  document.documentElement.classList.toggle('tg-lowfx', !!_mapLowFx);
+}
+
+function mapLowFx() {
+  if (_mapLowFx === null) {
+    let saved = null;
+    try { saved = localStorage.getItem('tgLowFx'); } catch (e) { saved = null; }
+    const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 8;
+    // 只有雙核心以下才先猜它慢;其他的一律量過再說
+    _mapLowFx = saved === '1' ? true : saved === '0' ? false : cores <= 2;
+    _mapFxApply();
+  }
+  return _mapLowFx;
+}
+
+/* 地圖畫好之後量大約一秒半的畫面間隔。
+   平均一格超過 40ms(一秒不到 25 格)就算卡,改成省電畫法並重畫一次。
+   頭 0.8 秒不量 —— 剛把地圖放進畫面的那一下本來就慢,不算。
+   視窗在背景時瀏覽器會暫停畫面,那時量不準,等下次再量。 */
+function mapFxProbe() {
+  if (mapLowFx() || _mapFxProbing) return;
+  if (typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return;
+  _mapFxProbing = true;
+  setTimeout(() => {
+    if (document.visibilityState === 'hidden' || !document.querySelector('.hex-map-fx')) {
+      _mapFxProbing = false;                      // 下次畫地圖時再量
+      return;
+    }
+    const gaps = [];
+    let first = 0, last = 0;
+    const step = t => {
+      if (!first) first = t;
+      if (last) gaps.push(t - last);
+      last = t;
+      // 最多量 90 格或 3 秒,哪個先到就停
+      if (gaps.length < 90 && t - first < 3000) {
+        requestAnimationFrame(step);
+        return;
+      }
+      const avg = gaps.reduce((a, b) => a + b, 0) / Math.max(1, gaps.length);
+      if (gaps.length >= 20 && avg > 40 && document.visibilityState !== 'hidden') {
+        _mapLowFx = true;
+        _mapFxStore('1');
+        _mapFxApply();
+        _lastMapSig = null;
+        if (typeof StudentApp !== 'undefined' && StudentApp.tab === 'war') StudentApp.render();
+        else if (typeof renderTerritoryLive === 'function') renderTerritoryLive();
+      }
+      // 順的話什麼都不記:這次順不代表永遠順,下次打開再量一次也不花什麼
+    };
+    requestAnimationFrame(step);
+  }, 800);
+}
+
 function renderHexMap(config, map, opts) {
   const o = opts || {};
   // microtask 通常就緊接在 innerHTML 之後,不會閃;若呼叫端中間有 await
   // 導致那時 DOM 還沒進去,再用 rAF 補一次。
   Promise.resolve().then(_hexScrollRestore);
   requestAnimationFrame(_hexScrollRestore);
+  requestAnimationFrame(mapFxProbe);
   const now = Date.now();
   const size = 26;
   const cells = Object.keys(map);
@@ -129,6 +206,8 @@ function renderHexMap(config, map, opts) {
   /* 大地圖特效會拖慢重繪(戰況每秒更新一次),所以格子一多就收斂:
      霧的模糊與地表顆粒都關掉,顏色與輪廓保留 —— 那兩樣才是看得懂的關鍵。 */
   const heavy = cells.length <= 600;
+  /* 慢的電腦(見 mapFxProbe)連小地圖也不模糊。雲照樣是雲,只是邊緣沒那麼柔。 */
+  const softFx = heavy && !mapLowFx();
 
   /* 剛易主的格子。放在這裡算(每次繪製一次),
      所以老師端與學生端各自都會在自己那一次重繪時看到動畫。 */
@@ -181,8 +260,8 @@ function renderHexMap(config, map, opts) {
 
        海與浪紋 → 海岸的白浪與土色崖邊 → 陸地(接點擊)
        → 領地(往下多畫一層深色,看起來像高出地面一塊)
-       → 森林、山丘、小花 → 領地邊框 → 可攻擊的格子(這幾格也接點擊)
-       → 雲(未開放) → 交戰、城堡 → 組別旗
+       → 森林、山丘、小花 → 領地邊框 → 雲(未開放) → 交戰、城堡 → 組別旗
+       上層另一張 SVG:可攻擊的格子(這幾格也接點擊)→ 剛拿下的閃光 → 老師的選取框
 
      每一層都是整片合成少數幾個 path,不是每格各自一份 ——
      上千格的地圖每秒重繪一次,元素一多就卡。
@@ -208,6 +287,23 @@ function renderHexMap(config, map, opts) {
     return '#' + ch.map(v => v.toString(16).padStart(2, '0')).join('');
   };
   const island = cells.map(k => hexD(k, size + 0.6)).join('');
+  /* 海岸線:只有「外面沒有格子」的那幾條邊。
+     白浪與淺水是很寬的線,以前是沿著每一格描一圈(上千格就是上千圈,
+     裡面那些反正會被陸地蓋掉),在慢的電腦上光畫這兩層就要好一陣子。 */
+  const coastD = (() => {
+    let d = '';
+    cells.forEach(k => {
+      const { q, r } = Hex.parse(k);
+      const corners = cornersOf(k);
+      Hex.neighbors(q, r).forEach(nk => {
+        if (map[nk]) return;
+        const [i1, i2] = sharedEdge(corners, centerOf(nk));
+        d += `M${corners[i1][0].toFixed(1)} ${corners[i1][1].toFixed(1)}`
+           + `L${corners[i2][0].toFixed(1)} ${corners[i2][1].toFixed(1)}`;
+      });
+    });
+    return d;
+  })();
 
   /* ---------- 1. 格子本體(這一層才接點擊) ---------- */
   const grass = [A.land, A.landAlt, A.landHi];
@@ -302,7 +398,7 @@ function renderHexMap(config, map, opts) {
   let fogLayer = '';
   if (lockedKeys.length > 0) {
     const veil = lockedKeys.map(k => hexD(k, size * 1.15)).join('');
-    const soft = heavy ? 'filter="url(#tgSoft)"' : '';
+    const soft = softFx ? 'filter="url(#tgSoft)"' : '';
     // 老師在編輯開放區域時要看得到底下選了哪幾格,雲就放薄一點
     const thick = editing ? '.55' : (heavy ? '.93' : '.86');
     // 大地圖的雲朵放稀一點:一整片都是同一朵雲反而看起來像壁紙
@@ -315,8 +411,10 @@ function renderHexMap(config, map, opts) {
     }).join('');
     fogLayer = `
       <g class="tg-fog" pointer-events="none">
-        <path d="${veil}" fill="${A.cloudShade}" opacity=".35" transform="translate(0 10)" ${soft} />
-        <path d="${veil}" fill="${A.cloud}" opacity="${thick}" ${soft} />
+        <g ${soft}>
+          <path d="${veil}" fill="${A.cloudShade}" opacity=".35" transform="translate(0 10)" />
+          <path d="${veil}" fill="${A.cloud}" opacity="${thick}" />
+        </g>
         ${editing ? '' : puffs}
       </g>`;
   }
@@ -381,7 +479,9 @@ function renderHexMap(config, map, opts) {
       </g>`;
   }).join('');
 
-  /* ---------- 7. 城堡 / 交戰 / 剛拿下 ---------- */
+  /* ---------- 7. 城堡 / 交戰 / 剛拿下 ----------
+     「剛拿下」的閃光會動,所以另外收在 flashes,畫在上層(見最後的圖層說明)。 */
+  const flashes = [];
   const marks = cells.map(k => {
     const cell = map[k];
     const p = pos[k];
@@ -441,7 +541,7 @@ function renderHexMap(config, map, opts) {
          格子本身的閃光(.just-taken)現在會被上面的領地蓋住,所以閃光也畫在這一層。
          用 SVG 動畫而不是 CSS,因為 CSS 的 transform 在 SVG 裡以使用者座標為準,
          換算起來很容易在縮放後跑掉。 */
-      out += `
+      flashes.push(`
         <g class="tg-taken" pointer-events="none">
           <path d="${hexD(k, size)}" fill="#fff" opacity="0">
             <animate attributeName="opacity" values="0;.6;0" dur="0.6s" fill="freeze" />
@@ -453,7 +553,7 @@ function renderHexMap(config, map, opts) {
             <animate attributeName="stroke-width" from="5" to="0" dur="0.75s" fill="freeze" />
             <animate attributeName="opacity" from=".95" to="0" dur="0.75s" fill="freeze" />
           </circle>
-        </g>`;
+        </g>`);
     }
     return out;
   }).join('');
@@ -470,6 +570,20 @@ function renderHexMap(config, map, opts) {
      「帶我回自己的領地」自然也就沒有意義。 */
   const zoom = o.zoom || 1;
   const width = Math.round(vw * zoom);
+
+  /* ============================================
+     兩層 SVG:靜態的底圖 + 會動的上層
+     ────────────────────────────────────────────
+     可以打的格子一直在「呼吸」,剛拿下的格子會閃。以前它們和整張地圖
+     在同一個 SVG 裡,瀏覽器每一格畫面(一秒 60 次)都要把附近的地圖
+     重畫一遍 —— 包括雲的模糊。快的電腦看不出來,慢的電腦就會卡。
+
+     現在分成兩張疊在一起的 SVG:
+       · 底圖(.hex-map):海、島、領地、地形、雲、城堡、旗子。
+         戰況沒變就不會動,瀏覽器畫一次之後就整張留著(見 CSS 的 will-change)。
+       · 上層(.hex-map-fx):可以打的格子、剛拿下的閃光、老師選取的框。
+         會動的只有這一層,而這一層很小、沒有模糊,重畫很便宜。
+     兩張用同一個 viewBox 與寬度,所以格子對得一模一樣。 */
 
   return `
     <div class="hex-map-wrap">
@@ -495,6 +609,7 @@ function renderHexMap(config, map, opts) {
       </div>
       ${o.hud === false ? '' : renderMapHud(config, map, o.groupIdx)}
       <div class="hex-map-scroll" onscroll="_hexScrollSave(this)">
+       <div class="hex-map-layers" style="width:${width}px">
         <svg class="hex-map" width="${width}" viewBox="${vb.join(' ')}"
              preserveAspectRatio="xMidYMid meet">
           <defs>
@@ -548,10 +663,10 @@ function renderHexMap(config, map, opts) {
 
           <!-- 海岸:淺水、白浪,再往下錯開兩層土色 —— 島就有了厚度 -->
           <g pointer-events="none">
-            <path d="${island}" fill="none" stroke="${A.coast}" stroke-opacity=".45"
-                  stroke-width="30" stroke-linejoin="round" />
-            <path d="${island}" fill="none" stroke="${A.foam}" stroke-opacity=".6"
-                  stroke-width="10" stroke-linejoin="round" />
+            <path d="${coastD}" fill="none" stroke="${A.coast}" stroke-opacity=".45"
+                  stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${coastD}" fill="none" stroke="${A.foam}" stroke-opacity=".6"
+                  stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
             <path d="${island}" fill="${A.cliff}" transform="translate(0 9)" />
             <path d="${island}" fill="${A.cliffTop}" transform="translate(0 4)" />
           </g>
@@ -565,13 +680,19 @@ function renderHexMap(config, map, opts) {
           <g pointer-events="none">${decor}</g>
           <path d="${island}" fill="url(#tgSun)" pointer-events="none" />
           <g pointer-events="none">${outlines}</g>
-          <!-- 可以打的格子浮在領地上面,這幾格要接點擊 -->
-          ${targetHexes.join('')}
           ${fogLayer}
           <g pointer-events="none">${marks}</g>
           <g pointer-events="none">${flags}</g>
+        </svg>
+        <!-- 上層:會動、會換的東西都在這裡(見上面的圖層說明)。
+             整層不接點擊,只有可以打的格子接。 -->
+        <svg class="hex-map-fx" width="${width}" viewBox="${vb.join(' ')}"
+             preserveAspectRatio="xMidYMid meet" aria-hidden="${targetHexes.length ? 'false' : 'true'}">
+          ${targetHexes.join('')}
+          ${flashes.length ? `<g pointer-events="none">${flashes.join('')}</g>` : ''}
           ${pickRings ? `<g pointer-events="none">${pickRings}</g>` : ''}
         </svg>
+       </div>
       </div>
     </div>`;
 }

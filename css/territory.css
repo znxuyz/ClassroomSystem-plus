@@ -183,6 +183,32 @@
   height: auto;
 }
 
+/* 地圖是兩張疊在一起的 SVG(見 04-map-view.js 的「兩層 SVG」):
+   底圖畫一次就留著,會動的東西都在上層。
+   will-change 讓瀏覽器把兩張各自存成一張圖,
+   上層在呼吸、捲動地圖的時候,底圖(含雲的模糊)都不必重畫。 */
+.hex-map-scroll { will-change: scroll-position; }
+
+.hex-map-layers {
+  position: relative;
+  margin: 0 auto;
+}
+
+.hex-map-layers > .hex-map { will-change: transform; }
+
+.hex-map-fx {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  height: auto;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* 上層整張不接點擊,只有可以打的格子接 */
+.hex-map-fx .hex.attackable { pointer-events: auto; }
+
 .hex polygon { transition: opacity 0.25s; }
 
 /* 可攻擊的格子會呼吸,孩子一眼看得出哪裡能打 */
@@ -212,6 +238,12 @@
   fill: rgba(255, 236, 150, 0.5);
   stroke: var(--sunset);
 }
+
+/* 可以打的格子現在在上層,會疊在交戰的分環上面。
+   交戰格只留虛線框、底色透明,中間「還差幾分」才不會被蓋淡。
+   透明不是 none —— none 的話中間那塊點不到。 */
+.hex.attackable.in-battle .tg-target { fill: rgba(255, 236, 150, 0); }
+.hex.attackable.in-battle:hover .tg-target { fill: rgba(255, 236, 150, 0.16); }
 
 @keyframes hex-pulse {
   0%, 100% { stroke-opacity: 0.45; }
@@ -785,7 +817,8 @@
    擴散的光環用 SVG 的 <animate> 畫(見 04-map-view.js),
    這裡只負責格子本身的那一下閃動。
 ============================================ */
-.hex.just-taken polygon {
+/* 只在上層播。底圖的格子反正會被領地蓋住,在底圖閃一下只會讓整張重畫、看不到效果 */
+.hex-map-fx .hex.just-taken polygon {
   animation: hex-claim 0.7s var(--ease-out);
 }
 
@@ -797,7 +830,7 @@
 
 /* 會暈眩的人、或是「減少動態」的系統設定,一律不要動畫 */
 @media (prefers-reduced-motion: reduce) {
-  .hex.just-taken polygon,
+  .hex-map-fx .hex.just-taken polygon,
   .hex.attackable polygon { animation: none; }
   .tg-taken { display: none; }
 }
@@ -1253,13 +1286,26 @@
 }
 
 /* 深色(極光)主題 */
-html[data-theme="aurora"] .war-rules,
-html[data-theme="aurora"] .war-skillbar {
+html[data-theme="aurora"] .war-rules {
   background: var(--glass);
   backdrop-filter: saturate(1.4) blur(14px);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   border: 1px solid var(--hairline);
 }
+
+/* 技能列會黏在畫面底部、壓在地圖上面。背景模糊的話,地圖每捲一下
+   它後面那一塊就要重新模糊一次,慢的電腦會卡,所以改成幾乎不透明的白底 */
+html[data-theme="aurora"] .war-skillbar {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--hairline);
+}
+
+/* 慢的電腦(見 04-map-view.js 的 mapFxProbe):可攻擊的格子不呼吸,
+   金色虛線框照樣在,只是不動。其他會一直動的小東西也停下來。 */
+.tg-lowfx .hex.attackable polygon,
+.tg-lowfx .hex-map-fx .hex.just-taken polygon,
+.tg-lowfx .war-q-ring.is-urgent svg,
+.tg-lowfx .war-cooldown-icon { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .war-capture { animation: none; transition: none; }

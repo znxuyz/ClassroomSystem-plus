@@ -145,6 +145,40 @@ const StudentApp = {
   mergeMe() {
     if (!this.rosterEntry) { this.student = null; return; }
     this.student = { ...(this.myPrivate || {}), ...this.rosterEntry };
+    this.noteRenameCards();
+  },
+
+  /* ============================================
+     改名卡一送到就直接問新名字
+     ────────────────────────────────────────────
+     守護獸頁改成全螢幕房間之後,「✎ 改名」那顆按鈕留在舊版面裡,
+     房間畫面上找不到 —— 孩子換到卡卻不知道去哪裡用。
+
+     卡是老師那一端自動發的,會晚幾秒才到,所以不是在按下兌換的那一刻問,
+     而是「剩幾張」變多的那一刻問。上次看到幾張記在這台裝置上:
+     重新整理不會再問一次,按取消也不會一直追著問(之後用名字旁邊的按鈕)。
+     私有那一份還沒讀到時不算 —— 那時候看到的 0 不是真的 0。
+  ============================================ */
+  noteRenameCards() {
+    const s = this.student;
+    if (!s || !this.classInfo || (this.useRoster && !this.myPrivate)) return;
+    const left = s.renameLeft || 0;
+    const key = `renameSeen:${this.classInfo.classId}:${this.classInfo.studentId}`;
+    let seen = 0;
+    try { seen = Number(localStorage.getItem(key)) || 0; } catch (e) { /* 沒有 localStorage 就當沒看過 */ }
+    if (seen !== left) {
+      try { localStorage.setItem(key, String(left)); } catch (e) { /* 存不了也不要緊 */ }
+    }
+    if (left > seen) this._askRename = true;
+  },
+
+  /* 正在答題、在地城裡打的時候不要跳出來 —— 嚴格模式下一跳視窗題目就作廢了。
+     等他回到一般畫面再問。 */
+  askRenameIfDue() {
+    if (!this._askRename || this.activeQuiz || this.tQuestion) return;
+    if (this.arcadeFullPage && this.arcadeFullPage()) return;
+    this._askRename = false;
+    setTimeout(() => this.renamePet(), 400);
   },
 
   /* ============================================
@@ -376,6 +410,8 @@ const StudentApp = {
       this.renderQuizPage();
       return;
     }
+
+    this.askRenameIfDue();
 
     const pending = this.quizzes.filter(q => !this.submissions[q.id]).length;
     const s = this.student;

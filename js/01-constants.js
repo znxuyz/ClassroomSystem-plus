@@ -177,5 +177,6 @@ const PET_NAME_MAX = 8;
 const ATTENDANCE_AWARD_DEFAULTS = { present: 1, late: 0 };
 
 /* 遊戲大廳:每個班自己開關,預設關閉(老師先在測試班試玩)。
-   price 是學生開啟要花的可用積分,0 = 免費。見 js/arcade/06-lobby.js */
-const ARCADE_DEFAULTS = { enabled: false, price: 100 };
+   prices 是每個遊戲各自的開啟價(可用積分,0 = 免費);沒訂的遊戲用 price。
+   見 js/arcade/06-lobby.js */
+const ARCADE_DEFAULTS = { enabled: false, price: 100, prices: {} };

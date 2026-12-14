@@ -35,7 +35,10 @@ const Version = {
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const html = await res.text();
-    const m = html.match(/[?&]v=([^&"']+)/);
+    /* 跟 mine() 一樣只看 <script> 的版號。以前抓的是整份檔案的第一個 ?v=,
+       那其實是最上面的 css;只要 css 和 js 的版號差一個字,
+       就會永遠判定「舊版」,按了更新還是一直跳。 */
+    const m = html.match(/<script[^>]*\ssrc=["'][^"']*[?&]v=([^&"']+)/i);
     return m ? m[1] : '';
   },
 

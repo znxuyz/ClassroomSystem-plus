@@ -8,14 +8,14 @@
 ## 總表
 
 | A. 卡牌插畫 | 119 | 手牌、組合表(盧恩 22、塔羅 22、易經 9、占星 22、天干地支 22、煉金術 22) |
-| B. 大招特寫 | 29 | 放大招時閃過畫面 |
+| B. 大招特寫 | 42 | 放大招時閃過畫面 |
 | C. 怪物與 Boss(3D 建模用圖) | 11 隻 × 3 視角 = 33 | 地城裡的敵人 |
 | D. 遺物圖示 | 230 | 三選一、商店、畫面上方的遺物列(390 項:可升級的 I/II/III 共用一張) |
 | E. 流派徽章 | 6 | 大廳選流派 |
 | F. 開場動畫與大廳 | 7 | 第一次進遊戲的故事、大廳主視覺 |
 | G. 地板材質 | 4 | 每 10 層換一組 |
 | H. 成就徽章 | 30 | 學生端左邊的「成就」頁 |
-| **合計** | **458** | |
+| **合計** | **471** | |
 
 > 易經只有 9 張插畫:牌庫 22 張裡同一張卦會重複出現(組合要「乾 ×2 + 坤」這種),重複的牌共用同一張圖。
 
@@ -806,7 +806,7 @@ a hand-less glass vial of red tincture thrown through the air leaving a fiery tr
 
 ---
 
-## B. 大招特寫(29 張,16:9)
+## B. 大招特寫(42 張,16:9)
 
 放大招時從畫面中間閃過約 1 秒,所以構圖要**集中、一眼看懂**。畫面裡不要角色(守護獸由程式疊上去)。
 
@@ -883,6 +883,24 @@ a tall tower collapsing into black and purple hellfire covering the whole ground
 a frozen clock in space then a giant star exploding into a white supernova, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
 ```
 
+**`ult-tCrown.png`** 三位一體‧聖王加冕
+
+```
+three radiant golden crowns descending in a triangle, a holy throne of light and a heavenly key shining above, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-tReverse.png`** 命運逆轉‧王者之輪
+
+```
+a giant golden wheel of fortune spinning backwards, a lantern of light and a lion of golden strength bursting from it, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-tDoom.png`** 末日審判‧月蝕
+
+```
+a blood red lunar eclipse over the world, trumpets of judgement and a cosmic wreath shattering in purple light, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
 ### 易經卜卦
 
 
@@ -908,6 +926,24 @@ a towering tornado reaching the sky with many lightning bolts striking into it, 
 
 ```
 the ground turning into a vast green poison swamp with muddy hands rising, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-iLiangyi.png`** 無極生太極‧兩儀陣
+
+```
+a giant spinning black and white taiji diagram on the ground, heaven and earth trigrams glowing around it, ink wash style, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-iTaishan.png`** 重艮‧泰山壓頂
+
+```
+a colossal ink painted mountain falling from the sky and crushing the earth, stone seals cracking, ink wash style, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-iFengyu.png`** 重巽‧風雨大作
+
+```
+a raging storm of green wind spirals and heavy rain sweeping across the land, ink wash style, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
 ```
 
 ### 西洋占星
@@ -943,6 +979,18 @@ an earthquake splitting the arena with rock pillars bursting up, dramatic magic 
 nine planets aligned in a straight line firing one massive golden zodiac beam, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
 ```
 
+**`ult-aSunThrone.png`** 烈日王座‧太陽歸位
+
+```
+a blazing sun on a golden throne, the lion and ram constellations burning in solar flames, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-aMoonTide.png`** 滿月潮汐‧月神降臨
+
+```
+a huge silver full moon raising glowing ocean tides, crab and bull constellations shining in moonlight, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
 ### 天干地支
 
 
@@ -968,6 +1016,24 @@ ten three-legged golden sun crows diving from the sky like burning meteors, dram
 
 ```
 a ring of twelve ancient Chinese swords spinning in a circle then firing outward, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-gzQiHeaven.png`** 甲戊庚・天上三奇 · 開天闢地
+
+```
+three golden Chinese talisman glyphs splitting the sky open with a metal sword of light, oriental mystic style, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-gzQiEarth.png`** 乙丙丁・地下三奇 · 燭照九幽
+
+```
+three red talisman glyphs lighting candle flames that burn through an underworld darkness, oriental mystic style, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-gzQiHuman.png`** 壬癸辛・人中三奇 · 鯤鵬化劍
+
+```
+a giant whale rising from deep blue water and turning into a great bird made of swords, oriental mystic style, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
 ```
 
 ### 煉金術
@@ -1001,6 +1067,18 @@ a giant golden sun wheel with eight blades spinning, gold coins scattering, dram
 
 ```
 a blazing red phoenix rising from flames and sweeping across the screen, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-alOpus.png`** 大業 · 鉛化黃金
+
+```
+a heavy grey lead sphere transmuting into molten shining gold inside a giant alchemical circle, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
+```
+
+**`ult-alWedding.png`** 化學婚禮 · 雌雄同體
+
+```
+a golden sun king and a silver moon queen circling each other in an alchemical wedding, red fire and blue frost spiralling, dramatic magic spell splash art, centered composition, bold shapes, glowing energy, dark background, fantasy anime game ultimate skill cut-in, no characters, no text --niji 6 --ar 16:9
 ```
 
 ---

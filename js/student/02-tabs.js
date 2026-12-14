@@ -695,7 +695,7 @@ Object.assign(StudentApp, {
             ? '✦ 換到了!回房間按「擺設」就可以換風格'
             : '✦ 換到了!回房間按「擺設」就可以擺進去')
         : fruit ? '✦ 換到了!果實會自動送到守護獸身上,不用等老師'
-        : (typeof ArcadeShop !== 'undefined' && ArcadeShop.isPass(item.id)) ? '✦ 遊戲大廳開啟了!'
+        : (typeof ArcadeShop !== 'undefined' && ArcadeShop.isPass(item.id)) ? `✦ 「${item.name}」開啟了!`
         : item.id === RENAME_CARD_ID ? '✦ 換到了!改名卡會自動送到,不用等老師'
         : useId ? '✦ 已送出兌換(帶著 🏷️ 議價)'
         : '✦ 已送出兌換,老師確認後就會扣點');

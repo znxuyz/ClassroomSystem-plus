@@ -441,8 +441,8 @@ const PurchaseWatch = {
       return no('房間裡已經有這一件了');
     }
     if (typeof ArcadeShop !== 'undefined' && ArcadeShop.isPass(item.id)
-        && (student.inventory || []).includes(item.id)) {
-      return no('遊戲大廳已經開啟了');
+        && ArcadeShop.owns(student, ArcadeShop.gameOf(item.id))) {
+      return no('這個遊戲已經開啟了');
     }
     const style = (typeof RoomShop !== 'undefined') ? RoomShop.rawStyleId(item.id) : null;
     if (style && RoomShop.hasStyle(student, style)) {

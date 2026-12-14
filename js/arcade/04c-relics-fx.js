@@ -14,7 +14,7 @@
 
 /* ---------- 小工具 ---------- */
 const arcFoes = G => G.enemies.filter(e => e.spawn <= 0 && e.hp > 0);
-const arcSchoolZones = G => G.zones.filter(z => !z.relic && z.life > 0);
+const arcSchoolZones = G => G.zones.filter(z => !z.relic && !z.mech && z.life > 0);
 const arcInZone = (z, x, zz, pad) => Math.hypot(x - z.x, zz - z.z) < z.r + (pad || 0);
 /* 每隻怪碰一次的小地形(殘影、殘根、符刃、卦位) */
 function arcTouchZone(G, x, z, r, life, dmg, o) {

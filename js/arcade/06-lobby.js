@@ -1,35 +1,62 @@
 /* ============================================
    遊戲大廳 —— 學生端的一頁 + 進出遊戲
    ────────────────────────────────────────────
-   · 老師在「設定 → 遊戲設定」打開這個班的遊戲大廳,並訂一個開啟價
-     (state.arcade,跟著公開名冊傳到學生端)。沒打開的班完全看不到。
-   · 學生用可用積分兌換「遊戲大廳通行證」:和家具一樣自動扣點、
-     自動發放,不必等老師(isSystemShopItem)。開了之後隨時可以玩。
-     價錢設 0 就是免費,不必兌換。
+   · 老師在「設定 → 遊戲設定」打開這個班的遊戲大廳,並替**每一個遊戲**
+     各訂一個價錢(state.arcade.prices,跟著公開名冊傳到學生端)。
+     沒打開的班完全看不到。
+   · 遊戲大廳本身不用買:學生一點進來就是選遊戲的畫面。每個遊戲分開
+     用可用積分兌換(兌換品 id = arcade_game_{遊戲 id}),和家具一樣
+     自動扣點、自動發放,不必等老師(isSystemShopItem)。價錢 0 = 免費。
+   · 以前的「遊戲大廳通行證」(arcade_pass)已經停賣;買過的學生
+     照樣算擁有秘儀地城,不會白花。
    · 遊戲結果**不會**回頭影響積分、守護獸經驗、兌換 —— 局外的
      星塵、天賦、成就只存在 arcade/{uid}(見 js/arcade/02-meta.js)。
 ============================================ */
 
-const ARCADE_PASS_ID = 'arcade_pass';
+const ARCADE_PASS_ID = 'arcade_pass';          // 舊的通行證:停賣,買過的人等於擁有秘儀地城
+const ARCADE_GAME_PREFIX = 'arcade_game_';
 
 const ArcadeShop = {
-  isPass(id) { return id === ARCADE_PASS_ID; },
+  itemId(gameId) { return ARCADE_GAME_PREFIX + gameId; },
+  gameOf(itemId) {
+    if (itemId === ARCADE_PASS_ID) return 'dungeon';
+    return typeof itemId === 'string' && itemId.startsWith(ARCADE_GAME_PREFIX)
+      ? itemId.slice(ARCADE_GAME_PREFIX.length) : null;
+  },
+  isPass(id) { return !!this.gameOf(id); },
 
-  /* 老師端:照設定把通行證放上架 / 拿下來。
-     通行證就是一件一般的兌換品(只是 id 固定),所以申請、扣點、
+  /* 一個遊戲的價錢:有單獨訂就用單獨的,沒有就用舊的統一價 */
+  price(cfg, gameId) {
+    const p = cfg && cfg.prices && cfg.prices[gameId];
+    return Math.max(0, Number(p != null ? p : (cfg ? cfg.price : 0)) || 0);
+  },
+
+  /* 有沒有這個遊戲(背包裡有,或舊通行證算秘儀地城) */
+  owns(student, gameId) {
+    const inv = (student && student.inventory) || [];
+    return inv.includes(this.itemId(gameId)) || (gameId === 'dungeon' && inv.includes(ARCADE_PASS_ID));
+  },
+
+  /* 老師端:照設定把每個遊戲放上架 / 拿下來。
+     每個遊戲就是一件一般的兌換品(只是 id 固定),所以申請、扣點、
      寫回整條流程都沿用現成的,安全規則不用動。 */
   syncShelf(cfg) {
     const list = state.shopItems || (state.shopItems = []);
-    let it = list.find(i => i.id === ARCADE_PASS_ID);
-    if (!it) {
-      if (!cfg.enabled) return;
-      it = { id: ARCADE_PASS_ID, stock: null, createdAt: Date.now() };
-      list.push(it);
-    }
-    Object.assign(it, {
-      name: '遊戲大廳通行證', icon: '🎮', price: Math.max(0, Number(cfg.price) || 0),
-      description: '開啟遊戲大廳。開了之後隨時都可以玩;遊戲結果不會影響積分。',
-      active: !!cfg.enabled
+    const old = list.find(i => i.id === ARCADE_PASS_ID);
+    if (old) old.active = false;                 // 通行證停賣
+    ARC_GAMES.filter(g => g.ready).forEach(g => {
+      const id = this.itemId(g.id);
+      let it = list.find(i => i.id === id);
+      if (!it) {
+        if (!cfg.enabled) return;
+        it = { id, stock: null, createdAt: Date.now() };
+        list.push(it);
+      }
+      Object.assign(it, {
+        name: g.name, icon: g.icon || '🎮', price: this.price(cfg, g.id),
+        description: `開啟遊戲大廳的「${g.name}」。開了之後隨時都可以玩;遊戲結果不會影響積分。`,
+        active: !!cfg.enabled
+      });
     });
   }
 };
@@ -39,55 +66,69 @@ function renderArcadeSettings() {
   const box = document.getElementById('arcadeBoard');
   if (!box) return;
   const c = Object.assign({}, ARCADE_DEFAULTS, state.arcade || {});
-  const owners = (state.students || []).filter(s => (s.inventory || []).includes(ARCADE_PASS_ID)).length;
+  const games = ARC_GAMES.filter(g => g.ready);
+  const owners = g => (state.students || []).filter(s => ArcadeShop.owns(s, g.id)).length;
+  /* 舊的班(只有通行證)第一次打開設定時,把每個遊戲補上架 */
+  if (c.enabled && games.some(g => !(state.shopItems || []).some(i => i.id === ArcadeShop.itemId(g.id)))) {
+    ArcadeShop.syncShelf(c);
+    save();
+  }
   box.innerHTML = `
     <div class="tg-live-row">
       <label class="tg-live-check">
         <input type="checkbox" id="arcEnabled" ${c.enabled ? 'checked' : ''} onchange="applyArcadeSettings()" />
         在這個班開啟遊戲大廳
       </label>
-      <label for="arcPrice" style="margin-left:10px;">開啟價</label>
-      <input type="number" id="arcPrice" class="rule-editor-input" style="width:90px;"
-             value="${c.price}" min="0" max="9999" onchange="applyArcadeSettings()" />
-      <label for="arcPrice">點(0 = 免費)</label>
+    </div>
+    <div class="rules-editor">
+      ${games.map(g => `
+        <div class="tg-live-row">
+          <label for="arcPrice-${g.id}" style="flex:1 1 auto; min-width:0;">${g.icon || '🎮'} ${escapeHtml(g.name)}</label>
+          <input type="number" id="arcPrice-${g.id}" data-game="${g.id}" class="rule-editor-input arc-price-input" style="width:90px;"
+                 value="${ArcadeShop.price(c, g.id)}" min="0" max="9999" onchange="applyArcadeSettings()" />
+          <label for="arcPrice-${g.id}">點(0 = 免費)${c.enabled ? ` · ${owners(g)} 位已開啟` : ''}</label>
+        </div>`).join('')}
     </div>
     <div class="quiz-mode-hint">
       只影響<strong>這一個班</strong>,其他班看不到 —— 可以先在自己的測試班試玩。
-      學生用可用積分兌換一次「遊戲大廳通行證」就永久開啟(自動扣點,不用按確認)。
+      學生進遊戲大廳就能看到全部遊戲,<strong>每個遊戲分開</strong>用可用積分兌換一次就永久開啟(自動扣點,不用按確認)。
       <strong>遊戲的結果不會影響積分、守護獸經驗或兌換。</strong>
-      ${c.enabled ? `目前 ${owners} 位已經開啟。` : '<strong>目前是關閉狀態,學生端完全看不到遊戲大廳。</strong>'}
+      ${c.enabled ? '' : '<strong>目前是關閉狀態,學生端完全看不到遊戲大廳。</strong>'}
       <br>老師想自己玩:左側「學生模擬」選一位學生,就能從他的畫面進去(存檔只留在這台電腦)。
     </div>`;
 }
 
 function applyArcadeSettings() {
   const enabled = document.getElementById('arcEnabled').checked;
-  const price = Math.max(0, Math.min(9999, parseInt(document.getElementById('arcPrice').value, 10) || 0));
-  state.arcade = { ...ARCADE_DEFAULTS, ...(state.arcade || {}), enabled, price };
+  const prices = { ...((state.arcade || {}).prices || {}) };
+  document.querySelectorAll('#arcadeBoard .arc-price-input').forEach(el => {
+    prices[el.dataset.game] = Math.max(0, Math.min(9999, parseInt(el.value, 10) || 0));
+  });
+  state.arcade = { ...ARCADE_DEFAULTS, ...(state.arcade || {}), enabled, prices };
   ArcadeShop.syncShelf(state.arcade);
   save();
   renderArcadeSettings();
-  toast(enabled ? `遊戲大廳已開啟(${price ? price + ' 點開啟' : '免費'})` : '遊戲大廳已關閉');
+  toast(enabled ? '遊戲大廳已開啟' : '遊戲大廳已關閉');
 }
 
 /* ---------- 學生端 ---------- */
 Object.assign(StudentApp, {
   arcadeOn() { return !!(this.arcadeCfg && this.arcadeCfg.enabled); },
 
-  /* 開了沒:價錢 0、背包裡有通行證,或申請已經送出(還在路上也算) */
-  arcadeOwned() {
+  /* 某一個遊戲開了沒:價錢 0、背包裡有、或申請已經送出(還在路上也算) */
+  gameOwned(gameId) {
     if (!this.arcadeOn()) return false;
-    if (!(Number(this.arcadeCfg.price) > 0)) return true;
+    if (!(ArcadeShop.price(this.arcadeCfg, gameId) > 0)) return true;
     if (this.preview && this.arcadeTry) return true;
-    const s = this.student || {};
-    if ((s.inventory || []).includes(ARCADE_PASS_ID)) return true;
-    return this.pendingBuys().some(p => p.itemId === ARCADE_PASS_ID);
+    if (ArcadeShop.owns(this.student, gameId)) return true;
+    return this.pendingBuys().some(p => ArcadeShop.gameOf(p.itemId) === gameId);
   },
+  /* 舊名字留著:秘儀地城(成就頁用) */
+  arcadeOwned() { return this.gameOwned('dungeon'); },
 
   renderArcadeTab() {
     const s = this.student;
     if (!s) return this.pageEmpty('🎮', '資料還在讀', '等一下就好。');
-    if (!this.arcadeOwned()) return this.renderArcadeLocked();
     if (!ArcLobby.ready()) {
       ArcLobby.load().then(() => { if (this.tab === 'arcade') this.render(); });
       return this.pageEmpty('🎮', '正在打開遊戲大廳', '讀取你的冒險紀錄……');
@@ -101,7 +142,7 @@ Object.assign(StudentApp, {
   arcadeGame: null,
   arcadeFullPage() {
     return this.tab === 'arcade' && this.arcadeGame === 'dungeon'
-      && !!this.student && this.arcadeOwned() && ArcLobby.ready();
+      && !!this.student && this.gameOwned('dungeon') && ArcLobby.ready();
   },
 
   renderArcadePage(pending) {
@@ -122,27 +163,6 @@ Object.assign(StudentApp, {
       };
       document.addEventListener('keydown', this._arcEsc);
     }
-  },
-
-  renderArcadeLocked() {
-    const price = Number(this.arcadeCfg.price) || 0;
-    const have = Math.max(0, (this.student.currentPoints || 0) - this.pendingCost('point'));
-    const short = price - have;
-    return `
-      <section class="arc-lobby-hero">
-        <div class="arc-lobby-art" aria-hidden="true"><span>ᚠ</span><span>ᛉ</span><span>ᛋ</span></div>
-        <div class="arc-lobby-copy">
-          <h2>遊戲大廳</h2>
-          <p>老師準備的原創遊戲都在這裡 —— 例如讓守護獸變身成守護神獸、闖進地底的「秘儀地城」。
-             用一次積分開啟,之後隨時都能玩,以後加進來的遊戲也一起開。</p>
-          <p class="arc-lobby-note">遊戲的結果不會影響積分與守護獸。</p>
-          <button class="btn btn-accent" ${short > 0 ? 'disabled' : ''}
-                  onclick="StudentApp.buy('${ARCADE_PASS_ID}','point')">
-            ${short > 0 ? `還差 ${short} 點` : `用 ${price} 點開啟`}</button>
-          ${this.preview ? `<button class="btn btn-ghost" onclick="StudentApp.arcadeTry = true; StudentApp.render()"
-              title="只在學生模擬裡出現,學生看不到">老師試玩(預覽限定)</button>` : ''}
-        </div>
-      </section>`;
   }
 });
 
@@ -152,7 +172,7 @@ Object.assign(StudentApp, {
    進度(progress)、怎麼進去(open)。ready:false 的會顯示成「準備中」。 */
 const ARC_GAMES = [
   {
-    id: 'dungeon', name: '守護神獸 · 秘儀地城', ready: true,
+    id: 'dungeon', name: '守護神獸 · 秘儀地城', icon: '🗝️', ready: true,
     tags: ['動作', '牌組', '爬塔'],
     blurb: '守護獸變身成守護神獸,用符文、塔羅、卦象等六種流派的牌組,一層一層往地底的塔打下去。',
     cover() {
@@ -174,30 +194,54 @@ const ARC_GAMES = [
 ];
 
 const ArcHub = {
+  /* 一個遊戲的價錢與狀態(還沒買的才會用到) */
+  lock(g) {
+    const app = StudentApp;
+    const price = ArcadeShop.price(app.arcadeCfg, g.id);
+    const have = Math.max(0, ((app.student || {}).currentPoints || 0) - app.pendingCost('point'));
+    return { price, short: price - have };
+  },
+
   html() {
+    const app = StudentApp;
     const games = ARC_GAMES.filter(g => g.ready);
+    const anyLocked = games.some(g => !app.gameOwned(g.id));
     return `
       <section class="arc-hub">
         <header class="arc-hub-head">
           <h2>遊戲大廳</h2>
-          <p>選一個遊戲開始玩。遊戲的結果不會影響積分與守護獸。</p>
+          <p>選一個遊戲開始玩。每個遊戲用積分分開開啟,開了之後隨時都能玩;遊戲的結果不會影響積分與守護獸。</p>
+          ${app.preview && anyLocked ? `<button class="btn btn-ghost" onclick="StudentApp.arcadeTry = true; StudentApp.render()"
+              title="只在學生模擬裡出現,學生看不到">老師試玩(預覽限定)</button>` : ''}
         </header>
         <div class="arc-hub-grid">
-          ${games.map(g => `
-            <article class="arc-game">
-              <button class="arc-game-cover" onclick="ArcHub.open('${g.id}')" aria-label="進入${escapeHtml(g.name)}">
+          ${games.map(g => {
+            const own = app.gameOwned(g.id);
+            const lk = own ? null : this.lock(g);
+            const name = escapeHtml(g.name);
+            return `
+            <article class="arc-game ${own ? '' : 'is-locked'}">
+              <button class="arc-game-cover" onclick="ArcHub.open('${g.id}')"
+                      aria-label="${own ? '進入' : '開啟'}${name}">
                 ${g.cover()}
-                <span class="arc-game-title">${escapeHtml(g.name)}</span>
+                ${own ? '' : `<span class="arc-game-lock" aria-hidden="true">🔒</span>`}
+                <span class="arc-game-title">${name}</span>
               </button>
               <div class="arc-game-body">
                 <div class="arc-game-tags">${g.tags.map(t => `<span>${escapeHtml(t)}</span>`).join('')}</div>
                 <p>${escapeHtml(g.blurb)}</p>
                 <div class="arc-game-foot">
-                  <span class="arc-game-prog">${escapeHtml(g.progress())}</span>
-                  <button class="btn btn-accent" onclick="ArcHub.open('${g.id}')">進入遊戲</button>
+                  ${own ? `
+                    <span class="arc-game-prog">${escapeHtml(g.progress())}</span>
+                    <button class="btn btn-accent" onclick="ArcHub.open('${g.id}')">進入遊戲</button>` : `
+                    <span class="arc-game-prog">還沒開啟 · 用積分開啟一次就永久能玩</span>
+                    <button class="btn btn-accent" ${lk.short > 0 ? 'disabled' : ''}
+                            onclick="ArcHub.buy('${g.id}')">
+                      ${lk.short > 0 ? `還差 ${lk.short} 點` : `用 ${lk.price} 點開啟`}</button>`}
                 </div>
               </div>
-            </article>`).join('')}
+            </article>`;
+          }).join('')}
           <article class="arc-game is-soon" aria-label="更多遊戲準備中">
             <div class="arc-game-soon"><span aria-hidden="true">＋</span>
               <strong>更多遊戲準備中</strong><small>老師之後會在這裡放新的遊戲</small></div>
@@ -208,7 +252,24 @@ const ArcHub = {
 
   open(id) {
     const g = ARC_GAMES.find(x => x.id === id && x.ready);
-    if (g) g.open();
+    if (!g) return;
+    if (StudentApp.gameOwned(id)) { g.open(); return; }
+    const lk = this.lock(g);
+    if (lk.short > 0) { toast(`開啟「${g.name}」要 ${lk.price} 點,還差 ${lk.short} 點`); return; }
+    this.buy(id);
+  },
+
+  buy(id) {
+    const g = ARC_GAMES.find(x => x.id === id && x.ready);
+    if (!g || StudentApp.gameOwned(id)) return;
+    const lk = this.lock(g);
+    if (lk.short > 0) return;
+    const itemId = ArcadeShop.itemId(id);
+    if (!(StudentApp.shopItems || []).some(i => i.id === itemId && i.active)) {
+      toast('這個遊戲還沒上架,請老師在「遊戲設定」按一下儲存');
+      return;
+    }
+    StudentApp.buy(itemId, 'point');    // 確認框、扣點、送出都走一般兌換
   }
 };
 

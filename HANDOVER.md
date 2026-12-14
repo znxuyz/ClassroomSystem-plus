@@ -25,7 +25,7 @@
 
 ## 1.1.4 遊戲大廳(2026-12-11,試玩版)
 
-- 系統設定 → 遊戲設定 → 「遊戲大廳」:**每個班各自開關**(預設關),通行證價錢 0 = 免費。開了才會在兌換區上架「遊戲大廳通行證」(系統商品,自動交付)。
+- 系統設定 → 遊戲設定 → 「遊戲大廳」:**每個班各自開關**(預設關),**每個遊戲各訂一個價錢**(`state.arcade.prices[遊戲id]`,沒訂的用舊的 `price`;0 = 免費)。開了才會上架每個遊戲各一件兌換品 `arcade_game_{id}`(系統商品,自動交付;`ArcadeShop.syncShelf`,讀班級資料時也會自動補上架)。大廳本身不用買,學生進來就是選遊戲畫面,沒開的遊戲卡片顯示鎖與「用 N 點開啟」。舊的 `arcade_pass` 已停賣,買過的人算擁有秘儀地城(`ArcadeShop.owns`)。
 - 第一款:守護神獸 · 秘儀地城(俯瞰 roguelike × 牌組)。程式在 `js/arcade/01~07`,樣式 `css/arcade.css`。
   - 01 資料(屬性、盧恩 22 張、組合 15、敵人/Boss、遺物子集、成就、天賦)/ 02 存檔(`arcade/{uid}` + localStorage)/ 03 引擎 / 04 卡片與遺物效果 / 05 遊戲內介面 / 06 大廳與設定
   - 六派都能玩:前四派的牌組在 `01b-decks.js`(ARC_DECKS,引擎只認這個),三派效果在 `04b-schools-fx.js`。易經牌庫有重複牌(組合要乾×2+坤),占星把四象卡拆成 12 星座。**表三 290 項遺物全部都做了**(110 件固定 + 60 組可升級 × 3 階 = 170 組,`code` 對回 xlsx):前 71 組在 01/01b、04/04b,補完的 99 組在 `01c-relics.js` + `04c-relics-fx.js`。可升級遺物每階附帶的屬性(表三「屬性字典變數連動」欄)在 `ARC_RELIC_SMOD`,由 `ArcGame.relicStatMod` 套用。遺物 id 不能重複(`Object.assign(ArcRelicFx, …)` 會蓋掉前面同名的效果)。
@@ -34,14 +34,26 @@
   - 深層新怪:霜翼蝠(11 層起)、熔岩蛞蝓(21 層起,留岩漿 hazard)、影刺客(31 層起,瞬移斬)。
   - 修正過的企劃表:`docs/遊戲大廳/基礎設定_修正版.xlsx`。
 - **爬塔(2026-12-12 改版)**:沒有「一局」了。`ArcMeta.data.tower = { floor, save, cp }`:floor 是正在打的那層,save 是最近一波開頭的快照(`ArcGame.snapshot()`:生命、遺物含 st、金幣、流派、run 統計),cp 是第 5 波開頭的存檔點。引擎流程 `beginFloor → (schoolPick) → startWave(1..10) → waveCleared → floorCleared / die → fell`,每波開頭 `opt.onSave` 寫檔;`ArcGame.leave()` 是暫停選單的「先離開」。通關/力竭由 `opt.onFloorEnd` → `ArcMeta.settleFloor` 結算星塵與成就。遺物、金幣、營火加的生命只在一層內有效。流派:`data.schools`(第一個是自選的起始流派)+ 每通關 10 層一張解鎖券(`ArcMeta.tickets()`),每層開頭才能換(`ArcGame.setSchool`)。基礎修練 `ARC_TRAIN` / `data.train`。舊存檔由 `ArcMeta.migrate` 轉成 v2(最深層 = 塔的進度,盧恩當起始流派)。
-- **遊戲大廳 = 放很多遊戲的地方**:`遊戲大廳` 這一頁先是選遊戲的畫面(`ArcHub.html()`,遊戲清單在 `ARC_GAMES`,一筆有 id、name、tags、blurb、`cover()`、`progress()`、`open()`;`ready:false` 不顯示)。選了才設 `StudentApp.arcadeGame`,秘儀地城是 `'dungeon'` → 全螢幕主畫面。`setTab('arcade')`(選單上點「遊戲大廳」)會清掉 `arcadeGame`,回到選遊戲。加新遊戲:在 `ARC_GAMES` 加一筆,`open()` 裡設 `arcadeGame` 並在 `StudentApp.render` 加它自己的全螢幕判斷。通行證(`arcade_pass`)開的是整個大廳。
+- **遊戲大廳 = 放很多遊戲的地方**:`遊戲大廳` 這一頁先是選遊戲的畫面(`ArcHub.html()`,遊戲清單在 `ARC_GAMES`,一筆有 id、name、tags、blurb、`cover()`、`progress()`、`open()`;`ready:false` 不顯示)。選了才設 `StudentApp.arcadeGame`,秘儀地城是 `'dungeon'` → 全螢幕主畫面。`setTab('arcade')`(選單上點「遊戲大廳」)會清掉 `arcadeGame`,回到選遊戲。加新遊戲:在 `ARC_GAMES` 加一筆,`open()` 裡設 `arcadeGame` 並在 `StudentApp.render` 加它自己的全螢幕判斷。每個遊戲要不要買看 `StudentApp.gameOwned(id)`;新遊戲加進 `ARC_GAMES` 後,老師設定頁自動多一個價錢欄。
 - **主畫面的 3D 守護神獸**:守護獸已經是第四階、而且這一種有 `assets/pets3d` 模型(`ArcLobby.pet3dKey()`)時,祭壇上換成 3D 模型 —— `ArcLobbyScene.setPet3d` 和遊戲裡一樣用 `Object.create(PetRoom)` 當替身,載不到就留 2D 立牌。
 - **大廳主畫面(2026-12-12)**:開啟之後的遊戲大廳是全螢幕頁(和守護獸房間一樣,`StudentApp.renderArcadePage`,條件 `arcadeFullPage()`)。背景是 `js/arcade/06b-lobby-scene.js` 的 `ArcLobbyScene`:圓形地下大廳 + 塔井 + 火把 + 浮空符文,鏡頭自己繞;色調跟層數(`ArcGame.BANDS`)、地上符文跟流派。**renderer 和遊戲共用**(`ArcGame.ensureRenderer()`),進遊戲前 `ArcLobbyScene.stop()`,回來時重畫會再 `mount`。介面刻意只留三樣:上中層數與「出發」、左下「備戰」鈕(開 `ArcLobby.prepHtml` 視窗:流派/基礎修練/天賦樹/玩法四頁,`ArcLobby.prep` 記開在哪頁,Esc 或點外面關)、左上一顆選單鈕(`toggleRail`,只切 class 不重畫;左邊選單在這一頁平常是 `display:none`)。流派一層打到一半鎖住。大廳的石柱與祭壇是 Meshy 生成的模型(`assets/arcade3d/pillar.js`、`altar.js`,base64 GLB,各約 2000 面、1024 webp 貼圖,共約 0.7MB),`ArcLobbyScene.loadModels()` 載好才把程式畫的柱子換掉;模型大小與火把方向是量出來的(`measure`),換模型不用改座標。重做:Meshy `text-to-3d` preview(`should_remesh`、`target_polycount 6000`)→ refine 2k → `gltf-transform optimize --compress quantize --texture-compress webp --texture-size 1024` → 包成 js。備戰四頁都是遊戲畫面:`schoolTab`(法陣圖鑑,`schoolView` 是正在看的那一派,看≠選)、`trainTab`(水晶,外圈 conic-gradient 是 lv/max)、`talentTab`(樹:格子 + 一張 SVG 連線,座標是 0~100 的百分比對齊格子中心;`talSel` 是點開說明的節點)、`guideHtml`。從大廳進第一層帶 `opt.picked`,遊戲裡就不再跳選流派的視窗;同一次遊玩打完一層進下一層時照樣在遊戲裡選。手機上備戰視窗佔滿畫面。
 - 遊戲結果**不影響**班級積分、守護獸經驗、兌換;只有自己的星塵/天賦/成就。
 - 守護獸系列的開局加成在 `PET_SERIES_GAME`(01-constants.js);選守護獸的畫面只有在該班開了遊戲大廳時才顯示。
 - **成就 30 個(`ARC_ACHIEVEMENTS`;`run.flow` 相生次數、`run.stones` 賢者之石次數給成就用)不在遊戲裡顯示**:學生端左邊選單「成就」(`js/arcade/07-achievements.js`,tab key `achieve`,和遊戲大廳同一個開關)。遊戲只在結算時說解鎖了什麼。成就只能加在陣列最後(已拿到的用 id 記)。徽章圖放 `assets/arcade/ach-<id>.png` 後把 id 加進 `ARC_ACH_ART`。
-- 美術 prompt 表:`docs/遊戲大廳/美術prompt表.md`(全遊戲 458 張:卡牌 119、大招 29、遺物 230、流派徽章 6、成就徽章 30 …;每張圖一整段,直接複製;改卡牌、遺物、怪物時要一起改這份。圖都還沒接,做好後放 `assets/arcade/`,找不到圖要退回程式畫的)。
+- 美術 prompt 表:`docs/遊戲大廳/美術prompt表.md`(全遊戲 471 張:卡牌 119、大招 42、遺物 230、流派徽章 6、成就徽章 30 …;每張圖一整段,直接複製;改卡牌、遺物、怪物時要一起改這份。圖都還沒接,做好後放 `assets/arcade/`,找不到圖要退回程式畫的)。
 - 學生模擬裡有「老師試玩(預覽限定)」,只存本機不寫雲端。
+
+### 技能特效(ArcVfx,2026-12-12)
+- `js/arcade/04e-vfx.js` 是特效引擎,**全部程式畫,沒有用圖**:4×4 粒子圖集(火花、餘燼、冰晶、煙、金幣、葉子、愛心…,canvas 畫的)+ GPU 點精靈(最多 3000 顆,加亮/一般兩組)、流派法陣(`circleTex(school)`:盧恩字、羅馬數字、八卦、黃道、干支、煉金符號,會一筆一筆畫出來)、弧形斬擊 shader、光柱、閃電、護盾泡泡、4 盞共用點光源(開場就放進場景,不要中途加燈,會讓整個場景重編 shader)。
+- 引擎的 `puff / shock / zone / bolt / spikeFx / arcFx`、子彈、命中、死亡都改走 ArcVfx,所以六派一起變好看;`cast()` 每一招都叫 `ArcVfx.castMark`(腳下法陣 + 牌字,大招再加光柱)。
+- 專屬特效:`ArcVfxSkill[fx](G, ctx, made)`,在 `castFx` 做完牌效果之後叫,`made` 是這一招新生的子彈/地形/預告圈/分身。只加長相(`b.vfxTrail`、`b.vfxEnd`、`z.vfxTick`),不碰判定。盧恩在 `04f-vfx-rune.js`,其他五派照同樣的方式各加一個檔。
+- 太慢(連 2 秒每格 > 28ms)自動 `q = 0.5`:粒子減半、關光源。
+- **六派各一個檔、各一種調性**(圖集已擴成 8×4,16–31 格是流派形狀:牌、墨、濺墨、陽爻、陰爻、符、雲、泡泡、齒輪、水滴、月、玫瑰、行星、漩渦、羽毛、六角):
+  `04f` 盧恩、`04g` 塔羅(翻牌、星光)、`04h` 易經(水墨:墨用**一般混合**會讓地板變暗,底下先墊一層淡宣紙光才看得出來;朱紅卦印、太極、八卦、水墨山)、
+  `04i` 占星(地上一片夜空、星座連線、行星 Sprite、黑洞)、`04j` 天干地支(黃符、生肖大字光影、五行盤、三合三角)、`04k` 煉金術(燒瓶、齒輪、泡泡池、鳥)。
+  每派在 `ArcVfx.THEMES[school]` 登記 `cast / hit / trail / zone`(出手、命中、子彈拖尾、地形環境),再加各招的 `ArcVfxSkill[fx]`。
+  畫貼圖用 `V.paint(key, w, h, fn)`(同 key 只畫一次),會動的圖用 `V.sprite`。
+- **特效不能拖垮遊戲**:引擎會叫的入口(castMark/hit/trail/zoneTick/update…)在 04e 最後統一包 try/catch;各派要「晚一點做」一律用 `V.later(t, fn)` / `V.soon({t, fn})`(也包好了),不要直接 `G.later.push`。
 
 ## 1.1.5 3D 守護獸(2026-12-09)
 

@@ -26,7 +26,7 @@ Object.assign(StudentApp, {
     const all = ARC_ACHIEVEMENTS;
     const earned = all.filter(a => got.has(a.id)).reduce((t, a) => t + a.dust, 0);
     const pct = Math.round(got.size / all.length * 100);
-    const owned = this.arcadeOwned();
+    const owned = this.gameOwned('dungeon');
 
     const badge = a => {
       const art = ARC_ACH_ART.includes(a.id)
