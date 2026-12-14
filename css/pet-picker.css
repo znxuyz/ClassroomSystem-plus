@@ -73,8 +73,8 @@
 /* 十個系列:一格一格照字的長度排、排不下就換行(固定欄數的話,
    手機上不是字被切掉就是排成五列) */
 .pet-series-tabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   gap: 4px;
   background: var(--paper-shadow);
   border-radius: var(--r-tile);
@@ -111,8 +111,11 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* 一格的寬度跟著字走;兩列以上時每一列撐滿(flex-grow),不會右邊空一截 */
-.pet-series-tabs > .pet-series-tab { flex: 1 1 auto; white-space: nowrap; }
+/* 十個系列:寬的時候 5×2,窄的時候 2×5,每格一樣寬 */
+.pet-series-tab { white-space: nowrap; }
+@media (max-width: 640px) {
+  .pet-series-tabs { grid-template-columns: repeat(2, 1fr); }
+}
 
 .pet-series-count {
   font-size: 11px;
