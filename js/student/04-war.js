@@ -56,6 +56,7 @@ Object.assign(StudentApp, {
       }
       // 重播引擎每秒重算一次(倒數與階段開放靠它),但戰況沒變就不該重畫
       // 上千格的地圖 —— 那會讓學生正在看的位置一直被打斷。
+      if (this.tab === 'war' && this.tQuestion) { this.tickWarTarget(); return; }
       if (this.tab === 'war' && !this.tQuestion) {
         const sig = TerritoryGame.config
           ? Territory.signature(TerritoryGame.config, TerritoryGame.map) : 'none';
@@ -72,10 +73,83 @@ Object.assign(StudentApp, {
 
   /* 戰況沒變時只更新倒數文字,不動地圖 */
   tickWarCountdown() {
+    if (!TerritoryGame.config) return;
     const el = document.getElementById('warCountdown');
-    if (!el || !TerritoryGame.config) return;
     const nextAt = Territory.nextStageAt(TerritoryGame.config);
-    if (nextAt) el.textContent = formatCountdown(nextAt - Date.now());
+    if (el && nextAt) el.textContent = formatCountdown(nextAt - Date.now());
+    // 正在搶的地,每秒更新剩下的時間(用對過時的伺服器時間)
+    document.querySelectorAll('.war-battles [data-ends]').forEach(x => {
+      x.textContent = formatCountdown(Number(x.dataset.ends) - TerritoryGame.now());
+    });
+  },
+
+  /* 搶地規則的一句話版本。數字一律從這一局的設定拿,
+     老師在「調整設定」改了門檻或時間,這裡就跟著變。 */
+  warRuleLine(c) {
+    return `第一題答對就開始倒數 <strong>${c.battleSeconds} 秒</strong>,
+      同組要在時間內湊滿 <strong>${c.threshold} 分</strong>。
+      空地湊滿就立刻拿下;別組的地要等倒數結束,分數最高又滿 ${c.threshold} 分的那組拿下。
+      時間到還沒湊滿,這一場的分數就歸零,下一題答對再重新開始。`;
+  },
+
+  /* 我們組正在搶的地:分數到哪裡、還剩幾秒。
+     以前只有地圖格子上寫「還差幾分」,看不到時間,
+     學生不知道是時間到了才歸零,以為是分數被吃掉。 */
+  warBattlesHtml(c, map, groupIdx) {
+    const g = String(groupIdx);
+    const now = TerritoryGame.now();
+    const rows = Object.entries(map)
+      .filter(([, cell]) => cell.battle && cell.battle.points[g] !== undefined)
+      .map(([k, cell]) => ({ k, cell }))
+      .sort((a, b) => a.cell.battle.endsAt - b.cell.battle.endsAt);
+    if (!rows.length) return '';
+    return `
+      <div class="war-battles" role="status" aria-label="正在搶的地">
+        <div class="war-battles-title">我們正在搶的地</div>
+        ${rows.slice(0, 4).map(({ cell }) => {
+          const pts = cell.battle.points;
+          const mine = pts[g] || 0;
+          const best = Object.entries(pts)
+            .filter(([x]) => x !== g)
+            .map(([x, v]) => ({ x: Number(x), v }))
+            .sort((a, b) => b.v - a.v)[0];
+          const who = cell.owner === null ? '空地' : `第 ${cell.owner + 1} 組的地`;
+          const need = Math.max(0, c.threshold - mine);
+          return `
+            <div class="war-battle-row">
+              <span class="war-battle-who">${who}</span>
+              <span class="war-battle-pts">我們 <strong>${mine}</strong> / ${c.threshold} 分${
+                need > 0 ? `,還差 ${need}` : ',已滿'}${
+                best && best.v > 0 ? `(第 ${best.x + 1} 組 ${best.v} 分)` : ''}</span>
+              <span class="war-battle-clock">剩 <strong data-ends="${cell.battle.endsAt}">${
+                formatCountdown(cell.battle.endsAt - now)}</strong></span>
+            </div>`;
+        }).join('')}
+        ${rows.length > 4 ? `<div class="war-battles-more">還有 ${rows.length - 4} 格</div>` : ''}
+      </div>`;
+  },
+
+  /* 作答畫面開著時地圖不重畫,所以「我方幾分、剩幾秒」要自己每秒更新 ——
+     隊友在同一格答對,這裡才看得到分數往上加。 */
+  tickWarTarget() {
+    const c = TerritoryGame.config;
+    const box = document.querySelector('.war-target');
+    if (!c || !box || !this.tTargetHex) return;
+    const cell = TerritoryGame.map[this.tTargetHex] || {};
+    const mine = cell.battle ? (cell.battle.points[String(this.myGroupIdx())] || 0) : 0;
+    const need = Math.max(0, c.threshold - mine);
+    const set = (sel, html) => { const el = box.querySelector(sel); if (el) el.innerHTML = html; };
+    set('.war-target-clock', this.warTargetClock(c, cell));
+    set('.war-target-mine', String(mine));
+    set('.war-target-need', need > 0 ? `還差 ${need} 分拿下` : '已達門檻!');
+    const fill = box.querySelector('.war-target-fill');
+    if (fill) fill.style.width = Math.min(100, Math.round(mine / c.threshold * 100)) + '%';
+  },
+
+  warTargetClock(c, cell) {
+    return cell.battle
+      ? `剩 ${formatCountdown(cell.battle.endsAt - TerritoryGame.now())}`
+      : `答對就開始倒數 ${c.battleSeconds} 秒`;
   },
 
   myGroupIdx() {
@@ -175,6 +249,8 @@ Object.assign(StudentApp, {
             ? `下一圈地圖在 <strong id="warCountdown">${formatCountdown(nextAt - Date.now())}</strong> 後開放`
             : '地圖已全部開放'}
         </div>
+        <div class="war-rule-line">${this.warRuleLine(c)}</div>
+        ${this.warBattlesHtml(c, map, groupIdx)}
       </div>
       ${/* 戰況排名改成蓋在地圖上(見 renderMapHud)——
             原本地圖上下各一份是重複的,而且投影時下面那份不在視線裡 */''}
@@ -189,9 +265,11 @@ Object.assign(StudentApp, {
           <button class="btn btn-ghost btn-small" onclick="StudentApp.toggleWarRules()">收起來</button>
         </div>
         <div class="war-legend">
-        <strong>空白的地</strong>:累積到 ${c.threshold} 分就立刻佔領。<br>
+        <strong>空白的地</strong>:第一題答對就開始倒數 ${c.battleSeconds} 秒,
+        時間內同組湊到 ${c.threshold} 分就立刻佔領。<br>
         <strong>別組的地</strong>:打下去會展開 ${c.battleSeconds} 秒的爭奪,
-        時間內分數最高且達到 ${c.threshold} 分的那一組拿下。<br>
+        時間到時分數最高且達到 ${c.threshold} 分的那一組拿下;最高分同分算平手,都拿不到。<br>
+        <strong>時間到還沒湊滿 ${c.threshold} 分</strong>:這一場的分數歸零,下一題答對再重新倒數。<br>
         ${pen > 0 ? `<span class="war-penalty-note">答錯或作廢會倒扣 <strong>${pen}</strong> 佔領分${
             floor > 0 ? `,同一格最多扣到 −${floor} 分` : ''} ——
             <strong>只扣你答錯的那一格</strong>,其他正在打的地不會被扣。</span><br>` : ''}
@@ -866,15 +944,14 @@ Object.assign(StudentApp, {
             <span class="war-target-who">
               ${foe === null ? '空白地塊' : `第 ${foe + 1} 組的地`}
             </span>
-            ${cell.battle ? `<span class="war-target-clock">剩 ${
-              formatCountdown(cell.battle.endsAt - Date.now())}</span>` : ''}
+            <span class="war-target-clock">${this.warTargetClock(c, cell)}</span>
           </div>
           <div class="war-target-bar">
             <span class="war-target-fill" style="width:${pct}%; background:${mineColor}"></span>
           </div>
           <div class="war-target-foot">
-            <span>我方 <strong>${mine}</strong> / ${c.threshold} 分</span>
-            <span>${need > 0 ? `還差 ${need} 分拿下` : '已達門檻!'}</span>
+            <span>我方 <strong class="war-target-mine">${mine}</strong> / ${c.threshold} 分</span>
+            <span class="war-target-need">${need > 0 ? `還差 ${need} 分拿下` : '已達門檻!'}</span>
           </div>
         </div>
 
