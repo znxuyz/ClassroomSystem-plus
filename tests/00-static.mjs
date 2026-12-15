@@ -133,6 +133,15 @@ const collections = new Set([...firebase.matchAll(/\.collection\('([a-zA-Z]+)'\)
 const noRule = [...collections].filter(c => !rules.includes('match /' + c + '/'));
 ok('每個用到的子集合都有安全規則', noRule.length === 0, noRule.join(', '));
 
+/* 刪除班級時要連子集合一起刪(Firestore 刪掉主文件不會順便刪底下的)。
+   新增子集合時忘了加進 Cloud.CLASS_SUBCOLLECTIONS,刪班就會留下那一份學生資料。 */
+const listed = ((firebase.match(/CLASS_SUBCOLLECTIONS:\s*\[([^\]]*)\]/) || [])[1] || '')
+  .match(/'([a-zA-Z]+)'/g)?.map(x => x.slice(1, -1)) || [];
+const ruled = [...rules.matchAll(/^      match \/([a-zA-Z]+)\//gm)].map(m => m[1]);
+const notDeleted = ruled.filter(c => !listed.includes(c));
+ok('刪除班級時每個子集合都會一起刪', listed.length > 0 && notDeleted.length === 0,
+   notDeleted.join(', ') || (listed.length ? '' : '找不到 CLASS_SUBCOLLECTIONS'));
+
 /* ── 6. 相容 SDK 沒有 .create() ──
    踩過一次:.create() 是伺服器端 SDK 才有的,相容版沒有,
    而且錯誤訊息完全看不出是這個原因。 */

@@ -316,6 +316,7 @@ function applyBlobToState(blob) {
 
   state.className     = blob.className || '';
   state.teacherName   = blob.teacherName || '';
+  state.privacyContact = blob.privacyContact || '';
   state.students      = blob.students || [];
   state.rules         = blob.rules && blob.rules.length ? blob.rules : [...DEFAULT_RULES];
   state.attendance    = blob.attendance || {};
