@@ -290,6 +290,24 @@ const ArcCombat = {
     ArcUI.refreshSchool && ArcUI.refreshSchool();
   },
 
+  /* 同一招、同一隻只算一次:記住這隻怪最近被哪幾招打過。
+     地形、子彈會留到下一張牌出手之後,兩招的傷害交錯打到同一隻,所以要記好幾招,不能只記最後一招 */
+  seenHit(e, key, v) {
+    const a = e[key] || (e[key] = []);
+    if (a.includes(v)) return true;
+    a.push(v);
+    if (a.length > 12) a.shift();
+    return false;
+  },
+  /* 同一招打同一隻是第幾下 */
+  countHit(e, key, v) {
+    const m = e[key] || (e[key] = {});
+    m[v] = (m[v] || 0) + 1;
+    const ks = Object.keys(m);
+    if (ks.length > 12) delete m[ks[0]];
+    return m[v];
+  },
+
   /* 這一招的屬性(組合技用第一張牌的) */
   castElem(G, cx) {
     if (cx.kind === 'single') return cx.def.elem;
@@ -316,8 +334,7 @@ const ArcCombat = {
     const cx = o._cx;
     if (!cx || !cx.seg || amt < 6) return null;
     /* 同一招打同一隻:前 3 下才拆(持續地形每一跳都拆的話數字會滿天飛) */
-    if (e._segSer !== cx.serial) { e._segSer = cx.serial; e._segN = 0; }
-    if (++e._segN > 3) return null;
+    if (this.countHit(e, '_segN', cx.serial) > 3) return null;
     let crit = false;
     if (!o.noCrit) {
       if (o.crit || G._maskCrit) { crit = true; G._maskCrit = false; }
@@ -418,8 +435,7 @@ const ArcCombat = {
     /* 韌性條與超擊破:同一招、同一隻只算一次 */
     /* tKey:同一招裡分好幾下各削一次(冰雹);tough:這一下削韌倍數 */
     const tKey = o.tKey != null ? cx.serial + ':' + o.tKey : cx.serial;
-    if (e.tough && e._tSer !== tKey) {
-      e._tSer = tKey;
+    if (e.tough && !this.seenHit(e, '_tSeen', tKey)) {
       const base = ARC_TOUGH.hit[cx.kind] || 10;
       const isWeak = e.weak && e.weak.includes(o.elem);
       let amt = base * (sc === 'rune' ? (isWeak ? 3 : 1) : (isWeak ? 1.5 : 0.5)) * (o.tough || 1) * (ARC_TOUGH_CARD[o.card] || 1);
@@ -438,8 +454,7 @@ const ArcCombat = {
       }
     }
     /* 煉金:疊層(同一招、同一隻只疊一次) */
-    if (sc === 'alchemy' && e._aSer !== cx.serial && e.hp > 0) {
-      e._aSer = cx.serial;
+    if (sc === 'alchemy' && e.hp > 0 && !this.seenHit(e, '_aSeen', cx.serial)) {
       const ids = cx.kind === 'single' ? [cx.def.id] : cx.cards;
       ids.forEach(id => {
         const tbl = ARC_ALC_STACK[id];
@@ -931,12 +946,19 @@ const ArcCombat = {
   G.castFx = function (fx, ctx) {
     if (this._cxDepth) return castFx.apply(this, arguments);
     this._cxDepth = 1;
+    /* 出手中:這一招生出來的子彈、地形、延遲動作都記著這一招(ccx),
+       之後它們打出來的傷害算回這一招,不會算到下一張牌上 */
+    const live = this._cxLive, n0 = this.later.length;
     try {
       ArcCombat.beginCast(this, ctx);
+      this._cxLive = true;
       return castFx.apply(this, arguments);
     } finally {
       this._cxDepth = 0;
       try { ArcCombat.endCast(this, ctx); } catch (err) { console.warn('combat cast', err); }
+      const cc = this._cx;
+      if (cc) for (let k = n0; k < this.later.length; k++) if (!this.later[k].ccx) this.later[k].ccx = cc;
+      this._cxLive = live;
     }
   };
 
