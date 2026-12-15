@@ -69,7 +69,7 @@ async function publishHomeworkToStudents(hwId) {
   if (!isCloudMode()) return;
   const hw = state.homework.find(h => h.id === hwId);
   if (!hw || !hw.driveFolderId) return;
-  await Cloud.publishHomework(currentClassId(), {
+  await Cloud.publishHomework(state.classId, {
     id: hw.id,
     name: hw.name,
     description: hw.description || '',
@@ -87,7 +87,7 @@ async function publishHomeworkToStudents(hwId) {
    不必為了「從雲端來的」另外寫一份邏輯。 */
 async function pullHomeworkSubmissions(opts) {
   if (!isCloudMode()) return 0;
-  const rows = await Cloud.listHomeworkSubs(currentClassId());
+  const rows = await Cloud.listHomeworkSubs(state.classId);
   let changed = 0;
   rows.forEach(r => {
     const hw = state.homework.find(h => h.id === r.hwId);
