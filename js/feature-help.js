@@ -353,7 +353,9 @@ const HELP = {
         '<strong>買了果實卻不能用</strong> — 看一下守護獸是第幾階。' +
           '靈卵一個技能都不能用,有些技能要成獸或守護神獸才解鎖。',
         '<strong>技能次數什麼時候回來</strong> — 每週一 00:00。房間裡那台電腦上會寫還有幾天。',
-        '<strong>畫面怪怪的</strong> — 先按右上角「重新整理」;還是不行就告訴老師。'
+        '<strong>畫面怪怪的</strong> — 先按右上角「重新整理」;還是不行就告訴老師。',
+        '<strong>我的資料誰看得到</strong> — 同學只看得到你的名字、經驗、守護獸和星星;' +
+          '扣分原因、測驗成績只有你和老師看得到。詳細在 <a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>。'
       ]
     }
   ],
@@ -667,7 +669,10 @@ const HELP = {
           '會列出差幾位學生、差幾分、還有哪些資料不一樣,讓你決定要用這台的還是雲端的。' +
           '<strong>如果你中間用過另一台裝置上課,請選雲端的</strong> —— 那一台才是新的。',
         '<strong>學生只看得到該看的</strong>:同學之間看得到姓名、累積經驗與守護獸(排行榜要用),' +
-          '但加分明細(含扣分原因)、測驗成績、可用積分與 Google 帳號只有本人和你看得到。'
+          '但加分明細(含扣分原因)、測驗成績、可用積分與 Google 帳號只有本人和你看得到。',
+        '<strong>給家長的隱私說明</strong>:<a href="privacy.html" target="_blank" rel="noopener">privacy.html</a>' +
+          '(登入畫面下方也有連結)。學生轉出或家長要求刪資料時,用<strong>設定 → 資料與備份 → 隱私與學生資料</strong>' +
+          '的「刪除這位學生的所有資料」,會連每日快照和封存裡的一起刪。只從名單拿掉的話,雲端上還會留著他的房間、遊戲進度與作答。'
       ]
     }
   ]
@@ -825,7 +830,7 @@ function renderHelpSections(list) {
     <section class="help-sec">
       <h3 class="help-sec-title"><span class="help-icon">${sec.icon}</span>${escapeHtml(sec.title)}</h3>
       <ul class="help-list">
-        ${sec.items.map(i => `<li>${i}</li>`).join('')}
+        ${sec.items.map(i => `<li>${withPrivacyContact(i)}</li>`).join('')}
       </ul>
     </section>`).join('');
 }

@@ -77,6 +77,7 @@ const Roster = {
     if (blob) {
       return {
         className: blob.className || '',
+        contact: blob.privacyContact || '',   // 隱私說明頁上的聯絡信箱,導師自己填
         students: (blob.students || []).map(s => this.publicEntry(s)),
         rules: blob.rules || [],
         shopItems: blob.shopItems || [],
@@ -89,6 +90,7 @@ const Roster = {
     }
     return {
       className: state.className,
+      contact: state.privacyContact || '',
       students: (state.students || []).map(s => this.publicEntry(s)),
       rules: state.rules || [],
       shopItems: state.shopItems || [],

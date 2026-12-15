@@ -186,6 +186,39 @@ ok('學生讀得到自己的名冊索引',
 s = await req('GET', '/rosterIndex/kid1@chc.edu.tw', 'kid0');
 ok('學生讀不到別人的名冊索引(等於全班信箱)', s === DENY, 'HTTP ' + s);
 
+/* 名冊索引裡的學號決定學生讀得到哪一份 mine/。
+   以前任何登入者都能寫:學生把自己的學號改成同學的,就讀得到同學的扣分原因。 */
+await seed('/classes/C9', { teacherUid: 'OTHER_TEACHER_UID', className: '別班' });
+// 老師端每次寫都會帶 byClass(見 js/00-firebase.js syncRosterIndex / removeFromRosterIndex)
+const entry = (cls, sid, name, by = cls) =>
+  doc({ byClass: by, classes: { [cls]: { classId: cls, studentId: sid, name } } });
+const mask = path => '?updateMask.fieldPaths=' + encodeURIComponent(path) +
+                     '&updateMask.fieldPaths=byClass';
+s = await req('PATCH', '/rosterIndex/kid0@chc.edu.tw' + mask('classes.C1'), 'kid0', entry('C1', 's1', '小明'));
+ok('**學生不能把自己的學號改成同學的**(不然讀得到同學的扣分紀錄)', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/rosterIndex/kid1@chc.edu.tw' + mask('classes.C1'), 'kid0', entry('C1', 's0', '小華'));
+ok('學生不能改同學的名冊索引', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/rosterIndex/kid0@chc.edu.tw' + mask('classes.C1'), 'stranger', entry('C1', 's0', '小明'));
+ok('外人不能寫名冊索引', s === DENY, 'HTTP ' + s);
+s = await req('GET', '/classes/C1/mine/s1', 'kid0');
+ok('寫入失敗之後,學生還是讀不到同學那一份', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/rosterIndex/kid0@chc.edu.tw' + mask('classes.C1'), 'teacher', entry('C1', 's0', '王小明'));
+ok('導師同步名單(改自己班那一筆)可以', s === ALLOW, 'HTTP ' + s);
+s = await req('PATCH', '/rosterIndex/kid0@chc.edu.tw' + mask('classes.C1'), 'teacher', entry('C1', 's0', '王小明'));
+ok('導師重新同步同一份名單(內容沒變)可以', s === ALLOW, 'HTTP ' + s);
+s = await req('PATCH', '/rosterIndex/new@chc.edu.tw' + mask('classes.C1'), 'teacher', entry('C1', 's2', '新同學'));
+ok('導師幫新學生建立名冊索引可以', s === ALLOW, 'HTTP ' + s);
+s = await req('PATCH', '/rosterIndex/kid0@chc.edu.tw' + mask('classes.C9'), 'teacher', entry('C9', 's0', '王小明'));
+ok('導師不能把學生加進別人的班', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/rosterIndex/kid0@chc.edu.tw' + mask('classes.C9'), 'teacher', entry('C9', 's0', '王小明', 'C1'));
+ok('導師謊報 byClass 也不能把學生加進別人的班', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/rosterIndex/kid0@chc.edu.tw' + mask('role'), 'teacher', doc({ role: 'admin', byClass: 'C1' }));
+ok('名冊索引不能多出別的欄位', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/rosterIndex/new@chc.edu.tw' + mask('classes.C1'), 'teacher', doc({ byClass: 'C1' }));
+ok('導師把學生移出自己的班(刪掉那一個班)可以', s === ALLOW, 'HTTP ' + s);
+s = await req('DELETE', '/rosterIndex/kid1@chc.edu.tw', 'kid0');
+ok('學生不能整筆刪掉同學的名冊索引', s === DENY, 'HTTP ' + s);
+
 // ── 守護獸選擇 / 改名申請 ──
 // 學生寫不了班級主文件,所以改名是寫進這裡、再由老師端套用。
 // 這條規則擋掉的話,改名卡就只是一張廢紙。
@@ -217,6 +250,12 @@ ok('導師讀得到全班的作品',
 await seed('/classes/C1/history/s0_1_0', { studentId: 's0', entries: [] });
 ok('學生改不了加分歷程',
    await req('PATCH', '/classes/C1/history/s0_1_0', 'kid0', doc({ studentId: 's0' })) === DENY);
+await seed('/classes/C1/history/s1_1_0', { studentId: 's1', entries: [{ reason: '與同學爭執' }] });
+s = await req('GET', '/classes/C1/history/s1_1_0', 'kid0');
+ok('**學生讀不到同學封存的加分歷程**(裡面有扣分原因)', s === DENY, 'HTTP ' + s);
+s = await req('GET', '/classes/C1/history/s1_1_0', 'kid1');
+ok('封存歷程只有導師讀(學生自己的紀錄在 mine/)', s === DENY, 'HTTP ' + s);
+ok('導師讀得到封存歷程', await req('GET', '/classes/C1/history/s1_1_0', 'teacher') === ALLOW);
 
 // ── 舊學期封存:只有導師 ──
 await seed('/classes/C1/archives/2026-04-01', { at: 1 });

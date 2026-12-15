@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>守護獸學園・隱私說明</title>
+<!-- 這一頁刻意不載入任何外部字型或程式:看隱私說明不應該先把連線送給別人。
+     內容要跟著程式實際的做法改 —— 改了存哪些資料、誰讀得到(firestore.rules)、
+     AI 送出去的內容(js/feature-ai-features.js)、刪除流程(js/feature-privacy.js)時,
+     這一頁也要一起改。 -->
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0; padding: 24px 16px 48px;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    line-height: 1.85; font-size: 16px;
+    background: #f7f4ee; color: #2b2a28;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid #ddd6ca; }
+  .date { color: #6b665e; font-size: 14px; margin: 0 0 20px; }
+  .lead { background: #fff; border: 1px solid #ddd6ca; border-radius: 12px; padding: 14px 16px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #ddd6ca; }
+  th { width: 30%; font-weight: 600; }
+  ul { padding-left: 1.3em; margin: 6px 0; }
+  li { margin: 4px 0; }
+  a { color: #1f5fa8; }
+  .back { display: inline-block; margin-bottom: 16px; font-size: 14px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1c1b19; color: #ece8e1; }
+    .date { color: #a8a299; }
+    .lead { background: #262421; border-color: #3a3732; }
+    h2, th, td { border-color: #3a3732; }
+    a { color: #8cb8ee; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← 回到守護獸學園</a>
+  <h1>守護獸學園・隱私說明</h1>
+  <p class="date">最後更新:2026 年 12 月 15 日</p>
+
+  <div class="lead">
+    守護獸學園是導師在自己班上使用的班級經營網站,<strong>不收費、沒有廣告、不賣也不分享任何資料</strong>。
+    使用的學生都是小朋友,所以只存上課需要的資料。<br>
+    對資料有任何問題,或想刪除孩子的資料,<strong>請直接告訴班級導師</strong><span id="contactLine" hidden>,或寫信到 <a id="contactMail"></a></span>。
+  </div>
+
+  <h2>存了哪些學生資料</h2>
+  <table>
+    <tr><th>老師建立的名單</th>
+        <td>座號、姓名、學校的 Google 帳號(用來登入)。</td></tr>
+    <tr><th>學生登入時</th>
+        <td>Google 帳號的信箱、Google 上的顯示名稱、大頭貼的網址、最後登入時間。</td></tr>
+    <tr><th>上課紀錄</th>
+        <td>加分與扣分(含原因)、出缺席、聯絡簿上老師寫給個別學生的備註、作業有沒有交、測驗成績與每一題的作答。</td></tr>
+    <tr><th>班級活動與遊戲</th>
+        <td>守護獸與牠的名字、房間擺設、徽章、兌換紀錄、遊戲大廳的進度、積木冒險的作品、蜂巢戰紀的作答紀錄。</td></tr>
+    <tr><th>作業檔案</th>
+        <td>學生上傳的作業,存在<strong>導師自己的 Google 雲端硬碟</strong>,檔名含班級、座號和姓名。</td></tr>
+  </table>
+  <p><strong>不會收集:</strong>生日、住址、電話、身分證字號、家長資料、位置,也不會拍照或錄音。
+     網站沒有廣告,也沒有用任何追蹤或流量分析工具。</p>
+
+  <h2>存在哪裡</h2>
+  <ul>
+    <li>學生資料存在 Google 的 <strong>Firebase 雲端資料庫</strong>,由架設這個系統的老師管理。</li>
+    <li>作業檔案存在導師自己的 Google 雲端硬碟。</li>
+    <li>網站本身放在 GitHub Pages,那裡只放程式和圖片,<strong>不存學生資料</strong>。</li>
+    <li>瀏覽器會在這台裝置上記一些設定(例如畫質、看過哪些提示),只留在這台裝置上。</li>
+    <li>打開網站時,瀏覽器會向 Google(登入、資料庫、字型)和 SheetJS(老師匯入 Excel 用)下載程式,
+        這些網站會看到連線的網路位址,跟一般開網頁一樣。</li>
+  </ul>
+
+  <h2>誰看得到</h2>
+  <table>
+    <tr><th>導師</th><td>全班所有資料。</td></tr>
+    <tr><th>學生本人</th><td>自己的積分明細(含扣分原因)、測驗成績、可用積分、背包、作業繳交情形。</td></tr>
+    <tr><th>同班同學</th>
+        <td>姓名、累積經驗、守護獸和牠的名字、星星數、分組 —— 排行榜和投影畫面要用。
+            玩蜂巢戰紀時,也看得到誰答對了哪一題、哪一組佔了哪一格。</td></tr>
+    <tr><th>同學看不到的</th>
+        <td>別人的扣分原因、測驗成績、作業、出缺席、聯絡簿備註、Google 帳號。</td></tr>
+  </table>
+  <p>這些限制是寫在資料庫的安全規則裡,不是只把畫面藏起來,所以就算有人改網頁程式也讀不到別人的資料。</p>
+
+  <h2>AI 功能</h2>
+  <ul>
+    <li>只有老師能用,學生的畫面沒有 AI 功能。</li>
+    <li>老師按「評語生成」或「行為觀察分析」時,會把那一位學生的守護獸、積分紀錄(含原因)、
+        出缺席、作業情形和老師寫的觀察,送到老師自己選的 AI 服務(Anthropic 的 Claude 或 Google 的 Gemini)。</li>
+    <li><strong>送出前會把全班學生的全名換成代號</strong>(這位學生是「○○」,其他同學是「同學A」「同學B」…),AI 拿不到全名;回來的文字再由這台電腦把名字填回去。老師自己在補充說明裡寫的小名換不到,所以請老師不要在那裡寫名字。</li>
+    <li>Google Gemini 的免費方案會拿送進去的內容改進 Google 的產品,也可能由人工檢視,
+        所以老師在觀察欄裡不要寫家庭、健康等敏感的事。</li>
+  </ul>
+
+  <h2>保留多久、怎麼刪除</h2>
+  <ul>
+    <li>學期中會一直保留。學生轉出、畢業,或家長要求時,導師可以在
+        「系統設定 → 資料與備份 → 隱私與學生資料」的「刪除這位學生的所有資料」把那位學生的資料整個刪掉:
+        名單、積分與歷程、測驗與作答、作業繳交紀錄、出缺席與聯絡簿備註、守護獸與房間、
+        徽章、遊戲進度、積木作品、兌換紀錄、登入對應,也會從每日自動備份和封存裡拿掉。</li>
+    <li>這幾樣要另外處理:
+      <ul>
+        <li>蜂巢戰紀這一輪的作答紀錄(地圖是由它算出來的),導師重新開一輪戰局時會一起清掉。</li>
+        <li>作業檔案在導師的 Google 雲端硬碟,由導師自己刪。</li>
+        <li>學生 Google 帳號的登入檔(信箱、顯示名稱、大頭貼網址),由系統管理者在 Firebase 後台刪除。</li>
+        <li>已經送給 AI 服務的內容,由那家公司依它的規定保存。</li>
+      </ul>
+    </li>
+    <li>導師刪除整個班級時,這個班在資料庫裡的資料會全部刪除。</li>
+    <li><strong>只有導師能刪除資料。</strong>學生登入後刪不了任何東西,自己的、同學的都一樣(雲端的安全規則會擋下來)。</li>
+  </ul>
+
+  <h2>字型、圖片與程式的授權</h2>
+  <ul>
+    <li>字型:思源黑體 Noto Sans TC、思源宋體 Noto Serif TC,
+        <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>。</li>
+    <li>3D 模型(守護獸、遊戲大廳的石柱與祭壇):以 Meshy 付費方案生成。</li>
+    <li>守護獸與徽章圖片:以 Midjourney 付費方案生成。技能圖示:以 Google Gemini 生成。</li>
+    <li>程式庫:<a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>(MIT)、
+        <a href="https://sheetjs.com/" target="_blank" rel="noopener">SheetJS</a>(Apache 2.0)、
+        <a href="https://firebase.google.com/" target="_blank" rel="noopener">Firebase</a>(Apache 2.0)。</li>
+  </ul>
+</main>
+<script>
+  /* 班級的聯絡信箱由導師在系統設定裡填,網站裡的連結會帶 ?c=信箱。
+     只接受看起來像信箱的字串,用 textContent 放進去,不會被當成網頁程式碼。 */
+  (function () {
+    var c = new URLSearchParams(location.search).get('c') || '';
+    if (c.length > 120 || !/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(c)) return;
+    var a = document.getElementById('contactMail');
+    a.textContent = c;
+    a.href = 'mailto:' + c;
+    document.getElementById('contactLine').hidden = false;
+  })();
+</script>
+</body>
+</html>

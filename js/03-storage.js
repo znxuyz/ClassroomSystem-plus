@@ -106,7 +106,7 @@ const BLOB_SCHEMA = 1;
 /* serializeState() 認得的欄位。
    不在這份清單裡、但雲端上有的東西會被原封不動帶回去(見 _carryOver)。 */
 const KNOWN_BLOB_KEYS = [
-  'schema', 'className', 'teacherName', 'students', 'rules', 'attendance',
+  'schema', 'className', 'teacherName', 'privacyContact', 'students', 'rules', 'attendance',
   'seatingLayouts', 'groupSets', 'currentGroups', 'contactBook', 'homework',
   'classTasks', 'shopHistory', 'shopItems', 'territoryQuestions', 'quizzes',
   'skills', 'skillConsumed', 'territoryWeekly', 'tqRev', 'attendanceAward', 'blockTasks', 'arcade', 'badgeLog'
@@ -125,6 +125,7 @@ function serializeState() {
     schema: BLOB_SCHEMA,
     className: state.className,
     teacherName: state.teacherName,
+    privacyContact: state.privacyContact || '',
     students: state.students,
     rules: state.rules,
     attendance: state.attendance,
