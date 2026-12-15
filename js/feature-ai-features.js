@@ -66,6 +66,47 @@ function aiUnmaskNames(text, map) {
 const AI_NAME_NOTE = '(為了保護學生隱私,姓名都換成了代號:這位學生是「○○」,其他同學是「同學A」「同學B」等。' +
   '回答時請照樣使用這些代號,不要自己取名字。)';
 
+/* ============================================
+   Gemini 免費方案的提醒關卡
+   ────────────────────────────────────────────
+   Google 的條款:免費方案(Unpaid Services)送進去的內容會拿去改進產品、
+   可能有人工檢視,並請使用者不要送個人資料進去。付費方案(開了帳單)不會。
+   評語和行為分析會送出扣分原因、出缺席等紀錄,姓名雖然換成代號了,
+   那些紀錄還是學生的事,所以用免費方案時送出前要老師確認一次。
+
+   系統分不出一把金鑰有沒有開帳單(API 沒有提供),所以由老師在設定頁勾選
+   「這把 Gemini 金鑰已開帳單」;勾了就不再問。
+   沒勾的話每次都問 —— 一次幫全班寫評語會問很多次,那正是提醒的用意:
+   要嘛開付費,要嘛知道自己在送什麼。 */
+const AI_GEMINI_PAID_STORAGE = 'guardian-gemini-paid';
+
+function aiGeminiPaid() {
+  return localStorage.getItem(AI_GEMINI_PAID_STORAGE) === '1';
+}
+
+function saveGeminiPaid() {
+  const box = document.getElementById('aiGeminiPaid');
+  const on = !!(box && box.checked);
+  if (on) localStorage.setItem(AI_GEMINI_PAID_STORAGE, '1');
+  else localStorage.removeItem(AI_GEMINI_PAID_STORAGE);
+  toast(on ? '已記下:這把 Gemini 金鑰是付費方案,送出前不再提醒'
+           : '已改回:用 Gemini 送出學生資料前會先提醒');
+}
+
+/* 回傳 true 才送出 */
+function aiFreeTierGate(what) {
+  if (AI.getProvider() !== 'gemini' || aiGeminiPaid()) return true;
+  return confirm(
+    `你用的是 Gemini 免費方案。\n\n` +
+    `Google 會拿免費方案收到的內容改進它的產品,也可能由人工檢視。` +
+    `這次的「${what}」會送出這位學生的扣分原因、出缺席、作業等紀錄` +
+    `(姓名已換成代號)。\n\n` +
+    `要繼續送出嗎?\n\n` +
+    `(在設定的「AI 助手」幫這把金鑰開帳單、改成付費方案,或改用 Claude,就不會被拿去改進產品。` +
+    `開了帳單之後,在設定裡勾「這把 Gemini 金鑰已開帳單」,這個提醒就不會再出現。)`
+  );
+}
+
 /* AI 那一頁的狀態列/引導區要跟著變 —— 但那一頁可能根本還沒畫出來
    (老師現在在設定頁),所以先確認元素在不在。 */
 function refreshAiStatus() {
@@ -102,6 +143,12 @@ function loadApiKeyToUI() {
   const btn = document.getElementById('aiLoadModelsBtn');
   // 只有 Gemini 問得到型號清單;Claude 的就是那三個
   if (btn) btn.style.display = (p === 'gemini') ? '' : 'none';
+
+  // 開了帳單的 Gemini 不會拿內容改進產品,勾了就不再跳提醒(見 aiFreeTierGate)
+  const paidRow = document.getElementById('aiGeminiPaidRow');
+  if (paidRow) paidRow.style.display = (p === 'gemini') ? '' : 'none';
+  const paid = document.getElementById('aiGeminiPaid');
+  if (paid) paid.checked = aiGeminiPaid();
 
   renderAiModelOptions();
 }
@@ -292,6 +339,7 @@ async function runAiComment() {
   
   const s = getStudent(id);
   if (!s) return;
+  if (!aiFreeTierGate('評語生成')) return;
   
   // 組 context
   const stage = s.pet ? PetEngine.getStage(s.totalPoints) : 0;
@@ -449,6 +497,7 @@ async function runAiAnalyze() {
   
   const s = getStudent(id);
   if (!s) return;
+  if (!aiFreeTierGate('行為觀察分析')) return;
   
   // 計算範圍
   let cutoff = 0;
