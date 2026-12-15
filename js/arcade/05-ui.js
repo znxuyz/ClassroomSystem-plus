@@ -8,6 +8,12 @@
    選遺物、商店、事件、結算這些「停下來想」的畫面才佔中間。
 ============================================ */
 
+/* 已經有大招特寫的組合 id(六派 42 張,2026-12-15 收到;原圖在 art/arcade/ults/) */
+const ARC_ULT_ART = Object.values(ARC_DECKS).flatMap(d => d.combos.filter(c => c.ult).map(c => c.id));
+
+/* 開場動畫六張背景與大廳主視覺(assets/arcade/intro/)已經到齊 */
+const ARC_INTRO_ART = true;
+
 /* 已經有卡牌插畫的流派(六派 119 張,2026-12-15 收到) */
 const ARC_CARD_ART = ['rune', 'tarot', 'iching', 'astro', 'ganzhi', 'alchemy'];
 
@@ -40,6 +46,7 @@ const ArcUI = {
       </div>
       <div class="arc-boss" id="arcBoss" hidden><span id="arcBossName"></span><div class="arc-bar"><i id="arcBossFill"></i></div></div>
       <div class="arc-banner" id="arcBanner"></div>
+      <div class="arc-ultcut" id="arcUltCut" aria-hidden="true"></div>
       <div class="arc-castname" id="arcCast"></div>
       <div class="arc-toast" id="arcToast"></div>
       <div class="arc-hand-wrap">
@@ -186,6 +193,14 @@ const ArcUI = {
     const el = this.$('arcCast');
     el.textContent = def.name;
     el.className = 'arc-castname is-on' + (def.ult ? ' is-ult' : '');
+    /* 大招特寫:從畫面中間閃過約 1 秒(assets/arcade/ults/ult-<組合id>.webp) */
+    const cut = this.$('arcUltCut');
+    if (cut && def.ult && ARC_ULT_ART.includes(def.id)) {
+      cut.innerHTML = `<img src="assets/arcade/ults/ult-${def.id}.webp" alt="" onerror="this.remove()">`;
+      cut.classList.remove('is-on');
+      void cut.offsetWidth;
+      cut.classList.add('is-on');
+    }
     clearTimeout(this._castT);
     this._castT = setTimeout(() => { el.className = 'arc-castname'; }, 1100);
   },
@@ -524,11 +539,14 @@ const ArcUI = {
     const show = () => {
       const sl = slides[i];
       const img = sl.s === 'pet' ? info.nowSrc : (sl.s === 'transform' || sl.s === 'gate' || sl.s === 'rune') ? info.guardSrc : '';
+      /* 背景插畫:assets/arcade/intro/intro-<s>.webp;有圖就不再疊程式畫的裂縫與符文圈 */
+      const art = ARC_INTRO_ART ? `assets/arcade/intro/intro-${sl.s}.webp` : '';
       r.innerHTML = `
-        <div class="arc-intro-scene s-${sl.s}">
+        <div class="arc-intro-scene s-${sl.s} ${art ? 'has-art' : ''}">
+          ${art ? `<img src="${art}" alt="" class="arc-intro-bg">` : ''}
           ${img ? `<img src="${escapeHtml(img)}" alt="" class="arc-intro-pet">` : ''}
-          ${sl.s === 'rift' ? '<div class="arc-intro-rift"></div>' : ''}
-          ${sl.s === 'rune' || sl.s === 'gate' ? `<div class="arc-intro-runes">${ARC_RUNES.slice(0, 12).map(x => `<span>${x.glyph}</span>`).join('')}</div>` : ''}
+          ${!art && sl.s === 'rift' ? '<div class="arc-intro-rift"></div>' : ''}
+          ${!art && (sl.s === 'rune' || sl.s === 'gate') ? `<div class="arc-intro-runes">${ARC_RUNES.slice(0, 12).map(x => `<span>${x.glyph}</span>`).join('')}</div>` : ''}
         </div>
         <p class="arc-intro-text">${sl.t}</p>
         <div class="arc-intro-foot">

@@ -9,7 +9,11 @@
    沒有圖的先用 emoji。圖到了把 id 加進來就會換上,不用改別的地方。
 ============================================ */
 
-const ARC_ACH_ART = [];
+const ARC_ACH_ART = [
+  'alchemy1', 'allFour', 'allSix', 'astro1', 'clean3', 'combo15', 'dust1k', 'f10', 'f15', 'f25',
+  'f3', 'f5', 'first', 'forge3', 'ganzhi1', 'gate3', 'iching1', 'kill100', 'kill1k', 'kill300',
+  'noHit', 'relic15', 'relic8', 'rich', 'rune1', 'runs10', 'stone3', 'tarot1', 'ult10', 'wuxing'
+];
 const ARC_ACH_TIER = { 1: '入門', 2: '進階', 3: '傳說' };
 
 Object.assign(StudentApp, {

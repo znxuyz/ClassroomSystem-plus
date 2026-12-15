@@ -177,9 +177,11 @@ const ARC_GAMES = [
     blurb: '守護獸變身成守護神獸,用符文、塔羅、卦象等六種流派的牌組,一層一層往地底的塔打下去。',
     cover() {
       const info = ArcLobby.petInfo();
+      /* 大廳主視覺(lobby.webp)當封面背景,守護獸站在中間下方;沒圖時退回程式畫的符文圈 */
+      const bg = ARC_INTRO_ART ? 'assets/arcade/intro/lobby.webp' : '';
       return `<div class="arc-cover is-dungeon">
-        <span class="arc-cover-ring" aria-hidden="true">${'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ'.split('').map((g, i) =>
-          `<i style="transform: rotate(${i * 30}deg) translateY(-92px)">${g}</i>`).join('')}</span>
+        ${bg ? `<img class="arc-cover-bg" src="${bg}" alt="">` : `<span class="arc-cover-ring" aria-hidden="true">${'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ'.split('').map((g, i) =>
+          `<i style="transform: rotate(${i * 30}deg) translateY(-92px)">${g}</i>`).join('')}</span>`}
         ${info.guardSrc ? `<img src="${escapeHtml(info.guardSrc)}" alt="">` : ''}
       </div>`;
     },

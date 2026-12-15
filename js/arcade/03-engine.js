@@ -163,6 +163,19 @@ const ArcGame = {
     { floor: 0x3e2430, line: 0x9a4a6a, wall: 0x2c1820, glow: 0xff6090 }
   ],
 
+  /* 地板材質圖只載一次;第一次進遊戲就把四張都開始載 */
+  floorImg(n) {
+    if (typeof Image === 'undefined') return null;
+    if (!this._floorImgs) {
+      this._floorImgs = [1, 2, 3, 4].map(i => {
+        const im = new Image();
+        im.src = `assets/arcade/floors/floor-${i}.webp`;
+        return im;
+      });
+    }
+    return this._floorImgs[n - 1] || null;
+  },
+
   buildFloor() {
     const T = THREE, S = this.shared();
     this.disposeTree(this.world);
@@ -174,6 +187,21 @@ const ArcGame = {
     c.width = 1024; c.height = 680;
     const g = c.getContext('2d');
     const hex = n => '#' + n.toString(16).padStart(6, '0');
+    /* 地板材質:assets/arcade/floors/floor-<1~4>.webp(每 10 層換一組),壓暗讓怪物看得清楚;
+       圖還沒載好時先畫程式的石磚,載好再重畫一次 */
+    const bandNo = Math.floor((this.floor - 1) / 10) % this.BANDS.length + 1;
+    const img = this.floorImg(bandNo);
+    const paint = () => {
+    g.globalAlpha = 1;
+    if (img && img.complete && img.naturalWidth && typeof DOMMatrix !== 'undefined') {
+      const s = 340 / img.naturalWidth;
+      const pat = g.createPattern(img, 'repeat');
+      pat.setTransform(new DOMMatrix([s, 0, 0, s, 0, 0]));
+      g.fillStyle = pat;
+      g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = 'rgba(8, 6, 14, 0.5)';
+      g.fillRect(0, 0, c.width, c.height);
+    } else {
     g.fillStyle = hex(band.floor);
     g.fillRect(0, 0, c.width, c.height);
     const tile = 64;
@@ -185,6 +213,7 @@ const ArcGame = {
         g.strokeStyle = 'rgba(0,0,0,.35)';
         g.strokeRect(x + 1, y + 1, tile - 2, tile - 2);
       }
+    }
     }
     g.strokeStyle = hex(band.line);
     g.globalAlpha = 0.5;
@@ -202,9 +231,14 @@ const ArcGame = {
       g.fillText(r.glyph, cx + Math.cos(a) * 170, cy + Math.sin(a) * 170);
     });
     g.globalAlpha = 1;
+    };
+    paint();
     const tex = new T.CanvasTexture(c);
     tex.encoding = T.sRGBEncoding;
     tex.anisotropy = 4;
+    if (img && !(img.complete && img.naturalWidth)) {
+      img.addEventListener('load', () => { paint(); tex.needsUpdate = true; }, { once: true });
+    }
     const floor = new T.Mesh(new T.PlaneGeometry(this.W * 2, this.H * 2),
       new T.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
     floor.rotation.x = -Math.PI / 2;
