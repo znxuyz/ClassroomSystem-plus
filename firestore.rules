@@ -371,15 +371,16 @@ service cloud.firestore {
          班級那一份文件有 1 MiB 上限,整個學年的加分紀錄塞不下,
          所以超量的部分搬到這裡(見 js/03b-history-archive.js)。
 
-         學生讀得到自己的(他們的「最近積分紀錄」會往回翻),
-         但誰都不能改 —— 歷程是紀錄,改得了就沒有意義了。
-         只有導師能寫,因為封存是老師端在做的。 */
+         只有導師讀得到、寫得了。這裡有每一筆扣分的原因(例如「與同學爭執」),
+         原本開放給所有登入者讀,等於同學可以翻別人的扣分紀錄。
+         學生端從來不讀這裡 —— 學生看到的「最近積分紀錄」來自 mine/{自己的學號},
+         封存區只有老師端的成長報表、匯出與 AI 分析會讀(js/03b-history-archive.js)。 */
       match /history/{docId} {
         function isClassTeacher() {
           return signedIn()
             && get(/databases/$(database)/documents/classes/$(classId)).data.teacherUid == request.auth.uid;
         }
-        allow read: if signedIn();
+        allow read: if isClassTeacher();
         allow create, update: if isClassTeacher();
         allow delete: if isClassTeacher();
       }
@@ -745,14 +746,34 @@ service cloud.firestore {
     /* ---------- 名冊索引 ----------
        學生用 email 查自己屬於哪些班。
        只允許讀自己那一筆,不能拿去掃描全校名單。
-       寫入開放給已登入者,是因為規則層無法得知寫入者是不是
-       某個班的導師(文件 id 是學生 email,不含班級資訊)。
-       實務上這是可接受的取捨:寫入者必須先知道對方 email,
-       且寫錯只會導致學生看到不存在的班級,讀不到任何資料 ——
-       真正的資料防線在上面的 classes 規則。 */
+
+       寫入:只有「被改到的那個班」的導師可以寫。
+       以前是任何登入者都能寫,但這一筆的 studentId 決定了學生讀得到
+       哪一份 mine/{學號}(見上面 mine 與 skilluses 的 myStudentId())——
+       學生把自己那一筆的學號改成同學的,就能讀到同學的扣分原因與測驗成績。
+
+       老師端的寫法(js/00-firebase.js):
+         · syncRosterIndex:set merge,一次只動 classes 底下一個班
+         · removeFromRosterIndex:update 刪掉 classes.{班級}
+       兩種寫法都會一起寫 byClass = 這次動到的班級。規則沒辦法從「被改到的鍵」
+       裡把班級名稱取出來,所以由寫入者自己報上來,再檢查:
+         · 被改到的班只能是 byClass 那一個(沒改到也可以,那是重新同步同一份名單)
+         · byClass 那個班的導師就是寫入者
+       整筆刪除只有在裡面已經沒有任何班時才行。 */
     match /rosterIndex/{emailKey} {
+      function changedClasses() {
+        return request.resource.data.get('classes', {})
+          .diff(resource == null ? {} : resource.data.get('classes', {}))
+          .affectedKeys();
+      }
       allow read:  if signedIn() && emailKey == myEmail();
-      allow write: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['classes', 'byClass'])
+        && request.resource.data.byClass is string
+        && changedClasses().hasOnly([request.resource.data.byClass])
+        && get(/databases/$(database)/documents/classes/$(request.resource.data.byClass))
+             .data.teacherUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.get('classes', {}).size() == 0;
     }
   }
 }

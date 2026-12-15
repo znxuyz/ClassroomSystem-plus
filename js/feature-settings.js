@@ -10,6 +10,7 @@ function renderSettings() {
   renderThemeChoice();
   if (typeof renderDriveSettings === 'function') renderDriveSettings();
   if (typeof renderVersion === 'function') renderVersion();
+  if (typeof Privacy !== 'undefined') Privacy.renderPanel();
 }
 
 /* 版本。程式修好了卻沒生效的時候,這一行是唯一看得出原因的東西。 */

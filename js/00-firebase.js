@@ -201,8 +201,53 @@ const Cloud = {
   async deleteClass(classId) {
     const doc = await this.loadClass(classId);
     const students = (doc && doc.blob && doc.blob.students) || [];
+    /* 子集合要先刪:Firestore 刪掉一份文件**不會**連帶刪掉它底下的子集合,
+       只刪主文件的話,學生的私有資料、作答、房間、封存的扣分原因都會留在資料庫裡。
+       而且一定要在主文件還在的時候刪 —— 安全規則是靠主文件的 teacherUid
+       認出「這是導師」,主文件先沒了就再也刪不掉。
+       中途失敗會直接丟出錯誤、主文件留著,老師再按一次就能接著刪。 */
+    await this.deleteClassSubcollections(classId);
     await this.removeFromRosterIndex(classId, students.map(s => s.email));
     await this.db.collection('classes').doc(classId).delete();
+  },
+
+  /* 班級底下所有的子集合。新增子集合時(firestore.rules 多一個 match)
+     要加進來,不然刪除班級時會留下那一份。tests/00-static.mjs 會比對。 */
+  CLASS_SUBCOLLECTIONS: [
+    'mine', 'public', 'history', 'archives', 'backups',
+    'quizzes', 'qanswers', 'submissions', 'homework', 'hwsubs',
+    'petChoices', 'rooms', 'arcade', 'blockWork', 'purchases',
+    'territory', 'tqbank', 'tattempts', 'tfails', 'tevents',
+    'skills', 'skilluses'
+  ],
+
+  async deleteClassSubcollections(classId) {
+    const cls = this.db.collection('classes').doc(classId);
+    let total = 0;
+    for (const name of this.CLASS_SUBCOLLECTIONS) {
+      // 一次 400 份,刪到空為止(蜂巢戰紀的作答紀錄可能有好幾千份)
+      for (;;) {
+        const snap = await cls.collection(name).limit(400).get();
+        if (snap.empty) break;
+        const batch = this.db.batch();
+        snap.docs.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+        total += snap.size;
+        if (snap.size < 400) break;
+      }
+    }
+    return total;
+  },
+
+  /* 一批文件參照,400 份一批刪掉。刪除一位學生的資料時用。 */
+  async deleteRefs(refs) {
+    const list = Array.from(refs || []);
+    for (let i = 0; i < list.length; i += 400) {
+      const batch = this.db.batch();
+      list.slice(i, i + 400).forEach(r => batch.delete(r));
+      await batch.commit();
+    }
+    return list.length;
   },
 
   /* 把某個班級從這些 email 的索引中移除 */
@@ -217,7 +262,7 @@ const Cloud = {
       list.slice(i, i + 400).forEach(email => {
         const ref = this.db.collection('rosterIndex').doc(this.emailKey(email));
         // update 才支援用點號指定巢狀欄位;文件不存在時會拋錯,所以個別容錯
-        batch.update(ref, { [`classes.${classId}`]: del });
+        batch.update(ref, { [`classes.${classId}`]: del, byClass: classId });   // byClass:見 firestore.rules 名冊索引
       });
       await batch.commit().catch(e => {
         console.warn('[Cloud] 清理名冊索引時有部分失敗:', e.message);
@@ -268,6 +313,7 @@ const Cloud = {
       const ref = this.db.collection('rosterIndex').doc(this.emailKey(s.email));
       // merge:true 對 map 欄位是深層合併,學生同時在多個班也不會互相蓋掉
       batch.set(ref, {
+        byClass: classId,   // 安全規則靠這一欄確認寫入者是這個班的導師(見 firestore.rules 名冊索引)
         classes: {
           [classId]: {
             classId,

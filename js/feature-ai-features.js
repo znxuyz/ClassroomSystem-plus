@@ -13,6 +13,59 @@ function aiErrorHtml(e) {
            <div>${escapeHtml(detail)}</div></details>` : '') +
     `</div>`;
 }
+/* ============================================
+   送給 AI 之前把姓名換成代號
+   ────────────────────────────────────────────
+   學生都是小朋友。評語與行為分析會送出積分紀錄(含扣分原因)、出缺席,
+   這些東西配上全名就是「某個孩子的行為紀錄」;拿掉名字之後,
+   AI 那一端拿到的只是一段沒有身分的描述。
+
+   特別是 Gemini 的免費方案:Google 的條款寫明送進去的內容會拿去改進產品、
+   可能有人工檢視,並請使用者不要送個人資料進去。
+
+   做法是可以換回來的對照表:這一次的主角是「○○」,其他同學依序是
+   「同學A」「同學B」…(扣分原因裡常寫到別人的名字,例如「與王小明爭執」)。
+   AI 回來的文字再由這台電腦把名字填回去,老師看到的跟以前一樣。
+   只換得到全名 —— 老師在觀察欄裡寫小名或只寫名字的話換不到,
+   畫面上有提醒用「他」或「○○」代替。
+============================================ */
+function aiNameMap(target) {
+  const code = i => {
+    let s = '';
+    i += 1;
+    while (i > 0) { i--; s = String.fromCharCode(65 + (i % 26)) + s; i = Math.floor(i / 26); }
+    return '同學' + s;
+  };
+  const tName = target ? String(target.name || '').trim() : '';
+  const map = [];
+  let n = 0;
+  (state.students || []).forEach(st => {
+    const name = String(st.name || '').trim();
+    if (name.length < 2 || map.some(m => m.name === name)) return;
+    map.push({ name, code: name === tName ? '○○' : code(n++) });
+  });
+  // 長的先換:「王小明」要在「小明」之前,不然會被拆成兩半
+  map.sort((a, b) => b.name.length - a.name.length);
+  return map;
+}
+
+function aiMaskNames(text, map) {
+  let out = String(text == null ? '' : text);
+  map.forEach(m => { out = out.split(m.name).join(m.code); });
+  return out;
+}
+
+function aiUnmaskNames(text, map) {
+  let out = String(text == null ? '' : text);
+  // 「同學AB」要在「同學A」之前換回來
+  map.slice().sort((a, b) => b.code.length - a.code.length)
+    .forEach(m => { out = out.split(m.code).join(m.name); });
+  return out;
+}
+
+const AI_NAME_NOTE = '(為了保護學生隱私,姓名都換成了代號:這位學生是「○○」,其他同學是「同學A」「同學B」等。' +
+  '回答時請照樣使用這些代號,不要自己取名字。)';
+
 /* AI 那一頁的狀態列/引導區要跟著變 —— 但那一頁可能根本還沒畫出來
    (老師現在在設定頁),所以先確認元素在不在。 */
 function refreshAiStatus() {
@@ -257,7 +310,9 @@ async function runAiComment() {
   
   const systemPrompt = `你是一位資深的台灣國小導師,擅長撰寫溫暖、具體、有教育意義的學生評語。請避免空洞的稱讚詞如「乖巧聽話」「表現良好」,要根據觀察給出具體、有畫面感的描述。語氣溫暖但不肉麻,專業但不冷漠。使用繁體中文。`;
   
-  const userPrompt = `請為以下學生撰寫「${purposeMap[purpose]}」,提供三種不同風格的版本。
+  const names = aiNameMap(s);
+  const userPrompt = aiMaskNames(`請為以下學生撰寫「${purposeMap[purpose]}」,提供三種不同風格的版本。
+${AI_NAME_NOTE}
 
 【學生資料】
 姓名:${s.name}
@@ -278,7 +333,7 @@ ${obs}
 【版本三:精簡專業型】
 (評語內容)
 
-注意:三個版本要有明顯不同的切入角度,不只是換詞而已。`;
+注意:三個版本要有明顯不同的切入角度,不只是換詞而已。`, names);
   
   results.innerHTML = '';
   results.classList.add('active');
@@ -287,7 +342,7 @@ ${obs}
     const text = await runWithAiHUD('評語生成', s.name, 15000,
       signal => AI.call(systemPrompt, userPrompt, 2500, signal));
     if (text === null) { results.classList.remove('active'); return; }
-    displayAiResults(results, text);
+    displayAiResults(results, aiUnmaskNames(text, names));
   } catch (e) {
     results.innerHTML = aiErrorHtml(e);
   }
@@ -322,7 +377,9 @@ async function runAiPolish() {
 - 避免敬語過度堆砌,要自然
 - 使用繁體中文,符合台灣教育界用語習慣`;
   
-  const userPrompt = `請將以下老師的原始訊息草稿,潤飾成可直接寄出的版本,提供三種不同語氣的選擇。
+  const names = aiNameMap(null);
+  const userPrompt = aiMaskNames(`請將以下老師的原始訊息草稿,潤飾成可直接寄出的版本,提供三種不同語氣的選擇。
+${names.some(m => draft.includes(m.name)) ? '(為了保護學生隱私,學生姓名都換成了代號,例如「同學A」。回答時請照樣使用這些代號。)' : ''}
 
 【原始草稿】
 ${draft}
@@ -338,7 +395,7 @@ ${draft}
 【版本三:堅定明確型】
 (訊息全文)
 
-三個版本應該有明顯的語氣差異,讓老師根據情境選用。`;
+三個版本應該有明顯的語氣差異,讓老師根據情境選用。`, names);
   
   results.innerHTML = '';
   results.classList.add('active');
@@ -347,7 +404,7 @@ ${draft}
     const text = await runWithAiHUD('訊息潤飾', '', 15000,
       signal => AI.call(systemPrompt, userPrompt, 2500, signal));
     if (text === null) { results.classList.remove('active'); return; }
-    displayAiResults(results, text);
+    displayAiResults(results, aiUnmaskNames(text, names));
   } catch (e) {
     results.innerHTML = aiErrorHtml(e);
   }
@@ -447,7 +504,9 @@ async function runAiAnalyze() {
 - 標出值得關注的警訊
 - 使用繁體中文,保持專業與同理`;
   
-  const userPrompt = `請對以下學生進行行為觀察分析,從積分紀錄、出席、作業繳交、商店消費等行為資料,找出值得老師注意的模式與建議。
+  const names = aiNameMap(s);
+  const userPrompt = aiMaskNames(`請對以下學生進行行為觀察分析,從積分紀錄、出席、作業繳交、商店消費等行為資料,找出值得老師注意的模式與建議。
+${AI_NAME_NOTE}
 
 【學生資料】
 姓名:${s.name}
@@ -486,7 +545,7 @@ ${extra ? '【老師補充說明】\n' + extra : ''}
 (若有警訊請列出,沒有則寫「目前未見明顯警訊」)
 
 【建議的後續行動】
-(給老師 3-5 條具體可行的建議)`;
+(給老師 3-5 條具體可行的建議)`, names);
   
   results.innerHTML = '';
   results.classList.add('active');
@@ -496,7 +555,7 @@ ${extra ? '【老師補充說明】\n' + extra : ''}
     const text = await runWithAiHUD('行為觀察分析', s.name, 25000,
       signal => AI.call(systemPrompt, userPrompt, 3000, signal));
     if (text === null) { results.classList.remove('active'); return; }   // 使用者取消
-    displayAiResults(results, text, true);
+    displayAiResults(results, aiUnmaskNames(text, names), true);
   } catch (e) {
     results.innerHTML = aiErrorHtml(e);
   }
