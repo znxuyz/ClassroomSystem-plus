@@ -65,7 +65,7 @@ const ARC_GANZHI = [
   { id: 'dragon',  glyph: '辰', name: '辰土 · 蒼龍', zh: '蒼龍', cat: 'earth', elem: 'thunder', fx: 'gzDragon',  dmg: 24,
     text: '蒼龍穿陣:巨大穿透雷龍 24 點' },
   { id: 'snake',   glyph: '巳', name: '巳火 · 騰蛇', zh: '騰蛇', cat: 'fire',  elem: 'poison',  fx: 'gzSnake',   dmg: 10,
-    text: '追蹤騰蛇 10 點,再中毒每秒 5 點 4 秒' },
+    text: '追蹤騰蛇 10 點,再疊 3 層中毒' },
   { id: 'horse',   glyph: '午', name: '午火 · 天馬', zh: '天馬', cat: 'fire',  elem: 'fire',    fx: 'gzHorse',   dmg: 16,
     text: '天馬穿過一排怪衝 4.5 格,沿路 16 點,身後火路燒 2 秒每 0.5 秒 4 點;移速 +40% 3 秒' },
   { id: 'goat',    glyph: '未', name: '未土 · 祥羊', zh: '祥羊', cat: 'earth', elem: 'holy',    fx: 'gzGoat',
@@ -158,11 +158,11 @@ const ARC_ALCHEMY = [
     text: '穿透金光 30 點;被它打倒的怪多掉 2 枚金幣' },
   /* 黑化 Nigredo */
   { id: 'calcine',  glyph: '煅', name: 'Calcination · 煅燒',  zh: '煅燒', cat: 'nigredo', elem: 'fire',   fx: 'alCalcine',  dmg: 16,
-    text: '二段:腳下火環 2.4 格內 16 點 → 燒剩的灰炸開 3.4 格內 10 點,再燒 2 秒每秒 3 點' },
+    text: '二段:腳下火環 2.4 格內 16 點 → 燒剩的灰炸開 3.4 格內 10 點' },
   { id: 'dissolve', glyph: '溶', name: 'Dissolution · 溶解',  zh: '溶解', cat: 'nigredo', elem: 'poison', fx: 'alDissolve',
     text: '鎖定處王水池 3 秒:每 0.5 秒 5 點,泡到的怪受傷 +15%' },
   { id: 'putrefy',  glyph: '腐', name: 'Putrefaction · 腐化', zh: '腐化', cat: 'nigredo', elem: 'poison', fx: 'alPutrefy',  dmg: 8,
-    text: '腐化黑霧彈 8 點,再中毒每秒 5 點 4 秒' },
+    text: '腐化黑霧彈 8 點,再疊 3 層中毒' },
   /* 白化 Albedo */
   { id: 'separate', glyph: '離', name: 'Separation · 分離',   zh: '分離', cat: 'albedo', elem: 'wind',  fx: 'alSeparate', dmg: 8,
     text: '3 格內的怪 8 點並全部彈開' },
@@ -232,7 +232,7 @@ const ARC_ALCHEMY_COMBOS = [
 ARC_DECKS.ganzhi = { cats: ARC_GANZHI_CATS, cards: ARC_GANZHI, combos: ARC_GANZHI_COMBOS, title: '干支組合表',
   hint: '天干五合、地支六合是 2 張的組合技;三合局(三張地支)和三奇(三張天干)是大招。照「木→火→土→金→水」的順序施法,連擊 +1(手上下一個五行的牌會發亮);出同一個五行維持連擊,出其他的歸零。每 1 連擊傷害 +4%(最多 25 連擊);辰戌丑未四張「四庫土」不看五行,一定 +1。' };
 ARC_DECKS.alchemy = { cats: ARC_ALCHEMY_CATS, cards: ARC_ALCHEMY, combos: ARC_ALCHEMY_COMBOS, title: '煉金配方表',
-  hint: '相鄰的兩種金屬可以嬗變;同一階段任 2 道工序是反應,3 道是大成;硫 + 汞 + 鹽是賢者之石,鉛 + 金 + 投射是大業,硫 + 汞 + 結合是化學婚禮。每張牌會疊燃燒、中毒或腐蝕(牌上寫著疊幾層,腐蝕讓怪受到的傷害變多);2 張的組合技引爆其中一種,大招引爆全部並傳染給附近的怪。' };
+  hint: '相鄰的兩種金屬可以嬗變;同一階段任 2 道工序是反應,3 道是大成;硫 + 汞 + 鹽是賢者之石,鉛 + 金 + 投射是大業,硫 + 汞 + 結合是化學婚禮。每張牌會疊燃燒、中毒或腐蝕(牌上寫著疊幾層,腐蝕讓怪受到的傷害變多);2 張的組合技引爆其中一種(1.5 倍),大招引爆全部(2 倍)並傳染給附近的怪;打出擊破時身上的持續傷害立刻多跳一次。' };
 
 ARC_SCHOOLS.push(
   { id: 'ganzhi', name: '天干地支', icon: '甲', ready: true,
@@ -277,7 +277,7 @@ ARC_RELICS.push(
   { id: 'gzSeed',      code: '天干地_FIX_3',  pool: 'ganzhi', rarity: 2, icon: '🌱', name: '建木種子',
     text: '施放木屬性的牌後,腳下長出藤蔓 2 秒,踩到的怪減速 40%' },
   { id: 'gzCrowFeather', code: '天干地_FIX_4', pool: 'ganzhi', rarity: 2, icon: '🪶', name: '金烏之羽',
-    text: '火屬性技能命中時 20% 點燃:之後 3 秒每秒 4 點' },
+    text: '火屬性技能命中時 20% 點燃:疊 2 層燃燒' },
   { id: 'gzSoilJar',   code: '天干地_FIX_5',  pool: 'ganzhi', rarity: 2, icon: '🏺', name: '息壤陶罐',
     text: '施放土屬性的牌得 4 護盾' },
   { id: 'gzHilt',      code: '天干地_FIX_6',  pool: 'ganzhi', rarity: 2, icon: '🗡️', name: '干將劍柄',
@@ -314,7 +314,7 @@ ARC_RELICS.push(
   { id: 'gzSpringBud', code: '天干地_UP_1',  pool: 'ganzhi', up: true, icon: '🌿', name: '青帝春芽',
     lv: { p: [0.1, 0.15, 0.2] }, text: l => `木屬性技能命中時 ${Math.round(l.p * 100)}% 回 1 血` },
   { id: 'gzVermilion', code: '天干地_UP_2',  pool: 'ganzhi', up: true, icon: '🪭', name: '朱雀羽扇',
-    lv: { dmg: [3, 4, 6] }, text: l => `火屬性技能命中的怪燃燒 3 秒,每秒 ${l.dmg} 點` },
+    lv: { n: [1, 2, 3] }, text: l => `火屬性技能命中的怪疊 ${l.n} 層燃燒(同一隻 1 秒一次)` },
   { id: 'gzYellowSeal',code: '天干地_UP_3',  pool: 'ganzhi', up: true, icon: '🟨', name: '黃龍土印',
     lv: { sh: [5, 7, 10] }, text: l => `施放土屬性的牌或組合得 ${l.sh} 護盾` },
   { id: 'gzWhiteFang', code: '天干地_UP_4',  pool: 'ganzhi', up: true, icon: '🦷', name: '白虎金牙',
@@ -375,7 +375,7 @@ ARC_RELICS.push(
     text: '每 8 秒燒瓶小人朝最近的怪丟一顆追蹤藥瓶 15 點' },
   /* ── 煉金術・可升級 ── */
   { id: 'arNigredoUrn',code: '煉金術_UP_1',  pool: 'alchemy', up: true, icon: '⚱️', name: '黑化之甕',
-    lv: { p: [0.2, 0.3, 0.4], dmg: [3, 4, 6] }, text: l => `黑化工序命中時 ${Math.round(l.p * 100)}% 中毒,3 秒每秒 ${l.dmg} 點` },
+    lv: { p: [0.2, 0.3, 0.4], n: [1, 2, 3] }, text: l => `黑化工序命中時 ${Math.round(l.p * 100)}% 疊 ${l.n} 層中毒` },
   { id: 'arAlbedoVeil',code: '煉金術_UP_2',  pool: 'alchemy', up: true, icon: '🤍', name: '白化紗巾',
     lv: { sh: [4, 6, 9] }, text: l => `施放白化工序得 ${l.sh} 護盾` },
   { id: 'arCitrinLens',code: '煉金術_UP_3',  pool: 'alchemy', up: true, icon: '🔍', name: '黃化透鏡',

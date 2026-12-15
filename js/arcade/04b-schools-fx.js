@@ -772,7 +772,7 @@ Object.assign(ArcFx, {
     [-0.25, 0, 0.25].forEach(d => G.shoot({ ang: c.aim + d, dmg: 24, elem: 'dark', color: 0x9050d0, speed: 26, life: 0.5, size: 0.7,
       glyph: '♇', card: 'aPlutoScorp', onHit: e => {
         e._pluto = G.time;
-        arcDot(G, e, 5, 4, 1, { elem: 'poison', card: 'aPlutoScorp' });
+        arcStack(G, e, 'poison', 3);
       } }));
   },
   acSunThrone(G) {

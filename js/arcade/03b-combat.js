@@ -17,11 +17,16 @@
 
    二、六派的主要機制
      · 盧恩  擊破 + 超擊破(擊破中的怪,每一招再吃一次以削韌量算的真實傷害)
-     · 塔羅  每招隨機打 N 段;爆擊 = 多一段;連續 3 次最少段 → 下一招最多段
-     · 干支  五行相生連擊(gzFlow 在 04d-schools2-fx.js),這裡算連擊的傷害加成、擊破 +3 連擊
-     · 煉金  燃燒 / 中毒 / 腐蝕疊層;2 張組合技引爆一種,大招引爆全部並傳染
-     · 易經  5 秒內累積陰陽爻,時間到依數量爆炸;三陰三陽立刻成卦
-     · 占星  熱度:40 / 70 以上追加 1 / 2 道星光,滿 100 再超新星,之後冷卻 3 秒
+     · 塔羅  每招隨機打 N 段(組合技 3~5);爆擊 = 多一段(也算爆擊);連續 3 次最少段 → 下一招最多段
+             擊破:下一招必定最多段
+     · 干支  五行相生連擊(gzFlow 在 04d-schools2-fx.js),這裡算連擊的傷害加成;擊破 +3 連擊
+     · 煉金  燃燒 / 中毒 / 腐蝕疊層;2 張組合技引爆一種(×1.5),大招引爆全部(×2)並傳染
+             擊破:身上的持續傷害立刻跳 2 秒份
+     · 易經  5 秒內累積陰陽爻,時間到依數量爆炸;三陰三陽立刻成卦;陰多傷害 ×0.8 換冰凍
+             擊破:卦象倒數停 2 秒
+     · 占星  熱度:每次出牌結算,40 / 70 以上追加 1 / 2 道星光,滿 100 再超新星,之後冷卻 3 秒
+             擊破:熱度 +15
+     其他技能裡舊的「之後幾秒每秒幾點」持續傷害(arcDot)也改成疊這裡的層數
 
    畫面:怪頭上的小標籤(韌性條、護盾、蓄力、弱點、狀態、詞綴)、左上角的流派狀態列、
    牌上的屬性與段數 / 疊層、選流派畫面的 Boss 相性。
@@ -126,12 +131,14 @@ const ArcCombat = {
   heat: 0,
   heatLock: 0,
   tarotLow: 0,
+  tarotBreak: false,
 
   reset() {
     this.hex = null;
     this.heat = 0;
     this.heatLock = 0;
     this.tarotLow = 0;
+    this.tarotBreak = false;
   },
 
   school(G) { return G.opt && G.opt.school; },
@@ -206,7 +213,7 @@ const ArcCombat = {
     }
     if (sc === 'tarot') {
       cx.seg = this.tarotRoll(G, cx);
-      ArcUI.dmgNum(G.p.x, G.p.z, cx.seg.n + ' 段' + (cx.seg.pity ? '(保底)' : ''), false, null, 'info');
+      ArcUI.dmgNum(G.p.x, G.p.z, cx.seg.n + ' 段' + (cx.seg.pity === 'break' ? '(擊破)' : cx.seg.pity ? '(保底)' : ''), false, null, 'info');
     }
     G._cx = cx;
   },
@@ -287,11 +294,12 @@ const ArcCombat = {
   tarotRoll(G, cx) {
     let r;
     if (cx.kind === 'ult') r = [3, 5];
-    else if (cx.kind === 'combo') r = [2, 4];
+    else if (cx.kind === 'combo') r = [3, 5];
     else r = ARC_TAROT_SEG[cx.def.id] || [1, 3];
     const [mn, mx] = r;
     let n = mn + Math.floor(G.rand() * (mx - mn + 1)), pity = false;
-    if (this.tarotLow >= 3) { n = mx; this.tarotLow = 0; pity = true; }
+    if (this.tarotBreak) { n = mx; this.tarotBreak = false; this.tarotLow = 0; pity = 'break'; }
+    else if (this.tarotLow >= 3) { n = mx; this.tarotLow = 0; pity = true; }
     else if (n === mn) this.tarotLow++;
     else this.tarotLow = 0;
     return { n, mn, mx, avg: (mn + mx) / 2, pity };
@@ -407,8 +415,31 @@ const ArcCombat = {
     }
     /* 盧恩打小怪的擊破:爆一圈 */
     if (!e.elite && !e.boss) near(1.8, o => G.damage(o, 10, { elem: elem === 'none' ? 'phys' : elem, src: 'break', noCrit: true }));
+    /* 各派的擊破加成 */
+    const sc = this.school(G);
+    if (sc === 'alchemy' && e.dot && e.hp > 0) {
+      /* 身上的持續傷害立刻跳 2 秒份(不扣層數) */
+      Object.keys(e.dot).forEach(tp => {
+        const d = e.dot[tp];
+        if (!d.n || e.hp <= 0) return;
+        G.damage(e, Math.max(1, Math.round(ARC_DOT[tp].rate * d.n * 2)), { elem: ARC_DOT[tp].elem, src: 'dot', noCrit: true, _dot: true });
+      });
+    }
+    if (sc === 'tarot' && !this.tarotBreak) {
+      this.tarotBreak = true;
+      ArcUI.dmgNum(G.p.x, G.p.z, '下一招最多段', false, null, 'info');
+    }
+    if (sc === 'iching' && this.hex) {
+      this.hex.until += 2;
+      ArcUI.dmgNum(G.p.x, G.p.z, '卦象 +2 秒', false, 'holy', 'info');
+    }
+    if (sc === 'astro' && G.time >= this.heatLock) {
+      this.heat = Math.min(100, this.heat + 15);
+      ArcUI.dmgNum(G.p.x, G.p.z, '熱度 +15', false, 'fire', 'info');
+    }
+    ArcUI.refreshSchool && ArcUI.refreshSchool();
     /* 干支:擊破 +3 連擊 */
-    if (this.school(G) === 'ganzhi') {
+    if (sc === 'ganzhi') {
       G._gzChain = (G._gzChain || 0) + 3;
       G._gzUntil = Math.max(G._gzUntil || 0, G.time + 3);
       if (!G._gzLast) G._gzLast = 'earth';
@@ -435,6 +466,10 @@ const ArcCombat = {
   },
 
   /* ════════ 持續傷害 ════════ */
+  /* 舊技能的「每秒幾點、幾秒」換成層數:總傷害 ÷ 一層的總傷害,四捨五入,至少 1 層 */
+  dotLayers(tp, total) { return Math.max(1, Math.round(total / (ARC_DOT[tp].rate * ARC_DOT[tp].dur))); },
+  dotOfElem(elem) { return { fire: 'burn', poison: 'poison', water: 'corrode', phys: 'bleed' }[elem] || 'burn'; },
+
   addDot(e, tp, n, cap) {
     e.dot = e.dot || {};
     const d = e.dot[tp] || (e.dot[tp] = { n: 0, t: 0, acc: 0 });
@@ -461,14 +496,14 @@ const ArcCombat = {
     }
   },
 
-  /* 引爆:剩下的持續傷害 ×1.5 一次打完;spread 的話先把一半的層數傳給附近的怪 */
+  /* 引爆:剩下的持續傷害 ×1.5(大招 ×2)一次打完;spread 的話先把一半的層數傳給附近的怪 */
   detonate(G, e, types, spread, skip) {
     if (!e.dot) return false;
     let total = 0, main = null, best = 0;
     types.forEach(tp => {
       const d = e.dot[tp];
       if (!d || !d.n) return;
-      const v = ARC_DOT[tp].rate * d.n * Math.max(1, d.t) * 1.5;
+      const v = ARC_DOT[tp].rate * d.n * Math.max(1, d.t) * (spread ? 2 : 1.5);
       total += v;
       if (v > best) { best = v; main = tp; }
       if (spread) {
@@ -649,9 +684,10 @@ const ArcCombat = {
     const n = h.yang + h.yin;
     if (!n) return;
     const full = h.yang === 3 && h.yin === 3;
-    const k = full ? 2 : h.yang === h.yin ? 1.5 : 1;
-    const dmg = ARC_HEX_DMG[n] * k;
     const mode = h.yang > h.yin ? 'thunder' : h.yin > h.yang ? 'ice' : 'holy';
+    /* 陰多:爆炸小一點(×0.8),換冰凍、減速 */
+    const k = full ? 2 : h.yang === h.yin ? 1.5 : mode === 'ice' ? 0.8 : 1;
+    const dmg = ARC_HEX_DMG[n] * k;
     const t = G.nearest(G.p.x, G.p.z, 8);
     const x = t ? t.x : G.p.x, z = t ? t.z : G.p.z, r = full ? 4.5 : 3.5;
     G.shock(x, z, r, ARC_ELEM_COLOR[mode]);
