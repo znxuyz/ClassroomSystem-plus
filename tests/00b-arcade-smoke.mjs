@@ -5,6 +5,7 @@
      · 六個流派的每一張牌、每一個組合技、大招都實際施放一次
      · 每一件遺物裝上之後施放、受傷、衝刺
      · 自動打完第 1 層(十波、商店、事件、營火、Boss)
+     · 先後出兩張牌,前一張留在場上的東西打到的傷害要算回前一張
    只要有任何例外、console.error、console.warn 就算失敗。
 
    為什麼要這一套:3.2.0 那次兩支檔案的頂層 const 同名,整支戰鬥程式被
@@ -213,6 +214,8 @@ const res = await run(`(async () => {
     }
     G.phase = 'fight';
     if (G.p) G.p.hp = Math.max(G.p.hp, 500);
+    /* 3d 要怪打不死:怪死掉時的連鎖(例如冥王星屍爆)是殺死牠的那一招觸發的,不在這裡檢查 */
+    if (R.tanky) G.enemies.forEach(e => { if (e.hp > 0) { e.hp = e.maxHp = 1e6; } });
   };
   const cast = (ids, where, secs) => {
     fill(where);
@@ -250,6 +253,35 @@ const res = await run(`(async () => {
     }
     G.relics = [];
   }
+
+  /* 3d. 持續效果(地形、子彈、延遲爆炸、倒戈)的傷害要算回放出它的那張牌:
+     先出 A、馬上出 B,之後 A 留在場上的東西打到的每一下都要記在 A 名下。
+     算錯的話煉金疊層、削韌性、塔羅分段會跟著算到 B 頭上 */
+  const prep = ArcCombat.prep;
+  const log = [];
+  ArcCombat.prep = function (G2, e, o) {
+    const r = prep.apply(this, arguments);
+    if (r._cx && o.card && r._cx.kind === 'single') log.push([o.card, r._cx.def.id]);
+    return r;
+  };
+  R.wrongBy = []; R.attrHits = 0; R.tanky = true;
+  for (const s of schools) {
+    G.setSchool(s);
+    const D = arcDeck(s);
+    D.cards.forEach((a, i) => {
+      /* B 不能是「隨機放一張別的牌」那種(命運之杯),它可能剛好放出 A */
+      const b = [1, 2, 3].map(k => D.cards[(i + k) % D.cards.length]).find(x => x.fx !== 'random' && x.id !== a.id);
+      log.length = 0;
+      cast([a.id], s + ' ' + a.id + ' 再接 ' + b.id, 0.2);
+      cast([b.id], s + ' ' + b.id, 2);
+      log.forEach(([card, by]) => {
+        if (card !== a.id) return;
+        R.attrHits++;
+        if (by !== a.id && !R.wrongBy.includes(s + ' ' + a.id)) R.wrongBy.push(s + ' ' + a.id);
+      });
+    });
+  }
+  ArcCombat.prep = prep;
   return R;
 })()`, 'arcade-smoke');
 
@@ -257,6 +289,8 @@ const fmt = m => [...m].slice(0, 8).map(([k, v]) => k + (v ? ' (' + v + ')' : ''
 ok('自動打完第 1 層(十波、選單、Boss)', res.floor === 1);
 ok('每一次出牌都真的放出了招式', res.casts > 0 && res.silent.length === 0, res.silent.slice(0, 8).join(', '));
 ok(`六派 ${res.cards} 張牌和組合技、${res.relics} 件遺物實際施放都沒有例外(共 ${res.casts} 次)`, res.err.size === 0, fmt(res.err));
+ok(`持續效果的傷害算回放出它的那張牌(檢查了 ${res.attrHits} 下)`, res.attrHits > 0 && res.wrongBy.length === 0,
+   '算到下一張牌上的:' + res.wrongBy.slice(0, 8).join(', '));
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 5).map(e => e.split('\n').slice(0, 2).join(' | ')).join('; '));
 ok('沒有 console.warn', warns.length === 0, warns.slice(0, 5).map(e => e.split('\n').slice(0, 2).join(' | ')).join('; '));
 lines.push(`  (花了 ${((Date.now() - t0) / 1000).toFixed(0)} 秒)`);

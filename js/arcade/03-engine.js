@@ -1048,13 +1048,32 @@ const ArcGame = {
     } finally { if (V) ArcVfx._cur = prevCx; }
   },
 
-  /* 在某一招的特效記號下做事(只影響畫面挑哪一種樣子) */
-  vcx(cx, fn) {
+  /* 在某一招的特效記號下做事(只影響畫面挑哪一種樣子)。
+     ent 有 ccx(哪一張牌放出來的,03b-combat 的出手記錄)的話,
+     這段時間的傷害也算回那一招,不會算到之後才出的牌上 */
+  vcx(cx, fn, ent) {
+    if (ent && ent.ccx) return this.inCast(ent.ccx, () => this.vcx(cx, fn));
     if (cx == null || typeof ArcVfx === 'undefined') return fn();
     const prev = ArcVfx._cur;
     ArcVfx._cur = cx;
     try { return fn(); } finally { ArcVfx._cur = prev; }
   },
+
+  /* 把「現在是哪一招」暫時換成 cc:地形、子彈、延遲動作是哪一招放的,
+     它們打出來的傷害(韌性、煉金疊層、塔羅分段)就算哪一招。
+     這段時間裡新生出來的東西也記成同一招 */
+  inCast(cc, fn) {
+    const prev = this._cx, live = this._cxLive, n0 = this.later.length;
+    this._cx = cc; this._cxLive = true;
+    try { return fn(); } finally {
+      /* 裡面又出了一張新牌的話,保留新的那一招 */
+      if (this._cx === cc) this._cx = prev;
+      this._cxLive = live;
+      for (let k = n0; k < this.later.length; k++) if (!this.later[k].ccx) this.later[k].ccx = cc;
+    }
+  },
+  /* 現在出手中(或在某一招的東西裡面)就回傳那一招,新生的東西記著它 */
+  liveCast() { return this._cxLive ? this._cx || null : null; },
 
   /* 立刻多補一張(Eihwaz)或補滿 */
   drawNow(n) {
@@ -1088,10 +1107,10 @@ const ArcGame = {
       l.t -= dt;
       if (l.t <= 0) {
         this.later.splice(i, 1);
-        if (l.cx == null) l.fn();
+        if (l.cx == null && !l.ccx) l.fn();
         else {
           const n0 = this.later.length;
-          this.vcx(l.cx, l.fn);
+          this.vcx(l.cx, l.fn, l);
           for (let k = n0; k < this.later.length; k++) if (this.later[k].cx == null) this.later[k].cx = l.cx;
         }
       }
@@ -1130,7 +1149,7 @@ const ArcGame = {
     for (let i = p.buffs.length - 1; i >= 0; i--) {
       const b = p.buffs[i];
       b.t -= dt;
-      if (b.tick) { if (b.cx == null) b.tick(dt); else this.vcx(b.cx, () => b.tick(dt)); }
+      if (b.tick) { if (b.cx == null && !b.ccx) b.tick(dt); else this.vcx(b.cx, () => b.tick(dt), b); }
       if (b.t <= 0) { p.buffs.splice(i, 1); if (b.end) b.end(); ArcUI.refresh(); }
     }
     if (p.slow.t > 0) p.slow.t -= dt;
@@ -1200,14 +1219,15 @@ const ArcGame = {
 
   /* ---------- 衝撞 / 瞬移 ---------- */
   dash(ang, dist, speed, o) {
-    this.p.dash = Object.assign({ ang, left: dist, speed, hit: new Set(), cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null }, o || {});
+    this.p.dash = Object.assign({ ang, left: dist, speed, hit: new Set(), cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null,
+                                  ccx: this.liveCast() }, o || {});
     this.emitCard('onDash', { x: this.p.x, z: this.p.z, ang, dist });
     this.p.face = ang;
     this.p.moveTarget = null;
   },
 
   updateDash(dt) {
-    return this.vcx(this.p.dash && this.p.dash.cx, () => this._updateDash(dt));
+    return this.vcx(this.p.dash && this.p.dash.cx, () => this._updateDash(dt), this.p.dash);
   },
   _updateDash(dt) {
     const p = this.p, d = p.dash;
@@ -1319,7 +1339,8 @@ const ArcGame = {
       if (dd > e.r + o.r + 0.1) { this.moveCircle(e, ddx / dd * e.speed * 1.2 * dt, ddz / dd * e.speed * 1.2 * dt); e.face = Math.atan2(ddx, ddz); }
       else if ((e.turnCd = (e.turnCd || 0) - dt) <= 0) {
         e.turnCd = 0.7;
-        this.damage(o, Math.max(8, e.dmg * 1.5), { elem: 'true', src: 'card', card: 'lovers', noCrit: true });
+        const hit = () => this.damage(o, Math.max(8, e.dmg * 1.5), { elem: 'true', src: 'card', card: 'lovers', noCrit: true });
+        if (st.turn.ccx) this.inCast(st.turn.ccx, hit); else hit();
         this.puff(o.x, o.z, 0xffa0d0, 0.8);
       }
       return;
@@ -1589,7 +1610,7 @@ const ArcGame = {
     if (e.boss && hard) { kind = 'slow'; p = 0.35; dur *= 0.6; }
     const t = dur * (hard || kind === 'slow' ? this.stat('CC_Duration_Multiplier') : 1);
     const cur = e.st[kind];
-    if (!cur || cur.t < t || (p || 0) > (cur.p || 0)) e.st[kind] = { t, p: p || 0 };
+    if (!cur || cur.t < t || (p || 0) > (cur.p || 0)) e.st[kind] = { t, p: p || 0, ccx: this.liveCast() };
     if (kind === 'freeze') e.windup = false;
     if (hard || kind === 'slow') this.emitCard('onCC', e, kind, t);
   },
@@ -1760,7 +1781,8 @@ const ArcGame = {
 
   buff(id, dur, o) {
     this.p.buffs = this.p.buffs.filter(b => b.id !== id);
-    this.p.buffs.push(Object.assign({ id, t: dur, max: dur, cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null }, o));
+    this.p.buffs.push(Object.assign({ id, t: dur, max: dur, cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null,
+                                      ccx: this.liveCast() }, o));
     ArcUI.refresh();
   },
 
@@ -1810,6 +1832,7 @@ const ArcGame = {
     if (this._pierceCast && b.src === 'card') { b.pierce = 99; b.dmg += 5; }
     b.vx = Math.sin(b.ang) * b.speed; b.vz = Math.cos(b.ang) * b.speed;
     if (b.cx == null && b.src === 'card' && typeof ArcVfx !== 'undefined') b.cx = ArcVfx._cur;
+    if (b.ccx == null && b.src === 'card') b.ccx = this.liveCast();
     const g = new THREE.Group();
     const glow = new THREE.Sprite(this.glowMat(b.color, 0.95));
     glow.scale.setScalar(b.size * 1.6);
@@ -1886,7 +1909,7 @@ const ArcGame = {
             this.vcx(b.cx, () => {
               this.damage(e, b.dmg, { elem: b.elem, src: b.src, card: b.card, crit: b.crit });
               if (b.onHit) b.onHit(e, b);
-            });
+            }, b);
             if (b.pierce-- <= 0) { dead = true; break; }
           }
         }
@@ -1895,7 +1918,7 @@ const ArcGame = {
         this.vcx(b.cx, () => {
           if (b.onEnd) b.onEnd(b);
           if (typeof ArcVfx !== 'undefined') ArcVfx.bulletEnd(b);
-        });
+        }, b);
         this.removeMesh(b);
         this.bullets.splice(i, 1);
       } else {
@@ -1979,6 +2002,7 @@ const ArcGame = {
     /* 遺物自己生的地形不算「流派地形」,不會再觸發地形類遺物 */
     z.relic = !!(o.relic || this._inRelic);
     if (z.cx == null && !z.relic && typeof ArcVfx !== 'undefined') z.cx = ArcVfx._cur;
+    if (z.ccx == null && !z.relic) z.ccx = this.liveCast();
     z.t0 = this.time;
     z.r0 = z.r;
     z.dmgSum = 0;
@@ -2000,7 +2024,7 @@ const ArcGame = {
   updateZones(dt) {
     for (let i = this.zones.length - 1; i >= 0; i--) {
       const z = this.zones[i];
-      if (z.cx != null) { this.vcx(z.cx, () => this.updateZone(z, i, dt)); continue; }
+      if (z.cx != null || z.ccx) { this.vcx(z.cx, () => this.updateZone(z, i, dt), z); continue; }
       this.updateZone(z, i, dt);
     }
   },
@@ -2132,7 +2156,8 @@ const ArcGame = {
     s.scale.setScalar(o.size || 0.7);
     this.scene.add(s);
     const it = Object.assign({ ang: this.rand() * Math.PI * 2, rad: 1.2, speed: 3, life: 5, x: this.p.x, z: this.p.z,
-                               hitT: new Map(), mesh: s, cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null }, o);
+                               hitT: new Map(), mesh: s, cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null,
+                               ccx: this.liveCast() }, o);
     this.orbit.push(it);
     /* 同一批平均分布在圓上 */
     const same = this.orbit.filter(x => x.group && x.group === it.group);
@@ -2154,7 +2179,7 @@ const ArcGame = {
           const last = o.hitT.get(e) || -9;
           if (this.time - last < 0.5) return;
           o.hitT.set(e, this.time);
-          if (o.onTouch) this.vcx(o.cx, () => o.onTouch(e));
+          if (o.onTouch) this.vcx(o.cx, () => o.onTouch(e), o);
           else this.damage(e, o.dmg, { elem: o.elem || 'phys', src: 'relic' });
         });
       }
