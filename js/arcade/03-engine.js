@@ -1632,7 +1632,8 @@ const ArcGame = {
     e.hp -= v;
     e.flash = 0.12;
     ArcUI.dmgNum(e.x, e.z, v, crit || !!o.segCrit, o.elem, o._tag);
-    const info = { amt: v, crit, elem: o.elem, src: o.src || 'card', card: o.card };
+    /* 塔羅爆擊多打的那一段(segCrit)不乘爆傷,但對遺物來說也算爆擊 */
+    const info = { amt: v, crit: crit || !!o.segCrit, elem: o.elem, src: o.src || 'card', card: o.card };
     if (info.src === 'card' && !o.noEnergy) {
       this.p.energy = Math.min(this.stat('Energy_Max'), this.p.energy + ARC_ENERGY.hit);
     }

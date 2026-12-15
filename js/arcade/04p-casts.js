@@ -817,12 +817,12 @@ Object.assign(ArcFx, {
       ArcCast.rebound(G, { ang: c.aim, dmg: 18, elem: 'phys', color: 0x8890a0, speed: 8, size: 1.4, r: 0.6, life: 3, pierce: 99, glyph: '♄', card: 'lead',
         onHit: e => G.status(e, 'slow', 3, 0.5) }, 2);
     },
-    /* 煅燒(二段):腳下火環 2.4 格 16 點 → 燒剩的灰炸開 3.4 格 10 點,再燒 2 秒每秒 3 點 */
+    /* 煅燒(二段):腳下火環 2.4 格 16 點 → 燒剩的灰炸開 3.4 格 10 點(燃燒層數由 ARC_ALC_STACK 疊) */
     alCalcine(G) {
       const [, t2] = ArcCast.T.alCalcine;
       G.aoe(G.p.x, G.p.z, 2.4, 16, { elem: 'fire', card: 'calcine', color: ARC_ELEM_COLOR.fire });
       G.later.push({ t: t2, fn: () => {
-        G.aoe(G.p.x, G.p.z, 3.4, 10, { elem: 'fire', card: 'calcine', color: 0x3a3030, onHit: e => arcDot(G, e, 3, 2, 1, { elem: 'fire', card: 'calcine' }) });
+        G.aoe(G.p.x, G.p.z, 3.4, 10, { elem: 'fire', card: 'calcine', color: 0x3a3030 });
         G.shake = 0.15;
       } });
     },

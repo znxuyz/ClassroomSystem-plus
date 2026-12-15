@@ -5,13 +5,16 @@
    牌的「是什麼」在 01d-decks2.js。
 ============================================ */
 
-/* 持續傷害:之後 n 次、每 iv 秒 dmg 點(怪死了就停) */
+/* 疊持續傷害(12/15 起統一用 03b-combat.js 的燃燒 / 中毒 / 腐蝕 / 流血層數)。
+   tp:'burn' | 'poison' | 'corrode' | 'bleed';n:幾層 */
+function arcStack(G, e, tp, n) {
+  if (!e || e.hp <= 0 || G.enemies.indexOf(e) < 0) return;
+  ArcCombat.addDot(e, tp, n, ARC_DOT_CAP);
+}
+/* 舊寫法相容:之後 n 次、每 iv 秒 dmg 點 → 換成差不多總傷害的層數 */
 function arcDot(G, e, dmg, n, iv, o) {
-  for (let i = 1; i <= n; i++) {
-    G.later.push({ t: i * iv, fn: () => {
-      if (e.hp > 0 && G.enemies.indexOf(e) >= 0) G.damage(e, dmg, { elem: o.elem, src: 'card', card: o.card, noCrit: true });
-    } });
-  }
+  const tp = ArcCombat.dotOfElem(o && o.elem);
+  arcStack(G, e, tp, ArcCombat.dotLayers(tp, dmg * n));
 }
 
 /* 天干地支「五行相生」連擊(12/15 改):
@@ -77,7 +80,7 @@ Object.assign(ArcFx, {
     G.arcFx(G.p.x, G.p.z, c.aim, 4.5, GZ_C.fire, true);
     arcInFan(G, G.p.x, G.p.z, c.aim, 4.5, 1.2).forEach(e => {
       G.damage(e, 14, { elem: 'fire', src: 'card', card: 'ding' });
-      arcDot(G, e, 4, 4, 0.5, { elem: 'fire', card: 'ding' });
+      arcStack(G, e, 'burn', 3);
     });
   },
   gzWu(G, c) {
@@ -185,7 +188,7 @@ Object.assign(ArcFx, {
   gzSnake(G, c) {
     gzFlow(G, c);
     gzBeast(G, c.aim, { dmg: 10, elem: 'poison', color: ARC_ELEM_COLOR.poison, speed: 10, homing: true, glyph: '蛇', card: 'snake',
-      onHit: e => arcDot(G, e, 5, 4, 1, { elem: 'poison', card: 'snake' }) });
+      onHit: e => arcStack(G, e, 'poison', 3) });
   },
   gzHorse(G, c) {
     gzFlow(G, c);
@@ -471,8 +474,8 @@ Object.assign(ArcFx, {
       onEnemy: e => { G.damage(e, 5, { elem: 'poison', src: 'card', card: 'dissolve' }); G.status(e, 'vuln', 0.7, 0.15); } });
   },
   alPutrefy(G, c) {
-    G.shoot({ ang: c.aim, dmg: 8, elem: 'poison', color: 0x7a5aa8, speed: 11, homing: true, size: 1, glyph: '腐', card: 'putrefy',
-      onHit: e => arcDot(G, e, 5, 4, 1, { elem: 'poison', card: 'putrefy' }) });
+    /* 中毒層數由 03b-combat.js 的 ARC_ALC_STACK.putrefy 疊(3 層) */
+    G.shoot({ ang: c.aim, dmg: 8, elem: 'poison', color: 0x7a5aa8, speed: 11, homing: true, size: 1, glyph: '腐', card: 'putrefy' });
   },
 
   /* ═════════ 白化 ═════════ */
@@ -694,7 +697,7 @@ Object.assign(ArcRelicFx, {
   gzCrowFeather: {
     onHit(G, R, e, i) {
       if (i.src === 'relic' || gzWx(i.card) !== 'fire' || G.rand() >= 0.2) return;
-      arcDot(G, e, 4, 3, 1, { elem: 'fire', card: null });
+      arcStack(G, e, 'burn', 2);
     }
   },
   gzSoilJar: { onCast(G, R, c) { if (c.kind === 'single' && c.wx === 'earth') G.addShield(4); } },
@@ -781,7 +784,7 @@ Object.assign(ArcRelicFx, {
     onHit(G, R, e, i) {
       if (i.src === 'relic' || gzWx(i.card) !== 'fire' || (e._verm || -9) > G.time - 1) return;
       e._verm = G.time;
-      arcDot(G, e, R.L.dmg, 3, 1, { elem: 'fire', card: null });
+      arcStack(G, e, 'burn', R.L.n);
     }
   },
   gzYellowSeal: { onCast(G, R, c) { if (c.wx === 'earth') G.addShield(R.L.sh); } },
@@ -918,7 +921,7 @@ Object.assign(ArcRelicFx, {
     onHit(G, R, e, i) {
       if (i.src === 'relic' || alCatOf(i.card) !== 'nigredo' || G.rand() >= R.L.p || (e._urn || -9) > G.time - 1) return;
       e._urn = G.time;
-      arcDot(G, e, R.L.dmg, 3, 1, { elem: 'poison', card: null });
+      arcStack(G, e, 'poison', R.L.n);
     }
   },
   arAlbedoVeil: { onCast(G, R, c) { if (alSingleCat(c) === 'albedo') G.addShield(R.L.sh); } },
