@@ -1325,6 +1325,14 @@ a golden sun king and a silver moon queen circling each other in an alchemical w
 可升級遺物各有 I/II/III 三階 —— **同一組三階共用一張圖**,
 階級由程式在圖示上加 I/II/III 與銅/銀/金外框,所以 150 件固定 + 80 組可升級 = 230 張。
 
+**12/15 改版:遺物加上特效**(原本的圖太素,學生會覺得遺物很弱)
+
+- 每一派有自己的特效:通用是金色星光、盧恩是冰藍符文和霜晶、塔羅是環繞的小塔羅牌和紫金光、易經是黑白太極氣流和金色卦爻、占星是環繞的小行星和星座、天干地支是紅金五行彩帶、煉金是紫橘色煉金蒸氣和金色符號。
+- 稀有度越高特效越強:金色遺物多了向外放射的光芒,其他遺物是一般強度。
+- 加了「物品放大占畫面八成」,避免像之前生出來小小一顆。
+- 特效要畫成有黑邊的卡通形狀,不能是糊糊的光暈噴到背景,也不能有綠色,不然去背會吃掉。原本有綠色的遺物(例如玄武龜甲、翡翠石板)都改成別的顏色。
+- 結尾多了 `--no gradient, vignette, plate, badge, frame, text`,減少背景出現漸層綠或深色底。
+
 
 ### 通用(50 張)
 
@@ -1332,301 +1340,301 @@ a golden sun king and a silver moon queen circling each other in an alchemical w
 **`relic-dawnStone.png`** 破曉生命石
 
 ```
-a rose pink crystal heart-shaped gemstone glowing like dawn, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a rose pink crystal heart-shaped gemstone glowing like dawn, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-turtle.png`** 玄武龜甲
 
 ```
-a dark green turtle shell plate with gold hexagon engravings, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a dark bronze turtle shell plate with gold hexagon engravings, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-eclipse.png`** 月蝕鏡片
 
 ```
-a round dark lens showing a crescent eclipse, silver rim, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round dark lens showing a crescent eclipse, silver rim, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-echoFlute.png`** 回聲骨笛
 
 ```
-a carved white bone flute with small holes and a blue ribbon, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a carved white bone flute with small holes and a blue ribbon, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-ashHeart.png`** 灰燼心臟
 
 ```
-a charcoal black heart with glowing orange ember cracks, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a charcoal black heart with glowing orange ember cracks, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-dreamNet.png`** 琥珀捕夢網
 
 ```
-a dreamcatcher with an amber bead center and feathers, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a dreamcatcher with an amber bead center and feathers, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-quiver.png`** 獵星者箭袋
 
 ```
-a leather quiver with star-tipped arrows, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a leather quiver with star-tipped arrows, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-bell.png`** 銅鐘碎片
 
 ```
-a broken piece of an ancient bronze bell with engraved lines, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a broken piece of an ancient bronze bell with engraved lines, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-mask.png`** 靜默面具
 
 ```
-a plain white porcelain mask with a single finger-to-lips mark, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a plain white porcelain mask with a single finger-to-lips mark, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-thunderRing.png`** 雷鳴指環
 
 ```
-a silver ring set with a yellow lightning-shaped gem, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a silver ring set with a yellow lightning-shaped gem, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-mirror.png`** 鏡面甲片
 
 ```
-a polished mirror-like armor plate reflecting light, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a polished mirror-like armor plate reflecting light, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-frostCompass.png`** 寒霜羅盤
 
 ```
-an icy blue compass with frost covering its edges, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an icy blue compass with frost covering its edges, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-greedPurse.png`** 貪婪錢袋
 
 ```
-a bulging purple coin purse with gold coins spilling out, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a bulging purple coin purse with gold coins spilling out, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-warHorn.png`** 戰場號角
 
 ```
-a curved horn war trumpet wrapped in red cloth, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a curved horn war trumpet wrapped in red cloth, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-candle.png`** 守夜燭台
 
 ```
-a small brass candlestick holder with a calm blue flame, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small brass candlestick holder with a calm blue flame, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-odinEye.png`** 奧丁的殘缺眼罩(可升級 I/II/III)
 
 ```
-a worn leather eyepatch with a tiny golden rune stud, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a worn leather eyepatch with a tiny golden rune stud, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-norns.png`** 命運的三女神之線(可升級 I/II/III)
 
 ```
-a spindle wound with three threads of gold, silver and red, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a spindle wound with three threads of gold, silver and red, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-ouroboros.png`** 銜尾蛇之環(可升級 I/II/III)
 
 ```
-a green serpent biting its own tail forming a perfect ring, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden serpent biting its own tail forming a perfect ring, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-yggFruit.png`** 世界樹之果(可升級 I/II/III)
 
 ```
-a glowing golden apple with a small leaf, sacred tree fruit, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glowing golden apple with a small golden leaf, sacred tree fruit, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-drum.png`** 英靈殿的戰鼓(可升級 I/II/III)
 
 ```
-a viking war drum with leather top and iron studs, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a viking war drum with leather top and iron studs, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-thorBelt.png`** 雷神索爾的腰帶(可升級 I/II/III)
 
 ```
-a thick leather belt with a big gold buckle and lightning marks, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a thick leather belt with a big gold buckle and lightning marks, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-freyaRobe.png`** 芙蕾雅的羽衣(可升級 I/II/III)
 
 ```
-a folded feather cloak in soft white and gold feathers, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a folded feather cloak in soft white and gold feathers, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-cyclops.png`** 獨眼巨人的鍛錘(可升級 I/II/III)
 
 ```
-a heavy blacksmith hammer with a single eye carved on the head, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a heavy blacksmith hammer with a single eye carved on the head, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-hourglass.png`** 命運之神的時間沙漏(可升級 I/II/III)
 
 ```
-an ornate gold hourglass with glowing blue sand, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an ornate gold hourglass with glowing blue sand, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-urdWell.png`** 命運泉水的容器(可升級 I/II/III)
 
 ```
-a clay amphora vase with water shimmering at the top, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a clay amphora vase with water shimmering at the top, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-serpent.png`** 塵世巨蟒的鱗片(可升級 I/II/III)
 
 ```
-a single large teal sea serpent scale with iridescent sheen, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single large deep blue sea serpent scale with iridescent sheen, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-helVeil.png`** 死之國的黑紗(可升級 I/II/III)
 
 ```
-a floating translucent black veil with silver embroidered edges, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a floating translucent black veil with silver embroidered edges, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-compass.png`** 旅者羅盤
 
 ```
-an old brass travel compass with a red needle pointing at a tiny skull mark, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an old brass travel compass with a red needle pointing at a tiny skull mark, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-brokenCrown.png`** 破碎王冠
 
 ```
-a cracked golden crown with three small glowing gems, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a cracked golden crown with three small glowing gems, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-deepLung.png`** 深海肺囊
 
 ```
-a translucent blue air bladder with bubbles inside, tied with seaweed, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a translucent blue air bladder with bubbles inside, tied with seaweed, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-shadowCloak.png`** 影縫披肩
 
 ```
-a dark purple hooded cloak with a stitched shadow silhouette, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a dark purple hooded cloak with a stitched shadow silhouette, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-copperDice.png`** 赤銅骰子
 
 ```
-a single chunky copper six sided die with glowing pips, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single chunky copper six sided die with glowing pips, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-boneCup.png`** 白骨骰盅
 
 ```
-a white bone dice cup with two bone dice spilling out, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a white bone dice cup with two bone dice spilling out, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-lavaCharm.png`** 熔岩護符
 
 ```
-a round black stone amulet with glowing orange lava cracks, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round black stone amulet with glowing orange lava cracks, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-frostPin.png`** 霜羽胸針
 
 ```
-a silver brooch shaped like an icy white feather, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a silver brooch shaped like an icy white feather, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-inkDrop.png`** 深淵墨滴
 
 ```
-a single large drop of shiny black ink with purple swirls inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single large drop of shiny black ink with purple swirls inside, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-silverNeedle.png`** 銀線縫針
 
 ```
-a long silver sewing needle with a glowing silver thread looped around, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a long silver sewing needle with a glowing silver thread looped around, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-windBoots.png`** 風行者羽靴
 
 ```
-a pair of light green boots with small white wings at the ankles, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pair of light blue boots with small white wings at the ankles, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-styxCoin.png`** 冥河渡幣
 
 ```
-an ancient dark bronze coin with a small boat engraved, faint ghost glow, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an ancient dark bronze coin with a small boat engraved, faint ghost glow, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-emberSeed.png`** 赤曜火種
 
 ```
-a glowing red seed with a tiny flame sprouting from the top, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glowing red seed with a tiny flame sprouting from the top, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-foldPage.png`** 空間折頁
 
 ```
-a folded paper page with a glowing purple tear opening in the middle, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a folded paper page with a glowing purple tear opening in the middle, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-fateShard.png`** 命運碎片
 
 ```
-a jagged shard of violet crystal reflecting a tiny card inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a jagged shard of violet crystal reflecting a tiny card inside, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-bottomless.png`** 無底的抽牌布袋(可升級 I/II/III)
 
 ```
-a small drawstring cloth pouch with playing cards spilling out endlessly, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small drawstring cloth pouch with playing cards spilling out endlessly, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-nibelung.png`** 尼伯龍根的指環(可升級 I/II/III)
 
 ```
-a heavy gold ring with a dragon engraved around it, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a heavy gold ring with a dragon engraved around it, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-lokiMask.png`** 洛基的欺詐假面(可升級 I/II/III)
 
 ```
-a green and gold trickster mask with a sly grin and curled horns, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a purple and gold trickster mask with a sly grin and curled horns, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-valkyrie.png`** 瓦爾基里之翼(可升級 I/II/III)
 
 ```
-a pair of white feathered wings on a small silver helmet, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pair of white feathered wings on a small silver helmet, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-tyrBandage.png`** 提爾的斷臂繃帶(可升級 I/II/III)
 
 ```
-a rolled linen bandage with a red rune stitch and a small sword pin, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a rolled linen bandage with a red rune stitch and a small sword pin, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-bifrost.png`** 彩虹橋的碎片(可升級 I/II/III)
 
 ```
-a shard of rainbow crystal with all seven colors glowing inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a shard of rainbow crystal with all seven colors glowing inside, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-goldBrick.png`** 金宮的黃金磚(可升級 I/II/III)
 
 ```
-a shiny stack of three golden bricks, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a shiny stack of three golden bricks, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-fenrir.png`** 巨狼芬里爾的鎖鏈(可升級 I/II/III)
 
 ```
-a heavy dark chain with a broken wolf head shaped link, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a heavy dark chain with a broken wolf head shaped link, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 ### 盧恩專用(30 張)
@@ -1635,181 +1643,181 @@ a heavy dark chain with a broken wolf head shaped link, single fantasy game item
 **`relic-fehuCoin.png`** Fehu 豐饒金幣
 
 ```
-a large gold coin engraved with cattle horns, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a large gold coin engraved with cattle horns, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-isaNotch.png`** Isa 永凍刻痕
 
 ```
-an ice shard with a single deep straight notch carved in it, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an ice shard with a single deep straight notch carved in it, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-hailCore.png`** Hagalaz 冰雹核心
 
 ```
-a round hailstone with a glowing white core inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round hailstone with a glowing white core inside, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-kenazWick.png`** Kenaz 火炬芯
 
 ```
-a thick braided torch wick burning with a bright orange flame, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a thick braided torch wick burning with a bright orange flame, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-uruzHorn.png`** Uruz 野牛角
 
 ```
-a single big curved wild ox horn with leather wrap, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single big curved wild ox horn with leather wrap, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-iceFire.png`** 冰火雙生環
 
 ```
-a ring half blue ice and half red fire swirling together, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a ring half blue ice and half red fire swirling together, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-stag.png`** 雷霆鹿角
 
 ```
-a pair of deer antlers crackling with yellow lightning, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pair of deer antlers crackling with yellow lightning, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-warBanner.png`** 諸神戰旗
 
 ```
-a tattered war banner on a pole with a gold sun emblem, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a tattered war banner on a pole with a gold sun emblem, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-raven.png`** 奧丁渡鴉羽
 
 ```
-a single glossy black raven feather with a blue sheen, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single glossy black raven feather with a blue sheen, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-cornucopia.png`** 豐饒之角(可升級 I/II/III)
 
 ```
-a horn of plenty overflowing with fruit and gold coins, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a horn of plenty overflowing with fruit and gold coins, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-thorHammer.png`** 索爾的風暴雷錘(可升級 I/II/III)
 
 ```
-a short stout war hammer surrounded by small storm clouds, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a short stout war hammer surrounded by small storm clouds, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-runeStele.png`** 奧丁的盧恩石碑(可升級 I/II/III)
 
 ```
-an upright grey standing stone with carved glowing lines, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an upright grey standing stone with carved glowing lines, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-fimbul.png`** 芬布爾之冬的寒流(可升級 I/II/III)
 
 ```
-a swirling snowflake tornado in a small orb, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a swirling snowflake tornado in a small orb, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-surtr.png`** 蘇爾特的烈焰巨劍(可升級 I/II/III)
 
 ```
-a huge flaming sword with a black blade and lava edge, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a huge flaming sword with a black blade and lava edge, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-jeraRing.png`** Jera 四季荊環
 
 ```
-a ring woven from thorny vines and golden wheat stalks, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a ring woven from thorny brown vines and golden wheat stalks, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-othalaStone.png`** Othala 家園石
 
 ```
-a small flat home stone with a tiny house carved and warm light, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small flat home stone with a tiny house carved and warm light, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-nauthizNail.png`** Nauthiz 匱乏符釘
 
 ```
-a rusty iron rune nail wrapped with a thin purple curse wisp, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a rusty iron rune nail wrapped with a thin purple curse wisp, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-tiwazSheath.png`** Tiwaz 戰神刃鞘
 
 ```
-a leather sword sheath with a red upward arrow emblem, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a leather sword sheath with a red upward arrow emblem, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-sowiloBadge.png`** Sowilo 日輪徽章
 
 ```
-a round golden sun disc badge with flame rays, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round golden sun disc badge with flame rays, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-runeStone.png`** 符文共鳴石
 
 ```
-a smooth grey resonance stone with three glowing blue rune lines, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a smooth grey resonance stone with three glowing blue rune lines, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-northKnife.png`** 北境刻刀
 
 ```
-a small carving knife with a bone handle and frost on the blade, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small carving knife with a bone handle and frost on the blade, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-goldScroll.png`** 黃金羊皮卷
 
 ```
-a rolled scroll of golden fleece tied with a red ribbon, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a rolled scroll of golden fleece tied with a red ribbon, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-yggResin.png`** 世界樹樹脂
 
 ```
-a drop of amber tree resin with a tiny world tree leaf trapped inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a drop of amber tree resin with a tiny golden world tree leaf trapped inside, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-winterHorn.png`** 寒冬號角
 
 ```
-a white frosty drinking horn with icicles hanging from the rim, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a white frosty drinking horn with icicles hanging from the rim, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-hunterEye.png`** 符文獵手之眼
 
 ```
-a glowing amber eye inside a rune carved stone ring, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glowing amber eye inside a rune carved stone ring, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-deadBranch.png`** 世界樹的枯枝(可升級 I/II/III)
 
 ```
-a twisted dead branch with a few sharp thorns and pale green buds, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a twisted dead branch with a few sharp thorns and pale pink buds, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-goldBoar.png`** 弗雷的黃金野豬(可升級 I/II/III)
 
 ```
-a small charging golden boar figurine with bristles of gold, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small charging golden boar figurine with bristles of gold, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-heimdall.png`** 海姆達爾的號角(可升級 I/II/III)
 
 ```
-a curved white horn with gold bands and a tiny lightning spark, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a curved white horn with gold bands and a tiny lightning spark, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gungnir.png`** 岡尼爾長槍碎片(可升級 I/II/III)
 
 ```
-the broken metal tip of an ancient spear glowing with blue runes, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+the broken metal tip of an ancient spear glowing with blue runes, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-bragiHarp.png`** 布拉基的詩歌豎琴(可升級 I/II/III)
 
 ```
-a small wooden lyre harp with golden strings and musical notes floating, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small wooden lyre harp with golden strings and musical notes floating, glowing icy blue Norse runes etched into it, floating rune shards and white frost sparkles around it, crackling pale blue energy, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 ### 塔羅專用(30 張)
@@ -1818,181 +1826,181 @@ a small wooden lyre harp with golden strings and musical notes floating, single 
 **`relic-wandMagi.png`** 魔術師的萬用權杖
 
 ```
-a slim magician wand with a star tip and three tiny elemental sparks, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a slim magician wand with a star tip and three tiny elemental sparks, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-vowSeal.png`** 教皇的誓約徽記
 
 ```
-a round golden seal medallion with two crossed keys, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round golden seal medallion with two crossed keys, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-lionFang.png`** 力量的獅牙
 
 ```
-a single large lion fang on a leather cord, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single large lion fang on a leather cord, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-scales.png`** 正義的天秤
 
 ```
-a small golden balance scale charm, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small golden balance scale charm, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-towerStone.png`** 高塔的裂縫石
 
 ```
-a cracked grey tower stone with a tiny lightning crack glowing, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a cracked grey tower stone with a tiny lightning crack glowing, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-moonMask.png`** 月亮的幻象面具
 
 ```
-a silver crescent moon masquerade mask, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a silver crescent moon masquerade mask, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-empressRod.png`** 女皇的豐盛權杖(可升級 I/II/III)
 
 ```
-a golden scepter topped with a blooming flower, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden scepter topped with a blooming flower, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-foolTop.png`** 愚者的顛倒陀螺(可升級 I/II/III)
 
 ```
-a colorful spinning top with stars around it, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a colorful spinning top with stars around it, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-reaperCloak.png`** 死神的破舊斗篷(可升級 I/II/III)
 
 ```
-a tattered dark grey hooded cloak folded, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a tattered dark grey hooded cloak folded, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-judgeScale.png`** 審判的黃金天平(可升級 I/II/III)
 
 ```
-a golden trumpet with a beam of light, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden trumpet with a beam of light, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-blankCard.png`** 愚者的空白牌
 
 ```
-a single blank white tarot card with a golden border and a tiny star, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single blank white tarot card with a golden border and a tiny star, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-moonVeil.png`** 女祭司的月相面紗
 
 ```
-a sheer silver veil with crescent moon phases embroidered, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a sheer silver veil with crescent moon phases embroidered, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-empressCup.png`** 女皇的豐饒聖杯
 
 ```
-a golden chalice overflowing with flowers and a small heart, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden chalice overflowing with flowers and a small heart, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-emperorRod.png`** 皇帝的命令權杖
 
 ```
-a short royal scepter with a ram head on top, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a short royal scepter with a ram head on top, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-twinRing.png`** 戀人的雙生戒
 
 ```
-two interlocked pink rings with a tiny heart between them, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+two interlocked pink rings with a tiny heart between them, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-chariotWheel.png`** 戰車的破陣輪
 
 ```
-a sturdy wooden war chariot wheel with golden spokes, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a sturdy wooden war chariot wheel with golden spokes, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-hermitLamp.png`** 隱者的提燈
 
 ```
-an old iron lantern with a bright star glowing inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an old iron lantern with a bright star glowing inside, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-wheelAxle.png`** 命運之輪輪軸
 
 ```
-a brass wheel axle gear with zodiac marks around the rim, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a brass wheel axle gear with zodiac marks around the rim, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-hangedKnot.png`** 倒吊人的繩結
 
 ```
-a coiled rope tied in a neat upside down knot with a small halo, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a coiled rope tied in a neat upside down knot with a small halo, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-obsidianScythe.png`** 死神的黑曜鐮
 
 ```
-a small black obsidian scythe blade with a white rose, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small black obsidian scythe blade with a white rose, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-twoVials.png`** 節制的雙色瓶
 
 ```
-two small potion bottles, one red and one blue, connected by a pouring stream, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+two small potion bottles, one red and one blue, connected by a pouring stream, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-devilChain.png`** 惡魔的鎖鏈契約
 
 ```
-a dark red chain with a sealed wax contract tag hanging, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a dark red chain with a sealed wax contract tag hanging, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-wishBottle.png`** 星星的許願瓶
 
 ```
-a little glass bottle filled with tiny glowing stars and a cork, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a little glass bottle filled with tiny glowing stars and a cork, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-sunFeather.png`** 太陽的金羽
 
 ```
-a single golden feather glowing like the sun, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single golden feather glowing like the sun, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-wheelHub.png`** 命運之輪的軸心(可升級 I/II/III)
 
 ```
-a spinning wheel of fortune hub with a small arrow pointer, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a spinning wheel of fortune hub with a small arrow pointer, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-magicHat.png`** 魔術師的發光高帽(可升級 I/II/III)
 
 ```
-a tall purple top hat with sparkling light coming out of the top, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a tall purple top hat with sparkling light coming out of the top, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-chronosGlass.png`** 時間之神的沙漏(可升級 I/II/III)
 
 ```
-an ornate bronze hourglass with frozen sand floating in the middle, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an ornate bronze hourglass with frozen sand floating in the middle, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-ironCrown.png`** 皇帝的鐵血皇冠(可升級 I/II/III)
 
 ```
-a heavy dark iron crown with red gems and spikes, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a heavy dark iron crown with red gems and spikes, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-devilScroll.png`** 惡魔的契約羊皮紙(可升級 I/II/III)
 
 ```
-an old parchment contract with a red wax seal and a small horn mark, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an old parchment contract with a red wax seal and a small horn mark, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-stardust.png`** 星星的永恆星塵(可升級 I/II/III)
 
 ```
-a small pile of glowing blue star dust with tiny shooting stars, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small pile of glowing blue star dust with tiny shooting stars, tiny glowing tarot cards and golden stars orbiting it, purple and gold mystical light, sparkling magic dust, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 ### 易經專用(30 張)
@@ -2001,181 +2009,181 @@ a small pile of glowing blue star dust with tiny shooting stars, single fantasy 
 **`relic-fishPair.png`** 太極兩儀吸血魚
 
 ```
-two small koi fish, one black one white, chasing each other, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+two small koi fish, one black one white, chasing each other, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-yinYangJade.png`** 陰陽魚玉佩
 
 ```
-a round jade pendant carved with yin yang, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round white jade pendant carved with yin yang, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-thunderWood.png`** 震卦雷木
 
 ```
-a piece of dark wood with lightning scorch lines, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a piece of dark wood with lightning scorch lines, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-mountSeal.png`** 艮卦鎮山印
 
 ```
-a square stone seal stamp with a mountain carved on top, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a square stone seal stamp with a mountain carved on top, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-wuji.png`** 無極歸元珠
 
 ```
-a pure white glowing pearl orb in a small stand, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pure white glowing pearl orb in a small stand, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-cuplots.png`** 文王筊杯
 
 ```
-a pair of red crescent shaped divination moon blocks, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pair of red crescent shaped divination moon blocks, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-liCore.png`** 離火內丹(可升級 I/II/III)
 
 ```
-a glowing red elixir pill with a tiny flame inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glowing red elixir pill with a tiny flame inside, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-zhenWhisk.png`** 震雷拂塵(可升級 I/II/III)
 
 ```
-a horsetail fly whisk crackling with blue lightning, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a horsetail fly whisk crackling with blue lightning, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-xunFan.png`** 巽風羽扇(可升級 I/II/III)
 
 ```
-a white feather fan with green wind swirls, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a white feather fan with pale blue wind swirls, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-kunStele.png`** 坤地石碑(可升級 I/II/III)
 
 ```
-a small upright stone tablet with earth trigram lines, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small upright stone tablet with earth trigram lines, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-qianPivot.png`** 乾卦天樞
 
 ```
-a white jade plaque engraved with three solid lines glowing gold, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a white jade plaque engraved with three solid lines glowing gold, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-kunPillar.png`** 坤卦地脈石
 
 ```
-a short square earth stone pillar with three broken lines carved, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a short square earth stone pillar with three broken lines carved, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-xunCharm.png`** 巽卦風符
 
 ```
-a paper talisman fluttering in a small green whirlwind, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a paper talisman fluttering in a small pale blue whirlwind, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-kanMirror.png`** 坎卦水鏡
 
 ```
-a round bronze mirror with flowing water inside the glass, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round bronze mirror with flowing water inside the glass, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-liSpark.png`** 離卦火種
 
 ```
-a tiny red ember stone with three sparks jumping off, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a tiny red ember stone with three sparks jumping off, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-duiBell.png`** 兌卦澤音鈴
 
 ```
-a small bronze bell with a lotus pattern and sound ripples, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small bronze bell with a lotus pattern and sound ripples, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-baguaCompass.png`** 先天八卦羅盤
 
 ```
-a round wooden feng shui compass with the eight trigrams around it, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round wooden feng shui compass with the eight trigrams around it, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-hetuScroll.png`** 河圖洛書卷
 
 ```
-an ancient bamboo scroll with dot patterns of the river chart, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an ancient bamboo scroll with dot patterns of the river chart, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-fuxiKnot.png`** 伏羲結繩
 
 ```
-a knotted red string with small jade beads tied in a pattern, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a knotted red string with small white jade beads tied in a pattern, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-heartMirror.png`** 兩儀護心鏡
 
 ```
-a round polished bronze chest mirror with a yin yang in the center, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round polished bronze chest mirror with a yin yang in the center, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-baguaChain.png`** 八卦鎖妖鏈
 
 ```
-a golden chain with small bagua plates as links, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden chain with small bagua plates as links, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-yinBlade.png`** 陰爻藏鋒
 
 ```
-a slim dark blue dagger with a broken line pattern on the blade, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a slim dark blue dagger with a broken line pattern on the blade, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-yangSoul.png`** 陽爻燃魂
 
 ```
-a bright orange flame shaped like a soul with a solid line symbol, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a bright orange flame shaped like a soul with a solid line symbol, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-taijiFlow.png`** 太極回流盤
 
 ```
-a round black and white swirling disc with water flowing around it, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round black and white swirling disc with water flowing around it, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-taijiSeal.png`** 兩儀太極印(可升級 I/II/III)
 
 ```
-a square jade seal stamp with a yin yang carved on the bottom, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a square white jade seal stamp with a yin yang carved on the bottom, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-wenCup.png`** 文王筶杯(可升級 I/II/III)
 
 ```
-a pair of crescent shaped wooden divination blocks on a red cloth, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pair of crescent shaped wooden divination blocks on a red cloth, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-fuxiMirror.png`** 伏羲先天八卦鏡(可升級 I/II/III)
 
 ```
-an octagonal bronze mirror with the eight trigrams on its frame, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an octagonal bronze mirror with the eight trigrams on its frame, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-qianJade.png`** 乾天玉符(可升級 I/II/III)
 
 ```
-a white jade token with three solid lines and a golden glow, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a white jade token with three solid lines and a golden glow, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-kanVase.png`** 坎水淨瓶(可升級 I/II/III)
 
 ```
-a slender white porcelain vase with water swirling out, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a slender white porcelain vase with water swirling out, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-genRing.png`** 艮山重力戒(可升級 I/II/III)
 
 ```
-a heavy stone ring with a mountain carved on top and gravity ripples, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a heavy stone ring with a mountain carved on top and gravity ripples, a black and white yin-yang energy swirl wrapping around it, floating golden trigram bars, ink brush-stroke energy wisps, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 ### 占星專用(30 張)
@@ -2184,181 +2192,181 @@ a heavy stone ring with a mountain carved on top and gravity ripples, single fan
 **`relic-marsBadge.png`** 火星赤紅徽章
 
 ```
-a red round badge with the planet mars and a tiny rocket, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a red round badge with the planet mars and a tiny rocket, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-venusMirror.png`** 金星晨昏鏡
 
 ```
-a pink hand mirror with a heart shaped frame, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pink hand mirror with a heart shaped frame, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-plutoGem.png`** 冥王星冥火晶
 
 ```
-a dark purple crystal with a ghostly flame inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a dark purple crystal with a ghostly flame inside, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-twinStar.png`** 雙子座鏡像星
 
 ```
-two small stars linked by a thread of light, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+two small stars linked by a thread of light, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-crabShell.png`** 巨蟹座月殼
 
 ```
-a pearly white crab shell glowing with moonlight, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pearly white crab shell glowing with moonlight, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-cometBow.png`** 射手座彗星弓
 
 ```
-a slim bow with a comet arrow nocked, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a slim bow with a comet arrow nocked, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gravCore.png`** 星體引力核心(可升級 I/II/III)
 
 ```
-a small black orb with a swirling purple gravity ring, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small black orb with a swirling purple gravity ring, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-zodiacMap.png`** 黃道守護星圖(可升級 I/II/III)
 
 ```
-a rolled star map scroll with the zodiac wheel, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a rolled star map scroll with the zodiac wheel, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-saturnShard.png`** 土星的隕石碎片(可升級 I/II/III)
 
 ```
-a golden rock shard from saturn rings, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden rock shard from saturn rings, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-lionMane.png`** 獅子座的曜日鬃毛(可升級 I/II/III)
 
 ```
-a tuft of fiery golden lion mane tied with a ribbon, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a tuft of fiery golden lion mane tied with a ribbon, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-mercuryRetro.png`** 水星逆行羅盤
 
 ```
-a small silver compass with the needle spinning backward and a winged mark, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small silver compass with the needle spinning backward and a winged mark, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-jupiterCore.png`** 木星擴張核心
 
 ```
-a swirling orange striped planet core orb with a glowing aura, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a swirling orange striped planet core orb with a glowing aura, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-saturnRing.png`** 土星環帶碎片
 
 ```
-a golden ring band fragment from saturn with tiny stones orbiting, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden ring band fragment from saturn with tiny stones orbiting, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-uranusStone.png`** 天王星磁暴石
 
 ```
-a cyan magnetic stone with small lightning arcs around it, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a cyan magnetic stone with small lightning arcs around it, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-neptuneVial.png`** 海王星潮汐瓶
 
 ```
-a glass vial with a tiny ocean wave and a trident inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glass vial with a tiny ocean wave and a trident inside, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-moonTide.png`** 月球潮汐護符
 
 ```
-a silver full moon amulet with a wave pattern below it, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a silver full moon amulet with a wave pattern below it, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-sunFlare.png`** 太陽耀斑核心
 
 ```
-a glowing orange sun core orb with a solar flare arc, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glowing orange sun core orb with a solar flare arc, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-zodiacDisk.png`** 黃道十二宮星盤
 
 ```
-a golden astrolabe disc with the twelve zodiac signs engraved, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden astrolabe disc with the twelve zodiac signs engraved, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-virgoBroom.png`** 處女座星塵掃帚
 
 ```
-a small witch broom made of glowing star dust bristles, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small witch broom made of glowing star dust bristles, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-libraStar.png`** 天秤座平衡星
 
 ```
-a small silver balance scale with a star on each plate, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small silver balance scale with a star on each plate, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-scorpioTail.png`** 天蠍座毒尾
 
 ```
-a curved dark blue scorpion tail with a glowing green stinger, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a curved dark blue scorpion tail with a glowing purple stinger, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-capricornHorn.png`** 摩羯座山羊角
 
 ```
-a spiral goat horn with small stars embedded, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a spiral goat horn with small stars embedded, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-aquaSpring.png`** 水瓶座星泉
 
 ```
-a small stone fountain bowl pouring a stream of stars, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small stone fountain bowl pouring a stream of stars, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-piscesBubble.png`** 雙魚座夢境泡
 
 ```
-a big shiny soap bubble with two little fish inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a big shiny soap bubble with two little fish inside, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-nineOrbit.png`** 九星連珠的軌道(可升級 I/II/III)
 
 ```
-nine small planets lined up on a golden orbit ring, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+nine small planets lined up on a golden orbit ring, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-ariesSpark.png`** 牡羊座的戰火火種(可升級 I/II/III)
 
 ```
-a tiny red ram horn shaped flint sparking fire, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a tiny red ram horn shaped flint sparking fire, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-scorpioNeedle.png`** 天蠍座的致命毒針(可升級 I/II/III)
 
 ```
-a long thin poison needle dripping green venom, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a long thin poison needle dripping purple venom, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-blackHole.png`** 天王星的黑洞核心(可升級 I/II/III)
 
 ```
-a small black orb with a swirling purple accretion ring, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small black orb with a swirling purple accretion ring, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-neptuneCharm.png`** 海王星的潮汐御守(可升級 I/II/III)
 
 ```
-a blue japanese style omamori charm with wave patterns, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a blue japanese style omamori charm with wave patterns, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-plutoSoul.png`** 冥王星的冥府魂晶(可升級 I/II/III)
 
 ```
-a dark violet crystal skull gem with a ghostly flame, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a dark violet crystal skull gem with a ghostly flame, tiny glowing planets and constellation stars orbiting it, deep blue and gold starlight, small orange solar flares, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 ### 天干地支專用(30 張)
@@ -2367,181 +2375,181 @@ a dark violet crystal skull gem with a ghostly flame, single fantasy game item i
 **`relic-gzWheel.png`** 五行輪盤
 
 ```
-a round spinning wheel divided into five colored segments green red yellow white blue, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round spinning wheel divided into five colored segments blue red yellow white black, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzKeRing.png`** 相剋玉環
 
 ```
-a jade ring with five small colored gems chasing each other in a circle, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a white jade ring with five small colored gems chasing each other in a circle, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzSeed.png`** 建木種子
 
 ```
-a glowing green seed sprouting a tiny world tree, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glowing golden seed sprouting a tiny world tree with pink blossoms, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzCrowFeather.png`** 金烏之羽
 
 ```
-a single golden sun crow feather with a flame tip, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single golden sun crow feather with a flame tip, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzSoilJar.png`** 息壤陶罐
 
 ```
-a small clay jar overflowing with glowing brown magic soil, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small clay jar overflowing with glowing brown magic soil, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzHilt.png`** 干將劍柄
 
 ```
-an ancient Chinese bronze sword hilt with a red tassel, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an ancient Chinese bronze sword hilt with a red tassel, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzKunScale.png`** 北冥鯤鱗
 
 ```
-a large shimmering blue fish scale from a giant whale, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a large shimmering blue fish scale from a giant whale, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzBell.png`** 生肖銅鈴
 
 ```
-a small bronze bell engraved with a zodiac animal, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small bronze bell engraved with a zodiac animal, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzBrush.png`** 天干硃筆
 
 ```
-a Chinese calligraphy brush with a bright red vermilion tip, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a Chinese calligraphy brush with a bright red vermilion tip, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzRedCord.png`** 六合紅繩
 
 ```
-a braided red string knot with two charms, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a braided red string knot with two charms, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzLock.png`** 五合同心鎖
 
 ```
-a golden longevity lock pendant shaped like a heart, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden longevity lock pendant shaped like a heart, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzLuopan.png`** 三合羅盤
 
 ```
-a feng shui luopan compass with rings and a needle, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a feng shui luopan compass with rings and a needle, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzRatPurse.png`** 靈鼠錢袋
 
 ```
-a small cloth coin purse with mouse ears, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small cloth coin purse with mouse ears, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzYoke.png`** 鐵牛軛
 
 ```
-a heavy iron ox yoke, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a heavy iron ox yoke, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzTiger.png`** 兵符虎符
 
 ```
-a bronze tiger-shaped military tally split in two halves, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a bronze tiger-shaped military tally split in two halves, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzPestle.png`** 月兔搗藥杵
 
 ```
-a white jade mortar and pestle with a moon rabbit carving, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a white jade mortar and pestle with a moon rabbit carving, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzCollar.png`** 天狗項圈
 
 ```
-a dark purple dog collar with a crescent moon tag, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a dark purple dog collar with a crescent moon tag, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzCrest.png`** 金雞冠
 
 ```
-a bright red rooster crest comb shaped ornament, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a bright red rooster crest comb shaped ornament, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzPiggy.png`** 福豬撲滿
 
 ```
-a round pink lucky piggy bank with gold coins, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round pink lucky piggy bank with gold coins, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzCandle.png`** 燭龍之眼
 
 ```
-a red dragon eye inside a candle flame, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a red dragon eye inside a candle flame, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzSpringBud.png`** 青帝春芽(可升級 I/II/III)
 
 ```
-a fresh green spring bud with dew glowing, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a fresh pink spring bud with dew glowing, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzVermilion.png`** 朱雀羽扇(可升級 I/II/III)
 
 ```
-a vermilion bird feather fan with flames, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a vermilion bird feather fan with flames, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzYellowSeal.png`** 黃龍土印(可升級 I/II/III)
 
 ```
-a square yellow jade seal with a dragon handle, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a square yellow jade seal with a dragon handle, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzWhiteFang.png`** 白虎金牙(可升級 I/II/III)
 
 ```
-a large white tiger fang with a gold cap, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a large white tiger fang with a gold cap, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzTortoise.png`** 玄武水甲(可升級 I/II/III)
 
 ```
-a dark tortoise shell shield with a snake coiled around it, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a dark tortoise shell shield with a snake coiled around it, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzJiazi.png`** 甲子輪迴(可升級 I/II/III)
 
 ```
-a circular disc of sixty little symbol tiles forming a loop, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a circular disc of sixty little symbol tiles forming a loop, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzZodiac.png`** 十二生肖符(可升級 I/II/III)
 
 ```
-a paper talisman with twelve tiny zodiac animal silhouettes, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a paper talisman with twelve tiny zodiac animal silhouettes, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzStemCrown.png`** 十干冠(可升級 I/II/III)
 
 ```
-a golden crown with ten points, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden crown with ten points, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzTaisui.png`** 太歲令(可升級 I/II/III)
 
 ```
-an imperial command token plaque with a stern face carving, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+an imperial command token plaque with a stern face carving, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-gzJupiterStaff.png`** 歲星木杖(可升級 I/II/III)
 
 ```
-a wooden staff topped with a glowing green star, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a wooden staff topped with a glowing golden star, red and gold five-elements energy ribbons coiling around it, floating golden seal sparks, small fire petals, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 ### 煉金術專用(30 張)
@@ -2550,181 +2558,181 @@ a wooden staff topped with a glowing green star, single fantasy game item icon c
 **`relic-arCrucible.png`** 煉金坩堝
 
 ```
-a black iron alchemy crucible glowing red inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a black iron alchemy crucible glowing red inside, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arAlembic.png`** 蒸餾器
 
 ```
-a glass alembic distillation flask with a dripping spout, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glass alembic distillation flask with a dripping spout, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arAthanor.png`** 賢者爐
 
 ```
-a small round alchemist furnace tower with fire inside, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small round alchemist furnace tower with fire inside, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arOuroboros.png`** 銜尾蛇環
 
 ```
-a golden snake ring biting its own tail, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden snake ring biting its own tail, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arTablet.png`** 翡翠石板
 
 ```
-a green emerald stone tablet with engraved lines, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glowing ice-blue crystal stone tablet with engraved lines, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arMercFlask.png`** 汞瓶
 
 ```
-a round flask of shiny silver liquid mercury, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round flask of shiny silver liquid mercury, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arMatch.png`** 硫磺火柴
 
 ```
-a big sulfur match head burning yellow, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a big sulfur match head burning yellow, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arSaltRing.png`** 鹽之結界
 
 ```
-a circle of white salt crystals on the ground, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a circle of white salt crystals on the ground, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arLeadBoots.png`** 鉛靴
 
 ```
-a pair of heavy dull grey lead boots, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pair of heavy dull grey lead boots, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arTinCrown.png`** 錫冠
 
 ```
-a simple shiny tin crown, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a simple shiny tin crown, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arIronSand.png`** 鐵砂袋
 
 ```
-a leather pouch spilling black iron sand and a horseshoe magnet, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a leather pouch spilling black iron sand and a horseshoe magnet, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arCopperBell.png`** 赤銅鈴
 
 ```
-a warm copper hand bell, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a warm copper hand bell, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arSilverMirror.png`** 銀鏡
 
 ```
-a round silver hand mirror with frost on its edge, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round silver hand mirror with frost on its edge, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arGoldLeaf.png`** 金箔
 
 ```
-a thin sheet of gold leaf floating and sparkling, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a thin sheet of gold leaf floating and sparkling, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arRaven.png`** 渡鴉羽
 
 ```
-a black raven feather with purple sheen, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a black raven feather with purple sheen, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arDove.png`** 白鴿羽
 
 ```
-a pure white dove feather glowing softly, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pure white dove feather glowing softly, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arPelican.png`** 鵜鶘之血
 
 ```
-a pelican-shaped glass vessel with red liquid, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pelican-shaped glass vessel with red liquid, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arAsh.png`** 鳳凰灰燼
 
 ```
-a pile of glowing red phoenix ash with an ember feather, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a pile of glowing red phoenix ash with an ember feather, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arDust.png`** 賢者之塵
 
 ```
-a small vial of sparkling golden dust, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small vial of sparkling golden dust, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arHomunculus.png`** 燒瓶小人
 
 ```
-a tiny cute little creature living inside a glass flask, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a tiny cute little creature living inside a glass flask, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, intense radiant magical effects with sharp light rays bursting outward, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arNigredoUrn.png`** 黑化之甕(可升級 I/II/III)
 
 ```
-a black clay urn with purple smoke, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a black clay urn with purple smoke, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arAlbedoVeil.png`** 白化紗巾(可升級 I/II/III)
 
 ```
-a folded white silk veil shining softly, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a folded white silk veil shining softly, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arCitrinLens.png`** 黃化透鏡(可升級 I/II/III)
 
 ```
-a round golden magnifying lens, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a round golden magnifying lens, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arRubedoDrop.png`** 紅化之滴(可升級 I/II/III)
 
 ```
-a single large crimson red liquid drop, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a single large crimson red liquid drop, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arTriad.png`** 三原質天秤(可升級 I/II/III)
 
 ```
-a golden balance scale holding three small bowls of yellow, silver and white, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden balance scale holding three small bowls of yellow, silver and white, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arLadder.png`** 七金屬階梯(可升級 I/II/III)
 
 ```
-a small ladder with seven rungs each a different metal color, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a small ladder with seven rungs each a different metal color, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arWheel.png`** 嬗變之輪(可升級 I/II/III)
 
 ```
-a brass gear wheel with alchemy symbols, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a brass gear wheel with alchemy symbols, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arAquaRegia.png`** 王水瓶(可升級 I/II/III)
 
 ```
-a glass bottle of bubbling yellow orange acid, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a glass bottle of bubbling yellow orange acid, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arStoneShard.png`** 賢者之石碎片(可升級 I/II/III)
 
 ```
-a sharp shard of glowing red philosopher stone, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a sharp shard of glowing red philosopher stone, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 **`relic-arGoldRatio.png`** 黃金比例尺(可升級 I/II/III)
 
 ```
-a golden ruler and compass forming a spiral, single fantasy game item icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+a golden ruler and compass forming a spiral, bubbling purple and orange alchemical vapor swirling around it, small floating golden alchemy symbols, sparkling droplets, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
 > 390 項遺物全部都在遊戲裡了,上面 230 張就是全部的遺物圖。
@@ -2733,7 +2741,7 @@ a golden ruler and compass forming a spiral, single fantasy game item icon cente
 
 ## E. 流派徽章(6 張,綠幕 1:1)
 
-大廳選流派的卡片上用。結尾和遺物那一組一樣。
+大廳選流派的卡片上用。結尾是遺物 12/15 加特效以前的那一組。
 
 
 **`school-rune.png`** 盧恩符文
