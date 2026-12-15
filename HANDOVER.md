@@ -40,7 +40,9 @@
 - 遊戲結果**不影響**班級積分、守護獸經驗、兌換;只有自己的星塵/天賦/成就。
 - 守護獸系列的開局加成在 `PET_SERIES_GAME`(01-constants.js);選守護獸的畫面只有在該班開了遊戲大廳時才顯示。
 - **成就 30 個(`ARC_ACHIEVEMENTS`;`run.flow` 相生次數、`run.stones` 賢者之石次數給成就用)不在遊戲裡顯示**:學生端左邊選單「成就」(`js/arcade/07-achievements.js`,tab key `achieve`,和遊戲大廳同一個開關)。遊戲只在結算時說解鎖了什麼。成就只能加在陣列最後(已拿到的用 id 記)。徽章圖放 `assets/arcade/ach-<id>.png` 後把 id 加進 `ARC_ACH_ART`。
-- 美術 prompt 表:`docs/遊戲大廳/美術prompt表.md`(全遊戲 471 張:卡牌 119、大招 42、遺物 230、流派徽章 6、成就徽章 30 …;每張圖一整段,直接複製;改卡牌、遺物、怪物時要一起改這份。圖都還沒接,做好後放 `assets/arcade/`,找不到圖要退回程式畫的)。
+- 美術 prompt 表:`docs/遊戲大廳/美術prompt表.md`(全遊戲 471 張:卡牌 119、大招 42、遺物 230、流派徽章 6、成就徽章 30 …;每張圖一整段,直接複製;改卡牌、遺物、怪物時要一起改這份。做好後放 `assets/arcade/`,找不到圖要退回程式畫的)。
+  - **卡牌插畫 119 張已接(2026-12-15)**:縮成 240×360 webp 放 `assets/arcade/cards/card-<流派>-<卡id>.webp`,原圖在 `art/arcade/cards/`。`ArcUI.cardArt(id)` 依 `ArcGame.opt.school` 找圖,流派要列在 `ARC_CARD_ART`(05-ui.js 開頭);手牌加 `has-art`,符號疊在插畫上方留白處。易經 9 張插畫給 22 張牌共用(同卦同 id)。
+  - 對檔名:Midjourney 的原檔名是 prompt 開頭 + uuid,把 prompt 正規化(非英數→`_`)後比前綴就能一張不差地對回 prompt 表的檔名。還沒做:大招、遺物、流派徽章、遊戲成就、開場、地板。
 - 學生模擬裡有「老師試玩(預覽限定)」,只存本機不寫雲端。
 
 ### 技能特效(ArcVfx,2026-12-12)
@@ -242,7 +244,7 @@
   老師端「數據成果 → 徽章總覽」(`renderTeacherBadges`)看全班:房間與遊戲大廳的部分讀 rooms/arcade 集合,
   靠學生端寫進去的 `studentId` 對到人(uid 對不到學生)。門檻老師說先照現在這樣。測試:`tests/51-badges.mjs`。
   徽章插畫:prompt 在 `docs/學園徽章生成prompt.md`,老師上傳到 `inbox/badges/` → 裁圓縮 256 放 `assets/badges/badge-<id>.png`
-  → id 加進 `BADGE_ART`(沒登記的用 emoji)。
+  → id 加進 `BADGE_ART`(沒登記的用 emoji)。**35 張已全部到齊(2026-12-15)**,原圖在 `art/badges/`。
 - **3D 守護獸**:目前房間裡守護獸還是 2D 圖。老師可能自己用 Meshy/Tripo 做 `.glb`。
   收到後用 three.js GLTFLoader 接;注意 `file://` 讀不到外部檔,要轉成 base64 的 .js
   (像 `assets/room/*-data.js` 那樣),每個模型壓在 1–2 MB 內。建模用圖的 prompt

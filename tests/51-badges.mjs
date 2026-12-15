@@ -196,10 +196,11 @@ if (process.env.SHOT) {
 /* ---------- 徽章圖:登記了就用圖,沒登記用 emoji ---------- */
 const art = await page.evaluate(() => {
   const b = Badges.byId('hatch');
+  const saved = BADGE_ART.splice(0);
   const before = Badges.faceHtml(b);
   BADGE_ART.push('hatch');
   const after = Badges.faceHtml(b);
-  BADGE_ART.length = 0;
+  BADGE_ART.splice(0, BADGE_ART.length, ...saved);
   return { before, after, secret: Badges.faceHtml(Badges.byId('pat50'), true) };
 });
 ok('徽章圖登記了就換成圖,沒登記照樣用 emoji',

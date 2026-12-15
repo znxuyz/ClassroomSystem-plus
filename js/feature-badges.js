@@ -31,7 +31,12 @@ const BADGE_TIER = { 1: '入門', 2: '進階', 3: '傳說' };
 
 /* 已經放進 assets/badges/ 的徽章圖(badge-<id>.png)。prompt 在 docs/學園徽章生成prompt.md。
    沒列在這裡的照樣用 emoji —— 圖可以分批交,收到一張就把 id 加進來。 */
-const BADGE_ART = [];
+const BADGE_ART = [
+  'att20', 'blk1', 'blk10', 'day10', 'early', 'exp300', 'exp600', 'first', 'full1', 'full5',
+  'fullm1', 'fullm3', 'furn5', 'grown', 'guardian', 'hand20', 'hatch', 'help10', 'hw1', 'hw20',
+  'hwrun10', 'kinds5', 'named', 'pat50', 'quiz1', 'save100', 'shop1', 'skill1', 'streak20',
+  'streak5', 'style', 'team1', 'team5', 'war1', 'war5'
+];
 
 const BADGE_GROUPS = [
   { id: 'pet',    name: '守護獸成長' },

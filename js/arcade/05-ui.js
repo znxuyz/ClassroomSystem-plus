@@ -8,6 +8,9 @@
    選遺物、商店、事件、結算這些「停下來想」的畫面才佔中間。
 ============================================ */
 
+/* 已經有卡牌插畫的流派(六派 119 張,2026-12-15 收到) */
+const ARC_CARD_ART = ['rune', 'tarot', 'iching', 'astro', 'ganzhi', 'alchemy'];
+
 const ArcUI = {
   root: null,
   _modal: null,
@@ -92,13 +95,22 @@ const ArcUI = {
 
   catColor(cat) { return '#' + cat.color.toString(16).padStart(6, '0'); },
 
+  /* 卡牌插畫(assets/arcade/cards/card-<流派>-<id>.webp,原圖在 art/arcade/cards/)。
+     ARC_CARD_ART 列出已經有圖的流派;沒有的照舊只顯示符號。 */
+  cardArt(id) {
+    const s = ArcGame.opt.school;
+    return ARC_CARD_ART.includes(s) ? `assets/arcade/cards/card-${s}-${id}.webp` : '';
+  },
+
   cardHtml(id) {
     const G = ArcGame;
     const r = G.card(id);
     const cat = G.S.cats[r.cat];
     /* 羅馬數字(XVIII)比單一符號寬,字要小一點才放得進卡片 */
     const long = r.glyph.replace('\uFE0E', '').length > 2;
-    return `<span class="arc-card-glyph ${long ? 'is-long' : ''}">${r.glyph}</span>
+    const art = this.cardArt(id);
+    return `${art ? `<img class="arc-card-art" src="${art}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+      <span class="arc-card-glyph ${long ? 'is-long' : ''}">${r.glyph}</span>
       <span class="arc-card-name">${r.name}</span>
       <span class="arc-card-zh">${r.zh}</span>
       <span class="arc-card-cat" style="--cat:${this.catColor(cat)}">${cat.name}</span>`;
@@ -126,7 +138,7 @@ const ArcUI = {
     this.$('arcHand').innerHTML = G.hand.map((h, i) => {
       if (!h.id) return `<div class="arc-card is-empty" data-i="${i}"><i class="arc-card-refill"></i></div>`;
       const r = G.card(h.id);
-      return `<button class="arc-card ${G.sel.includes(i) ? 'is-sel' : ''}" data-i="${i}"
+      return `<button class="arc-card ${this.cardArt(h.id) ? 'has-art' : ''} ${G.sel.includes(i) ? 'is-sel' : ''}" data-i="${i}"
                 onclick="ArcGame.toggleSel(${i})" title="${escapeHtml(r.text)}">
           ${kb ? `<kbd>${i + 1}</kbd>` : ''}${this.cardHtml(h.id)}
         </button>`;

@@ -195,6 +195,7 @@ const Privacy = {
         ✦ 只從名單拿掉的話,他的守護獸房間、遊戲進度、作答等資料還會留在雲端。
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <span>要刪資料的學生</span>
         <select id="privacyStudent" class="ai-form-select" style="max-width: 240px;">
           <option value="">— 選擇學生 —</option>
           ${list.map(s => `<option value="${escapeHtml(s.id)}">${
