@@ -369,14 +369,14 @@ ARC_RELICS.push(
 /* ═════════ 四派收在一起 ═════════ */
 const ARC_DECKS = {
   rune:   { cats: ARC_RUNE_CATS,   cards: ARC_RUNES,  combos: ARC_RUNE_COMBOS,   title: '盧恩組合表',
-            hint: '同一類的 2 張是組合技,3 張是大招。' },
+            hint: '同一類的 2 張是組合技,3 張是大招。盧恩是擊破派:削韌最多(打到弱點 3 倍),連小怪都有韌性條;打空會擊破,擊破中的怪每招再吃一次超擊破。' },
   tarot:  { cats: ARC_TAROT_CATS,  cards: ARC_TAROT,  combos: ARC_TAROT_COMBOS,  title: '塔羅組合表',
-            hint: '指定的 2 張是組合技,3 張是大招。' },
+            hint: '指定的 2 張是組合技,3 張是大招。每一招隨機打好幾段(牌上寫著段數);爆擊會多打一段;連續 3 次最少段,下一招必定最多段。' },
   iching: { cats: ARC_ICHING_CATS, cards: ARC_ICHING, combos: ARC_ICHING_COMBOS, title: '卦象組合表',
-            hint: '同一組的陽爻 + 陰爻是組合技;不同組的兩卦也能疊成重卦(火天大有、地水師…);多疊一爻是大招。牌庫裡同一張卦會有好幾張。',
+            hint: '同一組的陽爻 + 陰爻是組合技;不同組的兩卦也能疊成重卦(火天大有、地水師…);多疊一爻是大招。牌庫裡同一張卦會有好幾張。第一爻出手後 5 秒內累積陰爻、陽爻,時間到依數量爆炸;湊滿三陰三陽立刻成卦、傷害兩倍;陽多是雷傷、陰多會冰凍減速、一樣多兩種都有。',
             deck: ARC_ICHING_DECK },
   astro:  { cats: ARC_ASTRO_CATS,  cards: ARC_ASTRO,  combos: ARC_ASTRO_COMBOS,  title: '星盤組合表',
-            hint: '同星象任選 2 張是共鳴、3 張是星河結界;行星有指定的配對,也能和自己守護的星座配對;任 3 顆行星是九星連珠。' }
+            hint: '同星象任選 2 張是共鳴、3 張是星河結界;行星有指定的配對,也能和自己守護的星座配對;任 3 顆行星是九星連珠。每一招讓熱度上升,熱度 40、70 以上分別多追加 1、2 道星光;滿 100 再引發超新星,之後冷卻 3 秒。' }
 };
 
 function arcDeck(school) { return ARC_DECKS[school] || ARC_DECKS.rune; }

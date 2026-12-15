@@ -47,16 +47,16 @@ const ARC_ENERGY = { hit: 2, kill: 5, ultimate: 50 };
    牌組資料在 01b-decks.js(ARC_DECKS)。 */
 const ARC_SCHOOLS = [
   { id: 'rune',  name: '盧恩符文', icon: 'ᚱ', ready: true,
-    blurb: '古老的北境刻文。元素、地形與金幣 —— 金幣越多,符文越強。',
+    blurb: '古老的北境刻文。擊破派:削韌最快,打空韌性條後再補超擊破;金幣越多,符文越強。',
     unlock: null },
   { id: 'tarot', name: '大阿爾克納', icon: '✶', ready: true,
-    blurb: '二十二張生命歷程。時間停止、反彈與斬殺。',
+    blurb: '二十二張生命歷程。每招隨機打好幾段,爆擊會多一段。',
     unlock: null },
   { id: 'iching', name: '易經卜卦', icon: '☯\uFE0E', ready: true,
-    blurb: '陰陽爻排成卦象布陣,水火、風雷、山澤相生相剋。',
+    blurb: '5 秒內累積陰爻陽爻,依數量爆炸;湊滿三陰三陽就成卦。',
     unlock: null },
   { id: 'astro', name: '西洋占星', icon: '☉\uFE0E', ready: true,
-    blurb: '行星與星座的引力場,把怪物吸進星河結界。',
+    blurb: '行星與星座的引力場。熱度越高追加越多道星光,滿了引發超新星。',
     unlock: null }
 ];
 
@@ -84,7 +84,7 @@ const ARC_RUNES = [
     text: '寒冰射線持續 1 秒,往前左右掃過:每 0.2 秒 3 點並減速 30%(穿透)' },
   { id: 'nauthiz', glyph: 'ᚾ', name: 'Nauthiz', zh: '匱乏',   cat: 'trial',  elem: 'dark',  fx: 'curse',     dur: 5,
     text: '詛咒前方目標:攻擊力減半 5 秒,印記結束時炸開 14 點' },
-  { id: 'thurisaz',glyph: 'ᚦ', name: 'Thurisaz',zh: '巨人',   cat: 'trial',  elem: 'phys',  fx: 'spikes',    dmg: 15,
+  { id: 'thurisaz',glyph: 'ᚦ', name: 'Thurisaz',zh: '巨人',   cat: 'trial',  elem: 'thunder',  fx: 'spikes',    dmg: 15,
     text: '前方地面一排地刺,15 點' },
   { id: 'perthro', glyph: 'ᛈ', name: 'Perthro', zh: '命運之杯',cat: 'trial', elem: 'none',  fx: 'random',
     text: '隨機施放另一張盧恩的單發技能' },
@@ -100,7 +100,7 @@ const ARC_RUNES = [
     text: '三顆小太陽繞著身邊轉 3 秒,碰到怪 6 點火傷' },
   { id: 'ansuz',   glyph: 'ᚨ', name: 'Ansuz',   zh: '信使',   cat: 'bond',   elem: 'wind',  fx: 'gust',      dmg: 12,
     text: '蓄力 0.35 秒後放出大風波 12 點,擊退 2.5 格' },
-  { id: 'raidho',  glyph: 'ᚱ', name: 'Raidho',  zh: '旅行',   cat: 'bond',   elem: 'none',  fx: 'haste',     dur: 3,
+  { id: 'raidho',  glyph: 'ᚱ', name: 'Raidho',  zh: '旅行',   cat: 'bond',   elem: 'wind',  fx: 'haste',     dur: 3,
     text: '移動速度 +30%,3 秒' },
   { id: 'gebo',    glyph: 'ᚷ', name: 'Gebo',    zh: '禮物',   cat: 'bond',   elem: 'phys',  fx: 'hook',      dmg: 5,
     text: '勾索 5 點,把目標拉近 3 格' },
@@ -108,7 +108,7 @@ const ARC_RUNES = [
     text: '前方怪物原地發呆 1.5 秒' },
   { id: 'mannaz',  glyph: 'ᛗ', name: 'Mannaz',  zh: '人類',   cat: 'bond',   elem: 'none',  fx: 'decoy',     hp: 30, dur: 3,
     text: '召喚分身吸引怪物(30 血,3 秒)' },
-  { id: 'eihwaz',  glyph: 'ᛇ', name: 'Eihwaz',  zh: '紅豆杉', cat: 'spirit', elem: 'none',  fx: 'sacrifice',
+  { id: 'eihwaz',  glyph: 'ᛇ', name: 'Eihwaz',  zh: '紅豆杉', cat: 'spirit', elem: 'dark',  fx: 'sacrifice',
     text: '消耗 5% 目前生命,立刻補 1 張牌' },
   { id: 'ehwaz',   glyph: 'ᛖ', name: 'Ehwaz',   zh: '馬',     cat: 'spirit', elem: 'none',  fx: 'blink',     dist: 4,
     text: '向前瞬移 4 格' },
@@ -164,28 +164,30 @@ const ARC_RUNE_COMBOS = [
 
 /* ---------- 敵人 ----------
    hp/dmg 是第 1 層的值,往下每一層會再乘(見 ArcDungeon.scale)。
+   weak/resist:屬性弱點 +20% 傷害(削韌也多)、抗性 -30%(03b-combat.js)。
+   混沌守門者沒寫:每個階段隨機兩個弱點。
    shape:畫法(03-engine.js 的 buildEnemyMesh) */
 const ARC_ENEMIES = {
-  wisp:    { name: '霧魂',   hp: 26, dmg: 8,  speed: 2.6, r: 0.42, ai: 'chase',  shape: 'wisp',   color: 0x8a7cff, gold: 1 },
+  wisp:    { name: '霧魂',   hp: 26, dmg: 8,  speed: 2.6, r: 0.42, ai: 'chase',  shape: 'wisp',   color: 0x8a7cff, gold: 1, weak: ['holy', 'wind'], resist: ['phys'] },
   archer:  { name: '骨弓手', hp: 22, dmg: 7,  speed: 2.0, r: 0.42, ai: 'shoot',  shape: 'archer', color: 0xd9d2c0, gold: 1,
-             range: 7, fire: 1.8, bullet: { speed: 6.5, dmg: 7 } },
-  brute:   { name: '岩甲蟲', hp: 70, dmg: 14, speed: 1.4, r: 0.7,  ai: 'charge', shape: 'brute',  color: 0x8a6a4a, gold: 2, armor: 2 },
+             range: 7, fire: 1.8, bullet: { speed: 6.5, dmg: 7 }, weak: ['holy', 'phys'], resist: ['poison'] },
+  brute:   { name: '岩甲蟲', hp: 70, dmg: 14, speed: 1.4, r: 0.7,  ai: 'charge', shape: 'brute',  color: 0x8a6a4a, gold: 2, armor: 2, weak: ['thunder', 'water'], resist: ['phys'] },
   caster:  { name: '咒術師', hp: 30, dmg: 6,  speed: 1.7, r: 0.45, ai: 'cast',   shape: 'caster', color: 0x5ad0b0, gold: 2,
-             range: 8, fire: 2.6, bullet: { speed: 5, dmg: 6, n: 5, spread: 0.9 } },
-  bomber:  { name: '爆裂菇', hp: 16, dmg: 18, speed: 3.4, r: 0.38, ai: 'bomb',   shape: 'bomber', color: 0xe0704a, gold: 1 },
+             range: 8, fire: 2.6, bullet: { speed: 5, dmg: 6, n: 5, spread: 0.9 }, weak: ['phys'], resist: ['dark'] },
+  bomber:  { name: '爆裂菇', hp: 16, dmg: 18, speed: 3.4, r: 0.38, ai: 'bomb',   shape: 'bomber', color: 0xe0704a, gold: 1, weak: ['fire'], resist: ['poison'] },
   /* 深層才出現的(每十層換一種地貌,也換一種新怪) */
-  frostbat:{ name: '霜翼蝠', hp: 24, dmg: 8,  speed: 3.8, r: 0.4,  ai: 'zigzag', shape: 'bat',    color: 0x9fe0ff, gold: 1 },
-  lavaslug:{ name: '熔岩蛞蝓', hp: 60, dmg: 10, speed: 1.3, r: 0.6, ai: 'trail',  shape: 'slug',   color: 0xff7a3a, gold: 2 },
-  shade:   { name: '影刺客', hp: 34, dmg: 16, speed: 2.2, r: 0.42, ai: 'blink',  shape: 'shade',  color: 0x5a3a8a, gold: 2 }
+  frostbat:{ name: '霜翼蝠', hp: 24, dmg: 8,  speed: 3.8, r: 0.4,  ai: 'zigzag', shape: 'bat',    color: 0x9fe0ff, gold: 1, weak: ['fire'], resist: ['ice'] },
+  lavaslug:{ name: '熔岩蛞蝓', hp: 60, dmg: 10, speed: 1.3, r: 0.6, ai: 'trail',  shape: 'slug',   color: 0xff7a3a, gold: 2, weak: ['water', 'ice'], resist: ['fire'] },
+  shade:   { name: '影刺客', hp: 34, dmg: 16, speed: 2.2, r: 0.42, ai: 'blink',  shape: 'shade',  color: 0x5a3a8a, gold: 2, weak: ['holy'], resist: ['dark'] }
 };
 /* 第幾層開始出現 */
 const ARC_ENEMY_FROM = { wisp: 1, archer: 1, bomber: 2, brute: 3, caster: 4, frostbat: 11, lavaslug: 21, shade: 31 };
 
 const ARC_BOSSES = {
   /* 個位數 3、8 */
-  knight: { name: '霧影騎士', hp: 420, dmg: 14, speed: 2.4, r: 0.9, shape: 'knight', color: 0x6a5acd, gold: 15, mini: true },
+  knight: { name: '霧影騎士', hp: 420, dmg: 14, speed: 2.4, r: 0.9, shape: 'knight', color: 0x6a5acd, gold: 15, mini: true, weak: ['holy'], resist: ['dark'] },
   /* 個位數 5 */
-  treant: { name: '深淵樹妖', hp: 760, dmg: 16, speed: 1.2, r: 1.3, shape: 'treant', color: 0x4f7a3a, gold: 30 },
+  treant: { name: '深淵樹妖', hp: 760, dmg: 16, speed: 1.2, r: 1.3, shape: 'treant', color: 0x4f7a3a, gold: 30, weak: ['fire'], resist: ['water', 'poison'] },
   /* 每十層:兩階段 */
   warden: { name: '混沌守門者', hp: 1100, dmg: 18, speed: 1.8, r: 1.4, shape: 'warden', color: 0xb04acd, gold: 50, phases: 2 }
 };
