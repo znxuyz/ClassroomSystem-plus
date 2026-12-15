@@ -34,7 +34,7 @@
 
 const ARC_ELEM_ZH = { phys: '物', fire: '火', ice: '冰', thunder: '雷', wind: '風', water: '水', poison: '毒', holy: '聖', dark: '暗' };
 const ARC_ELEMS = Object.keys(ARC_ELEM_ZH);
-const ARC_ELEM_COLOR = { phys: 0xd8d0c0, fire: 0xff7a3a, ice: 0x8fd8ff, thunder: 0xffd84a, wind: 0x8fe0b0,
+const ARC_HIT_COLOR = { phys: 0xd8d0c0, fire: 0xff7a3a, ice: 0x8fd8ff, thunder: 0xffd84a, wind: 0x8fe0b0,
                          water: 0x5ab0ff, poison: 0xa0d050, holy: 0xfff0a0, dark: 0xb08aff, none: 0xe8e0ff, true: 0xffffff };
 
 /* 牌的屬性改了(12/15),效果程式裡寫死的屬性在這裡換掉:那一張牌打出來、而且還是舊屬性的那一下才換 */
@@ -394,7 +394,7 @@ const ArcCombat = {
     this.interrupt(G, e);
     if (G.run) G.run.breaks = (G.run.breaks || 0) + 1;
     ArcUI.dmgNum(e.x, e.z, '擊破!', true, elem, 'break');
-    G.shock(e.x, e.z, e.r * 2.6, ARC_ELEM_COLOR[elem] || 0xffffff);
+    G.shock(e.x, e.z, e.r * 2.6, ARC_HIT_COLOR[elem] || 0xffffff);
     const near = (r, fn) => G.enemies.slice().forEach(o => {
       if (o !== e && o.spawn <= 0 && o.hp > 0 && Math.hypot(o.x - e.x, o.z - e.z) < r + o.r) fn(o);
     });
@@ -690,8 +690,8 @@ const ArcCombat = {
     const dmg = ARC_HEX_DMG[n] * k;
     const t = G.nearest(G.p.x, G.p.z, 8);
     const x = t ? t.x : G.p.x, z = t ? t.z : G.p.z, r = full ? 4.5 : 3.5;
-    G.shock(x, z, r, ARC_ELEM_COLOR[mode]);
-    G.puff(x, z, ARC_ELEM_COLOR[mode], r * 1.4);
+    G.shock(x, z, r, ARC_HIT_COLOR[mode]);
+    G.puff(x, z, ARC_HIT_COLOR[mode], r * 1.4);
     ArcUI.dmgNum(G.p.x, G.p.z, full ? '成卦!' : `${h.yang} 陽 ${h.yin} 陰`, full, mode, 'info');
     if (full) { G.bulletTime(0.5); if (G.run) G.run.hexFull = (G.run.hexFull || 0) + 1; }
     G.enemies.slice().forEach(e => {
@@ -711,7 +711,7 @@ const ArcCombat = {
     if (!n) return;
     const elem = this.castElem(G, cx);
     const el = elem && elem !== 'none' ? elem : 'holy';
-    const col = ARC_ELEM_COLOR[el] || 0xd0a8ff;
+    const col = ARC_HIT_COLOR[el] || 0xd0a8ff;
     const targets = G.enemies.filter(e => e.spawn <= 0 && e.hp > 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < 10)
       .sort((a, b) => Math.hypot(a.x - G.p.x, a.z - G.p.z) - Math.hypot(b.x - G.p.x, b.z - G.p.z));
     for (let i = 0; i < n; i++) {

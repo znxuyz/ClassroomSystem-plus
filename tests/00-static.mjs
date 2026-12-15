@@ -17,6 +17,14 @@ const files = walk('js/');
 const missing = files.filter(f => !html.includes('src="' + f));
 ok('每個 js 檔都有被 index.html 載入', missing.length === 0, missing.join(', '));
 
+// 每個 <script> 都在同一個全域範圍：兩個檔案各寫一次頂層 const/let/class
+// 同名時，瀏覽器會整個略過後載入的那個檔案(SyntaxError)。
+const topDecl = new Map();
+for (const f of files) for (const m of read(f).matchAll(/^(?:const|let|class)\s+([A-Za-z_$][\w$]*)/gm))
+  topDecl.set(m[1], [...(topDecl.get(m[1]) || []), f]);
+const dupDecl = [...topDecl].filter(([, fs]) => fs.length > 1).map(([k, fs]) => k + ' (' + fs.join(', ') + ')');
+ok('不同 js 檔沒有重複的頂層 const/let/class', dupDecl.length === 0, dupDecl.join('; '));
+
 /* ── 2. 快取版號要一致 ──
    漏掉一個的話,老師的瀏覽器會拿舊的那一支配新的其他支,
    症狀是「某個函式不存在」,而且只在部分裝置上發生,很難查。 */
