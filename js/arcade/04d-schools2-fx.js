@@ -35,6 +35,7 @@ function gzFlow(G, c) {
   if (wild) { chain++; flow = true; if (!prev) G._gzLast = cat; G._gzUntil = G.time + 4; }
   else if (cat && prev && ARC_WUXING_NEXT[prev] === cat) { chain++; flow = true; G._gzLast = cat; G._gzUntil = G.time + 4; }
   else if (cat && prev === cat) { G._gzLast = cat; G._gzUntil = G.time + 3; }
+  else if (cat && prev && GZ_KE[cat] === prev && gzKeSave(G)) { G._gzLast = cat; G._gzUntil = G.time + 4; }
   else { chain = 0; G._gzLast = cat; G._gzUntil = G.time + 4; }
   G._gzChain = chain;
   if (!flow) return false;
@@ -43,6 +44,15 @@ function gzFlow(G, c) {
   const col = ARC_GANZHI_CATS[cat] ? ARC_GANZHI_CATS[cat].color : 0xd8b060;
   G.ringMark(G.p.x, G.p.z, 1.3, col, 0.6);
   G.puff(G.p.x, G.p.z, col, 1.4);
+  return true;
+}
+
+/* 相剋玉環:這次的五行剋上一次的,連擊不歸零(8 秒一次) */
+function gzKeSave(G) {
+  const R = G.ownedRelic && G.ownedRelic('gzKeRing');
+  if (!R || (R.st.saveAt != null && G.time - R.st.saveAt < 8)) return false;
+  R.st.saveAt = G.time;
+  ArcUI.dmgNum(G.p.x, G.p.z, '剋而不斷', false, null, 'info');
   return true;
 }
 
@@ -743,13 +753,20 @@ Object.assign(ArcRelicFx, {
     onHit(G, R, e, i) { if (i.src !== 'relic' && gzWx(i.card) === 'water' && e.hp > 0) G.status(e, 'wet', 3, 0.3); }
   },
   gzBell: {
-    onCast(G, R, c) { if (c.kind === 'single' && gzIsBranch(c.def.id) && G.rand() < 0.15) G.later.push({ t: 0.05, fn: () => G.drawNow(1) }); }
+    onCast(G, R, c) { if (c.flow && G.rand() < 0.2) G.later.push({ t: 0.05, fn: () => G.drawNow(1) }); }
   },
   gzBrush: {
-    preCast(G, R, c) {
-      if (c.kind === 'single' && gzIsBranch(c.def.id) && R.st.until > G.time) { R.st.until = 0; G.addBoost({ dmg: 1.25 }); }
+    preCast(G, R) {
+      if (!R.st.ready) return;
+      R.st.ready = false;
+      G.addBoost({ dmg: 1.3 });
+      G.puff(G.p.x, G.p.z, 0xff5a4a, 1.2);
     },
-    onCast(G, R, c) { if (c.kind === 'single' && gzIsStem(c.def.id)) R.st.until = G.time + 3; }
+    onCast(G, R) {
+      const m = Math.floor((G._gzChain || 0) / 5);
+      if (m > (R.st.m || 0)) { R.st.ready = true; ArcUI.dmgNum(G.p.x, G.p.z, '硃筆:下一張 +30%', false, 'fire', 'info'); }
+      R.st.m = m;
+    }
   },
   gzRedCord: { onCast(G, R, c) { if (GZ_HE6.indexOf(c.def.id) >= 0) G.heal(8); } },
   gzLock: { onCast(G, R, c) { if (GZ_HE5.indexOf(c.def.id) >= 0) G.addShield(15); } },
@@ -803,7 +820,8 @@ Object.assign(ArcRelicFx, {
       R.st.t = 10;
       const a = arcAngTo(G, t);
       G.lineMark(G.p.x, G.p.z, a, 9, 0.9, GZ_C.fire, 0.4);
-      arcInLine(G, G.p.x, G.p.z, a, 9, 0.9).forEach(e => G.damage(e, 30, { elem: 'fire', src: 'relic' }));
+      const v = 30 + 2 * Math.min(25, G._gzChain || 0);
+      arcInLine(G, G.p.x, G.p.z, a, 9, 0.9).forEach(e => G.damage(e, v, { elem: 'fire', src: 'relic' }));
     }
   },
 
@@ -862,25 +880,12 @@ Object.assign(ArcRelicFx, {
   },
 
   /* ═══ 煉金術・固定 ═══ */
-  arCrucible: { dmgMod(G, R, v, e, o) { return o && o.src !== 'relic' && alCatOf(o.card) === 'nigredo' ? v * 1.2 : v; } },
+  arCrucible: {},                               // 效果寫在 03b-combat.js 的引爆(+20%)
   arAlembic: { onCast(G, R, c) { if (alSingleCat(c) === 'albedo') G.heal(4); } },
   arAthanor: { onCast(G, R, c) { if (c.kind === 'combo' && c.def.ult) G.buff('athanor', 5, { mod: { Armor: 4 }, icon: '🔥' }); } },
-  arOuroboros: {
-    onCast(G, R) {
-      R.st.n = (R.st.n || 0) + 1;
-      if (R.st.n >= 15) { R.st.n = 0; G.heal(15); }
-    }
-  },
+  arOuroboros: {},                              // 效果寫在 03b-combat.js 的引爆(打倒時層數傳出去)
   arTablet: { dmgMod(G, R, v, e, o) { return o && AL_TRANS.indexOf(o.card) >= 0 ? v * 1.25 : v; } },
-  arMercFlask: {
-    onHit(G, R, e, i) {
-      if (i.src === 'relic' || ['azoth', 'quick', 'alAmalgam', 'alLunar'].indexOf(i.card) < 0 || G.rand() >= 0.2) return;
-      const t = G.nearest(e.x, e.z, 5, x => x !== e);
-      if (!t) return;
-      G.bolt(e.x, e.z, t.x, t.z, 0xd8e0ff);
-      G.damage(t, 10, { elem: 'thunder', src: 'relic' });
-    }
-  },
+  arMercFlask: {},                              // 效果寫在 03b-combat.js 的持續傷害(每跳 5% 多 1 層)
   arMatch: {
     onHit(G, R, e, i) {
       if (i.src === 'relic' || i.elem !== 'fire' || G.rand() >= 0.15) return;
@@ -943,7 +948,9 @@ Object.assign(ArcRelicFx, {
       const t = arcNear(G, G.p.x, G.p.z, 10);
       if (!t) { R.st.t = 1; return; }
       R.st.t = 8;
-      arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 15, elem: 'poison', color: 0x9be060, homing: true, glyph: '⚗', size: 0.8 });
+      /* 12/15 改:藥瓶打中再疊 3 層燃燒、中毒或腐蝕(隨機一種) */
+      arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 15, elem: 'poison', color: 0x9be060, homing: true, glyph: '⚗', size: 0.8,
+        onHit: e => arcStack(G, e, G.pick(['burn', 'poison', 'corrode']), 3) });
     }
   },
 

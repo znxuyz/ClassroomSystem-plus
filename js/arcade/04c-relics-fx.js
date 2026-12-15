@@ -425,18 +425,7 @@ Object.assign(ArcRelicFx, {
       G.damage(e, 15, { elem: 'fire', src: 'relic' });
     }
   },
-  hunterEye: {
-    onShoot(G, R, b) {
-      if (!b.homing) return;
-      const t = arcFoes(G).sort((a, c) => a.hp - c.hp)[0];
-      if (t) { b.homing = t; t._hunt = true; }
-    },
-    onHit(G, R, e, i) {
-      if (!e._hunt || i.src === 'relic') return;
-      e._hunt = false;
-      G.damage(e, 10, { elem: 'phys', src: 'relic' });
-    }
-  },
+  hunterEye: {},                                // 效果寫在 03b-combat.js(弱點傷害 +10%、削韌 +5)
 
   /* ═══ 盧恩・可升級 ═══ */
   deadBranch: {
@@ -570,24 +559,8 @@ Object.assign(ArcRelicFx, {
       G.damage(e, 20, { elem: 'holy', src: 'relic' });
     }
   },
-  wheelAxle: {
-    onCast(G, R, c) {
-      R.st.n = (R.st.n || 0) + c.cards.length;
-      if (R.st.n < 5) return;
-      R.st.n -= 5;
-      const cds = G.relics.filter(x => x !== R && x.st && x.st.cd > 0);
-      if (!cds.length) return;
-      G.pick(cds).st.cd = 0;
-      G.puff(G.p.x, G.p.z, 0xd0c0ff, 1.2);
-    }
-  },
-  hangedKnot: {
-    preCast(G, R) {
-      if (G.p.still < 1) return;
-      G.addBoost({ dmg: 1.25 });
-      G.puff(G.p.x, G.p.z, 0xb0c8ff, 1.6);
-    }
-  },
+  wheelAxle: {},                                // 效果寫在 03b-combat.js 的保底(2 次就保底)
+  hangedKnot: {},                               // 效果寫在 03b-combat.js 的擲段數(站著不動 1 秒,段數 +1)
   obsidianScythe: {
     onKill(G, R, e) {
       if (G.pickups.filter(k => k.kind === 'soul').length >= 2) return;
@@ -820,33 +793,10 @@ Object.assign(ArcRelicFx, {
       });
     }
   },
-  yinBlade: {
-    onCast(G, R, c) { if (arcHasCard(c, ['kan'])) R.st.until = G.time + 0.8; },
-    onKnock(G, R, e, ang, power) {
-      if (!(R.st.until > G.time) || (e._yb || -9) > G.time - 0.6) return;
-      const d = power * 1.6;
-      if (!G.blocked(e.x + Math.sin(ang) * d, e.z + Math.cos(ang) * d, e.r)) return;
-      e._yb = G.time;
-      G.later.push({ t: 0.2, fn: () => { if (e.hp > 0) { G.puff(e.x, e.z, ARC_ELEM_COLOR.water, 1.2); G.damage(e, 12, { elem: 'phys', src: 'relic' }); } } });
-    }
-  },
-  yangSoul: {
-    onHit(G, R, e, i) {
-      if (i.card !== 'li') { if (i.elem === 'fire') e._fireT = G.time; return; }
-      const burning = e._fireT > G.time - 3;
-      e._fireT = G.time;
-      if (!burning) return;
-      G.zone({ x: e.x, z: e.z, r: 1.2, life: 1.2, tick: 0.4, relic: true, color: ARC_ELEM_COLOR.fire,
-        onEnemy: t => G.damage(t, 6, { elem: 'fire', src: 'relic' }) });
-    }
-  },
-  taijiFlow: {
-    onZoneEnd(G, R, z) {
-      const v = Math.round(z.dmgSum * 0.2);
-      if (v < 3) return;
-      G.aoe(z.x, z.z, z.r + 0.6, v, { elem: 'water', src: 'relic', color: 0xa0e0ff });
-    }
-  },
+  /* 12/15 改:三件都跟著卦象爆炸走,效果寫在 03b-combat.js 的 explodeHex */
+  yinBlade: {},
+  yangSoul: {},
+  taijiFlow: {},
 
   /* ═══ 易經・可升級 ═══ */
   taijiSeal: {
@@ -946,12 +896,7 @@ Object.assign(ArcRelicFx, {
       });
     }
   },
-  saturnRing: {
-    onCast(G) {
-      if (G.orbit.filter(o => o.group === 'saturnRing' && !o.dead).length >= 3) return;
-      G.orbitAdd({ rad: 1.4, speed: 2.6, life: 25, dmg: 8, color: 0xd8c090, size: 0.55, group: 'saturnRing' });
-    }
-  },
+  saturnRing: {},                               // 效果寫在 03b-combat.js(熱度每秒只降 5)
   uranusStone: {
     onHit(G, R, e, i) {
       if (i.elem !== 'thunder' || i.src === 'relic') return;
@@ -990,24 +935,9 @@ Object.assign(ArcRelicFx, {
     },
     onRoom(G, R) { if (R.st.orb) R.st.orb.dead = true; R.st.on = false; R.st.t = 2; }
   },
-  sunFlare: {
-    onHit(G, R, e, i) {
-      if (!i.crit || i.src === 'relic') return;
-      G.aoe(e.x, e.z, 1.3, 12, { elem: 'fire', src: 'relic', color: 0xffb040 });
-    }
-  },
-  zodiacDisk: {
-    onCast(G, R, c) {
-      if (R.st.ready) {
-        R.st.ready = false;
-        for (let k = 0; k < 4; k++) {
-          G.later.push({ t: 0.06 * k, fn: () => arcRelicShot(G, { ang: c.aim + (k - 1.5) * 0.2, dmg: 10, elem: 'holy', color: 0xd8c0ff, homing: true, speed: 13 }) });
-        }
-      }
-      const s = R.st.seq = (R.st.seq || []).concat([c.cards[0]]).slice(-3);
-      if (s.length === 3 && new Set(s).size === 3) { R.st.ready = true; R.st.seq = []; G.shock(G.p.x, G.p.z, 2, 0xd8c0ff); }
-    }
-  },
+  /* 12/15 改:兩件都跟著熱度走,效果寫在 03b-combat.js 的 astroCast */
+  sunFlare: {},
+  zodiacDisk: {},
   virgoBroom: {
     onRoom(G, R) { G.clearEnemyBullets(G.p.x, G.p.z, 1.5); R.st.t = 6; },
     tick(G, R, dt) {

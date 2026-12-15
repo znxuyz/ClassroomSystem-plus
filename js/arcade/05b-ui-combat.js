@@ -134,10 +134,11 @@
       const h = Math.round(C.heat);
       html = `<span class="arc-school-k">熱度 <strong>${lock ? '冷卻' : h}</strong></span>
         <span class="arc-heat ${lock ? 'is-lock' : ''}"><i style="width:${lock ? pct(C.heatLock - G.time, 3) : h}%"></i><em style="left:40%"></em><em style="left:70%"></em></span>
-        <small>${h >= 100 ? '超新星' : h >= 70 ? '追加 2 道' : h >= 40 ? '追加 1 道' : '40 起追加'}</small>`;
+        <small>${h >= 100 ? '超新星' : h >= 70 ? `追加 ${G.ownedRelic('zodiacDisk') ? 3 : 2} 道` : h >= 40 ? '追加 1 道' : '40 起追加'}</small>`;
     } else if (sc === 'tarot') {
-      html = `<span class="arc-school-k">保底</span>${[0, 1, 2].map(i => `<span class="arc-dot ${i < C.tarotLow ? 'on' : ''}"></span>`).join('')}
-        <small>${C.tarotLow >= 3 ? '下一招最多段' : '連續 3 次最少段 → 下一招最多段'}</small>`;
+      const need = C.tarotNeed(G);
+      html = `<span class="arc-school-k">保底</span>${Array.from({ length: need }, (_, i) => `<span class="arc-dot ${i < C.tarotLow ? 'on' : ''}"></span>`).join('')}
+        <small>${C.tarotLow >= need ? '下一招最多段' : `連續 ${need} 次最少段 → 下一招最多段`}</small>`;
     }
     box.hidden = !html;
     if (html !== box._html) { box._html = html; box.innerHTML = html; }
