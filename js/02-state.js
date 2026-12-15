@@ -9,6 +9,7 @@ let state = {
   myClasses: [],            // 老師:所有班級清單 / 學生:所屬班級清單
   className: '',
   teacherName: '',
+  privacyContact: '',   // 家長聯絡信箱,導師自己填(設定 → 資料與備份 → 隱私與學生資料)
   students: [],
   rules: [...DEFAULT_RULES],
   selectedStudentId: null,

@@ -46,7 +46,7 @@
   <div class="lead">
     守護獸學園是導師在自己班上使用的班級經營網站,<strong>不收費、沒有廣告、不賣也不分享任何資料</strong>。
     使用的學生都是小朋友,所以只存上課需要的資料。<br>
-    對資料有任何問題,或想刪除孩子的資料,<strong>請直接告訴班級導師</strong>。
+    對資料有任何問題,或想刪除孩子的資料,<strong>請直接告訴班級導師</strong><span id="contactLine" hidden>,或寫信到 <a id="contactMail"></a></span>。
   </div>
 
   <h2>存了哪些學生資料</h2>
@@ -112,20 +112,31 @@
       </ul>
     </li>
     <li>導師刪除整個班級時,這個班在資料庫裡的資料會全部刪除。</li>
+    <li><strong>只有導師能刪除資料。</strong>學生登入後刪不了任何東西,自己的、同學的都一樣(雲端的安全規則會擋下來)。</li>
   </ul>
 
   <h2>字型、圖片與程式的授權</h2>
   <ul>
     <li>字型:思源黑體 Noto Sans TC、思源宋體 Noto Serif TC,
         <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>。</li>
-    <li>3D 模型(守護獸、遊戲大廳的石柱與祭壇):Model created with
-        <a href="https://www.meshy.ai/" target="_blank" rel="noopener">Meshy</a> –
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0 License</a>。</li>
-    <li>守護獸、技能、徽章等圖片:以 AI 繪圖工具(Midjourney 等)生成。</li>
+    <li>3D 模型(守護獸、遊戲大廳的石柱與祭壇):以 Meshy 付費方案生成。</li>
+    <li>守護獸與徽章圖片:以 Midjourney 付費方案生成。技能圖示:以 Google Gemini 生成。</li>
     <li>程式庫:<a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>(MIT)、
         <a href="https://sheetjs.com/" target="_blank" rel="noopener">SheetJS</a>(Apache 2.0)、
         <a href="https://firebase.google.com/" target="_blank" rel="noopener">Firebase</a>(Apache 2.0)。</li>
   </ul>
 </main>
+<script>
+  /* 班級的聯絡信箱由導師在系統設定裡填,網站裡的連結會帶 ?c=信箱。
+     只接受看起來像信箱的字串,用 textContent 放進去,不會被當成網頁程式碼。 */
+  (function () {
+    var c = new URLSearchParams(location.search).get('c') || '';
+    if (c.length > 120 || !/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(c)) return;
+    var a = document.getElementById('contactMail');
+    a.textContent = c;
+    a.href = 'mailto:' + c;
+    document.getElementById('contactLine').hidden = false;
+  })();
+</script>
 </body>
 </html>

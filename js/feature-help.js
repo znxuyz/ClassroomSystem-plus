@@ -830,7 +830,7 @@ function renderHelpSections(list) {
     <section class="help-sec">
       <h3 class="help-sec-title"><span class="help-icon">${sec.icon}</span>${escapeHtml(sec.title)}</h3>
       <ul class="help-list">
-        ${sec.items.map(i => `<li>${i}</li>`).join('')}
+        ${sec.items.map(i => `<li>${withPrivacyContact(i)}</li>`).join('')}
       </ul>
     </section>`).join('');
 }

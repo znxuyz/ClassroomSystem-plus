@@ -31,6 +31,27 @@
    老師再按一次就會接著刪;反過來的話名單先沒了,剩下的就找不到入口。
 ============================================ */
 
+/* ---------- 隱私說明頁上的聯絡信箱 ----------
+   隱私說明是全站共用的一頁(privacy.html),但「有問題找誰」每個班不一樣,
+   所以由導師自己填,存在班級資料(privacyContact)並跟著公開名冊給學生端。
+   連結帶 ?c=信箱,privacy.html 讀到才顯示;沒填就寫「請告訴班級導師」。
+   登入畫面還不知道是哪個班,那裡的連結不帶信箱。 */
+function privacyContactOk(v) {
+  return typeof v === 'string' && v.length <= 120 &&
+    /^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(v);
+}
+
+function privacyHref() {
+  const c = (typeof StudentApp !== 'undefined' && StudentApp.student && StudentApp.privacyContact) ||
+            (typeof state !== 'undefined' && state.privacyContact) || '';
+  return 'privacy.html' + (privacyContactOk(c) ? '?c=' + encodeURIComponent(c) : '');
+}
+
+/* 說明頁的條目是寫死的 HTML 字串,畫的時候再把連結換成帶信箱的那一個 */
+function withPrivacyContact(html) {
+  return String(html).split('href="privacy.html"').join('href="' + privacyHref() + '"');
+}
+
 const Privacy = {
   busy: false,
 
@@ -157,9 +178,18 @@ const Privacy = {
     const list = (state.students || []).slice().sort((a, b) =>
       (Number(a.seatNumber) || 999) - (Number(b.seatNumber) || 999));
     box.innerHTML = `
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom: 8px;">
+        <label for="privacyContactInput" style="font-size: 13px;">家長聯絡信箱</label>
+        <input id="privacyContactInput" type="email" class="ai-form-select" style="max-width: 260px;"
+               placeholder="例如 teacher@school.edu.tw"
+               value="${escapeHtml(state.privacyContact || '')}" />
+        <button class="btn btn-ghost btn-small" onclick="Privacy.saveContact()">儲存</button>
+        <button class="btn btn-ghost btn-small" onclick="Privacy.copyLink()">複製給家長的連結</button>
+      </div>
       <div class="text-muted" style="font-size: 12px; line-height: 1.9; margin-bottom: 12px;">
-        ✦ 給家長看的說明:<a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>
-          (存了哪些資料、誰看得到、怎麼刪除)。<br>
+        ✦ 給家長看的說明:<a href="${privacyHref()}" target="_blank" rel="noopener">隱私說明</a>
+          (存了哪些資料、誰看得到、怎麼刪除)。上面填的信箱會顯示在這個班的隱私說明裡,
+          家長和學生要問或要求刪資料時就寫信給你;不填的話會寫「請告訴班級導師」。<br>
         ✦ 學生轉出、畢業或家長要求時,用下面這顆把他的資料整個刪掉,也會從每日快照和封存裡拿掉。
           刪掉之後救不回來。<br>
         ✦ 只從名單拿掉的話,他的守護獸房間、遊戲進度、作答等資料還會留在雲端。
@@ -175,6 +205,26 @@ const Privacy = {
                 ${this.busy ? 'disabled' : ''}>刪除這位學生的所有資料</button>
       </div>
     `;
+  },
+
+  saveContact() {
+    const el = document.getElementById('privacyContactInput');
+    const v = (el && el.value || '').trim();
+    if (v && !privacyContactOk(v)) { toast('信箱格式不對,再檢查一下'); return; }
+    state.privacyContact = v;
+    save();   // 存檔後會跟著更新公開名冊,學生端的隱私說明連結就會帶上這個信箱
+    toast(v ? '已儲存聯絡信箱' : '已清除聯絡信箱');
+    this.renderPanel();
+  },
+
+  async copyLink() {
+    const href = new URL(privacyHref(), location.href).href;
+    try {
+      await navigator.clipboard.writeText(href);
+      toast('已複製隱私說明的連結');
+    } catch (e) {
+      prompt('複製這個連結給家長:', href);
+    }
   },
 
   eraseSelected() {
