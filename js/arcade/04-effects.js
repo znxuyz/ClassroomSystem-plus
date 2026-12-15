@@ -109,10 +109,14 @@ const ArcFx = {
   spikes(G, c) {
     arcSpikeLine(G, G.p.x, G.p.z, c.aim, 7, 15, { color: 0xc8b090, card: 'thurisaz' });
   },
+  /* 命運之杯(12/15):優先抽到前方目標弱點屬性的盧恩,沒有的話才完全隨機 */
   random(G, c) {
     const pool = ARC_RUNES.filter(r => r.id !== 'perthro');
-    const r = pool[Math.floor(G.rand() * pool.length)];
-    ArcUI.toast(`命運之杯:${r.glyph} ${r.name}`);
+    const t = G.inCone(c.aim, 10, 0.7) || G.nearest(G.p.x, G.p.z, 9);
+    const weak = t && t.weak ? pool.filter(r => r.elem && t.weak.includes(r.elem)) : [];
+    const from = weak.length ? weak : pool;
+    const r = from[Math.floor(G.rand() * from.length)];
+    ArcUI.toast(`命運之杯:${r.glyph} ${r.name}` + (weak.length ? '(弱點)' : ''));
     G.castFx(r.fx, Object.assign({}, c, { def: r }));
   },
 
@@ -149,7 +153,9 @@ const ArcFx = {
       const dx = e.x - G.p.x, dz = e.z - G.p.z, d = Math.hypot(dx, dz);
       let da = Math.atan2(dx, dz) - c.aim;
       da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
-      if (d < R + e.r && da < W / 2 + 0.2) G.damage(e, 35, { elem: 'phys', src: 'card', card: 'tiwaz' });
+      /* 12/15:打擊破中的怪 ×1.5,超擊破 ×2 */
+      const br = e.tough && e.tough.broken;
+      if (d < R + e.r && da < W / 2 + 0.2) G.damage(e, br ? 52.5 : 35, { elem: 'phys', src: 'card', card: 'tiwaz', superK: br ? 2 : 1 });
     });
     G.shake = 0.15;
   },

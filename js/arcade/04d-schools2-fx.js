@@ -60,9 +60,10 @@ const GZ_C = { wood: 0x6fd08a, fire: 0xff7a4a, earth: 0xd8b060, metal: 0xe6e6f2,
 
 Object.assign(ArcFx, {
   /* ═════════ 天干 ═════════ */
+  /* 建木(12/15):照相生順序打出時木刺多 2 根 */
   gzJia(G, c) {
-    gzFlow(G, c);
-    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 7, 18, { color: GZ_C.wood, elem: 'phys', card: 'jia' });
+    const flow = gzFlow(G, c);
+    arcSpikeLine(G, G.p.x, G.p.z, c.aim, flow ? 9 : 7, 18, { color: GZ_C.wood, elem: 'phys', card: 'jia' });
   },
   gzYi(G, c) {
     gzFlow(G, c);
@@ -166,24 +167,34 @@ Object.assign(ArcFx, {
     gzFlow(G, c);
     G.dash(c.aim, 5, 15, { dmg: 24, card: 'ox', elem: 'phys', trail: (x, z) => G.puff(x, z, GZ_C.earth, 0.9) });
   },
+  /* 嘯虎(12/15):每 1 連擊 +1 點,最多 +20 */
   gzTiger(G, c) {
     gzFlow(G, c);
+    const add = Math.min(20, G._gzChain || 0);
     G.arcFx(G.p.x, G.p.z, c.aim, 3.6, GZ_C.wood, true);
     arcInFan(G, G.p.x, G.p.z, c.aim, 3.6, 1.6).forEach(e => {
-      G.damage(e, 20, { elem: 'phys', src: 'card', card: 'tiger' });
+      G.damage(e, 20 + add, { elem: 'phys', src: 'card', card: 'tiger' });
       if (e.hp > 0) G.status(e, 'weaken', 3, 0.25);
     });
     G.shake = 0.15;
   },
+  /* 月兔(12/15):替身在場的 2.5 秒,連擊倒數停住(03b-combat.js schoolTick) */
   gzRabbit(G, c) {
     gzFlow(G, c);
+    G._gzPause = G.time + 2.5;
     const from = { x: G.p.x, z: G.p.z };
     G.decoy(30, 2.5, from);
     G.dash(c.aim + Math.PI, 3.5, 20, { trail: (x, z) => G.puff(x, z, 0xf4f0ff, 0.6) });
   },
+  /* 蒼龍(12/15):連擊 10 以上變成兩條龍 */
   gzDragon(G, c) {
     gzFlow(G, c);
-    gzBeast(G, c.aim, { dmg: 24, elem: 'thunder', color: 0x7fe0ff, speed: 11, pierce: 99, size: 1.7, r: 0.7, life: 1.8, glyph: '龍', card: 'dragon' });
+    const twin = (G._gzChain || 0) >= 10;
+    const o = { dmg: 24, elem: 'thunder', color: 0x7fe0ff, speed: 11, pierce: 99, size: 1.7, r: 0.7, life: 1.8, glyph: '龍', card: 'dragon' };
+    if (!twin) { gzBeast(G, c.aim, o); return; }
+    ArcUI.dmgNum(G.p.x, G.p.z, '雙龍', false, 'thunder', 'info');
+    gzBeast(G, c.aim - 0.12, o);
+    G.later.push({ t: 0.15, fn: () => gzBeast(G, c.aim + 0.12, Object.assign({}, o, { color: 0xb0f0ff })) });
   },
   gzSnake(G, c) {
     gzFlow(G, c);
@@ -213,8 +224,10 @@ Object.assign(ArcFx, {
       } });
     }
   },
+  /* 金雞(12/15):報曉,連擊判定時間 +3 秒 */
   gzRooster(G, c) {
     gzFlow(G, c);
+    if (G._gzUntil != null) { G._gzUntil += 3; ArcUI.dmgNum(G.p.x, G.p.z, '連擊 +3 秒', false, 'holy', 'info'); }
     G.aoe(G.p.x, G.p.z, 3, 10, { elem: 'holy', card: 'rooster', color: 0xffe080, onHit: e => G.status(e, 'stun', 0.8) });
   },
   gzDog(G, c) {
@@ -411,10 +424,14 @@ Object.assign(ArcFx, {
         speed: 20, pierce: 1, size: 0.6, card: 'azoth' }) });
     }
   },
+  /* 結晶鹽(12/15):鹽圈裡的怪,身上的持續傷害每秒延長 1 秒(最多比原本長 4 秒) */
   alSalt(G, c) {
     G.addShield(14);
     G.zone({ x: G.p.x, z: G.p.z, r: 2, life: 3, tick: 0.5, color: 0xf0f0ff, follow: true,
-      onEnemy: e => G.status(e, 'slow', 0.7, 0.4) });
+      onEnemy: e => {
+        G.status(e, 'slow', 0.7, 0.4);
+        Object.keys(e.dot || {}).forEach(tp => { const d = e.dot[tp]; d.t = Math.min(ARC_DOT[tp].dur + 4, d.t + 0.5); });
+      } });
   },
 
   /* ═════════ 七金屬 ═════════ */
@@ -422,10 +439,11 @@ Object.assign(ArcFx, {
     G.shoot({ ang: c.aim, dmg: 18, elem: 'phys', color: 0x8890a0, speed: 7, size: 1.4, r: 0.6, life: 2.4, glyph: '♄', card: 'lead',
       onHit: e => G.status(e, 'slow', 3, 0.5) });
   },
+  /* 錫盾(12/15):下一次引爆範圍 +50%,兩張組合技引爆也會傳染(03b-combat.js endCast) */
   alTin(G) {
     G.addShield(16);
-    G._tinBoost = true;
-    G.buff('tin', 6, { icon: '♃', end: () => { G._tinBoost = false; } });
+    ArcCombat.alcTin = true;
+    G.buff('tin', 20, { icon: '♃', end: () => { ArcCombat.alcTin = false; } });
   },
   alIron(G, c) {
     for (let i = 0; i < 7; i++) {
@@ -479,7 +497,18 @@ Object.assign(ArcFx, {
   },
 
   /* ═════════ 白化 ═════════ */
+  /* 分離(12/15):彈開前,層數最多的那隻把每種層數的一半分給其他被彈開的怪 */
   alSeparate(G) {
+    const near = G.enemies.filter(e => e.spawn <= 0 && e.hp > 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < 3 + e.r);
+    const sum = e => Object.values(e.dot || {}).reduce((a, d) => a + (d.n || 0), 0);
+    const src = near.slice().sort((a, b) => sum(b) - sum(a))[0];
+    if (src && sum(src) > 0) {
+      near.forEach(e => {
+        if (e === src) return;
+        Object.keys(src.dot).forEach(tp => { const d = src.dot[tp]; if (d.n) arcStack(G, e, tp, Math.ceil(d.n / 2)); });
+        G.bolt(src.x, src.z, e.x, e.z, 0xe8f4ff);
+      });
+    }
     G.aoe(G.p.x, G.p.z, 3, 8, { elem: 'wind', card: 'separate', color: 0xe8f4ff,
       onHit: e => G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.6) });
   },
@@ -504,15 +533,17 @@ Object.assign(ArcFx, {
       anim: (z, dt) => { z.r = Math.min(2.8, z.r + dt * 0.6); z.mesh.scale.setScalar(z.r * 2); },
       onEnemy: e => G.damage(e, 6, { elem: 'poison', src: 'card', card: 'ferment' }) });
   },
+  /* 凝結(12/15):把層數凝固,這隻下一次被引爆 ×1.5(10 秒內) */
   alCoagulate(G, c) {
     const pt = arcTargetPoint(G, c.aim, 4);
-    G.aoe(pt.x, pt.z, 2, 8, { elem: 'phys', card: 'coagulate', color: 0xf0c040, onHit: e => G.status(e, 'stun', 1.2) });
+    G.aoe(pt.x, pt.z, 2, 8, { elem: 'phys', card: 'coagulate', color: 0xf0c040, onHit: e => { G.status(e, 'stun', 1.2); e._coag = G.time + 10; } });
   },
 
   /* ═════════ 紅化 ═════════ */
+  /* 固定(12/15):定住的 2 秒,身上的持續傷害不會倒數消失 */
   alFixate(G) {
     G.ringMark(G.p.x, G.p.z, 3, 0xff6060, 0.5);
-    G.enemies.forEach(e => { if (e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < 3 + e.r) G.status(e, 'slow', 2, 0.9); });
+    G.enemies.forEach(e => { if (e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < 3 + e.r) { G.status(e, 'slow', 2, 0.9); e._fixUntil = G.time + 2; } });
     G.buff('fixate', 3, { mod: { Armor: 3 }, icon: '固' });
   },
   alMultiply(G, c, n, dmg, id, healHit) {

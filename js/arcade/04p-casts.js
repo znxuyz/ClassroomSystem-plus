@@ -239,12 +239,13 @@ Object.assign(ArcFx, {
           onEnemy: e => G.damage(e, 5, { elem: 'phys', src: 'card', card: 'jera' }) });
       } });
   },
-  /* 冰雹 ᚺ:自動三段,三顆冰雹依序砸在同一處,一顆比一顆大 */
+  /* 冰雹 ᚺ:自動三段,三顆冰雹依序砸在同一處,一顆比一顆大;每顆各削一次韌,第三顆削韌 ×2(12/15) */
   hail(G, c) {
     const pt = arcTargetPoint(G, c.aim, 4);
     const R = [0.8, 1.05, 1.45], D = [6, 8, 12];
     ArcCast.T.hagalaz.forEach((t, i) => G.later.push({ t, fn: () => {
-      G.aoe(pt.x, pt.z, R[i], D[i], { elem: 'ice', card: 'hagalaz', onHit: e => { if (i === 2) G.status(e, 'slow', 1.5, 0.3); } });
+      G.aoe(pt.x, pt.z, R[i], D[i], { elem: 'ice', card: 'hagalaz', tKey: 'hail' + i, tough: i === 2 ? 2 : 1,
+        onHit: e => { if (i === 2) G.status(e, 'slow', 1.5, 0.3); } });
       if (G.ownedRelic('hailCore')) {
         for (let k = 0; k < 3; k++) {
           G.shoot({ x: pt.x, z: pt.z, ang: k / 3 * Math.PI * 2 + G.rand(), speed: 8, life: 0.4, dmg: 5,
@@ -270,6 +271,9 @@ Object.assign(ArcFx, {
     if (!t) { G.puff(G.p.x, G.p.z, ARC_ELEM_COLOR.dark, 1.4); return; }
     G.bolt(G.p.x, G.p.z, t.x, t.z, ARC_ELEM_COLOR.dark);
     G.status(t, 'weaken', 5, 0.5);
+    /* 12/15:全部屬性抗性 -25% 5 秒 */
+    t.resDown = G.time + 5;
+    ArcUI.dmgNum(t.x, t.z, '抗性 -25%', false, 'dark', 'info');
     G.damage(t, 6, { elem: 'dark', src: 'card', card: 'nauthiz' });
     t._cursed = true;
     ArcCast.mark(G, t, { dur: 5, color: ARC_ELEM_COLOR.dark,
@@ -285,6 +289,12 @@ Object.assign(ArcFx, {
           const a = c.aim, sa = Math.cos(a), ca = -Math.sin(a);
           hits.forEach(e => {
             if (e.hp <= 0) return;
+            /* 12/15:衝過擊破中的怪,擊破時間 +1 秒(僵直也 +1 秒) */
+            if (e.tough && e.tough.broken) {
+              e.tough.broken += 1;
+              if (e.st.stun && e.st.stun.t > 0) e.st.stun.t += 1;
+              ArcUI.dmgNum(e.x, e.z, '擊破 +1 秒', false, 'phys', 'info');
+            }
             G.damage(e, 8, { elem: 'phys', src: 'card', card: 'uruz' });
             const side = (e.x - from.x) * sa + (e.z - from.z) * ca >= 0 ? 1 : -1;
             if (e.hp > 0) G.knock(e, Math.atan2(sa * side, ca * side), 1.1);
@@ -394,6 +404,14 @@ Object.assign(ArcFx, {
       G.shoot({ ang: c.aim + (i - 1) * 0.08, dmg: 8, elem: el, color: ARC_ELEM_COLOR[el], size: 0.8, glyph: 'I', card: 'magician', cast: 'combo', stage: i,
         onHit: e => { if (el === 'ice') G.status(e, 'slow', 1.5, 0.3); G.puff(e.x, e.z, ARC_ELEM_COLOR[el], 1); } });
     } }));
+    /* 12/15:三顆各自擲段數(03b-combat.js 的 segBy),三顆都 2 段以上再補一顆雷球 */
+    const by = G._cx && G._cx.segBy;
+    if (by && by.fire >= 2 && by.ice >= 2 && by.thunder >= 2) {
+      G.later.push({ t: 0.56, fn: () => {
+        G.shoot({ ang: c.aim, dmg: 8, elem: 'thunder', color: ARC_ELEM_COLOR.thunder, size: 1, glyph: 'I', card: 'magician', cast: 'combo', stage: 2,
+          onHit: e => G.puff(e.x, e.z, ARC_ELEM_COLOR.thunder, 1.2) });
+      } });
+    }
   },
   /* 皇帝 IV:躍起砸地 */
   tEmperor(G, c) {
@@ -516,7 +534,10 @@ Object.assign(ArcFx, {
   iQian(G, c) {
     const D = [8, 8, 12];
     ArcCast.T.qian.forEach((t, i) => G.later.push({ t, fn: () => {
-      G.shoot({ ang: c.aim, dmg: D[i], elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1 + i * 0.2, r: 0.5 + i * 0.1, glyph: '☰', card: 'qian', cast: 'combo', stage: i,
+      /* 12/15:卦象是 3 陽 0 陰(含這一爻)時,第三掌傷害 ×2 */
+      const h = ArcCombat.hex, pure = i === 2 && h && h.yang === 3 && h.yin === 0;
+      if (pure) ArcUI.dmgNum(G.p.x, G.p.z, '純陽', false, 'phys', 'info');
+      G.shoot({ ang: c.aim, dmg: pure ? D[i] * 2 : D[i], elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1 + i * 0.2, r: 0.5 + i * 0.1, glyph: '☰', card: 'qian', cast: 'combo', stage: i,
         onHit: e => G.knock(e, c.aim, i === 2 ? 2 : 0.5) });
     } }));
   },
@@ -524,15 +545,21 @@ Object.assign(ArcFx, {
   iKun(G, c) {
     const pt = arcAhead(G, c.aim, 1.6);
     ArcCast.wall(G, { x: pt.x, z: pt.z, ang: c.aim, len: 3.6, life: 4, color: 0xc8a050 });
+    /* 12/15:土牆還在時卦象爆炸,牆這裡也跟著爆(03b-combat.js explodeHex) */
+    ArcCombat.kunWall = { x: pt.x, z: pt.z, until: G.time + 4 };
   },
   /* 震 ☳:化成閃電穿身衝過一排怪,衝過後每隻再落雷 */
   iZhen(G, c) {
     ArcCast.pierce(G, c.aim, 4, 20, { dmg: 18, elem: 'thunder', card: 'zhen',
-      end: hits => G.later.push({ t: 0.12, fn: () => hits.forEach(e => {
-        if (e.hp <= 0 || !G.enemies.includes(e)) return;
-        G.bolt(e.x, e.z - 4, e.x, e.z, ARC_ELEM_COLOR.thunder);
-        G.damage(e, 8, { elem: 'thunder', src: 'card', card: 'zhen' });
-      }) }) });
+      end: hits => G.later.push({ t: 0.12, fn: () => {
+        hits.forEach(e => {
+          if (e.hp <= 0 || !G.enemies.includes(e)) return;
+          G.bolt(e.x, e.z - 4, e.x, e.z, ARC_ELEM_COLOR.thunder);
+          G.damage(e, 8, { elem: 'thunder', src: 'card', card: 'zhen' });
+        });
+        /* 12/15:衝完立刻引爆目前的卦象(含這一爻),不用等時間到 */
+        if (ArcCombat.school(G) === 'iching' && ArcCombat.hex) ArcCombat.explodeHex(G);
+      } }) });
   },
   /* 兌 ☱:毒囊埋在地上,踩到才爆成毒沼 */
   iDui(G, c) {
@@ -754,9 +781,11 @@ Object.assign(ArcFx, {
       onHit: e => {
         G.status(e, 'vuln', 3, 0.2);
         if (e.hp <= 0) return;
+        /* 12/15:咬痕爆炸隨連擊變大(每 1 連擊 +1 點、範圍 +0.04 格,最多 25) */
+        const ch = Math.min(25, G._gzChain || 0);
         const mz = ArcCast.mark(G, e, { dur: 3, color: 0x9a7ad8, boom: z => {
           if (z.lost) return;
-          G.aoe(z.x, z.z, 1.5, 18, { elem: 'dark', card: 'dog' });
+          G.aoe(z.x, z.z, 1.5 + ch * 0.04, 18 + ch, { elem: 'dark', card: 'dog' });
         } });
         if (!mz) return;
         mz.tag = 'dog';
@@ -829,8 +858,13 @@ Object.assign(ArcFx, {
     /* 增殖(分裂):一顆紅丹 10 點,打中或飛到盡頭裂成 4 顆追蹤小紅丹各 9 點 */
     alMultiply(G, c, n, dmg, id, healHit) {
       if (n || (c.def && c.def.id !== 'multiply')) return base.alMultiply(G, c, n, dmg, id, healHit);
+      /* 12/15:小紅丹每打中一隻,再疊 1 層它身上已經有的其中一種 */
+      const more = e => {
+        const tps = Object.keys(e.dot || {}).filter(tp => e.dot[tp].n);
+        if (tps.length) arcStack(G, e, tps[Math.floor(G.rand() * tps.length)], 1);
+      };
       ArcCast.split(G, { ang: c.aim, dmg: 10, elem: 'holy', color: 0xff5050, speed: 12, size: 1, life: 0.55, glyph: '殖', card: 'multiply' }, 4,
-        { dmg: 9, elem: 'holy', color: 0xff5050, speed: 10, homing: true, life: 1.6, size: 0.6, spread: 3.2, card: 'multiply', atEnd: true });
+        { dmg: 9, elem: 'holy', color: 0xff5050, speed: 10, homing: true, life: 1.6, size: 0.6, spread: 3.2, card: 'multiply', atEnd: true, onHit: more });
     },
     /* 投射(二段):紅色酊劑穿透 34 點,落點炸開 12 點 → 0.35 秒後同一點再噴一道火柱 14 點並推開 */
     alProject(G, c) {

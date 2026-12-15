@@ -61,18 +61,22 @@ const ARC_TRI_ELEM = ['fire', 'ice', 'thunder'];
 
 Object.assign(ArcFx, {
   /* ═════════ 大阿爾克納 ═════════ */
+  /* 愚者(12/15):下一張牌不是最少段就是最多段 */
   tFool(G) {
-    if (G.rand() < 0.65) { G.buff('foolUp', 2, { speed: 0.5, icon: '0' }); ArcUI.toast('愚者:腳步輕快!'); }
-    else { G.buff('foolDown', 2, { speed: -0.2, icon: '0' }); ArcUI.toast('愚者:絆了一下……'); }
+    ArcCombat.tarotAll = true;
+    G.buff('foolSeg', 20, { icon: '0', end: () => { ArcCombat.tarotAll = false; } });
+    ArcUI.toast('愚者:下一張全有或全無');
+    G.puff(G.p.x, G.p.z, 0xfff0c0, 1.4);
   },
   tMagician(G, c) {
     const el = G.pick(ARC_TRI_ELEM);
     G.shoot({ ang: c.aim, dmg: 20, elem: el, color: ARC_ELEM_COLOR[el], size: 1, glyph: 'I', card: 'magician',
       onHit: e => { if (el === 'ice') G.status(e, 'slow', 1.5, 0.3); G.puff(e.x, e.z, ARC_ELEM_COLOR[el], 1.2); } });
   },
+  /* 女祭司(12/15):接下來 3 次出牌最低段數 +1 */
   tPriestess(G) {
-    G.p.pierceN = 3;
-    G.buff('priestess', 20, { icon: 'II', end: () => { G.p.pierceN = 0; } });
+    ArcCombat.tarotMinUp = 3;
+    G.buff('priestessSeg', 20, { icon: 'II', end: () => { ArcCombat.tarotMinUp = 0; } });
     G.puff(G.p.x, G.p.z, 0xc8d8ff, 1.6);
   },
   tEmpress(G, c) {
@@ -114,12 +118,17 @@ Object.assign(ArcFx, {
     G.buff('hermit', 2, { icon: 'IX' });
     G.puff(G.p.x, G.p.z, 0x8070c0, 2);
   },
+  /* 命運之輪(12/15):換一手新牌,下一張牌段數擲兩次取高 */
   tWheel(G) {
     G.later.push({ t: 0, fn: () => G.newHand() });
+    ArcCombat.tarotAdv = true;
+    G.buff('wheelSeg', 20, { icon: 'X', end: () => { ArcCombat.tarotAdv = false; } });
     G.shock(G.p.x, G.p.z, 1.6, 0xffd060);
   },
+  /* 力量(12/15):4 秒內出的牌段數上限 +2 */
   tStrength(G) {
-    G.buff('strength', 4, { atk: 0.5, icon: 'XI' });
+    ArcCombat.tarotMaxUntil = G.time + 4;
+    G.buff('strength', 4, { icon: 'XI' });
     G.shock(G.p.x, G.p.z, 1.8, 0xff8a7a);
   },
   tHanged(G) {
@@ -163,15 +172,26 @@ Object.assign(ArcFx, {
     G.shake = 0.25;
     ArcUI.refresh();
   },
+  /* 星星(12/15):2~5 段,擲到 5 段以上再落一顆大流星 */
   tStar(G, c) {
     const pt = arcTargetPoint(G, c.aim, 4);
     const m = G.ringMark(pt.x, pt.z, 1.6, 0x7fd8ff, 0.45);
+    const big = G._cx && G._cx.seg && G._cx.seg.n >= 5;
     G.later.push({ t: 0.45, fn: () => {
       G.removeMesh(m);
       G.aoe(pt.x, pt.z, 1.6, 28, { elem: 'holy', card: 'star', color: 0x7fd8ff });
       G.puff(pt.x, pt.z, 0xd8f4ff, 2.4);
       G.shake = 0.15;
     } });
+    if (big) {
+      const m2 = G.ringMark(pt.x, pt.z, 2.3, 0xbfe8ff, 0.8);
+      G.later.push({ t: 0.8, fn: () => {
+        G.removeMesh(m2);
+        G.aoe(pt.x, pt.z, 2.3, 28, { elem: 'holy', card: 'star', color: 0xbfe8ff });
+        G.puff(pt.x, pt.z, 0xffffff, 3.2);
+        G.shake = 0.25;
+      } });
+    }
   },
   tMoon(G) {
     G.buff('moon', 4, { miss: true, icon: '☾' });
@@ -360,14 +380,18 @@ Object.assign(ArcFx, {
       if (core) ArcRelicFx.liCore.ember(G, core, pt);
     } });
   },
+  /* 坎(12/15):卦象裡每有 1 陰,水鞭 +4 點 */
   iKan(G, c) {
-    G.shoot({ ang: c.aim, dmg: 12, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 18, life: 0.4, size: 1.2, r: 0.55,
+    const h = ArcCombat.hex, yin = h && G.time < h.until ? h.yin : 0;
+    G.shoot({ ang: c.aim, dmg: 12 + 4 * yin, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 18, life: 0.4, size: 1.2, r: 0.55,
       pierce: 99, glyph: '☵', card: 'kan', onHit: e => G.knock(e, c.aim, 3) });
   },
   iZhen(G, c) {
     G.dash(c.aim, 3.5, 20, { dmg: 18, elem: 'thunder', card: 'zhen', trail: (x, z) => G.puff(x, z, ARC_ELEM_COLOR.thunder, 0.7) });
   },
+  /* 巽(12/15):旋風期間卦象倒數停住 */
   iXun(G) {
+    ArcCombat.hexPause = G.time + 3;
     G.buff('xun', 3, { icon: '☴', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.7) });
     G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 1.7, life: 3, tick: 9, color: ARC_ELEM_COLOR.wind, spin: 4 });
   },
@@ -556,6 +580,11 @@ Object.assign(ArcFx, {
     const r = (sign === 'leo' ? 2.4 : 1.7) * Math.sqrt(k);
     if (sign === 'aries') G.aoe(pt.x, pt.z, r, 10, { elem: 'fire', card: 'aries', color: ARC_ELEM_COLOR.fire,
       onHit: e => G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 2) });
+    /* 獅子(12/15):熱度額外 +15(出牌本身的熱度另外算) */
+    if (sign === 'leo' && !big && G.time >= ArcCombat.heatLock) {
+      ArcCombat.heat = Math.min(100, ArcCombat.heat + 15);
+      ArcUI.dmgNum(G.p.x, G.p.z, '熱度 +15', false, 'fire', 'info');
+    }
     /* 獅子:出手時身邊爆出一圈火環,把貼身的怪推開 */
     if (sign === 'leo') G.enemies.forEach(e => {
       if (e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < r + e.r) G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.5);
@@ -593,10 +622,22 @@ Object.assign(ArcFx, {
       G.enemies.forEach(e => { if (e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < 2.4 + e.r) G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.4); });
     } : null });
     if (sign === 'gemini') G.decoy(15, 2.5, { x: G.p.x, z: G.p.z });
-    if (sign === 'libra') G.addShield(5);
+    if (sign === 'libra') {
+      G.addShield(5);
+      /* 天秤(12/15):4 秒內熱度不會下降 */
+      if (!big) { ArcCombat.heatHold = G.time + 4; ArcUI.dmgNum(G.p.x, G.p.z, '熱度鎖住', false, 'wind', 'info'); }
+    }
     if (sign === 'aquarius') {
       G.p.slow.t = 0;
-      G.aoe(G.p.x, G.p.z, 2.2, 4, { elem: 'wind', card: 'aquarius', color: ARC_ELEM_COLOR.wind,
+      /* 水瓶(12/15):倒掉一半熱度,每倒 10 點水風多 6 點 */
+      let extra = 0;
+      if (!big && ArcCombat.heat >= 10) {
+        const poured = Math.floor(ArcCombat.heat / 2);
+        ArcCombat.heat -= poured;
+        extra = Math.floor(poured / 10) * 6;
+        ArcUI.dmgNum(G.p.x, G.p.z, '倒出熱度 ' + poured, false, 'water', 'info');
+      }
+      G.aoe(G.p.x, G.p.z, 2.2 + (extra ? 0.6 : 0), 4 + extra, { elem: 'wind', card: 'aquarius', color: ARC_ELEM_COLOR.wind,
         onHit: e => G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 2) });
     }
     G.puff(G.p.x, G.p.z, ARC_ELEM_COLOR.wind, 1.4);
@@ -614,8 +655,11 @@ Object.assign(ArcFx, {
     if (sign === 'virgo') G.heal(4);
     if (sign === 'capricorn') G.buff('capricorn', 4, { mod: { Armor: 2 }, icon: '♑︎' });
   },
+  /* 太陽(12/15):熱度越高越大越痛(熱度 100 時 ×1.6);熱度 70 以上放出,5 秒內追加攻擊變成會炸開的火球 */
   pSun(G, c) {
-    G.shoot({ ang: c.aim, dmg: 26, elem: 'fire', color: 0xffb040, size: 1.4, speed: 9, homing: true, life: 2.2, glyph: '☉', card: 'pSun' });
+    const h = ArcCombat.heat;
+    G.shoot({ ang: c.aim, dmg: Math.round(26 * (1 + h / 100 * 0.6)), elem: 'fire', color: 0xffb040, size: 1.4 * (1 + h / 200), speed: 9, homing: true, life: 2.2, glyph: '☉', card: 'pSun' });
+    if (h >= 70) { ArcCombat.sunFire = G.time + 5; G.buff('sunFire', 5, { icon: '☉' }); }
   },
   pMoon(G, c) {
     const first = G.inCone(c.aim, 9, 0.6) || G.nearest(G.p.x, G.p.z, 9);
@@ -638,15 +682,19 @@ Object.assign(ArcFx, {
     G.shoot({ ang: c.aim, dmg: 10, elem: 'holy', color: 0xff9ac8, speed: 22, pierce: 99, life: 0.5, size: 0.7, glyph: '♀', card: 'pVenus',
       onHit: e => G.status(e, 'weaken', 4, 0.2) });
   },
+  /* 火星(12/15):熱度每 20 點多 1 枚 */
   pMars(G, c) {
     const badge = G.ownedRelic('marsBadge');
-    for (let i = 0; i < 5; i++) {
+    const n = 5 + Math.floor(ArcCombat.heat / 20);
+    for (let i = 0; i < n; i++) {
       G.later.push({ t: i * 0.07, fn: () => G.shoot({ ang: c.aim + (G.rand() - 0.5) * 0.35, dmg: 6, elem: 'fire', color: 0xff6040,
         speed: 16, size: 0.5, card: 'pMars', homing: true, turn: 4,
         onHit: e => { if (badge) G.aoe(e.x, e.z, 1.1, 6, { elem: 'fire', src: 'relic', color: 0xff6040 }); } }) });
     }
   },
+  /* 木星(12/15):巨大化期間,熱度滿了放完超新星不會歸零 */
   pJupiter(G) {
+    ArcCombat.heatKeep = G.time + 4;
     G.addShield(40);
     if (G.pHolder) G.pHolder.scale.setScalar(1.6);
     G.buff('jupiter', 4, { mod: { Armor: 3 }, icon: '♃︎', end: () => {

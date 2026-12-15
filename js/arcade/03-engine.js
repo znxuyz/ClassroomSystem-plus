@@ -1959,7 +1959,7 @@ const ArcGame = {
       if (e.spawn > 0) return;
       if (Math.hypot(e.x - x, e.z - z) < r + e.r) {
         hit.push(e);
-        this.damage(e, dmg, { elem: o.elem || 'phys', src: o.src || 'card', card: o.card, crit: o.crit });
+        this.damage(e, dmg, { elem: o.elem || 'phys', src: o.src || 'card', card: o.card, crit: o.crit, tKey: o.tKey, tough: o.tough });
         if (o.onHit && e.hp > 0) o.onHit(e);
       }
     });

@@ -28,6 +28,18 @@
              擊破:熱度 +15
      其他技能裡舊的「之後幾秒每秒幾點」持續傷害(arcDot)也改成疊這裡的層數
 
+   三、每派 6 張「操作機制」的牌(12/15,牌的效果本身在 04*-fx.js,這裡放共用的狀態)
+     · 盧恩  冰雹三顆各削一次韌(第三顆 ×2)、巨人削韌 ×2、匱乏降抗、戰神打擊破中 ×1.5 + 超擊破 ×2、
+             命運之杯挑弱點、野牛延長擊破
+     · 塔羅  女祭司最低段 +1(3 次)、力量 4 秒段數上限 +2、命運之輪下一張擲兩次取高、
+             愚者下一張全有或全無、魔術師三顆各自擲段、星星 2~5 段(5 段再落一顆)
+     · 易經  太極算一陰一陽、震衝完引爆、巽暫停卦象倒數、坤的土牆跟著爆、坎看陰爻加傷、乾純陽第三掌 ×2
+     · 干支  金雞連擊時間 +3 秒、月兔暫停連擊倒數、嘯虎 / 天狗看連擊加傷、蒼龍 10 連擊雙龍、建木相生多 2 根
+     · 煉金  錫盾強化下一次引爆、固定讓持續傷害停住、結晶鹽延長持續傷害、凝結讓下一次引爆 ×1.5、
+             分離分層數、增殖小紅丹再疊層
+     · 占星  獅子熱度 +15、天秤熱度不降、水瓶倒熱度換傷害、太陽高熱時追加變火球、火星看熱度多發、
+             木星期間超新星後熱度不歸零
+
    畫面:怪頭上的小標籤(韌性條、護盾、蓄力、弱點、狀態、詞綴)、左上角的流派狀態列、
    牌上的屬性與段數 / 疊層、選流派畫面的 Boss 相性。
 ============================================ */
@@ -50,6 +62,9 @@ const ARC_TOUGH = {
   hit: { single: 10, combo: 20, ult: 40 },
   refill: 6, vuln: 0.25
 };
+
+/* 削韌特別多的牌(12/15) */
+const ARC_TOUGH_CARD = { thurisaz: 2 };
 
 /* 持續傷害:rate 是每層每秒幾點 */
 const ARC_DOT = {
@@ -79,7 +94,7 @@ const ARC_ALC_DETONATE = {
 /* 塔羅:每張牌的段數區間(沒寫的單牌 1~3;組合技 2~4;大招 3~5) */
 const ARC_TAROT_SEG = {
   chariot: [2, 3], strength: [2, 4], tower: [1, 5], wheel: [1, 5], death: [2, 4],
-  judgement: [2, 3], sun: [2, 4], world: [3, 4]
+  judgement: [2, 3], sun: [2, 4], world: [3, 4], star: [2, 5], magician: [1, 2]
 };
 
 /* 易經:幾爻爆多少 */
@@ -132,6 +147,17 @@ const ArcCombat = {
   heatLock: 0,
   tarotLow: 0,
   tarotBreak: false,
+  /* 12/15 改牌用的狀態 */
+  tarotMinUp: 0,       // 女祭司:接下來幾次最低段數 +1
+  tarotMaxUntil: 0,    // 力量:這個時間以前段數上限 +2
+  tarotAdv: false,     // 命運之輪:下一張擲兩次取高
+  tarotAll: false,     // 愚者:下一張不是最少段就是最多段
+  hexPause: 0,         // 巽:這個時間以前卦象不倒數
+  kunWall: null,       // 坤:土牆的位置(卦象爆炸時跟著爆)
+  heatHold: 0,         // 天秤:這個時間以前熱度不降
+  heatKeep: 0,         // 木星:這個時間以前超新星後熱度不歸零
+  sunFire: 0,          // 太陽:這個時間以前追加攻擊變火球
+  alcTin: false,       // 錫盾:下一次引爆加強
 
   reset() {
     this.hex = null;
@@ -139,6 +165,16 @@ const ArcCombat = {
     this.heatLock = 0;
     this.tarotLow = 0;
     this.tarotBreak = false;
+    this.tarotMinUp = 0;
+    this.tarotMaxUntil = 0;
+    this.tarotAdv = false;
+    this.tarotAll = false;
+    this.hexPause = 0;
+    this.kunWall = null;
+    this.heatHold = 0;
+    this.heatKeep = 0;
+    this.sunFire = 0;
+    this.alcTin = false;
   },
 
   school(G) { return G.opt && G.opt.school; },
@@ -207,13 +243,16 @@ const ArcCombat = {
     const kind = ctx.kind === 'combo' ? (ctx.def.ult ? 'ult' : 'combo') : 'single';
     const cx = { serial: ++this.serial, kind, def: ctx.def, cards: (ctx.cards || []).slice(), t: G.time };
     const sc = this.school(G);
-    if (sc === 'rune' && kind === 'single' && ctx.def.id === 'perthro') {
-      cx.elem = ARC_ELEMS[Math.floor(G.rand() * ARC_ELEMS.length)];
-      ArcUI.dmgNum(G.p.x, G.p.z, '命運:' + ARC_ELEM_ZH[cx.elem], false, cx.elem, 'info');
-    }
     if (sc === 'tarot') {
       cx.seg = this.tarotRoll(G, cx);
-      ArcUI.dmgNum(G.p.x, G.p.z, cx.seg.n + ' 段' + (cx.seg.pity === 'break' ? '(擊破)' : cx.seg.pity ? '(保底)' : ''), false, null, 'info');
+      /* 魔術師:火、冰、雷三顆各自擲段數(用同一個區間,只有第一顆吃女祭司、命運之輪那些效果) */
+      if (kind === 'single' && ctx.def.id === 'magician') {
+        const s = cx.seg, roll = () => s.mn + Math.floor(G.rand() * (s.mx - s.mn + 1));
+        cx.segBy = { fire: s.n, ice: roll(), thunder: roll() };
+        ArcUI.dmgNum(G.p.x, G.p.z, `${cx.segBy.fire}/${cx.segBy.ice}/${cx.segBy.thunder} 段`, false, null, 'info');
+      } else {
+        ArcUI.dmgNum(G.p.x, G.p.z, cx.seg.n + ' 段' + (cx.seg.pity === 'break' ? '(擊破)' : cx.seg.pity ? '(保底)' : cx.seg.tag || ''), false, null, 'info');
+      }
     }
     G._cx = cx;
   },
@@ -231,8 +270,12 @@ const ArcCombat = {
           const list = G.enemies.filter(e => e.spawn <= 0 && e.hp > 0 && e.dot && types.some(tp => e.dot[tp] && e.dot[tp].n) &&
             Math.hypot(e.x - G.p.x, e.z - G.p.z) <= 11);
           const skip = new Set(list);
-          list.forEach(e => { if (e.hp > 0 && this.detonate(G, e, types, cx.kind === 'ult', skip)) n++; });
-          if (n) ArcUI.toast(cx.kind === 'ult' ? `引爆全部、傳染開來(${n} 隻)` : `引爆${ARC_DOT[types[0]].name}(${n} 隻)`);
+          /* 錫盾:這一次引爆範圍 +50%,兩張的組合技也會傳染 */
+          const tin = this.alcTin && list.length > 0;
+          if (tin) this.alcTin = false;
+          const o = { k: cx.kind === 'ult' ? 2 : 1.5, spread: cx.kind === 'ult' || tin, r: tin ? 5.25 : 3.5 };
+          list.forEach(e => { if (e.hp > 0 && this.detonate(G, e, types, o, skip)) n++; });
+          if (n) ArcUI.toast((cx.kind === 'ult' ? `引爆全部、傳染開來(${n} 隻)` : `引爆${ARC_DOT[types[0]].name}(${n} 隻)`) + (tin ? '・錫盾加強' : ''));
         } });
       }
     }
@@ -280,7 +323,7 @@ const ArcCombat = {
       extra = 1;
       if (G.rand() < Math.max(0, Math.min(1, G.stat('Crit_Damage') - 1.5))) extra = 2;
     }
-    const n = cx.seg.n, total = n + extra;
+    const n = (cx.segBy && cx.segBy[o.elem]) || cx.seg.n, total = n + extra;
     const per = amt / cx.seg.avg * 1.1;
     let first = 0;
     for (let i = 0; i < total; i++) {
@@ -296,13 +339,21 @@ const ArcCombat = {
     if (cx.kind === 'ult') r = [3, 5];
     else if (cx.kind === 'combo') r = [3, 5];
     else r = ARC_TAROT_SEG[cx.def.id] || [1, 3];
-    const [mn, mx] = r;
-    let n = mn + Math.floor(G.rand() * (mx - mn + 1)), pity = false;
+    let [mn, mx] = r, tag = '';
+    /* 力量:4 秒內上限 +2;女祭司:最低段數 +1 */
+    if (G.time < this.tarotMaxUntil) { mx += 2; tag = '(力量)'; }
+    if (this.tarotMinUp > 0) { this.tarotMinUp--; mn = Math.min(mn + 1, mx); tag = '(女祭司)'; if (!this.tarotMinUp && G.p && G.p.buffs) { G.p.buffs = G.p.buffs.filter(x => x.id !== 'priestessSeg'); ArcUI.refresh && ArcUI.refresh(); } }
+    const roll = () => mn + Math.floor(G.rand() * (mx - mn + 1));
+    let n = roll(), pity = false;
+    /* 命運之輪:擲兩次取高;愚者:不是最少就是最多 */
+    const drop = id => { if (G.p && G.p.buffs) { G.p.buffs = G.p.buffs.filter(x => x.id !== id); ArcUI.refresh && ArcUI.refresh(); } };
+    if (this.tarotAdv) { this.tarotAdv = false; n = Math.max(n, roll()); tag = '(命運)'; drop('wheelSeg'); }
+    if (this.tarotAll) { this.tarotAll = false; n = G.rand() < 0.5 ? mn : mx; tag = '(愚者)'; drop('foolSeg'); }
     if (this.tarotBreak) { n = mx; this.tarotBreak = false; this.tarotLow = 0; pity = 'break'; }
     else if (this.tarotLow >= 3) { n = mx; this.tarotLow = 0; pity = true; }
     else if (n === mn) this.tarotLow++;
     else this.tarotLow = 0;
-    return { n, mn, mx, avg: (mn + mx) / 2, pity };
+    return { n, mn, mx, avg: (mn + mx) / 2, pity, tag };
   },
 
   mul(G, e, v, o) {
@@ -313,6 +364,8 @@ const ArcCombat = {
       if (e.weak && e.weak.includes(el)) { k += 0.2; o._tag = 'weak'; }
       else if (e.resist && e.resist.includes(el)) { k -= 0.3; o._tag = 'resist'; }
     }
+    /* 匱乏:全部屬性抗性 -25% */
+    if (e.resDown > G.time && el && el !== 'none') k += 0.25;
     const c = e.dot && e.dot.corrode ? e.dot.corrode.n : 0;
     if (c) k += Math.min(0.3, 0.03 * c);
     v *= Math.max(0.5, k);
@@ -350,14 +403,16 @@ const ArcCombat = {
     if (!cx) return;
     const sc = this.school(G);
     /* 韌性條與超擊破:同一招、同一隻只算一次 */
-    if (e.tough && e._tSer !== cx.serial) {
-      e._tSer = cx.serial;
+    /* tKey:同一招裡分好幾下各削一次(冰雹);tough:這一下削韌倍數 */
+    const tKey = o.tKey != null ? cx.serial + ':' + o.tKey : cx.serial;
+    if (e.tough && e._tSer !== tKey) {
+      e._tSer = tKey;
       const base = ARC_TOUGH.hit[cx.kind] || 10;
       const isWeak = e.weak && e.weak.includes(o.elem);
-      const amt = base * (sc === 'rune' ? (isWeak ? 3 : 1) : (isWeak ? 1.5 : 0.5));
+      const amt = base * (sc === 'rune' ? (isWeak ? 3 : 1) : (isWeak ? 1.5 : 0.5)) * (o.tough || 1) * (ARC_TOUGH_CARD[o.card] || 1);
       if (e.tough.broken) {
         if (sc === 'rune') {
-          const x = Math.round(amt * 1.2 * (1 + (G.goldPower ? G.goldPower() : 0)));
+          const x = Math.round(amt * 1.2 * (o.superK || 1) * (1 + (G.goldPower ? G.goldPower() : 0)));
           G.later.push({ t: 0.06, fn: () => G.damage(e, x, { elem: 'true', src: 'super', noCrit: true, _super: true }) });
         }
       } else {
@@ -482,9 +537,11 @@ const ArcCombat = {
     let due = false;
     e._dotT = (e._dotT || 0) - dt;
     if (e._dotT <= 0) { e._dotT = 0.5; due = true; }
+    /* 固定:被定住的時候持續傷害不會倒數 */
+    const held = e._fixUntil > G.time;
     for (const tp of Object.keys(e.dot)) {
       const d = e.dot[tp];
-      d.t -= dt;
+      if (!held) d.t -= dt;
       d.acc += ARC_DOT[tp].rate * d.n * dt;
       if (due && d.acc >= 1) {
         const x = Math.floor(d.acc);
@@ -496,24 +553,28 @@ const ArcCombat = {
     }
   },
 
-  /* 引爆:剩下的持續傷害 ×1.5(大招 ×2)一次打完;spread 的話先把一半的層數傳給附近的怪 */
-  detonate(G, e, types, spread, skip) {
+  /* 引爆:剩下的持續傷害 ×k(組合 1.5、大招 2)一次打完;spread 的話先把一半的層數傳給 r 格內的怪
+     (舊寫法 detonate(G, e, types, true/false, skip) 也還能用) */
+  detonate(G, e, types, o, skip) {
     if (!e.dot) return false;
+    if (typeof o !== 'object' || !o) o = { k: o ? 2 : 1.5, spread: !!o, r: 3.5 };
     let total = 0, main = null, best = 0;
     types.forEach(tp => {
       const d = e.dot[tp];
       if (!d || !d.n) return;
-      const v = ARC_DOT[tp].rate * d.n * Math.max(1, d.t) * (spread ? 2 : 1.5);
+      const v = ARC_DOT[tp].rate * d.n * Math.max(1, d.t) * o.k;
       total += v;
       if (v > best) { best = v; main = tp; }
-      if (spread) {
-        G.enemies.forEach(o => {
-          if (o !== e && !(skip && skip.has(o)) && o.spawn <= 0 && o.hp > 0 && Math.hypot(o.x - e.x, o.z - e.z) < 3.5 + o.r) this.addDot(o, tp, Math.ceil(d.n / 2), ARC_DOT_CAP);
+      if (o.spread) {
+        G.enemies.forEach(x => {
+          if (x !== e && !(skip && skip.has(x)) && x.spawn <= 0 && x.hp > 0 && Math.hypot(x.x - e.x, x.z - e.z) < (o.r || 3.5) + x.r) this.addDot(x, tp, Math.ceil(d.n / 2), ARC_DOT_CAP);
         });
       }
       delete e.dot[tp];
     });
     if (!total) return false;
+    /* 凝結:這隻的下一次引爆 ×1.5 */
+    if (e._coag > G.time) { total *= 1.5; e._coag = 0; ArcUI.dmgNum(e.x, e.z, '凝結', false, 'phys', 'info'); }
     G.shock(e.x, e.z, e.r * 2.4, ARC_DOT[main].color);
     G.damage(e, total, { elem: ARC_DOT[main].elem, src: 'det', noCrit: true });
     return true;
@@ -643,6 +704,9 @@ const ArcCombat = {
   /* ════════ 流派狀態 ════════ */
   schoolTick(G, dt) {
     const sc = this.school(G);
+    /* 月兔:替身在場時連擊倒數停住;巽:旋風期間卦象倒數停住 */
+    if (sc === 'ganzhi' && G._gzUntil != null && G.time < (G._gzPause || 0)) G._gzUntil += dt;
+    if (sc === 'iching' && this.hex && G.time < this.hexPause) this.hex.until += dt;
     if (sc === 'ganzhi' && G._gzChain > 0 && G._gzUntil != null && G.time > G._gzUntil) {
       G._gzChain = 0; G._gzLast = null; G._gzUntil = null;
       ArcUI.refreshHand();
@@ -651,7 +715,7 @@ const ArcCombat = {
       ArcUI.refreshHand();
     }
     if (sc === 'iching' && this.hex && G.time >= this.hex.until) this.explodeHex(G);
-    if (sc === 'astro' && this.heat > 0 && G.time >= this.heatLock) this.heat = Math.max(0, this.heat - 8 * dt);
+    if (sc === 'astro' && this.heat > 0 && G.time >= this.heatLock && G.time >= this.heatHold) this.heat = Math.max(0, this.heat - 8 * dt);
   },
 
   /* 易經 */
@@ -662,6 +726,11 @@ const ArcCombat = {
     cx.cards.forEach(id => {
       const r = G.card(id);
       if (!r) return;
+      /* 太極:同時算一陰一陽 */
+      if (r.id === 'taiji' || r.zh === '陰陽') {
+        ['yang', 'yin'].forEach(k => { if (h[k] < 3) h[k]++; else over++; });
+        return;
+      }
       let k = r.zh === '陽爻' ? 'yang' : r.zh === '陰爻' ? 'yin' : (h.yang <= h.yin ? 'yang' : 'yin');
       if (r.zh !== '陽爻' && r.zh !== '陰爻' && h[k] >= 3) k = k === 'yang' ? 'yin' : 'yang';
       if (h[k] < 3) h[k]++; else over++;
@@ -701,6 +770,19 @@ const ArcCombat = {
       if (mode === 'ice') { G.status(e, 'slow', 3, 0.5); if (h.yin >= 3) G.status(e, 'freeze', 1); }
       if (mode === 'holy') { G.status(e, 'slow', 2, 0.4); G.status(e, 'stun', 0.6); }
     });
+    /* 坤:土牆還在的話,牆那裡再爆一次(一半傷害) */
+    const w = this.kunWall;
+    if (w && G.time < w.until) {
+      this.kunWall = null;
+      G.later.push({ t: 0.2, fn: () => {
+        G.shock(w.x, w.z, r, ARC_HIT_COLOR[mode]);
+        G.puff(w.x, w.z, 0xc8a050, r * 1.2);
+        G.enemies.slice().forEach(e => {
+          if (e.spawn > 0 || e.hp <= 0 || Math.hypot(e.x - w.x, e.z - w.z) > r + e.r) return;
+          G.damage(e, dmg * 0.5, { elem: mode, src: 'hex', noCrit: true });
+        });
+      } });
+    }
   },
 
   /* 占星 */
@@ -719,13 +801,25 @@ const ArcCombat = {
         const alive = targets.filter(e => e.hp > 0 && G.enemies.indexOf(e) >= 0);
         const t = alive.length ? alive[i % alive.length] : G.nearest(G.p.x, G.p.z, 10);
         if (!t) return;
+        /* 太陽:追加攻擊變成會炸開的火球 */
+        if (G.time < this.sunFire) {
+          G.bolt(G.p.x, G.p.z, t.x, t.z, ARC_HIT_COLOR.fire);
+          G.damage(t, 12, { elem: 'fire', src: 'follow', noCrit: true });
+          G.shock(t.x, t.z, 1.3, ARC_HIT_COLOR.fire);
+          G.enemies.slice().forEach(o => {
+            if (o === t || o.spawn > 0 || o.hp <= 0 || Math.hypot(o.x - t.x, o.z - t.z) > 1.3 + o.r) return;
+            G.damage(o, 6, { elem: 'fire', src: 'follow', noCrit: true });
+          });
+          return;
+        }
         G.bolt(G.p.x, G.p.z, t.x, t.z, col);
         G.damage(t, 12, { elem: el, src: 'follow', noCrit: true });
       } });
     }
     if (h >= 100) {
-      this.heat = 0;
-      this.heatLock = G.time + 3;
+      /* 木星:巨大化期間放完超新星熱度不歸零 */
+      if (G.time < this.heatKeep) ArcUI.dmgNum(G.p.x, G.p.z, '熱度保持', false, 'fire', 'info');
+      else { this.heat = 0; this.heatLock = G.time + 3; }
       G.later.push({ t: 0.6, fn: () => {
         const x = G.p.x, z = G.p.z;
         G.shock(x, z, 5, 0xffd84a);
