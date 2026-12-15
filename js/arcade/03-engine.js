@@ -1584,6 +1584,8 @@ const ArcGame = {
   /* 異常狀態。控場時間吃 CC_Duration_Multiplier;Boss 免疫硬控,改成減速 */
   status(e, kind, dur, p) {
     const hard = kind === 'freeze' || kind === 'stun' || kind === 'charm' || kind === 'turn';
+    /* 控制抗性(03b-combat.js):每被控一次更難控,滿了免疫 4 秒 */
+    if (hard && typeof ArcCombat !== 'undefined') { dur = ArcCombat.ccDur(this, e, dur); if (dur <= 0) return; }
     if (e.boss && hard) { kind = 'slow'; p = 0.35; dur *= 0.6; }
     const t = dur * (hard || kind === 'slow' ? this.stat('CC_Duration_Multiplier') : 1);
     const cur = e.st[kind];
@@ -1596,6 +1598,14 @@ const ArcGame = {
   damage(e, amt, o) {
     if (!e || e.hp <= 0 || e.spawn > 0) return 0;
     o = o || {};
+    /* 屬性弱點、韌性條、流派機制(03b-combat.js):先決定這一下算哪一招、什麼屬性;
+       塔羅會在這裡把一下拆成好幾段 */
+    const CB = typeof ArcCombat !== 'undefined' ? ArcCombat : null;
+    if (CB) {
+      o = CB.prep(this, e, o);
+      const seg = CB.split(this, e, amt, o);
+      if (seg != null) return seg;
+    }
     let v = amt;
     if (o.elem !== 'true') {
       v *= this.stat('Base_Attack_Multiplier') + (this.opt.school === 'rune' ? this.goldPower() : 0)
@@ -1611,17 +1621,19 @@ const ArcGame = {
     if (o.src == null || o.src === 'card') v *= this.boostK('dmg');
     /* 潮濕(占星水象):火、雷 +30% */
     if (e.st.wet && e.st.wet.t > 0 && (o.elem === 'fire' || o.elem === 'thunder')) v *= 1 + e.st.wet.p;
+    if (CB) v = CB.mul(this, e, v, o);
     for (const R of this.relics) {
       const h = ArcRelicFx[R.def.id];
       if (h && h.dmgMod && o.src !== 'relic') v = h.dmgMod(this, R, v, e, o);
     }
     if (o.elem === 'phys' && e.armor) v = Math.max(1, v - e.armor);
-    v = Math.max(1, Math.round(v));
+    if (CB) v = CB.absorb(this, e, v, o);
+    v = Math.max(o._absorbed ? 0 : 1, Math.round(v));
     e.hp -= v;
     e.flash = 0.12;
-    ArcUI.dmgNum(e.x, e.z, v, crit, o.elem);
+    ArcUI.dmgNum(e.x, e.z, v, crit || !!o.segCrit, o.elem, o._tag);
     const info = { amt: v, crit, elem: o.elem, src: o.src || 'card', card: o.card };
-    if (info.src === 'card') {
+    if (info.src === 'card' && !o.noEnergy) {
       this.p.energy = Math.min(this.stat('Energy_Max'), this.p.energy + ARC_ENERGY.hit);
     }
     this._lastHitSrc = info.src;
@@ -1630,6 +1642,7 @@ const ArcGame = {
       for (const zz of this.zones) if (!zz.relic && Math.hypot(e.x - zz.x, e.z - zz.z) < zz.r + e.r) zz.dmgSum += v;
     }
     this.emit('onHit', e, info);
+    if (CB) CB.after(this, e, v, o);
     if (e.boss) ArcUI.bossBar(e);
     if (e.hp <= 0) this.kill(e);
     return v;

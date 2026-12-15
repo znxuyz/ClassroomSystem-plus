@@ -14,19 +14,32 @@ function arcDot(G, e, dmg, n, iv, o) {
   }
 }
 
-/* 天干地支「五行相生」:這次的五行是上一次生出來的 → 傷害 +25% */
+/* 天干地支「五行相生」連擊(12/15 改):
+   · 這次的五行剛好是上一次「生」出來的(木→火→土→金→水→木)→ 連擊 +1,接下一招的時間 4 秒
+   · 出同一個五行 → 連擊不變,接下一招的時間 3 秒
+   · 出其他五行、或時間到 → 連擊歸零
+   · 辰戌丑未(四庫土)不看五行,一定 +1,也不改變「下一個該出什麼」
+   每 1 連擊傷害 +4%(五行輪盤 +5%),最多算 25 連擊;傷害加成算在 03b-combat.js 的 ArcCombat.mul */
+const GZ_WILD = ['dragon', 'dog', 'ox', 'goat'];
 function gzFlow(G, c) {
   const cat = c.kind === 'combo' ? c.def.el : c.def.cat;
-  const prev = G._gzLast;
-  G._gzLast = cat;
-  c.wx = cat; c.prevWx = prev;
-  if (!cat || !prev || ARC_WUXING_NEXT[prev] !== cat) { G._gzChain = 0; return false; }
+  const alive = G._gzUntil != null && G.time <= G._gzUntil;
+  const prev = alive ? G._gzLast : null;
+  c.wx = cat; c.prevWx = G._gzLast;
+  let chain = alive ? (G._gzChain || 0) : 0;
+  const wild = c.kind !== 'combo' && GZ_WILD.includes(c.def.id);
+  let flow = false;
+  if (wild) { chain++; flow = true; if (!prev) G._gzLast = cat; G._gzUntil = G.time + 4; }
+  else if (cat && prev && ARC_WUXING_NEXT[prev] === cat) { chain++; flow = true; G._gzLast = cat; G._gzUntil = G.time + 4; }
+  else if (cat && prev === cat) { G._gzLast = cat; G._gzUntil = G.time + 3; }
+  else { chain = 0; G._gzLast = cat; G._gzUntil = G.time + 4; }
+  G._gzChain = chain;
+  if (!flow) return false;
   c.flow = true;
-  G._gzChain = (G._gzChain || 0) + 1;
   if (G.run) G.run.flow = (G.run.flow || 0) + 1;
-  G.addBoost({ dmg: G.ownedRelic('gzWheel') ? 1.4 : 1.25 });
-  G.ringMark(G.p.x, G.p.z, 1.3, ARC_GANZHI_CATS[cat].color, 0.6);
-  G.puff(G.p.x, G.p.z, ARC_GANZHI_CATS[cat].color, 1.4);
+  const col = ARC_GANZHI_CATS[cat] ? ARC_GANZHI_CATS[cat].color : 0xd8b060;
+  G.ringMark(G.p.x, G.p.z, 1.3, col, 0.6);
+  G.puff(G.p.x, G.p.z, col, 1.4);
   return true;
 }
 
@@ -661,7 +674,7 @@ const alSingleCat = c => c.kind === 'single' ? c.def.cat : (c.def.st || null);
 
 Object.assign(ArcRelicFx, {
   /* ═══ 天干地支・固定 ═══ */
-  gzWheel: {},                                   // 效果寫在 gzFlow 裡
+  gzWheel: {},                                   // 效果寫在 03b-combat.js 的連擊加成裡
   gzKeRing: {
     onCast(G, R, c) {
       if (!c.wx || !c.prevWx || GZ_KE[c.wx] !== c.prevWx) return;

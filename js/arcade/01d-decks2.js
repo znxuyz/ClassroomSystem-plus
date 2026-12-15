@@ -33,7 +33,7 @@ const ARC_WUXING_NEXT = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'w
 
 const ARC_GANZHI = [
   /* 十天干 */
-  { id: 'jia',  glyph: '甲', name: '甲木 · 建木',   zh: '建木',   cat: 'wood',  elem: 'phys',    fx: 'gzJia',  dmg: 18,
+  { id: 'jia',  glyph: '甲', name: '甲木 · 建木',   zh: '建木',   cat: 'wood',  elem: 'wind',    fx: 'gzJia',  dmg: 18,
     text: '通天神木從地底一路竄出,前方一排木刺各 18 點' },
   { id: 'yi',   glyph: '乙', name: '乙木 · 纏龍藤', zh: '纏龍藤', cat: 'wood',  elem: 'poison',  fx: 'gzYi',
     text: '鎖定處長出藤蔓 3 秒:每 0.5 秒 5 點,纏住的怪減速 50%' },
@@ -54,11 +54,11 @@ const ARC_GANZHI = [
   { id: 'gui',  glyph: '癸', name: '癸水 · 甘霖',   zh: '甘霖',   cat: 'water', elem: 'water',   fx: 'gzGui',
     text: '鎖定處降下甘霖 4 秒:每 0.5 秒 4 點、潮濕減速 30%;自己回 6 血' },
   /* 十二地支(生肖) */
-  { id: 'rat',     glyph: '子', name: '子水 · 靈鼠', zh: '靈鼠', cat: 'water', elem: 'phys',    fx: 'gzRat',     dmg: 8,
+  { id: 'rat',     glyph: '子', name: '子水 · 靈鼠', zh: '靈鼠', cat: 'water', elem: 'water',   fx: 'gzRat',     dmg: 8,
     text: '放出 3 隻追蹤靈鼠各 8 點,咬中 25% 叼回 1 枚金幣' },
   { id: 'ox',      glyph: '丑', name: '丑土 · 鐵牛', zh: '鐵牛', cat: 'earth', elem: 'phys',    fx: 'gzOx',      dmg: 24,
     text: '鐵牛衝鋒 5 格,撞到的怪 24 點並撞飛' },
-  { id: 'tiger',   glyph: '寅', name: '寅木 · 嘯虎', zh: '嘯虎', cat: 'wood',  elem: 'phys',    fx: 'gzTiger',   dmg: 20,
+  { id: 'tiger',   glyph: '寅', name: '寅木 · 嘯虎', zh: '嘯虎', cat: 'wood',  elem: 'wind',    fx: 'gzTiger',   dmg: 20,
     text: '虎嘯:前方扇形 20 點,怪物攻擊力 -25% 3 秒' },
   { id: 'rabbit',  glyph: '卯', name: '卯木 · 月兔', zh: '月兔', cat: 'wood',  elem: 'none',    fx: 'gzRabbit',
     text: '往後跳 3.5 格,原地留下月兔替身吸引怪物 2.5 秒' },
@@ -230,16 +230,16 @@ const ARC_ALCHEMY_COMBOS = [
 ];
 
 ARC_DECKS.ganzhi = { cats: ARC_GANZHI_CATS, cards: ARC_GANZHI, combos: ARC_GANZHI_COMBOS, title: '干支組合表',
-  hint: '天干五合、地支六合是 2 張的組合技;三合局(三張地支)和三奇(三張天干)是大招。照「木→火→土→金→水」的順序施法,五行相生傷害 +25%。' };
+  hint: '天干五合、地支六合是 2 張的組合技;三合局(三張地支)和三奇(三張天干)是大招。照「木→火→土→金→水」的順序施法,連擊 +1(手上下一個五行的牌會發亮);出同一個五行維持連擊,出其他的歸零。每 1 連擊傷害 +4%(最多 25 連擊);辰戌丑未四張「四庫土」不看五行,一定 +1。' };
 ARC_DECKS.alchemy = { cats: ARC_ALCHEMY_CATS, cards: ARC_ALCHEMY, combos: ARC_ALCHEMY_COMBOS, title: '煉金配方表',
-  hint: '相鄰的兩種金屬可以嬗變;同一階段任 2 道工序是反應,3 道是大成;硫 + 汞 + 鹽是賢者之石,鉛 + 金 + 投射是大業,硫 + 汞 + 結合是化學婚禮。' };
+  hint: '相鄰的兩種金屬可以嬗變;同一階段任 2 道工序是反應,3 道是大成;硫 + 汞 + 鹽是賢者之石,鉛 + 金 + 投射是大業,硫 + 汞 + 結合是化學婚禮。每張牌會疊燃燒、中毒或腐蝕(牌上寫著疊幾層,腐蝕讓怪受到的傷害變多);2 張的組合技引爆其中一種,大招引爆全部並傳染給附近的怪。' };
 
 ARC_SCHOOLS.push(
   { id: 'ganzhi', name: '天干地支', icon: '甲', ready: true,
-    blurb: '十天干的上古神術、十二生肖的召喚;照五行相生的順序出牌,越打越強。',
+    blurb: '十天干的上古神術、十二生肖的召喚;照五行相生的順序出牌累積連擊,越打越強。',
     unlock: null },
   { id: 'alchemy', name: '煉金術', icon: '☿︎', ready: true,
-    blurb: '硫、汞、鹽與七種金屬,經過黑白黃紅四道工序,最後煉成賢者之石。',
+    blurb: '硫、汞、鹽與七種金屬。疊燃燒、中毒、腐蝕,再用組合技一口氣引爆。',
     unlock: null }
 );
 
@@ -271,7 +271,7 @@ Object.assign(ARC_RELIC_SMOD, {
 ARC_RELICS.push(
   /* ── 天干地支・固定 ── */
   { id: 'gzWheel',     code: '天干地_FIX_1',  pool: 'ganzhi', rarity: 3, icon: '☸️', name: '五行輪盤',
-    text: '五行相生的加成從 +25% 變成 +40%' },
+    text: '五行連擊的加成從每連擊 +4% 變成 +5%' },
   { id: 'gzKeRing',    code: '天干地_FIX_2',  pool: 'ganzhi', rarity: 2, icon: '⭕', name: '相剋玉環',
     text: '這次的五行剋上一次的(木剋土、土剋水、水剋火、火剋金、金剋木),對最近的怪追加 18 點' },
   { id: 'gzSeed',      code: '天干地_FIX_3',  pool: 'ganzhi', rarity: 2, icon: '🌱', name: '建木種子',

@@ -1175,3 +1175,129 @@ body.arc-open { overflow: hidden; }
 
 /* 成就頁的分類(學園 / 遊戲大廳):跟守護獸系列同一種分段切換,只有兩格 */
 .ach-cat-tabs { display: grid; grid-template-columns: repeat(2, 1fr); max-width: 360px; margin-bottom: 14px; border-radius: var(--r-pill); }
+
+/* ───────── 戰鬥第二層(12/15):屬性、韌性條、狀態、流派狀態列 ─────────
+   規則在 js/arcade/03b-combat.js,畫面在 05b-ui-combat.js。
+   怪頭上的標籤很小、半透明,一眼只要看到「條還剩多少」和「它怕什麼」。 */
+.arc-num.is-weak { font-size: 20px; color: #ffe066; }
+.arc-num.is-resist { font-size: 13px; color: var(--arc-muted); }
+.arc-num.is-shield { font-size: 13px; color: var(--arc-shield); }
+.arc-num.is-dot { font-size: 12px; opacity: 0.85; }
+.arc-num.is-info { font-size: 14px; color: var(--arc-ink); }
+.arc-num.is-break { font-size: 22px; color: #ffe066; letter-spacing: 1px; }
+.arc-num.e-wind { color: #a8f0c8; }
+.arc-num.e-water { color: #8ccaff; }
+.arc-num.e-poison { color: #c0e070; }
+
+.arc-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.arc-tag {
+  position: absolute; left: 0; top: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 44px;
+  font-size: 10px; line-height: 1.2;
+  color: var(--arc-ink);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.arc-tag.is-elite { min-width: 60px; }
+.arc-tag.is-boss { min-width: 96px; }
+.arc-tag-aff { display: flex; gap: 2px; }
+.arc-tag-aff span {
+  padding: 0 4px; border-radius: var(--r-pill);
+  background: rgba(255, 208, 96, 0.9); color: #14101e; font-weight: 700; text-shadow: none;
+}
+.arc-tag-aff span.is-hot { background: #e0e8ff; }
+.arc-tag-bar {
+  position: relative; align-self: stretch;
+  height: 4px; border-radius: var(--r-pill);
+  background: rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.arc-tag-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; }
+.arc-tag-bar.is-tough i { background: #f2f2ff; }
+.arc-tag-bar.is-tough.is-broken i { background: #ffe066; opacity: 0.5; }
+.arc-tag-bar.is-shield i { background: var(--arc-shield); }
+.arc-tag-bar.is-charge i { background: var(--arc-hp); }
+.arc-tag-bar em { display: none; }
+.arc-tag-bar.is-broken, .arc-tag-bar.is-charge { height: 12px; }
+.arc-tag-bar.is-broken em, .arc-tag-bar.is-charge em {
+  display: block; position: relative;
+  font-style: normal; font-weight: 700; font-size: 10px; line-height: 12px; text-align: center;
+}
+.arc-tag-row { display: flex; gap: 2px; align-items: center; }
+.arc-el {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 14px; height: 14px; padding: 0 2px;
+  border-radius: var(--r-pill);
+  font-size: 10px; font-weight: 700; color: #14101e; text-shadow: none;
+  background: #e8e0ff;
+}
+.arc-el.is-res { background: rgba(80, 76, 100, 0.9); color: var(--arc-muted); }
+.e-phys.arc-el, .arc-card-el.e-phys { background: #d8d0c0; }
+.e-fire.arc-el, .arc-card-el.e-fire { background: #ff8a4a; }
+.e-ice.arc-el, .arc-card-el.e-ice { background: #8fd8ff; }
+.e-thunder.arc-el, .arc-card-el.e-thunder { background: #ffd84a; }
+.e-wind.arc-el, .arc-card-el.e-wind { background: #8fe0b0; }
+.e-water.arc-el, .arc-card-el.e-water { background: #5ab0ff; }
+.e-poison.arc-el, .arc-card-el.e-poison { background: #a0d050; }
+.e-holy.arc-el, .arc-card-el.e-holy { background: #fff0a0; }
+.e-dark.arc-el, .arc-card-el.e-dark { background: #b08aff; }
+.arc-st { font-size: 11px; }
+.arc-st sub { font-size: 10px; font-weight: 700; vertical-align: baseline; margin-left: 1px; }
+.arc-st.is-imm { color: var(--arc-shield); font-weight: 700; }
+
+/* 牌上的屬性(右上角)與段數 / 疊層 */
+.arc-card-el {
+  position: absolute; top: 4px; right: 4px;
+  min-width: 16px; height: 16px; padding: 0 2px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-pill);
+  font-size: 10px; font-weight: 700; color: #14101e;
+  background: #e8e0ff;
+}
+.arc-card-el.is-rand { background: linear-gradient(135deg, #ff8a4a, #8fd8ff 50%, #b08aff); }
+.arc-card-mech { font-size: 10px; color: var(--arc-gold); margin-bottom: 14px; }
+.arc-card.is-next { border-color: var(--arc-accent); box-shadow: 0 0 0 2px var(--arc-accent), 0 0 18px rgba(127, 224, 240, 0.55); }
+.arc-card.is-keep { border-color: rgba(127, 224, 240, 0.5); }
+.arc-card.is-sel.is-next { box-shadow: 0 0 0 2px var(--arc-gold), 0 0 18px rgba(127, 224, 240, 0.55); }
+
+/* 左上角的流派狀態列 */
+.arc-school {
+  position: relative;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 6px; padding: 6px 8px 8px;
+  border-radius: var(--r-tile);
+  background: var(--arc-panel);
+  border: 1px solid var(--arc-line);
+  font-size: 12px;
+  overflow: hidden;
+}
+.arc-school small { font-size: 11px; color: var(--arc-muted); }
+.arc-school-k strong { font-size: 16px; color: var(--arc-gold); }
+.arc-school-time { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--arc-accent); }
+.arc-wx { padding: 0 6px; border-radius: var(--r-pill); color: #14101e; font-weight: 700; }
+.wx-wood { background: #6fd08a; }
+.wx-fire { background: #ff7a4a; }
+.wx-earth { background: #d8b060; }
+.wx-metal { background: #e6e6f2; }
+.wx-water { background: #5ab0ff; }
+.arc-yao { font-size: 18px; line-height: 1; color: rgba(255, 255, 255, 0.25); }
+.arc-yao.on.is-yang { color: #ffd84a; }
+.arc-yao.on.is-yin { color: #8fd8ff; }
+.arc-heat { position: relative; flex: 1 1 80px; height: 8px; border-radius: var(--r-pill); background: rgba(0, 0, 0, 0.5); overflow: hidden; }
+.arc-heat i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffb070, #ff5a3a); }
+.arc-heat.is-lock i { background: var(--arc-muted); }
+.arc-heat em { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.6); }
+.arc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--arc-line); }
+.arc-dot.on { background: var(--arc-gold); }
+
+/* 選流派:這一層 Boss 的相性 */
+.arc-aff { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: var(--r-pill); }
+.arc-aff.is-good { background: rgba(111, 208, 138, 0.25); color: #9fe8b0; }
+.arc-aff.is-bad { background: rgba(224, 85, 106, 0.25); color: #ffb0bc; }
+
+@media (max-width: 760px) {
+  .arc-card-mech { display: none; }
+  .arc-card-el { top: 2px; right: 2px; min-width: 14px; height: 14px; }
+  .arc-tag { font-size: 10px; }
+}
