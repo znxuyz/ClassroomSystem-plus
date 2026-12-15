@@ -307,7 +307,6 @@ const ArcCombat = {
     o._cx = cx;
     const sw = o.card && ARC_ELEM_SWAP[o.card];
     if (sw && (o.elem || 'phys') === sw.from) o.elem = sw.to;
-    else if (cx && cx.elem && o.elem !== 'true') o.elem = cx.elem;
     return o;
   },
 
