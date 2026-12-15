@@ -34,7 +34,7 @@ const ARC_WUXING_NEXT = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'w
 const ARC_GANZHI = [
   /* 十天干 */
   { id: 'jia',  glyph: '甲', name: '甲木 · 建木',   zh: '建木',   cat: 'wood',  elem: 'wind',    fx: 'gzJia',  dmg: 18,
-    text: '通天神木從地底一路竄出,前方一排木刺各 18 點' },
+    text: '通天神木從地底一路竄出,前方一排木刺各 18 點;照相生順序打出時多 2 根' },
   { id: 'yi',   glyph: '乙', name: '乙木 · 纏龍藤', zh: '纏龍藤', cat: 'wood',  elem: 'poison',  fx: 'gzYi',
     text: '鎖定處長出藤蔓 3 秒:每 0.5 秒 5 點,纏住的怪減速 50%' },
   { id: 'bing', glyph: '丙', name: '丙火 · 金烏',   zh: '金烏',   cat: 'fire',  elem: 'fire',    fx: 'gzBing', dmg: 24,
@@ -59,11 +59,11 @@ const ARC_GANZHI = [
   { id: 'ox',      glyph: '丑', name: '丑土 · 鐵牛', zh: '鐵牛', cat: 'earth', elem: 'phys',    fx: 'gzOx',      dmg: 24,
     text: '鐵牛衝鋒 5 格,撞到的怪 24 點並撞飛' },
   { id: 'tiger',   glyph: '寅', name: '寅木 · 嘯虎', zh: '嘯虎', cat: 'wood',  elem: 'wind',    fx: 'gzTiger',   dmg: 20,
-    text: '虎嘯:前方扇形 20 點,怪物攻擊力 -25% 3 秒' },
+    text: '虎嘯:前方扇形 20 點(每 1 連擊 +1,最多 +20),怪物攻擊力 -25% 3 秒' },
   { id: 'rabbit',  glyph: '卯', name: '卯木 · 月兔', zh: '月兔', cat: 'wood',  elem: 'none',    fx: 'gzRabbit',
-    text: '往後跳 3.5 格,原地留下月兔替身吸引怪物 2.5 秒' },
+    text: '往後跳 3.5 格,原地留下月兔替身吸引怪物 2.5 秒;替身在場時連擊倒數停住' },
   { id: 'dragon',  glyph: '辰', name: '辰土 · 蒼龍', zh: '蒼龍', cat: 'earth', elem: 'thunder', fx: 'gzDragon',  dmg: 24,
-    text: '蒼龍穿陣:巨大穿透雷龍 24 點' },
+    text: '蒼龍穿陣:巨大穿透雷龍 24 點;連擊 10 以上變成兩條龍' },
   { id: 'snake',   glyph: '巳', name: '巳火 · 騰蛇', zh: '騰蛇', cat: 'fire',  elem: 'poison',  fx: 'gzSnake',   dmg: 10,
     text: '追蹤騰蛇 10 點,再疊 3 層中毒' },
   { id: 'horse',   glyph: '午', name: '午火 · 天馬', zh: '天馬', cat: 'fire',  elem: 'fire',    fx: 'gzHorse',   dmg: 16,
@@ -73,9 +73,9 @@ const ARC_GANZHI = [
   { id: 'monkey',  glyph: '申', name: '申金 · 靈猴', zh: '靈猴', cat: 'metal', elem: 'phys',    fx: 'gzMonkey',  dmg: 8,
     text: '拔毛變出分身 3 秒吸引怪物,分身丟出 3 顆仙桃各 8 點' },
   { id: 'rooster', glyph: '酉', name: '酉金 · 金雞', zh: '金雞', cat: 'metal', elem: 'holy',    fx: 'gzRooster', dmg: 10,
-    text: '金雞報曉:身邊 3 格內 10 點,全部暈眩 0.8 秒' },
+    text: '金雞報曉:連擊判定時間 +3 秒;身邊 3 格內 10 點,全部暈眩 0.8 秒' },
   { id: 'dog',     glyph: '戌', name: '戌土 · 天狗', zh: '天狗', cat: 'earth', elem: 'dark',    fx: 'gzDog',     dmg: 20,
-    text: '天狗追咬 20 點並易傷 +20% 3 秒;咬痕在這隻怪下次挨打時炸開 18 點(3 秒沒挨打也會炸)' },
+    text: '天狗追咬 20 點並易傷 +20% 3 秒;咬痕在這隻怪下次挨打時炸開 18 點(每 1 連擊 +1 點、範圍變大;3 秒沒挨打也會炸)' },
   { id: 'pig',     glyph: '亥', name: '亥水 · 福豬', zh: '福豬', cat: 'water', elem: 'none',    fx: 'gzPig',
     text: '福豬護體:得 18 護盾,Armor +2 4 秒' }
 ];
@@ -140,12 +140,12 @@ const ARC_ALCHEMY = [
   { id: 'azoth',  glyph: '汞', name: 'Azoth · 汞',     zh: '靈汞',   cat: 'prima', elem: 'water', fx: 'alAzoth',  dmg: 10,
     text: '三發高速汞珠各 10 點,每發可再穿 1 隻' },
   { id: 'salt',   glyph: '鹽', name: 'Salt · 鹽',      zh: '結晶鹽', cat: 'prima', elem: 'phys',  fx: 'alSalt',
-    text: '鹽晶護殼:得 14 護盾,身邊 2 格鹽圈 3 秒讓怪減速 40%' },
+    text: '鹽晶護殼:得 14 護盾,身邊 2 格鹽圈 3 秒讓怪減速 40%,圈裡的怪持續傷害每秒延長 1 秒' },
   /* 七金屬(對應七曜) */
   { id: 'lead',   glyph: '♄︎', name: 'Lead · 鉛',      zh: '沉鉛', cat: 'metal', elem: 'phys',  fx: 'alLead',   dmg: 18,
     text: '慢速大鉛球 18 點並減速 50% 3 秒,撞到牆會彈回來 2 次(每彈一次可以再打同一隻)' },
   { id: 'tin',    glyph: '♃︎', name: 'Tin · 錫',       zh: '錫盾', cat: 'metal', elem: 'none',  fx: 'alTin',
-    text: '得 16 護盾,下一招範圍 +30%' },
+    text: '得 16 護盾;下一次引爆範圍 +50%,兩張組合技引爆也會傳染' },
   { id: 'iron',   glyph: '♂︎', name: 'Iron · 鐵',      zh: '鐵屑', cat: 'metal', elem: 'phys',  fx: 'alIron',   dmg: 7,
     text: '鐵屑霰彈:前方 7 發各 7 點' },
   { id: 'copper', glyph: '♀︎', name: 'Copper · 銅',    zh: '赤銅', cat: 'metal', elem: 'holy',  fx: 'alCopper',
@@ -165,7 +165,7 @@ const ARC_ALCHEMY = [
     text: '腐化黑霧彈 8 點,再疊 3 層中毒' },
   /* 白化 Albedo */
   { id: 'separate', glyph: '離', name: 'Separation · 分離',   zh: '分離', cat: 'albedo', elem: 'wind',  fx: 'alSeparate', dmg: 8,
-    text: '3 格內的怪 8 點並全部彈開' },
+    text: '3 格內的怪 8 點並全部彈開;彈開前層數最多的那隻,把每種層數的一半分給其他怪' },
   { id: 'distill',  glyph: '餾', name: 'Distillation · 蒸餾', zh: '蒸餾', cat: 'albedo', elem: 'water', fx: 'alDistill',  dmg: 10,
     text: '蒸氣噴發:2.5 格內 10 點並潮濕;自己回 6 血' },
   { id: 'sublime',  glyph: '昇', name: 'Sublimation · 昇華',  zh: '昇華', cat: 'albedo', elem: 'wind',  fx: 'alSublime',  dmg: 12,
@@ -176,12 +176,12 @@ const ARC_ALCHEMY = [
   { id: 'ferment',  glyph: '酵', name: 'Fermentation · 發酵', zh: '發酵', cat: 'citrin', elem: 'poison', fx: 'alFerment',
     text: '鎖定處發酵泡泡 3 秒:越脹越大,每 0.5 秒 6 點' },
   { id: 'coagulate',glyph: '凝', name: 'Coagulation · 凝結',  zh: '凝結', cat: 'citrin', elem: 'phys', fx: 'alCoagulate', dmg: 8,
-    text: '鎖定處 2 格凝固 8 點,全部暈眩 1.2 秒' },
+    text: '鎖定處 2 格凝固 8 點,全部暈眩 1.2 秒;被凝固的怪下一次被引爆 ×1.5' },
   /* 紅化 Rubedo */
   { id: 'fixate',   glyph: '固', name: 'Fixation · 固定',     zh: '固定', cat: 'rubedo', elem: 'none', fx: 'alFixate',
-    text: '3 格內的怪被定在原地(減速 90%)2 秒;自己 Armor +3 3 秒' },
+    text: '3 格內的怪被定在原地(減速 90%)2 秒,期間身上的持續傷害不會倒數;自己 Armor +3 3 秒' },
   { id: 'multiply', glyph: '殖', name: 'Multiplication · 增殖', zh: '增殖', cat: 'rubedo', elem: 'holy', fx: 'alMultiply', dmg: 10,
-    text: '一顆紅丹 10 點,打中或飛到盡頭裂成 4 顆追蹤小紅丹,各 9 點' },
+    text: '一顆紅丹 10 點,打中或飛到盡頭裂成 4 顆追蹤小紅丹各 9 點;打中的怪層數 ×1.5,小紅丹每打中一隻再疊 1 層' },
   { id: 'project',  glyph: '投', name: 'Projection · 投射',   zh: '投射', cat: 'rubedo', elem: 'fire', fx: 'alProject', dmg: 34,
     text: '二段:紅色酊劑穿透 34 點,落點炸開 12 點 → 0.35 秒後同一點噴出火柱 14 點並推開' }
 ];
