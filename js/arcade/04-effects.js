@@ -640,29 +640,31 @@ const ArcRelicFx = {
       G.damage(e, 22, { elem: 'true', src: 'relic' });
     }
   },
+  /* 12/15 改:跟著擊破、超擊破走 */
   stag: {
-    onHit(G, R, e, i) {
-      if (!i.crit || i.src !== 'card') return;
-      G.bolt(e.x, e.z - 0.01, e.x, e.z, ARC_ELEM_COLOR.thunder);
-      G.shock(e.x, e.z, 1, ARC_ELEM_COLOR.thunder);
-      G.damage(e, 16, { elem: 'thunder', src: 'relic', noCrit: true });
+    onBreak(G, R, e) {
+      const x = e.x, z = e.z;
+      for (let k = 0; k < 3; k++) {
+        G.later.push({ t: 0.12 + k * 0.12, fn: () => {
+          const near = G.enemies.filter(o => o.spawn <= 0 && o.hp > 0 && Math.hypot(o.x - x, o.z - z) < 4 + o.r);
+          const t = near.indexOf(e) >= 0 && k === 0 ? e : (near.length ? near[k % near.length] : null);
+          if (!t) return;
+          G.bolt(t.x, t.z - 0.01, t.x, t.z, ARC_ELEM_COLOR.thunder);
+          G.shock(t.x, t.z, 1, ARC_ELEM_COLOR.thunder);
+          G.damage(t, 16, { elem: 'thunder', src: 'relic', noCrit: true });
+        } });
+      }
     }
   },
   warBanner: {
-    onCast(G, R, c) {
-      if (!(c.kind === 'combo' && c.def.ult)) return;
-      const grp = 'banner' + G.time;
-      for (let i = 0; i < 3; i++) G.orbitAdd({ group: grp, rad: 1.3, speed: 2, life: 4, blocks: true, color: 0xffe0a0, size: 0.7 });
+    onSuper(G, R) {
+      G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 5);
+      ArcUI.refresh && ArcUI.refresh();
+      if (G.orbit.filter(o => o.group === 'warBanner' && !o.dead).length >= 3) return;
+      G.orbitAdd({ group: 'warBanner', rad: 1.3, speed: 2, life: 6, blocks: true, color: 0xffe0a0, size: 0.7 });
     }
   },
-  raven: {
-    onHit(G, R, e, i) {
-      if (i.src !== 'card' || !(e.elite || e.boss)) return;
-      if ((e._raven || -9) > G.time - 1) return;
-      e._raven = G.time;
-      G.later.push({ t: 0.2, fn: () => { if (e.hp > 0) { G.puff(e.x, e.z, 0x302040, 1.6); G.damage(e, 18, { elem: 'dark', src: 'relic' }); } } });
-    }
-  },
+  raven: {},                                    // 效果寫在 03b-combat.js 的削韌裡(精英、Boss 削韌 +50%)
   cornucopia: {
     onHit(G, R, e, i) {
       if (!ARC_FEHU.includes(i.card)) return;

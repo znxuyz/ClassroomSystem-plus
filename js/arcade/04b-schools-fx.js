@@ -869,17 +869,9 @@ Object.assign(ArcRelicFx, {
       return v;
     }
   },
-  lionFang: {
-    dmgMod(G, R, v) { return G.p.hp > G.stat('Max_HP') * 0.7 ? v * 1.15 : v; },
-    hurtMod(G, R, v) { return G.p.hp < G.stat('Max_HP') * 0.3 ? v * 0.9 : v; }
-  },
-  scales: {
-    dmgMod(G, R, v, e) { return e.hp >= e.maxHp ? v * 1.2 : v; },
-    onHit(G, R, e, i) {
-      if (i.src === 'relic' || e.hp <= 0 || e.hp > e.maxHp * 0.2) return;
-      G.damage(e, 15, { elem: 'holy', src: 'relic' });
-    }
-  },
+  /* 12/15 改:兩件都跟著段數走,效果寫在 03b-combat.js 的擲段數 */
+  lionFang: {},
+  scales: {},
   towerStone: {
     init(G, R) { R.st.cd = 0; },
     tick(G, R, dt) { R.st.cd -= dt; },
@@ -965,15 +957,7 @@ Object.assign(ArcRelicFx, {
       R.mod = inField ? { Armor: 6 } : null;
     }
   },
-  wuji: {
-    init(G, R) { R.st.cd = 0; },
-    tick(G, R, dt) { R.st.cd -= dt; },
-    onCast(G, R, c) {
-      if (c.kind !== 'combo' || !c.def.ult || R.st.cd > 0) return;
-      R.st.cd = 10;
-      G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 8);
-    }
-  },
+  wuji: {},                                     // 效果寫在 03b-combat.js 的 explodeHex(成卦回 10 能量)
   cuplots: {
     onCast(G, R, c) {
       if (c.kind !== 'combo' || G.firstCombo) return;
@@ -1061,14 +1045,7 @@ Object.assign(ArcRelicFx, {
       G.puff(G.p.x, G.p.z, 0xd0e0ff, 1.6);
     }
   },
-  cometBow: {
-    init(G, R) { R.st.n = 0; },
-    onCast(G, R, c) {
-      if (++R.st.n < 5) return;
-      R.st.n = 0;
-      arcRelicShot(G, { ang: c.aim, dmg: 30, color: 0xa0e0ff, pierce: 4, speed: 18, size: 0.9 });
-    }
-  },
+  cometBow: {},                                 // 效果寫在 03b-combat.js 的 astroCast(追加攻擊穿透)
   gravCore: {
     onHit(G, R, e, i) {
       if (i.src === 'relic' || (e._grav || -9) > G.time - 1) return;
