@@ -1,0 +1,875 @@
+[
+ {
+  "code": "Y1-01",
+  "month": "第 1 年 1 月",
+  "name": "生肖瑞獸",
+  "style": "水墨",
+  "model": "Niji 8",
+  "dual": "覺醒",
+  "hiddenNote": "傳說中貓被老鼠騙了、睡過頭錯過渡河比賽，所以十二生肖裡沒有貓。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y1-01-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "靈鼠",
+    "zh": "捧著金色稻穀的小老鼠",
+    "prompt": "a small clever spirit rat with a long curling tail tipped in gold, sitting upright and holding a single glowing golden grain of rice in its tiny front paws, bright curious eyes, a wisp of auspicious cloud beneath it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "002",
+    "code": "Y1-01-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "耕牛",
+    "zh": "站在梯田水裡的溫和老牛",
+    "prompt": "a gentle sturdy spirit ox with crescent horns and a red silk ribbon around its neck, standing calmly in shallow terraced paddy water, warm breath steaming in the cool morning air, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "003",
+    "code": "Y1-01-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "山虎",
+    "zh": "從竹林走出來的小老虎",
+    "prompt": "a young striped spirit tiger cub with oversized paws stepping out of tall bamboo, the stripes on its forehead forming a faint auspicious pattern, brave alert expression, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "004",
+    "code": "Y1-01-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "玉兔",
+    "zh": "坐在青苔石上的白兔",
+    "prompt": "a white spirit rabbit with long ears and jade-green eyes sitting on a mossy rock, a few plum blossom petals drifting past, fur painted in soft dry-brush strokes, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "005",
+    "code": "Y1-01-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雲龍",
+    "zh": "抱著龍珠的小龍",
+    "prompt": "a small young azure dragon with flowing whiskers curling playfully through a single swirl of cloud, tiny coral-like horns, holding a shining pearl in one claw, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "006",
+    "code": "Y1-01-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "青蛇",
+    "zh": "盤在蓮花上的青蛇",
+    "prompt": "a slender jade-green spirit snake coiled gracefully around a blooming lotus stem, scales shimmering with faint gold, calm wise gaze, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "007",
+    "code": "Y1-01-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "駿馬",
+    "zh": "奔跑中的棗紅馬",
+    "prompt": "a spirited chestnut horse galloping in mid-stride, hooves barely touching a thin line of mist, long mane flowing in sweeping wet brush strokes, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "008",
+    "code": "Y1-01-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "祥羊",
+    "zh": "山坡上掛著銅鈴的白羊",
+    "prompt": "a fluffy white spirit goat with spiral horns standing on a soft grassy hilltop, a small brass bell on its red collar, gentle peaceful smile, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "009",
+    "code": "Y1-01-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "靈猴",
+    "zh": "倒掛在松枝上拿著桃子的猴子",
+    "prompt": "a nimble golden-furred spirit monkey hanging by its tail from a gnarled pine branch, holding a ripe pink peach, mischievous playful grin, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "010",
+    "code": "Y1-01-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "金雞",
+    "zh": "抬頭準備啼叫的公雞",
+    "prompt": "a proud spirit rooster with a crimson comb and long iridescent tail feathers in gold and teal, standing on a garden stone and lifting its head to crow, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "011",
+    "code": "Y1-01-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "守犬",
+    "zh": "坐在紅木門邊守家的狗",
+    "prompt": "a loyal spirit dog with a fluffy curled tail sitting upright beside a red wooden courtyard gate, ears perked, kind watchful eyes, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "012",
+    "code": "Y1-01-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "福豬",
+    "zh": "睡在牡丹花瓣上的小豬",
+    "prompt": "a round cheerful spirit piglet with rosy cheeks napping on a bed of fallen peony petals, a tiny golden coin charm on a red string around its neck, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "013",
+    "code": "Y1-01-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "鼠牛渡河",
+    "zh": "老鼠坐在牛頭上渡河（生肖賽跑的傳說）",
+    "prompt": "the zodiac race legend: a tiny clever rat riding on the head of a big kind ox as it wades across a wide misty river, gentle ripples, distant mountains in layered ink, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "014",
+    "code": "Y1-01-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "虎嘯山崖",
+    "zh": "站在雲海懸崖上怒吼的老虎",
+    "prompt": "a majestic tiger standing on a cliff edge above a sea of clouds, mouth open in a mighty roar, wind bending the pine trees, energetic ink splashes, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "015",
+    "code": "Y1-01-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "玉兔搗藥",
+    "zh": "月亮上桂花樹下搗藥的玉兔",
+    "prompt": "the jade rabbit on the moon pounding herbal medicine with a wooden pestle in a stone mortar beneath a sacred osmanthus tree, a huge pale full moon behind, softly glowing herbs, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "016",
+    "code": "Y1-01-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "神龍行雨",
+    "zh": "飛過梯田帶來春雨的龍",
+    "prompt": "a long azure dragon flying low over green rice terraces trailing soft rain clouds, tiny farmers in straw hats far below, gentle rain lines in diluted ink, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "017",
+    "code": "Y1-01-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "馬踏飛燕",
+    "zh": "踩著飛燕奔馳的天馬",
+    "prompt": "a bronze-colored celestial horse galloping through the sky with one hoof lightly resting on a flying swallow, perfect dynamic balance, sweeping clouds, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "018",
+    "code": "Y1-01-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "金雞報曉",
+    "zh": "屋脊上迎著日出啼叫的公雞",
+    "prompt": "a golden rooster crowing on the ridge of a traditional tiled roof at dawn, first sunrays bursting over the eaves in vermilion and gold, morning mist over the village below, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "019",
+    "code": "Y1-01-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "三羊開泰",
+    "zh": "三隻羊迎接日出",
+    "prompt": "three white goats standing together on a sunlit mountain slope facing a rising sun, auspicious clouds, plum blossoms in the foreground, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "020",
+    "code": "Y1-01-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "靈猴摘桃",
+    "zh": "在仙桃樹間跳躍的猴子",
+    "prompt": "a clever monkey leaping between the branches of an ancient peach tree heavy with glowing immortal peaches, petals scattering in the air, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "021",
+    "code": "Y1-01-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "福豬聚寶",
+    "zh": "坐在聚寶盆旁的小豬",
+    "prompt": "a happy round pig sitting beside an overflowing bronze treasure bowl filled with gold ingots, coins and pearls, faint golden glow, red paper-cut ornaments hanging above, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "022",
+    "code": "Y1-01-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "雷牛鎮山",
+    "zh": "雷雨中站在山頂的金牛",
+    "prompt": "a colossal golden ox standing firm on a mountain peak during a thunderstorm, lightning striking its horns and branching across the sky, the mountain steady beneath its hooves, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "023",
+    "code": "Y1-01-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "白蛇吐珠",
+    "zh": "從湖中升起吐出明珠的白蛇",
+    "prompt": "a great white serpent rising from a misty lake, offering a radiant moon-white pearl from its mouth, ripples spreading in glowing concentric rings, water lilies shining, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "024",
+    "code": "Y1-01-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "天馬行空",
+    "zh": "長著雲翅膀在星空奔馳的白馬",
+    "prompt": "a white celestial horse with feathery cloud wings galloping across a starry night sky, hooves leaving trails of light, the Milky Way painted in sweeping blue ink, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "025",
+    "code": "Y1-01-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "守歲神犬",
+    "zh": "除夕夜守在村口的神犬",
+    "prompt": "a large guardian dog with flame-like fur sitting at a village gate on New Year's Eve, red lanterns glowing, distant festive fireworks, its eyes shining protectively, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "026",
+    "code": "Y1-01-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "金雞破曉",
+    "zh": "展翅啼叫把黑夜震碎的金雞",
+    "prompt": "a fiery golden rooster with wings spread wide, its crow shattering the darkness of night into shards of morning light, sunrise blazing behind it, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "027",
+    "code": "Y1-01-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "天河競渡",
+    "zh": "十二生肖一起衝向天門",
+    "prompt": "the Great Zodiac Race panorama: the twelve zodiac animals racing across the River of Heaven toward a glowing celestial gate, the dragon soaring above, tiger and horse charging, the rat riding the ox, golden light pouring from the gate, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "028",
+    "code": "Y1-01-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "十二時辰",
+    "zh": "十二生肖環繞巨大日晷",
+    "prompt": "a giant ancient bronze sundial floating among the clouds, the twelve zodiac animals circling it as glowing spirit forms each at its hour position, stars and clouds swirling around, sacred and grand, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "029",
+    "code": "Y1-01-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "麒麟獻瑞",
+    "zh": "踏著蓮花降臨的麒麟",
+    "prompt": "a majestic qilin with dragon scales, deer antlers and a flowing flame-like mane stepping on lotus blossoms across still water, auspicious clouds parting, radiant golden light, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "030",
+    "code": "Y1-01-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "天命金龍",
+    "zh": "平時：盤著龍珠閉目養神｜覺醒：雷火纏身",
+    "prompt": "a magnificent golden imperial dragon coiled serenely around a sacred pearl among swirling clouds, eyes half-closed in calm wisdom, scales rendered in gold leaf and ink, the twelve zodiac animals faintly visible as cloud shapes behind it, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "promptB": "the same golden dragon in its awakened battle form, same pose, same camera angle, same framing and body scale, eyes wide open blazing with golden fire, scales glowing like molten gold, lightning and vermilion flames spiraling around its body, the pearl blazing like a small sun, dark storm clouds torn open, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "?",
+    "code": "Y1-01-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "錯過的貓",
+    "zh": "夜裡坐在河岸，看著比賽結束的天門",
+    "prompt": "a lone elegant cat sitting on a riverbank at night, gazing across the water at the distant glowing celestial gate where the zodiac race has already ended, the twelve zodiac constellations shining in the sky, a single small lantern beside it, starlight reflected in its eyes, quietly hopeful mood, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, traditional Chinese ink wash painting, shuimo, expressive calligraphic brush strokes, restrained mineral color accents of vermilion, gold leaf and azure, xuan rice paper texture, soft misty negative space, museum-quality masterpiece brushwork --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   }
+  ]
+ },
+ {
+  "code": "Y1-02",
+  "month": "第 1 年 2 月",
+  "name": "元宵花燈",
+  "style": "日系二次元",
+  "model": "Niji 8",
+  "dual": "晝夜",
+  "hiddenNote": "元宵節熱鬧散場後，還獨自亮著的那一盞小燈。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y1-02-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "紅燈籠精",
+    "zh": "笑咪咪的紅燈籠小精靈",
+    "prompt": "a tiny round red paper lantern spirit with a cheerful face and little stubby arms, its golden tassel swaying like a tail, warm glow from inside, simple deep plum night background, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "002",
+    "code": "Y1-02-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "兔子燈",
+    "zh": "會自己滾的兔子花燈",
+    "prompt": "a cute white rabbit-shaped festival lantern on little wooden wheels, glowing softly from inside, painted red eyes, rolling along an old stone path, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "003",
+    "code": "Y1-02-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "湯圓寶寶",
+    "zh": "從碗裡跳出來的三顆湯圓",
+    "prompt": "three small round glutinous rice ball spirits in pink, white and black sesame, bouncing out of a steaming blue-and-white porcelain bowl, happy faces, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "004",
+    "code": "Y1-02-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "燈謎小狐",
+    "zh": "拿著燈謎紙條在思考的小狐狸",
+    "prompt": "a little orange fox spirit holding a blank red paper riddle slip, thinking with one paw on its chin, a curly wisp of light above its head, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "005",
+    "code": "Y1-02-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "金魚燈",
+    "zh": "像在空中游泳的金魚燈",
+    "prompt": "a goldfish-shaped silk lantern floating in the air as if swimming, flowing translucent fins, warm orange glow, little bubbles of light, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "006",
+    "code": "Y1-02-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蓮花燈",
+    "zh": "坐著水精靈的蓮花燈",
+    "prompt": "a pink lotus lantern floating on dark calm water, a tiny water sprite wearing a lotus-leaf hat sitting on its petals, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "007",
+    "code": "Y1-02-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "走馬燈",
+    "zh": "燈罩上有奔馬影子的走馬燈",
+    "prompt": "a spinning revolving lantern whose glowing paper shade shows dark silhouettes of galloping horses, flickering light rays, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "008",
+    "code": "Y1-02-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "福蝠",
+    "zh": "倒掛在燈籠繩上的紅色小蝙蝠",
+    "prompt": "a small red bat spirit, a symbol of good fortune, hanging upside down from a lantern string with its wings wrapped like a cape, a golden coin pendant, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "009",
+    "code": "Y1-02-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "提燈小貓",
+    "zh": "叼著小燈籠的三花貓",
+    "prompt": "a calico kitten carrying a tiny paper lantern in its mouth by the handle, walking proudly with its tail up, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "010",
+    "code": "Y1-02-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "天燈寶寶",
+    "zh": "第一次學飛的小天燈",
+    "prompt": "a small white sky lantern spirit with a shy face, hovering just above the grass for its very first flight, glowing softly, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "011",
+    "code": "Y1-02-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "鞭炮精",
+    "zh": "頭頂冒著火花的鞭炮小精靈",
+    "prompt": "a tiny firecracker spirit shaped like a red paper cylinder with a sparkling fuse on its head, giggling, little harmless sparks around it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "012",
+    "code": "Y1-02-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "燈芯螢火",
+    "zh": "捧著小火苗的螢火蟲",
+    "prompt": "a firefly spirit carrying a tiny flame wick in its arms, about to light a lantern, soft yellow glow, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "013",
+    "code": "Y1-02-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "提燈小巷",
+    "zh": "提著兔子燈走過燈籠巷的女孩",
+    "prompt": "a young girl in a red winter coat holding a rabbit lantern, walking through a narrow old street lined with hanging red lanterns, warm reflections on wet stone, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "014",
+    "code": "Y1-02-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "猜燈謎",
+    "zh": "燈籠精靈們圍著燈謎猜謎",
+    "prompt": "a crowd of lantern spirits gathered around rows of hanging blank riddle slips, a fox spirit triumphantly holding up the solved riddle, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "015",
+    "code": "Y1-02-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "燈河",
+    "zh": "漂滿蓮花燈的河與石拱橋",
+    "prompt": "a river covered with hundreds of floating lotus lanterns at dusk, an old stone arch bridge, shimmering golden reflections, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "016",
+    "code": "Y1-02-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "醒獅",
+    "zh": "活過來的舞獅",
+    "prompt": "a lion dance costume come to life as a playful red and gold spirit lion, bells and fluffy fur, leaping joyfully, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "017",
+    "code": "Y1-02-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "舞龍燈",
+    "zh": "一排小燈籠精靈扛著龍燈飛",
+    "prompt": "a long glowing dragon lantern carried through the night sky by a line of tiny lantern spirits, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "018",
+    "code": "Y1-02-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "天燈谷",
+    "zh": "從山谷升起的一群天燈",
+    "prompt": "dozens of sky lanterns rising from a green mountain valley with a small old railway, warm lights against the twilight, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "019",
+    "code": "Y1-02-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "屋頂看煙火",
+    "zh": "坐在屋頂看煙火的貓",
+    "prompt": "a cat spirit sitting on a tiled rooftop watching fireworks burst into flower shapes, its silhouette lit by colorful light, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "020",
+    "code": "Y1-02-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "燈籠樹",
+    "zh": "掛滿燈籠的大榕樹",
+    "prompt": "a giant old banyan tree hung with hundreds of glowing lanterns like fruit, small spirits playing among its roots, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "021",
+    "code": "Y1-02-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "元宵夜市",
+    "zh": "小動物精靈開的燈籠攤位",
+    "prompt": "a lively night market of lantern stalls run by small animal spirits, steam from food stalls, strings of lights, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "022",
+    "code": "Y1-02-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "燈獅守門",
+    "zh": "用燈籠紙紮成的守門石獅",
+    "prompt": "a large guardian lion made entirely of glowing red and gold lantern paper over a bamboo frame, light shining through its body, standing proudly at a temple gate, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "023",
+    "code": "Y1-02-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "錦鯉燈陣",
+    "zh": "在夜空中旋轉的錦鯉燈",
+    "prompt": "a swirling school of glowing koi lanterns forming a great vortex in the night sky, trails of light, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "024",
+    "code": "Y1-02-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "月下燈仙",
+    "zh": "滿月下被燈籠環繞的燈仙",
+    "prompt": "a lantern fairy girl in flowing silk robes floating beneath a full moon, small lanterns orbiting around her like planets, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "025",
+    "code": "Y1-02-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "鳳凰花燈",
+    "zh": "展翅的鳳凰大花燈",
+    "prompt": "a magnificent phoenix-shaped festival lantern made of silk and light with wings spread wide, colorful light patterns glowing through its feathers, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "026",
+    "code": "Y1-02-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "千燈廟會",
+    "zh": "千盞燈籠同時點亮的廟埕",
+    "prompt": "a temple courtyard where a thousand lanterns light up at once, beams of warm light, a festive crowd of spirits, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "027",
+    "code": "Y1-02-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "天燈之海",
+    "zh": "上千盞天燈飛向星空",
+    "prompt": "thousands of sky lanterns rising into a starry sky above a mountain valley, forming a winding river of light, epic scale, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "028",
+    "code": "Y1-02-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "燈龍巡天",
+    "zh": "千盞燈籠串成的巨龍",
+    "prompt": "a colossal dragon made of a thousand connected glowing lanterns flying over a sleeping old town, each lantern a shining scale, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "029",
+    "code": "Y1-02-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "燈月雙輝",
+    "zh": "湖上升起的月亮花燈",
+    "prompt": "a giant moon-shaped lantern rising over a calm lake beside the real full moon, both reflected in the water, lantern spirits celebrating on little boats, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "030",
+    "code": "Y1-02-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "燈守",
+    "zh": "白天：在燈籠工坊屋頂打盹｜夜晚：全城燈火亮起",
+    "prompt": "a lantern keeper beast, a large gentle white fox-lion creature with a paper lantern on the tip of its tail, resting on the roof of an old lantern workshop on a bright sunny afternoon, rows of unlit lanterns hanging around, clear blue sky, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "promptB": "the same scene at night, same pose, same camera angle, same framing and body scale, every lantern now lit and glowing warm red and gold, the lantern on its tail blazing brightly, its eyes softly glowing, sky lanterns rising into a starry indigo sky, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "?",
+    "code": "Y1-02-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "最後一盞燈",
+    "zh": "熱鬧散場後還亮著的小燈",
+    "prompt": "a tiny old lantern spirit with a patched paper body, its warm flame still glowing alone on an empty street after the festival, scattered paper confetti, a lost rabbit lantern beside it, quiet tender mood, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   }
+  ]
+ },
+ {
+  "code": "Y1-03",
+  "month": "第 1 年 3 月",
+  "name": "春櫻花精",
+  "style": "水彩繪本",
+  "model": "V8.2（HD）",
+  "dual": "成長",
+  "hiddenNote": "整包都是白天的春天，只有這一張是夜裡才開的櫻花。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y1-03-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "櫻花精",
+    "zh": "坐在櫻花枝上的小花精",
+    "prompt": "a tiny sakura blossom sprite with petal wings and a pink petal skirt, sitting on a cherry branch and swinging its legs, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "002",
+    "code": "Y1-03-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蒲公英",
+    "zh": "撐著種子傘飄的蒲公英精",
+    "prompt": "a fluffy dandelion seed sprite floating on the breeze, holding its seed like an umbrella, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "003",
+    "code": "Y1-03-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "鬱金香",
+    "zh": "從鬱金香裡探出頭的小精靈",
+    "prompt": "a little tulip sprite peeking out of a red tulip cup that it wears like a hood, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "004",
+    "code": "Y1-03-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "油菜花",
+    "zh": "和小蜜蜂作伴的油菜花精",
+    "prompt": "a bright yellow canola flower sprite with a round fuzzy bee companion, sunny field, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "005",
+    "code": "Y1-03-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "杜鵑",
+    "zh": "穿著杜鵑花瓣的花精",
+    "prompt": "an azalea sprite dressed in layered magenta petals, twirling, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "006",
+    "code": "Y1-03-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "紫藤",
+    "zh": "像鈴鐺一樣垂掛的紫藤精",
+    "prompt": "a wisteria sprite hanging like a bell from a long purple flower cluster, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "007",
+    "code": "Y1-03-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "三色堇",
+    "zh": "戴著三色堇帽子的花精",
+    "prompt": "a pansy sprite wearing a velvety purple and yellow pansy as a hat, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "008",
+    "code": "Y1-03-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "茉莉",
+    "zh": "白色星星花瓣的茉莉精",
+    "prompt": "a jasmine sprite with white star-shaped petals, a soft swirl of sweet scent around it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "009",
+    "code": "Y1-03-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "桃花",
+    "zh": "抱著桃花瓣的小花精",
+    "prompt": "a peach blossom sprite hugging a large pink petal, cheeks blushing, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "010",
+    "code": "Y1-03-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "鈴蘭",
+    "zh": "搖著鈴蘭小鈴鐺的花精",
+    "prompt": "a lily of the valley sprite ringing its tiny white bell flowers, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "011",
+    "code": "Y1-03-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "幸運草",
+    "zh": "捧著露珠的四葉草精",
+    "prompt": "a four-leaf clover sprite holding a sparkling dewdrop in both hands, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "012",
+    "code": "Y1-03-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雛菊",
+    "zh": "在蘑菇上看書的雛菊精",
+    "prompt": "a daisy sprite sitting on a small mushroom reading a tiny leaf book, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "013",
+    "code": "Y1-03-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "花苞搖籃",
+    "zh": "睡在木蘭花苞裡的小精靈",
+    "prompt": "a baby sprite sleeping inside a magnolia bud like a cradle, a small bird watching over it from the branch, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "014",
+    "code": "Y1-03-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "葉子傘",
+    "zh": "躲在大葉子下避春雨",
+    "prompt": "a group of flower sprites sheltering under a giant leaf umbrella from gentle spring rain, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "015",
+    "code": "Y1-03-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "蝴蝶郵差",
+    "zh": "騎蝴蝶送種子信的花精",
+    "prompt": "a sprite riding a swallowtail butterfly, delivering a seed wrapped like a letter, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "016",
+    "code": "Y1-03-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "花田合唱",
+    "zh": "在花田裡合唱的花精",
+    "prompt": "a choir of flower sprites singing together in a blooming meadow, music drifting as petals, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "017",
+    "code": "Y1-03-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "種子學校",
+    "zh": "在土裡上課學發芽的種子",
+    "prompt": "tiny seed sprites in a little classroom underground learning how to sprout, roots and pebbles, a wise earthworm teacher, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "018",
+    "code": "Y1-03-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "露珠鏡子",
+    "zh": "看著大露珠倒影的花精",
+    "prompt": "a sprite looking at its own reflection in a giant dewdrop on a leaf, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "019",
+    "code": "Y1-03-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "蝸牛巴士",
+    "zh": "坐在蝸牛殼上旅行的花精",
+    "prompt": "several flower sprites riding on top of a friendly snail's shell, traveling slowly along a branch, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "020",
+    "code": "Y1-03-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "風車花",
+    "zh": "在山坡上轉圈的風車花精",
+    "prompt": "a pinwheel-flower sprite spinning in the wind on a green hill, petals whirling, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "021",
+    "code": "Y1-03-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "櫻花祭",
+    "zh": "黃昏時在櫻花樹下點小燈",
+    "prompt": "sprites lighting tiny lanterns beneath a cherry tree at dusk, petals falling, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "022",
+    "code": "Y1-03-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "花之樹精",
+    "zh": "開滿花的老樹精",
+    "prompt": "a gentle ancient tree spirit made of blooming branches, a kind face in its bark, birds nesting in its crown, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "023",
+    "code": "Y1-03-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "綠繡眼之歌",
+    "zh": "在梅枝上唱歌的綠繡眼",
+    "prompt": "a white-eye bird spirit singing on a plum branch, its song turning into a stream of glowing petals, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "024",
+    "code": "Y1-03-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "花角鹿",
+    "zh": "鹿角開滿花的小鹿",
+    "prompt": "a graceful deer spirit whose antlers are flowering cherry branches, standing in a sunlit glade, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "025",
+    "code": "Y1-03-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "春風信使",
+    "zh": "把花瓣撒滿山谷的風精靈",
+    "prompt": "a wind spirit girl flying above a valley, scattering a ribbon of flower petals across the hills, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "026",
+    "code": "Y1-03-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "彩虹花橋",
+    "zh": "雨後小溪上的花橋",
+    "prompt": "a bridge made of flowers arching over a stream after the rain, a rainbow above, sprites crossing, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "027",
+    "code": "Y1-03-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "櫻花森林",
+    "zh": "巨大櫻花樹上的精靈樹屋",
+    "prompt": "a vast forest of giant cherry trees with little sprite tree houses and rope bridges, drifting petal snow, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "028",
+    "code": "Y1-03-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "花神降臨",
+    "zh": "走過之處百花盛開的花神",
+    "prompt": "the goddess of spring flowers descending to the meadow, blossoms bursting into bloom wherever she steps, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "029",
+    "code": "Y1-03-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "百花綻放",
+    "zh": "以發光種子為中心綻放的花海",
+    "prompt": "a valley where every flower blooms at once in a great wave of color spreading outward from a single glowing seed, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "030",
+    "code": "Y1-03-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "櫻靈",
+    "zh": "幼年：頭上一朵櫻花苞的小獸｜成年：背上長出整棵盛開的櫻花樹",
+    "prompt": "a tiny cherry blossom spirit beast, a small fox-like creature with soft cream fur and a single pink sakura bud growing from its head, sitting in a sunny meadow and looking up with big curious eyes, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "promptB": "the same creature grown into its adult form, same pose direction, same camera angle, same framing, larger and majestic, with a full cherry tree in glorious bloom growing from its back, a long flowing tail of petals, same cream fur and pink markings, petals swirling around it, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   },
+   {
+    "no": "?",
+    "code": "Y1-03-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "夜櫻",
+    "zh": "月光下發著銀光的櫻花精",
+    "prompt": "a mysterious night cherry blossom spirit with silver glowing petals and moonlit hair, sitting on a branch beneath a full moon with a small owl companion, a quiet magical night garden, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, award-winning children's picture book watercolor illustration, soft layered washes, visible cold-press paper grain, delicate ink outlines, gentle pastel spring palette of sakura pink, fresh leaf green and butter yellow, warm diffused sunlight, whimsical and heartwarming, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+   }
+  ]
+ }
+]
