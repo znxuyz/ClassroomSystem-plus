@@ -962,6 +962,11 @@ body.arc-open { overflow: hidden; }
 .arc-relic.r2, .arc-relic-big.r2 { border-color: #c8d0e0; }
 .arc-relic.r3, .arc-relic-big.r3 { border-color: var(--arc-gold); }
 .arc-relic.r4, .arc-relic-big.r4 { border-color: #ff80ff; }
+/* 幻彩:圓框也是彩虹 */
+.arc-relic-big.r4 {
+  border-color: transparent;
+  background: rgba(12, 9, 22, 0.9) padding-box, linear-gradient(135deg, #ff7ad9, #ffd36e 25%, #8ff0a4 50%, #7fd8ff 75%, #b48cff) border-box;
+}
 
 .arc-boss {
   position: absolute; top: 14px; left: 50%;
@@ -1236,18 +1241,27 @@ body.arc-open { overflow: hidden; }
 }
 .arc-choice.rar-4 {
   --rar: #ff9cf0;
-  --rar-in: rgba(160, 220, 255, 0.55);
-  --rar-top: rgba(110, 60, 140, 0.6);
+  --rar-in: rgba(255, 255, 255, 0.35);
+  --rar-top: rgba(70, 50, 120, 0.6);
   --rar-glow: rgba(255, 150, 240, 0.4);
+  --rar-rainbow: linear-gradient(135deg, #ff7ad9, #ffd36e 25%, #8ff0a4 50%, #7fd8ff 75%, #b48cff);
   border-color: transparent;
   background:
-    radial-gradient(120% 60% at 50% 0%, rgba(140, 220, 255, 0.35), transparent 70%) padding-box,
+    radial-gradient(60% 55% at 20% 0%, rgba(255, 122, 217, 0.4), transparent 70%) padding-box,
+    radial-gradient(60% 55% at 50% 0%, rgba(143, 240, 164, 0.3), transparent 70%) padding-box,
+    radial-gradient(60% 55% at 80% 0%, rgba(127, 216, 255, 0.4), transparent 70%) padding-box,
     linear-gradient(180deg, var(--rar-top), rgba(22, 17, 38, 0.96) 62%) padding-box,
-    linear-gradient(135deg, #ff9cf0, #8fdcff 45%, #ffe68a) border-box; }
-.arc-choice.rar-4:hover:not([disabled]) { border-color: transparent; background:
-    radial-gradient(120% 60% at 50% 0%, rgba(140, 220, 255, 0.45), transparent 75%) padding-box,
+    var(--rar-rainbow) border-box;
+}
+.arc-choice.rar-4:hover:not([disabled]) {
+  border-color: transparent;
+  background:
+    radial-gradient(60% 55% at 20% 0%, rgba(255, 122, 217, 0.5), transparent 75%) padding-box,
+    radial-gradient(60% 55% at 50% 0%, rgba(143, 240, 164, 0.38), transparent 75%) padding-box,
+    radial-gradient(60% 55% at 80% 0%, rgba(127, 216, 255, 0.5), transparent 75%) padding-box,
     linear-gradient(180deg, var(--rar-top), rgba(30, 24, 50, 0.96) 66%) padding-box,
-    linear-gradient(135deg, #ff9cf0, #8fdcff 45%, #ffe68a) border-box; }
+    var(--rar-rainbow) border-box;
+}
 .arc-choice.is-sold { justify-content: center; color: var(--arc-muted); cursor: default; min-height: 120px; }
 .arc-relic-big {
   width: 60px; height: 60px;
