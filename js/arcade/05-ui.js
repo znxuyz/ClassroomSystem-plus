@@ -425,27 +425,28 @@ const ArcUI = {
     if (this._modal && this._modal !== 'pause' && this._modal !== 'recipes') return;
     if (this._modal) { this.closeModal(); G.paused = false; return; }
     G.paused = true;
-    const kb = G.opt.control !== 'mouse';
+    const others = ARC_CONTROLS.filter(c => c.id !== G.opt.control);
     this.openModal('pause', `
       <div class="arc-panel-title">暫停</div>
       <div class="arc-event-choices">
         <button class="arc-btn is-main" onclick="ArcUI.togglePause()">繼續</button>
-        <button class="arc-btn" onclick="ArcUI.switchControl()">換成${kb ? '滑鼠' : '鍵盤'}操作</button>
+        ${others.map(c => `<button class="arc-btn" onclick="ArcUI.switchControl('${c.id}')">換成${c.name}</button>`).join('')}
         <button class="arc-btn" onclick="ArcUI.showRecipes()">組合表</button>
         <button class="arc-btn is-danger" onclick="ArcUI.quit()">先離開(下次從這一波接著打)</button>
       </div>`);
   },
 
-  switchControl() {
+  switchControl(k) {
     const G = ArcGame;
-    G.opt.control = G.opt.control === 'mouse' ? 'keyboard' : 'mouse';
+    const c = ARC_CONTROLS.find(x => x.id === k) || ARC_CONTROLS.find(x => x.id !== G.opt.control);
+    G.opt.control = c.id;
     ArcMeta.data.control = G.opt.control;
     ArcMeta.save();
     G.p.moveTarget = null;
     this.closeModal();
     G.paused = false;
     this.refreshHand();
-    this.toast(G.opt.control === 'mouse' ? '換成滑鼠操作:左鍵移動、右鍵發動' : '換成鍵盤操作:WASD 移動、空白鍵發動');
+    this.toast(`換成${c.name}:${c.short}`);
   },
 
   /* 先離開:存在這一波的開頭,下次接著打;不結算 */
