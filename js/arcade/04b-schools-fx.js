@@ -57,6 +57,29 @@ function arcBeam(G, a, len, w, dur, tick, dmg, o) {
   return m;
 }
 
+/* 旋轉光束(琥珀金):從人身上射出,dur 秒轉完一圈(dir 1 逆時針、-1 順時針),
+   每幀跟著人的位置與目前角度判定;同一道光對同一隻怪只打一次(轉回起點不重打) */
+function arcSpinAng(a0, dir, t, dur) { return a0 + dir * Math.PI * 2 * Math.min(1, t / dur); }
+function arcSpinBeam(G, a0, dir, len, w, dur, dmg, o) {
+  const m = G.lineMark(G.p.x, G.p.z, a0, len, w, o.color, dur);
+  const hit = new Set();
+  let t = 0;
+  G.zone({ x: G.p.x, z: G.p.z, r: 0.01, life: dur, tick: 99, color: o.color, mech: true, follow: true,
+    anim: (z, dt) => {
+      t += dt;
+      const a = arcSpinAng(a0, dir, t, dur);
+      m.position.set(G.p.x, 0.06, G.p.z);
+      m.rotation.y = a;
+      arcInLine(G, G.p.x, G.p.z, a, len, w).forEach(e => {
+        if (hit.has(e)) return;
+        hit.add(e);
+        G.damage(e, dmg, { elem: o.elem, src: 'card', card: o.card });
+      });
+    },
+    end: () => G.removeMesh(m) });
+  return m;
+}
+
 const ARC_TRI_ELEM = ['fire', 'ice', 'thunder'];
 
 Object.assign(ArcFx, {

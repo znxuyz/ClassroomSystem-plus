@@ -50,6 +50,7 @@
     - 開場 6 張 + 大廳 → `assets/arcade/intro/`(1280×720)。`ArcUI.intro` 每幕用 `intro-<s>.webp` 當 16:9 背景、守護獸站下方;有圖時不疊程式的裂縫與符文圈。`lobby.webp` 是遊戲大廳選遊戲那頁的地城封面。`ARC_INTRO_ART` 一個開關。
     - 遊戲成就 30 張 → `assets/arcade/ach-<id>.png`(256),已登記 `ARC_ACH_ART`。
     - **怪物 11 隻 3D 模型(2026-12-16)**:老師在 Meshy 用圖生 3D,分享連結 → `meshy-cli api GET /image-to-3d/<id>` 拿 GLB(原檔 35~170MB、88 萬~480 萬面,太大沒進 repo)→ `gltf-transform weld / simplify(一般 5000 面、Boss 9000;樹妖減不下去停在 2.3 萬)/ resize 512 / webp / quantize` → base64 包成 `assets/arcade3d/mon-<type>.js`(180KB~1.2MB)。
+    - **琥珀金改旋轉光束(3.6.2)**:`arcSpinBeam`(04b)是跟著人、`dur` 秒轉一圈的光束,每幀用目前角度判定,同一道光對同一隻怪只打一次;角度公式 `arcSpinAng` 特效(04k `acElectrum`)也用同一條,畫面和判定才對得上。
       `ArcGame.loadMonsters()`(`buildFloor` 呼叫)只載這一層會出現的怪與這一層的 Boss,解析好的放 `ArcGame._mon[type]`;`buildEnemyMesh` 照舊先畫幾何體,有模型就 `useMonModel` 量幾何體大小換掉(高 1.4 倍、寬上限 1.6 倍,Boss 有最低身高),所以碰撞不變、載不到也不會開天窗。模型正面是 +z,和程式畫的一樣。材質每隻複製一份(閃白、冰凍各自變色),自發光墊 0x16141f 讓暗色怪看得到。動作只有原本的上下彈跳,沒有骨架動畫。
 - 學生模擬裡有「老師試玩(預覽限定)」,只存本機不寫雲端。
 

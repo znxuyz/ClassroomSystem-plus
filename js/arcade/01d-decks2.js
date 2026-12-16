@@ -199,7 +199,7 @@ const ARC_ALCHEMY_COMBOS = [
   { id: 'alLunar',    name: '汞銀嬗變 · 月華',     cards: ['quick', 'silver'], fx: 'acLunar',
     text: '3 格內的怪 20 點並凍結 2 秒' },
   { id: 'alElectrum', name: '銀金嬗變 · 琥珀金',   cards: ['silver', 'gold'],  fx: 'acElectrum',
-    text: '日月雙光束各 4 秒,每 0.5 秒 14 點' },
+    text: '金銀雙光束一順一逆,繞身旁轉一圈(4 秒),掃到的怪各 42 點' },
   { id: 'alMidas',    name: '點石成金',           cards: ['gold', 'project'], fx: 'acMidas',
     text: '金色酊劑 45 點穿透;被它打中的怪每隻掉 2 枚金幣' },
   /* 同一階段任兩道工序 */

@@ -407,14 +407,17 @@
       V.emit({ x: G.p.x, y: 3.6, z: G.p.z, cell: 'moon', color: 0xffffff, color1: 0xd8e8ff, size: 2.6, life: 1.2, rot: -0.4 });
       V.burst(G.p.x, 0.5, G.p.z, { n: 20, cell: 'snow', color: 0xffffff, color1: 0xbfe8ff, speed: 4, up: 1, size: 0.4, life: 0.9, spin: 3 });
     },
-    /* 琥珀金:一金一銀兩道光並排掃出去 */
+    /* 琥珀金:金光順時針、銀光逆時針,跟著人繞一圈(角度與判定同一條公式) */
     acElectrum(G, c) {
-      [[c.aim - 0.25, GOLD, 0xffb040], [c.aim + 0.25, SILVER, 0x8ab0ff]].forEach(([a, col, edge]) => {
-        V.aura({ life: 4, every: 0.2, fn: (x, z) => V.beam(x + Math.sin(a) * 0.5, 0.9, z + Math.cos(a) * 0.5, x + Math.sin(a) * 10, 0.9, z + Math.cos(a) * 10,
-          { w: 0.9, color: edge, hot: col, life: 0.24, scroll: 6, op: 0.4 }) });
-        V.aura({ life: 4, every: 0.03, follow: false, x: G.p.x, z: G.p.z, fn: (x, z) => {
-          const d = rand(0, 10);
-          V.emit({ x: G.p.x + Math.sin(a) * d, y: 0.8, z: G.p.z + Math.cos(a) * d, vx: Math.sin(a) * 4, vy: rand(0, 1), vz: Math.cos(a) * 4, cell: 'twinkle', color: 0xffffff, color1: col, size: 0.4, life: 0.4 });
+      const t0 = G.time;
+      [[-1, GOLD, 0xffb040], [1, SILVER, 0x8ab0ff]].forEach(([dir, col, edge]) => {
+        const ang = () => arcSpinAng(c.aim, dir, G.time - t0, 4);
+        V.aura({ life: 4, every: 0.04, fn: (x, z) => { const a = ang();
+          V.beam(x + Math.sin(a) * 0.5, 0.9, z + Math.cos(a) * 0.5, x + Math.sin(a) * 10, 0.9, z + Math.cos(a) * 10,
+            { w: 0.9, color: edge, hot: col, life: 0.07, scroll: 6, op: 0.4 }); } });
+        V.aura({ life: 4, every: 0.03, fn: (x, z) => {
+          const a = ang(), d = rand(0, 10);
+          V.emit({ x: x + Math.sin(a) * d, y: 0.8, z: z + Math.cos(a) * d, vx: Math.cos(a) * dir * 3, vy: rand(0, 1), vz: -Math.sin(a) * dir * 3, cell: 'twinkle', color: 0xffffff, color1: col, size: 0.4, life: 0.4 });
         } });
       });
     },

@@ -594,8 +594,9 @@ Object.assign(ArcFx, {
     G.aoe(G.p.x, G.p.z, 3, 20, { elem: 'ice', card: 'alLunar', color: 0xd8e8ff, onHit: e => G.status(e, 'freeze', 2) });
   },
   acElectrum(G, c) {
-    arcBeam(G, c.aim - 0.25, 10, 1.1, 4, 0.5, 14, { color: 0xffd860, elem: 'holy', card: 'alElectrum' });
-    arcBeam(G, c.aim + 0.25, 10, 1.1, 4, 0.5, 14, { color: 0xd8e8ff, elem: 'ice', card: 'alElectrum' });
+    /* 金光順時針、銀光逆時針,跟著人繞身旁轉一圈;掃到的怪各吃一次 */
+    arcSpinBeam(G, c.aim, -1, 10, 1.1, 4, 42, { color: 0xffd860, elem: 'holy', card: 'alElectrum' });
+    arcSpinBeam(G, c.aim, 1, 10, 1.1, 4, 42, { color: 0xd8e8ff, elem: 'ice', card: 'alElectrum' });
   },
   acMidas(G, c) {
     G.shoot({ ang: c.aim, dmg: 45, elem: 'holy', color: 0xffd040, speed: 16, pierce: 99, life: 1, size: 1.4, glyph: '金', card: 'alMidas',
