@@ -14,6 +14,12 @@ const ARC_ULT_ART = Object.values(ARC_DECKS).flatMap(d => d.combos.filter(c => c
 /* 開場動畫六張背景與大廳主視覺(assets/arcade/intro/)已經到齊 */
 const ARC_INTRO_ART = true;
 
+/* 遺物圖示(assets/arcade/relics/relic-<id>.webp,原圖在 art/arcade/relics/)。
+   列在這裡的還沒有圖,照舊用 emoji。可升級的 I/II/III 共用一張。 */
+const ARC_RELIC_NOART = ['liCore', 'saturnRing'];
+/* 流派徽章(assets/arcade/schools/school-<id>.webp)六張都有 */
+const ARC_SCHOOL_ART = true;
+
 /* 已經有卡牌插畫的流派(六派 119 張,2026-12-15 收到) */
 const ARC_CARD_ART = ['rune', 'tarot', 'iching', 'astro', 'ganzhi', 'alchemy'];
 
@@ -90,7 +96,7 @@ const ArcUI = {
     this.$('arcBuffs').innerHTML = p.buffs.map(b =>
       `<span class="arc-buff" title="${escapeHtml(b.id)}">${b.icon || '✦'}<i style="width:${Math.max(0, b.t / b.max * 100)}%"></i></span>`).join('');
     this.$('arcRelics').innerHTML = G.relics.map(R =>
-      `<span class="arc-relic r${R.def.up ? Math.min(3, R.lv) : R.def.rarity}" title="${escapeHtml(R.def.name + (R.def.up ? ' ' + 'I'.repeat(R.lv) : '') + '\n' + G.relicText(R.def, R.lv))}">${R.def.icon}${R.def.up ? `<sub>${'I'.repeat(R.lv)}</sub>` : ''}</span>`).join('');
+      `<span class="arc-relic r${R.def.up ? Math.min(3, R.lv) : R.def.rarity}" title="${escapeHtml(R.def.name + (R.def.up ? ' ' + 'I'.repeat(R.lv) : '') + '\n' + G.relicText(R.def, R.lv))}">${this.relicIcon(R.def)}${R.def.up ? `<sub>${'I'.repeat(R.lv)}</sub>` : ''}</span>`).join('');
     this._lastRefresh = performance.now();
   },
 
@@ -98,6 +104,17 @@ const ArcUI = {
     /* 能量、增益倒數這些一直在變的,每 0.1 秒更新一次就夠了 */
     if (!this._lastRefresh || performance.now() - this._lastRefresh > 100) this.refresh();
     this.refreshHandTimers();
+  },
+
+  /* 遺物/流派的圖示:有圖放圖,沒圖(或載不到)放原本的 emoji/符號 */
+  iconImg(src, fallback) {
+    return `<img class="arc-ico" src="${src}" alt="" loading="lazy" data-e="${escapeHtml(fallback)}" onerror="this.outerHTML=this.dataset.e">`;
+  },
+  relicIcon(def) {
+    return ARC_RELIC_NOART.includes(def.id) ? def.icon : this.iconImg(`assets/arcade/relics/relic-${def.id}.webp`, def.icon);
+  },
+  schoolIcon(s) {
+    return ARC_SCHOOL_ART ? this.iconImg(`assets/arcade/schools/school-${s.id}.webp`, s.icon) : s.icon;
   },
 
   catColor(cat) { return '#' + cat.color.toString(16).padStart(6, '0'); },
@@ -291,7 +308,7 @@ const ArcUI = {
     const lvTag = def.up ? `<span class="arc-lv">${o.lv > 1 ? '升級 → ' : ''}${'I'.repeat(o.lv)}</span>` : '';
     const rar = def.up ? ['', '銅', '銀', '金'][o.lv] : ARC_RARITY[def.rarity];
     return `
-      <span class="arc-relic-big r${def.up ? o.lv : def.rarity}">${def.icon}</span>
+      <span class="arc-relic-big r${def.up ? o.lv : def.rarity}">${this.relicIcon(def)}</span>
       <span class="arc-relic-name">${escapeHtml(def.name)} ${lvTag}</span>
       <span class="arc-relic-meta">${def.pool === 'gen' ? '通用' : ((ARC_SCHOOLS.find(x => x.id === def.pool) || {}).name || '') + '專用'} · ${def.up ? '可升級' : '固定'} · ${rar}</span>
       <span class="arc-relic-text">${escapeHtml(G.relicText(def, o.lv))}</span>
@@ -448,7 +465,7 @@ const ArcUI = {
       <div class="arc-panel-sub">只有現在能換;這一層的 10 波都用同一派。遺物會跟著流派掉落。</div>
       <div class="arc-choice-row">
         ${list.map(s => `<button class="arc-choice ${s.id === cur ? 'is-cur' : ''}" onclick="ArcUI._pickDone('${s.id}')">
-            <span class="arc-relic-big">${s.icon}</span>
+            <span class="arc-relic-big">${this.schoolIcon(s)}</span>
             <span class="arc-relic-name">${escapeHtml(s.name)}${s.id === cur ? ' <small>(上一次用的)</small>' : ''}</span>
             <span class="arc-relic-text">${escapeHtml(s.blurb)}</span></button>`).join('')}
       </div>

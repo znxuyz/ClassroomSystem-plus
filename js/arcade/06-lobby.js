@@ -381,7 +381,7 @@ const ArcLobby = {
           ${starter ? '選起始流派' : sv ? '繼續冒險' : '出發'}</button>
       </header>
       <button class="arc-home-prep-btn" onclick="ArcLobby.openPrep()">
-        <span class="arc-home-prep-icon">${cur ? cur.icon : '⚔'}</span>
+        <span class="arc-home-prep-icon">${cur ? ArcUI.schoolIcon(cur) : '⚔'}</span>
         <span class="arc-home-prep-text"><strong>備戰</strong>
           <small>${cur ? escapeHtml(cur.name) : '還沒選流派'} · ✦ ${m.dust}</small></span>
         ${dot ? '<i class="arc-home-dot" aria-label="有可以做的事"></i>' : ''}
@@ -494,7 +494,7 @@ const ArcLobby = {
         <div class="arc-codex-sigil" aria-hidden="true">
           <div class="arc-codex-ring">${cards.map((c, i) =>
             `<span style="transform: rotate(${(i / n * 360).toFixed(1)}deg) translateY(calc(var(--sigil) / -2 + 18px))">${escapeHtml(c.glyph.replace('︎', ''))}</span>`).join('')}</div>
-          <div class="arc-codex-core">${s.icon}</div>
+          <div class="arc-codex-core">${ArcUI.schoolIcon(s)}</div>
         </div>
         <div class="arc-codex-info">
           <span class="arc-codex-state">${state}</span>
@@ -512,7 +512,7 @@ const ArcLobby = {
           const h = owned.includes(x.id);
           return `<button class="arc-medal ${x.id === id ? 'is-view' : ''} ${x.id === cur ? 'is-on' : ''} ${h || starter ? '' : 'is-locked'}"
                     role="tab" aria-selected="${x.id === id}" aria-label="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}"
-                    onclick="ArcLobby.viewSchool('${x.id}')"><span>${x.icon}</span></button>`;
+                    onclick="ArcLobby.viewSchool('${x.id}')"><span>${ArcUI.schoolIcon(x)}</span></button>`;
         }).join('')}
       </div>
       <p class="arc-home-sub">${starter ? '先看看每一派,選一個當起始流派(選了不能改)。'
