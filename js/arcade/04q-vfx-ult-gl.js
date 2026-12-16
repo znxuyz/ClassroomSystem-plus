@@ -560,7 +560,9 @@
   };
 
   /* ═════════ 音效(只在音效開著時) ═════════ */
-  const AU = { ok: () => typeof SFX !== 'undefined' && SFX.enabled && SFX.enabled() && SFX.ctx && SFX.ctx(), noise: null };
+  /* 地下城自己的聲音(08-audio.js)開著時,大招的聲音由那邊的組合技音效負責,這幾聲讓開,不疊兩次 */
+  const AU = { ok: () => !(typeof ArcAudio !== 'undefined' && ArcAudio.on()) &&
+                         typeof SFX !== 'undefined' && SFX.enabled && SFX.enabled() && SFX.ctx && SFX.ctx(), noise: null };
   const noiseBuf = (ctx) => {
     if (AU.noise) return AU.noise;
     const b = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate), d = b.getChannelData(0);

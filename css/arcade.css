@@ -721,6 +721,51 @@
 .arc-ctrl-help .arc-ctrl-lead { margin: 0; }
 .arc-ctrl-card.is-static { cursor: default; }
 .arc-ctrl-card.is-static:hover { transform: none; background: rgba(255, 208, 96, 0.08); border-color: var(--arc-gold); }
+
+/* ---------- 聲音:一顆大開關、兩條音量 ----------
+   開關用 role="switch",開著是金色、旋鈕在右邊;關著時音量條變淡而且不能拉,
+   但文字照樣讀得到(不是只靠顏色:開關上直接寫「開著 / 關著」)。 */
+.arc-sound { display: flex; flex-direction: column; gap: 14px; max-width: 520px; }
+.arc-sound .arc-ctrl-lead { margin: 0; }
+.arc-sound-switch {
+  display: flex; align-items: center; gap: 14px;
+  min-height: 56px;
+  padding: 10px var(--pad-sm);
+  border: 1px solid var(--arc-line);
+  border-radius: var(--r-card);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--arc-ink);
+  font: inherit; text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.arc-sound-switch:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--arc-accent); }
+.arc-sound-switch:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); }
+.arc-sound-switch strong { display: block; font-size: 16px; }
+.arc-sound-switch small { display: block; font-size: 12px; color: var(--arc-muted); }
+.arc-sound-knob {
+  position: relative; flex: none;
+  width: 48px; height: 28px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background var(--dur-fast);
+}
+.arc-sound-knob::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--arc-ink);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.arc-sound-switch.is-on { border-color: var(--arc-gold); }
+.arc-sound-switch.is-on .arc-sound-knob { background: var(--arc-gold); }
+.arc-sound-switch.is-on .arc-sound-knob::after { transform: translateX(20px); background: var(--arc-bg); }
+.arc-sound-row { display: grid; grid-template-columns: 80px 1fr 36px; align-items: center; gap: 12px; }
+.arc-sound-row label { font-size: 14px; font-weight: 700; color: var(--arc-ink); }
+.arc-sound-row input { width: 100%; min-height: 28px; margin: 0; accent-color: var(--arc-gold); cursor: pointer; }
+.arc-sound-row input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); border-radius: 4px; }
+.arc-sound-row output { font-size: 14px; color: var(--arc-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.arc-sound-row.is-off { opacity: 0.5; }
+.arc-sound-row.is-off input { cursor: not-allowed; }
 .arc-ctrl-help-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .arc-ctrl-help-alt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--arc-muted); }
 .arc-ctrl-help-foot .arc-codex-go { margin-left: auto; }
@@ -761,6 +806,7 @@
   .arc-home-prep::before, .arc-home-prep::after { display: none; }
   .arc-home-tabs button { padding: 0 10px; font-size: 13px; gap: 4px; }
   .arc-home-tabs svg { display: none; }
+  .arc-home-tabs { overflow-x: auto; scrollbar-width: none; }
   .arc-ctrl-pic { flex-basis: 96px; height: 52px; }
   .arc-ctrl-pic svg { width: 96px; height: 52px; }
   .arc-codex {
