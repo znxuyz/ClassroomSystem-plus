@@ -369,3 +369,24 @@ const ARC_TRAIN = [
 /* 守護神獸的學生(已經是第四階)星塵 ×1.2:
    故事上牠「本來就是這個型態」,不是暫時變身,所以收穫多一點。 */
 const ARC_GUARDIAN_BONUS = 1.2;
+
+/* 操作方式:備戰的「操作」頁一張卡一種,暫停選單也從這裡列。
+   steps 是三件事(走路 / 選牌 / 放招),每一件配一張畫出來的小圖(ArcLobby.ctrlPic),
+   給還不熟鍵盤滑鼠的小學生一眼看懂該按哪裡。
+   kind 決定圖的樣子:keys = 畫鍵帽,mouse = 畫滑鼠並把要按的那一邊亮起來。 */
+const ARC_CONTROLS = [
+  { id: 'keyboard', name: '鍵盤動作', short: 'WASD 移動、數字鍵選牌、空白鍵發動',
+    aim: '放招會自動對準最近的怪',
+    steps: [
+      { role: 'move', act: '走路', pic: { kind: 'keys', keys: ['W', 'A', 'S', 'D'], wasd: true }, text: '按住 W A S D' },
+      { role: 'pick', act: '選牌', pic: { kind: 'keys', keys: ['1', '2', '3'] }, text: '按數字鍵 1~7' },
+      { role: 'cast', act: '放招', pic: { kind: 'keys', keys: ['空白鍵'], wide: true }, text: '按空白鍵' }
+    ] },
+  { id: 'mouse', name: '滑鼠戰術', short: '左鍵點地面移動、點牌選取、右鍵發動',
+    aim: '放招朝滑鼠指的方向',
+    steps: [
+      { role: 'move', act: '走路', pic: { kind: 'mouse', btn: 'left', target: 'ground' }, text: '左鍵點地面' },
+      { role: 'pick', act: '選牌', pic: { kind: 'mouse', btn: 'left', target: 'card' }, text: '左鍵點下面的牌' },
+      { role: 'cast', act: '放招', pic: { kind: 'mouse', btn: 'right' }, text: '按右鍵' }
+    ] }
+];

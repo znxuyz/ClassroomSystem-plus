@@ -327,8 +327,8 @@ const ArcLobby = {
   /* ---------- 主畫面 ----------
      整頁就是那座地城(ArcLobbyScene,自己慢慢轉),畫面上只留三樣東西:
      上面中間的層數與「出發」、左下角的「備戰」、左上角收起來的選單鈕。
-     流派、修練、天賦、玩法全部收進「備戰」那一個視窗 —— 地城才是主角。 */
-  prep: null,          // 備戰視窗開著的話是哪一頁:school / train / talent / guide
+     流派、修練、天賦、操作、玩法全部收進「備戰」那一個視窗 —— 地城才是主角。 */
+  prep: null,          // 備戰視窗開著的話是哪一頁:school / train / talent / control / guide
   railOpen: false,     // 左上角的選單展開了沒
 
   openPrep(k) {
@@ -429,20 +429,21 @@ const ArcLobby = {
       ${this.prep ? this.prepHtml(starter, sv) : ''}`;
   },
 
-  /* ---------- 備戰視窗:流派 / 基礎修練 / 天賦樹 / 玩法 ---------- */
+  /* ---------- 備戰視窗:流派 / 基礎修練 / 天賦樹 / 操作 / 玩法 ---------- */
   /* 備戰視窗的四頁都做成遊戲畫面,不是一格一格的清單:
      流派 = 一本會轉的法陣圖鑑、修練 = 五顆水晶、天賦 = 一棵真的樹 */
   PREP_TABS: [
     ['school', '流派', 'M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zm0 13a3 3 0 0 1 3-3h9'],
     ['train', '基礎修練', 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'],
     ['talent', '天賦樹', 'M12 21v-7m0 0l-5-4m5 4l5-4M7 10V5m10 5V5m-5 9V7'],
+    ['control', '操作', 'M7 8h10a4 4 0 0 1 4 4v1.5a2.5 2.5 0 0 1-4.6 1.4L15 13H9l-1.4 1.9A2.5 2.5 0 0 1 3 13.5V12a4 4 0 0 1 4-4zM8 10v4M6 12h4M15.5 11h.01M17.5 13h.01'],
     ['guide', '玩法', 'M7 4h10v16H7zM10 8h4M10 12h4M10 16h2']
   ],
 
   prepHtml(starter, sv) {
     const m = ArcMeta.data, k = this.prep;
     const body = k === 'train' ? this.trainTab() : k === 'talent' ? this.talentTab()
-      : k === 'guide' ? this.guideHtml(sv) : this.schoolTab(starter, sv);
+      : k === 'control' ? this.controlTab() : k === 'guide' ? this.guideHtml(sv) : this.schoolTab(starter, sv);
     return `<div class="arc-home-modal" onclick="if (event.target === this) ArcLobby.closePrep()">
       <section class="arc-home-prep" role="dialog" aria-modal="true" aria-label="備戰">
         <div class="arc-home-prep-head">
@@ -477,11 +478,73 @@ const ArcLobby = {
       ${info.guardian ? '<p class="arc-guide-note">✦ 你的守護獸已經是守護神獸:星塵 ×1.2</p>' : ''}
       ${this.seriesHtml()}
       <div class="arc-home-mini">
-        <button class="arc-home-chip" onclick="ArcLobby.setControl('${m.control === 'mouse' ? 'keyboard' : 'mouse'}')"
-                title="${m.control === 'mouse' ? '左鍵點地面走過去,點牌選取、右鍵發動' : 'WASD 移動,數字鍵選牌、空白鍵發動'}">
-          操作:${m.control === 'mouse' ? '🖱️ 滑鼠戰術' : '⌨️ 鍵盤動作'} <span>點一下切換</span></button>
         <button class="arc-home-chip" onclick="ArcLobby.replayIntro()">重看開場動畫</button>
       </div>`;
+  },
+
+  /* ---------- 備戰 → 操作:一種一張卡,三步(走路 / 選牌 / 放招)各配一張小圖 ----------
+     給小學生看的:不用讀說明,看圖就知道要按哪裡。點整張卡就換,馬上存起來。 */
+  ctrlDef(id) {
+    const k = id || ArcMeta.data.control;
+    return ARC_CONTROLS.find(c => c.id === k) || ARC_CONTROLS[0];
+  },
+
+  /* 裝置本身的小圖示(卡片標題旁) */
+  CTRL_DEVICE: {
+    keyboard: 'M3 7h18v10H3zM6 10h1M9 10h1M12 10h1M15 10h1M18 10h0M8 14h8',
+    mouse: 'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 3v6M6 9h12'
+  },
+
+  controlTab() {
+    const cur = this.ctrlDef().id;
+    return `<div class="arc-ctrl">
+      <p class="arc-ctrl-lead">選一種你最順手的。打的時候三步:<strong>走路 → 選牌 → 放招</strong>,選 2~3 張牌一起放就是組合技。</p>
+      <div class="arc-ctrl-list">${ARC_CONTROLS.map(c => {
+        const on = c.id === cur;
+        return `<button class="arc-ctrl-card ${on ? 'is-on' : ''}" aria-pressed="${on}" onclick="ArcLobby.setControl('${c.id}')">
+          <span class="arc-ctrl-head">
+            <svg class="arc-ctrl-dev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="${this.CTRL_DEVICE[c.id] || this.CTRL_DEVICE.keyboard}"
+              fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <strong>${escapeHtml(c.name)}</strong>
+            <span class="arc-ctrl-badge">${on ? '使用中' : '換成這個'}</span>
+          </span>
+          <span class="arc-ctrl-steps">${c.steps.map((st, i) => `
+            <span class="arc-ctrl-step is-${st.role}">
+              <span class="arc-ctrl-pic">${this.ctrlPic(st.pic)}</span>
+              <span class="arc-ctrl-txt"><b><i>${i + 1}</i>${escapeHtml(st.act)}</b><small>${escapeHtml(st.text)}</small></span>
+            </span>`).join('')}</span>
+          <span class="arc-ctrl-aim">${escapeHtml(c.aim)}</span>
+        </button>`;
+      }).join('')}</div>
+      <p class="arc-home-sub">遊戲中按 Esc 暫停,也可以換操作方式。</p>
+    </div>`;
+  },
+
+  /* 一步的小圖(120×64):鍵帽,或一隻滑鼠 + 要點的東西。顏色跟著那一步(currentColor) */
+  ctrlPic(p) {
+    const cap = (x, y, w, t) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="5" class="cap"/>
+      <text x="${x + w / 2}" y="${y + 18}" text-anchor="middle">${escapeHtml(t)}</text>`;
+    const cursor = (x, y) => `<path class="cur" d="M${x} ${y}l0 16 4.5-4.2 3 6.6 2.6-1.2-3-6.4H${x + 11}z"/>`;
+    let g = '';
+    if (p.kind === 'keys') {
+      if (p.wasd) g = cap(47, 4, 26, 'W') + cap(17, 34, 26, 'A') + cap(47, 34, 26, 'S') + cap(77, 34, 26, 'D');
+      else if (p.wide) g = cap(12, 19, 96, p.keys[0]);
+      else g = p.keys.map((k, i) => cap(17 + i * 30, 19, 26, k)).join('');
+    } else {
+      const lit = p.btn === 'left' ? 'M28 26H10v-4A18 18 0 0 1 28 4z' : 'M28 26h18v-4A18 18 0 0 0 28 4z';
+      g = `<rect x="10" y="4" width="36" height="56" rx="18" class="cap"/>
+        <path d="${lit}" class="lit"/>
+        <path d="M28 4v22M10 26h36" class="ln"/>`;
+      if (p.target === 'ground') {
+        g += `<ellipse cx="88" cy="46" rx="24" ry="9" class="ln"/><ellipse cx="88" cy="46" rx="10" ry="3.6" class="ln"/>${cursor(88, 44)}`;
+      } else if (p.target === 'card') {
+        g += `<rect x="60" y="30" width="16" height="24" rx="3" class="ln"/><rect x="100" y="30" width="16" height="24" rx="3" class="ln"/>
+          <rect x="80" y="22" width="16" height="24" rx="3" class="cap"/>${cursor(90, 30)}`;
+      } else {
+        g += `<path d="M88 14l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" class="lit"/>`;
+      }
+    }
+    return `<svg viewBox="0 0 120 64" width="120" height="64" aria-hidden="true">${g}</svg>`;
   },
 
   /* 戰鬥畫面之外,這一頁的 3D 地城要掛上去(學生端每次重畫都會換掉容器) */
@@ -652,7 +715,12 @@ const ArcLobby = {
   },
   buyTrain(id) { if (ArcMeta.buyTrain(id)) { toast('✦ 修練提升了'); this.redraw(); } },
 
-  setControl(k) { ArcMeta.data.control = k; ArcMeta.save(); this.redraw(); },
+  setControl(k) {
+    if (!ARC_CONTROLS.some(c => c.id === k) || ArcMeta.data.control === k) return;
+    ArcMeta.data.control = k;
+    ArcMeta.save();
+    this.redraw();
+  },
   buyTalent(id) { if (ArcMeta.buyTalent(id)) { toast('✦ 天賦點亮了'); this.redraw(); } },
 
   replayIntro() {

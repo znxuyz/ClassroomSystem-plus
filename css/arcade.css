@@ -657,6 +657,65 @@
 .arc-tree-card.is-have { border-color: rgba(255, 208, 96, 0.5); }
 .arc-tree-card .arc-codex-go { align-self: stretch; }
 
+/* ---------- 操作:一種一張卡,三步各配一張小圖 ----------
+   三步各有自己的顏色(走路青、選牌金、放招橘),但每一步也有編號與圖,
+   不靠顏色也分得出來。選中的那張卡金框 +「使用中」。 */
+.arc-ctrl-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.7; color: var(--arc-muted); }
+.arc-ctrl-lead strong { color: var(--arc-ink); }
+.arc-ctrl-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.arc-ctrl-card {
+  display: flex; flex-direction: column; gap: 10px;
+  min-width: 0;
+  padding: var(--pad-sm);
+  border: 1px solid var(--arc-line);
+  border-radius: var(--r-card);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--arc-ink);
+  font: inherit; text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+}
+.arc-ctrl-card:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--arc-accent); transform: translateY(-2px); }
+.arc-ctrl-card:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); }
+.arc-ctrl-card.is-on { border-color: var(--arc-gold); background: rgba(255, 208, 96, 0.08); box-shadow: 0 0 18px rgba(255, 208, 96, 0.18); }
+.arc-ctrl-head { display: flex; align-items: center; gap: 10px; }
+.arc-ctrl-dev { flex: 0 0 auto; color: var(--arc-gold); }
+.arc-ctrl-head strong { flex: 1 1 auto; min-width: 0; font-size: 18px; }
+.arc-ctrl-badge {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--arc-line);
+  font-size: 12px; color: var(--arc-muted);
+}
+.arc-ctrl-card.is-on .arc-ctrl-badge { border-color: var(--arc-gold); background: var(--arc-gold); color: var(--arc-bg); font-weight: 700; }
+.arc-ctrl-steps { display: flex; flex-direction: column; gap: 6px; }
+.arc-ctrl-step {
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 10px 6px 6px;
+  border-radius: var(--r-tile);
+  background: rgba(0, 0, 0, 0.22);
+}
+.arc-ctrl-step.is-move { color: var(--arc-accent); }
+.arc-ctrl-step.is-pick { color: var(--arc-gold); }
+.arc-ctrl-step.is-cast { color: var(--arc-ult); }
+.arc-ctrl-pic { flex: 0 0 120px; height: 64px; }
+.arc-ctrl-pic svg { display: block; }
+.arc-ctrl-pic .cap { fill: currentColor; fill-opacity: 0.16; stroke: currentColor; stroke-width: 1.6; }
+.arc-ctrl-pic .ln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-opacity: 0.7; }
+.arc-ctrl-pic .lit { fill: currentColor; }
+.arc-ctrl-pic .cur { fill: var(--arc-ink); stroke: var(--arc-bg); stroke-width: 1.2; stroke-linejoin: round; }
+.arc-ctrl-pic text { fill: currentColor; font: 700 14px var(--font-body); }
+.arc-ctrl-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.arc-ctrl-txt b { display: flex; align-items: center; gap: 6px; font-size: 16px; }
+.arc-ctrl-txt b i {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 1px solid currentColor; font-style: normal; font-size: 12px;
+}
+.arc-ctrl-txt small { font-size: 13px; color: var(--arc-ink); }
+.arc-ctrl-aim { font-size: 13px; color: var(--arc-muted); }
+
 /* ---------- 玩法:一頁法典 ---------- */
 .arc-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .arc-guide-item {
@@ -692,6 +751,8 @@
   .arc-home-prep::before, .arc-home-prep::after { display: none; }
   .arc-home-tabs button { padding: 0 10px; font-size: 13px; gap: 4px; }
   .arc-home-tabs svg { display: none; }
+  .arc-ctrl-pic { flex-basis: 96px; height: 52px; }
+  .arc-ctrl-pic svg { width: 96px; height: 52px; }
   .arc-codex {
     --sigil: 200px;
     flex-wrap: wrap; justify-content: center; gap: 14px;
