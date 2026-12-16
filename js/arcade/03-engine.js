@@ -178,6 +178,7 @@ const ArcGame = {
 
   buildFloor() {
     const T = THREE, S = this.shared();
+    this.loadMonsters();
     this.disposeTree(this.world);
     this.world.clear();
     const band = this.BANDS[Math.floor((this.floor - 1) / 10) % this.BANDS.length];
@@ -2428,6 +2429,55 @@ const ArcGame = {
     this.addFx(g, 0.3, (f, k) => { m.material.opacity = 1 - k; g.scale.setScalar(0.8 + 0.3 * k); });
   },
 
+  /* ---------- 怪物的 3D 模型(Meshy) ----------
+     assets/arcade3d/mon-<type>.js 是 base64 包起來的 GLB(同 pillar.js)。
+     每一層開始時只載這一層會出現的怪與這一層的 Boss(全班一起連線,不要一次載 4MB)。
+     載好之前、或載不到時,照舊用程式畫的幾何體;模型的大小是量那個幾何體來的,碰撞與手感不變。 */
+  MON_MODELS: ['wisp', 'archer', 'bomber', 'brute', 'caster', 'frostbat', 'lavaslug', 'shade', 'knight', 'treant', 'warden'],
+  loadMonsters() {
+    if (typeof PetRoom === 'undefined' || typeof atob === 'undefined' || typeof document === 'undefined') return;
+    const f = this.floor || 1;
+    const boss = { mini: 'knight', boss: 'treant', gate: 'warden' }[this.floorKind(f)];
+    this._mon = this._mon || {};
+    const need = Object.keys(ARC_ENEMIES).filter(k => ARC_ENEMY_FROM[k] <= f).concat(boss ? [boss] : [])
+      .filter(k => this.MON_MODELS.includes(k) && !this._mon[k]);
+    if (!need.length) return;
+    need.forEach(k => { this._mon[k] = { loading: true }; });
+    const drop = k => { delete this._mon[k]; };
+    PetRoom.loadJs(PetRoom.GLTF_SRC).then(ok => {
+      if (!ok || !THREE.GLTFLoader) { need.forEach(drop); return; }
+      need.forEach(k => PetRoom.loadJs(`assets/arcade3d/mon-${k}.js`).then(ok2 => {
+        const store = window.ARC_MODEL_DATA || {}, b64 = ok2 && store['mon-' + k];
+        if (!b64) { drop(k); return; }
+        const bin = atob(b64), buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        new THREE.GLTFLoader().parse(buf.buffer, '', g => {
+          g.scene.traverse(m => { if (m.isMesh) m.castShadow = true; });
+          this._mon[k] = { scene: g.scene, box: new THREE.Box3().setFromObject(g.scene) };
+        }, err => { console.warn('怪物模型載入失敗,用程式畫的', k, err); drop(k); });
+      }));
+    });
+  },
+
+  /* 把程式畫的身體換成模型:腳踩在原本的最低點,高度是原本的 1.4 倍(比較有份量),
+     寬度不超過原本的 1.6 倍;Boss 另有最低身高。材質每隻複製一份,打中閃白時才不會整群一起閃 */
+  useMonModel(body, md, e) {
+    const T = THREE;
+    const pb = new T.Box3().setFromObject(body), ps = pb.getSize(new T.Vector3());
+    const ms = md.box.getSize(new T.Vector3()), mc = md.box.getCenter(new T.Vector3());
+    const wide = Math.max(ps.x, ps.z, e.r * 2) * 1.6;
+    let k = Math.min(ps.y * 1.4 / ms.y, wide / Math.max(ms.x, ms.z));
+    const minH = { knight: 2.2, treant: 3.0, warden: 3.2 }[e.type];   // Boss 要一眼看得出是 Boss
+    if (minH) k = Math.max(k, minH / ms.y);
+    const m = md.scene.clone(true);
+    /* 暗色的怪(影刺客、霧影騎士)在暗地板上會糊掉:補一點自發光墊底 */
+    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.emissive) o.material.emissive.setHex(0x16141f); } });
+    m.scale.setScalar(k);
+    m.position.set(-mc.x * k, pb.min.y - md.box.min.y * k, -mc.z * k);
+    body.clear();
+    body.add(m);
+  },
+
   /* ---------- 怪物的長相 ---------- */
   buildEnemyMesh(e) {
     const T = THREE, S = this.shared(), def = e.def;
@@ -2570,6 +2620,10 @@ const ArcGame = {
         }
         break;
       }
+    }
+    const md = this._mon && this._mon[e.type];
+    if (md && md.scene) {
+      try { this.useMonModel(body, md, e); } catch (err) { console.warn('怪物模型擺不上去,用程式畫的', err); }
     }
     /* 精英:腳下金圈;Boss:大一圈暗紅光 */
     if (e.elite || e.boss) {
