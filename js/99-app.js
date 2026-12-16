@@ -27,6 +27,7 @@ function renderAll() {
   renderDataUsage();
   renderSkillBoard();
   if (typeof renderArcadeSettings === 'function') renderArcadeSettings();
+  if (typeof renderFeatureToggles === 'function') renderFeatureToggles();
   renderWeeklyPanel();
   renderOverview();
   renderSettings();

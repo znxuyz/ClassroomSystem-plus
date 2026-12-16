@@ -74,7 +74,7 @@ Object.assign(StudentApp, {
       return { live: list.length > 0,
                badge: list.filter(t => !(this.myBlockWork || {})[t.id]).length };
     }
-    /* 遊戲大廳:老師在這個班打開才看得到 */
+    /* 遊戲大廳:老師沒打開的時候,feature-toggles.js 會把它換成「維護中」那一格 */
     if (key === 'achieve') return { live: true, badge: 0 };
     if (key === 'arcade') return { live: this.arcadeOn ? this.arcadeOn() : false, badge: 0 };
     /* 有新版本、這台電腦還沒看過 → 「說明」亮一個 1 */
@@ -428,7 +428,9 @@ Object.assign(StudentApp, {
                || (!!styleOf && RoomShop.hasStyle(mine, styleOf));
     // 兩種都付不起才算真的買不起
     const broke = (!byPoint || tooPoor) && (!byStar || tooFew);
-    const disabled = soldOut || broke || waiting || owned;
+    /* 老師把這個領域的技能果實關掉了(設定 → 功能開關) */
+    const maint = !!fruitOf && !owned && this.fruitAreaOn && !this.fruitAreaOn(fruitOf.area);
+    const disabled = soldOut || broke || waiting || owned || maint;
 
     return `
       <div class="prize-card ${disabled ? 'disabled' : ''} ${fruitOf ? 'is-fruit' : ''}">
@@ -452,9 +454,9 @@ Object.assign(StudentApp, {
               : ''}
           </div>
         </div>
-        ${owned || waiting || soldOut ? `
+        ${owned || waiting || soldOut || maint ? `
         <button class="btn btn-accent btn-small" disabled>
-          ${owned ? '已擁有' : waiting ? (this.isAutoItem(item.id) ? '已兌換' : '處理中') : '已兌完'}
+          ${owned ? '已擁有' : maint ? '維護中' : waiting ? (this.isAutoItem(item.id) ? '已兌換' : '處理中') : '已兌完'}
         </button>` : broke ? `
         <button class="btn btn-accent btn-small is-short"
                 onclick="StudentApp.buy('${item.id}','${byPoint ? 'point' : 'star'}')">

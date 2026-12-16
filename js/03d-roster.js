@@ -83,6 +83,7 @@ const Roster = {
         shopItems: blob.shopItems || [],
         skills: blob.skills || null,
         arcade: blob.arcade || null,
+        features: blob.features || null,
         currentGroups: blob.currentGroups || [],
         groupSets: blob.groupSets || [],
         at: Date.now()
@@ -96,6 +97,7 @@ const Roster = {
       shopItems: state.shopItems || [],
       skills: state.skills || null,
       arcade: state.arcade || null,
+      features: state.features || null,
       currentGroups: encodeGroups(state.currentGroups),
       groupSets: (state.groupSets || []).map(gs => ({
         ...gs, groups: encodeGroups(gs.groups)

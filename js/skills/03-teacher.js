@@ -310,5 +310,6 @@ function applySkillSettings() {
   SkillAdmin.syncUseWatch();
   SkillAdmin.publishIfStale();
   renderSkillBoard();
+  if (typeof renderFeatureToggles === 'function') renderFeatureToggles();
   toast(enabled ? '✦ 守護獸技能已啟用' : '守護獸技能已關閉');
 }

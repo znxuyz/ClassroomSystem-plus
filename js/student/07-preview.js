@@ -31,6 +31,9 @@
 /* ============================================
    一、iframe 裡面(學生那一端)
 ============================================ */
+/* 這個功能是不是被老師關成維護中(見 js/feature-toggles.js) */
+const PV_MAINT = key => !!((state.features || {}).off || {})[key];
+
 const StudentPreviewFrame = {
   isPreview() {
     return typeof location !== 'undefined' && location.hash.indexOf('preview') >= 0;
@@ -178,11 +181,12 @@ const StudentPreview = {
       need: () => (state.shopItems || []).some(i => i.active && SkillEngine.isFruit(i.id)) },
     { id: 'shop',   name: '兌換・獎品', need: () => (state.shopItems || []).some(i => i.active
       && !RoomShop.isRoomThing(i.id) && !SkillEngine.isFruit(i.id)) },
-    { id: 'war',    name: '蜂巢戰紀', need: () => !!(TerritoryGame.config
+    /* 老師在「功能開關」關掉的功能,學生端照樣看得到(裡面是維護中),所以這裡也點得進去 */
+    { id: 'war',    name: '蜂巢戰紀', need: () => PV_MAINT('war') || !!(TerritoryGame.config
                                                      && TerritoryGame.config.status === 'running') },
-    { id: 'blocks', name: '積木冒險', need: () => (state.blockTasks || [])
+    { id: 'blocks', name: '積木冒險', need: () => PV_MAINT('blocks') || (state.blockTasks || [])
                                                    .some(t => t.status === 'open') },
-    { id: 'arcade', name: '遊戲大廳', need: () => !!(state.arcade && state.arcade.enabled) },
+    { id: 'arcade', name: '遊戲大廳' },
     { id: 'achieve', name: '成就' },
     { id: 'help',   name: '說明' }
   ],
