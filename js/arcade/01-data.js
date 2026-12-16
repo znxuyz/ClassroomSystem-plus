@@ -312,7 +312,7 @@ const ARC_ACHIEVEMENTS = [
   { id: 'ult10',   tier: 1, icon: '🌟', name: '大招連發',   text: '一層裡施放 10 次大招',            dust: 40,  check: r => r.ults >= 10 },
   { id: 'relic8',  tier: 1, icon: '🎒', name: '收藏家',     text: '一層裡同時帶著 8 件遺物',         dust: 40,  check: r => r.relics >= 8 },
   { id: 'rich',    tier: 1, icon: '💰', name: '北境富豪',   text: '一層裡身上同時有 300 金幣',       dust: 40,  check: r => r.maxGold >= 300 },
-  { id: 'noHit',   tier: 1, icon: '🛡️', name: '毫髮無傷',   text: '一層裡有 3 波完全沒受傷',         dust: 30,  check: r => (r.cleanWaves || 0) >= 3 },
+  { id: 'noHit',   tier: 1, icon: '🛡️', name: '毫髮無傷',   text: '一層裡有 3 間戰鬥房完全沒受傷',         dust: 30,  check: r => (r.cleanWaves || 0) >= 3 },
   { id: 'combo15', tier: 2, icon: '🔗', name: '組合大師',   text: '一層裡用過該流派全部的組合',      dust: 80,  check: r => r.comboTotal && r.combosSeen >= r.comboTotal },
   { id: 'tarot1',  tier: 2, icon: '✶', name: '命運翻開',   text: '用大阿爾克納累計通關 10 層',      dust: 60,  ...arcSchool10('tarot') },
   { id: 'iching1', tier: 2, icon: '☯', name: '卦象成陣',   text: '用易經卜卦累計通關 10 層',        dust: 60,  ...arcSchool10('iching') },
@@ -327,7 +327,7 @@ const ARC_ACHIEVEMENTS = [
   { id: 'kill300', tier: 2, icon: '☠️', name: '萬鬼辟易',   text: '一層裡擊敗 200 隻',               dust: 90,  check: r => r.kills >= 200 },
   { id: 'relic15', tier: 2, icon: '🧰', name: '遺物獵人',   text: '一層裡同時帶著 12 件遺物',        dust: 80,  check: r => r.relics >= 12 },
   { id: 'forge3',  tier: 2, icon: '⚒️', name: '鍛造大師',   text: '一層裡把一件可升級遺物升到 III',  dust: 60,  check: r => (r.maxLv || 0) >= 3 },
-  { id: 'clean3',  tier: 3, icon: '💠', name: '無瑕之舞',   text: '一整層 10 波完全沒受傷就通關',    dust: 150, check: r => r.cleared && r.cleanFloor },
+  { id: 'clean3',  tier: 3, icon: '💠', name: '無瑕之舞',   text: '一整層 10 間戰鬥房完全沒受傷就通關',    dust: 150, check: r => r.cleared && r.cleanFloor },
   { id: 'runs10',  tier: 1, icon: '🎟️', name: '地城常客',   text: '累計挑戰 20 次',                  dust: 50,  check: (r, m) => (m.attempts || 0) >= 20,
     prog: m => [Math.min(20, m.attempts || 0), 20] },
   { id: 'dust1k',  tier: 3, icon: '✨', name: '星塵收藏家', text: '累計獲得 1000 星塵',              dust: 100, check: (r, m) => (m.dustTotal || 0) >= 1000,
@@ -362,7 +362,7 @@ const ARC_TALENT_PATHS = { life: '生命', might: '力量', arcane: '秘儀' };
 const ARC_TRAIN = [
   { id: 'hp',     icon: '❤️', name: '體魄', text: '最大生命 +5',     cost: 40, step: 20, max: 30, mod: { Max_HP: 5 } },
   { id: 'atk',    icon: '⚔️', name: '力量', text: '基礎攻擊 +2%',    cost: 50, step: 25, max: 30, mod: { Base_Attack_Multiplier: 0.02 } },
-  { id: 'shield', icon: '🛡️', name: '守護', text: '每一波開頭護盾 +2', cost: 40, step: 20, max: 20, mod: { Room_Shield: 2 } },
+  { id: 'shield', icon: '🛡️', name: '守護', text: '每一間戰鬥房開頭護盾 +2', cost: 40, step: 20, max: 20, mod: { Room_Shield: 2 } },
   { id: 'crit',   icon: '🎯', name: '專注', text: '爆擊率 +0.5%',    cost: 60, step: 30, max: 20, mod: { Crit_Rate: 0.005 } },
   { id: 'energy', icon: '⚡', name: '蓄能', text: '每層開頭能量 +5', cost: 40, step: 20, max: 10, mod: { startEnergy: 5 } }
 ];

@@ -4,7 +4,7 @@
    真的 three.js 但不畫圖),然後在裡面真的開一場地下城:
      · 六個流派的每一張牌、每一個組合技、大招都實際施放一次
      · 每一件遺物裝上之後施放、受傷、衝刺
-     · 自動打完第 1 層(十波、商店、事件、營火、Boss)
+     · 自動走完第 1 層的迷宮(十間戰鬥房、商店、事件、營火、傳送門)
      · 先後出兩張牌,前一張留在場上的東西打到的傷害要算回前一張
    只要有任何例外、console.error、console.warn 就算失敗。
 
@@ -89,9 +89,10 @@ const res = await run(`(async () => {
     } catch (e) { note('遺物選單', e); }
     ArcUI.closeModal(); done(offers[0] && offers[0].id);
   });
-  ui('shop', (o, s, go) => { try { o(s, () => {}); } catch (e) { note('商店', e); } ArcUI.closeModal(); go(); });
-  ui('event', (o, s, go) => { try { o(s, () => {}); } catch (e) { note('事件', e); } ArcUI.closeModal(); go(); });
-  ui('camp', (o, go) => { try { o(() => {}); } catch (e) { note('營火', e); } ArcUI.closeModal(); go(); });
+  R.nodes = [];
+  ui('shop', (o, s, go) => { R.nodes.push('shop'); try { o(s, () => {}); } catch (e) { note('商店', e); } ArcUI.closeModal(); go(); });
+  ui('event', (o, s, go) => { R.nodes.push('event'); try { o(s, () => {}); } catch (e) { note('事件', e); } ArcUI.closeModal(); go(); });
+  ui('camp', (o, go) => { R.nodes.push('camp'); try { o(() => {}); } catch (e) { note('營火', e); } ArcUI.closeModal(); go(); });
   ArcMeta.data = ArcMeta.blank(); ArcMeta.data.schools = schools.slice(); ArcMeta._key = { classId: null, uid: 'guest' };
   const opt = { stats: ArcMeta.startStats(), school: 'rune', schools, picked: true, floor: 1, control: 'keys',
     onSave: o => { try { ArcMeta.saveTower(o); } catch (e) { note('存檔', e); } },
@@ -230,16 +231,106 @@ const res = await run(`(async () => {
     ArcUI._relicOffers = null; ArcUI.openModal = om;
   } catch (e) { R.face.miss.push('例外:' + e.message); note('卡面與遺物卡', e); }
 
-  /* 3a. 自動打完第 1 層:玩家不會死,能出牌就出 */
-  for (let f = 0; f < 30 * 600 && G.phase !== 'done'; f++) {
+  /* 3a. 自動走完第 1 層的迷宮:玩家不會死,能出牌就出;探索時先去還沒用過的分支房,
+     再去下一間沒打過的戰鬥房,最後傳送門。走法:站到門口,讓 checkDoors 自己換房間 */
+  R.maze = { rooms: 0, fights: 0, doorsShut: 0, doorsOpen: 0, entered: new Set(), portalEarly: 0, sizes: [] };
+  try {
+    const M = G.maze, rooms = M.rooms;
+    R.maze.rooms = rooms.length;
+    R.maze.fights = rooms.filter(r => r.kind === 'fight' || r.kind === 'boss').length;
+    R.maze.kinds = rooms.map(r => r.kind).join(',');
+    R.maze.size = [G.W * 2, G.H * 2];
+  } catch (e) { note('迷宮', e); }
+  const route = (from, goal) => {   /* 迷宮裡的最短路:回傳第一步的方向 */
+    const rooms = G.maze.rooms, prev = new Map([[from, null]]), q = [from];
+    while (q.length) {
+      const id = q.shift();
+      if (goal(rooms[id]) && id !== from) {
+        let cur = id;
+        while (prev.get(cur) && prev.get(cur).id !== from) cur = prev.get(cur).id;
+        return prev.get(cur).dir;
+      }
+      for (const [dir, to] of Object.entries(rooms[id].links)) {
+        if (prev.has(to)) continue;
+        if (rooms[to].kind === 'portal' && G.mz.done.size < G.WAVES) continue;
+        prev.set(to, { id, dir }); q.push(to);
+      }
+    }
+    return null;
+  };
+  let lastRoom = -1;
+  for (let f = 0; f < 30 * 900 && G.phase !== 'done'; f++) {
     if (G.p) G.p.hp = Math.max(G.p.hp, 500);
+    if (G.mz && G.mz.cur !== lastRoom) {
+      lastRoom = G.mz.cur; R.maze.entered.add(lastRoom);
+      const r = G.room;
+      if ((r.kind === 'fight' || r.kind === 'boss') && !G.mz.done.has(r.id)) R.maze.doorsShut += G.doorsOpen() ? 0 : 1;
+    }
     if (G.phase === 'fight' && f % 10 === 0) {
       const i = G.hand.findIndex(h => h.id);
       if (i >= 0) { G.sel = [i]; G.p.energy = Math.max(G.p.energy, 60); try { G.cast(); } catch (e) { note('第 1 層出牌', e); } }
     }
-    step(1 / 30, '第 1 層 第 ' + G.wave + ' 波');
+    if (G.phase === 'explore' && f % 15 === 0) {
+      try {
+        const m = G.mz, here = G.room;
+        if (['shop', 'event', 'camp'].includes(here.kind) && !m.used.has(here.id)) { /* 等商人/事件/營火跳出來 */ }
+        else if (here.kind === 'portal') { G.p.x = 0; G.p.z = 0.5; }
+        else {
+          if (m.done.has(here.id)) R.maze.doorsOpen++;
+          const dir = route(here.id, r => ['shop', 'event', 'camp'].includes(r.kind) && !m.used.has(r.id))
+            || route(here.id, r => (r.kind === 'fight' || r.kind === 'boss') && !m.done.has(r.id))
+            || route(here.id, r => r.kind === 'portal');
+          if (!dir) note('迷宮', new Error('找不到路 在第 ' + here.id + ' 間'));
+          else {
+            const [dx, dz] = ArcMaze.DIRS[dir];
+            G.p.x = dx * G.W; G.p.z = dz * G.H;
+            G.moveCircle(G.p, 0, 0);
+          }
+        }
+      } catch (e) { note('迷宮走路', e); }
+    }
+    step(1 / 30, '第 1 層 第 ' + G.wave + ' 間 第 ' + (G.sub || 0) + ' 波');
   }
   R.floor = G.phase === 'done' ? 1 : 0;
+  R.maze.doneRooms = G.mz ? G.mz.done.size : 0;
+  R.maze.entered = R.maze.entered.size;
+  /* 迷宮產生器:1000 座都要有 10 間戰鬥房、商店、事件,門兩邊對得起來,前後幾間的波數機率對 */
+  R.gen = { bad: [], w1: [0, 0, 0], w10: [0, 0, 0] };
+  try {
+    for (let k = 0; k < 1000; k++) {
+      const fl = 1 + (k % 20), M = ArcMaze.gen(fl, k * 7 + 3), rooms = M.rooms;
+      const kinds = rooms.map(r => r.kind);
+      const fights = rooms.filter(r => r.kind === 'fight' || r.kind === 'boss').length;
+      if (fights !== 10) R.gen.bad.push(fl + ':戰鬥房 ' + fights);
+      if (!kinds.includes('shop') || !kinds.includes('event') || kinds[0] !== 'start' || kinds[11] !== 'portal') R.gen.bad.push(fl + ':少了房間 ' + kinds.join(''));
+      if (ArcMaze.isBossFloor(fl) !== (rooms[10].kind === 'boss')) R.gen.bad.push(fl + ':Boss 房不對');
+      rooms.forEach(r => Object.entries(r.links).forEach(([d, to]) => {
+        const o = rooms[to];
+        if (!o || o.links[ArcMaze.OPP[d]] !== r.id || o.x !== r.x + ArcMaze.DIRS[d][0] || o.y !== r.y + ArcMaze.DIRS[d][1]) R.gen.bad.push(fl + ':門對不起來');
+      }));
+      rooms.filter(r => r.kind !== 'fight' && r.kind !== 'boss' && r.parent != null).forEach(r => { if (Object.keys(r.links).length !== 1) R.gen.bad.push(fl + ':分支不是死路'); });
+      const r1 = rooms[1], r10 = rooms[10];
+      if (r1.cnt) R.gen.w1[r1.cnt.length - 1]++;
+      if (r10.cnt) R.gen.w10[r10.cnt.length - 1]++;
+      if (rooms.some(r => r.cnt && r.cnt.some(n => n > 18 || n < 1))) R.gen.bad.push(fl + ':怪物數量超出範圍');
+    }
+    const again = JSON.stringify(ArcMaze.gen(4, 99)), again2 = JSON.stringify(ArcMaze.gen(4, 99));
+    if (again !== again2) R.gen.bad.push('同一個種子蓋出不同的迷宮');
+  } catch (e) { R.gen.bad.push('例外:' + e.message); }
+  /* 存檔讀回來:在同一間、打過的房間還是打過 */
+  R.save = [];
+  try {
+    if (!G.cp || !G.cp.maze || G.cp.maze.done.length !== 5 || G.cp.maze.cur == null) R.save.push('存檔點不是「第 5 間打完」那一刻');
+    const sv = JSON.parse(JSON.stringify(G.snapshot()));
+    if (!sv.maze || sv.maze.done.length !== G.mz.done.size) R.save.push('存檔裡沒有迷宮進度');
+    const old = { floor: 1, wave: 4, school: 'rune', hp: 50, relics: [], run: {} };
+    G.restore(old);
+    if (G.mz.done.size !== 3 || G.wave !== 4 || G.room.d !== 4 || G.phase !== 'intro') R.save.push('舊存檔(第 4 波)沒有接到第 4 間:' + [G.mz.done.size, G.wave, G.room.d, G.phase].join(','));
+    sv.floor = 1; G.restore(sv);
+    if (G.mz.done.size !== R.maze.doneRooms) R.save.push('讀檔後打過的房間數不對');
+    step(0.2, '讀檔');
+    G._settled = false;
+  } catch (e) { R.save.push('例外:' + e.message); note('讀檔', e); }
   /* 通關畫面還開著的話 cast() 會直接不做事,要先關掉 */
   ArcUI.closeModal();
 
@@ -371,8 +462,61 @@ const res = await run(`(async () => {
   return R;
 })()`, 'arcade-smoke');
 
+/* 圖鑑(大廳左下角)與組合表:每一派、每一頁都畫得出來,組合技用卡牌插畫,沒有 undefined */
+const dex = run(`(() => {
+  const bad = [], n = { combos: 0, thumbs: 0, pages: 0 };
+  const chk = (html, where) => {
+    n.pages++;
+    if (/undefined|NaN|\\[object/.test(html)) bad.push(where + ' 有 undefined/NaN');
+  };
+  try {
+    Object.keys(ARC_DECKS).forEach(sc => {
+      arcDeck(sc).combos.forEach(c => {
+        const h = ArcUI.comboRowHtml(sc, c);
+        n.combos++;
+        const pics = (h.match(/arc-cthumb-pic/g) || []).length;
+        n.thumbs += pics;
+        const need = c.need ? arcDeck(sc).cards.filter(r => r.cat === c.need.cat).length : c.cards.length;
+        if (pics !== need) bad.push(sc + ' ' + c.name + ' 卡牌圖示 ' + pics + ' / ' + need);
+        if (!/<img src="assets\\/arcade\\/cards\\/card-/.test(h)) bad.push(sc + ' ' + c.name + ' 沒有卡牌插畫');
+        chk(h, sc + ' ' + c.name);
+      });
+      ArcLobby.codex = 'card'; ArcLobby.dexSchool = sc;
+      const h = ArcLobby.codexHtml();
+      chk(h, '卡牌圖鑑 ' + sc);
+      const cards = (h.match(/class="arc-dex-card"/g) || []).length;
+      if (cards !== arcDeck(sc).cards.length) bad.push('卡牌圖鑑 ' + sc + ' 卡數 ' + cards);
+    });
+    ArcLobby.codex = 'mon';
+    const hm = ArcLobby.codexHtml();
+    chk(hm, '怪物圖鑑');
+    const mons = (hm.match(/class="arc-dex-mon[ "]/g) || []).length;
+    if (mons !== Object.keys(ARC_ENEMIES).length + Object.keys(ARC_BOSSES).length) bad.push('怪物圖鑑數量 ' + mons);
+    ['gen'].concat(ARC_SCHOOLS.map(s => s.id)).forEach(pool => {
+      ArcLobby.codex = 'relic'; ArcLobby.dexPool = pool;
+      const h = ArcLobby.codexHtml();
+      chk(h, '遺物圖鑑 ' + pool);
+      const k = (h.match(/class="arc-dex-relic /g) || []).length;
+      const want = ARC_RELICS.filter(r => r.pool === pool).length;
+      if (k !== want) bad.push('遺物圖鑑 ' + pool + ' ' + k + ' / ' + want);
+    });
+    ArcLobby.codex = null;
+    const home = ArcLobby.pageHtml();
+    if (!/arc-home-codex-btn/.test(home)) bad.push('大廳沒有圖鑑鈕');
+  } catch (e) { bad.push('例外:' + e.message + ' ' + (e.stack || '').split('\\n')[1]); }
+  return { bad, n };
+})()`, 'arcade-codex');
+ok(`圖鑑(卡牌、怪物、遺物)每一頁都畫得出來;組合表 ${dex.n.combos} 個組合都用卡牌插畫說明(${dex.n.thumbs} 個圖示)`,
+  dex.bad.length === 0 && dex.n.combos > 0, dex.bad.slice(0, 6).join('; '));
+
 const fmt = m => [...m].slice(0, 8).map(([k, v]) => k + (v ? ' (' + v + ')' : '')).join('; ');
-ok('自動打完第 1 層(十波、選單、Boss)', res.floor === 1);
+ok(`自動走完第 1 層的迷宮:十間戰鬥房打完、出口開關、分支房、傳送門(房間 ${res.maze.size && res.maze.size.join('×')} 公尺,走過 ${res.maze.entered} 間,分支 ${res.nodes.join('、')})`,
+  res.floor === 1 && res.maze.doneRooms === 10 && res.maze.fights === 10 && res.maze.doorsShut === 10 && res.maze.doorsOpen > 0
+  && res.nodes.includes('shop') && res.nodes.includes('event') && res.maze.size && res.maze.size[0] === 52 && res.maze.size[1] === 34,
+  JSON.stringify(res.maze));
+ok(`迷宮產生器:1000 座都有 10 間戰鬥房、商店、事件、傳送門,門兩邊對得起來;第 1 間多半 1 波(${res.gen.w1.join('/')}),第 10 間多半 3 波(${res.gen.w10.join('/')})`,
+  res.gen.bad.length === 0 && res.gen.w1[0] > res.gen.w1[2] && res.gen.w10[2] > res.gen.w10[0], res.gen.bad.slice(0, 6).join('; '));
+ok('存檔記得迷宮進度;舊存檔(第幾波)讀進來接到第幾間', res.save.length === 0, res.save.join('; '));
 ok('暫停只有繼續遊戲 / 遊戲設定 / 先離開;操作、組合表、聲音、出牌提示都在遊戲設定,Esc 一層層退回', res.menu.length === 0, res.menu.slice(0, 6).join('; '));
 ok(`出牌提示:選一張牌,能一起組合的牌發亮、不能的不亮(六派 ${res.hint.n} 個組合)`, res.hint.n > 0 && res.hint.miss.length === 0, res.hint.miss.slice(0, 6).join('; '));
 ok(`施放範圍提示:每一張牌、每一個組合選好時地上出現灰色範圍並跟著瞄準方向轉,沒選牌或關掉就不見(${res.aim.n} 招)`, res.aim.n > 0 && res.aim.miss.length === 0, res.aim.miss.slice(0, 6).join('; '));

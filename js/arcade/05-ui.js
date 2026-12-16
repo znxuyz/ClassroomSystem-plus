@@ -60,6 +60,8 @@ const ArcUI = {
         <div class="arc-hand" id="arcHand"></div>
         <div class="arc-keys" id="arcKeys"></div>
       </div>
+      <div class="arc-minimap" id="arcMap" aria-label="小地圖"></div>
+      <div class="arc-fade" id="arcFade" aria-hidden="true"></div>
       <div class="arc-modal" id="arcModal" hidden></div>`;
     document.body.appendChild(r);
     document.body.classList.add('arc-open');
@@ -83,7 +85,12 @@ const ArcUI = {
     const G = ArcGame;
     if (!this.root || !G.p) return;
     const p = G.p, max = G.stat('Max_HP');
-    this.$('arcFloor').innerHTML = `第 <strong>${G.floor}</strong> 層<small> · ${G.wave || 1}/${G.WAVES} 波</small>`;
+    const inFight = ['intro', 'fight', 'gap'].includes(G.phase) && G.subN;
+    const done = G.mz ? G.mz.done.size : 0;
+    this.$('arcFloor').innerHTML = `第 <strong>${G.floor}</strong> 層<small> · ${inFight
+      ? `第 ${G.wave}/${G.WAVES} 間 · 第 ${Math.max(1, G.sub || 0)}/${G.subN} 波`
+      : `打完 ${done}/${G.WAVES} 間`}</small>`;
+    this.minimap();
     this.$('arcHpFill').style.width = Math.max(0, p.hp / max * 100) + '%';
     this.$('arcShFill').style.width = Math.min(100, p.shield / max * 100) + '%';
     this.$('arcHpText').textContent = `${Math.max(0, Math.ceil(p.hp))} / ${max}${p.shield > 0 ? `  ＋${Math.ceil(p.shield)} 盾` : ''}`;
@@ -121,9 +128,47 @@ const ArcUI = {
 
   /* 卡牌插畫(assets/arcade/cards/card-<流派>-<id>.webp,原圖在 art/arcade/cards/)。
      ARC_CARD_ART 列出已經有圖的流派;沒有的照舊只顯示符號。 */
-  cardArt(id) {
-    const s = ArcGame.opt.school;
+  cardArt(id) { return this.cardArtOf(ArcGame.opt.school, id); },
+  cardArtOf(s, id) {
     return ARC_CARD_ART.includes(s) ? `assets/arcade/cards/card-${s}-${id}.webp` : '';
+  },
+
+  /* ---------- 組合表 / 圖鑑共用:用卡牌插畫說明「哪幾張牌湊成什麼」 ----------
+     版面規則:圖在上、字在下,字只放在圖的外面,不疊在圖上;窄的時候整列往下換行,
+     不會擠成一團(遊戲中的組合表與大廳圖鑑都用這一套)。 */
+  comboThumb(school, id, small) {
+    const d = arcDeck(school), r = d.cards.find(x => x.id === id);
+    if (!r) return '';
+    const art = this.cardArtOf(school, id), cat = d.cats[r.cat];
+    return `<span class="arc-cthumb ${small ? 'is-sm' : ''}" style="--cat:${this.catColor(cat)}" title="${escapeHtml(r.zh + ':' + (r.text || ''))}">
+      <span class="arc-cthumb-pic">${art ? `<img src="${art}" alt="" loading="lazy" onerror="this.nextElementSibling.hidden=false;this.remove()">` : ''}<b ${art ? 'hidden' : ''}>${r.glyph}</b></span>
+      <small>${escapeHtml(r.zh)}</small></span>`;
+  },
+
+  comboRowHtml(school, c) {
+    const d = arcDeck(school);
+    let pics;
+    if (c.need) {
+      const cat = d.cats[c.need.cat];
+      const list = d.cards.filter(r => r.cat === c.need.cat);
+      pics = `<span class="arc-combo-any" style="--cat:${this.catColor(cat)}">
+          <span class="arc-combo-anyhead">${escapeHtml(cat.name)} 任選 <strong>${c.need.n}</strong> 張</span>
+          <span class="arc-combo-anycards">${list.map(r => this.comboThumb(school, r.id, true)).join('')}</span></span>`;
+    } else {
+      pics = c.cards.map(id => this.comboThumb(school, id)).join('<i class="arc-combo-plus" aria-hidden="true">+</i>');
+    }
+    return `<div class="arc-combo ${c.ult ? 'is-ult' : ''}">
+        <div class="arc-combo-cards">${pics}</div>
+        <div class="arc-combo-info"><strong>${escapeHtml(c.name)}${c.ult ? ' <em>大招</em>' : ''}</strong>
+          <p>${escapeHtml(c.text || '')}</p></div>
+      </div>`;
+  },
+
+  /* 一派的組合,按「第一張牌」的分類分組(同類任選的歸在那一類) */
+  combosByCat(school) {
+    const d = arcDeck(school);
+    const catOf = c => c.need ? c.need.cat : ((d.cards.find(r => r.id === c.cards[0]) || {}).cat);
+    return Object.keys(d.cats).map(cat => ({ cat, def: d.cats[cat], combos: d.combos.filter(c => catOf(c) === cat) }));
   },
 
   /* 卡面只留:插畫(沒插畫的用符號)、右上角屬性、下方效果數值、最下面的中文技能名色條
@@ -235,6 +280,52 @@ const ArcUI = {
     el.classList.remove('is-on');
     void el.offsetWidth;
     el.classList.add('is-on');
+  },
+
+  /* 換房間時畫面暗一下 */
+  fade() {
+    const el = this.$('arcFade');
+    if (!el) return;
+    el.classList.remove('is-on');
+    void el.offsetWidth;
+    el.classList.add('is-on');
+  },
+
+  /* 右下角的小地圖:去過的房間塗顏色、旁邊還沒去過的只畫外框,現在這一間有白框。
+     只有房間變了才重畫 */
+  minimap() {
+    const el = this.$('arcMap'), G = ArcGame;
+    if (!el || !G.mz || !G.maze || typeof ArcMaze === 'undefined') return;
+    const m = G.mz, key = [G.maze.seed, m.cur, m.seen.size, m.done.size, m.used.size, G.phase === 'explore'].join(',');
+    if (key === this._mapKey) return;
+    this._mapKey = key;
+    const list = G.mapRooms();
+    if (!list.length) { el.innerHTML = ''; return; }
+    const xs = list.map(o => o.r.x), ys = list.map(o => o.r.y);
+    let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    /* 至少 5×4 格大小,房間少的時候不會放得太大 */
+    while (x1 - x0 < 4) { if (x0 > 0) x0--; if (x1 - x0 < 4) x1++; }
+    while (y1 - y0 < 3) { if (y0 > 0) y0--; if (y1 - y0 < 3) y1++; }
+    const C = 20, at = r => [(r.x - x0) * C + C / 2, (r.y - y0) * C + C / 2];
+    const shown = new Set(list.map(o => o.r.id));
+    let svg = '';
+    list.forEach(({ r }) => Object.entries(r.links).forEach(([, to]) => {
+      if (to < r.id || !shown.has(to)) return;
+      const [ax, ay] = at(r), [bx, by] = at(G.maze.rooms[to]);
+      svg += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" class="mm-link"/>`;
+    }));
+    const lab = { boss: 'B', portal: '門', shop: '商', event: '事', camp: '營' };
+    list.forEach(({ r, known }) => {
+      const [cx, cy] = at(r), cur = r.id === m.cur, done = m.done.has(r.id) || m.used.has(r.id);
+      /* 商店、事件、營火、傳送門、Boss 房:鄰近就看得到是什麼(門的顏色也會提示) */
+      const reveal = known || ['shop', 'event', 'camp', 'portal', 'boss'].includes(r.kind);
+      const fill = reveal ? ArcMaze.COLOR[r.kind] : 'transparent';
+      svg += `<rect x="${cx - 7}" y="${cy - 7}" width="14" height="14" rx="3" fill="${fill}"
+        class="mm-room${known ? '' : ' is-unknown'}${done ? ' is-done' : ''}${cur ? ' is-cur' : ''}"/>`;
+      if (reveal && lab[r.kind]) svg += `<text x="${cx}" y="${cy + 3.5}" class="mm-lab">${lab[r.kind]}</text>`;
+    });
+    const w = (x1 - x0 + 1) * C, h = (y1 - y0 + 1) * C;
+    el.innerHTML = `<svg viewBox="-2 -2 ${w + 4} ${h + 4}" role="img" aria-label="小地圖:打完 ${m.done.size} / ${G.WAVES} 間">${svg}</svg>`;
   },
 
   castName(def, kind) {
@@ -359,7 +450,7 @@ const ArcUI = {
     return `${def.pool === 'gen' ? '通用' : ((ARC_SCHOOLS.find(x => x.id === def.pool) || {}).name || '') + '專用'} · ${def.up ? '可升級' : '固定'} · ${rar}`;
   },
 
-  /* 每波打完選遺物。旁邊的「我的遺物」按鈕切到持有清單,看完回來三件還在 */
+  /* 每間戰鬥房打完選遺物。旁邊的「我的遺物」按鈕切到持有清單,看完回來三件還在 */
   relicChoice(offers, done) {
     if (!offers.length) { done(null); return; }
     this._relicOffers = offers;
@@ -372,7 +463,7 @@ const ArcUI = {
     if (!offers) return;
     this.openModal('relic', `
       <div class="arc-relic-head">
-        <div class="arc-panel-title">這一波清完了!選一件遺物(只在這一層有效)</div>
+        <div class="arc-panel-title">這一間打完了!選一件遺物(只在這一層有效)</div>
         <button class="arc-btn arc-held-btn" onclick="ArcUI.relicHeld()">🎒 我的遺物 ${ArcGame.relics.length} 件</button>
       </div>
       <div class="arc-choice-row">
@@ -430,7 +521,7 @@ const ArcUI = {
           <button class="arc-btn" ${p.gold < temper ? 'disabled' : ''}
                   onclick="ArcUI.buyTemper(${temper})">⚒️ 淬鍊:傷害 +8% · 🪙 ${temper}</button>
         </div>
-        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開商店,迎接下一波</button></div>`, true);
+        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開商店</button></div>`, true);
     };
     this._shopRender = render;
     render();
@@ -481,7 +572,7 @@ const ArcUI = {
       <div class="arc-event-icon">${this._ev.icon}</div>
       <div class="arc-panel-title">${escapeHtml(this._ev.title)}</div>
       <div class="arc-panel-sub">${escapeHtml(msg)}</div>
-      <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._evGo()">迎接下一波</button></div>`);
+      <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._evGo()">繼續探索</button></div>`);
   },
 
   camp(go) {
@@ -523,7 +614,7 @@ const ArcUI = {
       <div class="arc-event-choices">
         <button class="arc-btn is-main" onclick="ArcUI.resume()">繼續遊戲</button>
         <button class="arc-btn" onclick="ArcUI.settings()">遊戲設定</button>
-        <button class="arc-btn is-danger" onclick="ArcUI.quit()">先離開(下次從這一波接著打)</button>
+        <button class="arc-btn is-danger" onclick="ArcUI.quit()">先離開(下次從這一間接著打)</button>
       </div>`);
   },
 
@@ -582,7 +673,7 @@ const ArcUI = {
     this.toast(`換成${c.name}:${c.short}`);
   },
 
-  /* 先離開:存在這一波的開頭,下次接著打;不結算 */
+  /* 先離開:存在這一間的開頭,下次接著打;不結算 */
   quit() {
     this.closeModal();
     ArcGame.paused = false;
@@ -596,7 +687,7 @@ const ArcUI = {
     const list = ARC_SCHOOLS.filter(s => owned.includes(s.id));
     this.openModal('school', `
       <div class="arc-panel-title">第 ${ArcGame.floor} 層 · 這一層用哪個流派?</div>
-      <div class="arc-panel-sub">只有現在能換;這一層的 10 波都用同一派。遺物會跟著流派掉落。</div>
+      <div class="arc-panel-sub">只有現在能換;這一層的 10 間戰鬥房都用同一派。遺物會跟著流派掉落。</div>
       <div class="arc-choice-row">
         ${list.map(s => `<button class="arc-choice ${s.id === cur ? 'is-cur' : ''}" onclick="ArcUI._pickDone('${s.id}')">
             <span class="arc-relic-big">${this.schoolIcon(s)}</span>
@@ -613,20 +704,10 @@ const ArcUI = {
     this._recipesFrom = from === 'settings' ? 'settings' : null;
     G.paused = true;
     const S = G.S, school = G.opt.school;
-    /* 組合歸在「第一張牌」的那一類;同類任選的歸在那一類 */
-    const comboCat = c => c.need ? c.need.cat : (G.card(c.cards[0]) || {}).cat;
-    const byCat = Object.keys(S.cats).map(cat => {
-      const cards = S.cards.filter(r => r.cat === cat);
-      const combos = S.combos.filter(c => comboCat(c) === cat);
-      return `<div class="arc-rec-cat">
-        <div class="arc-rec-head" style="--cat:${this.catColor(S.cats[cat])}">${S.cats[cat].name}
-          <small>${cards.map(r => r.glyph + ' ' + r.zh).join('、')}</small></div>
-        ${combos.map(c => `<div class="arc-rec-row ${c.ult ? 'is-ult' : ''}">
-          <span class="arc-rec-glyphs">${escapeHtml(arcComboLabel(school, c))}</span>
-          <span class="arc-rec-name">${escapeHtml(c.name)}${c.ult ? ' <em>大招</em>' : ''}</span>
-          <span class="arc-rec-text">${escapeHtml(c.text)}</span></div>`).join('')}
-      </div>`;
-    }).join('');
+    const byCat = this.combosByCat(school).filter(g => g.combos.length).map(g => `<section class="arc-rec-cat">
+        <div class="arc-rec-head" style="--cat:${this.catColor(g.def)}">${escapeHtml(g.def.name)}</div>
+        ${g.combos.map(c => this.comboRowHtml(school, c)).join('')}
+      </section>`).join('');
     this.openModal('recipes', `
       <div class="arc-panel-title">📖 ${S.title}</div>
       <div class="arc-panel-sub">${S.hint}3 張的大招要 ${ARC_ENERGY.ultimate} 能量,會讓時間變慢。</div>
@@ -637,7 +718,7 @@ const ArcUI = {
   },
 
   /* ---------- 結算 ----------
-     通關:遺物換成星塵,前往下一層;力竭:照波數給部分星塵,從存檔點重來 */
+     通關:遺物換成星塵,前往下一層;力竭:照打完的房間數給部分星塵,從存檔點重來 */
   floorResult(run, res, back) {
     const mm = Math.floor((run.secs || 0) / 60), ss = String((run.secs || 0) % 60).padStart(2, '0');
     const ok = run.cleared;
@@ -646,10 +727,10 @@ const ArcUI = {
       <div class="arc-panel-title">${ok ? `第 ${run.floor} 層通關!` : '守護神獸力竭了'}</div>
       <div class="arc-panel-sub">${ok
         ? '這一層的遺物化成了星塵。下一層重新收集,也可以換流派。'
-        : back ? '別擔心,會從這一層的<strong>第 5 波存檔點</strong>重新開始。' : '會從這一層的<strong>第 1 波</strong>重新開始(第 5 波才有存檔點)。'}</div>
+        : back ? '別擔心,會從這一層的<strong>存檔點(第 5 間打完)</strong>重新開始。' : '會從這一層的<strong>起點</strong>重新開始(打完第 5 間才有存檔點)。'}</div>
       <div class="arc-stats">
         <div><strong>${run.floor}</strong><span>樓層</span></div>
-        <div><strong>${ok ? 10 : run.wavesDone || 0}</strong><span>打完的波數</span></div>
+        <div><strong>${ok ? 10 : run.wavesDone || 0}</strong><span>打完的房間</span></div>
         <div><strong>${run.kills}</strong><span>擊敗</span></div>
         <div><strong>${run.relics || 0}</strong><span>遺物</span></div>
         <div><strong>${mm}:${ss}</strong><span>時間</span></div>
