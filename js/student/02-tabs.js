@@ -115,55 +115,36 @@ Object.assign(StudentApp, {
 
   /* ---------- 分頁:我的守護獸 ---------- */
 
+  /* 守護獸這一頁平常是全螢幕的房間(StudentApp.renderRoomPage),
+     不會走到這裡。會走到這裡的只有三種情況,各自只放一樣東西:
+       · 還沒選守護獸 → 只有選守護獸的畫面
+       · 選好了、老師還沒收進班級資料 → 只有那張「靈卵」卡
+       · 這台電腦畫不出 3D 房間(沒有 WebGL)→ 房間電腦裡那三頁直接攤開
+     舊的主畫面(守護獸卡 + 技能面板 + 積分紀錄排兩欄)已經拿掉了 ——
+     它和房間是同一份資料的兩種畫法,留著只會在第一次登入時跟選守護獸擠在一起。 */
   renderPetTab() {
     const s = this.student;
-    const petHtml = s && s.pet
-      ? this.renderPet(s)
-      : this.petChoice
-        ? this.renderPendingPet()
-        : this.renderPetPicker();
-
-    /* 房間是額外的資產(assets/room/),老師可能還沒放 ——
-       沒有就不畫,原本的守護獸卡片照舊。 */
-    const room = (s && s.pet && PetRoom.available())
-      ? `<section class="student-section">
-          ${PetRoom.html({ img: PetEngine.getImageSrc(s),
-                           name: s.petName || '守護獸' })}
-          ${this.roomToolsHtml(s)}
-        </section>`
-      : '';
-
+    if (!s || !s.pet) {
+      return `<section class="student-pet-solo">${
+        this.petChoice ? this.renderPendingPet() : this.renderPetPicker()}</section>`;
+    }
     return `
-      ${room}
-      <section class="student-pet-section">${petHtml}</section>
-      ${s && s.pet ? this.renderWeekCard(s) : ''}
-      ${this.renderSkillsPanel()}
-      <section class="student-section">
-        <div class="student-section-title">最近的積分紀錄</div>
-        ${this.renderHistory()}
+      <section class="student-pet-solo">
+        <div class="student-empty-hint" style="margin-bottom:12px;">
+          這台電腦顯示不了守護獸房間,先用簡易版看資料。換一台電腦或更新瀏覽器就看得到房間。
+        </div>
+        <div class="student-pet-flat">
+          ${this.pcPetHtml(s)}
+          <div class="pc-sec-title">本週積分</div>
+          ${this.renderWeekCard(s)}
+          <div class="pc-sec-title">積分紀錄</div>
+          ${this.renderHistory()}
+        </div>
       </section>`;
   },
 
-  /* ---------- 房間的工具列 ----------
-     買到的家具在下面那一排,點一下就擺進房間;擺進去的再點一下就收起來。
-     擺設模式才能拖家具 —— 不分模式的話,想轉房間卻一直把家具拖走。 */
-  roomToolsHtml(s) {
-    return `
-      <div class="room-tools">
-        <button class="btn btn-small ${PetRoom.editing ? 'btn-accent' : 'btn-ghost'}"
-                onclick="StudentApp.toggleRoomEdit()">
-          ${PetRoom.editing ? '✓ 擺好了' : '🪑 擺設'}
-        </button>
-        <span class="room-tools-note">${PetRoom.editing
-          ? '拖曳家具換位置,點下面的名字可以收起來'
-          : '在兌換商店可以換到家具'}</span>
-      </div>
-      ${PetRoom.editing ? this.roomTrayHtml(s) : ''}`;
-  },
-
   /* 擺設模式下面那兩排:房間風格、以及買到的家具。
-     全螢幕的房間也用同一份(見 renderRoomPage)—— 兩邊各寫一份的話,
-     改一個按鈕要記得改兩個地方。 */
+     全螢幕的房間用的(見 renderRoomPage)。 */
   roomTrayHtml(s) {
     const mine = this.roomStudent();
     const owned = RoomShop.owned(mine);
@@ -677,7 +658,7 @@ Object.assign(StudentApp, {
       ? await this.askDiscount(item) : null;
 
     try {
-      await Cloud.createPurchase(this.classInfo.classId, Cloud.uid, {
+      const pid = await Cloud.createPurchase(this.classInfo.classId, Cloud.uid, {
         studentId: this.classInfo.studentId,
         studentName: this.classInfo.name,
         itemId: item.id,
@@ -699,6 +680,16 @@ Object.assign(StudentApp, {
         : item.id === RENAME_CARD_ID ? '✦ 換到了!改名卡會自動送到,不用等老師'
         : useId ? '✦ 已送出兌換(帶著 🏷️ 議價)'
         : '✦ 已送出兌換,老師確認後就會扣點');
+      /* 不等監聽回來,馬上換成「已兌換 / 已開啟」的樣子。
+         監聽在某些情況(例如連線慢)會晚好幾秒,孩子會以為沒按到又按一次。 */
+      /* 預覽畫面不會真的送出(pid 是 null),那時候不要假裝換到了 */
+      const mineNow = this.myPurchases || [];
+      if (pid && !mineNow.some(p => p.id === pid)) {
+        this.myPurchases = mineNow.concat([{ id: pid,
+          itemId: item.id, itemName: item.name, itemIcon: item.icon || '🎁',
+          currency: cur, requestedPrice: cost, status: 'pending', createdAt: Date.now() }]);
+      }
+      if (!this.activeQuiz) this.render();
     } catch (e) {
       console.error(e);
       toast('兌換失敗:' + e.message);
@@ -774,47 +765,6 @@ Object.assign(StudentApp, {
     const idx = this.groups.findIndex(members =>
       (members || []).some(m => Leaderboard.memberId(m) === this.classInfo.studentId));
     return idx >= 0 ? 'g' + idx : null;
-  },
-
-  renderPet(s) {
-    const stage = PetEngine.getStage(s.totalPoints);
-    const species = PET_SPECIES.find(p => p.id === s.pet);
-    const nextThreshold = STAGE_THRESHOLDS[stage + 1];
-    const pct = nextThreshold
-      ? Math.min(100, Math.round(s.totalPoints / nextThreshold * 100))
-      : 100;
-
-    return `
-      <div class="student-pet-card stage-${stage}">
-        <div class="student-pet-icon">${PetEngine.getIcon(s)}</div>
-        <div class="student-pet-name">
-          ${escapeHtml(s.petName || (species ? species.name : '守護獸'))}
-          ${(s.renameLeft || 0) > 0 ? `
-            <button class="btn btn-ghost btn-small student-rename-btn"
-                    onclick="StudentApp.renamePet()"
-                    title="用掉一張改名卡">✎ 改名(剩 ${s.renameLeft})</button>` : ''}
-        </div>
-        <div class="student-pet-stage">${STAGE_NAMES[stage]}</div>
-        <div class="pet-ladder" aria-hidden="true">
-          ${STAGE_NAMES.map((n, i) => `
-            <span class="pet-ladder-step ${i < stage ? 'done' : ''} ${i === stage ? 'now' : ''}">
-              <span class="pet-ladder-dot"></span>
-              <span class="pet-ladder-name">${escapeHtml(n)}</span>
-            </span>`).join('')}
-        </div>
-        <div class="student-points">
-          <div><span class="student-points-num">${s.totalPoints}</span><span>累積經驗</span></div>
-          <div><span class="student-points-num">${s.currentPoints}</span><span>可用積分</span></div>
-        </div>
-        <div class="student-progress">
-          <div class="student-progress-bar" style="width:${pct}%"></div>
-        </div>
-        <div class="student-progress-label">
-          ${nextThreshold
-            ? `再 ${nextThreshold - s.totalPoints} 分進化到下一階段`
-            : '已達最高階段'}
-        </div>
-      </div>`;
   },
 
   /* ---------- 自選守護獸 ---------- */

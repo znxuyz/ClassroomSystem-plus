@@ -573,3 +573,6 @@ a.room-mail:focus-visible {
   padding: 12px 20px 16px;
   border-top: 1px solid var(--paper-shadow);
 }
+/* 成長的「發動」/「生效中」靠右 */
+.pc-skill > .btn,
+.pc-skill > .skill-on { margin-left: auto; flex: none; }

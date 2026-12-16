@@ -334,9 +334,49 @@ const ArcLobby = {
   openPrep(k) {
     if (!this.prep) { this.schoolView = null; this.talSel = null; }   // 每次打開都從「現在用的」看起
     this.prep = k || this.prep || 'school';
-    StudentApp.render();
+    this.redraw();
   },
-  closePrep() { this.prep = null; StudentApp.render(); },
+  closePrep() { this.prep = null; this.redraw(); },
+
+  /* 備戰視窗裡點東西(換看哪一派、換分頁、點天賦)**不要整頁重畫**。
+     整頁重畫會把 3D 地城的畫布拔掉再插回去,備戰視窗的「浮出來」動畫也會
+     從透明重播一次 —— 每點一下畫面就閃一下。這裡只換有變的那幾塊:
+     層數那一塊、備戰鈕、視窗裡面的內容;視窗本身與地城留著不動。 */
+  redraw() {
+    const home = document.querySelector('.arc-home');
+    const stage = document.getElementById('arcHomeStage');
+    if (!home || !stage || !StudentApp.arcadeFullPage()) { StudentApp.render(); return; }
+    const tmp = document.createElement('div');
+    tmp.innerHTML = this.pageHtml();
+    const pick = (root, sel) => [...root.children].find(el => el.matches(sel));
+    ['.arc-home-head', '.arc-home-prep-btn'].forEach(sel => {
+      const a = pick(home, sel), b = pick(tmp, sel);
+      if (a && b) a.replaceWith(b);
+    });
+    const oldM = pick(home, '.arc-home-modal'), newM = pick(tmp, '.arc-home-modal');
+    if (oldM && newM) {
+      const a = oldM.querySelector('.arc-home-prep'), b = newM.querySelector('.arc-home-prep');
+      const body = oldM.querySelector('.arc-home-prep-body');
+      const sameTab = body && body.classList.contains('is-' + this.prep);
+      const top = body ? body.scrollTop : 0;
+      a.innerHTML = b.innerHTML;
+      if (sameTab) { const nb = a.querySelector('.arc-home-prep-body'); if (nb) nb.scrollTop = top; }
+    } else if (newM) {
+      const btn = pick(home, '.arc-home-prep-btn');
+      if (btn) btn.after(newM); else home.appendChild(newM);
+    } else if (oldM) {
+      oldM.remove();
+    }
+    /* 選了 / 換了流派,地上的符文跟著換(畫布不動,只換樣子) */
+    if (typeof ArcLobbyScene !== 'undefined' && ArcLobbyScene.el === stage && ArcLobbyScene.opt
+        && typeof THREE !== 'undefined') {
+      const school = this.curSchool() || 'rune';
+      if (ArcLobbyScene.opt.school !== school) {
+        ArcLobbyScene.opt = Object.assign({}, ArcLobbyScene.opt, { school });
+        ArcLobbyScene.setLook(ArcLobbyScene.opt);
+      }
+    }
+  },
 
   /* 不重畫,只換 class:重畫會把展開的選單又收起來 */
   toggleRail() {
@@ -468,7 +508,7 @@ const ArcLobby = {
      底下一排六顆徽章切換要看哪一派。看 ≠ 選:按下面那顆大按鈕才算數。 */
   schoolView: null,
 
-  viewSchool(id) { this.schoolView = id; StudentApp.render(); },
+  viewSchool(id) { this.schoolView = id; this.redraw(); },
   stepSchool(d) {
     const ids = ARC_SCHOOLS.map(s => s.id);
     const i = ids.indexOf(this.schoolView || this.curSchool() || ids[0]);
@@ -524,18 +564,18 @@ const ArcLobby = {
     if (this.midFloor() || !this.owned().includes(id)) return;
     ArcMeta.data.school = id;
     ArcMeta.save();
-    StudentApp.render();
+    this.redraw();
   },
 
   pickStarter(id) {
     const s = ARC_SCHOOLS.find(x => x.id === id);
     if (!s || !confirm(`起始流派選「${s.name}」嗎?選了就不能改,其他流派要用解鎖券開啟。`)) return;
-    if (ArcMeta.pickStarter(id)) { toast(`✦ ${s.name} 是你的起始流派`); StudentApp.render(); }
+    if (ArcMeta.pickStarter(id)) { toast(`✦ ${s.name} 是你的起始流派`); this.redraw(); }
   },
   unlock(id) {
     const s = ARC_SCHOOLS.find(x => x.id === id);
     if (!s || !confirm(`用 1 張解鎖券開啟「${s.name}」嗎?`)) return;
-    if (ArcMeta.unlockSchool(id)) { toast(`🎟️ ${s.name} 解鎖了!下一層開始就能用`); StudentApp.render(); }
+    if (ArcMeta.unlockSchool(id)) { toast(`🎟️ ${s.name} 解鎖了!下一層開始就能用`); this.redraw(); }
   },
 
   /* ---------- 備戰 → 基礎修練:五顆水晶 ----------
@@ -566,7 +606,7 @@ const ArcLobby = {
   TAL_ICON: { life: '❤️', might: '⚔️', arcane: '✨' },
   talSel: null,
 
-  selTalent(id) { this.talSel = id; StudentApp.render(); },
+  selTalent(id) { this.talSel = id; this.redraw(); },
 
   talentTab() {
     const m = ArcMeta.data, paths = Object.keys(ARC_TALENT_PATHS);
@@ -610,10 +650,10 @@ const ArcLobby = {
       </aside>
     </div>`;
   },
-  buyTrain(id) { if (ArcMeta.buyTrain(id)) { toast('✦ 修練提升了'); StudentApp.render(); } },
+  buyTrain(id) { if (ArcMeta.buyTrain(id)) { toast('✦ 修練提升了'); this.redraw(); } },
 
-  setControl(k) { ArcMeta.data.control = k; ArcMeta.save(); StudentApp.render(); },
-  buyTalent(id) { if (ArcMeta.buyTalent(id)) { toast('✦ 天賦點亮了'); StudentApp.render(); } },
+  setControl(k) { ArcMeta.data.control = k; ArcMeta.save(); this.redraw(); },
+  buyTalent(id) { if (ArcMeta.buyTalent(id)) { toast('✦ 天賦點亮了'); this.redraw(); } },
 
   replayIntro() {
     const info = this.petInfo();

@@ -296,6 +296,13 @@ Object.assign(StudentApp, {
   /* 守護獸狀態:進化階段 + 已經學會的技能。
      沒學會的**不要一個一個列出來** —— 那會變成一面「你沒有的東西」的牆,
      看起來像在催他花錢。只寫還有幾個,想看就自己去商店。 */
+  /* 成長是唯一要自己按「發動」的技能(其他的都是做某件事時順手用) */
+  pcGrowHtml() {
+    if (!this.skillsOn()) return '';
+    const m = this.mySkills().find(x => x.id === 'pet_grow');
+    return m && m.total > 0 ? this.growAction(m) : '';
+  },
+
   pcPetHtml(s) {
     const stage = PetEngine.getStage(s.totalPoints);
     const next = STAGE_THRESHOLDS[stage + 1];
@@ -344,6 +351,7 @@ Object.assign(StudentApp, {
                       <div class="pc-skill-use">${n > 0
                         ? `這一階每週 ${n} 次` : '這一階還不能用,進化後解鎖'}</div>
                     </div>
+                    ${sk.id === 'pet_grow' ? this.pcGrowHtml() : ''}
                   </div>`;
                 }).join('')}
               </div>`).join('')}

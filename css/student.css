@@ -121,17 +121,18 @@
 }
 .prize-grid .prize-meta { margin-top: auto; padding-top: 6px; }
 
-/* 守護獸分頁:寬螢幕時獸在左、技能與紀錄在右 */
-@media (min-width: 960px) {
-  .pane-pet {
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-  /* 獸的卡片佔滿左欄(跨技能面板與積分紀錄兩列) */
-  .pane-pet > .student-pet-section { grid-row: 1 / span 2; }
-  .pane-pet > .skill-panel { margin-top: 0; }
+/* 守護獸分頁走到一般版面時(還沒選守護獸、等老師收進來、這台電腦畫不出房間)
+   只有一樣東西,置中、寬度夠讓系列分頁排得開 */
+.student-pet-solo {
+  max-width: 920px;
+  margin: 0 auto;
+}
+.student-pet-flat {
+  background: var(--paper);
+  border: 1px solid var(--paper-shadow);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-sm);
+  padding: var(--pad);
 }
 
 /* ---------- 守護獸 ---------- */
@@ -199,32 +200,6 @@
   object-fit: contain;
 }
 
-/* 階段:外圈顏色 + 輝光濃度 */
-.student-pet-card.stage-0 .student-pet-icon { box-shadow: 0 0 0 3px var(--paper-shadow); }
-.student-pet-card.stage-1 .student-pet-icon {
-  box-shadow: 0 0 0 3px var(--moss), 0 8px 22px rgba(0, 0, 0, .12);
-}
-.student-pet-card.stage-2 .student-pet-icon {
-  box-shadow: 0 0 0 3px var(--forest-light), 0 8px 26px rgba(0, 0, 0, .14);
-}
-.student-pet-card.stage-3 .student-pet-icon {
-  box-shadow: 0 0 0 4px var(--gold), 0 0 34px color-mix(in srgb, var(--gold) 55%, transparent);
-  animation: pet-breathe 3.6s ease-in-out infinite;
-}
-
-.student-pet-card.stage-0::before { opacity: .35; }
-.student-pet-card.stage-1::before { opacity: .5; }
-.student-pet-card.stage-3::before { opacity: 1; }
-
-@keyframes pet-breathe {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.035); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .student-pet-card.stage-3 .student-pet-icon { animation: none; }
-}
-
 .student-pet-name {
   font-family: var(--font-display);
   font-weight: 700;
@@ -274,20 +249,6 @@
   font-size: 28px;
   color: var(--forest);
   line-height: 1.2;
-}
-
-.student-progress {
-  height: 6px;
-  background: var(--paper-shadow);
-  border-radius: 3px;
-  margin-top: 20px;
-  overflow: hidden;
-}
-
-.student-progress-bar {
-  height: 100%;
-  background: linear-gradient(90deg, var(--forest-light), var(--gold));
-  transition: width 0.6s var(--ease-out);
 }
 
 .student-progress-label {

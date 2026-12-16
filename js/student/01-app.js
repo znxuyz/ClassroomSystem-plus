@@ -36,6 +36,7 @@ const StudentApp = {
     // 跨班切換時要把上一班的殘留狀態清掉,否則會看到別班的作答畫面
     this.activeQuiz = null;
     this.myPurchases = [];
+    this._buyStatus = null;
     this.lastScore = undefined;
     // 換班時這幾個一定要清掉,否則會把上一班的自己混進來
     this.rosterEntry = null;
@@ -73,9 +74,28 @@ const StudentApp = {
     if (this.unsubPurchases) this.unsubPurchases();
     this.unsubPurchases = Cloud.watchMyPurchases(
       this.classInfo.classId, Cloud.uid, list => {
+        /* 有一筆從「送出」變成結算好了(老師那一端自動發放、或老師確認了):
+           東西已經進背包、點數也扣了,但那是寫在自己的私有那一份 ——
+           名冊只有累積經驗,扣可用積分不會讓名冊動,所以要自己補讀。
+           不補讀的話,申請單一結算就不算「在路上」了,背包卻還是舊的,
+           畫面會退回「還沒開啟 / 兌換」。兩邊寫入的先後不一定,隔一下再讀一次。 */
+        const first = !this._buyStatus;      // 第一次是讀舊紀錄,不算「剛結算」
+        const before = this._buyStatus || {};
+        let settled = false;
+        this._buyStatus = {};
+        list.forEach(p => {
+          this._buyStatus[p.id] = p.status;
+          if (!first && p.status !== 'pending' && before[p.id] !== p.status) settled = true;
+        });
         this.myPurchases = list;
-        /* 兌換頁要更新狀態;房間裡也要,剛換到的家具要出現在擺設清單 */
-        if (!this.activeQuiz && /^shop|^pet$/.test(this.tab)) this.render();
+        if (settled) {
+          this.refreshMine();
+          clearTimeout(this._buyReread);
+          this._buyReread = setTimeout(() => this.refreshMine(), 2500);
+        }
+        /* 兌換頁要更新狀態;房間裡也要(剛換到的家具要出現在擺設清單);
+           遊戲大廳與成就看的是「開了沒」 */
+        if (!this.activeQuiz && /^shop|^pet$|^arcade$|^achieve$/.test(this.tab)) this.render();
       });
   },
 
