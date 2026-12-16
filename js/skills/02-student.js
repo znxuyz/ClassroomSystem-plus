@@ -114,61 +114,9 @@ Object.assign(StudentApp, {
     return '技能用不了:' + ((e && e.message) || '不明原因');
   },
 
-  /* ---------- 面板 ----------
-     掛在「守護獸」分頁裡,目的就是讓學生看自己的獸時,
-     直接看到「我現在的技能多強、再進化一次會變成什麼」。 */
-  renderSkillsPanel() {
-    if (!this.skillsOn()) return '';
-    const stage = this.myStage();
-    const mine = this.mySkills();
-    const range = SkillEngine.seasonRange(this.classSkills, Date.now());
-    const days = Math.max(1, Math.ceil((range.to - Date.now()) / 86400000));
-    const unbought = SkillEngine.notOwned(this.student);
-
-    return `
-      <section class="skill-panel">
-        <div class="skill-head">
-          <h3>守護獸技能</h3>
-          <span class="skill-season">${days} 天後(下週一)次數回滿</span>
-        </div>
-
-        ${mine.length === 0 ? `
-          <div class="skill-empty">
-            還沒有技能。到<strong>兌換</strong>分頁買一顆<strong>技能果實</strong>就學得會,
-            買過之後守護獸每進化一次,同一個技能就會更強。
-          </div>` : `
-          <div class="skill-grid">
-            ${mine.map(s => `
-              <div class="skill-card ${s.total === 0 ? 'locked' : s.left > 0 ? '' : 'spent'}">
-                ${skillIconHtml(s, 44)}
-                <div class="skill-body">
-                  <div class="skill-name">${escapeHtml(s.name)}
-                    <span class="skill-area">${SKILL_AREAS[s.area].icon} ${SKILL_AREAS[s.area].name}</span>
-                  </div>
-                  <div class="skill-level">${escapeHtml(s.levelText)}</div>
-                  <div class="skill-desc">${escapeHtml(s.desc)}</div>
-                </div>
-                ${s.id === 'pet_grow' && s.total > 0 ? this.growAction(s) : ''}
-                ${s.total > 0
-                  ? `<span class="skill-left">${s.left}<small>/${s.total}</small></span>`
-                  : '<span class="skill-left locked">🔒</span>'}
-              </div>`).join('')}
-          </div>`}
-
-        ${mine.length > 0 ? this.renderSkillGrowth(stage, mine) : ''}
-
-        ${unbought.length > 0 ? `
-          <div class="skill-shop-hint">
-            還有 <strong>${unbought.length}</strong> 顆技能果實沒買:
-            ${unbought.map(s => `${skillIconHtml(s, 18)}${escapeHtml(s.name)}`).join(' ')}
-            —— 在<strong>兌換</strong>分頁。
-          </div>` : ''}
-      </section>`;
-  },
-
   /* ---------- 🌱 成長 ----------
      別的技能都是「做某件事的時候順手用」,成長沒有那個時機,
-     所以它的按鈕就放在這張卡上。
+     所以它的按鈕放在房間電腦「守護獸狀態」的技能清單上(pcPetHtml)。
 
      效果是**發動後 24 小時**,不是一整週 —— 一整週的話,
      每週一按一次就等於永久加成。24 小時讓它變成一個決定:
@@ -209,30 +157,6 @@ Object.assign(StudentApp, {
     } catch (e) {
       toast(this.skillError(e));
     }
-  },
-
-  /* 「再進化一次,我的技能會變成什麼」——
-     這是整個設計的重點,所以要講得很具體,不能只寫「會變強」。 */
-  renderSkillGrowth(stage, mine) {
-    if (stage >= STAGE_NAMES.length - 1) {
-      return '<div class="skill-next">你的守護獸已經是最高階,所有技能都是最強版本。</div>';
-    }
-    const ups = mine.map(s => {
-      const now = SkillEngine.levelAt(s.id, stage);
-      const next = SkillEngine.levelAt(s.id, stage + 1);
-      if (!next.n) return null;
-      if (!now.n) return `${skillIconHtml(s, 20)} <strong>${escapeHtml(s.name)}</strong> 解鎖 —— ${escapeHtml(next.text)}`;
-      if (now.n === next.n && now.p === next.p) return null;
-      return `${skillIconHtml(s, 20)} <strong>${escapeHtml(s.name)}</strong> ${escapeHtml(now.text)}
-              → <strong>${escapeHtml(next.text)}</strong>`;
-    }).filter(Boolean);
-
-    if (ups.length === 0) return '';
-    return `
-      <div class="skill-next">
-        <strong>進化到${STAGE_NAMES[stage + 1]}之後:</strong>
-        ${ups.map(u => `<span class="skill-next-one">${u}</span>`).join('')}
-      </div>`;
   },
 
   /* ---------- 蜂巢戰紀:猛擊 ----------

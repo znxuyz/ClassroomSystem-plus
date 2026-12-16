@@ -172,30 +172,39 @@ const lines = await page.evaluate(async () => {
     })());
   }
 
-  /* ---- 7. 學生的守護獸卡 ----
-     這是學生打開 App 第一眼看到的東西。原本牠只是白卡片中央的一個圖示,
-     四周一片空白 —— 看起來像「一個頭像」,不像「我養的那一隻」。 */
+  /* ---- 7. 第一次登入:只有選守護獸的畫面 ----
+     舊的主畫面(守護獸卡 + 積分紀錄排兩欄)拿掉了。還沒選守護獸的學生
+     原本看到的是左邊一條窄窄的選擇欄、右邊一大塊「最近的積分紀錄」,
+     系列分頁被擠在 380px 裡疊成一團。 */
   StudentApp.classInfo = { classId: 'C1', className: '測試班', studentId: 's0', name: '學生01' };
-  StudentApp.student = { ...state.students[0], totalPoints: 999, pet: PET_SPECIES[0].id,
-                         petName: '小獸', currentPoints: 50, history: [] };
+  StudentApp.student = { ...state.students[0], totalPoints: 0, pet: null, history: [] };
+  StudentApp.petChoice = null;
   StudentApp.allStudents = [StudentApp.student];
   StudentApp.classRules = state.rules;
   StudentApp.classSkills = state.skills;
   const petBox = document.createElement('div');
-  petBox.style.width = '360px';
+  petBox.className = 'student-pane pane-pet';
+  petBox.style.width = '900px';
   document.body.appendChild(petBox);
-  petBox.innerHTML = StudentApp.renderPet(StudentApp.student);
-  const card = petBox.querySelector('.student-pet-card');
-  const icon = petBox.querySelector('.student-pet-icon');
-  t.ok('守護獸卡標出階段(外圈顏色靠它)',
-    [...card.classList].some(c => /^stage-\d$/.test(c)), [...card.classList].join(' '));
-  t.ok('守護獸夠大(原本只是一個圖示)',
-    icon.getBoundingClientRect().width >= 120,
-    Math.round(icon.getBoundingClientRect().width) + 'px');
-  t.ok('最高階有金色外圈',
-    getComputedStyle(icon).boxShadow.includes('rgb(200, 164, 77)')
-    || getComputedStyle(icon).boxShadow.includes('183, 139, 42'),
-    getComputedStyle(icon).boxShadow.slice(0, 50));
+  petBox.innerHTML = StudentApp.renderPetTab();
+  t.ok('第一次登入只有選守護獸', !!petBox.querySelector('.pet-picker')
+    && !petBox.textContent.includes('積分紀錄'), petBox.textContent.slice(0, 60));
+  const pk = petBox.querySelector('.pet-picker').getBoundingClientRect();
+  t.ok('選守護獸的畫面不再被擠成窄欄', pk.width >= 600, Math.round(pk.width) + 'px');
+  const stabs = [...petBox.querySelectorAll('.pet-series-tab')];
+  const clash = stabs.some((a, i) => stabs.slice(i + 1).some(b => {
+    const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+    return r1.left < r2.right - 1 && r2.left < r1.right - 1
+        && r1.top < r2.bottom - 1 && r2.top < r1.bottom - 1;
+  }));
+  t.ok('系列分頁沒有疊在一起', stabs.length >= 2 && !clash, stabs.length + ' 個');
+  petBox.style.width = '360px';
+  const clash2 = stabs.some((a, i) => stabs.slice(i + 1).some(b => {
+    const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+    return r1.left < r2.right - 1 && r2.left < r1.right - 1
+        && r1.top < r2.bottom - 1 && r2.top < r1.bottom - 1;
+  }));
+  t.ok('窄螢幕的系列分頁也沒有疊在一起', !clash2);
   petBox.remove();
   StudentApp.classInfo = null;
 

@@ -452,6 +452,43 @@ const ArcGame = {
     ArcUI.refreshHand();
   },
 
+  /* 每一層開頭、出怪前(畫面在打「第幾波」橫幅)把特效先暖一次:建好共用的東西、
+     讓 three.js 先把著色器編好、先載大招特寫圖,不然第一次放技能那一下會卡。
+     放出來的樣本在同一格就收掉,畫面上看不到;只是畫面,出任何錯都不影響遊戲。 */
+  warmVfx() {
+    const V = typeof ArcVfx !== 'undefined' && ArcVfx.P ? ArcVfx : null;
+    const R = this.renderer, sch = this.opt && this.opt.school;
+    if (!V || !R || !this.scene || !this.camera || !this.p || !sch) return;
+    if (this._warmR !== R) { this._warmR = R; this._warmS = {}; }
+    if (this._warmS[sch]) return;
+    this._warmS[sch] = 1;
+    const D = this.S || {}, later0 = (this.later || []).length;
+    const keep = { shake: this.shake, push: this._camPush, cur: V._cur };
+    try {
+      const pick = list => (list || []).find(d => d && d.fx && !d.ult);
+      [[pick(D.cards), 'card'], [pick(D.combos), 'combo']].forEach(([def, kind]) => {
+        if (!def) return;
+        V.castMark(this, { aim: this.p.face || 0, kind, def, cards: kind === 'card' ? [def.id] : [] });
+        V._cur = (V.keyOf && V.keyOf(def)) || def.fx;
+        if (V.shock) V.shock(this.p.x, this.p.z - 3, 2.4, 0xffd070);
+        V._cur = keep.cur;
+      });
+      if (V.ultGL && V.ultGL.warm) V.ultGL.warm(this);
+      R.compile(this.scene, this.camera);
+      if (R.initTexture) this.scene.traverse(o => [].concat(o.material || []).forEach(m => {
+        if (m.map && m.map.image) R.initTexture(m.map);
+        if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture && v.image) R.initTexture(v); }
+      }));
+    } catch (e) { console.warn('warmVfx', e); }
+    finally {
+      try { V.reset(); } catch (e) { }
+      V._cur = keep.cur;
+      if (this.later) this.later.length = Math.min(this.later.length, later0);
+      this.shake = keep.shake; this._camPush = keep.push;
+    }
+    (D.combos || []).forEach(d => { if (d && d.ult) { const im = new Image(); im.src = `assets/arcade/ults/ult-${d.id}.webp`; } });
+  },
+
   /* 一層的最開頭:遺物、金幣、營火加的生命全部歸零,可以換流派 */
   beginFloor(floor) {
     this.floor = floor;
@@ -468,6 +505,7 @@ const ArcGame = {
     const go = id => {
       this.setSchool(id);
       this.buildFloor();
+      this.warmVfx();
       ArcUI.refresh();
       this.startWave(1);
     };
@@ -521,6 +559,7 @@ const ArcGame = {
                             gold: sv.gold || 0, extraAtk: sv.extraAtk || 0 });
     this.rerolls = sv.rerolls || 0;
     this.buildFloor();
+    this.warmVfx();
     ArcUI.refresh();
     this.startWave(sv.wave || 1, true);
   },
@@ -1393,7 +1432,15 @@ const ArcGame = {
     switch (def.ai) {
       case 'chase':
         go(dx / d, dz / d, 1);
-        if (e.elite && e.cd <= 0 && d < 6) { e.cd = 3; this.knock(e, Math.atan2(dx, dz), -8); }
+        /* 精英霧魂:每 3 秒往主角撲一小段(最多約 3 格)。
+           以前寫成 knock(朝主角的角度, -8):方向反了、力道又是卡牌擊退的好幾倍,
+           變成每 3 秒往後「瞬移」十幾格,還會觸發玩家擊退才有的效果 */
+        if (e.elite && e.cd <= 0 && d < 6 && d > 1.5 && !blind) {
+          e.cd = 3;
+          const v = Math.min(d - 1, 3) * 3.9;   // 撲的距離約 v / 3.9(跟擊退一樣的減速)
+          e.knock = { x: dx / d * v, z: dz / d * v };
+          this.puff(e.x, e.z, def.color, 0.8);
+        }
         break;
       case 'shoot':
       case 'cast': {

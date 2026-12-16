@@ -1270,4 +1270,26 @@
     if (U._saved && this.camera) { this.camera.position.copy(U._saved); this.camera.updateMatrixWorld(); U._saved = null; }
     return r;
   };
+  /* 第一次放技能會卡一下:這一層的共用幾何、GPU 粒子池、紋樣貼圖、後製畫布都是第一次用到才建,
+     three.js 也是第一次畫到某種材質才編譯著色器(手機、舊電腦一次要好幾百毫秒)。
+     每一層開頭由 ArcGame.warmVfx 叫這裡:先建好,放一組樣本讓 three 一起編好,
+     樣本在同一格就被 ArcVfx.reset 收掉,畫面上看不到。 */
+  U.warm = (G) => {
+    if (!allowed(G)) return;
+    skReady(G);
+    const p = G.p || { x: 0, z: 0 }, pal = ELC.fire;
+    circle(p.x, p.z, 1.2, pal, { life: 0.5 });
+    shockRing(p.x, p.z, 2, pal, { life: 0.4 });
+    boom(p.x, 0.6, p.z, 1.2, pal, { life: 0.4 });
+    rays(p.x, 0.9, p.z, 2, pal, { life: 0.3, n: 8 });
+    pillar(p.x, p.z, 1, 6, pal, { life: 0.5 });
+    dome(p.x, p.z, 2, pal, { life: 0.5 });
+    bolt(p.x, 1, p.z, p.x + 2, 1, p.z - 2, pal, { life: 0.3, branch: 1 });
+    burst({ x: p.x, y: 0.5, z: p.z, n: 2, life: [0.05, 0.1] });
+    const R = G.renderer;
+    if (!R.properties || typeof R.properties.get !== 'function' || !R.state) return;   // 不是真的 WebGL(測試用的替身)
+    const P = post(R), q0 = P.quad.material;
+    [P.bright, P.blur, P.comp].forEach(m => { P.quad.material = m; R.compile(P.qs, P.cam); });
+    P.quad.material = q0;
+  };
 })();
