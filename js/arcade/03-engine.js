@@ -1970,7 +1970,7 @@ const ArcGame = {
     const geo = g => { g.userData.shared = true; return g; };
     const mat = (c, o) => Object.assign(new T.MeshBasicMaterial(Object.assign({ color: c }, o || {})), { userData: { shared: true } });
     const cone = geo(new T.ConeGeometry(1, 1, 6)); cone.rotateX(Math.PI / 2);      // 尖端朝 +z
-    const crescent = geo(new T.TorusGeometry(1, 0.16, 5, 14, Math.PI)); crescent.rotateX(Math.PI / 2); crescent.rotateY(Math.PI / 2); // 弧頂朝 +z,平躺
+    const crescent = geo(new T.TorusGeometry(1, 0.16, 5, 14, Math.PI)); crescent.rotateX(Math.PI / 2);   // 平躺,弧頂朝 +z(飛的方向)
     const ring = geo(new T.TorusGeometry(1, 0.12, 5, 20)); ring.rotateX(Math.PI / 2);
     const fin = geo(new T.PlaneGeometry(1, 1)); fin.rotateX(-Math.PI / 2);
     const gem = geo(new T.OctahedronGeometry(1, 0));
