@@ -8,7 +8,7 @@
 
    · 預設:老師端開、學生端關(和 SFX.defaultOn() 一樣),記在這台裝置
      (localStorage 'arc_audio')。開關與兩個音量在備戰視窗「聲音」分頁,
-     暫停選單也有一顆開關。
+     暫停 → 遊戲設定裡也有一顆開關。
    · 關著的時候完全不建立音訊、不跑節拍器;瀏覽器規定要點過畫面才能出聲,
      所以第一次 pointerdown / keydown 之後才開始放。
    · 每一個掛勾都包在 try/catch 裡:聲音壞掉也不能讓遊戲壞掉。
@@ -112,7 +112,7 @@ const ArcAudio = (() => {
       </button>
       ${vol('music', '背景音樂', c.music)}
       ${vol('sfx', '招式音效', c.sfx)}
-      <p class="arc-home-sub">在教室裡記得戴耳機。遊戲中按 Esc 暫停,也可以開關聲音。</p>
+      <p class="arc-home-sub">在教室裡記得戴耳機。遊戲中按 Esc 暫停 → 遊戲設定,也可以開關聲音。</p>
     </div>`;
   }
   const pauseBtnHtml = () => K
