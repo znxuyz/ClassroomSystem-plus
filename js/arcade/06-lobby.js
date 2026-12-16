@@ -510,7 +510,7 @@ const ArcLobby = {
           ${this.ctrlCardInner(c, on ? '使用中' : '換成這個')}
         </button>`;
       }).join('')}</div>
-      <p class="arc-home-sub">遊戲中按 Esc 暫停,也可以換操作方式。</p>
+      <p class="arc-home-sub">遊戲中按 Esc 暫停 → 遊戲設定,也可以換操作方式。</p>
     </div>`;
   },
 

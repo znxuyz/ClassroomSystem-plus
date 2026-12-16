@@ -159,10 +159,11 @@ const ArcUI = {
     const G = ArcGame;
     if (!this.root) return;
     const kb = G.opt.control !== 'mouse';
+    const fit = this.hintOn() ? this.comboFits() : null;
     this.$('arcHand').innerHTML = G.hand.map((h, i) => {
       if (!h.id) return `<div class="arc-card is-empty" data-i="${i}"><i class="arc-card-refill"></i></div>`;
       const r = G.card(h.id);
-      return `<button class="arc-card ${this.cardArt(h.id) ? 'has-art' : ''} ${G.sel.includes(i) ? 'is-sel' : ''}" data-i="${i}"
+      return `<button class="arc-card ${this.cardArt(h.id) ? 'has-art' : ''} ${G.sel.includes(i) ? 'is-sel' : ''} ${fit && fit.has(i) ? 'is-fit' : ''}" data-i="${i}"
                 onclick="ArcGame.toggleSel(${i})" title="${escapeHtml(r.text)}">
           ${kb ? `<kbd>${i + 1}</kbd>` : ''}${this.cardHtml(h.id)}
         </button>`;
@@ -170,7 +171,7 @@ const ArcUI = {
     const rc = G.recipe();
     const box = this.$('arcRecipe');
     if (!G.sel.length) {
-      box.innerHTML = `<span class="arc-recipe-hint">${kb ? '按數字鍵選牌,選 2~3 張可以組合' : '點牌選取,選 2~3 張可以組合'}(Esc 暫停可看組合表)</span>`;
+      box.innerHTML = `<span class="arc-recipe-hint">${kb ? '按數字鍵選牌,選 2~3 張可以組合' : '點牌選取,選 2~3 張可以組合'}(Esc 暫停 → 遊戲設定可看組合表)</span>`;
     } else {
       const name = rc.def ? (rc.kind === 'single' ? `${rc.def.glyph} ${rc.def.zh}` : rc.def.name) : '';
       box.innerHTML = `
@@ -182,6 +183,35 @@ const ArcUI = {
     this.$('arcKeys').textContent = kb
       ? `WASD 移動 · 1~5 選牌 · 空白鍵發動 · X 取消${G.stat('Free_Reroll') ? ' · R 重洗' : ''} · Esc 暫停(自動瞄準最近的怪)`
       : '左鍵點地面移動 · 點牌選取 · 右鍵發動 · Esc 暫停(朝面向的方向施放)';
+  },
+
+  /* ---------- 出牌提示 ----------
+     學生自己在「遊戲設定」開關,存在 ArcMeta.data.hint(沒設過 = 開)。
+     選了一或兩張牌時,手上還能跟它們湊成 2~3 張組合的牌會微微發亮(.is-fit)。
+     大招能量不夠也照樣亮 —— 提示的是「能組合」,能不能放由下面的說明列講。 */
+  hintOn() { return !(ArcMeta.data && ArcMeta.data.hint === false); },
+
+  comboFits() {
+    const G = ArcGame, sel = G.sel, out = new Set();
+    if (!sel.length || sel.length >= 3) return out;
+    const school = G.opt.school;
+    const idOf = i => G.hand[i] && G.hand[i].id;
+    const base = sel.map(idOf).filter(Boolean);
+    if (base.length !== sel.length) return out;
+    const free = G.hand.map((h, i) => i).filter(i => idOf(i) && !sel.includes(i));
+    free.forEach(i => {
+      if (arcFindCombo(school, base.concat(idOf(i)))) { out.add(i); return; }
+      if (base.length === 1 && free.some(k => k !== i && arcFindCombo(school, base.concat(idOf(i), idOf(k))))) out.add(i);
+    });
+    return out;
+  },
+
+  toggleHint() {
+    if (!ArcMeta.data) return;
+    ArcMeta.data.hint = !this.hintOn();
+    ArcMeta.save();
+    this.refreshHand();
+    if (this._modal === 'settings') this.settings();
   },
 
   refreshHandTimers() {
@@ -462,25 +492,68 @@ const ArcUI = {
       </div>`);
   },
 
-  /* ---------- 暫停 ---------- */
+  /* ---------- 暫停 ----------
+     暫停只放三件事:繼續遊戲、遊戲設定、先離開。
+     操作方式、組合表、聲音、出牌提示都收在「遊戲設定」裡。
+     Esc:組合表(從設定打開的)→ 設定 → 暫停 → 回到戰鬥 */
   togglePause() {
     const G = ArcGame;
     if (this._modal === 'relic-held') { this.relicPick(); return; }  /* Esc = 回去選遺物 */
-    if (this._modal && this._modal !== 'pause' && this._modal !== 'recipes') return;
+    if (this._modal && !['pause', 'settings', 'recipes'].includes(this._modal)) return;
+    if (this._modal === 'settings') { this.pauseMenu(); return; }
+    if (this._modal === 'recipes' && this._recipesFrom === 'settings') { this.settings(); return; }
     if (this._modal) { this.closeModal(); G.paused = false; return; }
-    G.paused = true;
-    const others = ARC_CONTROLS.filter(c => c.id !== G.opt.control);
+    this.pauseMenu();
+  },
+
+  pauseMenu() {
+    ArcGame.paused = true;
     this.openModal('pause', `
       <div class="arc-panel-title">暫停</div>
       <div class="arc-event-choices">
-        <button class="arc-btn is-main" onclick="ArcUI.togglePause()">繼續</button>
-        ${others.map(c => `<button class="arc-btn" onclick="ArcUI.switchControl('${c.id}')">換成${c.name}</button>`).join('')}
-        <button class="arc-btn" onclick="ArcUI.showRecipes()">組合表</button>
-        ${typeof ArcAudio !== 'undefined' ? ArcAudio.pauseBtnHtml() : ''}
+        <button class="arc-btn is-main" onclick="ArcUI.resume()">繼續遊戲</button>
+        <button class="arc-btn" onclick="ArcUI.settings()">遊戲設定</button>
         <button class="arc-btn is-danger" onclick="ArcUI.quit()">先離開(下次從這一波接著打)</button>
       </div>`);
   },
 
+  resume() {
+    this.closeModal();
+    ArcGame.paused = false;
+  },
+
+  settings() {
+    const G = ArcGame;
+    G.paused = true;
+    const hint = this.hintOn();
+    const sound = typeof ArcAudio !== 'undefined' && ArcAudio.pauseBtnHtml() ? ArcAudio.on() : null;
+    const tog = (on, click, label) => `<button class="arc-toggle" aria-pressed="${on}" aria-label="${label}" onclick="${click}">
+        <span class="arc-toggle-knob" aria-hidden="true"></span>${on ? '開' : '關'}</button>`;
+    this.openModal('settings', `
+      <div class="arc-panel-title">遊戲設定</div>
+      <div class="arc-set">
+        <div class="arc-set-row">
+          <span class="arc-set-label">操作方式<small>${escapeHtml((ARC_CONTROLS.find(c => c.id === G.opt.control) || ARC_CONTROLS[0]).short)}</small></span>
+          <span class="arc-set-ctl">${ARC_CONTROLS.map(c => `<button class="arc-seg" aria-pressed="${c.id === G.opt.control}"
+            onclick="ArcUI.switchControl('${c.id}')">${escapeHtml(c.name)}</button>`).join('')}</span>
+        </div>
+        <div class="arc-set-row">
+          <span class="arc-set-label">出牌提示<small>選一張牌時,能一起組合的牌會微微發亮</small></span>
+          <span class="arc-set-ctl">${tog(hint, 'ArcUI.toggleHint()', '出牌提示')}</span>
+        </div>
+        ${sound === null ? '' : `<div class="arc-set-row">
+          <span class="arc-set-label">聲音<small>在教室裡記得戴耳機</small></span>
+          <span class="arc-set-ctl">${tog(sound, 'ArcAudio.toggle(); ArcUI.settings()', '聲音')}</span>
+        </div>`}
+        <div class="arc-set-row">
+          <span class="arc-set-label">組合表<small>每一種組合要哪幾張牌</small></span>
+          <span class="arc-set-ctl"><button class="arc-seg" onclick="ArcUI.showRecipes('settings')">打開</button></span>
+        </div>
+      </div>
+      <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI.pauseMenu()">返回</button></div>`);
+  },
+
+  /* 在設定裡換操作方式:留在設定畫面,看得到換成哪一種 */
   switchControl(k) {
     const G = ArcGame;
     const c = ARC_CONTROLS.find(x => x.id === k) || ARC_CONTROLS.find(x => x.id !== G.opt.control);
@@ -488,9 +561,10 @@ const ArcUI = {
     ArcMeta.data.control = G.opt.control;
     ArcMeta.save();
     G.p.moveTarget = null;
+    this.refreshHand();
+    if (this._modal === 'settings') { this.settings(); return; }
     this.closeModal();
     G.paused = false;
-    this.refreshHand();
     this.toast(`換成${c.name}:${c.short}`);
   },
 
@@ -518,9 +592,11 @@ const ArcUI = {
       <div class="arc-panel-foot"><button class="arc-btn" onclick="ArcLobby.exit()">先回遊戲大廳</button></div>`, true);
   },
 
-  showRecipes() {
+  /* from = 'settings':從遊戲設定打開的,關掉回設定;否則(右上角 📖)回到戰鬥 */
+  showRecipes(from) {
     const G = ArcGame;
-    if (this._modal && this._modal !== 'pause') return;
+    if (this._modal && this._modal !== 'pause' && this._modal !== 'settings') return;
+    this._recipesFrom = from === 'settings' ? 'settings' : null;
     G.paused = true;
     const S = G.S, school = G.opt.school;
     /* 組合歸在「第一張牌」的那一類;同類任選的歸在那一類 */
@@ -541,7 +617,9 @@ const ArcUI = {
       <div class="arc-panel-title">📖 ${S.title}</div>
       <div class="arc-panel-sub">${S.hint}3 張的大招要 ${ARC_ENERGY.ultimate} 能量,會讓時間變慢。</div>
       <div class="arc-recipes">${byCat}</div>
-      <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI.closeModal(); ArcGame.paused = false;">回到戰鬥</button></div>`, true);
+      <div class="arc-panel-foot">${this._recipesFrom
+        ? '<button class="arc-btn is-main" onclick="ArcUI.settings()">回到設定</button>'
+        : '<button class="arc-btn is-main" onclick="ArcUI.resume()">回到戰鬥</button>'}</div>`, true);
   },
 
   /* ---------- 結算 ----------

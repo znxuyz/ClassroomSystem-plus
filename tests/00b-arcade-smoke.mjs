@@ -196,6 +196,72 @@ const res = await run(`(async () => {
   try { await G.start(__fake('host'), opt); } catch (e) { note('開場', e); return R; }
   step(2, '開場');
 
+  /* 2b. 暫停只有三項;其他都在「遊戲設定」;Esc 一層一層退回去 */
+  R.menu = [];
+  try {
+    const bad = m => R.menu.push(m);
+    const seen = {};
+    const om = ArcUI.openModal;
+    ArcUI.openModal = function (kind, html) { seen[kind] = html; return om.apply(this, arguments); };
+    ArcUI.togglePause();
+    const ph = seen.pause || '';
+    if (ArcUI._modal !== 'pause' || !G.paused) bad('Esc 沒有打開暫停');
+    ['繼續遊戲', '遊戲設定', '先離開'].forEach(t => { if (!ph.includes(t)) bad('暫停少了「' + t + '」'); });
+    ['組合表', '換成', '聲音', '出牌提示'].forEach(t => { if (ph.includes(t)) bad('暫停上不該有「' + t + '」'); });
+    if ((ph.match(/class="arc-btn/g) || []).length !== 3) bad('暫停不是三顆按鈕');
+    ArcUI.settings();
+    const sh = seen.settings || '';
+    ['操作方式', '出牌提示', '組合表', '聲音'].concat(ARC_CONTROLS.map(c => c.name)).forEach(t => { if (!sh.includes(t)) bad('設定少了「' + t + '」'); });
+    const was = G.opt.control, other = ARC_CONTROLS.find(c => c.id !== was).id;
+    ArcUI.switchControl(other);
+    if (G.opt.control !== other || ArcUI._modal !== 'settings' || !G.paused) bad('在設定裡換操作方式後應該留在設定');
+    ArcUI.switchControl(was);
+    const h0 = ArcUI.hintOn();
+    ArcUI.toggleHint();
+    if (ArcUI.hintOn() === h0 || ArcMeta.data.hint !== !h0 || ArcUI._modal !== 'settings') bad('出牌提示開關沒有作用');
+    ArcUI.toggleHint();
+    ArcUI.showRecipes('settings');
+    if (ArcUI._modal !== 'recipes' || !(seen.recipes || '').includes('回到設定')) bad('從設定打開組合表');
+    ArcUI.togglePause();
+    if (ArcUI._modal !== 'settings') bad('組合表按 Esc 沒有回到設定');
+    ArcUI.togglePause();
+    if (ArcUI._modal !== 'pause') bad('設定按 Esc 沒有回到暫停');
+    ArcUI.togglePause();
+    if (ArcUI._modal || G.paused) bad('暫停按 Esc 沒有回到戰鬥');
+    ArcUI.showRecipes();
+    if (!(seen.recipes || '').includes('回到戰鬥')) bad('右上角組合表應該回到戰鬥');
+    ArcUI.togglePause();
+    if (ArcUI._modal || G.paused) bad('右上角組合表按 Esc 沒有回到戰鬥');
+    ArcUI.openModal = om;
+  } catch (e) { R.menu.push('例外:' + e.message); note('暫停與設定', e); }
+
+  /* 2c. 出牌提示:選了組合裡的一張,同組合的其他牌要亮;不能組合的不亮 */
+  R.hint = { n: 0, miss: [] };
+  try {
+    const hand0 = G.hand, school0 = G.opt.school, sel0 = G.sel;
+    for (const s of schools) {
+      const D = arcDeck(s);
+      G.opt.school = s;
+      for (const c of D.combos) {
+        const ids = c.cards || D.cards.filter(r => r.cat === c.need.cat).slice(0, c.need.n).map(r => r.id);
+        if (ids.length < c.need?.n) continue;
+        /* 手上放組合的牌,再補一張跟第一張湊不成任何組合的牌 */
+        const lone = D.cards.find(r => !ids.includes(r.id) && !D.combos.some(x => arcFindCombo(s, [ids[0], r.id]))
+          && !ids.slice(1).some(o => arcFindCombo(s, [ids[0], o, r.id])));
+        G.hand = ids.map(id => ({ id, t: 0 })).concat(lone ? [{ id: lone.id, t: 0 }] : []);
+        G.sel = [0];
+        const fit = ArcUI.comboFits();
+        R.hint.n++;
+        for (let i = 1; i < ids.length; i++) if (!fit.has(i)) { R.hint.miss.push(s + ' ' + c.id + ' 少亮第 ' + (i + 1) + ' 張'); break; }
+        if (lone && fit.has(ids.length)) R.hint.miss.push(s + ' ' + c.id + ' 不該亮的 ' + lone.id + ' 亮了');
+      }
+      G.sel = [];
+      if (ArcUI.comboFits().size) R.hint.miss.push(s + ' 沒選牌也亮了');
+    }
+    G.hand = hand0; G.opt.school = school0; G.sel = sel0;
+    ArcUI.refreshHand();
+  } catch (e) { R.hint.miss.push('例外:' + e.message); note('出牌提示', e); }
+
   /* 3a. 自動打完第 1 層:玩家不會死,能出牌就出 */
   for (let f = 0; f < 30 * 600 && G.phase !== 'done'; f++) {
     if (G.p) G.p.hp = Math.max(G.p.hp, 500);
@@ -300,6 +366,8 @@ const res = await run(`(async () => {
 
 const fmt = m => [...m].slice(0, 8).map(([k, v]) => k + (v ? ' (' + v + ')' : '')).join('; ');
 ok('自動打完第 1 層(十波、選單、Boss)', res.floor === 1);
+ok('暫停只有繼續遊戲 / 遊戲設定 / 先離開;操作、組合表、聲音、出牌提示都在遊戲設定,Esc 一層層退回', res.menu.length === 0, res.menu.slice(0, 6).join('; '));
+ok(`出牌提示:選一張牌,能一起組合的牌發亮、不能的不亮(六派 ${res.hint.n} 個組合)`, res.hint.n > 0 && res.hint.miss.length === 0, res.hint.miss.slice(0, 6).join('; '));
 ok(`選遺物時「我的遺物」列出每一件持有的遺物,Esc 回到選遺物(看了 ${res.held} 次)`, res.held > 0);
 ok('每一次出牌都真的放出了招式', res.casts > 0 && res.silent.length === 0, res.silent.slice(0, 8).join(', '));
 ok(`六派 ${res.cards} 張牌和組合技、${res.relics} 件遺物實際施放都沒有例外(共 ${res.casts} 次)`, res.err.size === 0, fmt(res.err));

@@ -1251,6 +1251,62 @@ body.arc-open { overflow: hidden; }
 .arc-event-icon { font-size: 52px; margin-bottom: 6px; }
 .arc-event-choices { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 
+/* ---------- 遊戲設定(暫停 → 遊戲設定) ----------
+   一列一項:左邊名稱與一句說明,右邊是控制。開關上直接寫「開 / 關」,不只靠顏色。 */
+.arc-set { display: flex; flex-direction: column; gap: 8px; text-align: left; margin: 4px 0 14px; }
+.arc-set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1px solid var(--arc-line);
+  border-radius: var(--r-tile);
+  background: rgba(255, 255, 255, 0.04);
+}
+.arc-set-label { display: flex; flex-direction: column; gap: 2px; font-weight: 800; font-size: 15px; }
+.arc-set-label small { font-weight: 400; font-size: 12px; color: var(--arc-muted); }
+.arc-set-ctl { display: flex; gap: 6px; flex: none; }
+.arc-seg {
+  min-height: 36px; padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--arc-line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--arc-ink);
+  font: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.arc-seg:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--arc-accent); }
+.arc-seg:focus-visible, .arc-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); }
+.arc-seg[aria-pressed="true"] { background: var(--arc-accent); color: #10202a; border-color: transparent; }
+.arc-toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px; padding: 0 12px 0 6px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--arc-line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--arc-ink);
+  font: inherit; font-size: 13px; font-weight: 800;
+  cursor: pointer;
+}
+.arc-toggle-knob {
+  position: relative; width: 40px; height: 24px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background var(--dur-fast);
+}
+.arc-toggle-knob::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--arc-ink);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.arc-toggle[aria-pressed="true"] { border-color: var(--arc-gold); }
+.arc-toggle[aria-pressed="true"] .arc-toggle-knob { background: var(--arc-gold); }
+.arc-toggle[aria-pressed="true"] .arc-toggle-knob::after { transform: translateX(16px); background: #14101e; }
+@media (max-width: 560px) {
+  .arc-set-row { flex-direction: column; align-items: stretch; }
+  .arc-set-ctl { justify-content: flex-end; }
+}
+
 .arc-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 16px; }
 .arc-stats div { display: flex; flex-direction: column; padding: 10px 4px; border-radius: var(--r-tile); background: rgba(255, 255, 255, 0.05); }
 .arc-stats strong { font-size: 24px; font-family: var(--font-display); }
@@ -1444,6 +1500,22 @@ body.arc-open { overflow: hidden; }
 .arc-card.is-next { border-color: var(--arc-accent); box-shadow: 0 0 0 2px var(--arc-accent), 0 0 18px rgba(127, 224, 240, 0.55); }
 .arc-card.is-keep { border-color: rgba(127, 224, 240, 0.5); }
 .arc-card.is-sel.is-next { box-shadow: 0 0 0 2px var(--arc-gold), 0 0 18px rgba(127, 224, 240, 0.55); }
+
+/* 出牌提示:選了牌之後,能一起組合的手牌外圍微微發亮(慢慢呼吸)。
+   用暖白光,和干支「下一個五行」的青色 is-next 分得開;兩個都有時兩圈光疊在一起。 */
+.arc-card.is-fit {
+  border-color: rgba(255, 240, 200, 0.75);
+  box-shadow: 0 0 0 1px rgba(255, 240, 200, 0.55), 0 0 16px 2px rgba(255, 236, 180, 0.4), 0 6px 16px rgba(0, 0, 0, 0.5);
+  animation: arc-fit-glow 1.6s ease-in-out infinite;
+}
+.arc-card.is-fit.is-next {
+  box-shadow: 0 0 0 2px var(--arc-accent), 0 0 18px rgba(127, 224, 240, 0.55), 0 0 26px 4px rgba(255, 236, 180, 0.35);
+}
+@keyframes arc-fit-glow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+@media (prefers-reduced-motion: reduce) { .arc-card.is-fit { animation: none; } }
 
 /* 左上角的流派狀態列 */
 .arc-school {
