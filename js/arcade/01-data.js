@@ -166,14 +166,15 @@ const ARC_RUNE_COMBOS = [
    hp/dmg 是第 1 層的值,往下每一層會再乘(見 ArcDungeon.scale)。
    weak/resist:屬性弱點 +20% 傷害(削韌也多)、抗性 -30%(03b-combat.js)。
    混沌守門者沒寫:每個階段隨機兩個弱點。
-   shape:畫法(03-engine.js 的 buildEnemyMesh) */
+   shape:畫法(03-engine.js 的 buildEnemyMesh)
+   bullet.kind:子彈長相(arrow 箭矢、hex 咒印球;見 03-engine.js 的 ebMesh) */
 const ARC_ENEMIES = {
   wisp:    { name: '霧魂',   hp: 26, dmg: 8,  speed: 2.6, r: 0.42, ai: 'chase',  shape: 'wisp',   color: 0x8a7cff, gold: 1, weak: ['holy', 'wind'], resist: ['phys'] },
   archer:  { name: '骨弓手', hp: 22, dmg: 7,  speed: 2.0, r: 0.42, ai: 'shoot',  shape: 'archer', color: 0xd9d2c0, gold: 1,
-             range: 7, fire: 1.8, bullet: { speed: 6.5, dmg: 7 }, weak: ['holy', 'phys'], resist: ['poison'] },
+             range: 7, fire: 1.8, bullet: { speed: 6.5, dmg: 7, kind: 'arrow', color: 0xffc070 }, weak: ['holy', 'phys'], resist: ['poison'] },
   brute:   { name: '岩甲蟲', hp: 70, dmg: 14, speed: 1.4, r: 0.7,  ai: 'charge', shape: 'brute',  color: 0x8a6a4a, gold: 2, armor: 2, weak: ['thunder', 'water'], resist: ['phys'] },
   caster:  { name: '咒術師', hp: 30, dmg: 6,  speed: 1.7, r: 0.45, ai: 'cast',   shape: 'caster', color: 0x5ad0b0, gold: 2,
-             range: 8, fire: 2.6, bullet: { speed: 5, dmg: 6, n: 5, spread: 0.9 }, weak: ['phys'], resist: ['dark'] },
+             range: 8, fire: 2.6, bullet: { speed: 5, dmg: 6, n: 5, spread: 0.9, kind: 'hex', color: 0x5ad0b0 }, weak: ['phys'], resist: ['dark'] },
   bomber:  { name: '爆裂菇', hp: 16, dmg: 18, speed: 3.4, r: 0.38, ai: 'bomb',   shape: 'bomber', color: 0xe0704a, gold: 1, weak: ['fire'], resist: ['poison'] },
   /* 深層才出現的(每十層換一種地貌,也換一種新怪) */
   frostbat:{ name: '霜翼蝠', hp: 24, dmg: 8,  speed: 3.8, r: 0.4,  ai: 'zigzag', shape: 'bat',    color: 0x9fe0ff, gold: 1, weak: ['fire'], resist: ['ice'] },

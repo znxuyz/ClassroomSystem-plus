@@ -53,6 +53,7 @@
     - **有骨架的怪(3.6.3)**:骨弓手、咒術師、影刺客、霧影騎士、深淵樹妖、混沌守門者換成 Meshy 綁骨版(分享連結指向 rigging 任務 → `api GET /rigging/<id>` 的 `basic_animations.walking_glb_url`,模型 + 走路動作一起;原本就 1 萬面,只 resize/webp/quantize,三隻小怪再減到 5000)。引擎:`modelBox` 用骨頭姿勢算外框(綁骨網格的頂點量出來會差上百倍)、`cloneSkinned` 重新綁骨、每隻一個 `e.mixer`,在 `poseEnemy` 裡推進(凍住停格、緩速變慢、不再上下彈)。
     - **琥珀金改旋轉光束(3.6.2)**:`arcSpinBeam`(04b)是跟著人、`dur` 秒轉一圈的光束,每幀用目前角度判定,同一道光對同一隻怪只打一次;角度公式 `arcSpinAng` 特效(04k `acElectrum`)也用同一條,畫面和判定才對得上。
       `ArcGame.loadMonsters()`(`buildFloor` 呼叫)只載這一層會出現的怪與這一層的 Boss,解析好的放 `ArcGame._mon[type]`;`buildEnemyMesh` 照舊先畫幾何體,有模型就 `useMonModel` 量幾何體大小換掉(高 1.4 倍、寬上限 1.6 倍,Boss 有最低身高),所以碰撞不變、載不到也不會開天窗。模型正面是 +z,和程式畫的一樣。材質每隻複製一份(閃白、冰凍各自變色),自發光墊 0x16141f 讓暗色怪看得到。動作只有原本的上下彈跳,沒有骨架動畫。
+- **敵方子彈(3.7.4)**:`ArcGame.enemyShot(..., extra)` 的 `extra.kind` 決定長相(`ebMesh`):arrow 骨弓手、hex 咒術師、blade 霧影騎士、thorn 深淵樹妖、chaos 混沌守門者、shard 反射彈、沒寫是 orb。小怪的 kind/顏色寫在 `ARC_ENEMIES[type].bullet`,Boss 的在 `bossAI` 的 `shotKind`。`children[0]` 一定是光暈(閃避會調淡它)。同時最多 `EB_CAP` 70 顆(省電 45):滿了小怪不射,Boss 擠掉最舊的小怪子彈;小怪子彈 `reach` = 射程 + 4 格,最後 0.25 秒縮小消失。新增會射的怪要給 `bullet.kind`,沒有就退回圓球。
 - 學生模擬裡有「老師試玩(預覽限定)」,只存本機不寫雲端。
 
 ### 技能特效(ArcVfx,2026-12-12)

@@ -329,6 +329,45 @@ const res = await run(`(async () => {
     });
   }
   ArcCombat.prep = prep;
+
+  /* 3e. 敵方子彈依怪物種類換長相(骨弓手射箭、咒術師射咒印球、三種 Boss 各有自己的子彈);
+     同時存在的數量有上限,小怪的子彈飛到射程 + 4 格就消失 */
+  R.shots = [];
+  try {
+    const bad = m => R.shots.push(m);
+    const fresh = () => { G.clearArena(); G.phase = 'fight'; G.p.invuln = 999; G.p.x = 0; G.p.z = 2; };
+    const shooter = (type, boss, setup) => {
+      fresh();
+      const e = G.spawnAt({ x: 0, z: -4 }, type, { boss });
+      e.spawn = 0; e.cd = 0; e.mesh.visible = true;
+      if (setup) setup(e);
+      for (let t = 0; t < 40 && !G.ebullets.length; t++) step(1 / 30, '子彈 ' + type);
+      return G.ebullets.slice();
+    };
+    const kindOf = (list, want, who) => {
+      if (!list.length) return bad(who + ' 沒有射出子彈');
+      const k = [...new Set(list.map(b => b.kind))];
+      if (k.length !== 1 || k[0] !== want) bad(who + ' 的子彈是 ' + k.join('/') + ',應該是 ' + want);
+      if (list.some(b => b.mesh.userData.ebKind !== want)) bad(who + ' 的子彈模型不是 ' + want);
+      if (list.some(b => !b.mesh.children[0] || !b.mesh.children[0].isSprite)) bad(who + ' 的子彈第一個子物件要是光暈');
+    };
+    const arrows = shooter('archer');
+    kindOf(arrows, 'arrow', '骨弓手');
+    const reach = (ARC_ENEMIES.archer.range + 4) / ARC_ENEMIES.archer.bullet.speed;
+    if (arrows[0] && Math.abs(arrows[0].life0 - reach) > 0.01) bad('骨弓手的箭沒有射程上限(life ' + arrows[0].life0 + ')');
+    kindOf(shooter('caster'), 'hex', '咒術師');
+    kindOf(shooter('knight', true, e => { e.step = 1; }), 'blade', '霧影騎士');
+    kindOf(shooter('treant', true, e => { e.step = 1; }), 'thorn', '深淵樹妖');
+    kindOf(shooter('warden', true, e => { e.step = 0; }), 'chaos', '混沌守門者');
+    fresh();
+    const cap = G.low ? G.EB_CAP_LOW : G.EB_CAP;
+    for (let i = 0; i < cap + 30; i++) G.enemyShot(0, -5, i * 0.1, 0.01, 1, 0xff8866, { kind: 'arrow' });
+    if (G.ebullets.length !== cap) bad('小怪子彈超過上限:' + G.ebullets.length + ' / ' + cap);
+    G.enemyShot(0, -5, 0, 0.01, 1, 0xff60b0, { kind: 'chaos', boss: true });
+    if (G.ebullets.length !== cap || !G.ebullets[G.ebullets.length - 1].boss) bad('滿了的時候 Boss 的子彈應該擠掉一顆小怪的');
+    step(0.2, '子彈上限');
+    G.clearArena();
+  } catch (e) { R.shots.push('例外:' + e.message); note('敵方子彈', e); }
   return R;
 })()`, 'arcade-smoke');
 
@@ -343,6 +382,7 @@ ok('每一次出牌都真的放出了招式', res.casts > 0 && res.silent.length
 ok(`六派 ${res.cards} 張牌和組合技、${res.relics} 件遺物實際施放都沒有例外(共 ${res.casts} 次)`, res.err.size === 0, fmt(res.err));
 ok(`持續效果的傷害算回放出它的那張牌(檢查了 ${res.attrHits} 下)`, res.attrHits > 0 && res.wrongBy.length === 0,
    '算到下一張牌上的:' + res.wrongBy.slice(0, 8).join(', '));
+ok('敵方子彈依怪物種類換長相(箭矢、咒印球、月刃、棘刺、混沌球),同時數量有上限、小怪子彈有射程', res.shots && res.shots.length === 0, (res.shots || []).join('; '));
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 5).map(e => e.split('\n').slice(0, 2).join(' | ')).join('; '));
 ok('沒有 console.warn', warns.length === 0, warns.slice(0, 5).map(e => e.split('\n').slice(0, 2).join(' | ')).join('; '));
 /* 施放範圍的形狀表是產生出來的:招式改了沒重產,地上的提示就會跟實際打的不一樣 */
