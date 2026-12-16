@@ -81,7 +81,7 @@
 
 - 房間裡**有 3D 模型的守護獸用模型**,其餘照舊 2D 立牌。目前有 `bear-guardian`(Meshy 雙足骨架版 4db264eb…,站姿手放下)、`cat-guardian`(石虎守護神獸,老師叫牠雲豹;Meshy 四足骨架 9783e63f…,只有 walk/run 沒有待機動作,用 `--soft-head` 打包)、`salmon-guardian`(櫻花鉤吻鮭守護神獸,Meshy c7015831…,**沒有骨架**:`pack.mjs model.glb - - out.glb`,房間裡用頂點著色器擺尾 `addSwim()`,頭要在模型 +z;`float` 浮空高度、`face` 停下時斜對學生)、`pheasant-guardian`(帝雉守護神獸,Meshy 1988f563…,**Meshy 通用自動骨架 SmartRig**:骨頭只有編號、沒有動作,`MODELS[key].bird` 寫哪幾根是翅膀/腳,`setupBird`/`driveBird` 每幀轉骨頭:停著收翅、移動時起飛拍翅、腳往後收、身體前傾;翅膀角度依骨頭方向自動算:飛時翅面轉平 85°、收時往後往下貼身)、`magpie-guardian`(台灣藍鵲守護神獸,Meshy 3ea42437…,**Meshy 沒綁成功,骨架是我們自己做的**:`tools/pet3d/rig-bird.mjs` + `rigs/magpie-guardian.json`(骨頭位置用手量),骨頭有名字 wingR1…;打包要 `--soft-head`(翅尖比頭骨高,不然會被算成頭))、`pangolin-guardian`(穿山甲守護神獸,Meshy bdba9bca…,原檔 218 萬面 98MB,**先用 meshoptimizer 簡化到 1.5 萬面**再用 `rig-quad.mjs` + `rigs/pangolin-guardian.json` 自己綁四足骨架,`MODELS[key].quad` + `setupQuad`/`driveQuad` 程式走路:對角腳一起擺、往前擺時彎膝)、`deer-guardian`(山羌守護神獸,Meshy 四足骨架 d5c1e82d…,有 walk/run,跟石虎一樣用 `--soft-head` 打包)、`macaque-guardian`(台灣獼猴守護神獸,Meshy 雙足骨架 65966704…,有 walk/run,跟黑熊一樣用預設硬頭打包)。有模型的守護獸**載好之前不顯示 2D 圖**(`_modelWait`),載失敗才 `petRevealSprite()` 退回 2D。
 - `tools/pet3d/pack.mjs` 會讓頭變硬(頭骨原點以上 100% Head,下面 10% 過渡):Meshy 黑熊的頭原本有 10–60% 權重在肩膀/手臂上。**四隻腳的不要用**(頭在前面不在上面,「頭骨以上」會吃到背),打包加 `--soft-head`。
-- 建模提示詞(人形、四足、有翅膀、長條、沒有四肢,整段複製):`docs/3D建模通用提示詞.md`。只管「綁骨架後不變形」——Meshy 不能拆配件、不能調權重,所以提示詞只規範形狀與姿勢(四肢分開、有脖子、配件不跨關節)。**特效不在 Meshy 做,用 three.js 畫**:`js/feature-petroom-fx.js`(`PetFx`),零件 swirl / stars / gem / drops 組合成 `PetFx.PRESETS` 裡的一套,`PetRoom.MODELS[key].fx` 指定用哪套;寶石黏在 spine 骨頭上。水流用一般疊色(淺色房間用疊加會變白),省電畫質不畫光點、星芒減半。
+- 建模提示詞(人形、四足、有翅膀、長條、沒有四肢,整段複製):`docs/3D模型/3D建模通用提示詞.md`。只管「綁骨架後不變形」——Meshy 不能拆配件、不能調權重,所以提示詞只規範形狀與姿勢(四肢分開、有脖子、配件不跨關節)。**特效不在 Meshy 做,用 three.js 畫**:`js/feature-petroom-fx.js`(`PetFx`),零件 swirl / stars / gem / drops 組合成 `PetFx.PRESETS` 裡的一套,`PetRoom.MODELS[key].fx` 指定用哪套;寶石黏在 spine 骨頭上。水流用一般疊色(淺色房間用疊加會變白),省電畫質不畫光點、星芒減半。
 - Meshy 有的骨架單位是公分、外面縮 0.01:量大小要用 `skinnedBox()`(套骨架後的頂點),不能用 Box3.setFromObject。
 - 模型:`assets/pets3d/<key>.js`(GLB 的 base64,約 1MB,用到才載);載入器 `vendor/three/GLTFLoader.js`(r147 UMD,用到才載)。
 - 程式:`js/feature-petroom.js` 的 `MODELS`、`modelKey()`(從 2D 圖檔名認)、`setPetModel / usePetModel / drawPetModel`。
@@ -93,15 +93,15 @@
 ## 1.2 最新:版本更新、意見回饋、交件與設定說明(2026-12-08)
 
 - **版本資訊在 `js/00c-app-info.js`**:`APP_INFO.version/date` + `CHANGELOG`。
-  **每次推上新功能或修 bug,都要在 CHANGELOG 最上面加一筆**(寫法見 `docs/意見回饋表單.md` 最後)。
+  **每次推上新功能或修 bug,都要在 CHANGELOG 最上面加一筆**(寫法見 `docs/意見回饋/意見回饋表單.md` 最後)。
   學生端、老師端「說明」第一類是「版本更新」;有新版本時學生的「說明」亮 1。
 - **意見回饋**:`APP_INFO.feedbackUrl` 已填(https://forms.gle/V7ZScqb4i3tvd9iC8)。有網址才會出現:
   房間前牆上、門和布告欄中間的 3D 信箱,**跟著房間風格換樣子**(`RoomThemes.SPEC.*.mailbox`:
   postbox 紅郵筒 / birdhouse 青苔樹屋 / kotobako 和風木箱 / porthole 舷窗 / capsule 發光太空艙;
   `RoomThemes.mailbox`;熱區同電腦,`PetRoom.mailRect()` 投影、`StudentApp.placeHot` 擺)。
   老師要求選單裡**不放**意見回饋按鈕,只留房間裡這一個(說明頁的「意見回饋」段落仍有連結)。
-  表單題目在 `docs/意見回饋表單.md`。
-- 新文件:`docs/3D模型交件說明.md`(老師要給什麼 3D 檔)、`docs/Firebase設定-新手版.md`。
+  表單題目在 `docs/意見回饋/意見回饋表單.md`。
+- 新文件:`docs/3D模型/3D模型交件說明.md`(老師要給什麼 3D 檔)、`docs/雲端設定/Firebase設定-新手版.md`。
 
 ## 1.3 最新:省讀寫、省電畫質(2026-12-07)
 
@@ -245,7 +245,7 @@
 - 老師還沒看過五種風格整套換裝的版本(1.4)。舊筆電跑不跑得動仍是最大的風險。
 - **守護獸擴充**:老師要把守護獸擴成十系、每系 12 隻(台灣、中國、希臘、歐美、
   克蘇魯、北歐、古生物、元素精靈、星座、花之精靈;甜點精靈效果不好已拿掉)。prompt 全在
-  `docs/守護獸生成prompt.md`,老師用 Midjourney 畫,**一系一系**交原圖。
+  `docs/美術prompt/守護獸生成prompt.md`,老師用 Midjourney 畫,**一系一系**交原圖。
   **2026-12-14 十系 120 隻全部收進系統**(甜點精靈拿掉了)。12-14 那批 76 隻的原圖沒進 repo(約 290 MB),在老師電腦裡,見 `art/README.md`。
   每個系列在遊戲大廳有一種開局加成(`PET_SERIES_GAME`),新系列要一起補。
   老師把原圖上傳到 `inbox/`(GitHub 網頁上傳曾經整包跑到最外層,要先點進資料夾再上傳)。
@@ -263,12 +263,12 @@
   牆在 `RoomThemes.badgeBoard`(左牆矮櫃上方,畫布貼圖)。遊戲大廳的成就也能掛,id 加 `a:` 前綴。
   老師端「數據成果 → 徽章總覽」(`renderTeacherBadges`)看全班:房間與遊戲大廳的部分讀 rooms/arcade 集合,
   靠學生端寫進去的 `studentId` 對到人(uid 對不到學生)。門檻老師說先照現在這樣。測試:`tests/51-badges.mjs`。
-  徽章插畫:prompt 在 `docs/學園徽章生成prompt.md`,老師上傳到 `inbox/badges/` → 裁圓縮 256 放 `assets/badges/badge-<id>.png`
+  徽章插畫:prompt 在 `docs/美術prompt/學園徽章生成prompt.md`,老師上傳到 `inbox/badges/` → 裁圓縮 256 放 `assets/badges/badge-<id>.png`
   → id 加進 `BADGE_ART`(沒登記的用 emoji)。**35 張已全部到齊(2026-12-15)**,原圖在 `art/badges/`。
 - **3D 守護獸**:目前房間裡守護獸還是 2D 圖。老師可能自己用 Meshy/Tripo 做 `.glb`。
   收到後用 three.js GLTFLoader 接;注意 `file://` 讀不到外部檔,要轉成 base64 的 .js
   (像 `assets/room/*-data.js` 那樣),每個模型壓在 1–2 MB 內。建模用圖的 prompt
-  在 `docs/3D建模用圖-prompt.md`(目前只寫了黑熊)。
+  在 `docs/3D模型/3D建模用圖-prompt.md`(目前只寫了黑熊)。
 
 ## 5. 踩過的坑(不要再踩一次)
 
@@ -294,11 +294,12 @@ js/feature-shop.js            商店;家具/風格/果實免老師確認(isSyste
 js/blocks/                    積木冒險(01 定義 / 02 直譯 / 03 判對錯 / 04 編輯器)
 assets/pets/                  守護獸插畫 {物種}-{egg|baby|adult|guardian}.png
 assets/room/                  家具與房間風格型錄(items-data.js / shells-data.js)
-docs/守護獸生成prompt.md      守護獸 Midjourney prompt + 十系候選(各 12 隻)
-docs/3D建模用圖-prompt.md     給 image-to-3D 用的乾淨版圖
-docs/3D模型交件說明.md        老師要交哪些 3D 檔、骨架怎麼分工
-docs/Firebase設定-新手版.md   Firebase 單專案 / 一班一專案,新手照做版
-docs/意見回饋表單.md          Google 表單題目、圖示 prompt、版本更新寫法
+docs/README.md                         文件索引(每份文件在哪個資料夾、做什麼用)
+docs/美術prompt/守護獸生成prompt.md    守護獸 Midjourney prompt + 十系候選(各 12 隻)
+docs/3D模型/3D建模用圖-prompt.md       給 image-to-3D 用的乾淨版圖
+docs/3D模型/3D模型交件說明.md          老師要交哪些 3D 檔、骨架怎麼分工
+docs/雲端設定/Firebase設定-新手版.md   Firebase 單專案 / 一班一專案,新手照做版
+docs/意見回饋/意見回饋表單.md          Google 表單題目、圖示 prompt、版本更新寫法
 js/00c-app-info.js            版本號、更新紀錄、意見回饋網址
 assets/pets3d/                3D 守護獸模型(base64 GLB);整理工具 tools/pet3d/
 firestore.rules               安全規則(改了要跑 tests/09-rules.mjs,用 emulator)

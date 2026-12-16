@@ -1087,7 +1087,7 @@ a golden sun king and a silver moon queen circling each other in an alchemical w
 
 ## C. 怪物與 Boss(3D 建模用圖,每隻正面/側面/背面)
 
-和守護獸一樣要做成 3D,所以照 `docs/3D建模用圖-prompt.md` 的規矩:**純白底、平均打光、全身入鏡、沒有任何特效**
+和守護獸一樣要做成 3D,所以照 `docs/3D模型/3D建模用圖-prompt.md` 的規矩:**純白底、平均打光、全身入鏡、沒有任何特效**
 (特效會被 image-to-3D 做成實心的尖刺和球)。發光、霧氣、精英怪的金光、Boss 第二階段的裂光都由程式加。
 
 風格是 **Q 版、可愛帶一點兇**(給國小生打的,不要恐怖)。武器一律**背在背上或掛在腰間**,拿在手上會擋住身體。
@@ -1320,7 +1320,7 @@ a golden sun king and a silver moon queen circling each other in an alchemical w
 
 ## D. 遺物圖示(230 張,綠幕 1:1)
 
-照 `docs/技能圖示生成prompt.md` 的綠幕做法(純綠 `#00FF00` 背景,去背是用算的)。
+照 `docs/美術prompt/技能圖示生成prompt.md` 的綠幕做法(純綠 `#00FF00` 背景,去背是用算的)。
 稀有度的外框(銅/銀/金/幻彩)由程式畫,**圖裡不要畫框**。
 
 表三的 290 項加上天干地支、煉金術各 30 組(每派 20 件固定 + 10 組可升級),一共 390 項。

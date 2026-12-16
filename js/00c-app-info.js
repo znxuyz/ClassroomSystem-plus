@@ -17,7 +17,7 @@ const APP_INFO = {
   date: '2026-12-16',
   /* 意見回饋表單(Google 表單)。老師建好表單之後把網址貼在這裡;
      留空的話「意見回饋」那顆按鈕就不會出現。
-     怎麼建表單:docs/意見回饋表單.md */
+     怎麼建表單:docs/意見回饋/意見回饋表單.md */
   feedbackUrl: 'https://forms.gle/V7ZScqb4i3tvd9iC8'
 };
 
@@ -186,7 +186,7 @@ const CHANGELOG = [
     { type: '修正', who: '全部', text: '蜂巢戰紀在比較慢的電腦上會卡:地圖改成「靜態底圖 + 會動的上層」兩層,可以打的格子在閃的時候不再拖著整張地圖(含雲)一起重畫;雲的模糊從兩次減成一次;海岸只描島的外圈。太慢的電腦會自動改用省電畫法(雲不模糊、可攻擊的格子不閃),外觀其他部分不變' }
   ] },
   { version: '2.9.1', date: '2026-12-12', items: [
-    { type: '改善', who: '老師', text: '學園徽章可以換成插畫了:35 張的 Midjourney prompt 在 docs/學園徽章生成prompt.md,圖上傳到 inbox/badges/。還沒有圖的徽章照樣用 emoji' }
+    { type: '改善', who: '老師', text: '學園徽章可以換成插畫了:35 張的 Midjourney prompt 在 docs/美術prompt/學園徽章生成prompt.md,圖上傳到 inbox/badges/。還沒有圖的徽章照樣用 emoji' }
   ] },
   { version: '2.9.0', date: '2026-12-12', items: [
     { type: '新功能', who: '學生', text: '「遊戲大廳」變成選遊戲的地方:每個遊戲一張卡片(秘儀地城是第一個,之後會有更多),點進去才是那個遊戲的主畫面;在遊戲裡點左邊選單的「遊戲大廳」就回到選遊戲的畫面' },
@@ -359,7 +359,7 @@ const AppInfo = {
     secs.push({ icon: '💬', title: '意見回饋', items: APP_INFO.feedbackUrl ? [
       `${forStudent ? '想要什麼新功能、哪裡壞掉了、哪裡看不懂,都可以告訴老師。' : '學生和老師的建議、bug 回報都會進到這份表單。'}
        <div style="margin-top:10px;">${this.feedbackButton()}</div>`
-    ] : [forStudent ? '老師還沒開放意見回饋。' : '還沒設定意見回饋表單(設定方法見 docs/意見回饋表單.md)。'] });
+    ] : [forStudent ? '老師還沒開放意見回饋。' : '還沒設定意見回饋表單(設定方法見 docs/意見回饋/意見回饋表單.md)。'] });
     return secs;
   },
 
