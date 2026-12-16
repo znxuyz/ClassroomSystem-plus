@@ -1094,12 +1094,13 @@ body.arc-open { overflow: hidden; }
   box-shadow: 0 0 0 2px var(--arc-gold), 0 10px 24px rgba(255, 208, 96, 0.35);
 }
 .arc-card kbd {
-  position: absolute; top: 4px; left: 6px;
-  font-family: inherit; font-size: 11px; color: var(--arc-muted);
+  position: absolute; top: 3px; left: 3px; z-index: 1;
+  min-width: 16px; height: 16px; padding: 0 3px; border-radius: 4px;
+  background: rgba(12, 9, 22, 0.7);
+  font-family: inherit; font-size: 11px; line-height: 16px; text-align: center; color: var(--arc-ink);
 }
 .arc-card-glyph { font-family: serif; font-size: 36px; line-height: 1; color: var(--arc-gold); text-shadow: 0 0 12px rgba(255, 208, 96, 0.5); }
 .arc-card-glyph.is-long { font-size: 22px; letter-spacing: -0.5px; }
-.arc-card-name { font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; padding: 0 4px; }
 .arc-card-cat {
   position: absolute; left: 0; right: 0; bottom: 0;
   font-size: 12px; line-height: 1.3; text-align: center; padding: 2px 0;
@@ -1118,8 +1119,8 @@ body.arc-open { overflow: hidden; }
   border-radius: inherit;
 }
 .arc-card.has-art::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 55%;
-  background: linear-gradient(180deg, transparent, rgba(12, 9, 22, 0.92) 70%);
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34%;
+  background: linear-gradient(180deg, transparent, rgba(12, 9, 22, 0.85) 75%);
 }
 .arc-card.has-art > span, .arc-card.has-art > kbd { z-index: 1; }
 .arc-card.has-art .arc-card-glyph { position: absolute; top: 10%; left: 0; right: 0; text-align: center; text-shadow: 0 0 8px rgba(0, 0, 0, 0.9), 0 0 14px rgba(255, 208, 96, 0.6); }
@@ -1202,6 +1203,51 @@ body.arc-open { overflow: hidden; }
 .arc-choice:hover:not([disabled]) { transform: translateY(-4px); border-color: var(--arc-gold); background: rgba(60, 48, 96, 0.95); }
 .arc-choice:focus-visible { box-shadow: 0 0 0 3px var(--arc-accent); outline: none; }
 .arc-choice[disabled] { opacity: 0.45; cursor: not-allowed; }
+/* 遺物卡依稀有度換底色與框線(參考投資策略卡):上方一片稀有度色光,框線同色,內側再一圈細線 */
+.arc-choice.is-rar {
+  position: relative;
+  border: 2px solid var(--rar);
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--rar-glow), transparent 70%),
+    linear-gradient(180deg, var(--rar-top), rgba(22, 17, 38, 0.96) 62%);
+  box-shadow: inset 0 0 0 3px rgba(12, 9, 22, 0.6), inset 0 0 0 4px var(--rar-in), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.arc-choice.is-rar:hover:not([disabled]) { border-color: var(--rar); background:
+    radial-gradient(120% 60% at 50% 0%, var(--rar-glow), transparent 75%),
+    linear-gradient(180deg, var(--rar-top), rgba(30, 24, 50, 0.96) 66%); filter: brightness(1.12); }
+.arc-choice.is-rar:focus-visible { box-shadow: 0 0 0 3px var(--arc-accent), inset 0 0 0 4px var(--rar-in); }
+.arc-choice.rar-1 {
+  --rar: #c08a5a;
+  --rar-in: rgba(192, 138, 90, 0.45);
+  --rar-top: rgba(120, 72, 40, 0.55);
+  --rar-glow: rgba(214, 150, 96, 0.35);
+}
+.arc-choice.rar-2 {
+  --rar: #cfd6e6;
+  --rar-in: rgba(207, 214, 230, 0.45);
+  --rar-top: rgba(96, 108, 140, 0.55);
+  --rar-glow: rgba(210, 222, 255, 0.32);
+}
+.arc-choice.rar-3 {
+  --rar: #ffd060;
+  --rar-in: rgba(255, 208, 96, 0.5);
+  --rar-top: rgba(140, 100, 24, 0.6);
+  --rar-glow: rgba(255, 214, 110, 0.42);
+}
+.arc-choice.rar-4 {
+  --rar: #ff9cf0;
+  --rar-in: rgba(160, 220, 255, 0.55);
+  --rar-top: rgba(110, 60, 140, 0.6);
+  --rar-glow: rgba(255, 150, 240, 0.4);
+  border-color: transparent;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(140, 220, 255, 0.35), transparent 70%) padding-box,
+    linear-gradient(180deg, var(--rar-top), rgba(22, 17, 38, 0.96) 62%) padding-box,
+    linear-gradient(135deg, #ff9cf0, #8fdcff 45%, #ffe68a) border-box; }
+.arc-choice.rar-4:hover:not([disabled]) { border-color: transparent; background:
+    radial-gradient(120% 60% at 50% 0%, rgba(140, 220, 255, 0.45), transparent 75%) padding-box,
+    linear-gradient(180deg, var(--rar-top), rgba(30, 24, 50, 0.96) 66%) padding-box,
+    linear-gradient(135deg, #ff9cf0, #8fdcff 45%, #ffe68a) border-box; }
 .arc-choice.is-sold { justify-content: center; color: var(--arc-muted); cursor: default; min-height: 120px; }
 .arc-relic-big {
   width: 60px; height: 60px;

@@ -200,6 +200,36 @@ const res = await run(`(async () => {
     G.draw();
   } catch (e) { R.aim.miss.push('例外:' + e.message); note('施放範圍提示', e); }
 
+  /* 2e. 卡面只留插畫/符號、屬性、效果數值、技能名色條;遺物卡帶稀有度外觀 */
+  R.face = { n: 0, miss: [] };
+  try {
+    const school0 = G.opt.school, S0 = G.S;
+    for (const s of schools) {
+      const D = arcDeck(s);
+      G.opt.school = s; G.S = D;
+      for (const c of D.cards) {
+        const h = ArcUI.cardHtml(c.id);
+        R.face.n++;
+        const eng = c.name.split('·')[0].trim();
+        const text = h.replace(/<[^>]*>/g, ' ');   // 只看畫面上的字,不看圖檔路徑和滑過說明
+        if (eng && eng !== c.zh && text.includes(eng)) R.face.miss.push(s + ' ' + c.id + ' 卡面還有英文名');
+        if (!h.includes('arc-card-cat') || !h.includes('>' + c.zh + '<')) R.face.miss.push(s + ' ' + c.id + ' 少了技能名色條');
+        if (ArcUI.cardArt(c.id) && !/arc-card-glyph[^>]*hidden/.test(h)) R.face.miss.push(s + ' ' + c.id + ' 有插畫還露出符號');
+      }
+    }
+    G.opt.school = school0; G.S = S0;
+    for (const d of ARC_RELICS) {
+      const want = 'rar-' + (d.up ? 1 : d.rarity);
+      if (!ArcUI.relicRar({ id: d.id, lv: 1 }).includes(want)) R.face.miss.push(d.id + ' 稀有度外觀不對');
+    }
+    const om = ArcUI.openModal; let seen = '';
+    ArcUI.openModal = (k, html) => { seen = html; };
+    ArcUI._relicOffers = ARC_RELICS.slice(0, 3).map(d => ({ id: d.id, lv: 1 }));
+    ArcUI.relicPick();
+    if ((seen.match(/arc-choice is-rar rar-/g) || []).length !== 3) R.face.miss.push('選遺物畫面沒有稀有度外觀');
+    ArcUI._relicOffers = null; ArcUI.openModal = om;
+  } catch (e) { R.face.miss.push('例外:' + e.message); note('卡面與遺物卡', e); }
+
   /* 3a. 自動打完第 1 層:玩家不會死,能出牌就出 */
   for (let f = 0; f < 30 * 600 && G.phase !== 'done'; f++) {
     if (G.p) G.p.hp = Math.max(G.p.hp, 500);
@@ -307,6 +337,7 @@ ok('自動打完第 1 層(十波、選單、Boss)', res.floor === 1);
 ok('暫停只有繼續遊戲 / 遊戲設定 / 先離開;操作、組合表、聲音、出牌提示都在遊戲設定,Esc 一層層退回', res.menu.length === 0, res.menu.slice(0, 6).join('; '));
 ok(`出牌提示:選一張牌,能一起組合的牌發亮、不能的不亮(六派 ${res.hint.n} 個組合)`, res.hint.n > 0 && res.hint.miss.length === 0, res.hint.miss.slice(0, 6).join('; '));
 ok(`施放範圍提示:每一張牌、每一個組合選好時地上出現灰色範圍並跟著瞄準方向轉,沒選牌或關掉就不見(${res.aim.n} 招)`, res.aim.n > 0 && res.aim.miss.length === 0, res.aim.miss.slice(0, 6).join('; '));
+ok(`卡面只留插畫、屬性、效果數值、技能名色條;遺物卡依稀有度換底色與框線(${res.face.n} 張牌)`, res.face.n > 0 && res.face.miss.length === 0, res.face.miss.slice(0, 6).join('; '));
 ok(`選遺物時「我的遺物」列出每一件持有的遺物,Esc 回到選遺物(看了 ${res.held} 次)`, res.held > 0);
 ok('每一次出牌都真的放出了招式', res.casts > 0 && res.silent.length === 0, res.silent.slice(0, 8).join(', '));
 ok(`六派 ${res.cards} 張牌和組合技、${res.relics} 件遺物實際施放都沒有例外(共 ${res.casts} 次)`, res.err.size === 0, fmt(res.err));
