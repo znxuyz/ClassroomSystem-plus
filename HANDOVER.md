@@ -42,13 +42,15 @@
 - **成就 30 個(`ARC_ACHIEVEMENTS`;`run.flow` 相生次數、`run.stones` 賢者之石次數給成就用)不在遊戲裡顯示**:學生端左邊選單「成就」(`js/arcade/07-achievements.js`,tab key `achieve`,和遊戲大廳同一個開關)。遊戲只在結算時說解鎖了什麼。成就只能加在陣列最後(已拿到的用 id 記)。徽章圖放 `assets/arcade/ach-<id>.png` 後把 id 加進 `ARC_ACH_ART`。
 - 美術 prompt 表:`docs/遊戲大廳/美術prompt表.md`(全遊戲 471 張:卡牌 119、大招 42、遺物 230、流派徽章 6、成就徽章 30 …;每張圖一整段,直接複製;改卡牌、遺物、怪物時要一起改這份。做好後放 `assets/arcade/`,找不到圖要退回程式畫的)。
   - **卡牌插畫 119 張已接(2026-12-15)**:縮成 240×360 webp 放 `assets/arcade/cards/card-<流派>-<卡id>.webp`,原圖在 `art/arcade/cards/`。`ArcUI.cardArt(id)` 依 `ArcGame.opt.school` 找圖,流派要列在 `ARC_CARD_ART`(05-ui.js 開頭);手牌加 `has-art`,符號疊在插畫上方留白處。易經 9 張插畫給 22 張牌共用(同卦同 id)。
-  - 對檔名:Midjourney 的原檔名是 prompt 開頭 + uuid,把 prompt 正規化(非英數→`_`)後比前綴就能一張不差地對回 prompt 表的檔名。遺物 230、流派徽章 6 也接了(2026-12-16),**美術表除了怪物 3D 建模用圖之外全部到齊**(之後缺圖的遺物 id 列進 `ARC_RELIC_NOART` 就會退回 emoji)。
+  - 對檔名:Midjourney 的原檔名是 prompt 開頭 + uuid,把 prompt 正規化(非英數→`_`)後比前綴就能一張不差地對回 prompt 表的檔名。遺物 230、流派徽章 6 也接了(2026-12-16),**美術表全部到齊**(之後缺圖的遺物 id 列進 `ARC_RELIC_NOART` 就會退回 emoji)。
   - 遺物/流派徽章:綠幕去背用 `tools/clean-relic.py`(邊緣估背景色 → 四邊 flood → 清內部小塊背景 → 去溢色 → 裁切置中);輸出縮成遺物 128、流派 192 的透明 webp,放 `assets/arcade/relics/`、`assets/arcade/schools/`,原圖在 `art/arcade/relics|schools/`。顯示用 `ArcUI.relicIcon(def)`、`ArcUI.schoolIcon(s)`(`.arc-ico` 跟著外框字級縮放;載不到退回 emoji)。`CIRCLE` 留著給背景跟主體分不開的圖用(裁成圓形)。
   - **其他已接的圖(2026-12-15)**,原圖都在 `art/arcade/<類>/`:
     - 大招特寫 42 張 → `assets/arcade/ults/ult-<組合id>.webp`(960×540)。`ArcUI.castName` 放大招時在 `#arcUltCut` 斜切橫幅閃 1.1 秒;`ARC_ULT_ART` 直接從 `ARC_DECKS` 的 ult 組合算出來,新增大招要記得補圖。
     - 地板 4 張 → `assets/arcade/floors/floor-<1~4>.webp`(512),`ArcGame.floorImg(n)` 載一次快取;`buildFloor` 用 pattern 鋪(一格 340px)再壓暗 50%,圖沒載好先畫程式石磚、載好後重畫貼圖。
     - 開場 6 張 + 大廳 → `assets/arcade/intro/`(1280×720)。`ArcUI.intro` 每幕用 `intro-<s>.webp` 當 16:9 背景、守護獸站下方;有圖時不疊程式的裂縫與符文圈。`lobby.webp` 是遊戲大廳選遊戲那頁的地城封面。`ARC_INTRO_ART` 一個開關。
     - 遊戲成就 30 張 → `assets/arcade/ach-<id>.png`(256),已登記 `ARC_ACH_ART`。
+    - **怪物 11 隻 3D 模型(2026-12-16)**:老師在 Meshy 用圖生 3D,分享連結 → `meshy-cli api GET /image-to-3d/<id>` 拿 GLB(原檔 35~170MB、88 萬~480 萬面,太大沒進 repo)→ `gltf-transform weld / simplify(一般 5000 面、Boss 9000;樹妖減不下去停在 2.3 萬)/ resize 512 / webp / quantize` → base64 包成 `assets/arcade3d/mon-<type>.js`(180KB~1.2MB)。
+      `ArcGame.loadMonsters()`(`buildFloor` 呼叫)只載這一層會出現的怪與這一層的 Boss,解析好的放 `ArcGame._mon[type]`;`buildEnemyMesh` 照舊先畫幾何體,有模型就 `useMonModel` 量幾何體大小換掉(高 1.4 倍、寬上限 1.6 倍,Boss 有最低身高),所以碰撞不變、載不到也不會開天窗。模型正面是 +z,和程式畫的一樣。材質每隻複製一份(閃白、冰凍各自變色),自發光墊 0x16141f 讓暗色怪看得到。動作只有原本的上下彈跳,沒有骨架動畫。
 - 學生模擬裡有「老師試玩(預覽限定)」,只存本機不寫雲端。
 
 ### 技能特效(ArcVfx,2026-12-12)
