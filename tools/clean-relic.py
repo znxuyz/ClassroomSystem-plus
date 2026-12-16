@@ -80,7 +80,7 @@ def finish(im,bgm,dist,h,w,size,pad,green=False,gx=None,bgx=0):
     return c.resize((size,size),Image.LANCZOS)
 
 STRICT={'school-ganzhi.png'}
-CIRCLE={'relic-baguaChain.png'}
+CIRCLE=set()
 if __name__=='__main__':
     src,dst=sys.argv[1],sys.argv[2]; os.makedirs(dst,exist_ok=True)
     for f in sorted(os.listdir(src)):

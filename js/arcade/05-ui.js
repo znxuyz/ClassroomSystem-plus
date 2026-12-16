@@ -16,7 +16,7 @@ const ARC_INTRO_ART = true;
 
 /* 遺物圖示(assets/arcade/relics/relic-<id>.webp,原圖在 art/arcade/relics/)。
    列在這裡的還沒有圖,照舊用 emoji。可升級的 I/II/III 共用一張。 */
-const ARC_RELIC_NOART = ['liCore', 'saturnRing'];
+const ARC_RELIC_NOART = [];  /* 230 件都有圖了(2026-12-16) */
 /* 流派徽章(assets/arcade/schools/school-<id>.webp)六張都有 */
 const ARC_SCHOOL_ART = true;
 
