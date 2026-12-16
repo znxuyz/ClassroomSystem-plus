@@ -7,7 +7,7 @@
 # 通知 —— 失敗就是「沒有發布」,線上跑的還是舊的那一份,
 # 不會把壞規則推上去。
 #
-# 需要先設定一次:見 docs/自動發布規則.md
+# 需要先設定一次:見 docs/雲端設定/自動發布規則.md
 
 name: 發布 Firestore 規則
 
@@ -85,7 +85,7 @@ jobs:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           if [ -z "$SA" ]; then
-            echo "::error::找不到 FIREBASE_SERVICE_ACCOUNT。請依 docs/自動發布規則.md 設定一次。"
+            echo "::error::找不到 FIREBASE_SERVICE_ACCOUNT。請依 docs/雲端設定/自動發布規則.md 設定一次。"
             exit 1
           fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
@@ -96,7 +96,7 @@ jobs:
           KEY_PROJECT=$(jq -r '.project_id // ""' "$RUNNER_TEMP/sa.json")
           WANT=$(jq -r '.projects.default' .firebaserc)
           if [ "$KEY_PROJECT" != "$WANT" ]; then
-            echo "::error::金鑰屬於專案「$KEY_PROJECT」,但要發布的是「$WANT」。請在 $WANT 底下重新建立服務帳戶與金鑰,見 docs/自動發布規則.md。"
+            echo "::error::金鑰屬於專案「$KEY_PROJECT」,但要發布的是「$WANT」。請在 $WANT 底下重新建立服務帳戶與金鑰,見 docs/雲端設定/自動發布規則.md。"
             rm -f "$RUNNER_TEMP/sa.json"
             exit 1
           fi
@@ -116,7 +116,7 @@ jobs:
           elif [ $code -ne 0 ] && echo "$out" | grep -q 'serviceusage'; then
             echo "::error::上一步的「跳過 API 啟用檢查」沒生效。請確認 .firebaserc 裡的專案代號與實際專案一致。"
           elif [ $code -ne 0 ] && echo "$out" | grep -qi 'permission\|403'; then
-            echo "::error::服務帳戶少了「Firebase Rules 管理員」角色,見 docs/自動發布規則.md 第 1 步。金鑰不用重做。"
+            echo "::error::服務帳戶少了「Firebase Rules 管理員」角色,見 docs/雲端設定/自動發布規則.md 第 1 步。金鑰不用重做。"
           fi
           exit $code
 
