@@ -16,7 +16,7 @@ const ArcMeta = {
 
   blank() {
     return {
-      v: 2, seenIntro: false, seenControls: false, control: 'keyboard', hint: true,
+      v: 2, seenIntro: false, seenControls: false, control: 'keyboard', hint: true, aimHint: true,
       dust: 0, dustTotal: 0, talents: [], achievements: [],
       runs: 0, bestFloor: 0, bestScore: 0, totalKills: 0,
       counts: {}, school: 'rune',

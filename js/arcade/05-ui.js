@@ -126,6 +126,8 @@ const ArcUI = {
     return ARC_CARD_ART.includes(s) ? `assets/arcade/cards/card-${s}-${id}.webp` : '';
   },
 
+  /* 卡面:插畫、符號、英文名;最下面一條是中文技能名,底色是這張牌的分類顏色
+     (分類名稱不寫在卡上,看顏色分;滑過去會出現分類名) */
   cardHtml(id) {
     const G = ArcGame;
     const r = G.card(id);
@@ -136,8 +138,7 @@ const ArcUI = {
     return `${art ? `<img class="arc-card-art" src="${art}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       <span class="arc-card-glyph ${long ? 'is-long' : ''}">${r.glyph}</span>
       <span class="arc-card-name">${r.name}</span>
-      <span class="arc-card-zh">${r.zh}</span>
-      <span class="arc-card-cat" style="--cat:${this.catColor(cat)}">${cat.name}</span>`;
+      <span class="arc-card-cat" style="--cat:${this.catColor(cat)}" title="${escapeHtml(cat.name)}">${r.zh}</span>`;
   },
 
   /* 天機:預知的那幾張 + 重洗按鈕 */
@@ -164,7 +165,7 @@ const ArcUI = {
       if (!h.id) return `<div class="arc-card is-empty" data-i="${i}"><i class="arc-card-refill"></i></div>`;
       const r = G.card(h.id);
       return `<button class="arc-card ${this.cardArt(h.id) ? 'has-art' : ''} ${G.sel.includes(i) ? 'is-sel' : ''} ${fit && fit.has(i) ? 'is-fit' : ''}" data-i="${i}"
-                onclick="ArcGame.toggleSel(${i})" title="${escapeHtml(r.text)}">
+                onclick="ArcGame.toggleSel(${i})" title="${escapeHtml(G.S.cats[r.cat].name + ':' + r.text)}">
           ${kb ? `<kbd>${i + 1}</kbd>` : ''}${this.cardHtml(h.id)}
         </button>`;
     }).join('') + this.peekHtml();
@@ -541,6 +542,10 @@ const ArcUI = {
           <span class="arc-set-label">出牌提示<small>選一張牌時,能一起組合的牌會微微發亮</small></span>
           <span class="arc-set-ctl">${tog(hint, 'ArcUI.toggleHint()', '出牌提示')}</span>
         </div>
+        ${typeof ArcAim === 'undefined' ? '' : `<div class="arc-set-row">
+          <span class="arc-set-label">施放範圍<small>選好技能時,地上用灰色標出方向與範圍</small></span>
+          <span class="arc-set-ctl">${tog(ArcAim.on(), 'ArcAim.toggle()', '施放範圍')}</span>
+        </div>`}
         ${sound === null ? '' : `<div class="arc-set-row">
           <span class="arc-set-label">聲音<small>在教室裡記得戴耳機</small></span>
           <span class="arc-set-ctl">${tog(sound, 'ArcAudio.toggle(); ArcUI.settings()', '聲音')}</span>
