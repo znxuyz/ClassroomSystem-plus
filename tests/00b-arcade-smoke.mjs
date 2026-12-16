@@ -16,7 +16,9 @@
    這裡只檢查「會不會壞掉」,不檢查數值平衡。 */
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { spawnSync } from 'node:child_process';
 import { report } from './lib.mjs';
+import { bootArcade } from './arcade-vm.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const read = p => readFileSync(root + p, 'utf8');
@@ -24,111 +26,7 @@ const lines = [];
 const ok = (n, c, e) => lines.push((c ? '✓ ' : '✗ ') + n + (e ? ' — ' + e : ''));
 const t0 = Date.now();
 
-/* ── 假的瀏覽器環境 ──
-   DOM 元素一律是「什麼都接得住」的 Proxy:讀任何屬性都有東西、呼叫任何方法都不會丟錯。
-   這樣才能專心抓產品程式自己的錯,而不是假環境缺東西。 */
-const NUMS = { clientWidth: 1280, clientHeight: 720, offsetWidth: 1280, offsetHeight: 720, width: 1280, height: 720,
-  innerWidth: 1280, innerHeight: 720, scrollTop: 0, scrollLeft: 0, scrollHeight: 720, scrollWidth: 1280, devicePixelRatio: 1,
-  left: 0, top: 0, right: 1280, bottom: 720, x: 0, y: 0, length: 0, nodeType: 1, readyState: 4, status: 200 };
-function fake(name = 'el') {
-  const data = {};
-  return new Proxy(function () {}, {
-    get(_, k) {
-      if (k in data) return data[k];
-      if (k === Symbol.toPrimitive) return h => h === 'number' ? 0 : '';
-      if (k === Symbol.iterator) return function* () {};
-      if (k === 'then') return undefined;
-      if (k === 'toString' || k === 'valueOf') return () => '';
-      if (k === 'toJSON') return () => null;
-      if (typeof k === 'symbol') return undefined;
-      if (k in NUMS) return NUMS[k];
-      if (k === 'style' || k === 'dataset') return (data[k] = {});
-      if (k === 'classList') return (data[k] = { add() {}, remove() {}, toggle() { return false; }, contains() { return false; } });
-      if (k === 'children' || k === 'childNodes' || k === 'files') return (data[k] = []);
-      if (k === 'querySelectorAll' || k === 'getElementsByClassName' || k === 'getElementsByTagName') return () => [];
-      if (k === 'getBoundingClientRect') return () => ({ left: 0, top: 0, width: 1280, height: 720, right: 1280, bottom: 720, x: 0, y: 0 });
-      if (k === 'getContext') return type => fake('ctx:' + type);
-      if (k === 'measureText') return () => ({ width: 10 });
-      if (k === 'getImageData' || k === 'createImageData') return (x, y, w, h) =>
-        ({ data: new Uint8ClampedArray(Math.max(4, ((w | 0) || 1) * ((h | 0) || 1) * 4)), width: w || 1, height: h || 1 });
-      if (['value', 'textContent', 'innerHTML', 'innerText', 'src', 'href', 'id', 'className', 'tagName'].includes(k)) return '';
-      if (k === 'checked' || k === 'disabled' || k === 'hidden') return false;
-      if (k === 'firstChild' || k === 'nextSibling' || k === 'offsetParent') return null;
-      if (k === 'complete') return true;
-      return (data[k] = fake(name + '.' + k));
-    },
-    set(_, k, v) { data[k] = v; return true; },
-    has() { return true; },
-    apply() { return fake(name + '()'); },
-    construct() { return fake('new ' + name); }
-  });
-}
-
-const errs = [], warns = [];
-const byId = {};
-const document = fake('document');
-Object.assign(document, {
-  body: fake('body'), head: fake('head'), documentElement: fake('html'), readyState: 'complete', cookie: '',
-  hidden: false, visibilityState: 'visible',
-  getElementById: id => (byId[id] = byId[id] || fake('#' + id)),
-  querySelector: q => (byId['q:' + q] = byId['q:' + q] || fake(q)),
-  createElement: t => fake('<' + t + '>'), createElementNS: (n, t) => fake('<' + t + '>'), createTextNode: () => fake('text'),
-  addEventListener() {}, removeEventListener() {},
-  fonts: { ready: Promise.resolve(), load: () => Promise.resolve() }
-});
-const store = new Map();
-const localStorage = { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)),
-  removeItem: k => store.delete(k), clear: () => store.clear(), key: i => [...store.keys()][i], get length() { return store.size; } };
-const str = a => a.map(x => (x && x.stack) || String(x)).join(' ');
-const ctx = {
-  console: { log() {}, info() {}, debug() {}, warn: (...a) => warns.push(str(a)), error: (...a) => errs.push(str(a)) },
-  document, localStorage, sessionStorage: localStorage,
-  navigator: { userAgent: 'node', language: 'zh-TW', onLine: true, clipboard: { writeText: () => Promise.resolve() }, maxTouchPoints: 0, hardwareConcurrency: 4 },
-  location: { href: 'http://localhost/', search: '', hash: '', pathname: '/', origin: 'http://localhost', reload() {}, protocol: 'http:', host: 'localhost', hostname: 'localhost' },
-  history: { replaceState() {}, pushState() {} },
-  __now: 0, __timers: [],
-  requestAnimationFrame: () => 0, cancelAnimationFrame() {},
-  setInterval: () => 0, clearInterval() {}, clearTimeout() {},
-  matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
-  getComputedStyle: () => fake('cs'),
-  addEventListener() {}, removeEventListener() {}, dispatchEvent() {},
-  innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
-  alert() {}, confirm: () => true, prompt: () => null,
-  fetch: () => Promise.reject(new Error('測試環境沒有網路')),
-  Image: function () { return fake('img'); }, Audio: function () { return fake('audio'); }, AudioContext: function () { return fake('audioctx'); },
-  ResizeObserver: function () { return { observe() {}, disconnect() {} }; },
-  IntersectionObserver: function () { return { observe() {}, disconnect() {} }; },
-  MutationObserver: function () { return { observe() {}, disconnect() {} }; },
-  HTMLElement: function () {}, HTMLCanvasElement: function () {}, HTMLImageElement: function () {}, HTMLVideoElement: function () {}, ImageBitmap: function () {},
-  Event: function (t) { this.type = t; }, CustomEvent: function (t, o) { this.type = t; this.detail = o && o.detail; },
-  Blob: function () {}, FileReader: function () { return fake('fr'); },
-  URL: Object.assign(function (u) { return new URL(u, 'http://localhost/'); }, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }),
-  btoa: s => Buffer.from(s, 'binary').toString('base64'), atob: s => Buffer.from(s, 'base64').toString('binary'),
-  TextEncoder, TextDecoder, structuredClone, queueMicrotask, crypto: globalThis.crypto,
-  XLSX: fake('XLSX'), google: fake('google'), firebase: fake('firebase'), speechSynthesis: fake('ss')
-};
-ctx.performance = { now: () => ctx.__now };
-ctx.setTimeout = (fn, t) => { ctx.__timers.push({ fn, t: ctx.__now + (t || 0) }); return ctx.__timers.length; };
-ctx.window = ctx.self = ctx.globalThis = ctx;
-ctx.__fake = fake;
-vm.createContext(ctx);
-const run = (code, file) => vm.runInContext(code, ctx, { filename: file });
-
-/* three.js:用真的,只把 WebGL 換成什麼都不做的替身 */
-run(read('vendor/three/three.min.js'), 'three.min.js');
-run(`(() => { const R = function () { this.domElement = __fake('<canvas>'); this.shadowMap = {}; this.info = { render: {}, memory: {} };
-  this.capabilities = { isWebGL2: true, getMaxAnisotropy() { return 1; } }; this.xr = {}; };
-  R.prototype = new Proxy({}, { get(t, k) { if (k in t) return t[k]; if (typeof k === 'symbol') return undefined; return function () { return __fake('r.' + String(k)); }; } });
-  THREE.WebGLRenderer = R; })();`, 'webgl-stub');
-run(read('vendor/three/GLTFLoader.js'), 'GLTFLoader.js');
-
-/* ── 1. index.html 載入的每一支程式都跑得起來 ── */
-const html = read('index.html');
-const srcs = [...html.matchAll(/<script[^>]*src="([^"?]+)[^"]*"/g)].map(m => m[1]).filter(s => !s.startsWith('http'));
-const loadErr = [];
-for (const f of srcs) {
-  try { run(read(f), f); } catch (e) { loadErr.push(f + ': ' + String(e && e.message || e)); }
-}
+const { ctx, run, srcs, loadErr, errs, warns } = bootArcade();
 ok(`index.html 的 ${srcs.length} 支程式在 Node 裡載入都沒有錯誤`, loadErr.length === 0, loadErr.join('; '));
 if (loadErr.length) process.exit(report('地下城快速測試(不開瀏覽器)', lines, []) ? 0 : 1);
 
@@ -147,6 +45,11 @@ const data = run(`(() => {
   return { noFx, badCombo, relics: ARC_RELICS.filter(d => !ArcRelicFx[d.id]).map(d => d.id) };
 })()`);
 ok('每一張牌、每一個組合技都有對應的招式效果', data.noFx.length === 0, data.noFx.join(', '));
+const noShape = run(`(() => { const out = [];
+  for (const s of ARC_SCHOOLS) { const D = arcDeck(s.id);
+    D.cards.concat(D.combos).forEach(c => { if (!ARC_CAST_SHAPES[c.fx]) out.push(s.id + ':' + c.id); }); }
+  return out; })()`);
+ok('每一張牌、每一個組合技都有施放範圍的形狀(01e-cast-shapes.js)', noShape.length === 0, noShape.join(', '));
 ok('組合技用到的牌都在同一派的牌組裡', data.badCombo.length === 0, data.badCombo.join(', '));
 /* 有些遺物的效果直接寫在招式裡(G.ownedRelic('isaNotch')),沒有獨立的 ArcRelicFx */
 const noRelic = data.relics.filter(id => !new RegExp(`ownedRelic\\(\\s*['"]${id}['"]`).test(arcSrc));
@@ -262,6 +165,41 @@ const res = await run(`(async () => {
     ArcUI.refreshHand();
   } catch (e) { R.hint.miss.push('例外:' + e.message); note('出牌提示', e); }
 
+  /* 2d. 施放範圍提示:選了牌就在地上出現那一招的灰色範圍、跟著瞄準方向轉;關掉或沒選牌就不見 */
+  R.aim = { n: 0, miss: [] };
+  try {
+    const hand0 = G.hand, school0 = G.opt.school, S0 = G.S, sel0 = G.sel, face0 = G.p.face, ctl0 = G.opt.control;
+    G.opt.control = 'mouse';
+    const shown = () => ArcAim._cur && ArcAim._cache[ArcAim._cur] && ArcAim._cache[ArcAim._cur].visible;
+    for (const s of schools) {
+      const D = arcDeck(s);
+      G.opt.school = s; G.S = D;   // recipe() 從 G.S 找牌
+      const all = D.cards.map(c => ({ def: c, ids: [c.id] })).concat(D.combos.map(c => ({ def: c,
+        ids: c.cards || D.cards.filter(r => r.cat === c.need.cat).slice(0, c.need.n).map(r => r.id) })));
+      for (const { def, ids } of all) {
+        G.hand = ids.map(id => ({ id, t: 0 }));
+        G.sel = ids.map((_, i) => i);
+        G.p.face = 1.1;
+        G.draw();
+        R.aim.n++;
+        const g = ArcAim._cache[def.fx];
+        if (ArcAim._cur !== def.fx || !shown() || !g.children.length) R.aim.miss.push(s + ' ' + def.id + ' 沒有顯示範圍');
+        else if (Math.abs(ArcAim._root.rotation.y - 1.1) > 1e-6) R.aim.miss.push(s + ' ' + def.id + ' 沒有跟著面向轉');
+      }
+    }
+    G.sel = [];
+    G.draw();
+    if (shown()) R.aim.miss.push('沒選牌還在顯示');
+    G.sel = [0];
+    ArcAim.toggle();
+    G.draw();
+    if (shown() || ArcMeta.data.aimHint !== false) R.aim.miss.push('設定關掉了還在顯示');
+    ArcAim.toggle();
+    if (ArcMeta.data.aimHint !== true) R.aim.miss.push('設定打不開');
+    G.opt.school = school0; G.S = S0; G.hand = hand0; G.sel = sel0; G.p.face = face0; G.opt.control = ctl0;
+    G.draw();
+  } catch (e) { R.aim.miss.push('例外:' + e.message); note('施放範圍提示', e); }
+
   /* 3a. 自動打完第 1 層:玩家不會死,能出牌就出 */
   for (let f = 0; f < 30 * 600 && G.phase !== 'done'; f++) {
     if (G.p) G.p.hp = Math.max(G.p.hp, 500);
@@ -368,6 +306,7 @@ const fmt = m => [...m].slice(0, 8).map(([k, v]) => k + (v ? ' (' + v + ')' : ''
 ok('自動打完第 1 層(十波、選單、Boss)', res.floor === 1);
 ok('暫停只有繼續遊戲 / 遊戲設定 / 先離開;操作、組合表、聲音、出牌提示都在遊戲設定,Esc 一層層退回', res.menu.length === 0, res.menu.slice(0, 6).join('; '));
 ok(`出牌提示:選一張牌,能一起組合的牌發亮、不能的不亮(六派 ${res.hint.n} 個組合)`, res.hint.n > 0 && res.hint.miss.length === 0, res.hint.miss.slice(0, 6).join('; '));
+ok(`施放範圍提示:每一張牌、每一個組合選好時地上出現灰色範圍並跟著瞄準方向轉,沒選牌或關掉就不見(${res.aim.n} 招)`, res.aim.n > 0 && res.aim.miss.length === 0, res.aim.miss.slice(0, 6).join('; '));
 ok(`選遺物時「我的遺物」列出每一件持有的遺物,Esc 回到選遺物(看了 ${res.held} 次)`, res.held > 0);
 ok('每一次出牌都真的放出了招式', res.casts > 0 && res.silent.length === 0, res.silent.slice(0, 8).join(', '));
 ok(`六派 ${res.cards} 張牌和組合技、${res.relics} 件遺物實際施放都沒有例外(共 ${res.casts} 次)`, res.err.size === 0, fmt(res.err));
@@ -375,6 +314,9 @@ ok(`持續效果的傷害算回放出它的那張牌(檢查了 ${res.attrHits} �
    '算到下一張牌上的:' + res.wrongBy.slice(0, 8).join(', '));
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 5).map(e => e.split('\n').slice(0, 2).join(' | ')).join('; '));
 ok('沒有 console.warn', warns.length === 0, warns.slice(0, 5).map(e => e.split('\n').slice(0, 2).join(' | ')).join('; '));
+/* 施放範圍的形狀表是產生出來的:招式改了沒重產,地上的提示就會跟實際打的不一樣 */
+const shapeChk = spawnSync(process.execPath, [new URL('../tools/build-cast-shapes.mjs', import.meta.url).pathname, '--check'], { encoding: 'utf8' });
+ok('施放範圍形狀表(01e-cast-shapes.js)跟現在的招式一致', shapeChk.status === 0, (shapeChk.stdout + shapeChk.stderr).trim());
 lines.push(`  (花了 ${((Date.now() - t0) / 1000).toFixed(0)} 秒)`);
 
 process.exit(report('地下城快速測試(不開瀏覽器)', lines, []) ? 0 : 1);
