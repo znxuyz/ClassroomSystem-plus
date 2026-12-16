@@ -1386,15 +1386,8 @@ body.arc-open { overflow: hidden; }
 .arc-root .arc-ach b { color: var(--arc-ink); }
 .arc-root .arc-ach small { color: var(--arc-gold); }
 
-.arc-recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; text-align: left; }
-.arc-rec-head { font-weight: 800; font-size: 14px; padding-left: 8px; border-left: 4px solid var(--cat); margin-bottom: 6px; }
-.arc-rec-head small { display: block; font-weight: 400; font-size: 12px; color: var(--arc-muted); }
-.arc-rec-row { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 6px 8px; border-radius: var(--r-tile); }
-.arc-rec-row:nth-child(odd) { background: rgba(255, 255, 255, 0.04); }
-.arc-rec-glyphs { grid-row: 1 / 3; font-family: serif; font-size: 18px; color: var(--arc-gold); white-space: nowrap; align-self: center; }
-.arc-rec-name { font-weight: 700; font-size: 13px; }
-.arc-rec-name em { font-style: normal; font-size: 10px; color: var(--arc-ult); border: 1px solid var(--arc-ult); border-radius: var(--r-pill); padding: 0 6px; }
-.arc-rec-text { font-size: 12px; color: var(--arc-muted); }
+.arc-recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; text-align: left; }
+.arc-rec-head { font-weight: 800; font-size: 14px; padding-left: 8px; border-left: 4px solid var(--cat); }
 
 /* 開場動畫 */
 .arc-intro {
@@ -1621,4 +1614,213 @@ body.arc-open { overflow: hidden; }
   .arc-card-cat { font-size: 11px; }
   .arc-card-el { top: 2px; right: 2px; min-width: 14px; height: 14px; }
   .arc-tag { font-size: 10px; }
+}
+
+/* ---------- 迷宮(3.8.0):右下角小地圖、換房間時暗一下 ---------- */
+.arc-minimap {
+  position: absolute; right: 14px; bottom: 196px;
+  width: 128px; padding: 6px;
+  border-radius: var(--r-tile);
+  border: 1px solid var(--arc-line);
+  background: rgba(10, 8, 20, 0.62);
+  pointer-events: none;
+}
+.arc-minimap:empty { display: none; }
+.arc-minimap svg { display: block; width: 100%; height: auto; max-height: 110px; }
+.arc-minimap .mm-link { stroke: rgba(200, 190, 255, 0.55); stroke-width: 3; stroke-linecap: round; }
+.arc-minimap .mm-room { stroke: rgba(200, 190, 255, 0.35); stroke-width: 1; }
+.arc-minimap .mm-room.is-unknown { stroke: rgba(200, 190, 255, 0.55); stroke-dasharray: 2 2; fill-opacity: 0.35; }
+.arc-minimap .mm-room.is-done { fill-opacity: 0.55; }
+.arc-minimap .mm-room.is-cur { stroke: #fff; stroke-width: 2.4; fill-opacity: 1; }
+.arc-minimap .mm-lab { font-size: 9px; font-weight: 800; text-anchor: middle; fill: #14101e; font-family: var(--font-body); }
+@media (min-width: 1100px) { .arc-minimap { bottom: 14px; width: 150px; } .arc-minimap svg { max-height: 130px; } }
+@media (max-width: 760px) { .arc-minimap { bottom: 168px; width: 104px; right: 8px; } .arc-minimap svg { max-height: 86px; } }
+/* 手機橫放(矮螢幕):放在手牌右上方,不碰到右上角的遺物列 */
+@media (max-height: 500px) { .arc-minimap { bottom: 150px; width: 104px; right: 8px; } .arc-minimap svg { max-height: 86px; } }
+.arc-fade { position: absolute; inset: 0; background: #07060c; opacity: 0; pointer-events: none; }
+.arc-fade.is-on { animation: arc-fade 0.5s ease-in-out; }
+@keyframes arc-fade { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .arc-fade.is-on { animation-duration: 0.01s; } }
+/* 窄螢幕的橫幅字小一點、可以換行,不會超出畫面或疊到兩邊的抬頭顯示 */
+.arc-banner { width: max-content; max-width: 92vw; }
+@media (max-width: 760px) {
+  .arc-banner strong { font-size: 28px; letter-spacing: 0.04em; }
+  .arc-banner span { font-size: 13px; }
+}
+
+
+/* ───────── 組合表 / 圖鑑共用:用卡牌插畫說明組合技 ─────────
+   圖在上、字在下;字一律在圖外面。窄的時候說明整塊換到卡牌下面 */
+.arc-combo {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  margin-top: 8px; padding: 10px;
+  border-radius: var(--r-tile);
+  background: rgba(255, 255, 255, 0.04);
+  text-align: left;
+}
+.arc-combo.is-ult { box-shadow: inset 0 0 0 1px rgba(255, 154, 58, 0.5); background: rgba(255, 154, 58, 0.06); }
+.arc-combo-cards { flex: 0 0 auto; display: flex; align-items: flex-start; gap: 4px; max-width: 100%; }
+.arc-combo-plus { align-self: flex-start; margin-top: 30px; font-style: normal; font-weight: 800; color: var(--arc-gold); }
+.arc-cthumb { flex: 0 0 auto; width: 52px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.arc-cthumb-pic {
+  width: 52px; height: 78px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; overflow: hidden;
+  border: 1px solid var(--cat, var(--arc-line));
+  background: rgba(0, 0, 0, 0.35);
+}
+.arc-cthumb-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arc-cthumb-pic b { font-family: serif; font-size: 18px; font-weight: 400; color: var(--arc-gold); }
+.arc-cthumb small { max-width: 100%; font-size: 11px; line-height: 1.25; text-align: center; color: var(--arc-ink); overflow-wrap: anywhere; }
+.arc-cthumb.is-sm { width: 38px; }
+.arc-cthumb.is-sm .arc-cthumb-pic { width: 38px; height: 57px; }
+.arc-cthumb.is-sm .arc-cthumb-pic b { font-size: 14px; }
+.arc-cthumb.is-sm small { font-size: 10px; }
+.arc-combo-any {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 6px 8px;
+  border: 1px dashed var(--cat); border-radius: 8px;
+}
+.arc-combo-anyhead { font-size: 12px; font-weight: 700; color: var(--arc-ink); }
+.arc-combo-anyhead strong { color: var(--arc-gold); font-size: 14px; }
+.arc-combo-anycards { display: flex; flex-wrap: wrap; gap: 4px; max-width: 214px; }
+.arc-combo-info { flex: 1 1 170px; min-width: 0; }
+.arc-combo-info strong { font-size: 14px; color: var(--arc-ink); }
+.arc-combo-info em {
+  font-style: normal; font-size: 10px; color: var(--arc-ult);
+  border: 1px solid var(--arc-ult); border-radius: var(--r-pill); padding: 0 6px; margin-left: 4px; white-space: nowrap;
+}
+.arc-combo-info p { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--arc-muted); overflow-wrap: anywhere; }
+
+/* ───────── 大廳:圖鑑鈕(備戰鈕上面)與圖鑑視窗 ───────── */
+.arc-home-codex-btn {
+  position: absolute;
+  left: calc(16px + env(safe-area-inset-left));
+  bottom: calc(16px + 60px + 12px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px;
+  min-height: 48px;
+  padding: 6px 18px 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--arc-line);
+  background: rgba(18, 14, 30, 0.78);
+  color: var(--arc-ink);
+  font: inherit; text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast), border-color var(--dur-fast);
+}
+.arc-home-codex-btn svg { color: var(--arc-gold); flex: 0 0 auto; }
+.arc-home-codex-btn:hover { transform: translateY(-2px); background: rgba(60, 48, 96, 0.92); border-color: var(--arc-gold); }
+.arc-home-codex-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-gold); }
+.arc-home-codex-text { display: flex; flex-direction: column; line-height: 1.25; }
+.arc-home-codex-text strong { font-size: 15px; letter-spacing: 0.1em; }
+.arc-home-codex-text small { font-size: 11px; color: var(--arc-muted); }
+
+.arc-home-prep.is-dex { width: min(980px, 100%); height: min(720px, 100%); }
+.arc-home-prep-body.is-dex { display: block; }
+.arc-dex-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.arc-dex-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 38px; padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--arc-line);
+  background: transparent; color: var(--arc-muted);
+  font: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer;
+}
+.arc-dex-chip:hover { color: var(--arc-ink); background: rgba(255, 255, 255, 0.06); }
+.arc-dex-chip.is-on { color: #2a1c06; background: var(--arc-gold); border-color: var(--arc-gold); }
+.arc-dex-chip:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); }
+.arc-dex-chip-ico { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; font-family: serif; }
+.arc-dex-chip-ico .arc-ico { width: 22px; height: 22px; }
+.arc-dex-lead { margin: 14px 0 0; font-size: 13px; line-height: 1.7; color: var(--arc-muted); }
+.arc-dex-lead strong { color: var(--arc-gold); margin-right: 4px; }
+.arc-dex-group { margin-top: 22px; }
+.arc-dex-head {
+  margin: 0 0 10px; padding-left: 10px;
+  border-left: 4px solid var(--cat);
+  font-size: 16px; font-weight: 800; color: var(--arc-ink);
+}
+.arc-dex-head small { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--arc-muted); }
+.arc-dex-tag {
+  display: inline-block; margin: 2px 4px 0 0; padding: 0 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--arc-line);
+  font-size: 11px; line-height: 18px; color: var(--arc-ink); white-space: nowrap;
+}
+.arc-dex-tag.is-weak { border-color: rgba(127, 224, 160, 0.6); color: #9ff0b8; }
+.arc-dex-tag.is-res { border-color: rgba(224, 85, 106, 0.6); color: #ff9aa8; }
+.arc-dex-lbl { margin-right: 4px; font-size: 11px; color: var(--arc-muted); }
+
+/* 卡牌:插畫在左、文字在右,文字不壓在插畫上 */
+.arc-dex-cards, .arc-dex-mons, .arc-dex-relics {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+}
+.arc-dex-card, .arc-dex-mon, .arc-dex-relic {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px;
+  border-radius: var(--r-tile);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  min-width: 0;
+}
+.arc-dex-card-pic {
+  flex: 0 0 72px; width: 72px; height: 108px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--cat);
+  background: rgba(0, 0, 0, 0.35);
+}
+.arc-dex-card-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arc-dex-card-pic b { font-family: serif; font-size: 26px; font-weight: 400; color: var(--arc-gold); }
+.arc-dex-card-info, .arc-dex-mon-info, .arc-dex-relic-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.arc-dex-card-info strong, .arc-dex-mon-info strong, .arc-dex-relic-info strong { font-size: 15px; color: var(--arc-ink); overflow-wrap: anywhere; }
+.arc-dex-card-info small, .arc-dex-mon-info small, .arc-dex-relic-info small { font-size: 11px; color: var(--arc-muted); overflow-wrap: anywhere; }
+.arc-dex-card-text { margin-top: 4px; font-size: 12px; line-height: 1.6; color: var(--arc-ink); opacity: 0.9; overflow-wrap: anywhere; }
+.arc-dex-combos { margin-top: 4px; }
+
+/* 怪物:圓章在左 */
+.arc-dex-mon-pic {
+  flex: 0 0 60px; width: 60px; height: 60px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--mon);
+  background: radial-gradient(circle, color-mix(in srgb, var(--mon) 45%, transparent), rgba(0, 0, 0, 0.4) 72%);
+  font-size: 30px; line-height: 1;
+}
+.arc-dex-mon.is-boss .arc-dex-mon-pic { flex-basis: 72px; width: 72px; height: 72px; font-size: 36px; box-shadow: 0 0 16px color-mix(in srgb, var(--mon) 60%, transparent); }
+.arc-dex-mon-info em {
+  font-style: normal; font-size: 10px; color: var(--arc-ult);
+  border: 1px solid var(--arc-ult); border-radius: var(--r-pill); padding: 0 6px; margin-left: 4px; vertical-align: 2px;
+}
+.arc-dex-mon-how { margin-top: 4px; font-size: 12px; line-height: 1.6; color: var(--arc-ink); overflow-wrap: anywhere; }
+.arc-dex-mon-stats { font-size: 12px; color: var(--arc-gold); }
+.arc-dex-mon-stats i { font-style: normal; font-size: 11px; color: var(--arc-muted); margin-left: 4px; }
+.arc-dex-mon-el { display: flex; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+
+/* 遺物:圖示在左;可升級的三階一行一階 */
+.arc-dex-relic-pic {
+  flex: 0 0 52px; width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #b07a4a;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 26px; line-height: 1;
+}
+.arc-dex-relic-pic .arc-ico { width: 84%; height: 84%; }
+.arc-dex-relic.r2 .arc-dex-relic-pic { border-color: #c8d0e0; }
+.arc-dex-relic.r3 .arc-dex-relic-pic { border-color: var(--arc-gold); }
+.arc-dex-relic.r4 .arc-dex-relic-pic { border-color: #ff80ff; }
+.arc-dex-relic-lv { margin-top: 4px; font-size: 12px; line-height: 1.6; color: var(--arc-ink); overflow-wrap: anywhere; }
+.arc-dex-relic-lv b { display: inline-block; min-width: 26px; margin-right: 6px; color: var(--arc-gold); font-family: serif; }
+
+@media (max-width: 760px) {
+  .arc-home-prep.is-dex { width: 100%; height: 100%; }
+  .arc-home-codex-btn { min-height: 44px; padding: 4px 14px 4px 10px; }
+  .arc-home-codex-text small { display: none; }
+  .arc-dex-card-pic { flex-basis: 60px; width: 60px; height: 90px; }
+  .arc-recipes { grid-template-columns: 1fr; }
 }

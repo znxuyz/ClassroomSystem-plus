@@ -742,10 +742,11 @@ Object.assign(ArcRelicFx, {
       if (c.kind !== 'combo') return;
       const yang = c.cards.filter(arcIsYang).length, yin = c.cards.filter(arcIsYin).length;
       const n = Math.max(2, Math.min(4, 2 + Math.abs(yang - yin)));
+      /* 房間很大(3.8.0):在主角周圍 7~11 公尺落下,看得到 */
       for (let k = 0; k < n; k++) {
-        const side = G.rand() < 0.5;
-        const x = side ? (G.rand() < 0.5 ? -1 : 1) * (G.W - 1.2) : (G.rand() - 0.5) * 2 * (G.W - 1.2);
-        const z = side ? (G.rand() - 0.5) * 2 * (G.H - 1.2) : (G.rand() < 0.5 ? -1 : 1) * (G.H - 1.2);
+        const a = G.rand() * Math.PI * 2, d = 7 + G.rand() * 4;
+        const x = Math.max(-G.W + 1.2, Math.min(G.W - 1.2, G.p.x + Math.sin(a) * d));
+        const z = Math.max(-G.H + 1.2, Math.min(G.H - 1.2, G.p.z + Math.cos(a) * d));
         arcTouchZone(G, x, z, 0.9, 6, 12, { color: 0xe0d090, spin: 1.5 });
       }
     }

@@ -1,0 +1,191 @@
+/* ============================================
+   遊戲大廳 → 圖鑑(左下角「備戰」上面那顆鈕)
+   三頁:卡牌(每派的牌與組合技,組合技用卡牌插畫說明)、怪物、遺物。
+   視窗沿用備戰視窗的外框(.arc-home-modal / .arc-home-prep),
+   所以 ArcLobby.redraw() 換內容、保留捲動位置的方式和備戰一樣。
+   版面規則:圖在上或在左、字在旁邊,字一律不疊在圖上;窄螢幕自動換行。
+============================================ */
+Object.assign(ArcLobby, {
+  codex: null,          // 圖鑑開著的話是哪一頁:card / mon / relic
+  dexSchool: null,      // 卡牌頁看哪一派(沒選就看現在用的)
+  dexPool: 'gen',       // 遺物頁看哪一組:gen 通用,或某一派專用
+
+  DEX_TABS: [
+    ['card', '卡牌', 'M7 4h10v16H7zM4 7v13h10'],
+    ['mon', '怪物', 'M12 3c4 0 7 3 7 7v9l-2.3-1.6L14.4 19 12 17.4 9.6 19l-2.3-1.6L5 19v-9c0-4 3-7 7-7zM9.5 10h.01M14.5 10h.01'],
+    ['relic', '遺物', 'M12 3l7 5-2.7 11H7.7L5 8zM5 8h14M12 3v16']
+  ],
+
+  /* 怪物沒有 2D 插畫,先用圓章 + 符號代表 */
+  DEX_MON_ICON: { wisp: '👻', archer: '💀', brute: '🪲', caster: '🧙', bomber: '🍄', frostbat: '🦇',
+                  lavaslug: '🐌', shade: '🥷', knight: '⚔️', treant: '🌳', warden: '🌀' },
+  DEX_MON_AI: {
+    chase: '飄過來貼身撞你',
+    shoot: '站遠遠的射箭',
+    charge: '低頭蓄力,直線衝撞',
+    cast: '遠距離放出扇形的咒印球',
+    bomb: '衝到身邊自爆',
+    zigzag: '忽左忽右飛過來',
+    trail: '慢慢爬,爬過的地方留下熔岩',
+    blink: '瞬間移動到你身邊偷襲'
+  },
+  DEX_BOSS: {
+    knight: { when: '第 3、8、13、18… 層的 Boss', how: '先畫一條紅線再衝過來;放一圈劍氣;連續扇形斬擊' },
+    treant: { when: '第 5、15、25… 層的 Boss', how: '叫霧魂幫忙;螺旋彈幕;腳下冒出紅圈後樹根竄出' },
+    warden: { when: '第 10、20、30… 層的守門者', how: '兩個階段。旋轉彈幕;第二階段會掃射旋轉雷射' }
+  },
+
+  openCodex(k) {
+    this.prep = null;
+    this.ctrlHelp = false;
+    if (!this.codex) this.dexSchool = null;
+    this.codex = k || this.codex || 'card';
+    this.redraw();
+  },
+  closeCodex() { this.codex = null; this.redraw(); },
+  setDexSchool(id) { this.dexSchool = id; this.redraw(); },
+  setDexPool(id) { this.dexPool = id; this.redraw(); },
+
+  curDexSchool() {
+    const id = this.dexSchool || this.curSchool() || 'rune';
+    return ARC_DECKS[id] ? id : 'rune';
+  },
+
+  /* 內容換了哪一塊(用來判斷要不要保留捲動位置) */
+  dexKey() {
+    const k = this.codex;
+    return 'dex-' + k + (k === 'card' ? '-' + this.curDexSchool() : k === 'relic' ? '-' + this.dexPool : '');
+  },
+
+  codexBtnHtml() {
+    return `<button class="arc-home-codex-btn" onclick="ArcLobby.openCodex()" title="圖鑑">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5zM12 6v13.5"
+          fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="arc-home-codex-text"><strong>圖鑑</strong><small>卡牌 · 怪物 · 遺物</small></span>
+      </button>`;
+  },
+
+  codexHtml() {
+    const k = this.codex;
+    const body = k === 'mon' ? this.dexMonHtml() : k === 'relic' ? this.dexRelicHtml() : this.dexCardHtml();
+    return `<div class="arc-home-modal" data-kind="codex" onclick="if (event.target === this) ArcLobby.closeCodex()">
+      <section class="arc-home-prep is-dex" role="dialog" aria-modal="true" aria-label="圖鑑">
+        <div class="arc-home-prep-head">
+          <strong class="arc-home-banner">圖鑑</strong>
+          <button class="arc-home-x" style="margin-left:auto" onclick="ArcLobby.closeCodex()" aria-label="關閉" title="關閉(Esc)">✕</button>
+        </div>
+        <div class="arc-home-tabs" role="tablist">${this.DEX_TABS.map(([id, n, d]) =>
+          `<button role="tab" aria-selected="${k === id}" class="${k === id ? 'is-on' : ''}"
+                   onclick="ArcLobby.openCodex('${id}')">
+             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${d}" fill="none"
+               stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${n}</button>`).join('')}</div>
+        <div class="arc-home-prep-body is-dex" data-key="${this.dexKey()}">${body}</div>
+      </section>
+    </div>`;
+  },
+
+  /* 一排可以點的小籤(流派、遺物分組) */
+  dexChips(list, cur, fn) {
+    return `<div class="arc-dex-chips" role="tablist">${list.map(([id, label]) =>
+      `<button role="tab" aria-selected="${id === cur}" class="arc-dex-chip ${id === cur ? 'is-on' : ''}"
+               onclick="ArcLobby.${fn}('${id}')">${label}</button>`).join('')}</div>`;
+  },
+
+  schoolChipList() {
+    return ARC_SCHOOLS.filter(s => ARC_DECKS[s.id]).map(s =>
+      [s.id, `<span class="arc-dex-chip-ico">${ArcUI.schoolIcon(s)}</span>${escapeHtml(s.name)}`]);
+  },
+
+  /* ---------- 卡牌:每一類先放牌,再放這一類的組合技 ---------- */
+  dexCardHtml() {
+    const school = this.curDexSchool(), d = arcDeck(school);
+    const elemZh = typeof ARC_ELEM_ZH !== 'undefined' ? ARC_ELEM_ZH : {};
+    const groups = ArcUI.combosByCat(school).map(g => {
+      const cards = d.cards.filter(r => r.cat === g.cat);
+      return `<section class="arc-dex-group">
+        <h3 class="arc-dex-head" style="--cat:${ArcUI.catColor(g.def)}">${escapeHtml(g.def.name)}<small>${cards.length} 張牌 · ${g.combos.length} 個組合</small></h3>
+        <div class="arc-dex-cards">${cards.map(r => {
+          const art = ArcUI.cardArtOf(school, r.id);
+          const el = r.elem && r.elem !== 'none' && elemZh[r.elem] ? `<span class="arc-dex-tag">${elemZh[r.elem]}屬性</span>` : '';
+          return `<article class="arc-dex-card" style="--cat:${ArcUI.catColor(g.def)}">
+            <span class="arc-dex-card-pic">${art ? `<img src="${art}" alt="" loading="lazy" onerror="this.nextElementSibling.hidden=false;this.remove()">` : ''}<b ${art ? 'hidden' : ''}>${r.glyph}</b></span>
+            <span class="arc-dex-card-info">
+              <strong>${escapeHtml(r.zh)}</strong>
+              ${r.name && r.name !== r.zh ? `<small>${escapeHtml(r.name)}</small>` : ''}
+              ${el}
+              <span class="arc-dex-card-text">${escapeHtml(r.text || '')}</span>
+            </span>
+          </article>`;
+        }).join('')}</div>
+        ${g.combos.length ? `<div class="arc-dex-combos">${g.combos.map(c => ArcUI.comboRowHtml(school, c)).join('')}</div>` : ''}
+      </section>`;
+    }).join('');
+    return `${this.dexChips(this.schoolChipList(), school, 'setDexSchool')}
+      <p class="arc-dex-lead"><strong>${escapeHtml(d.title)}</strong> ${escapeHtml(d.hint)}</p>
+      ${groups}`;
+  },
+
+  /* ---------- 怪物 ---------- */
+  dexMonHtml() {
+    const zh = typeof ARC_ELEM_ZH !== 'undefined' ? ARC_ELEM_ZH : {};
+    const chips = (arr, cls) => (arr || []).map(e => `<span class="arc-dex-tag ${cls}">${zh[e] || e}</span>`).join('');
+    const tile = (id, m, when, how, boss) => {
+      const col = '#' + (m.color || 0x888888).toString(16).padStart(6, '0');
+      const weak = boss && id === 'warden' ? '<span class="arc-dex-tag is-weak">每個階段隨機兩個</span>' : chips(m.weak, 'is-weak');
+      const aff = typeof ARC_BOSS_AFF !== 'undefined' && ARC_BOSS_AFF[id];
+      return `<article class="arc-dex-mon ${boss ? 'is-boss' : ''}" style="--mon:${col}">
+        <span class="arc-dex-mon-pic" aria-hidden="true">${this.DEX_MON_ICON[id] || '❔'}</span>
+        <span class="arc-dex-mon-info">
+          <strong>${escapeHtml(m.name)}${boss ? ' <em>Boss</em>' : ''}</strong>
+          <small>${escapeHtml(when)}</small>
+          <span class="arc-dex-mon-how">${escapeHtml(how)}</span>
+          <span class="arc-dex-mon-stats">生命 ${m.hp} · 攻擊 ${m.dmg}<i>(第 1 層的數值,越深越強)</i></span>
+          ${weak || (m.resist || []).length ? `<span class="arc-dex-mon-el">
+            ${weak ? `<span class="arc-dex-lbl">弱點</span>${weak}` : ''}
+            ${(m.resist || []).length ? `<span class="arc-dex-lbl">抗性</span>${chips(m.resist, 'is-res')}` : ''}</span>` : ''}
+          ${aff ? `<span class="arc-dex-mon-el"><span class="arc-dex-lbl">流派</span><span class="arc-dex-tag is-weak">怕${escapeHtml(arcSchoolName(aff.weak))}</span><span class="arc-dex-tag is-res">20 層起抗${escapeHtml(arcSchoolName(aff.resist))}</span></span>` : ''}
+        </span>
+      </article>`;
+    };
+    const mobs = Object.keys(ARC_ENEMIES).sort((a, b) => (ARC_ENEMY_FROM[a] || 1) - (ARC_ENEMY_FROM[b] || 1))
+      .map(id => { const m = ARC_ENEMIES[id]; return tile(id, m, `第 ${ARC_ENEMY_FROM[id] || 1} 層起出現`, this.DEX_MON_AI[m.ai] || '', false); }).join('');
+    const bosses = Object.keys(ARC_BOSSES).map(id => {
+      const b = this.DEX_BOSS[id] || { when: '', how: '' };
+      return tile(id, ARC_BOSSES[id], b.when, b.how, true);
+    }).join('');
+    return `<p class="arc-dex-lead">弱點屬性多 20% 傷害、削韌也多;抗性屬性少 30% 傷害。</p>
+      <section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#9b8cff">小怪<small>${Object.keys(ARC_ENEMIES).length} 種</small></h3>
+        <div class="arc-dex-mons">${mobs}</div></section>
+      <section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#ff9a3a">Boss<small>第 10 間戰鬥房</small></h3>
+        <div class="arc-dex-mons">${bosses}</div></section>`;
+  },
+
+  /* ---------- 遺物 ---------- */
+  dexRelicHtml() {
+    const pools = [['gen', '通用']].concat(ARC_SCHOOLS.filter(s => ARC_RELICS.some(r => r.pool === s.id))
+      .map(s => [s.id, `<span class="arc-dex-chip-ico">${ArcUI.schoolIcon(s)}</span>${escapeHtml(s.name)}`]));
+    const pool = pools.some(p => p[0] === this.dexPool) ? this.dexPool : 'gen';
+    const list = ARC_RELICS.filter(r => r.pool === pool);
+    const tile = def => {
+      const lvs = def.up ? [1, 2, 3] : [0];
+      const text = def.up
+        ? lvs.map(lv => `<span class="arc-dex-relic-lv"><b>${'I'.repeat(lv)}</b>${escapeHtml(ArcGame.relicText(def, lv))}</span>`).join('')
+        : `<span class="arc-dex-relic-lv">${escapeHtml(ArcGame.relicText(def, 1))}</span>`;
+      return `<article class="arc-dex-relic r${def.up ? 3 : def.rarity}">
+        <span class="arc-dex-relic-pic">${ArcUI.relicIcon(def)}</span>
+        <span class="arc-dex-relic-info">
+          <strong>${escapeHtml(def.name)}</strong>
+          <small>${def.up ? '可升級 · 銅 → 銀 → 金' : ArcUI.relicMeta(def, 1)}</small>
+          ${text}
+        </span>
+      </article>`;
+    };
+    const fixed = list.filter(r => !r.up), up = list.filter(r => r.up);
+    return `${this.dexChips(pools, pool, 'setDexPool')}
+      <p class="arc-dex-lead">每打完一間戰鬥房,從三件遺物挑一件。遺物只在這一層有效,通關時換成星塵。</p>
+      ${fixed.length ? `<section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#ffd060">固定遺物<small>${fixed.length} 件</small></h3>
+        <div class="arc-dex-relics">${fixed.map(tile).join('')}</div></section>` : ''}
+      ${up.length ? `<section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#7fd8ff">可升級遺物<small>${up.length} 組,同一件再拿到會升一階</small></h3>
+        <div class="arc-dex-relics">${up.map(tile).join('')}</div></section>` : ''}`;
+  }
+});

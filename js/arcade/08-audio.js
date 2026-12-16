@@ -167,6 +167,8 @@ const ArcAudio = (() => {
       if (e && was === 1 && e.phase === 2) { sfx('bossPhase'); if (want && want.id === 'warden') phase(2); }
     }, function (e) { return e && e.phase; });
     wrap(G, 'betweenWaves', function () { if (this.phase === 'node') music('shop'); });
+    /* 離開商店走進別間:換回這一層的音樂 */
+    wrap(G, 'enterRoom', function () { if (want && want.id === 'shop' && this.phase !== 'node') music(terrain(this.floor)); });
     wrap(G, 'waveCleared', function () { if (this.wave < this.WAVES) sting('waveClear'); });
     wrap(G, 'floorCleared', function () { music(null); later(300, () => sting('floorClear')); });
     wrap(G, 'die', function () { music(null); sfx('playerDown'); later(900, () => sting('defeat')); });

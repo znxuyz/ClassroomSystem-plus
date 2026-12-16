@@ -16,7 +16,7 @@
 ============================================ */
 
 const ArcGame = {
-  W: 13, H: 8.5,             // 場地半寬、半高(公尺)
+  W: 26, H: 17,              // 一間房的半寬、半高(公尺):52×34,以前場地的四倍大(3.8.0 迷宮)
   CAM: { y: 15.5, z: 9.5 },  // 鏡頭在主角後上方
   running: false,
   paused: false,
@@ -184,8 +184,10 @@ const ArcGame = {
     const band = this.BANDS[Math.floor((this.floor - 1) / 10) % this.BANDS.length];
     this.band = band;
     /* 地板:石磚 + 中間一圈符文陣,用 canvas 畫 */
+    /* 房間是以前的四倍大:畫布也放大一倍,每公尺的細緻度不變(省電畫質維持 1024) */
     const c = document.createElement('canvas');
-    c.width = 1024; c.height = 680;
+    const PX = this.low ? 1024 : 2048;
+    c.width = PX; c.height = Math.round(PX * this.H / this.W);
     const g = c.getContext('2d');
     const hex = n => '#' + n.toString(16).padStart(6, '0');
     /* 地板材質:assets/arcade/floors/floor-<1~4>.webp(每 10 層換一組),壓暗讓怪物看得清楚;
@@ -195,7 +197,7 @@ const ArcGame = {
     const paint = () => {
     g.globalAlpha = 1;
     if (img && img.complete && img.naturalWidth && typeof DOMMatrix !== 'undefined') {
-      const s = 340 / img.naturalWidth;
+      const s = 340 * (c.width / 1024) * (13 / this.W) / img.naturalWidth;
       const pat = g.createPattern(img, 'repeat');
       pat.setTransform(new DOMMatrix([s, 0, 0, s, 0, 0]));
       g.fillStyle = pat;
@@ -205,7 +207,7 @@ const ArcGame = {
     } else {
     g.fillStyle = hex(band.floor);
     g.fillRect(0, 0, c.width, c.height);
-    const tile = 64;
+    const tile = Math.round(64 * (c.width / 1024) * (13 / this.W));
     for (let y = 0; y < c.height; y += tile) {
       for (let x = (y / tile) % 2 ? -tile / 2 : 0; x < c.width; x += tile) {
         const v = 0.85 + ((x * 7 + y * 13) % 17) / 60;
@@ -218,18 +220,20 @@ const ArcGame = {
     }
     g.strokeStyle = hex(band.line);
     g.globalAlpha = 0.5;
-    g.lineWidth = 4;
+    /* 中間的符文陣:跟以前一樣是直徑約 7 公尺(畫布每公尺的像素數 k) */
+    const k = c.width / (this.W * 2) / (1024 / 26);
+    g.lineWidth = 4 * k;
     const cx = c.width / 2, cy = c.height / 2;
-    [150, 190].forEach(rr => { g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.stroke(); });
-    g.font = '28px serif';
+    [150, 190].forEach(rr => { g.beginPath(); g.arc(cx, cy, rr * k, 0, Math.PI * 2); g.stroke(); });
+    g.font = Math.round(28 * k) + 'px serif';
     g.fillStyle = hex(band.line);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     const ring = arcDeck(this.opt.school).cards;
     ring.forEach((r, i) => {
       const a = i / ring.length * Math.PI * 2;
-      g.font = r.glyph.replace('\uFE0E', '').length > 2 ? '16px serif' : '28px serif';
-      g.fillText(r.glyph, cx + Math.cos(a) * 170, cy + Math.sin(a) * 170);
+      g.font = Math.round((r.glyph.replace('\uFE0E', '').length > 2 ? 16 : 28) * k) + 'px serif';
+      g.fillText(r.glyph, cx + Math.cos(a) * 170 * k, cy + Math.sin(a) * 170 * k);
     });
     g.globalAlpha = 1;
     };
@@ -246,54 +250,21 @@ const ArcGame = {
     floor.receiveShadow = true;
     this.world.add(floor);
     /* 外圈:地板外面是深淵(暗的大平面) */
-    const abyss = new T.Mesh(new T.PlaneGeometry(90, 90), new T.MeshBasicMaterial({ color: 0x07060c }));
+    const abyss = new T.Mesh(new T.PlaneGeometry(220, 220), new T.MeshBasicMaterial({ color: 0x07060c }));
     abyss.rotation.x = -Math.PI / 2;
     abyss.position.y = -0.6;
     this.world.add(abyss);
-    /* 牆:四面低牆 + 牆頂發光的符文條 */
-    const wallMat = new T.MeshStandardMaterial({ color: band.wall, roughness: 0.9, flatShading: true });
-    const glowMat = new T.MeshBasicMaterial({ color: band.glow });
-    const wall = (w, d, x, z) => {
-      const m = new T.Mesh(new T.BoxGeometry(w, 1.1, d), wallMat);
-      m.position.set(x, 0.55, z);
-      m.castShadow = true; m.receiveShadow = true;
-      this.world.add(m);
-      const top = new T.Mesh(new T.BoxGeometry(w, 0.06, d * 0.3), glowMat);
-      top.position.set(x, 1.13, z);
-      this.world.add(top);
-    };
-    const W = this.W, H = this.H;
-    wall(W * 2 + 1.2, 0.6, 0, -H - 0.3);
-    wall(W * 2 + 1.2, 0.6, 0, H + 0.3);
-    wall(0.6, H * 2, -W - 0.3, 0);
-    wall(0.6, H * 2, W + 0.3, 0);
-    /* 柱子:每層 0~4 根,避開中間與四角(怪物從邊上進來) */
+    /* 牆、門、柱子每一間房不一樣:進房間時才蓋(03c-maze.js 的 buildRoom) */
+    this.roomGrp = null;
     this.pillars = [];
-    const n = this.floor % 5 === 0 || this.floor % 10 === 3 || this.floor % 10 === 8 ? 2 : (this.floor < 3 ? 1 : 2 + Math.floor(this.rand() * 3));
-    const pMat = new T.MeshStandardMaterial({ color: band.wall, roughness: 0.8, flatShading: true });
-    for (let i = 0; i < n * 8 && this.pillars.length < n; i++) {
-      const x = (this.rand() * 2 - 1) * (W - 3), z = (this.rand() * 2 - 1) * (H - 2.5);
-      if (Math.hypot(x, z) < 4) continue;
-      if (this.pillars.some(p => Math.hypot(p.x - x, p.z - z) < 4)) continue;
-      const p = { x, z, r: 0.75 };
-      this.pillars.push(p);
-      const m = new T.Mesh(new T.CylinderGeometry(0.7, 0.85, 2.4, 7), pMat);
-      m.position.set(x, 1.2, z);
-      m.castShadow = true; m.receiveShadow = true;
-      this.world.add(m);
-      const rg = new T.Mesh(new T.TorusGeometry(0.78, 0.05, 6, 24), glowMat);
-      rg.rotation.x = Math.PI / 2;
-      rg.position.set(x, 1.6, z);
-      this.world.add(rg);
-    }
     /* 浮在空中的光點(一點氣氛,省電畫質不畫) */
     if (!this.low) {
       const pts = new T.BufferGeometry();
-      const arr = new Float32Array(60 * 3);
-      for (let i = 0; i < 60; i++) {
-        arr[i * 3] = (this.rand() * 2 - 1) * W;
+      const arr = new Float32Array(160 * 3);
+      for (let i = 0; i < 160; i++) {
+        arr[i * 3] = (this.rand() * 2 - 1) * this.W;
         arr[i * 3 + 1] = 0.5 + this.rand() * 4;
-        arr[i * 3 + 2] = (this.rand() * 2 - 1) * H;
+        arr[i * 3 + 2] = (this.rand() * 2 - 1) * this.H;
       }
       pts.setAttribute('position', new T.BufferAttribute(arr, 3));
       const motes = new T.Points(pts, new T.PointsMaterial({ color: band.glow, size: 0.12, transparent: true,
@@ -401,14 +372,15 @@ const ArcGame = {
 
   /* ---------- 爬塔 ----------
      一座塔一直往下打,沒有「一局」:每次進來都從上次停的地方接著打。
-     · 每層 10 波。第 10 波照樓層規則:個位數 3、8 小 Boss,5 大 Boss,
-       每 10 層兩階段守門者,其他層是精英大波。
-     · 第 1~9 波打完各選一件遺物;第 3、6 波後隨機出現商店、事件或營火。
-     · 每波開頭自動存檔(ArcMeta.data.tower.save),下課關掉下次從那一波接著打。
-     · 第 5 波開頭是存檔點(tower.cp):死掉回到第 5 波,還沒到就回第 1 波。
+     · 每層是一座迷宮(03c-maze.js):10 間戰鬥房,每間 1~3 波。第 10 間照樓層規則:
+       個位數 3、8 小 Boss,5 大 Boss,每 10 層兩階段守門者,其他層是精英大波。
+     · 每間戰鬥房打完選一件遺物、出口打開;商店、事件、營火是迷宮的分支房。
+     · this.wave = 現在是第幾間戰鬥房(1~10),this.sub = 這一間的第幾波。
+     · 每進一間戰鬥房、每打完一間都自動存檔(ArcMeta.data.tower.save),下課關掉下次接著打。
+     · 第 5 間打完是存檔點(tower.cp):死掉回到那裡,還沒到就整層重來。
      · 遺物、金幣只在這一層有效;通關時依遺物等級換成星塵(ArcMeta.settleFloor)。
      · 流派只有在一層的最開頭才能換。 */
-  WAVES: 10,
+  WAVES: 10,   // 一層 10 間戰鬥房
 
   newRun() {
     this._seed = (Date.now() & 0xffffff) | 1;
@@ -505,10 +477,11 @@ const ArcGame = {
     const owned = (this.opt.schools || []).filter(id => ARC_DECKS[id]);
     const go = id => {
       this.setSchool(id);
+      this.newMaze();
+      this.floorHurt = false;
       this.buildFloor();
       this.warmVfx();
-      ArcUI.refresh();
-      this.startWave(1);
+      this.enterRoom(this.maze.start, null);
     };
     /* 從大廳進來的第一層已經在大廳左下角選好流派了,不再問一次 */
     const picked = this.opt.picked && owned.includes(this.opt.school);
@@ -518,12 +491,14 @@ const ArcGame = {
   },
 
   /* ---------- 存檔 ----------
-     一份「這一波開頭」的樣子:讀回來就能從這一波重打 */
+     一份「走進這一間 / 打完這一間」的樣子:讀回來就從那裡接著打。
+     maze:迷宮種子、現在在哪一間、打過/用過/看過哪幾間(舊存檔沒有,見 loadMaze) */
   snapshot() {
     const keep = R => { try { return JSON.parse(JSON.stringify(R.st || {})); } catch (e) { return {}; } };
     const r = this.run, p = this.p;
     return {
       floor: this.floor, wave: this.wave, school: this.opt.school, rerolls: this.rerolls || 0,
+      maze: this.maze ? this.mazeState() : null,
       hpBonus: (this.base.Max_HP || 0) - ((this.opt.stats || {}).Max_HP || 0),
       hp: Math.max(1, Math.ceil(p.hp)), shield: Math.ceil(p.shield), energy: Math.floor(p.energy),
       gold: p.gold, extraAtk: p.extraAtk || 0,
@@ -559,16 +534,18 @@ const ArcGame = {
     Object.assign(this.p, { hp: Math.min(this.stat('Max_HP'), sv.hp || 1), shield: sv.shield || 0, energy: sv.energy || 0,
                             gold: sv.gold || 0, extraAtk: sv.extraAtk || 0 });
     this.rerolls = sv.rerolls || 0;
+    this.loadMaze(sv);
+    this.wave = sv.wave || 1;
+    this.floorHurt = !!this.run.hurt;
     this.buildFloor();
     this.warmVfx();
-    ArcUI.refresh();
-    this.startWave(sv.wave || 1, true);
+    this.enterRoom(this.mz.cur, null, true);
   },
 
-  /* 每波開頭存一次檔;第 5 波開頭另外記成存檔點 */
+  /* 進戰鬥房、打完一間都存一次檔;第 5 間打完另外記成存檔點 */
   saveTower(o) {
     const snap = this.snapshot();
-    if (this.wave === 5 && !(this.cp && this.cp.floor === this.floor)) this.cp = snap;
+    if (this.mz && this.mz.done.size >= 5 && this.phase === 'explore' && !(this.cp && this.cp.floor === this.floor)) this.cp = snap;
     if (this.opt.onSave) this.opt.onSave(Object.assign({ save: snap, cp: this.cp }, o || {}));
     return snap;
   },
@@ -665,73 +642,87 @@ const ArcGame = {
     return 'normal';
   },
 
-  /* 越深越強:血量每層 +10%,傷害每層 +5%;同一層後面的波次再強一點。
+  /* 越深越強:血量每層 +10%,傷害每層 +5%;同一層後面的房間再強一點(this.wave = 第幾間)。
      遺物每層歸零,能帶著走的只有天賦與基礎修練,所以比以前的「一局」平緩 */
   scale(f) {
     const w = Math.max(0, (this.wave || 1) - 1);
     return { hp: (1 + 0.1 * (f - 1) + 0.002 * (f - 1) * (f - 1)) * (1 + 0.035 * w), dmg: (1 + 0.05 * (f - 1)) * (1 + 0.015 * w) };
   },
 
+  /* 走進一間還沒打過的戰鬥房(enterRoom 叫的):出口關上,照這一間的波數排好,一波一波出 */
   startWave(w, resumed) {
     this.wave = w;
     this.run.wave = w;
-    if (resumed) { this.clearArena(); }
-    this.p.x = 0; this.p.z = this.H - 2.2; this.p.face = Math.PI;
+    const room = this.room || { kind: 'fight', cnt: [5], d: w };
     this.p.moveTarget = null;
     this.p.buffs = [];
     this.p.iframe = 1;
     this.waveHurt = false;
     this.hornUsed = false;
     this.firstCombo = false;
-    if (w === 1) this.floorHurt = false;
-    else if (resumed) this.floorHurt = !!this.run.hurt;
+    if (resumed) this.floorHurt = !!this.run.hurt;
     this.saveTower();
-    /* 提爾的斷臂繃帶等:每一波開頭給的護盾 */
+    /* 提爾的斷臂繃帶等:每一間戰鬥房開頭給的護盾 */
     if (this.stat('Room_Shield')) this.p.shield += this.stat('Room_Shield');
     this.emit('onRoom');
     const kind = this.floorKind(this.floor);
-    const last = w === this.WAVES;
-    this.plan = [{ kind: last && kind !== 'normal' ? kind : 'wave', big: last }];
+    if (room.kind === 'boss') this.plan = [{ kind }];
+    else {
+      const cnt = room.cnt && room.cnt.length ? room.cnt : [5];
+      this.plan = cnt.map((n, i) => ({ kind: 'wave', n, elite: !!room.elite && i === cnt.length - 1,
+                                       big: !!room.big && i === cnt.length - 1 }));
+    }
+    this.sub = 0;
+    this.subN = this.plan.length;
     this.phase = 'intro';
     this.phaseT = 1.4;
-    const tag = last ? ({ mini: '小 Boss', boss: '大 Boss', gate: '守門者 · 兩階段' }[kind] || '精英大波') : (w === 5 ? '存檔點' : '');
-    ArcUI.banner(`第 ${this.floor} 層 · 第 ${w} / ${this.WAVES} 波`, tag);
+    const tag = room.kind === 'boss' ? ({ mini: '小 Boss', boss: '大 Boss', gate: '守門者 · 兩階段' }[kind] || 'Boss')
+      : `${this.subN} 波${room.big ? ' · 精英大波' : ''}${w === 5 ? ' · 打完是存檔點' : ''}`;
+    ArcUI.banner(`第 ${this.floor} 層 · 第 ${w} / ${this.WAVES} 間`, `出口關上了 · ${tag}`);
     ArcUI.refresh();
   },
 
   nextStep() {
     const step = this.plan.shift();
     if (!step) { this.waveCleared(); return; }
+    this.sub = (this.sub || 0) + 1;
+    this.hornUsed = false;
     this.phase = 'fight';
-    if (step.kind === 'wave') this.spawnWave(step.big);
+    if (this.sub > 1 && step.kind === 'wave') ArcUI.banner(`第 ${this.sub} / ${this.subN} 波`, step.big ? '精英大波' : '');
+    if (step.kind === 'wave') this.spawnWave(step);
     else this.spawnBoss(step.kind);
   },
 
-  spawnWave(big) {
+  /* 出一波怪。step:{ n 隻數, elite 帶精英, big 精英大波 };舊的呼叫法 spawnWave(true) 也接受 */
+  spawnWave(step) {
     const f = this.floor, w = this.wave || 1;
-    let n = Math.min(22, 4 + Math.floor(f * 0.5) + Math.floor(w * 0.7) + Math.floor(this.rand() * 3));
-    if (big) n = Math.min(24, n + 4);
+    const o = step && typeof step === 'object' ? step : { big: !!step, elite: true };
+    let n = o.n || Math.min(18, Math.round((3 + 0.35 * f + 0.45 * w) * 1.3));
+    if (o.big) n = Math.min(22, n + 3);
     const pool = Object.keys(ARC_ENEMIES).filter(k => ARC_ENEMY_FROM[k] <= f);
     let elites = 0;
-    const maxElite = big ? 3 + Math.floor(f / 10) : 1 + Math.floor(f / 8);
+    const maxElite = o.big ? 3 + Math.floor(f / 10) : o.elite ? 1 + Math.floor(f / 8) : 0;
     for (let i = 0; i < n; i++) {
       const type = this.pick(pool);
-      const elite = elites < maxElite && (big ? i % 5 === 0 : this.rand() < 0.08 + f * 0.01 + w * 0.006);
+      const elite = elites < maxElite && (o.big ? i % 5 === 0 : this.rand() < 0.25 + f * 0.01);
       if (elite) elites++;
       this.spawnAt(this.edgeSpot(), type, { elite, delay: 0.2 + i * 0.12 });
     }
   },
 
-  /* 從場地邊緣、離主角遠一點的地方進來 */
+  /* 房間很大,怪物在主角周圍 8~14 公尺冒出來(先畫紅圈預告),不會從看不到的遠處慢慢走過來 */
   edgeSpot() {
-    for (let i = 0; i < 20; i++) {
-      const side = Math.floor(this.rand() * 4);
-      const t = this.rand() * 2 - 1;
-      const x = side < 2 ? t * (this.W - 1.2) : (side === 2 ? -1 : 1) * (this.W - 1.2);
-      const z = side < 2 ? (side === 0 ? -1 : 1) * (this.H - 1.2) : t * (this.H - 1.2);
-      if (Math.hypot(x - this.p.x, z - this.p.z) > 6 && !this.blocked(x, z, 0.8)) return { x, z };
+    const p = this.p;
+    for (let i = 0; i < 30; i++) {
+      const a = this.rand() * Math.PI * 2, d = 8 + this.rand() * 6;
+      const x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d;
+      if (Math.abs(x) < this.W - 1.2 && Math.abs(z) < this.H - 1.2 && !this.blocked(x, z, 0.8)) return { x, z };
     }
-    return { x: 0, z: -this.H + 1.5 };
+    for (let i = 0; i < 30; i++) {
+      const x = (this.rand() * 2 - 1) * (this.W - 1.5), z = (this.rand() * 2 - 1) * (this.H - 1.5);
+      if (Math.hypot(x - p.x, z - p.z) > 6 && !this.blocked(x, z, 0.8)) return { x, z };
+    }
+    return { x: p.x > 0 ? p.x - 8 : p.x + 8, z: p.z };
   },
 
   spawnAt(pos, type, o) {
@@ -754,45 +745,46 @@ const ArcGame = {
     return e;
   },
 
+  /* Boss 出現在主角前面約 10 公尺(朝房間中間) */
   spawnBoss(kind) {
     const type = { mini: 'knight', boss: 'treant', gate: 'warden' }[kind];
-    const e = this.spawnAt({ x: 0, z: -this.H + 3 }, type, { boss: true, delay: 0.6 });
+    const p = this.p, d = Math.hypot(p.x, p.z);
+    const pos = d > 4 ? { x: p.x - p.x / d * Math.min(10, d), z: p.z - p.z / d * Math.min(10, d) }
+                      : { x: p.x, z: Math.max(-this.H + 3, p.z - 10) };
+    const e = this.spawnAt(pos, type, { boss: true, delay: 0.6 });
     e.r = e.def.r;
     this.boss = e;
     ArcUI.banner(e.def.name, kind === 'gate' ? '第一階段' : '');
     ArcUI.bossBar(e);
   },
 
-  /* 一波打完:第 10 波 → 通關;其他 → 選遺物(第 3、6 波後再來商店/事件/營火)→ 下一波 */
+  /* 一間房打完:選遺物 → 出口打開(roomDone)。十間都打完,傳送門那一間就進得去了 */
   waveCleared() {
     this.boss = null;
     ArcUI.bossBar(null);
     if (!this.waveHurt) this.run.cleanWaves++;
     this.pickups.forEach(pk => { pk.magnet = true; });
     this.phase = 'clear';
-    const w = this.wave;
-    if (w >= this.WAVES) { this.later.push({ t: 1.1, fn: () => this.floorCleared() }); return; }
-    const next = () => this.startWave(w + 1);
+    const id = this.mz ? this.mz.cur : null;
     this.later.push({ t: 1.1, fn: () => {
       this.phase = 'reward';
-      ArcUI.relicChoice(this.relicOffer(3), id => {
-        if (id) this.addRelic(id);
-        if (w === 3 || w === 6) this.betweenWaves(next);
-        else next();
+      ArcUI.relicChoice(this.relicOffer(3), rid => {
+        if (rid) this.addRelic(rid);
+        if (id != null) this.roomDone(id);
       });
     } });
   },
 
-  betweenWaves(go) {
-    const r = this.rand();
-    const kind = r < 0.38 ? 'shop' : r < 0.76 ? 'event' : 'camp';
+  /* 分支房:商店、事件、營火(kind 沒給就隨機) */
+  betweenWaves(go, kind) {
+    if (!kind) { const r = this.rand(); kind = r < 0.38 ? 'shop' : r < 0.76 ? 'event' : 'camp'; }
     this.phase = 'node';
     if (kind === 'shop') ArcUI.shop(this.shopStock(), go);
     else if (kind === 'event') ArcUI.event(this.pick(ArcEvents), go);
     else ArcUI.camp(go);
   },
 
-  /* 第 10 波打完:這一層通關 */
+  /* 走進傳送門:這一層通關 */
   floorCleared() {
     if (this._settled) return;
     this._settled = true;
@@ -814,7 +806,7 @@ const ArcGame = {
     this.beginFloor(this.floor + 1);
   },
 
-  /* 死掉之後重來:有第 5 波存檔點就從那裡,沒有就整層重來 */
+  /* 死掉之後重來:有存檔點(第 5 間打完)就從那裡,沒有就整層重來 */
   retry() {
     this._settled = false;
     ArcUI.closeModal();
@@ -1178,6 +1170,7 @@ const ArcGame = {
     const edt = dt * this.timeScale;          // 敵人與敵方子彈用的時間
     for (let i = this.later.length - 1; i >= 0; i--) {
       const l = this.later[i];
+      if (!l) continue;   // 換房間時 clearArena 會把 later 整個換掉
       l.t -= dt;
       if (l.t <= 0) {
         this.later.splice(i, 1);
@@ -1207,6 +1200,8 @@ const ArcGame = {
     this.updateDecoys(dt);
     this.updateOrbit(dt);
     this.emit('tick', dt);
+    /* 探索:貼到開著的門就換房間 */
+    if (this.phase === 'explore') this.checkDoors();
     /* 這一波打完了 → 下一步 */
     if (this.phase === 'fight' && this.enemies.length === 0) {
       this.phase = 'gap';
@@ -1793,7 +1788,7 @@ const ArcGame = {
 
   hurt(amt, o) {
     const p = this.p;
-    if (this.phase === 'dead' || this.phase === 'clear' || this.phase === 'reward' || this.phase === 'node' || this.phase === 'pick' || this.phase === 'done') return;
+    if (['dead', 'clear', 'reward', 'node', 'pick', 'done', 'explore', 'move'].includes(this.phase)) return;
     if (p.invuln > 0 || p.iframe > 0) return;
     o = o || {};
     if (o.bullet && p.blockers > 0) { p.blockers--; this.puff(p.x, p.z, 0xffe080, 1.2); ArcUI.refresh(); return; }
@@ -1887,20 +1882,20 @@ const ArcGame = {
     this.later.push({ t: 1.4, fn: () => this.fell() });
   },
 
-  /* 力竭:照打完的波數給部分星塵,存檔退回存檔點 */
+  /* 力竭:照打完的房間數給部分星塵,存檔退回存檔點 */
   fell() {
     if (this._settled) return;
     this._settled = true;
     const r = this.run;
     r.cleared = false;
-    r.wavesDone = Math.max(0, this.wave - 1);
+    r.wavesDone = this.mz ? this.mz.done.size : Math.max(0, this.wave - 1);
     r.secs = Math.round((Date.now() - r.t0) / 1000);
     const back = this.cp && this.cp.floor === this.floor ? this.cp : null;
     const res = this.opt.onFloorEnd ? this.opt.onFloorEnd(r, { back }) : { dust: 0, got: [] };
     ArcUI.floorResult(r, res, back);
   },
 
-  /* 中途離開:存這一波的開頭(生命照現在的),下次從這一波接著打 */
+  /* 中途離開:存這一間的開頭(生命照現在的),下次從這一間接著打 */
   leave() {
     if (this.phase === 'dead' || this.phase === 'done') return;
     const snap = this.snapshot();
@@ -2810,9 +2805,9 @@ const ArcGame = {
   draw() {
     if (!this.scene) return;
     const p = this.p, k = (this._camK || 1) * (this._camPush || 1);   // _camPush:大招出手時鏡頭推近一下
-    /* 鏡頭跟著主角,但不要跑出場地太多 */
-    const cx = Math.max(-this.W + 7, Math.min(this.W - 7, p.x)) * 0.85;
-    const cz = Math.max(-this.H + 3, Math.min(this.H - 3, p.z)) * 0.6;
+    /* 鏡頭跟著主角(房間比畫面大很多),走到牆邊才停,不要看到太多牆外的深淵 */
+    const cx = Math.max(-this.W + 9, Math.min(this.W - 9, p.x));
+    const cz = Math.max(-this.H + 5, Math.min(this.H - 4, p.z));
     const want = new THREE.Vector3(cx, this.CAM.y * k, cz + this.CAM.z * k);
     this.camera.position.lerp(want, this._camInit ? 0.12 : 1);
     this._camInit = true;
@@ -2843,6 +2838,7 @@ const ArcGame = {
       this.pSprite.position.y = (p.moving ? Math.abs(Math.sin(this.time * 9)) * 0.12 : 0);
     }
     if (this.motes) this.motes.rotation.y += 0.0008;
+    if (this._portal) { this._portal.ring.rotation.z += 0.02; this._portal.disc.material.opacity = 0.35 + Math.sin(this.time * 3) * 0.12; }
     this.renderer.render(this.scene, this.camera);
     ArcUI.project(this.camera, this.renderer.domElement);
   }
