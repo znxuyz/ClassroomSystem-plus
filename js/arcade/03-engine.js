@@ -2453,7 +2453,8 @@ const ArcGame = {
         for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
         new THREE.GLTFLoader().parse(buf.buffer, '', g => {
           g.scene.traverse(m => { if (m.isMesh) m.castShadow = true; });
-          this._mon[k] = { scene: g.scene, box: new THREE.Box3().setFromObject(g.scene) };
+          /* 有骨架的模型(Meshy 自動綁骨)會帶一段走路動作 */
+          this._mon[k] = { scene: g.scene, box: this.modelBox(g.scene), clip: (g.animations || [])[0] || null };
         }, err => { console.warn('怪物模型載入失敗,用程式畫的', k, err); drop(k); });
       }));
     });
@@ -2469,13 +2470,50 @@ const ArcGame = {
     let k = Math.min(ps.y * 1.4 / ms.y, wide / Math.max(ms.x, ms.z));
     const minH = { knight: 2.2, treant: 3.0, warden: 3.2 }[e.type];   // Boss 要一眼看得出是 Boss
     if (minH) k = Math.max(k, minH / ms.y);
-    const m = md.scene.clone(true);
+    const m = md.clip ? this.cloneSkinned(md.scene) : md.scene.clone(true);
     /* 暗色的怪(影刺客、霧影騎士)在暗地板上會糊掉:補一點自發光墊底 */
-    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.emissive) o.material.emissive.setHex(0x16141f); } });
+    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.emissive) { o.material.emissive.setHex(0x16141f); o.userData.em = 0x16141f; } } });
     m.scale.setScalar(k);
     m.position.set(-mc.x * k, pb.min.y - md.box.min.y * k, -mc.z * k);
     body.clear();
     body.add(m);
+    if (md.clip) {
+      e.mixer = new T.AnimationMixer(m);
+      e.mixer.clipAction(md.clip).play();
+      e.mixer.update(Math.random() * md.clip.duration);   // 每隻起步不同拍,不要整群同步踏步
+    }
+  },
+
+  /* 模型的外框:有骨架的網格要照骨頭擺好的姿勢算(頂點本身是綁骨前的座標,直接量會差上百倍) */
+  modelBox(root) {
+    const T = THREE, box = new T.Box3(), v = new T.Vector3();
+    root.updateMatrixWorld(true);
+    let skinned = false;
+    root.traverse(o => {
+      if (!o.isSkinnedMesh) return;
+      skinned = true;
+      o.skeleton.update();
+      const pos = o.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 2000));
+      for (let i = 0; i < pos.count; i += step) {
+        v.fromBufferAttribute(pos, i);
+        o.boneTransform(i, v);
+        box.expandByPoint(v.applyMatrix4(o.matrixWorld));
+      }
+    });
+    return skinned ? box : box.setFromObject(root);
+  },
+
+  /* 有骨架的模型不能直接 clone(骨頭還會指向原本那一份):照 SkeletonUtils.clone 的做法重新綁一次 */
+  cloneSkinned(src) {
+    const c = src.clone(true), map = new Map();
+    const walk = (a, b) => { map.set(a, b); a.children.forEach((ch, i) => walk(ch, b.children[i])); };
+    walk(src, c);
+    src.traverse(a => {
+      if (!a.isSkinnedMesh) return;
+      const b = map.get(a), sk = a.skeleton;
+      b.bind(new THREE.Skeleton(sk.bones.map(x => map.get(x)), sk.boneInverses), a.bindMatrix);
+    });
+    return c;
   },
 
   /* ---------- 怪物的長相 ---------- */
@@ -2651,8 +2689,14 @@ const ArcGame = {
     g.position.set(e.x, 0, e.z);
     if (e.face != null) g.rotation.y = this.turnTo(g.rotation.y, e.face, 0.25);
     const t = e.t;
-    const bob = frozen ? 0 : (e.type === 'wisp' || e.type === 'frostbat' ? Math.sin(t * 5) * 0.12 + 0.1 : Math.abs(Math.sin(t * 7)) * 0.06);
-    body.position.y = bob + (e.type === 'warden' ? Math.sin(t * 1.5) * 0.2 : 0);
+    /* 有走路動作的模型:凍住/暈眩就停格,緩速就走慢一點;不再另外上下彈 */
+    if (e.mixer) {
+      const dt = Math.min(0.1, t - (e._mt == null ? t : e._mt));
+      e._mt = t;
+      if (!frozen) e.mixer.update(dt * this.slowK(e));
+    }
+    const bob = frozen || e.mixer ? 0 : (e.type === 'wisp' || e.type === 'frostbat' ? Math.sin(t * 5) * 0.12 + 0.1 : Math.abs(Math.sin(t * 7)) * 0.06);
+    body.position.y = bob + (e.type === 'warden' && !e.mixer ? Math.sin(t * 1.5) * 0.2 : 0);
     if (e.type === 'bomber' && e.fuse != null) body.scale.setScalar((e.elite ? 1.3 : 1) * (1 + Math.sin(t * 40) * 0.12));
     if (e.windup || e.winding) body.rotation.z = Math.sin(t * 40) * 0.08; else body.rotation.z = 0;
     body.children.forEach(m => {
