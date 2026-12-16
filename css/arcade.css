@@ -945,6 +945,7 @@ body.arc-open { overflow: hidden; }
 .arc-icon-btn:focus-visible { box-shadow: 0 0 0 3px var(--arc-accent); outline: none; }
 /* 遺物與流派徽章的插畫圖示:跟著外框的字級縮放,和原本的 emoji 一樣大小 */
 .arc-ico { width: 1.6em; height: 1.6em; object-fit: contain; display: block; }
+.arc-dex-mon-pic .arc-ico { width: 100%; height: 100%; transform: scale(1.12); }
 .arc-codex-core .arc-ico { width: 78%; height: 78%; filter: drop-shadow(0 0 12px rgba(255, 208, 96, 0.5)); }
 .arc-relics { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .arc-relic {
@@ -1311,6 +1312,16 @@ body.arc-open { overflow: hidden; }
 .arc-btn.is-main:hover:not([disabled]) { background: #a8f0fa; }
 .arc-btn.is-danger { color: #ffb0b8; }
 .arc-event-icon { font-size: 52px; margin-bottom: 6px; }
+/* 場景插畫:貼齊面板上緣、左右滿版,下緣淡進面板底色 */
+.arc-scene-art {
+  margin: calc(var(--pad-lg) * -1) calc(var(--pad-lg) * -1) var(--pad-sm);
+  height: 210px;
+  overflow: hidden;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.arc-scene-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; }
 .arc-event-choices { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 
 /* ---------- 遊戲設定(暫停 → 遊戲設定) ----------

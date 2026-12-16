@@ -134,7 +134,7 @@ Object.assign(ArcLobby, {
       const weak = boss && id === 'warden' ? '<span class="arc-dex-tag is-weak">每個階段隨機兩個</span>' : chips(m.weak, 'is-weak');
       const aff = typeof ARC_BOSS_AFF !== 'undefined' && ARC_BOSS_AFF[id];
       return `<article class="arc-dex-mon ${boss ? 'is-boss' : ''}" style="--mon:${col}">
-        <span class="arc-dex-mon-pic" aria-hidden="true">${this.DEX_MON_ICON[id] || '❔'}</span>
+        <span class="arc-dex-mon-pic" aria-hidden="true">${ArcUI.iconImg(`assets/arcade/monsters/mon-${id}.webp`, this.DEX_MON_ICON[id] || '❔')}</span>
         <span class="arc-dex-mon-info">
           <strong>${escapeHtml(m.name)}${boss ? ' <em>Boss</em>' : ''}</strong>
           <small>${escapeHtml(when)}</small>

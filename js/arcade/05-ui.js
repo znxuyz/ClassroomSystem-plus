@@ -117,6 +117,11 @@ const ArcUI = {
   iconImg(src, fallback) {
     return `<img class="arc-ico" src="${src}" alt="" loading="lazy" data-e="${escapeHtml(fallback)}" onerror="this.outerHTML=this.dataset.e">`;
   },
+  /* 商店、營火、事件視窗最上面的場景插畫(美術prompt表 J);圖載不到就退回原本的 emoji */
+  sceneArt(name, fallback) {
+    return `<div class="arc-scene-art"><img src="assets/arcade/scenes/${name}.webp" alt="" data-e="${escapeHtml(fallback)}"
+      onerror="this.parentNode.outerHTML='<div class=&quot;arc-event-icon&quot;>'+this.dataset.e+'</div>'"></div>`;
+  },
   relicIcon(def) {
     return ARC_RELIC_NOART.includes(def.id) ? def.icon : this.iconImg(`assets/arcade/relics/relic-${def.id}.webp`, def.icon);
   },
@@ -506,7 +511,8 @@ const ArcUI = {
     const render = () => {
       const p = G.p, healCost = 40, temper = 80 + G.run.shopBuys * 20;
       this.openModal('shop', `
-        <div class="arc-panel-title">🛒 地城商人</div>
+        ${this.sceneArt('shop', '🛒')}
+        <div class="arc-panel-title">地城商人</div>
         <div class="arc-panel-sub">你有 <strong>🪙 ${p.gold}</strong> 金幣。
           ${G.opt.school === 'rune' ? '提醒:盧恩的金幣越多傷害越高,花掉就會變弱一點。' : ''}</div>
         <div class="arc-choice-row">
@@ -556,7 +562,7 @@ const ArcUI = {
     this._ev = ev;
     this._evGo = () => { this.closeModal(); go(); };
     this.openModal('event', `
-      <div class="arc-event-icon">${ev.icon}</div>
+      ${this.sceneArt('event-' + ev.id, ev.icon)}
       <div class="arc-panel-title">${escapeHtml(ev.title)}</div>
       <div class="arc-panel-sub">${escapeHtml(ev.text)}</div>
       <div class="arc-event-choices">
@@ -569,7 +575,7 @@ const ArcUI = {
     const msg = this._ev.choices[i].go(ArcGame);
     this.refresh();
     this.openModal('event', `
-      <div class="arc-event-icon">${this._ev.icon}</div>
+      ${this.sceneArt('event-' + this._ev.id, this._ev.icon)}
       <div class="arc-panel-title">${escapeHtml(this._ev.title)}</div>
       <div class="arc-panel-sub">${escapeHtml(msg)}</div>
       <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._evGo()">繼續探索</button></div>`);
@@ -584,7 +590,7 @@ const ArcUI = {
       go();
     };
     this.openModal('camp', `
-      <div class="arc-event-icon">🔥</div>
+      ${this.sceneArt('camp', '🔥')}
       <div class="arc-panel-title">守護營火</div>
       <div class="arc-panel-sub">溫暖的火光讓守護神獸放鬆下來。要做什麼?</div>
       <div class="arc-event-choices">
