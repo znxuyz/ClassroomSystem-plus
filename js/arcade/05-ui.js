@@ -126,8 +126,9 @@ const ArcUI = {
     return ARC_CARD_ART.includes(s) ? `assets/arcade/cards/card-${s}-${id}.webp` : '';
   },
 
-  /* 卡面:插畫、符號、英文名;最下面一條是中文技能名,底色是這張牌的分類顏色
-     (分類名稱不寫在卡上,看顏色分;滑過去會出現分類名) */
+  /* 卡面只留:插畫(沒插畫的用符號)、右上角屬性、下方效果數值、最下面的中文技能名色條
+     (色條底色是分類顏色,分類名稱不寫在卡上;滑過去會出現分類與說明)。
+     屬性與效果數值由 05b-ui-combat.js 接在後面 */
   cardHtml(id) {
     const G = ArcGame;
     const r = G.card(id);
@@ -135,9 +136,9 @@ const ArcUI = {
     /* 羅馬數字(XVIII)比單一符號寬,字要小一點才放得進卡片 */
     const long = r.glyph.replace('\uFE0E', '').length > 2;
     const art = this.cardArt(id);
-    return `${art ? `<img class="arc-card-art" src="${art}" alt="" loading="lazy" onerror="this.remove()">` : ''}
-      <span class="arc-card-glyph ${long ? 'is-long' : ''}">${r.glyph}</span>
-      <span class="arc-card-name">${r.name}</span>
+    /* 有插畫的牌只留插畫(符號先藏著,插畫載不到才露出來);沒有插畫的牌用符號當圖案。英文名不再放 */
+    const glyph = `<span class="arc-card-glyph ${long ? 'is-long' : ''}" ${art ? 'hidden' : ''}>${r.glyph}</span>`;
+    return `${art ? `<img class="arc-card-art" src="${art}" alt="" loading="lazy" onerror="this.nextElementSibling.hidden=false;this.remove()">` : ''}${glyph}
       <span class="arc-card-cat" style="--cat:${this.catColor(cat)}" title="${escapeHtml(cat.name)}">${r.zh}</span>`;
   },
 
@@ -345,6 +346,14 @@ const ArcUI = {
       ${extra || ''}`;
   },
 
+  /* 遺物卡的稀有度外觀(rar-1 銅、rar-2 銀、rar-3 金、rar-4 幻彩):
+     方框底色、框線跟著圓形外框一起變。可升級的遺物看這次拿到的等級 */
+  relicRar(o) {
+    const def = ARC_RELICS.find(d => d.id === o.id);
+    if (!def) return '';
+    return 'is-rar rar-' + (def.up ? Math.min(3, o.lv || 1) : def.rarity);
+  },
+
   relicMeta(def, lv) {
     const rar = def.up ? ['', '銅', '銀', '金'][Math.min(3, lv)] : ARC_RARITY[def.rarity];
     return `${def.pool === 'gen' ? '通用' : ((ARC_SCHOOLS.find(x => x.id === def.pool) || {}).name || '') + '專用'} · ${def.up ? '可升級' : '固定'} · ${rar}`;
@@ -367,7 +376,7 @@ const ArcUI = {
         <button class="arc-btn arc-held-btn" onclick="ArcUI.relicHeld()">🎒 我的遺物 ${ArcGame.relics.length} 件</button>
       </div>
       <div class="arc-choice-row">
-        ${offers.map(o => `<button class="arc-choice" onclick="ArcUI._relicDone('${o.id}')">${this.relicCard(o)}</button>`).join('')}
+        ${offers.map(o => `<button class="arc-choice ${this.relicRar(o)}" onclick="ArcUI._relicDone('${o.id}')">${this.relicCard(o)}</button>`).join('')}
       </div>`, true);
     /* 鍵盤焦點照舊落在第一件遺物,不是「我的遺物」按鈕 */
     const first = this.$('arcModal').querySelector('.arc-choice');
@@ -412,7 +421,7 @@ const ArcUI = {
         <div class="arc-choice-row">
           ${this._shopStock.map((o, i) => o.sold
             ? `<div class="arc-choice is-sold">已售出</div>`
-            : `<button class="arc-choice" ${p.gold < o.price ? 'disabled' : ''} onclick="ArcUI.buy(${i})">
+            : `<button class="arc-choice ${this.relicRar(o)}" ${p.gold < o.price ? 'disabled' : ''} onclick="ArcUI.buy(${i})">
                 ${this.relicCard(o, `<span class="arc-price">🪙 ${o.price}</span>`)}</button>`).join('')}
         </div>
         <div class="arc-shop-extra">
