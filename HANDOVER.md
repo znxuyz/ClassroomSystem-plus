@@ -67,6 +67,13 @@
   畫貼圖用 `V.paint(key, w, h, fn)`(同 key 只畫一次),會動的圖用 `V.sprite`。
 - **特效不能拖垮遊戲**:引擎會叫的入口(castMark/hit/trail/zoneTick/update…)在 04e 最後統一包 try/catch;各派要「晚一點做」一律用 `V.later(t, fn)` / `V.soon({t, fn})`(也包好了),不要直接 `G.later.push`。
 
+### 背景音樂與音效(ArcAudio,2026-12-16,3.7.0)
+- 聲音全部是 Web Audio **當場合成,沒有音檔**。合成器在 `vendor/sound-kit/`,是從私人倉庫 `znxuyz/sfx-library` 的 `player/` 複製過來的(那邊有試聽頁和量音量的工具)。**要改聲音先改 sfx-library,量過再複製過來**,不要只改這邊的副本。
+- `js/arcade/08-audio.js`(ArcAudio)只管「什麼時候響什麼」:把 `ArcGame`、`ArcCombat`、`ArcUI`、`ArcLobbyScene` 的方法包一層,原方法跑完再出聲,每個掛勾都包 try/catch。組合技直接 `SoundKit.sfx(組合 id)`,新增組合技要在 sfx-library 的 `sound-kit-schools.js` 補一行,不然只會響通用的 comboFire。
+- 預設老師端開、學生端關(跟 `SFX.defaultOn()`),存在 `localStorage['arc_audio']`;關著時完全不建立 AudioContext。第一次 pointerdown/keydown 才開始放;分頁到背景會暫停。開關和兩個音量在備戰視窗「聲音」分頁,暫停選單也有開關。
+- 04q 大招原本的幾聲(跟著領地戰的 SFX 開關)在 ArcAudio 開著時會讓開,避免疊兩次。
+- 測試:`node tests/00b-arcade-smoke.mjs` 的假環境不會點畫面,所以不會真的出聲;要驗掛勾,照那支的做法先呼叫 `ArcAudio.setOn(true)` 再打一層。
+
 ## 1.1.5 3D 守護獸(2026-12-09)
 
 - 房間裡**有 3D 模型的守護獸用模型**,其餘照舊 2D 立牌。目前有 `bear-guardian`(Meshy 雙足骨架版 4db264eb…,站姿手放下)、`cat-guardian`(石虎守護神獸,老師叫牠雲豹;Meshy 四足骨架 9783e63f…,只有 walk/run 沒有待機動作,用 `--soft-head` 打包)、`salmon-guardian`(櫻花鉤吻鮭守護神獸,Meshy c7015831…,**沒有骨架**:`pack.mjs model.glb - - out.glb`,房間裡用頂點著色器擺尾 `addSwim()`,頭要在模型 +z;`float` 浮空高度、`face` 停下時斜對學生)、`pheasant-guardian`(帝雉守護神獸,Meshy 1988f563…,**Meshy 通用自動骨架 SmartRig**:骨頭只有編號、沒有動作,`MODELS[key].bird` 寫哪幾根是翅膀/腳,`setupBird`/`driveBird` 每幀轉骨頭:停著收翅、移動時起飛拍翅、腳往後收、身體前傾;翅膀角度依骨頭方向自動算:飛時翅面轉平 85°、收時往後往下貼身)、`magpie-guardian`(台灣藍鵲守護神獸,Meshy 3ea42437…,**Meshy 沒綁成功,骨架是我們自己做的**:`tools/pet3d/rig-bird.mjs` + `rigs/magpie-guardian.json`(骨頭位置用手量),骨頭有名字 wingR1…;打包要 `--soft-head`(翅尖比頭骨高,不然會被算成頭))、`pangolin-guardian`(穿山甲守護神獸,Meshy bdba9bca…,原檔 218 萬面 98MB,**先用 meshoptimizer 簡化到 1.5 萬面**再用 `rig-quad.mjs` + `rigs/pangolin-guardian.json` 自己綁四足骨架,`MODELS[key].quad` + `setupQuad`/`driveQuad` 程式走路:對角腳一起擺、往前擺時彎膝)、`deer-guardian`(山羌守護神獸,Meshy 四足骨架 d5c1e82d…,有 walk/run,跟石虎一樣用 `--soft-head` 打包)、`macaque-guardian`(台灣獼猴守護神獸,Meshy 雙足骨架 65966704…,有 walk/run,跟黑熊一樣用預設硬頭打包)。有模型的守護獸**載好之前不顯示 2D 圖**(`_modelWait`),載失敗才 `petRevealSprite()` 退回 2D。

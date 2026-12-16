@@ -476,6 +476,7 @@ const ArcUI = {
         <button class="arc-btn is-main" onclick="ArcUI.togglePause()">繼續</button>
         ${others.map(c => `<button class="arc-btn" onclick="ArcUI.switchControl('${c.id}')">換成${c.name}</button>`).join('')}
         <button class="arc-btn" onclick="ArcUI.showRecipes()">組合表</button>
+        ${typeof ArcAudio !== 'undefined' ? ArcAudio.pauseBtnHtml() : ''}
         <button class="arc-btn is-danger" onclick="ArcUI.quit()">先離開(下次從這一波接著打)</button>
       </div>`);
   },

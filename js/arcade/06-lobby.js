@@ -433,20 +433,22 @@ const ArcLobby = {
   },
 
   /* ---------- 備戰視窗:流派 / 基礎修練 / 天賦樹 / 操作 / 玩法 ---------- */
-  /* 備戰視窗的四頁都做成遊戲畫面,不是一格一格的清單:
+  /* 備戰視窗的幾頁都做成遊戲畫面,不是一格一格的清單:
      流派 = 一本會轉的法陣圖鑑、修練 = 五顆水晶、天賦 = 一棵真的樹 */
   PREP_TABS: [
     ['school', '流派', 'M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zm0 13a3 3 0 0 1 3-3h9'],
     ['train', '基礎修練', 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'],
     ['talent', '天賦樹', 'M12 21v-7m0 0l-5-4m5 4l5-4M7 10V5m10 5V5m-5 9V7'],
     ['control', '操作', 'M7 8h10a4 4 0 0 1 4 4v1.5a2.5 2.5 0 0 1-4.6 1.4L15 13H9l-1.4 1.9A2.5 2.5 0 0 1 3 13.5V12a4 4 0 0 1 4-4zM8 10v4M6 12h4M15.5 11h.01M17.5 13h.01'],
+    ['sound', '聲音', 'M4 10v4h4l5 4V6L8 10H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11'],
     ['guide', '玩法', 'M7 4h10v16H7zM10 8h4M10 12h4M10 16h2']
   ],
 
   prepHtml(starter, sv) {
     const m = ArcMeta.data, k = this.prep;
     const body = k === 'train' ? this.trainTab() : k === 'talent' ? this.talentTab()
-      : k === 'control' ? this.controlTab() : k === 'guide' ? this.guideHtml(sv) : this.schoolTab(starter, sv);
+      : k === 'control' ? this.controlTab() : k === 'guide' ? this.guideHtml(sv)
+      : k === 'sound' ? (typeof ArcAudio !== 'undefined' ? ArcAudio.tabHtml() : '') : this.schoolTab(starter, sv);
     return `<div class="arc-home-modal" data-kind="prep" onclick="if (event.target === this) ArcLobby.closePrep()">
       <section class="arc-home-prep" role="dialog" aria-modal="true" aria-label="備戰">
         <div class="arc-home-prep-head">
