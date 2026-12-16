@@ -716,6 +716,16 @@
 .arc-ctrl-txt small { font-size: 13px; color: var(--arc-ink); }
 .arc-ctrl-aim { font-size: 13px; color: var(--arc-muted); }
 
+/* 第一次按出發跳出來的操作說明:一張選中的操作卡 + 確認鈕 */
+.arc-home-prep.arc-ctrl-help { width: min(560px, 100%); height: auto; max-height: 100%; gap: 14px; overflow-y: auto; }
+.arc-ctrl-help .arc-ctrl-lead { margin: 0; }
+.arc-ctrl-card.is-static { cursor: default; }
+.arc-ctrl-card.is-static:hover { transform: none; background: rgba(255, 208, 96, 0.08); border-color: var(--arc-gold); }
+.arc-ctrl-help-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.arc-ctrl-help-alt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--arc-muted); }
+.arc-ctrl-help-foot .arc-codex-go { margin-left: auto; }
+.arc-ctrl-help .arc-home-sub { margin: 0; }
+
 /* ---------- 玩法:一頁法典 ---------- */
 .arc-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .arc-guide-item {

@@ -154,11 +154,12 @@ Object.assign(StudentApp, {
         ${this.topRightHtml()}
       </div>`;
     ArcLobby.mountScene();
-    /* Esc 關掉備戰視窗(只掛一次) */
+    /* Esc 關掉操作說明 / 備戰視窗(只掛一次) */
     if (!this._arcEsc) {
       this._arcEsc = e => {
         if (e.key !== 'Escape' || this.tab !== 'arcade' || ArcGame.running) return;
-        if (ArcLobby.prep) ArcLobby.closePrep();
+        if (ArcLobby.ctrlHelp) ArcLobby.closeCtrlHelp();
+        else if (ArcLobby.prep) ArcLobby.closePrep();
         else if (ArcLobby.railOpen) ArcLobby.toggleRail();
       };
       document.addEventListener('keydown', this._arcEsc);
@@ -354,7 +355,9 @@ const ArcLobby = {
       if (a && b) a.replaceWith(b);
     });
     const oldM = pick(home, '.arc-home-modal'), newM = pick(tmp, '.arc-home-modal');
-    if (oldM && newM) {
+    if (oldM && newM && oldM.dataset.kind !== newM.dataset.kind) {
+      oldM.replaceWith(newM);   // 備戰視窗 ↔ 操作說明:整個換掉(外框點一下要關的是不同的東西)
+    } else if (oldM && newM) {
       const a = oldM.querySelector('.arc-home-prep'), b = newM.querySelector('.arc-home-prep');
       const body = oldM.querySelector('.arc-home-prep-body');
       const sameTab = body && body.classList.contains('is-' + this.prep);
@@ -426,7 +429,7 @@ const ArcLobby = {
           <small>${cur ? escapeHtml(cur.name) : '還沒選流派'} · ✦ ${m.dust}</small></span>
         ${dot ? '<i class="arc-home-dot" aria-label="有可以做的事"></i>' : ''}
       </button>
-      ${this.prep ? this.prepHtml(starter, sv) : ''}`;
+      ${this.ctrlHelp ? this.ctrlHelpHtml() : this.prep ? this.prepHtml(starter, sv) : ''}`;
   },
 
   /* ---------- 備戰視窗:流派 / 基礎修練 / 天賦樹 / 操作 / 玩法 ---------- */
@@ -444,7 +447,7 @@ const ArcLobby = {
     const m = ArcMeta.data, k = this.prep;
     const body = k === 'train' ? this.trainTab() : k === 'talent' ? this.talentTab()
       : k === 'control' ? this.controlTab() : k === 'guide' ? this.guideHtml(sv) : this.schoolTab(starter, sv);
-    return `<div class="arc-home-modal" onclick="if (event.target === this) ArcLobby.closePrep()">
+    return `<div class="arc-home-modal" data-kind="prep" onclick="if (event.target === this) ArcLobby.closePrep()">
       <section class="arc-home-prep" role="dialog" aria-modal="true" aria-label="備戰">
         <div class="arc-home-prep-head">
           <strong class="arc-home-banner">備戰</strong>
@@ -502,22 +505,70 @@ const ArcLobby = {
       <div class="arc-ctrl-list">${ARC_CONTROLS.map(c => {
         const on = c.id === cur;
         return `<button class="arc-ctrl-card ${on ? 'is-on' : ''}" aria-pressed="${on}" onclick="ArcLobby.setControl('${c.id}')">
-          <span class="arc-ctrl-head">
+          ${this.ctrlCardInner(c, on ? '使用中' : '換成這個')}
+        </button>`;
+      }).join('')}</div>
+      <p class="arc-home-sub">遊戲中按 Esc 暫停,也可以換操作方式。</p>
+    </div>`;
+  },
+
+  /* 一張操作卡的內容:標題、三步(各一張小圖)、怎麼瞄準。操作頁和第一次出發的說明共用 */
+  ctrlCardInner(c, badge) {
+    return `<span class="arc-ctrl-head">
             <svg class="arc-ctrl-dev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="${this.CTRL_DEVICE[c.id] || this.CTRL_DEVICE.keyboard}"
               fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <strong>${escapeHtml(c.name)}</strong>
-            <span class="arc-ctrl-badge">${on ? '使用中' : '換成這個'}</span>
+            <span class="arc-ctrl-badge">${escapeHtml(badge)}</span>
           </span>
           <span class="arc-ctrl-steps">${c.steps.map((st, i) => `
             <span class="arc-ctrl-step is-${st.role}">
               <span class="arc-ctrl-pic">${this.ctrlPic(st.pic)}</span>
               <span class="arc-ctrl-txt"><b><i>${i + 1}</i>${escapeHtml(st.act)}</b><small>${escapeHtml(st.text)}</small></span>
             </span>`).join('')}</span>
-          <span class="arc-ctrl-aim">${escapeHtml(c.aim)}</span>
-        </button>`;
-      }).join('')}</div>
-      <p class="arc-home-sub">遊戲中按 Esc 暫停,也可以換操作方式。</p>
+          <span class="arc-ctrl-aim">${escapeHtml(c.aim)}</span>`;
+  },
+
+  /* ---------- 第一次按「出發」:先跳操作說明,按確認才開始 ----------
+     每個學生只跳一次(ArcMeta.data.seenControls)。視窗裡可以直接換操作方式;
+     按 ✕、Esc 或點外面 = 先不出發,下次按出發還會再跳。 */
+  ctrlHelp: false,
+
+  ctrlHelpHtml() {
+    const c = this.ctrlDef();
+    const others = ARC_CONTROLS.filter(x => x.id !== c.id);
+    return `<div class="arc-home-modal" data-kind="help" onclick="if (event.target === this) ArcLobby.closeCtrlHelp()">
+      <section class="arc-home-prep arc-ctrl-help" role="dialog" aria-modal="true" aria-label="操作說明">
+        <div class="arc-home-prep-head">
+          <strong class="arc-home-banner">怎麼玩</strong>
+          <button class="arc-home-x" onclick="ArcLobby.closeCtrlHelp()" aria-label="關閉" title="關閉(Esc)">✕</button>
+        </div>
+        <p class="arc-ctrl-lead">三步:<strong>走路 → 選牌 → 放招</strong>。選 2~3 張牌一起放就是組合技。</p>
+        <div class="arc-ctrl-card is-on is-static">${this.ctrlCardInner(c, '你的操作')}</div>
+        <div class="arc-ctrl-help-foot">
+          ${others.length ? `<span class="arc-ctrl-help-alt">想換成${others.map(x =>
+            `<button class="arc-home-chip" onclick="ArcLobby.setControl('${x.id}')">${escapeHtml(x.name)}</button>`).join('')}</span>` : ''}
+          <button class="arc-codex-go" onclick="ArcLobby.confirmCtrlHelp()">確認,開始冒險</button>
+        </div>
+        <p class="arc-home-sub">之後在「備戰 → 操作」可以再看、再換;遊戲中按 Esc 暫停。</p>
+      </section>
     </div>`;
+  },
+
+  openCtrlHelp() {
+    this.prep = null;
+    this.ctrlHelp = true;
+    this.redraw();
+    const b = document.querySelector('.arc-ctrl-help .arc-codex-go');
+    if (b) b.focus();      // Enter / 空白鍵直接確認
+  },
+  closeCtrlHelp() { this.ctrlHelp = false; this.redraw(); },
+  confirmCtrlHelp() {
+    if (!this.ctrlHelp) return;
+    ArcMeta.data.seenControls = true;
+    ArcMeta.save();
+    this.ctrlHelp = false;
+    this.redraw();
+    this.launch();
   },
 
   /* 一步的小圖(120×64):鍵帽,或一隻滑鼠 + 要點的東西。顏色跟著那一步(currentColor) */
@@ -735,7 +786,9 @@ const ArcLobby = {
     if (!this.owned().length) { this.openPrep('school'); return; }
     this.prep = null;
     this.railOpen = false;
-    const go = () => this.launch();
+    this.ctrlHelp = false;
+    /* 第一次:開場動畫 → 操作說明(按確認)→ 進遊戲 */
+    const go = () => m.seenControls ? this.launch() : this.openCtrlHelp();
     if (!m.seenIntro) {
       ArcUI.intro(info, () => { m.seenIntro = true; ArcMeta.save(); go(); });
     } else go();
