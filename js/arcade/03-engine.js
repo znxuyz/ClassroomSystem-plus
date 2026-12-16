@@ -1459,7 +1459,8 @@ const ArcGame = {
           for (let k = 0; k < n; k++) {
             const a = n === 1 ? a0 : a0 - spread / 2 + spread * k / (n - 1);
             this.enemyShot(e.x, e.z, a, b.speed, b.dmg * this.scale(this.floor).dmg * this.weak(e),
-                           def.ai === 'cast' ? 0x5ad0b0 : 0xff8866, def.ai === 'cast' ? { slow: 0.3 } : null);
+                           b.color || (def.ai === 'cast' ? 0x5ad0b0 : 0xff8866),
+                           Object.assign({ kind: b.kind || 'orb', reach: def.range + 4 }, def.ai === 'cast' ? { slow: 0.3 } : null));
           }
         }
         break;
@@ -1586,7 +1587,9 @@ const ArcGame = {
     e.face = aTo;
     if (e.cd > 0 || blind) return;
     const S = this.scale(this.floor).dmg;
-    const shot = (a, speed, dmg, color, extra) => this.enemyShot(e.x, e.z, a, speed, dmg * S * dmgK, color, extra);
+    const shotKind = { knight: 'blade', treant: 'thorn', warden: 'chaos' }[e.type] || 'orb';
+    const shot = (a, speed, dmg, color, extra) => this.enemyShot(e.x, e.z, a, speed, dmg * S * dmgK, color,
+      Object.assign({ kind: shotKind, boss: true }, extra));
     const ring = (n, speed, dmg, color, off) => { for (let i = 0; i < n; i++) shot((off || 0) + i / n * Math.PI * 2, speed, dmg, color); };
     const type = e.type, k = e.step++ % 3;
     if (type === 'knight') {
@@ -1951,21 +1954,111 @@ const ArcGame = {
     return t;
   },
 
-  enemyShot(x, z, ang, speed, dmg, color, extra) {
-    const S = this.shared();
-    const b = Object.assign({ x, z, vx: Math.sin(ang) * speed, vz: Math.cos(ang) * speed, dmg, r: 0.22, life: 6 }, extra || {});
-    const g = new THREE.Group();
-    const glow = new THREE.Sprite(this.glowMat(color, 1));
-    glow.scale.setScalar(0.9);
+  /* ---------- 敵方子彈 ----------
+     子彈長相跟著是誰射的(extra.kind):
+       arrow 骨弓手的箭矢、hex 咒術師的咒印球、blade 霧影騎士的月刃、
+       thorn 深淵樹妖的棘刺、chaos 混沌守門者的混沌球、shard 反射彈回來的碎光。
+     沒寫 kind 的照舊是一顆發光圓球(orb)。判定半徑不跟長相走,一律 b.r。
+     children[0] 一定是光暈(閃避時把它調淡)。
+     彈幕太滿:同時最多 EB_CAP 顆(省電畫質更少)。滿了小怪就先不射;
+     Boss 照射,但會擠掉最舊的一顆小怪子彈。小怪的子彈飛到射程 + 4 格就消失(extra.reach)。 */
+  EB_CAP: 70, EB_CAP_LOW: 45,
+
+  ebKit() {
+    if (this._ebKit) return this._ebKit;
+    const T = THREE;
+    const geo = g => { g.userData.shared = true; return g; };
+    const mat = (c, o) => Object.assign(new T.MeshBasicMaterial(Object.assign({ color: c }, o || {})), { userData: { shared: true } });
+    const cone = geo(new T.ConeGeometry(1, 1, 6)); cone.rotateX(Math.PI / 2);      // 尖端朝 +z
+    const crescent = geo(new T.TorusGeometry(1, 0.16, 5, 14, Math.PI)); crescent.rotateX(Math.PI / 2);   // 平躺,弧頂朝 +z(飛的方向)
+    const ring = geo(new T.TorusGeometry(1, 0.12, 5, 20)); ring.rotateX(Math.PI / 2);
+    const fin = geo(new T.PlaneGeometry(1, 1)); fin.rotateX(-Math.PI / 2);
+    const gem = geo(new T.OctahedronGeometry(1, 0));
+    this._ebKit = {
+      cone, crescent, ring, fin, gem,
+      white: mat(0xffffff),
+      shaft: mat(0xd9c9a3), tip: mat(0xdfe6ec), feather: mat(0xc84a3a, { side: T.DoubleSide }),
+      hexCore: mat(0x123a33), hexRing: mat(0x7ff0d2),
+      blade: mat(0xe4d2ff),
+      thorn: mat(0x7a9a3a), thornTip: mat(0xd8f0a0),
+      chaosCore: mat(0x2a0d36), chaosRing: mat(0xff8ad0),
+      shard: mat(0xf2f7ff)
+    };
+    return this._ebKit;
+  },
+
+  /* 一顆敵方子彈的模型(平放在地上方,+z 是飛的方向) */
+  ebMesh(kind, color) {
+    const T = THREE, K = this.ebKit(), S = this.shared();
+    const g = new T.Group();
+    const part = (geo, m, sx, sy, sz, px, py, pz) => {
+      const o = new T.Mesh(geo, m);
+      o.scale.set(sx, sy, sz); o.position.set(px || 0, py || 0, pz || 0);
+      g.add(o); return o;
+    };
+    const glow = new T.Sprite(this.glowMat(color, 1));
     g.add(glow);
-    const core = new THREE.Mesh(S.lowSphere, this._ebCore || (this._ebCore = Object.assign(new THREE.MeshBasicMaterial({ color: 0xffffff }), { userData: { shared: true } })));
-    core.scale.setScalar(0.16);
-    g.add(core);
+    g.userData.ebKind = kind;
+    if (kind === 'arrow') {
+      glow.material.opacity = 0.55; glow.scale.setScalar(0.6);
+      part(S.box, K.shaft, 0.06, 0.06, 0.8, 0, 0, -0.1);
+      part(K.cone, K.tip, 0.1, 0.1, 0.24, 0, 0, 0.38);
+      part(K.fin, K.feather, 0.22, 1, 0.16, 0, 0.01, -0.44);
+    } else if (kind === 'hex') {
+      glow.scale.setScalar(0.95);
+      part(S.lowSphere, K.hexCore, 0.17, 0.17, 0.17);
+      g.userData.spin = part(K.ring, K.hexRing, 0.3, 0.3, 0.3);
+    } else if (kind === 'blade') {
+      glow.scale.setScalar(0.85);
+      part(K.crescent, K.blade, 0.32, 0.32, 0.32);
+    } else if (kind === 'thorn') {
+      glow.material.opacity = 0.8; glow.scale.setScalar(0.7);
+      part(K.cone, K.thorn, 0.12, 0.12, 0.5, 0, 0, -0.05);
+      part(K.cone, K.thornTip, 0.06, 0.06, 0.16, 0, 0, 0.24);
+    } else if (kind === 'chaos') {
+      glow.scale.setScalar(1.1);
+      part(S.lowSphere, K.chaosCore, 0.2, 0.2, 0.2);
+      g.userData.spin = part(K.ring, K.chaosRing, 0.34, 0.34, 0.34);
+    } else if (kind === 'shard') {
+      glow.scale.setScalar(0.7);
+      part(K.gem, K.shard, 0.1, 0.1, 0.28);
+    } else {
+      glow.scale.setScalar(0.9);
+      part(S.lowSphere, K.white, 0.16, 0.16, 0.16);
+    }
+    return g;
+  },
+
+  enemyShot(x, z, ang, speed, dmg, color, extra) {
+    const boss = !!(extra && extra.boss);
+    const cap = this.low ? this.EB_CAP_LOW : this.EB_CAP;
+    if (this.ebullets.length >= cap) {
+      if (!boss) return null;
+      const i = this.ebullets.findIndex(o => !o.boss);
+      if (i < 0) return null;
+      this.removeMesh(this.ebullets[i]); this.ebullets.splice(i, 1);
+    }
+    const b = Object.assign({ x, z, vx: Math.sin(ang) * speed, vz: Math.cos(ang) * speed, dmg, r: 0.22, life: 6, kind: 'orb' }, extra || {});
+    if (b.reach) b.life = Math.min(b.life, b.reach / Math.max(0.1, speed));
+    b.life0 = b.life;
+    const g = this.ebMesh(b.kind, color);
     g.position.set(x, 0.7, z);
+    g.rotation.y = ang;
     this.scene.add(g);
     b.mesh = g;
     this.ebullets.push(b);
     return b;
+  },
+
+  /* 子彈每一幀的樣子:朝飛的方向、會轉的轉、快消失時縮小 */
+  poseEnemyShot(b, dt) {
+    const m = b.mesh;
+    m.position.set(b.x, 0.7, b.z);
+    m.rotation.y = Math.atan2(b.vx, b.vz);
+    const sp = m.userData.spin;
+    if (sp) sp.rotation.y += dt * 5;
+    const k = b.life < 0.25 ? Math.max(0.05, b.life / 0.25) : 1;
+    m.scale.setScalar(k);
   },
 
   updateBullets(dt, edt) {
@@ -2035,7 +2128,7 @@ const ArcGame = {
         }
       }
       if (dead) { this.removeMesh(b); this.ebullets.splice(i, 1); }
-      else b.mesh.position.set(b.x, 0.7, b.z);
+      else this.poseEnemyShot(b, edt);
     }
   },
 
