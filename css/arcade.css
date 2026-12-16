@@ -1616,7 +1616,9 @@ body.arc-open { overflow: hidden; }
 .arc-aff.is-bad { background: rgba(224, 85, 106, 0.25); color: #ffb0bc; }
 
 @media (max-width: 760px) {
-  .arc-card-mech { display: none; }
+  /* 手機上卡片窄,效果數值縮小但照樣顯示(學生要看得到 🔥3 這類數字) */
+  .arc-card-mech { font-size: 9px; margin-bottom: 12px; max-width: 100%; white-space: nowrap; overflow: hidden; }
+  .arc-card-cat { font-size: 11px; }
   .arc-card-el { top: 2px; right: 2px; min-width: 14px; height: 14px; }
   .arc-tag { font-size: 10px; }
 }
