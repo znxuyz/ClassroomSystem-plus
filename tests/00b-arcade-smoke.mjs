@@ -154,7 +154,7 @@ ok('每一件遺物都有效果(ArcRelicFx 或招式裡的 ownedRelic)', noRelic
 
 /* ── 3. 真的開一場來打 ── */
 const res = await run(`(async () => {
-  const G = ArcGame, R = { err: new Map(), silent: [], casts: 0, fx: 0, cards: 0, relics: 0, floor: 0 };
+  const G = ArcGame, R = { err: new Map(), silent: [], casts: 0, fx: 0, cards: 0, relics: 0, floor: 0, held: 0 };
   const note = (where, e) => {
     const k = where + ' :: ' + ((e && e.message) || e);
     if (!R.err.has(k)) R.err.set(k, ((e && e.stack) || '').split('\\n').slice(1, 3).join(' | '));
@@ -172,7 +172,20 @@ const res = await run(`(async () => {
   const schools = ARC_SCHOOLS.map(s => s.id);
   /* 跳出來的選單(遺物、商店、事件、營火)照樣畫,然後直接選第一個 */
   const ui = (k, fn) => { const orig = ArcUI[k].bind(ArcUI); ArcUI[k] = (...a) => fn(orig, ...a); };
-  ui('relicChoice', (o, offers, done) => { try { o(offers, () => {}); } catch (e) { note('遺物選單', e); } ArcUI.closeModal(); done(offers[0] && offers[0].id); });
+  ui('relicChoice', (o, offers, done) => {
+    try {
+      o(offers, () => {});
+      /* 「我的遺物」:每件持有的遺物都要列出來,Esc 回到選遺物、三件還在 */
+      ArcUI.relicHeld();
+      const h = ArcUI.heldRelicsHtml();
+      const miss = ArcGame.relics.filter(r => !h.includes(escapeHtml(r.def.name)));
+      if (miss.length) note('持有遺物清單', new Error('少了 ' + miss.map(r => r.def.name).join('、')));
+      R.held++;
+      ArcUI.togglePause();
+      if (ArcUI._modal !== 'relic' || ArcUI._relicOffers !== offers) note('持有遺物清單', new Error('Esc 沒有回到選遺物'));
+    } catch (e) { note('遺物選單', e); }
+    ArcUI.closeModal(); done(offers[0] && offers[0].id);
+  });
   ui('shop', (o, s, go) => { try { o(s, () => {}); } catch (e) { note('商店', e); } ArcUI.closeModal(); go(); });
   ui('event', (o, s, go) => { try { o(s, () => {}); } catch (e) { note('事件', e); } ArcUI.closeModal(); go(); });
   ui('camp', (o, go) => { try { o(() => {}); } catch (e) { note('營火', e); } ArcUI.closeModal(); go(); });
@@ -287,6 +300,7 @@ const res = await run(`(async () => {
 
 const fmt = m => [...m].slice(0, 8).map(([k, v]) => k + (v ? ' (' + v + ')' : '')).join('; ');
 ok('自動打完第 1 層(十波、選單、Boss)', res.floor === 1);
+ok(`選遺物時「我的遺物」列出每一件持有的遺物,Esc 回到選遺物(看了 ${res.held} 次)`, res.held > 0);
 ok('每一次出牌都真的放出了招式', res.casts > 0 && res.silent.length === 0, res.silent.slice(0, 8).join(', '));
 ok(`六派 ${res.cards} 張牌和組合技、${res.relics} 件遺物實際施放都沒有例外(共 ${res.casts} 次)`, res.err.size === 0, fmt(res.err));
 ok(`持續效果的傷害算回放出它的那張牌(檢查了 ${res.attrHits} 下)`, res.attrHits > 0 && res.wrongBy.length === 0,

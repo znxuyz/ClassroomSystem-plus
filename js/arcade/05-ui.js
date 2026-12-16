@@ -306,23 +306,66 @@ const ArcUI = {
   relicCard(o, extra) {
     const G = ArcGame, def = ARC_RELICS.find(d => d.id === o.id);
     const lvTag = def.up ? `<span class="arc-lv">${o.lv > 1 ? '升級 → ' : ''}${'I'.repeat(o.lv)}</span>` : '';
-    const rar = def.up ? ['', '銅', '銀', '金'][o.lv] : ARC_RARITY[def.rarity];
     return `
-      <span class="arc-relic-big r${def.up ? o.lv : def.rarity}">${this.relicIcon(def)}</span>
+      <span class="arc-relic-big is-lg r${def.up ? o.lv : def.rarity}">${this.relicIcon(def)}</span>
       <span class="arc-relic-name">${escapeHtml(def.name)} ${lvTag}</span>
-      <span class="arc-relic-meta">${def.pool === 'gen' ? '通用' : ((ARC_SCHOOLS.find(x => x.id === def.pool) || {}).name || '') + '專用'} · ${def.up ? '可升級' : '固定'} · ${rar}</span>
+      <span class="arc-relic-meta">${this.relicMeta(def, o.lv)}</span>
       <span class="arc-relic-text">${escapeHtml(G.relicText(def, o.lv))}</span>
       ${extra || ''}`;
   },
 
+  relicMeta(def, lv) {
+    const rar = def.up ? ['', '銅', '銀', '金'][Math.min(3, lv)] : ARC_RARITY[def.rarity];
+    return `${def.pool === 'gen' ? '通用' : ((ARC_SCHOOLS.find(x => x.id === def.pool) || {}).name || '') + '專用'} · ${def.up ? '可升級' : '固定'} · ${rar}`;
+  },
+
+  /* 每波打完選遺物。旁邊的「我的遺物」按鈕切到持有清單,看完回來三件還在 */
   relicChoice(offers, done) {
     if (!offers.length) { done(null); return; }
-    this._relicDone = (id) => { this.closeModal(); done(id); };
+    this._relicOffers = offers;
+    this._relicDone = (id) => { this._relicOffers = null; this.closeModal(); done(id); };
+    this.relicPick();
+  },
+
+  relicPick() {
+    const offers = this._relicOffers;
+    if (!offers) return;
     this.openModal('relic', `
-      <div class="arc-panel-title">這一波清完了!選一件遺物(只在這一層有效)</div>
+      <div class="arc-relic-head">
+        <div class="arc-panel-title">這一波清完了!選一件遺物(只在這一層有效)</div>
+        <button class="arc-btn arc-held-btn" onclick="ArcUI.relicHeld()">🎒 我的遺物 ${ArcGame.relics.length} 件</button>
+      </div>
       <div class="arc-choice-row">
         ${offers.map(o => `<button class="arc-choice" onclick="ArcUI._relicDone('${o.id}')">${this.relicCard(o)}</button>`).join('')}
       </div>`, true);
+    /* 鍵盤焦點照舊落在第一件遺物,不是「我的遺物」按鈕 */
+    const first = this.$('arcModal').querySelector('.arc-choice');
+    if (first) first.focus({ preventScroll: true });
+  },
+
+  relicHeld() {
+    if (!this._relicOffers) return;
+    this.openModal('relic-held', `
+      <div class="arc-panel-title">🎒 我現在的遺物</div>
+      <div class="arc-panel-sub">看完按「回去選遺物」,剛剛那 ${this._relicOffers.length} 件還在等你選。</div>
+      ${this.heldRelicsHtml()}
+      <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI.relicPick()">回去選遺物</button></div>`, true);
+  },
+
+  heldRelicsHtml() {
+    const G = ArcGame;
+    if (!G.relics.length) return `<div class="arc-held-empty">還沒有遺物,這次選的就是你的第一件!</div>`;
+    return `<div class="arc-held-list">${G.relics.map(R => {
+      const def = R.def, lv = R.lv || 1;
+      return `<div class="arc-held">
+        <span class="arc-relic-big r${def.up ? Math.min(3, lv) : def.rarity}">${this.relicIcon(def)}</span>
+        <div class="arc-held-body">
+          <span class="arc-relic-name">${escapeHtml(def.name)}${def.up ? ` <span class="arc-lv">${'I'.repeat(Math.min(3, lv))}</span>` : ''}</span>
+          <span class="arc-relic-meta">${this.relicMeta(def, lv)}</span>
+          <span class="arc-relic-text">${escapeHtml(G.relicText(def, lv))}</span>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
   },
 
   shop(stock, go) {
@@ -422,6 +465,7 @@ const ArcUI = {
   /* ---------- 暫停 ---------- */
   togglePause() {
     const G = ArcGame;
+    if (this._modal === 'relic-held') { this.relicPick(); return; }  /* Esc = 回去選遺物 */
     if (this._modal && this._modal !== 'pause' && this._modal !== 'recipes') return;
     if (this._modal) { this.closeModal(); G.paused = false; return; }
     G.paused = true;
