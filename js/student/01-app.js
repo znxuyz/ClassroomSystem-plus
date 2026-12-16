@@ -149,6 +149,7 @@ const StudentApp = {
     this.shopItems = src.shopItems || [];
     this.classSkills = src.skills || null;
     this.arcadeCfg = src.arcade || null;
+    this.featureCfg = src.features || null;
     this.privacyContact = src.contact || '';   // 隱私說明連結帶上導師填的信箱(見 privacyHref)
     this.readGroups(src);
     this.mergeMe();

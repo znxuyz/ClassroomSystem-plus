@@ -921,3 +921,31 @@
   font-size: 12px;
   color: var(--ink-muted);
 }
+
+/* ---------- 維護中(老師在「設定 → 功能開關」關掉的功能) ----------
+   和一般的空狀態同一套排版,圖換成扳手、齒輪和三角錐。
+   線條跟著文字色走,三角錐用「注意」的黃,兩種主題都讀得到。 */
+.maint-art {
+  width: 132px;
+  height: auto;
+  margin-bottom: 8px;
+  color: var(--ink-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.maint-gear { opacity: .55; }
+.maint-gear path { fill: var(--paper-warm); }
+.maint-wrench { fill: var(--paper); }
+.maint-cone path { fill: var(--mild); stroke: var(--mild-deep); }
+.maint-cone .maint-cone-band { fill: var(--paper); }
+.maint-cone path:last-child { fill: none; stroke: var(--ink-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .maint-gear { transform-origin: 60px 40px; animation: maint-turn 8s linear infinite; }
+}
+@keyframes maint-turn { to { transform: rotate(360deg); } }
+
+/* 技能果實維護中:整張卡淡掉,按鈕寫「維護中」 */
+.prize-card.is-maint .prize-icon { filter: grayscale(1); }

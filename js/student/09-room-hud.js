@@ -109,8 +109,9 @@ Object.assign(StudentApp, {
     const inRoom = this.tab === 'pet';
     const cur = this.groupOf(this.tab);
 
-    const row = (key, label, badge, extra) => `
-      <button class="dock-btn ${cur === key && !inRoom ? 'is-cur' : ''}"
+    /* 維護中的那一格照樣列出來,只是圖示淡一點(見 feature-toggles.js) */
+    const row = (key, label, badge, extra, maint) => `
+      <button class="dock-btn ${cur === key && !inRoom ? 'is-cur' : ''} ${maint ? 'is-maint' : ''}"
               onclick="StudentApp.setTab('${key}')"
               title="${label}" aria-label="${label}">
         <span class="dock-ico">${this.DOCK_ICON[key] || '•'}</span>
@@ -124,7 +125,7 @@ Object.assign(StudentApp, {
       if (!g) return '';
       if (!g.items) {
         const s = st(key);
-        return s.live ? row(key, g.name, s.badge) : '';
+        return s.live ? row(key, g.name, s.badge, '', s.maint) : '';
       }
       /* 大項:底下有幾項活著就列幾項。一項都沒有的時候整個收掉
          —— 點開是空的比看不到更讓人困惑。 */
@@ -144,7 +145,7 @@ Object.assign(StudentApp, {
           <span class="dock-caret" aria-hidden="true">${open ? '▾' : '▸'}</span>
         </button>
         ${open ? `<div class="dock-sub">${live.map(i => `
-          <button class="dock-btn is-sub ${this.tab === i.key ? 'is-cur' : ''}"
+          <button class="dock-btn is-sub ${this.tab === i.key ? 'is-cur' : ''} ${i.maint ? 'is-maint' : ''}"
                   onclick="StudentApp.setTab('${i.key}')"
                   title="${i.name}" aria-label="${i.name}">
             <span class="dock-ico">${this.DOCK_ICON[i.key] || '•'}</span>

@@ -3,7 +3,8 @@
    ────────────────────────────────────────────
    · 老師在「設定 → 遊戲設定」打開這個班的遊戲大廳,並替**每一個遊戲**
      各訂一個價錢(state.arcade.prices,跟著公開名冊傳到學生端)。
-     沒打開的班完全看不到。
+     沒打開的班,學生端選單上仍有這一格,點進去是「正在維護中」;
+     單一遊戲也可以在「設定 → 功能開關」關掉(state.arcade.off)。
    · 遊戲大廳本身不用買:學生一點進來就是選遊戲的畫面。每個遊戲分開
      用可用積分兌換(兌換品 id = arcade_game_{遊戲 id}),和家具一樣
      自動扣點、自動發放,不必等老師(isSystemShopItem)。價錢 0 = 免費。
@@ -93,7 +94,7 @@ function renderArcadeSettings() {
       只影響<strong>這一個班</strong>,其他班看不到 —— 可以先在自己的測試班試玩。
       學生進遊戲大廳就能看到全部遊戲,<strong>每個遊戲分開</strong>用可用積分兌換一次就永久開啟(自動扣點,不用按確認)。
       <strong>遊戲的結果不會影響積分、守護獸經驗或兌換。</strong>
-      ${c.enabled ? '' : '<strong>目前是關閉狀態,學生端完全看不到遊戲大廳。</strong>'}
+      ${c.enabled ? '' : '<strong>目前是關閉狀態,學生端的遊戲大廳會顯示「正在維護中」。</strong>'}
       <br>老師想自己玩:左側「學生模擬」選一位學生,就能從他的畫面進去(存檔只留在這台電腦)。
     </div>`;
 }
@@ -108,6 +109,7 @@ function applyArcadeSettings() {
   ArcadeShop.syncShelf(state.arcade);
   save();
   renderArcadeSettings();
+  if (typeof renderFeatureToggles === 'function') renderFeatureToggles();
   toast(enabled ? '遊戲大廳已開啟' : '遊戲大廳已關閉');
 }
 
@@ -209,7 +211,7 @@ const ArcHub = {
   html() {
     const app = StudentApp;
     const games = ARC_GAMES.filter(g => g.ready);
-    const anyLocked = games.some(g => !app.gameOwned(g.id));
+    const anyLocked = games.some(g => !app.gameOwned(g.id) && !(app.gameOff && app.gameOff(g.id)));
     return `
       <section class="arc-hub">
         <header class="arc-hub-head">
@@ -220,6 +222,8 @@ const ArcHub = {
         </header>
         <div class="arc-hub-grid">
           ${games.map(g => {
+            /* 老師單獨把這個遊戲關掉了(設定 → 功能開關) */
+            if (app.gameOff && app.gameOff(g.id)) return this.maintCard(g);
             const own = app.gameOwned(g.id);
             const lk = own ? null : this.lock(g);
             const name = escapeHtml(g.name);
@@ -252,6 +256,27 @@ const ArcHub = {
           </article>
         </div>
       </section>`;
+  },
+
+  /* 維護中的遊戲:封面照樣看得到,蓋一層「維護中」,按鈕是灰的 */
+  maintCard(g) {
+    const name = escapeHtml(g.name);
+    return `
+      <article class="arc-game is-maint">
+        <div class="arc-game-cover" aria-label="${name}正在維護中">
+          ${g.cover()}
+          <span class="arc-game-maint">維護中</span>
+          <span class="arc-game-title">${name}</span>
+        </div>
+        <div class="arc-game-body">
+          <div class="arc-game-tags">${g.tags.map(t => `<span>${escapeHtml(t)}</span>`).join('')}</div>
+          <p>${escapeHtml(g.blurb)}</p>
+          <div class="arc-game-foot">
+            <span class="arc-game-prog">遊戲正在維護中,老師打開之後就能玩</span>
+            <button class="btn btn-accent" disabled>維護中</button>
+          </div>
+        </div>
+      </article>`;
   },
 
   open(id) {

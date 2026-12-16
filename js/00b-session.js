@@ -121,7 +121,8 @@ const Session = {
       skills: { ...SKILL_DEFAULTS },
       skillConsumed: {},
       territoryWeekly: { ...TERRITORY_WEEKLY_DEFAULTS },
-      arcade: { ...ARCADE_DEFAULTS }
+      arcade: { ...ARCADE_DEFAULTS },
+      features: { off: {} }
     };
     const { id } = await Cloud.createClass(
       state.user.uid, className, teacherName, blank
@@ -346,6 +347,7 @@ function applyBlobToState(blob) {
   state.territoryWeekly = blob.territoryWeekly || { ...TERRITORY_WEEKLY_DEFAULTS };
   state.attendanceAward = { ...ATTENDANCE_AWARD_DEFAULTS, ...(blob.attendanceAward || {}) };
   state.arcade = { ...ARCADE_DEFAULTS, ...(blob.arcade || {}) };
+  state.features = { off: { ...((blob.features || {}).off || {}) } };
   /* 遊戲大廳改成每個遊戲分開買:舊班的通行證換成每個遊戲各一件(下次儲存時寫回) */
   if (state.arcade.enabled && typeof ArcadeShop !== 'undefined') ArcadeShop.syncShelf(state.arcade);
   state.blockTasks = blob.blockTasks || [];
