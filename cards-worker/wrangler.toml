@@ -19,3 +19,8 @@ binding = "DB"
 database_name = "guardian-cards"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "migrations"
+
+# 卡圖與卡包資料（R2）。部署時如果還沒有這個 bucket，GitHub Actions 會先建一個。
+[[r2_buckets]]
+binding = "ART"
+bucket_name = "guardian-card-art"

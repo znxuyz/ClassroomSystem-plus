@@ -86,10 +86,15 @@ const mf = new Miniflare({
   modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
   compatibilityDate: '2026-07-01',
   d1Databases: ['DB'],
+  r2Buckets: ['ART'],
   bindings: { FIREBASE_PROJECTS: PROJECT, ALLOWED_ORIGINS: 'https://znxuyz.github.io', START: thisMonth, READY_PACKS: 'Y1-01' },
   outboundService: outbound
 });
 const db = await mf.getD1Database('DB');
+const art = await mf.getR2Bucket('ART');
+for (const k of ['001', '027', '027b', 'X', 'Xb']) await art.put(`art/Y1-01/${k}.webp`, 'img-' + k, { httpMetadata: { contentType: 'image/webp' } });
+await art.put('packs/Y1-01.json', JSON.stringify({ name: '生肖瑞獸', ver: 2, cards: {
+  '001': { tier: 'N', name: '靈鼠' }, '027': { tier: 'SSR', name: '天河競渡' }, X: { tier: 'H', name: '錯過的貓', zh: '秘密' } } }));
 const schema = readFileSync(here('../migrations/0001_init.sql'), 'utf8')
   .split('\n').filter(l => !l.trim().startsWith('--')).join('\n');
 for (const stmt of schema.split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(stmt).run();
@@ -236,4 +241,46 @@ test('老師入帳：只有導師拿得到，入帳過的不會再算一次', as
   assert.deepEqual(r.body.students, {});
   const st = await call('GET', '/v1/state?classId=c601', kid);
   assert.equal(st.body.balance, 50);
+});
+
+test('卡圖：一般卡登入就看得到，第二型態與隱藏卡要先擁有', async () => {
+  resetFs();
+  await db.prepare('DELETE FROM owned').run();
+  const tok = await token('kid-uid', 'kid@school.tw');
+  const get = async p => {
+    const r = await mf.dispatchFetch('http://cards.test' + p, { headers: { authorization: 'Bearer ' + tok, origin: 'https://znxuyz.github.io' } });
+    return { status: r.status, text: await r.text(), cc: r.headers.get('cache-control'), cors: r.headers.get('access-control-allow-origin') };
+  };
+  let r = await get('/v1/art/Y1-01/001');
+  assert.equal(r.status, 200); assert.equal(r.text, 'img-001');
+  assert.match(r.cc, /private/); assert.equal(r.cors, 'https://znxuyz.github.io');
+  assert.equal((await mf.dispatchFetch('http://cards.test/v1/art/Y1-01/001')).status, 401);
+  assert.equal((await get('/v1/art/Y1-01/001b')).status, 404);          // 普通卡沒有第二型態
+  assert.equal((await get('/v1/art/Y1-01/002')).status, 404);           // 圖還沒放上去
+  assert.equal((await get('/v1/art/Y1-01/027b?classId=c601')).status, 403);
+  assert.equal((await get('/v1/art/Y1-01/X?classId=c601')).status, 403);
+  assert.equal((await get('/v1/art/Y1-01/X')).status, 400);              // 沒說是哪一班
+  await db.prepare("INSERT INTO owned (ckey, sid, card, count, locked, first_at) VALUES (?, 's1', 'Y1-01-027', 1, 0, 0), (?, 's1', 'Y1-01-X', 1, 0, 0)")
+    .bind(PROJECT + '/c601', PROJECT + '/c601').run();
+  r = await get('/v1/art/Y1-01/027b?classId=c601');
+  assert.equal(r.status, 200); assert.equal(r.text, 'img-027b');
+  assert.equal((await get('/v1/art/Y1-01/Xb?classId=c601')).text, 'img-Xb');
+});
+
+test('卡包資料：隱藏卡的名字要擁有才給', async () => {
+  resetFs();
+  await db.prepare('DELETE FROM owned').run();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  let r = await call('GET', '/v1/pack/Y1-01?classId=c601', kid);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.name, '生肖瑞獸');
+  assert.equal(r.body.cards['001'].name, '靈鼠');
+  assert.equal(r.body.cards.X.name, '？？？');
+  assert.ok(!JSON.stringify(r.body).includes('錯過的貓'));
+  await db.prepare("INSERT INTO owned (ckey, sid, card, count, locked, first_at) VALUES (?, 's1', 'Y1-01-X', 1, 0, 0)")
+    .bind(PROJECT + '/c601').run();
+  r = await call('GET', '/v1/pack/Y1-01?classId=c601', kid);
+  assert.equal(r.body.cards.X.name, '錯過的貓');
+  r = await call('GET', '/v1/pack/Y1-02', kid);
+  assert.equal(r.status, 404);
 });

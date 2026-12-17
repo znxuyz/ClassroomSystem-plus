@@ -8,7 +8,8 @@ name: 卡牌伺服器
 
 on:
   push:
-    branches: [main]
+    # 開發分支也部署：伺服器跟網站分開，先部署伺服器不會影響學生正在用的網站
+    branches: [main, claude/elegant-babbage-witkwm]
     paths: ['cards-worker/**', '.github/workflows/deploy-cards.yml']
   pull_request:
     paths: ['cards-worker/**']
@@ -49,6 +50,15 @@ jobs:
         env:
           D1: ${{ secrets.CARDS_D1_ID }}
         run: sed -i "s/REPLACE_WITH_D1_DATABASE_ID/$D1/" wrangler.toml
+
+      - name: 建立放卡圖的 R2（已經有就略過）
+        if: steps.cfg.outputs.ready == '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if npx --yes wrangler@4 r2 bucket list | grep -q "guardian-card-art"; then echo "已經有了"
+          else npx --yes wrangler@4 r2 bucket create guardian-card-art; fi
 
       - name: 更新資料表
         if: steps.cfg.outputs.ready == '1'

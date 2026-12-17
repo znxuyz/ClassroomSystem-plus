@@ -9,10 +9,16 @@
      GET  /v1/state?classId=…          我的點數、開著的卡包、手上的卡、保底
      POST /v1/draw  {classId, pack, count}   抽 1 或 10 張
      POST /v1/teacher/ledger {classId, seqs}  老師：每位學生還沒入帳的加扣點
+     GET  /v1/pack/Y1-01?classId=…     卡包的卡名（隱藏卡的名字要先擁有才給）
+     GET  /v1/art/Y1-01/027[b]?classId=…&v=…   卡圖（第二型態與隱藏卡要先擁有）
+
+   卡圖與卡包資料放在 R2（binding ART）：
+     art/Y1-01/001.webp … 030.webp、027b.webp（第二型態）、X.webp、Xb.webp
+     packs/Y1-01.json
 ============================================ */
 import { verifyIdToken, AuthError } from './auth.js';
 import { getDoc, queryEq, FsError } from './firestore.js';
-import { openPacks } from './packs.js';
+import { openPacks, parseCard } from './packs.js';
 import { pullMany, cryptoRng } from './gacha.js';
 
 const IDENT_TTL = 6 * 3600 * 1000;
@@ -241,16 +247,91 @@ async function teacherLedger(req, env) {
   return { students };
 }
 
+/* ---------- 卡圖與卡包資料（R2） ----------
+   一般卡的正面：登入就看得到（抽卡動畫、圖鑑裡沒有的卡都要用到），
+   不必讀 Firestore，也不必知道是哪一班。
+   第二型態（b）與隱藏卡：要先擁有才給 —— 圖鑑裡沒抽到的隱藏卡只是一個問號。 */
+const DUAL = ['SSR', 'UR', 'H'];
+
+async function ownsCard(env, me, card) {
+  const r = await env.DB.prepare('SELECT count FROM owned WHERE ckey=? AND sid=? AND card=?')
+    .bind(me.ckey, me.sid, card).first();
+  return !!(r && r.count > 0);
+}
+
+async function fromR2(env, ctx, key, ver) {
+  if (!env.ART) return null;
+  /* Cloudflare 的快取在前面擋一層，同一張圖不必每次都讀 R2 */
+  const ck = new Request('https://guardian-cards.cache/' + key + '?v=' + encodeURIComponent(ver || ''));
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  let hit = cache ? await cache.match(ck) : null;
+  if (hit) return hit;
+  const obj = await env.ART.get(key);
+  if (!obj) return null;
+  const res = new Response(obj.body, { headers: {
+    'content-type': (obj.httpMetadata && obj.httpMetadata.contentType) || (key.endsWith('.json') ? 'application/json' : 'image/webp'),
+    'cache-control': 'public, max-age=2592000'
+  } });
+  if (cache) ctx.waitUntil(cache.put(ck, res.clone()).catch(() => {}));
+  return res;
+}
+
+async function art(req, env, ctx, m, h) {
+  const user = await login(req, env);
+  const [, pack, no, side] = m;
+  const card = `${pack}-${no}`;
+  const info = parseCard(card);
+  if (!info || (side && !DUAL.includes(info.tier))) throw new HttpError(404, 'no_art', '沒有這張圖');
+  const q = new URL(req.url).searchParams;
+  const secret = !!side || info.tier === 'H';
+  if (secret) {
+    const me = await whoInClass(env, user, checkClassId(q.get('classId')));
+    if (!(await ownsCard(env, me, card))) throw new HttpError(403, 'not_owned', '還沒有這張卡');
+  }
+  const r = await fromR2(env, ctx, `art/${pack}/${no}${side}.webp`, q.get('v'));
+  if (!r) throw new HttpError(404, 'no_art', '這張卡的圖還沒放上去');
+  return new Response(r.body, { headers: {
+    'content-type': r.headers.get('content-type'),
+    /* 只能存在學生自己的瀏覽器裡（private）：同一張圖一天內不會再來要 */
+    'cache-control': secret ? 'private, max-age=3600' : 'private, max-age=604800',
+    ...h
+  } });
+}
+
+async function packInfo(req, env, ctx, m) {
+  const user = await login(req, env);
+  const pack = m[1];
+  const r = await fromR2(env, ctx, `packs/${pack}.json`, new URL(req.url).searchParams.get('v') || '');
+  if (!r) throw new HttpError(404, 'no_pack', '這個卡包的資料還沒放上去');
+  const data = await r.json();
+  const cards = { ...(data.cards || {}) };
+  if (cards.X) {
+    const classId = new URL(req.url).searchParams.get('classId');
+    let own = false;
+    if (classId) {
+      const me = await whoInClass(env, user, checkClassId(classId));
+      own = await ownsCard(env, me, pack + '-X');
+    }
+    if (!own) cards.X = { tier: 'H', name: '？？？', zh: '抽到才知道是誰' };
+  }
+  return { code: pack, name: data.name || pack, style: data.style || '', dual: data.dual || '',
+    ver: data.ver || 1, cards };
+}
+
 export default {
   async fetch(req, env, ctx) {
     const h = cors(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const path = new URL(req.url).pathname;
     try {
-      let out;
+      let out, m;
       if (req.method === 'GET' && path === '/v1/state') out = await state(req, env, ctx);
       else if (req.method === 'POST' && path === '/v1/draw') out = await draw(req, env, cryptoRng);
       else if (req.method === 'POST' && path === '/v1/teacher/ledger') out = await teacherLedger(req, env);
+      else if (req.method === 'GET' && (m = /^\/v1\/art\/(Y[1-6]-(?:0[1-9]|1[0-2]))\/(\d{3}|X)(b?)$/.exec(path)))
+        return await art(req, env, ctx, m, h);
+      else if (req.method === 'GET' && (m = /^\/v1\/pack\/(Y[1-6]-(?:0[1-9]|1[0-2]))$/.exec(path)))
+        out = await packInfo(req, env, ctx, m);
       else if (path === '/' || path === '/v1') out = { ok: true, name: '守護獸學園卡牌收藏' };
       else throw new HttpError(404, 'not_found', '沒有這個功能');
       return json(out, 200, h);
