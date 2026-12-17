@@ -16,12 +16,12 @@ const ArcMeta = {
 
   blank() {
     return {
-      v: 2, seenIntro: false, seenControls: false, control: 'keyboard',
+      v: 2, seenIntro: false, seenControls: false, control: 'keyboard', hint: true, aimHint: true,
       dust: 0, dustTotal: 0, talents: [], achievements: [],
       runs: 0, bestFloor: 0, bestScore: 0, totalKills: 0,
       counts: {}, school: 'rune',
-      /* 爬塔(v2):tower.floor 是正在打的那一層;save 是最近一波開頭的存檔;
-         cp 是這一層第 5 波的存檔點。schools 是已經擁有的流派(第一個是自己選的起始流派)。
+      /* 爬塔(v2):tower.floor 是正在打的那一層;save 是最近一次的存檔(進戰鬥房、打完一間);
+         cp 是這一層第 5 間打完的存檔點。schools 是已經擁有的流派(第一個是自己選的起始流派)。
          train 是基礎修練的等級。schoolFloors:每個流派通關過幾層。 */
       tower: { floor: 1, save: null, cp: null },
       schools: [], train: {}, schoolFloors: {}, attempts: 0, cleared: 0
@@ -158,7 +158,7 @@ const ArcMeta = {
     return st;
   },
 
-  /* ---------- 存檔(引擎每一波開頭叫一次) ---------- */
+  /* ---------- 存檔(引擎每進一間戰鬥房、每打完一間叫一次) ---------- */
   saveTower(o) {
     const t = this.data.tower;
     t.save = o.save;
@@ -171,7 +171,7 @@ const ArcMeta = {
 
   /* ---------- 一層結束 ----------
      通關:通關獎勵 + 遺物換星塵(固定遺物 稀有度 × 4、可升級遺物 等級 × 5),塔往下一層;
-     力竭:每打完一波 3 星塵 + 樓層數,存檔退回第 5 波存檔點(沒有就整層重來)。
+     力竭:每打完一間 3 星塵 + 樓層數,存檔退回存檔點(第 5 間打完;沒有就整層重來)。
      guardian:這位學生已經是守護神獸 → 星塵 ×1.2 */
   settleFloor(run, guardian, o) {
     const d = this.data, t = d.tower;

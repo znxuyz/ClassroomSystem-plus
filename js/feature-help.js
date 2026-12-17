@@ -15,7 +15,8 @@
    說明若還停在預設值,就會變成錯的 —— 那比沒有說明更糟。
 ============================================ */
 
-function helpRuleSections(rules) {
+function helpRuleSections(rules, which) {
+  const forTeacher = which === 'teacher';
   const list = (rules && rules.length ? rules : DEFAULT_RULES);
   const plus = list.filter(r => r.points > 0);
   const minus = list.filter(r => r.points < 0);
@@ -56,7 +57,7 @@ function helpRuleSections(rules) {
         '<strong>繳交作業</strong>。準時繳交拿該項作業設定的分數,遲交拿一半(無條件捨去)。',
         '<strong>線上測驗答對</strong>。得分 = 答對題數 × 每題分數,每題幾分由老師在建立測驗時決定,寫在測驗卡片上。',
         '如果是<strong>搶答類</strong>的測驗(逐題搶答、整份前幾名),只有排進名次的人拿得到分,其他人答對也沒有分 —— 卡片上會寫明。',
-        '<strong>蜂巢戰紀不給個人積分</strong>。那裡的佔領分只用來搶地。'
+        { need: 'war', html: '<strong>蜂巢戰紀不給個人積分</strong>。那裡的佔領分只用來搶地。' }
       ].filter(Boolean)
     },
     {
@@ -72,15 +73,15 @@ function helpRuleSections(rules) {
             '<div class="help-way"><b>繳交作業</b>準時繳交拿該項作業的分數,遲交拿一半(無條件捨去)</div>' +
             '<div class="help-way"><b>測驗答對</b>答對題數 × 每題分數;搶答類要排進名次才有</div>' +
           '</div>',
-        '<strong>蜂巢戰紀不會增加經驗。</strong>那裡答對拿到的是佔領分,只用來搶地,' +
-          '跟守護獸和商店都沒有關係。',
+        { need: 'war', html: '<strong>蜂巢戰紀不會增加經驗。</strong>那裡答對拿到的是佔領分,只用來搶地,' +
+          '跟守護獸和商店都沒有關係。' },
         '<strong>被扣分不會減少經驗。</strong>扣分只扣可用積分,' +
           '所以守護獸<strong>只會前進、不會退化</strong>,換獎品也一樣。',
         '經驗累積到門檻就進化:' + `<div class="help-rules">${stages}</div>`,
-        '進化不只是外觀變化 —— <strong>技能會跟著變強</strong>。' +
+        { need: 'skills', html: '進化不只是外觀變化 —— <strong>技能會跟著變強</strong>。' +
           '去兌換分頁買一顆<strong>技能果實</strong>就學得會,一個技能買一次就永久擁有;' +
-          '買了之後每進化一階,同一個技能就更強(例如猛擊從佔領分 ×2 變成 ×3)。' +
-          '技能次數<strong>每週一 00:00 回滿</strong>,用完就要等下週。',
+          '買了之後每進化一階,同一個技能就更強(例如同一個技能,幼獸用是 ×2,守護神獸用就是 ×3)。' +
+          '技能次數<strong>每週一 00:00 回滿</strong>,用完就要等下週。' },
         '守護獸的<strong>心情</strong>看的是「多久沒被加分」:超過 3 天會微恙、' +
           '超過 7 天會生病。被加分就會恢復。'
       ]
@@ -88,28 +89,42 @@ function helpRuleSections(rules) {
     {
       icon: '✦',
       title: '守護獸技能',
-      items: skillsOnForHelp() ? [
+      need: 'skills',
+      /* 老師端不管有沒有開都看得到整份(原本放在「設定 → 遊戲設定」的說明也搬來這裡);
+         學生端要老師開了技能才有這一段 */
+      items: [
+        forTeacher
+          ? (skillsOnForHelp()
+              ? '這個班<strong>已啟用</strong>守護獸技能。'
+              : '這個班<strong>還沒啟用</strong>守護獸技能,學生端看不到技能與果實,也看不到這一段說明。') +
+            '開關、幾週刷新一次、上架果實在<strong>設定 → 遊戲設定</strong>;' +
+            '各領域的果實要不要開放在<strong>設定 → 功能開關</strong>。'
+          : '',
         '技能要<strong>去兌換分頁買「技能果實」</strong>才學得會,' +
           '一個技能<strong>買一次就永久擁有</strong>。',
         '買了之後,<strong>守護獸每進化一階,同一個技能就更強</strong> ——' +
           '所以進化不只是外觀變化,而是真的會讓你更強。',
         '每個技能有<strong>次數</strong>限制,<strong>每週一 00:00 回滿</strong>。' +
           '用完就要等下週,所以留在關鍵時刻用比較划算。',
-        '目前的技能與各階段效果:' + skillTableForHelp(),
-        '<strong>🌱 成長</strong>比較特別:它在<strong>守護獸</strong>這一頁按「發動」,' +
-          '接下來 <strong>24 小時</strong>內拿到的分數,算進化經驗時會變多。' +
-          '<strong>可用積分不變</strong>,所以不影響兌換,也不影響排行榜。' +
-          '是 24 小時而不是一整週 —— 挑一個會拿比較多分的日子用,' +
-          '例如今天有蜂巢戰紀,或明天要考試。',
+        forTeacher
+          ? '<strong>養獸的動力會延續下去</strong>:進化完技能還會更強,所以不是進化完就沒事做;' +
+            '次數定期歸零、用完就沒,所以強技能不會讓差距滾雪球。' +
+            '每一次使用都在伺服器留下紀錄,<strong>次數與強度都由安全規則把關</strong>,改前端沒有用。'
+          : '',
+        (forTeacher ? '各技能每一階的效果與果實售價:' : '目前的技能與各階段效果:') +
+          skillTableForHelp(which),
+        { need: 'fruit:pet', html: '<strong>🌱 成長</strong>比較特別:它在<strong>守護獸</strong>這一頁按「發動」,' +
+            '接下來 <strong>24 小時</strong>內拿到的分數,算進化經驗時會變多。' +
+            '<strong>可用積分不變</strong>,所以不影響兌換,也不影響排行榜。' +
+            '是 24 小時而不是一整週 —— 挑一個會拿比較多分的日子用,' +
+            '例如今天有蜂巢戰紀,或明天要考試。' },
         '<strong>靈卵階段一個技能都不能用</strong> —— 先把守護獸養到幼獸(15 分)再說。'
-      ] : [
-        '老師還沒開啟這個功能。開啟之後,你可以用積分在兌換分頁買「技能果實」,' +
-          '學會之後守護獸每進化一階,技能就會更強。'
       ]
     },
     {
       icon: '⬡',
       title: '蜂巢戰紀的計分規則',
+      need: 'war',
       items: [
         '題目難度決定答對可得的<strong>佔領分</strong>:' + `<div class="help-rules">${diff}</div>`,
         tc && pen > 0
@@ -175,8 +190,8 @@ const HELP = {
         '守護獸下面那一條「<strong>這禮拜拿到</strong>」是你這一週的淨得分,' +
           '七根小柱子是每天各拿了幾分(紅色是被扣分的那天),下面還會和上禮拜比。' +
           '一週從星期一算起。',
-        '進化不只是外觀變化 —— <strong>你的技能會跟著一起變強</strong>。' +
-          '同一個技能,幼獸用是 ×2,守護神獸用就是 ×3。',
+        { need: 'skills', html: '進化不只是外觀變化 —— <strong>你的技能會跟著一起變強</strong>。' +
+          '同一個技能,幼獸用是 ×2,守護神獸用就是 ×3。' },
         '守護獸的<strong>心情</strong>看的是「多久沒被加分」:超過 3 天會微恙、超過 7 天會生病。' +
           '被加分就會恢復。',
         '第一次進來如果還沒有守護獸,可以自己挑一隻。',
@@ -189,6 +204,7 @@ const HELP = {
     {
       icon: '⬚',
       title: '積木冒險',
+      need: 'blocks',
       items: [
         '老師開放題目時,左邊選單的「挑戰」底下才會出現「積木冒險」。'
         + '題目會寫清楚「要做出什麼功能」,' +
@@ -237,12 +253,12 @@ const HELP = {
           '但換提示永遠比放棄好 —— 星星隨時可以再挑戰拿回來,分數也不會少。',
         '星星除了解關卡,<strong>在兌換商店裡也能當錢用</strong>' +
           '(獎品上寫了星星價的那些)。',
-        '買了技能果實的話,做題目的時候可以用:<br>' +
+        { need: 'fruit:blocks', html: '買了技能果實的話,做題目的時候可以用:<br>' +
           '<strong>🔍 偵錯</strong> — 這一題看提示不扣星,卡住就別硬撐。<br>' +
           '<strong>🧰 工具箱</strong> — 這一題第三顆星的積木上限放寬幾塊。<br>' +
           '<strong>🔓 開路</strong> — 沒過也先把下一關開起來,卡住的那關隨時回來補。<br>' +
           '<strong>🔬 放大鏡</strong> — 檢查沒過時按,把<strong>每一步攤開</strong>對照 ——' +
-          '有時候錯的是一個規律(每次都少 1、順序反了),只看一步看不出來。'
+          '有時候錯的是一個規律(每次都少 1、順序反了),只看一步看不出來。' }
       ]
     },
     {
@@ -270,7 +286,7 @@ const HELP = {
         '<strong>選項的順序每個人都不一樣</strong>,而且同一題你看到的順序固定不變 ——' +
           '所以「那題選 B」這種話沒有用,但也不會答到一半選項跳掉。',
         '成績公布後,卡片上會顯示你答對幾題、每一題的 ✓ ✗,逐題搶答還會標出那一題你是第幾個答對的。<strong>但看不到正確答案</strong>。',
-        '買了技能果實的話,測驗卡片上會出現技能按鈕:<br>' +
+        { need: 'fruit:quiz', html: '買了技能果實的話,測驗卡片上會出現技能按鈕:<br>' +
           '<strong>📘 專注</strong> — 這份測驗的得分變好幾倍。<br>' +
           '<strong>🧷 保險</strong> — 搶分類測驗沒搶進名次時,照答對題數算的分數還是拿得到。<br>' +
           '<strong>🎀 送分</strong> — 這份直接多算一題答對。<br>' +
@@ -278,12 +294,13 @@ const HELP = {
           '最少會留兩個選項,而且畫掉的那幾個<strong>不會因為重新整理就換一組</strong>。<br>' +
           '<strong>🔁 重來</strong> — 交卷之後、成績公布之前,挑幾題重答。' +
           '<strong>只會取比較好的那一次</strong>,改完反而錯了就算原本那次,所以放心用。<br>' +
-          '技能要<strong>在成績公布前</strong>用,用了就不能收回。'
+          '技能要<strong>在成績公布前</strong>用,用了就不能收回。' }
       ]
     },
     {
       icon: '🎁',
       title: '兌換商店',
+      need: 'shop|room',
       items: [
         '用<strong>可用積分</strong>換老師上架的獎品。',
         '有些獎品也收<strong>星星</strong>(積木冒險拿到的那些)。' +
@@ -297,17 +314,18 @@ const HELP = {
           '家具馬上可以擺進房間。點數會自動扣掉。',
         '老師自己上架的<strong>實體獎品</strong>(鉛筆、免寫作業…)要等老師交給你,按了之後請等老師處理。',
         '點數不夠、獎品兌完、或已經送出申請的,按鈕會變灰色。',
-        '架上如果有<strong>技能果實</strong>,那是用來學技能的 ——' +
+        { need: 'skills', html: '架上如果有<strong>技能果實</strong>,那是用來學技能的 ——' +
           '一個技能買一次就永久擁有,卡片上會寫出守護獸各階段的效果。' +
-          '已經買過的會標「已擁有」。',
-        '學會<strong>🏷️ 議價</strong>之後,兌換時會問你要不要用 —— 用了那一次就打折。' +
+          '已經買過的會標「已擁有」。' },
+        { need: 'fruit:shop', html: '學會<strong>🏷️ 議價</strong>之後,兌換時會問你要不要用 —— 用了那一次就打折。' +
           '(技能果實本身不給打折,用星星付也不打折 —— 星星的數字小,' +
-          '打完折常常和原價一樣。)'
+          '打完折常常和原價一樣。)' }
       ]
     },
     {
       icon: '⬡',
       title: '蜂巢戰紀',
+      need: 'war',
       items: [
         '老師分好組、開始遊戲之後,左邊選單才會出現「蜂巢戰紀」。',
         '點地圖上<strong>亮起來(會呼吸)</strong>的格子就能攻擊 —— 只有自己領地旁邊的格子打得到。',
@@ -327,14 +345,14 @@ const HELP = {
           '(學會 <strong>🌙 夜襲</strong>的人可以破例打幾格。)',
         '老師如果開了<strong>嚴格作答</strong>,點開題目會進入全螢幕,' +
           '<strong>離開全螢幕或切到別的分頁,這一題就作廢</strong>。點開之前會先提醒你。',
-        '學會技能的話,蜂巢戰紀畫面<strong>底部的技能列</strong>會列出來,現在能用的會亮起來:<br>' +
+        { need: 'fruit:war', html: '學會技能的話,蜂巢戰紀畫面<strong>底部的技能列</strong>會列出來,現在能用的會亮起來:<br>' +
           '<strong>⚔️ 猛擊</strong> — 開題前按,這一題答對的佔領分變好幾倍。<br>' +
           '<strong>🛡️ 護盾</strong> — 答錯之後在提示框裡按,擋掉那一次的倒扣。<br>' +
           '<strong>🌀 靜心</strong> — 被罰等待時按,立刻就能再出手。<br>' +
           '<strong>✋ 巧手</strong> — 攻打時按,這一次可以多換幾題。<br>' +
           '<strong>⏱️ 加時</strong> — 作答中按,這一題多幾秒。' +
           '(做成作答中才按是故意的:倒數跳出來你才知道夠不夠用。)<br>' +
-          '<strong>🌙 夜襲</strong> — 休息時間按,可以再打幾格。',
+          '<strong>🌙 夜襲</strong> — 休息時間按,可以再打幾格。' },
         '每個選項的<strong>順序每次都不一樣</strong> —— 所以「那題選 B」這種話沒有用,' +
           '要真的看懂題目才答得對。',
         '找不到自己的領地?按上面的<strong>「回到我的領地」</strong>。地圖可以用 ＋ － 縮放,按「整張」看全貌。',
@@ -343,16 +361,29 @@ const HELP = {
       ]
     },
     {
+      icon: '🎮',
+      title: '遊戲大廳',
+      need: 'arcade',
+      items: [
+        '選單上的<strong>遊戲大廳</strong>點進去就能選遊戲。每個遊戲<strong>分開開啟</strong>:' +
+          '用可用積分兌換一次就永久開啟,點數自動扣掉,不用等老師。價錢是 0 的遊戲直接就能玩。',
+        '遊戲的結果<strong>不會影響</strong>積分、守護獸經驗和兌換,放心玩。',
+        '遊戲封面寫著「維護中」,是老師暫時把它關掉了 ——' +
+          '<strong>開過的遊戲不會不見</strong>,老師打開之後就能接著玩。',
+        '每個遊戲裡面有自己的玩法說明。'
+      ]
+    },
+    {
       icon: '?',
       title: '遇到問題',
       items: [
         '<strong>看不到測驗或蜂巢戰紀</strong> — 老師還沒開放,或蜂巢戰紀還沒分組。',
         '<strong>積分沒有增加</strong> — 測驗要等老師結算,或等統一結算時間到。',
-        '<strong>技能按下去說用不了</strong> — 可能是這週的次數用完了、守護獸還不夠強,' +
-          '或是老師那邊的技能表還沒更新(請老師開一下系統)。',
-        '<strong>買了果實卻不能用</strong> — 看一下守護獸是第幾階。' +
-          '靈卵一個技能都不能用,有些技能要成獸或守護神獸才解鎖。',
-        '<strong>技能次數什麼時候回來</strong> — 每週一 00:00。房間裡那台電腦上會寫還有幾天。',
+        { need: 'skills', html: '<strong>技能按下去說用不了</strong> — 可能是這週的次數用完了、守護獸還不夠強,' +
+          '或是老師那邊的技能表還沒更新(請老師開一下系統)。' },
+        { need: 'skills', html: '<strong>買了果實卻不能用</strong> — 看一下守護獸是第幾階。' +
+          '靈卵一個技能都不能用,有些技能要成獸或守護神獸才解鎖。' },
+        { need: 'skills', html: '<strong>技能次數什麼時候回來</strong> — 每週一 00:00。房間裡那台電腦上會寫還有幾天。' },
         '<strong>畫面怪怪的</strong> — 先按右上角「重新整理」;還是不行就告訴老師。',
         '<strong>我的資料誰看得到</strong> — 同學只看得到你的名字、經驗、守護獸和星星;' +
           '扣分原因、測驗成績只有你和老師看得到。詳細在 <a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>。'
@@ -628,6 +659,33 @@ const HELP = {
       ]
     },
     {
+      icon: '⚙',
+      title: '功能開關',
+      items: [
+        '在<strong>設定 → 功能開關</strong>,可以分別開關<strong>蜂巢戰紀、積木冒險、商店、家具、' +
+          '遊戲大廳</strong>,以及遊戲大廳裡的<strong>每一個遊戲</strong>。預設全部開著,只影響這一個班。',
+        '關掉的功能,學生選單上<strong>還看得到</strong>,點進去是「正在維護中」的圖。' +
+          '再打開就恢復,學生買過的東西不會不見。',
+        '有技能果實的領域(蜂巢戰紀、測驗、積木冒險、商店、守護獸)<strong>各有一個果實開關</strong>。' +
+          '關掉的領域,學生買不到那一區的果實,已經學會的技能在那一區也暫時用不了。',
+        '<strong>使用說明也跟著開關走</strong>:學生只看得到有開的功能的說明;' +
+          '老師這邊不管開沒開,全部都看得到。想確認學生看到什麼,切到上面的「學生端」。'
+      ]
+    },
+    {
+      icon: '🎮',
+      title: '遊戲大廳',
+      items: [
+        '開關在<strong>設定 → 功能開關</strong>:可以整個遊戲大廳開或關,也可以單獨關某一個遊戲。' +
+          '關掉的時候學生仍看得到,點進去是「維護中」。',
+        '每個遊戲的<strong>開啟價</strong>在同一頁下面那張卡調整,0 就是免費。' +
+          '學生兌換時自動扣可用積分、自動開啟,不用你處理。',
+        '遊戲的結果<strong>不會回頭影響</strong>積分、守護獸經驗和兌換。',
+        '想自己試玩:用<strong>學生模擬</strong>選一位學生,進遊戲大廳按「老師試玩(預覽限定)」。' +
+          '試玩的存檔只留在這台電腦。'
+      ]
+    },
+    {
       icon: '⌸',
       title: '學生模擬模式',
       items: [
@@ -699,26 +757,89 @@ function skillsOnForHelp() {
   return !!SkillEngine.cfg(cfg).enabled;
 }
 
-/* 四階效果表。寫死一份文件會跟程式脫節,所以直接從 PET_SKILLS 產生。 */
-function skillTableForHelp() {
+/* 四階效果表。寫死一份文件會跟程式脫節,所以直接從 PET_SKILLS 產生。
+   老師端:每一個技能都列,名字下面多寫果實售價(原本在「設定 → 遊戲設定」那張表裡)。
+   學生端:只列果實有開放的領域,關掉的那幾個不要教。 */
+function skillTableForHelp(which) {
   if (typeof PET_SKILLS === 'undefined') return '';
+  const forTeacher = which === 'teacher';
+  const cfg = helpSkillsCfg();
+  const list = forTeacher ? PET_SKILLS
+    : PET_SKILLS.filter(sk => helpFeatureOn('fruit:' + sk.area, 'student'));
+  if (!list.length) return '';
   return `
     <div class="help-skill-table">
       <div class="help-skill-row is-head">
         <span>技能</span>
         ${STAGE_NAMES.map(n => `<span>${n}</span>`).join('')}
       </div>
-      ${groupByArea(PET_SKILLS, sk => sk.area).map(g => `
-        <div class="help-skill-group">${g.info.icon} ${escapeHtml(g.info.name)}</div>
+      ${groupByArea(list, sk => sk.area).map(g => `
+        <div class="help-skill-group">${g.info.icon} ${escapeHtml(g.info.name)}${
+          forTeacher && !SkillEngine.areaOn(cfg, g.area) ? '(果實關閉中)' : ''}</div>
         ${g.items.map(sk => `
         <div class="help-skill-row">
           <span class="help-skill-name">${sk.icon} ${escapeHtml(sk.name)}
-            <small>${escapeHtml(sk.short || '')}</small></span>
+            <small>${escapeHtml(sk.short || '')}${
+              forTeacher ? ` · 果實 ${Number(sk.price) || 0} 點` : ''}</small></span>
           ${sk.levels.map(lv => `<span class="${lv.n > 0 ? '' : 'is-off'}">${
             lv.n > 0 ? escapeHtml(lv.text).replace(',每週 ', '<br>每週 ') : '—'
           }</span>`).join('')}
         </div>`).join('')}`).join('')}
     </div>`;
+}
+
+/* ============================================
+   說明跟著功能開關走
+   ────────────────────────────────────────────
+   老師端:不管開沒開都看得到全部說明(要先看懂才決定要不要開)。
+   學生端:功能有開才看得到那一段 —— 不然會教到一個點進去只看到「維護中」的東西。
+
+   段落或單一條目可以標 need:
+     'war' / 'blocks' / 'shop' / 'room'  整個功能
+     'arcade'                            遊戲大廳
+     'skills'                            守護獸技能(總開關)
+     'fruit:<領域>'                      技能開著、那個領域的果實開著,功能本身也開著
+     'a|b'                               任一個開著就算
+============================================ */
+function helpSkillsCfg() {
+  return (typeof StudentApp !== 'undefined' && StudentApp.classSkills)
+    || (typeof state !== 'undefined' && state.skills) || null;
+}
+
+function helpFeatureOn(need, which) {
+  if (!need || which === 'teacher') return true;
+  return String(need).split('|').some(n => {
+    const stu = typeof StudentApp !== 'undefined' ? StudentApp : {};
+    const st = typeof state !== 'undefined' ? state : {};
+    if (n === 'skills') return skillsOnForHelp();
+    if (n.indexOf('fruit:') === 0) {
+      /* 果實要開著,那個功能本身也要開著(蜂巢戰紀關了,猛擊也不用教) */
+      const area = n.slice(6);
+      return skillsOnForHelp() && typeof SkillEngine !== 'undefined' &&
+        SkillEngine.areaOn(helpSkillsCfg(), area) &&
+        (['war', 'blocks', 'shop'].indexOf(area) < 0 || helpFeatureOn(area, which));
+    }
+    if (n === 'arcade') {
+      const a = stu.arcadeCfg || st.arcade || null;
+      return !!(a && a.enabled);
+    }
+    const f = stu.featureCfg || st.features || null;
+    return !(f && f.off && f.off[n]);
+  });
+}
+
+/* 把段落裡標了 need 的條目換成字串(或空字串),整段標了 need 的直接拿掉 */
+function helpResolve(list, which) {
+  return list
+    .filter(sec => helpFeatureOn(sec.need, which))
+    .map(sec => ({
+      ...sec,
+      items: sec.items
+        .map(i => (i && typeof i === 'object')
+          ? (helpFeatureOn(i.need, which) ? i.html : '')
+          : i)
+        .filter(Boolean)
+    }));
 }
 
 /* ============================================
@@ -743,6 +864,7 @@ const HELP_GROUPS = {
     { key: 'war',    icon: '⬡',  name: '蜂巢戰紀', titles: ['蜂巢戰紀', '蜂巢戰紀的計分規則'] },
     { key: 'blocks', icon: '⬚',  name: '積木冒險', titles: ['積木冒險'] },
     { key: 'rank',   icon: '🏆', name: '排行榜', titles: ['排行榜'] },
+    { key: 'arcade', icon: '🎮', name: '遊戲大廳', titles: ['遊戲大廳'] },
     { key: 'help',   icon: '?',  name: '問題',   titles: ['遇到問題'] }
   ],
   teacher: [
@@ -755,6 +877,8 @@ const HELP_GROUPS = {
       titles: ['蜂巢戰紀', '蜂巢戰紀的計分規則', '蜂巢戰紀的畫面'] },
     { key: 'blocks', icon: '⬚',  name: '積木冒險', titles: ['積木冒險(micro:bit)'] },
     { key: 'shop',   icon: '🎁', name: '商店',     titles: ['獎品商店'] },
+    { key: 'arcade', icon: '🎮', name: '遊戲大廳', titles: ['遊戲大廳'] },
+    { key: 'toggle', icon: '⚙',  name: '功能開關', titles: ['功能開關'] },
     { key: 'class',  icon: '☰',  name: '班級管理', titles: ['班級管理與課堂工具'] },
     { key: 'data',   icon: '◫',  name: '數據報表', titles: ['數據與報表'] },
     { key: 'preview', icon: '⌸', name: '學生模擬', titles: ['學生模擬模式'] },
@@ -765,8 +889,7 @@ const HELP_GROUPS = {
 function renderHelpFull(which, rules) {
   const news = typeof AppInfo !== 'undefined' ? AppInfo.helpSections(which) : [];
   if (news.length) AppInfo.markSeen();
-  const all = [...news, ...helpRuleSections(rules), ...HELP[which]]
-    .map(sec => ({ ...sec, items: sec.items.filter(Boolean) }))
+  const all = helpResolve([...news, ...helpRuleSections(rules, which), ...HELP[which]], which)
     .filter(sec => sec.items.length > 0);
 
   /* 段落順序照分類裡 titles 的順序排,而不是照 all 的原始順序 ——

@@ -198,24 +198,7 @@ function skillBoardHtml() {
   const needStar = state.shopItems.filter(i =>
     SkillEngine.isFruit(i.id) && i.starPrice === undefined).length;
 
-  /* 四階效果總表:一眼看完哪一階能用什麼、多強。
-     照領域分段 —— 十八個技能平鋪的話,老師要找「測驗那幾個」
-     得一行一行讀。分段用的順序和商店同一份(SKILL_AREA_ORDER)。 */
-  const rows = groupByArea(PET_SKILLS, sk => sk.area).map(g => `
-    <tr class="skill-tb-group">
-      <td colspan="6">${g.info.icon} ${escapeHtml(g.info.name)}</td>
-    </tr>
-    ${g.items.map(sk => `
-    <tr>
-      <td class="skill-tb-name">${skillIconHtml(sk, 26)} ${escapeHtml(sk.name)}
-        <small>${escapeHtml(sk.short || '')}</small></td>
-      ${sk.levels.map(lv => `
-        <td class="${lv.n > 0 ? '' : 'skill-tb-off'}">
-          ${lv.n > 0 ? escapeHtml(lv.text).replace(',每週', '<br>每週') : '—'}
-        </td>`).join('')}
-      <td class="skill-tb-price">${sk.price} 點</td>
-    </tr>`).join('')}`).join('');
-
+  /* 四階效果總表搬到「使用說明 → 守護獸技能」(skillTableForHelp),這裡只留設定 */
   const counts = [0, 1, 2, 3].map(i =>
     state.students.filter(s => PetEngine.getStage(s.totalPoints || 0) === i).length);
 
@@ -271,25 +254,13 @@ function skillBoardHtml() {
     </div>
 
     <div class="quiz-mode-hint">
-      技能要<strong>去商店買「技能果實」</strong>才學得會,一個技能買一次就永久擁有;
-      買了之後<strong>守護獸每進化一階,同一個技能就更強</strong> ——
-      所以養獸的動力會延續下去,而不是進化完就沒事做。<br>
-      次數<strong>每週一 00:00 歸零</strong>,用完就沒,所以強技能不會讓差距滾雪球。
-      每一次使用都在伺服器留下紀錄,次數與強度都由安全規則把關,改前端沒有用。
-      ${c.enabled ? '' : '<strong>目前是關閉狀態,學生端完全看不到技能與果實。</strong>'}
+      ${c.enabled ? '' : '<strong>目前是關閉狀態,學生端看不到技能與果實。</strong>'}
+      技能怎麼運作、每一階的效果和果實售價,都寫在「使用說明 → 守護獸技能」。
+      各領域的技能果實要不要開放,在「設定 → 功能開關」。
     </div>
 
-    <div class="skill-table-wrap">
-      <table class="skill-table">
-        <thead>
-          <tr>
-            <th>技能</th>
-            ${STAGE_NAMES.map((n, i) => `<th>${n}<small>${counts[i]} 人</small></th>`).join('')}
-            <th>果實售價</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
+    <div class="skill-stage-meta" style="margin:8px 0;white-space:normal;">
+      目前各階人數:${STAGE_NAMES.map((n, i) => `${escapeHtml(n)} ${counts[i]} 人`).join(' · ')}
     </div>
 
     ${SkillAdmin.on() ? `

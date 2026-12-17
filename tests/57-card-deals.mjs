@@ -48,7 +48,7 @@ await page.evaluate(() => {
   window.__confirmText = '';
   window.confirm = t => { window.__confirmText = t; return true; };
   showApp();
-  navGoItem('settings', 'settings', 'setGame');
+  navGoItem('settings', 'settings', 'setFeature');
 });
 await page.waitForTimeout(600);
 

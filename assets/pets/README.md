@@ -14,7 +14,7 @@
 2. `js/01-constants.js` 的 `PET_SPECIES` 加一行(`series` 指定系列)。
 3. 原圖搬到 `art/pets/` 留存。
 
-prompt 與檔名:[`docs/守護獸生成prompt.md`](../../docs/守護獸生成prompt.md)。
+prompt 與檔名:[`docs/美術prompt/守護獸生成prompt.md`](../../docs/美術prompt/守護獸生成prompt.md)。
 
 ## 目前有的守護獸(120 隻)
 

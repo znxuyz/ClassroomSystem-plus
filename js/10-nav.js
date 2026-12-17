@@ -46,7 +46,7 @@ function renderActiveView() {
 const SETTINGS_SUBTITLES = {
   setClass: '班級名稱、老師稱呼、學生名單',
   setGame:  '守護獸技能的開關與刷新',
-  setFeature: '每個功能開放或維護中',
+  setFeature: '各功能、遊戲大廳與每個遊戲的開關',
   setData:  '備份、還原、用量與封存',
   setLook:  '配色主題與 AI 助手'
 };

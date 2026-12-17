@@ -1,7 +1,7 @@
 /* ============================================
    遊戲大廳 —— 學生端的一頁 + 進出遊戲
    ────────────────────────────────────────────
-   · 老師在「設定 → 遊戲設定」打開這個班的遊戲大廳,並替**每一個遊戲**
+   · 老師在「設定 → 功能開關」打開這個班的遊戲大廳,並替**每一個遊戲**
      各訂一個價錢(state.arcade.prices,跟著公開名冊傳到學生端)。
      沒打開的班,學生端選單上仍有這一格,點進去是「正在維護中」;
      單一遊戲也可以在「設定 → 功能開關」關掉(state.arcade.off)。
@@ -75,13 +75,8 @@ function renderArcadeSettings() {
     ArcadeShop.syncShelf(c);
     save();
   }
+  /* 開關(整個大廳、每一個遊戲)都在上面的「功能開關」裡,這裡只訂價錢 */
   box.innerHTML = `
-    <div class="tg-live-row">
-      <label class="tg-live-check">
-        <input type="checkbox" id="arcEnabled" ${c.enabled ? 'checked' : ''} onchange="applyArcadeSettings()" />
-        在這個班開啟遊戲大廳
-      </label>
-    </div>
     <div class="rules-editor">
       ${games.map(g => `
         <div class="tg-live-row">
@@ -92,16 +87,14 @@ function renderArcadeSettings() {
         </div>${g.settingsHtml ? g.settingsHtml(c) : ''}`).join('')}
     </div>
     <div class="quiz-mode-hint">
-      只影響<strong>這一個班</strong>,其他班看不到 —— 可以先在自己的測試班試玩。
-      學生進遊戲大廳就能看到全部遊戲,<strong>每個遊戲分開</strong>用可用積分兌換一次就永久開啟(自動扣點,不用按確認)。
-      <strong>遊戲的結果不會影響積分、守護獸經驗或兌換。</strong>
-      ${c.enabled ? '' : '<strong>目前是關閉狀態,學生端的遊戲大廳會顯示「正在維護中」。</strong>'}
-      <br>老師想自己玩:左側「學生模擬」選一位學生,就能從他的畫面進去(存檔只留在這台電腦)。
+      學生<strong>每個遊戲分開</strong>用可用積分兌換一次就永久開啟(自動扣點,不用按確認)。
+      ${c.enabled ? '' : '<strong>遊戲大廳目前關著,學生端會顯示「正在維護中」;要開放請打開上面的「遊戲大廳」。</strong>'}
+      怎麼玩、老師怎麼試玩,寫在「使用說明 → 遊戲大廳」。
     </div>`;
 }
 
 function applyArcadeSettings() {
-  const enabled = document.getElementById('arcEnabled').checked;
+  const enabled = !!(state.arcade && state.arcade.enabled);   // 開關在「功能開關」,這裡只改價錢
   const prices = { ...((state.arcade || {}).prices || {}) };
   document.querySelectorAll('#arcadeBoard .arc-price-input').forEach(el => {
     prices[el.dataset.game] = Math.max(0, Math.min(9999, parseInt(el.value, 10) || 0));
@@ -112,7 +105,7 @@ function applyArcadeSettings() {
   save();
   renderArcadeSettings();
   if (typeof renderFeatureToggles === 'function') renderFeatureToggles();
-  toast(enabled ? '遊戲大廳已開啟' : '遊戲大廳已關閉');
+  toast('遊戲的開啟價已更新');
 }
 
 /* ---------- 學生端 ---------- */
@@ -164,6 +157,7 @@ Object.assign(StudentApp, {
         if (e.key !== 'Escape' || this.tab !== 'arcade' || ArcGame.running) return;
         if (ArcLobby.ctrlHelp) ArcLobby.closeCtrlHelp();
         else if (ArcLobby.prep) ArcLobby.closePrep();
+        else if (ArcLobby.codex) ArcLobby.closeCodex();
         else if (ArcLobby.railOpen) ArcLobby.toggleRail();
       };
       document.addEventListener('keydown', this._arcEsc);
@@ -296,7 +290,7 @@ const ArcHub = {
     if (lk.short > 0) return;
     const itemId = ArcadeShop.itemId(id);
     if (!(StudentApp.shopItems || []).some(i => i.id === itemId && i.active)) {
-      toast('這個遊戲還沒上架,請老師在「遊戲設定」按一下儲存');
+      toast('這個遊戲還沒上架,請老師到「設定 → 功能開關」看一下遊戲大廳');
       return;
     }
     StudentApp.buy(itemId, 'point');    // 確認框、扣點、送出都走一般兌換
@@ -361,6 +355,7 @@ const ArcLobby = {
 
   openPrep(k) {
     if (!this.prep) { this.schoolView = null; this.talSel = null; }   // 每次打開都從「現在用的」看起
+    this.codex = null;
     this.prep = k || this.prep || 'school';
     this.redraw();
   },
@@ -377,7 +372,7 @@ const ArcLobby = {
     const tmp = document.createElement('div');
     tmp.innerHTML = this.pageHtml();
     const pick = (root, sel) => [...root.children].find(el => el.matches(sel));
-    ['.arc-home-head', '.arc-home-prep-btn'].forEach(sel => {
+    ['.arc-home-head', '.arc-home-prep-btn', '.arc-home-codex-btn'].forEach(sel => {
       const a = pick(home, sel), b = pick(tmp, sel);
       if (a && b) a.replaceWith(b);
     });
@@ -386,8 +381,9 @@ const ArcLobby = {
       oldM.replaceWith(newM);   // 備戰視窗 ↔ 操作說明:整個換掉(外框點一下要關的是不同的東西)
     } else if (oldM && newM) {
       const a = oldM.querySelector('.arc-home-prep'), b = newM.querySelector('.arc-home-prep');
-      const body = oldM.querySelector('.arc-home-prep-body');
-      const sameTab = body && body.classList.contains('is-' + this.prep);
+      const body = oldM.querySelector('.arc-home-prep-body'), nbody = newM.querySelector('.arc-home-prep-body');
+      const sameTab = body && (body.dataset.key ? !!nbody && body.dataset.key === nbody.dataset.key
+                                                 : body.classList.contains('is-' + this.prep));
       const top = body ? body.scrollTop : 0;
       a.innerHTML = b.innerHTML;
       if (sameTab) { const nb = a.querySelector('.arc-home-prep-body'); if (nb) nb.scrollTop = top; }
@@ -445,7 +441,7 @@ const ArcLobby = {
           fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       <header class="arc-home-head">
         <div class="arc-home-kicker">守護神獸 · 秘儀地城</div>
-        <h2 class="arc-home-floor">第 ${t.floor} 層${sv ? ` <small>第 ${sv.wave} / 10 波</small>` : ''}</h2>
+        <h2 class="arc-home-floor">第 ${t.floor} 層${sv ? ` <small>第 ${sv.wave} / 10 間</small>` : ''}</h2>
         <div class="arc-home-stats">已通關 <strong>${m.cleared || 0}</strong> 層 · 挑戰 <strong>${m.attempts || 0}</strong> 次</div>
         <button class="arc-home-go" onclick="ArcLobby.${starter ? "openPrep('school')" : 'play()'}">
           ${starter ? '選起始流派' : sv ? '繼續冒險' : '出發'}</button>
@@ -456,7 +452,8 @@ const ArcLobby = {
           <small>${cur ? escapeHtml(cur.name) : '還沒選流派'} · ✦ ${m.dust}</small></span>
         ${dot ? '<i class="arc-home-dot" aria-label="有可以做的事"></i>' : ''}
       </button>
-      ${this.ctrlHelp ? this.ctrlHelpHtml() : this.prep ? this.prepHtml(starter, sv) : ''}`;
+      ${this.codexBtnHtml ? this.codexBtnHtml() : ''}
+      ${this.ctrlHelp ? this.ctrlHelpHtml() : this.prep ? this.prepHtml(starter, sv) : this.codex ? this.codexHtml() : ''}`;
   },
 
   /* ---------- 備戰視窗:流派 / 基礎修練 / 天賦樹 / 操作 / 玩法 ---------- */
@@ -496,9 +493,10 @@ const ArcLobby = {
   guideHtml(sv) {
     const m = ArcMeta.data, t = m.tower, info = this.petInfo();
     const rules = [
-      ['ᚠ', '一座往下延伸的塔', '每層 <strong>10 波</strong>,打完一波從三件遺物裡挑一件。'],
-      ['ᛉ', 'Boss', '第 10 波是 Boss:第 3、8 層小 Boss,第 5 層大 Boss,每 10 層兩階段的守門者。'],
-      ['ᛋ', '存檔', '每一波開頭自動存檔,中途離開下次接著打。<strong>第 5 波是存檔點</strong>:力竭從第 5 波重來。'],
+      ['ᚠ', '一座往下延伸的塔', '每層是一座迷宮,有 <strong>10 間戰鬥房</strong>。走進去出口會關上,打完 1~3 波、從三件遺物挑一件,出口才打開。'],
+      ['ᚱ', '迷宮分支', '商店、事件、營火在岔路上(右下角小地圖看得到)。十間都打完,走進傳送門結算或前往下一層。'],
+      ['ᛉ', 'Boss', '第 10 間是 Boss 房:第 3、8 層小 Boss,第 5 層大 Boss,每 10 層兩階段的守門者。'],
+      ['ᛋ', '存檔', '每進一間戰鬥房、每打完一間都自動存檔,中途離開下次接著打。<strong>第 5 間打完是存檔點</strong>:力竭從那裡重來。'],
       ['ᛟ', '星塵', '遺物與金幣只在這一層有效;通關時遺物換成星塵,拿來修練、點天賦。'],
       ['ᛞ', '解鎖券', '每通關 10 層得一張,可以開一個新流派。']
     ];
@@ -506,7 +504,7 @@ const ArcLobby = {
         ${rules.map(([g, h, p]) => `<div class="arc-guide-item"><span class="arc-guide-rune">${g}</span>
           <div><strong>${h}</strong><p>${p}</p></div></div>`).join('')}
       </div>
-      ${sv && t.cp ? '<p class="arc-guide-note">✦ 這一層已經到過第 5 波存檔點。</p>' : ''}
+      ${sv && t.cp ? '<p class="arc-guide-note">✦ 這一層已經過了存檔點(第 5 間)。</p>' : ''}
       ${info.guardian ? '<p class="arc-guide-note">✦ 你的守護獸已經是守護神獸:星塵 ×1.2</p>' : ''}
       ${this.seriesHtml()}
       <div class="arc-home-mini">
@@ -537,7 +535,7 @@ const ArcLobby = {
           ${this.ctrlCardInner(c, on ? '使用中' : '換成這個')}
         </button>`;
       }).join('')}</div>
-      <p class="arc-home-sub">遊戲中按 Esc 暫停,也可以換操作方式。</p>
+      <p class="arc-home-sub">遊戲中按 Esc 暫停 → 遊戲設定,也可以換操作方式。</p>
     </div>`;
   },
 
@@ -585,6 +583,7 @@ const ArcLobby = {
 
   openCtrlHelp() {
     this.prep = null;
+    this.codex = null;
     this.ctrlHelp = true;
     this.redraw();
     const b = document.querySelector('.arc-ctrl-help .arc-codex-go');
@@ -700,7 +699,7 @@ const ArcLobby = {
       </div>
       <p class="arc-home-sub">${starter ? '先看看每一派,選一個當起始流派(選了不能改)。'
         : sv ? '這一層打到一半,通關後下一層才能換流派。'
-        : tk ? `🎟️ 你有 ${tk} 張解鎖券。` : '每一層開始前可以換流派;同一層的 10 波都用同一派。'}</p>`;
+        : tk ? `🎟️ 你有 ${tk} 張解鎖券。` : '每一層開始前可以換流派;同一層的 10 間戰鬥房都用同一派。'}</p>`;
   },
 
   chooseSchool(id) {
@@ -816,6 +815,7 @@ const ArcLobby = {
     this.prep = null;
     this.railOpen = false;
     this.ctrlHelp = false;
+    this.codex = null;
     /* 第一次:開場動畫 → 操作說明(按確認)→ 進遊戲 */
     const go = () => m.seenControls ? this.launch() : this.openCtrlHelp();
     if (!m.seenIntro) {

@@ -410,7 +410,7 @@ const ArcCombat = {
       o._tag = 'resist';
       if (!e._reflShot || G.time - e._reflShot > 0.3) {
         e._reflShot = G.time;
-        G.enemyShot(e.x, e.z, Math.atan2(G.p.x - e.x, G.p.z - e.z), 7, e.dmg * 0.5, 0xe0e8ff);
+        G.enemyShot(e.x, e.z, Math.atan2(G.p.x - e.x, G.p.z - e.z), 7, e.dmg * 0.5, 0xe0e8ff, { kind: 'shard', reach: 12 });
       }
     }
     return v;

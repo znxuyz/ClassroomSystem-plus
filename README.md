@@ -15,12 +15,12 @@
 
 ## 🎬 四分鐘看完
 
-[![守護獸學園 · 功能介紹](docs/preview.gif)](https://github.com/znxuyz/ClassroomManagementSystem2.0/blob/main/docs/demo.mp4)
+[![守護獸學園 · 功能介紹](docs/介紹影片/preview.gif)](https://github.com/znxuyz/ClassroomManagementSystem2.0/blob/main/docs/介紹影片/demo.mp4)
 
 上面這段在首頁**自己會動**(13 秒循環:老師加分 → 學生的守護獸 → 積木冒險)。
 點下去看完整的 **4 分 13 秒**介紹,有字幕與配樂;也可以
-[下載 mp4](https://github.com/znxuyz/ClassroomManagementSystem2.0/raw/main/docs/demo.mp4)
-或拿[字幕檔](docs/demo.srt)。
+[下載 mp4](https://github.com/znxuyz/ClassroomManagementSystem2.0/raw/main/docs/介紹影片/demo.mp4)
+或拿[字幕檔](docs/介紹影片/demo.srt)。
 
 這支影片**是用真的程式錄出來的** —— 畫面上每一個反應都是系統自己跑出來的,
 不是動畫也不是截圖拼接。前半段是老師端(電腦),後半段是學生端(手機)。
@@ -189,7 +189,7 @@ class/
 │
 ├── assets/                 守護獸圖片、技能圖示、學生資料範本
 ├── css/                    樣式表(依功能分檔,見下)
-├── docs/                   介紹影片、雲端設定指南、技能圖示的生成 prompt
+├── docs/                   說明文件(介紹影片、雲端設定、美術 prompt、3D 模型…),索引見 docs/README.md
 ├── tests/                  自動化測試(36 套、720 多項)
 ├── tools/                  開發用小工具(介紹影片、圖示去背、CSS 變數檢查)
 │
@@ -271,7 +271,7 @@ bash tests/run.sh 24       # 只跑編號 24 開頭的那一套
 **不用改程式**。系統會自動去找圖,找不到就退回 emoji,所以可以一次只上傳幾張,沒上傳的維持原樣。建議去背存成透明 PNG。
 
 畫圖用的 Midjourney prompt(含之後要擴充的十一系、每系 12 隻候選)整理在
-[`docs/守護獸生成prompt.md`](docs/守護獸生成prompt.md)。
+[`docs/美術prompt/守護獸生成prompt.md`](docs/美術prompt/守護獸生成prompt.md)。
 
 **做法 B:用 emoji 但換主題**
 
@@ -344,7 +344,7 @@ API Key 只存於本機瀏覽器的 localStorage,**不會上傳任何雲端**。
 
 ### Firebase 設定(約 20 分鐘,全程免費)
 
-> 第一次用 Firebase?看 **[docs/Firebase設定-新手版.md](docs/Firebase設定-新手版.md)**,每一步都有「看到這個就對了」。
+> 第一次用 Firebase?看 **[docs/雲端設定/Firebase設定-新手版.md](docs/雲端設定/Firebase設定-新手版.md)**,每一步都有「看到這個就對了」。
 
 
 不設定也能用,只是停在單機模式。想讓學生登入就要做這七步。
@@ -489,7 +489,7 @@ const firebaseConfig = {
 - 單檔上限 50MB。不是技術限制,是教學判斷:教室的上傳頻寬撐不起一支未剪輯的長片。
 
 完整版(含 Excel 名單格式、出題流程、蜂巢戰紀、常見問題)見
-**[docs/雲端設定指南.md](docs/雲端設定指南.md)**。
+**[docs/雲端設定/雲端設定指南.md](docs/雲端設定/雲端設定指南.md)**。
 
 ### 📊 讀取量爆掉的時候
 
@@ -531,7 +531,7 @@ https://你的帳號.github.io/ClassroomManagementSystem2.0/?c=601
 
 #### 怎麼設定
 
-**完整的逐步操作在 [docs/一班一個Firebase專案.md](docs/一班一個Firebase專案.md)**
+**完整的逐步操作在 [docs/雲端設定/一班一個Firebase專案.md](docs/雲端設定/一班一個Firebase專案.md)**
 —— 含截圖級的步驟、現有班級怎麼搬過去、以及出錯時怎麼查。下面只是摘要。
 
 1. **先把現有五個班各下載一份完整備份**(系統設定 → 資料與備份)

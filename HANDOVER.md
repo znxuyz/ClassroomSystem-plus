@@ -19,9 +19,11 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomManagementSystem2.0/`
 - repo:`znxuyz/ClassroomManagementSystem2.0`(舊名 `znxuyz/class`,GitHub 會轉址)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217g`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217h`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
+
+- **合併方式(使用者 2026-12-17 指示):做完直接合併到 `main` 並推上去,不用開 PR。**
 
 ## 1.1.2 卡牌收藏伺服器(2026-12-17,第 1 步)
 
@@ -43,7 +45,7 @@
   學生端 `js/arcade/09b-cards-shop.js`,測試 `tests/55-cards-shop.mjs`、`tests/56-cards-auction.mjs`。
   一筆交易的檢查都放在同一批寫入裡(`asserts` 表),不要拆成先查再寫。
   拍賣出價會先從帳本扣(凍結),被超過就退回;到期由排程(每 10 分鐘)與 `/v1/state` 順手結算。
-- 老師的卡牌交易紀錄與撤銷:設定 → 遊戲設定(`js/feature-card-deals.js`,測試 `tests/57-card-deals.mjs`),
+- 老師的卡牌交易紀錄與撤銷:設定 → 功能開關(`js/feature-card-deals.js`,測試 `tests/57-card-deals.mjs`),
   伺服器 `/v1/teacher/deals`、`/v1/teacher/revoke`。撤銷照原路退卡退點,卡不在對方手上就拒絕。
 - 看卡的 WebGL 光效:`js/arcade/09c-cards-holo.js`(包住 `CardGame.view3d`),測試 `tests/58-cards-holo.mjs`。
   沒有 WebGL2 就退回 09-cards.js 的 CSS 傾斜;`tests/54` 刻意關掉光效驗 CSS 版。正面一律霓光終端、卡背一律電路晶片(使用者決定)。
@@ -62,10 +64,15 @@
 - 技能果實關掉的領域:果實卡寫「維護中」、買過的技能暫時用不了,
   **授權表也不發**(`SkillEngine.grantsFor` 被包了一層),伺服器那端一起擋。
 - 測試:`tests/52-feature-toggles.mjs`。
+- **3.9.1**:遊戲大廳的開關只在功能開關;每個遊戲的開啟價(`renderArcadeSettings`,`#arcadePanel`)也搬到
+  功能開關那一頁下面。「遊戲設定」只剩守護獸技能,四階效果表與果實售價改放在使用說明(`skillTableForHelp('teacher')`)。
+- **使用說明跟著開關走**(`js/feature-help.js` 的 `helpFeatureOn` / `helpResolve`):段落或單一條目標 `need`
+  (`war`、`blocks`、`shop`、`room`、`arcade`、`skills`、`fruit:<領域>`,`a|b` 表示任一個)。
+  老師端全部顯示,學生端(含老師的「學生端」預覽)只顯示開著的。新增段落有 need 的話,記得也放進 `HELP_GROUPS`。
 
 ## 1.1.4 遊戲大廳(2026-12-11,試玩版)
 
-- 系統設定 → 遊戲設定 → 「遊戲大廳」:**每個班各自開關**(預設關),**每個遊戲各訂一個價錢**(`state.arcade.prices[遊戲id]`,沒訂的用舊的 `price`;0 = 免費)。開了才會上架每個遊戲各一件兌換品 `arcade_game_{id}`(系統商品,自動交付;`ArcadeShop.syncShelf`,讀班級資料時也會自動補上架)。大廳本身不用買,學生進來就是選遊戲畫面,沒開的遊戲卡片顯示鎖與「用 N 點開啟」。舊的 `arcade_pass` 已停賣,買過的人算擁有秘儀地城(`ArcadeShop.owns`)。
+- 系統設定 → 功能開關 → 「遊戲大廳」:**每個班各自開關**(預設關),**每個遊戲各訂一個價錢**(`state.arcade.prices[遊戲id]`,沒訂的用舊的 `price`;0 = 免費)。開了才會上架每個遊戲各一件兌換品 `arcade_game_{id}`(系統商品,自動交付;`ArcadeShop.syncShelf`,讀班級資料時也會自動補上架)。大廳本身不用買,學生進來就是選遊戲畫面,沒開的遊戲卡片顯示鎖與「用 N 點開啟」。舊的 `arcade_pass` 已停賣,買過的人算擁有秘儀地城(`ArcadeShop.owns`)。
 - 第一款:守護神獸 · 秘儀地城(俯瞰 roguelike × 牌組)。程式在 `js/arcade/01~07`,樣式 `css/arcade.css`。
   - 01 資料(屬性、盧恩 22 張、組合 15、敵人/Boss、遺物子集、成就、天賦)/ 02 存檔(`arcade/{uid}` + localStorage)/ 03 引擎 / 04 卡片與遺物效果 / 05 遊戲內介面 / 06 大廳與設定
   - 六派都能玩:前四派的牌組在 `01b-decks.js`(ARC_DECKS,引擎只認這個),三派效果在 `04b-schools-fx.js`。易經牌庫有重複牌(組合要乾×2+坤),占星把四象卡拆成 12 星座。**表三 290 項遺物全部都做了**(110 件固定 + 60 組可升級 × 3 階 = 170 組,`code` 對回 xlsx):前 71 組在 01/01b、04/04b,補完的 99 組在 `01c-relics.js` + `04c-relics-fx.js`。可升級遺物每階附帶的屬性(表三「屬性字典變數連動」欄)在 `ARC_RELIC_SMOD`,由 `ArcGame.relicStatMod` 套用。遺物 id 不能重複(`Object.assign(ArcRelicFx, …)` 會蓋掉前面同名的效果)。
@@ -76,7 +83,7 @@
 - **爬塔(2026-12-12 改版)**:沒有「一局」了。`ArcMeta.data.tower = { floor, save, cp }`:floor 是正在打的那層,save 是最近一波開頭的快照(`ArcGame.snapshot()`:生命、遺物含 st、金幣、流派、run 統計),cp 是第 5 波開頭的存檔點。引擎流程 `beginFloor → (schoolPick) → startWave(1..10) → waveCleared → floorCleared / die → fell`,每波開頭 `opt.onSave` 寫檔;`ArcGame.leave()` 是暫停選單的「先離開」。通關/力竭由 `opt.onFloorEnd` → `ArcMeta.settleFloor` 結算星塵與成就。遺物、金幣、營火加的生命只在一層內有效。流派:`data.schools`(第一個是自選的起始流派)+ 每通關 10 層一張解鎖券(`ArcMeta.tickets()`),每層開頭才能換(`ArcGame.setSchool`)。基礎修練 `ARC_TRAIN` / `data.train`。舊存檔由 `ArcMeta.migrate` 轉成 v2(最深層 = 塔的進度,盧恩當起始流派)。
 - **遊戲大廳 = 放很多遊戲的地方**:`遊戲大廳` 這一頁先是選遊戲的畫面(`ArcHub.html()`,遊戲清單在 `ARC_GAMES`,一筆有 id、name、tags、blurb、`cover()`、`progress()`、`open()`;`ready:false` 不顯示)。選了才設 `StudentApp.arcadeGame`,秘儀地城是 `'dungeon'` → 全螢幕主畫面。`setTab('arcade')`(選單上點「遊戲大廳」)會清掉 `arcadeGame`,回到選遊戲。加新遊戲:在 `ARC_GAMES` 加一筆,`open()` 裡設 `arcadeGame` 並在 `StudentApp.render` 加它自己的全螢幕判斷。每個遊戲要不要買看 `StudentApp.gameOwned(id)`;新遊戲加進 `ARC_GAMES` 後,老師設定頁自動多一個價錢欄。
 - **主畫面的 3D 守護神獸**:守護獸已經是第四階、而且這一種有 `assets/pets3d` 模型(`ArcLobby.pet3dKey()`)時,祭壇上換成 3D 模型 —— `ArcLobbyScene.setPet3d` 和遊戲裡一樣用 `Object.create(PetRoom)` 當替身,載不到就留 2D 立牌。
-- **大廳主畫面(2026-12-12)**:開啟之後的遊戲大廳是全螢幕頁(和守護獸房間一樣,`StudentApp.renderArcadePage`,條件 `arcadeFullPage()`)。背景是 `js/arcade/06b-lobby-scene.js` 的 `ArcLobbyScene`:圓形地下大廳 + 塔井 + 火把 + 浮空符文,鏡頭自己繞;色調跟層數(`ArcGame.BANDS`)、地上符文跟流派。**renderer 和遊戲共用**(`ArcGame.ensureRenderer()`),進遊戲前 `ArcLobbyScene.stop()`,回來時重畫會再 `mount`。介面刻意只留三樣:上中層數與「出發」、左下「備戰」鈕(開 `ArcLobby.prepHtml` 視窗:流派/基礎修練/天賦樹/操作/玩法五頁,`ArcLobby.prep` 記開在哪頁,Esc 或點外面關)、左上一顆選單鈕(`toggleRail`,只切 class 不重畫;左邊選單在這一頁平常是 `display:none`)。流派一層打到一半鎖住。大廳的石柱與祭壇是 Meshy 生成的模型(`assets/arcade3d/pillar.js`、`altar.js`,base64 GLB,各約 2000 面、1024 webp 貼圖,共約 0.7MB),`ArcLobbyScene.loadModels()` 載好才把程式畫的柱子換掉;模型大小與火把方向是量出來的(`measure`),換模型不用改座標。重做:Meshy `text-to-3d` preview(`should_remesh`、`target_polycount 6000`)→ refine 2k → `gltf-transform optimize --compress quantize --texture-compress webp --texture-size 1024` → 包成 js。備戰五頁都是遊戲畫面:`schoolTab`(法陣圖鑑,`schoolView` 是正在看的那一派,看≠選)、`trainTab`(水晶,外圈 conic-gradient 是 lv/max)、`talentTab`(樹:格子 + 一張 SVG 連線,座標是 0~100 的百分比對齊格子中心;`talSel` 是點開說明的節點)、`controlTab`(操作方式,一種一張卡,資料在 `ARC_CONTROLS`(01-data.js):走路/選牌/放招三步各畫一張小圖 `ctrlPic`,點卡片就換、存在 `ArcMeta.data.control`;暫停選單也從同一份清單列)。第一次按出發:開場動畫 → 操作說明視窗(`ctrlHelpHtml`,`ArcMeta.data.seenControls`,按確認才 `launch`;✕/Esc/點外面 = 先不出發)、`guideHtml`。從大廳進第一層帶 `opt.picked`,遊戲裡就不再跳選流派的視窗;同一次遊玩打完一層進下一層時照樣在遊戲裡選。手機上備戰視窗佔滿畫面。
+- **大廳主畫面(2026-12-12)**:開啟之後的遊戲大廳是全螢幕頁(和守護獸房間一樣,`StudentApp.renderArcadePage`,條件 `arcadeFullPage()`)。背景是 `js/arcade/06b-lobby-scene.js` 的 `ArcLobbyScene`:圓形地下大廳 + 塔井 + 火把 + 浮空符文,鏡頭自己繞;色調跟層數(`ArcGame.BANDS`)、地上符文跟流派。**renderer 和遊戲共用**(`ArcGame.ensureRenderer()`),進遊戲前 `ArcLobbyScene.stop()`,回來時重畫會再 `mount`。介面刻意只留三樣:上中層數與「出發」、左下「備戰」鈕(開 `ArcLobby.prepHtml` 視窗:流派/基礎修練/天賦樹/操作/玩法五頁,`ArcLobby.prep` 記開在哪頁,Esc 或點外面關)、左上一顆選單鈕(`toggleRail`,只切 class 不重畫;左邊選單在這一頁平常是 `display:none`)。流派一層打到一半鎖住。大廳的石柱與祭壇是 Meshy 生成的模型(`assets/arcade3d/pillar.js`、`altar.js`,base64 GLB,各約 2000 面、1024 webp 貼圖,共約 0.7MB),`ArcLobbyScene.loadModels()` 載好才把程式畫的柱子換掉;模型大小與火把方向是量出來的(`measure`),換模型不用改座標。重做:Meshy `text-to-3d` preview(`should_remesh`、`target_polycount 6000`)→ refine 2k → `gltf-transform optimize --compress quantize --texture-compress webp --texture-size 1024` → 包成 js。備戰五頁都是遊戲畫面:`schoolTab`(法陣圖鑑,`schoolView` 是正在看的那一派,看≠選)、`trainTab`(水晶,外圈 conic-gradient 是 lv/max)、`talentTab`(樹:格子 + 一張 SVG 連線,座標是 0~100 的百分比對齊格子中心;`talSel` 是點開說明的節點)、`controlTab`(操作方式,一種一張卡,資料在 `ARC_CONTROLS`(01-data.js):走路/選牌/放招三步各畫一張小圖 `ctrlPic`,點卡片就換、存在 `ArcMeta.data.control`;暫停 → 遊戲設定也從同一份清單列)。**暫停畫面(3.7.1)**只有繼續遊戲 / 遊戲設定 / 先離開;`ArcUI.settings()` 放操作方式、出牌提示、聲音、組合表,Esc 一層一層退(組合表 → 設定 → 暫停 → 戰鬥)。**出牌提示**:`ArcMeta.data.hint`(沒設 = 開),`ArcUI.comboFits()` 找出能和已選的牌湊成 2~3 張組合的手牌,加 `.is-fit`(3.7.2 起:浮起 8px + 一閃一閃的金白光)。**手牌卡面(3.7.3)**:只留插畫、右上屬性、效果數值、最下面的技能名色條(底色 = 分類,分類名放在 title);符號只在沒插畫或插畫載不到時露出來,英文名不顯示。**遺物卡稀有度(3.7.3)**:選遺物與商店的 `.arc-choice` 加 `is-rar rar-N`(`ArcUI.relicRar`),底色、框線、內線跟著銅/銀/金/幻彩。**施放範圍提示(3.7.2)**:`js/arcade/05c-aim.js` 的 `ArcAim` 包住 `ArcGame.draw`,選好牌時在地上畫灰色範圍、跟著 `G.aim()` 轉;開關 `ArcMeta.data.aimHint`(沒設 = 開)。形狀表 `js/arcade/01e-cast-shapes.js` 是產生的:改了招式效果就跑 `node tools/build-cast-shapes.mjs` 重產(`--check` 只檢查是否過期,冒煙測試也會擋)。第一次按出發:開場動畫 → 操作說明視窗(`ctrlHelpHtml`,`ArcMeta.data.seenControls`,按確認才 `launch`;✕/Esc/點外面 = 先不出發)、`guideHtml`。從大廳進第一層帶 `opt.picked`,遊戲裡就不再跳選流派的視窗;同一次遊玩打完一層進下一層時照樣在遊戲裡選。手機上備戰視窗佔滿畫面。
 - 遊戲結果**不影響**班級積分、守護獸經驗、兌換;只有自己的星塵/天賦/成就。
 - 守護獸系列的開局加成在 `PET_SERIES_GAME`(01-constants.js);選守護獸的畫面只有在該班開了遊戲大廳時才顯示。
 - **成就 30 個(`ARC_ACHIEVEMENTS`;`run.flow` 相生次數、`run.stones` 賢者之石次數給成就用)不在遊戲裡顯示**:學生端左邊選單「成就」(`js/arcade/07-achievements.js`,tab key `achieve`,和遊戲大廳同一個開關)。遊戲只在結算時說解鎖了什麼。成就只能加在陣列最後(已拿到的用 id 記)。徽章圖放 `assets/arcade/ach-<id>.png` 後把 id 加進 `ARC_ACH_ART`。
@@ -93,6 +100,11 @@
     - **有骨架的怪(3.6.3)**:骨弓手、咒術師、影刺客、霧影騎士、深淵樹妖、混沌守門者換成 Meshy 綁骨版(分享連結指向 rigging 任務 → `api GET /rigging/<id>` 的 `basic_animations.walking_glb_url`,模型 + 走路動作一起;原本就 1 萬面,只 resize/webp/quantize,三隻小怪再減到 5000)。引擎:`modelBox` 用骨頭姿勢算外框(綁骨網格的頂點量出來會差上百倍)、`cloneSkinned` 重新綁骨、每隻一個 `e.mixer`,在 `poseEnemy` 裡推進(凍住停格、緩速變慢、不再上下彈)。
     - **琥珀金改旋轉光束(3.6.2)**:`arcSpinBeam`(04b)是跟著人、`dur` 秒轉一圈的光束,每幀用目前角度判定,同一道光對同一隻怪只打一次;角度公式 `arcSpinAng` 特效(04k `acElectrum`)也用同一條,畫面和判定才對得上。
       `ArcGame.loadMonsters()`(`buildFloor` 呼叫)只載這一層會出現的怪與這一層的 Boss,解析好的放 `ArcGame._mon[type]`;`buildEnemyMesh` 照舊先畫幾何體,有模型就 `useMonModel` 量幾何體大小換掉(高 1.4 倍、寬上限 1.6 倍,Boss 有最低身高),所以碰撞不變、載不到也不會開天窗。模型正面是 +z,和程式畫的一樣。材質每隻複製一份(閃白、冰凍各自變色),自發光墊 0x16141f 讓暗色怪看得到。動作只有原本的上下彈跳,沒有骨架動畫。
+- **敵方子彈(3.7.4)**:`ArcGame.enemyShot(..., extra)` 的 `extra.kind` 決定長相(`ebMesh`):arrow 骨弓手、hex 咒術師、blade 霧影騎士、thorn 深淵樹妖、chaos 混沌守門者、shard 反射彈、沒寫是 orb。小怪的 kind/顏色寫在 `ARC_ENEMIES[type].bullet`,Boss 的在 `bossAI` 的 `shotKind`。`children[0]` 一定是光暈(閃避會調淡它)。同時最多 `EB_CAP` 70 顆(省電 45):滿了小怪不射,Boss 擠掉最舊的小怪子彈;小怪子彈 `reach` = 射程 + 4 格,最後 0.25 秒縮小消失。新增會射的怪要給 `bullet.kind`,沒有就退回圓球。
+- **房間美術(3.9.2)**:牆、門、終點傳送門的樣子在 `js/arcade/03d-room-art.js`(`ArcRoomArt.walls / door / portal`),03c 的 `buildRoom / buildDoor / buildProp` 只決定擺哪裡;碰撞、門開關都沒動。牆磚、城垛、扶壁用 InstancedMesh(一種一次畫完)。會動的東西(水晶閃、火盆、箭頭、鐵柵光幕、漩渦)放進 `this._roomAnim`,`draw()` 每格叫一次。省電畫質不畫傳送門的碎晶、光柱、光點和符文貼圖。
+- **迷宮地圖(3.8.0)**:一層 = 一座迷宮(`js/arcade/03c-maze.js` 的 `ArcMaze.gen(floor, seed)`,9×7 格):起點 → 10 間戰鬥房一路連下去 → 傳送門;商店、事件(和機率出現的營火/事件)是掛在戰鬥房旁邊的死路分支。房間 `ArcGame.W/H` 26×17(52×34 公尺,舊地圖的四倍),鏡頭跟著主角。進戰鬥房 → 門關上(紅柵欄)→ `startWave(d)` 打 1~3 波(`room.cnt`,前面的房多半 1 波、後面多半 3 波,怪數依房間與波次)→ `waveCleared` 選遺物 → `roomDone` 開門;第 10 間 Boss 層是 Boss 房。`this.wave` 現在是「第幾間戰鬥房」、`this.sub/subN` 是房內第幾波,舊的方法名(startWave / waveCleared / betweenWaves)保留,因為 03b、08-audio 有包它們。分支房第一次走進去才開商店/事件(`betweenWaves(go, kind)`),用過就只是空房。十間打完傳送門才開,走進去 `floorCleared`。存檔多一個 `maze`({seed, cur, done, used, seen},`mazeState/loadMaze`);沒有 maze 的舊存檔會把前面幾間當打完、從第 wave 間接著打。存檔點 cp = 第 5 間打完選好遺物那一刻。小地圖 `ArcUI.minimap()`(`#arcMap`,右下角 SVG,只畫走過和看得到的房間);換房間黑幕 `ArcUI.fade()`。預覽頁(之前給老師看的)已經不用。
+- **場景插畫(3.8.1)**:商店、營火、事件視窗頂端用 `ArcUI.sceneArt(name, emoji)` → `assets/arcade/scenes/<shop|camp|event-<id>>.webp`(960×540,原圖 `art/arcade/scenes/` 先切掉 MJ 的黑邊再裁 16:9);新增事件要補一張 `event-<id>`,沒有圖會自動退回 emoji。怪物肖像原圖在 `art/arcade/mon-icons/`,用 `tools/clean-relic.py` 去背(樹妖是洋紅底,一樣能去)。
+- **圖鑑(3.8.0)**:大廳左下「備戰」上面的「圖鑑」鈕,`js/arcade/06c-codex.js`(`Object.assign(ArcLobby, …)`):卡牌(六派切換,每類先列牌、再列組合技)/ 怪物(小怪 + Boss,怪物圓章用 `assets/arcade/monsters/mon-<type>.webp`(3.8.1,192px 去背;載不到退回 `DEX_MON_ICON` 的 emoji))/ 遺物(通用 + 各派,固定與可升級分開,可升級三階一行一階)。沿用備戰視窗外框,`redraw` 用 body 的 `data-key` 判斷要不要保留捲動位置。**組合技一律用卡牌插畫說明**:`ArcUI.comboRowHtml(school, combo)`(遊戲中的組合表 `showRecipes` 和圖鑑共用),圖在上、字在圖外面,窄的時候說明換到下一行;同類任選的組合顯示「X 任選 N 張」加那一類的小卡。新增怪物要補 `DEX_MON_ICON`、`DEX_MON_AI` 或 `DEX_BOSS` 的說明。
 - 學生模擬裡有「老師試玩(預覽限定)」,只存本機不寫雲端。
 
 ### 技能特效(ArcVfx,2026-12-12)
@@ -118,7 +130,7 @@
 
 - 房間裡**有 3D 模型的守護獸用模型**,其餘照舊 2D 立牌。目前有 `bear-guardian`(Meshy 雙足骨架版 4db264eb…,站姿手放下)、`cat-guardian`(石虎守護神獸,老師叫牠雲豹;Meshy 四足骨架 9783e63f…,只有 walk/run 沒有待機動作,用 `--soft-head` 打包)、`salmon-guardian`(櫻花鉤吻鮭守護神獸,Meshy c7015831…,**沒有骨架**:`pack.mjs model.glb - - out.glb`,房間裡用頂點著色器擺尾 `addSwim()`,頭要在模型 +z;`float` 浮空高度、`face` 停下時斜對學生)、`pheasant-guardian`(帝雉守護神獸,Meshy 1988f563…,**Meshy 通用自動骨架 SmartRig**:骨頭只有編號、沒有動作,`MODELS[key].bird` 寫哪幾根是翅膀/腳,`setupBird`/`driveBird` 每幀轉骨頭:停著收翅、移動時起飛拍翅、腳往後收、身體前傾;翅膀角度依骨頭方向自動算:飛時翅面轉平 85°、收時往後往下貼身)、`magpie-guardian`(台灣藍鵲守護神獸,Meshy 3ea42437…,**Meshy 沒綁成功,骨架是我們自己做的**:`tools/pet3d/rig-bird.mjs` + `rigs/magpie-guardian.json`(骨頭位置用手量),骨頭有名字 wingR1…;打包要 `--soft-head`(翅尖比頭骨高,不然會被算成頭))、`pangolin-guardian`(穿山甲守護神獸,Meshy bdba9bca…,原檔 218 萬面 98MB,**先用 meshoptimizer 簡化到 1.5 萬面**再用 `rig-quad.mjs` + `rigs/pangolin-guardian.json` 自己綁四足骨架,`MODELS[key].quad` + `setupQuad`/`driveQuad` 程式走路:對角腳一起擺、往前擺時彎膝)、`deer-guardian`(山羌守護神獸,Meshy 四足骨架 d5c1e82d…,有 walk/run,跟石虎一樣用 `--soft-head` 打包)、`macaque-guardian`(台灣獼猴守護神獸,Meshy 雙足骨架 65966704…,有 walk/run,跟黑熊一樣用預設硬頭打包)。有模型的守護獸**載好之前不顯示 2D 圖**(`_modelWait`),載失敗才 `petRevealSprite()` 退回 2D。
 - `tools/pet3d/pack.mjs` 會讓頭變硬(頭骨原點以上 100% Head,下面 10% 過渡):Meshy 黑熊的頭原本有 10–60% 權重在肩膀/手臂上。**四隻腳的不要用**(頭在前面不在上面,「頭骨以上」會吃到背),打包加 `--soft-head`。
-- 建模提示詞(人形、四足、有翅膀、長條、沒有四肢,整段複製):`docs/3D建模通用提示詞.md`。只管「綁骨架後不變形」——Meshy 不能拆配件、不能調權重,所以提示詞只規範形狀與姿勢(四肢分開、有脖子、配件不跨關節)。**特效不在 Meshy 做,用 three.js 畫**:`js/feature-petroom-fx.js`(`PetFx`),零件 swirl / stars / gem / drops 組合成 `PetFx.PRESETS` 裡的一套,`PetRoom.MODELS[key].fx` 指定用哪套;寶石黏在 spine 骨頭上。水流用一般疊色(淺色房間用疊加會變白),省電畫質不畫光點、星芒減半。
+- 建模提示詞(人形、四足、有翅膀、長條、沒有四肢,整段複製):`docs/3D模型/3D建模通用提示詞.md`。只管「綁骨架後不變形」——Meshy 不能拆配件、不能調權重,所以提示詞只規範形狀與姿勢(四肢分開、有脖子、配件不跨關節)。**特效不在 Meshy 做,用 three.js 畫**:`js/feature-petroom-fx.js`(`PetFx`),零件 swirl / stars / gem / drops 組合成 `PetFx.PRESETS` 裡的一套,`PetRoom.MODELS[key].fx` 指定用哪套;寶石黏在 spine 骨頭上。水流用一般疊色(淺色房間用疊加會變白),省電畫質不畫光點、星芒減半。
 - Meshy 有的骨架單位是公分、外面縮 0.01:量大小要用 `skinnedBox()`(套骨架後的頂點),不能用 Box3.setFromObject。
 - 模型:`assets/pets3d/<key>.js`(GLB 的 base64,約 1MB,用到才載);載入器 `vendor/three/GLTFLoader.js`(r147 UMD,用到才載)。
 - 程式:`js/feature-petroom.js` 的 `MODELS`、`modelKey()`(從 2D 圖檔名認)、`setPetModel / usePetModel / drawPetModel`。
@@ -130,15 +142,15 @@
 ## 1.2 最新:版本更新、意見回饋、交件與設定說明(2026-12-08)
 
 - **版本資訊在 `js/00c-app-info.js`**:`APP_INFO.version/date` + `CHANGELOG`。
-  **每次推上新功能或修 bug,都要在 CHANGELOG 最上面加一筆**(寫法見 `docs/意見回饋表單.md` 最後)。
+  **每次推上新功能或修 bug,都要在 CHANGELOG 最上面加一筆**(寫法見 `docs/意見回饋/意見回饋表單.md` 最後)。
   學生端、老師端「說明」第一類是「版本更新」;有新版本時學生的「說明」亮 1。
 - **意見回饋**:`APP_INFO.feedbackUrl` 已填(https://forms.gle/V7ZScqb4i3tvd9iC8)。有網址才會出現:
   房間前牆上、門和布告欄中間的 3D 信箱,**跟著房間風格換樣子**(`RoomThemes.SPEC.*.mailbox`:
   postbox 紅郵筒 / birdhouse 青苔樹屋 / kotobako 和風木箱 / porthole 舷窗 / capsule 發光太空艙;
   `RoomThemes.mailbox`;熱區同電腦,`PetRoom.mailRect()` 投影、`StudentApp.placeHot` 擺)。
   老師要求選單裡**不放**意見回饋按鈕,只留房間裡這一個(說明頁的「意見回饋」段落仍有連結)。
-  表單題目在 `docs/意見回饋表單.md`。
-- 新文件:`docs/3D模型交件說明.md`(老師要給什麼 3D 檔)、`docs/Firebase設定-新手版.md`。
+  表單題目在 `docs/意見回饋/意見回饋表單.md`。
+- 新文件:`docs/3D模型/3D模型交件說明.md`(老師要給什麼 3D 檔)、`docs/雲端設定/Firebase設定-新手版.md`。
 
 ## 1.3 最新:省讀寫、省電畫質(2026-12-07)
 
@@ -282,7 +294,7 @@
 - 老師還沒看過五種風格整套換裝的版本(1.4)。舊筆電跑不跑得動仍是最大的風險。
 - **守護獸擴充**:老師要把守護獸擴成十系、每系 12 隻(台灣、中國、希臘、歐美、
   克蘇魯、北歐、古生物、元素精靈、星座、花之精靈;甜點精靈效果不好已拿掉)。prompt 全在
-  `docs/守護獸生成prompt.md`,老師用 Midjourney 畫,**一系一系**交原圖。
+  `docs/美術prompt/守護獸生成prompt.md`,老師用 Midjourney 畫,**一系一系**交原圖。
   **2026-12-14 十系 120 隻全部收進系統**(甜點精靈拿掉了)。12-14 那批 76 隻的原圖沒進 repo(約 290 MB),在老師電腦裡,見 `art/README.md`。
   每個系列在遊戲大廳有一種開局加成(`PET_SERIES_GAME`),新系列要一起補。
   老師把原圖上傳到 `inbox/`(GitHub 網頁上傳曾經整包跑到最外層,要先點進資料夾再上傳)。
@@ -300,12 +312,12 @@
   牆在 `RoomThemes.badgeBoard`(左牆矮櫃上方,畫布貼圖)。遊戲大廳的成就也能掛,id 加 `a:` 前綴。
   老師端「數據成果 → 徽章總覽」(`renderTeacherBadges`)看全班:房間與遊戲大廳的部分讀 rooms/arcade 集合,
   靠學生端寫進去的 `studentId` 對到人(uid 對不到學生)。門檻老師說先照現在這樣。測試:`tests/51-badges.mjs`。
-  徽章插畫:prompt 在 `docs/學園徽章生成prompt.md`,老師上傳到 `inbox/badges/` → 裁圓縮 256 放 `assets/badges/badge-<id>.png`
+  徽章插畫:prompt 在 `docs/美術prompt/學園徽章生成prompt.md`,老師上傳到 `inbox/badges/` → 裁圓縮 256 放 `assets/badges/badge-<id>.png`
   → id 加進 `BADGE_ART`(沒登記的用 emoji)。**35 張已全部到齊(2026-12-15)**,原圖在 `art/badges/`。
 - **3D 守護獸**:目前房間裡守護獸還是 2D 圖。老師可能自己用 Meshy/Tripo 做 `.glb`。
   收到後用 three.js GLTFLoader 接;注意 `file://` 讀不到外部檔,要轉成 base64 的 .js
   (像 `assets/room/*-data.js` 那樣),每個模型壓在 1–2 MB 內。建模用圖的 prompt
-  在 `docs/3D建模用圖-prompt.md`(目前只寫了黑熊)。
+  在 `docs/3D模型/3D建模用圖-prompt.md`(目前只寫了黑熊)。
 
 ## 5. 踩過的坑(不要再踩一次)
 
@@ -331,11 +343,12 @@ js/feature-shop.js            商店;家具/風格/果實免老師確認(isSyste
 js/blocks/                    積木冒險(01 定義 / 02 直譯 / 03 判對錯 / 04 編輯器)
 assets/pets/                  守護獸插畫 {物種}-{egg|baby|adult|guardian}.png
 assets/room/                  家具與房間風格型錄(items-data.js / shells-data.js)
-docs/守護獸生成prompt.md      守護獸 Midjourney prompt + 十系候選(各 12 隻)
-docs/3D建模用圖-prompt.md     給 image-to-3D 用的乾淨版圖
-docs/3D模型交件說明.md        老師要交哪些 3D 檔、骨架怎麼分工
-docs/Firebase設定-新手版.md   Firebase 單專案 / 一班一專案,新手照做版
-docs/意見回饋表單.md          Google 表單題目、圖示 prompt、版本更新寫法
+docs/README.md                         文件索引(每份文件在哪個資料夾、做什麼用)
+docs/美術prompt/守護獸生成prompt.md    守護獸 Midjourney prompt + 十系候選(各 12 隻)
+docs/3D模型/3D建模用圖-prompt.md       給 image-to-3D 用的乾淨版圖
+docs/3D模型/3D模型交件說明.md          老師要交哪些 3D 檔、骨架怎麼分工
+docs/雲端設定/Firebase設定-新手版.md   Firebase 單專案 / 一班一專案,新手照做版
+docs/意見回饋/意見回饋表單.md          Google 表單題目、圖示 prompt、版本更新寫法
 js/00c-app-info.js            版本號、更新紀錄、意見回饋網址
 assets/pets3d/                3D 守護獸模型(base64 GLB);整理工具 tools/pet3d/
 firestore.rules               安全規則(改了要跑 tests/09-rules.mjs,用 emulator)

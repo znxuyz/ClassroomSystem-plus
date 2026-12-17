@@ -15,7 +15,9 @@
 | F. 開場動畫與大廳 | 7 | 第一次進遊戲的故事、大廳主視覺 |
 | G. 地板材質 | 4 | 每 10 層換一組 |
 | H. 成就徽章 | 30 | 學生端左邊的「成就」頁 |
-| **合計** | **471** | |
+| I. 怪物肖像 | 11 | 大廳圖鑑的怪物圓章(3.8.0 加的) |
+| J. 地城場景 | 7 | 迷宮岔路的商店、營火、事件橫幅(3.8.0 加的) |
+| **合計** | **489** | |
 
 > 易經只有 9 張插畫:牌庫 22 張裡同一張卦會重複出現(組合要「乾 ×2 + 坤」這種),重複的牌共用同一張圖。
 
@@ -1085,7 +1087,7 @@ a golden sun king and a silver moon queen circling each other in an alchemical w
 
 ## C. 怪物與 Boss(3D 建模用圖,每隻正面/側面/背面)
 
-和守護獸一樣要做成 3D,所以照 `docs/3D建模用圖-prompt.md` 的規矩:**純白底、平均打光、全身入鏡、沒有任何特效**
+和守護獸一樣要做成 3D,所以照 `docs/3D模型/3D建模用圖-prompt.md` 的規矩:**純白底、平均打光、全身入鏡、沒有任何特效**
 (特效會被 image-to-3D 做成實心的尖刺和球)。發光、霧氣、精英怪的金光、Boss 第二階段的裂光都由程式加。
 
 風格是 **Q 版、可愛帶一點兇**(給國小生打的,不要恐怖)。武器一律**背在背上或掛在腰間**,拿在手上會擋住身體。
@@ -1318,7 +1320,7 @@ a golden sun king and a silver moon queen circling each other in an alchemical w
 
 ## D. 遺物圖示(230 張,綠幕 1:1)
 
-照 `docs/技能圖示生成prompt.md` 的綠幕做法(純綠 `#00FF00` 背景,去背是用算的)。
+照 `docs/美術prompt/技能圖示生成prompt.md` 的綠幕做法(純綠 `#00FF00` 背景,去背是用算的)。
 稀有度的外框(銅/銀/金/幻彩)由程式畫,**圖裡不要畫框**。
 
 表三的 290 項加上天干地支、煉金術各 30 組(每派 20 件固定 + 10 組可升級),一共 390 項。
@@ -3046,6 +3048,124 @@ a glowing red philosopher stone on a golden stand, round achievement medal artwo
 
 ```
 six different magic emblems arranged in a circle around a galaxy, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+## I. 怪物肖像(11 張,綠幕 1:1)
+
+大廳「圖鑑 → 怪物」的圓章用(現在先用 emoji 代替,有圖就換)。半身像,和 C 的 3D 模型同一個長相。
+做好的原圖放 **`art/arcade/mon-icons/`**,檔名照下面標示;去背、縮圖、接程式由 Claude 做(和遺物一樣用 `tools/clean-relic.py`)。
+
+**`mon-wisp.png`** 霧魂
+
+```
+a small mist ghost monster shaped like an upside-down water drop, round head tapering into a curled tail, no arms or legs, pale lavender purple body darkening to deep purple at the tail tip, big white oval eyes, no mouth, mischievous look, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-archer.png`** 骨弓手
+
+```
+a chibi skeleton archer, big round skull, off-white bones, tattered dark brown short cloak, short wooden bow and quiver on its back, two small red dots in the eye sockets, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-bomber.png`** 爆裂菇
+
+```
+a mushroom monster with a big orange-red cap with white spots and a few cracks on the rim, short chubby cream stalk body, tiny feet, no arms, angry face under the cap with frowning brows and puffed cheeks, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-brute.png`** 岩甲蟲
+
+```
+a big beetle monster, wide and low body, rough brown-grey rock-like shell with cracks and small moss patches, a pair of thick curved mandibles, small yellow eyes, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-caster.png`** 咒術師
+
+```
+a small hooded sorcerer in a long teal robe with gold trim, face hidden in dark shadow inside the hood with two small teal dot eyes, a leather-bound book hanging at the waist, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-frostbat.png`** 霜翼蝠
+
+```
+a round little bat monster with an ice-blue ball body, big spread pale blue wings with jagged ice-crystal edges, pointy ears, two tiny white fangs, round red eyes, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-lavaslug.png`** 熔岩蛞蝓
+
+```
+a chubby lava slug, low body wide at the front, dark blackish-brown cooled rock skin with orange-red lava cracks on its back, two short antennae with yellow eyes on the tips, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-shade.png`** 影刺客
+
+```
+a chibi shadow assassin wrapped in a dark purple-black cloak whose hem splits into pointed smoke-like tails, face hidden behind a mask showing only narrow red eyes, two short curved daggers at the waist, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-knight.png`** 霧影騎士(Boss)
+
+```
+a chibi knight boss in heavy purple-black armor with huge shoulder plates, closed helmet with one thin horizontal slit, tattered dark purple cape, a greatsword longer than its body strapped on its back, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-treant.png`** 深淵樹妖(Boss) —— 樹冠是綠色,這張改用洋紅底
+
+```
+a giant tree monster boss, thick old trunk with dark brown bark and moss-green patches, dense dark green leafy crown on top, a face made of tree hollows in the middle of the trunk with two dark eye holes and a curved mouth, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure magenta #FF00FF background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-warden.png`** 混沌守門者(Boss)
+
+```
+an ancient stone golem boss made of grey-purple square stone blocks, a big purple crystal in the center of its chest, a half-circle stone archway frame behind it like a gate, square stone head with two horizontal purple carved eyes, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+## J. 地城場景(7 張,16:9)
+
+迷宮岔路上的商店、營火和事件,視窗最上面的橫幅用(現在是一個 emoji)。
+做好的原圖放 **`art/arcade/scenes/`**,檔名照下面標示。
+
+**`shop.png`** 地城商人(商店視窗)
+
+```
+a cozy merchant stall inside a stone dungeon room, a short friendly hooded traveling merchant with a huge backpack standing behind a wooden table full of glowing relics, small potion bottles and gold coins, hanging lanterns with warm orange light, cinematic storybook illustration, soft painterly fantasy style for children, inviting and safe, no text --niji 8 --ar 16:9
+```
+
+**`camp.png`** 守護營火
+
+```
+a small campfire of crossed logs in a quiet stone dungeon room, warm orange light flickering on the walls, a few logs to sit on, peaceful and safe resting place, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, no text --niji 8 --ar 16:9
+```
+
+**`event-altar.png`** 事件:古老祭壇
+
+```
+an ancient stone altar covered in faded carved patterns in a dark dungeon room, an empty offering bowl on top, a dim purple light hovering above it, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters --niji 8 --ar 16:9
+```
+
+**`event-sprite.png`** 事件:迷路的小精靈
+
+```
+a tiny lost fairy with translucent wings sitting on a mossy rock in a dark dungeon corridor, holding an empty unlit lantern, looking up hopefully, soft blue ambient light, cinematic storybook illustration, soft painterly fantasy style for children, cute and gentle, no text --niji 8 --ar 16:9
+```
+
+**`event-spring.png`** 事件:符文泉水
+
+```
+a small round stone fountain spring in a dungeon room, the water glowing with strange blue and purple light, tiny sparkles floating above the surface, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters --niji 8 --ar 16:9
+```
+
+**`event-chest.png`** 事件:上鎖的寶箱
+
+```
+a rusty locked wooden treasure chest with an old iron padlock on a stone dungeon floor, a faint golden glow leaking from the gap of the lid, scattered pebbles and dust, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, no text --niji 8 --ar 16:9
+```
+
+**`event-wheel.png`** 事件:命運之輪
+
+```
+a large mysterious wheel of fortune made of bronze and stone standing in a dungeon room, spinning by itself, decorated with simple star and moon shapes, soft golden light, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters, no numbers --niji 8 --ar 16:9
 ```
 
 ---

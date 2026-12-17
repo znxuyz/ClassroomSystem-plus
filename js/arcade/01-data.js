@@ -166,14 +166,15 @@ const ARC_RUNE_COMBOS = [
    hp/dmg 是第 1 層的值,往下每一層會再乘(見 ArcDungeon.scale)。
    weak/resist:屬性弱點 +20% 傷害(削韌也多)、抗性 -30%(03b-combat.js)。
    混沌守門者沒寫:每個階段隨機兩個弱點。
-   shape:畫法(03-engine.js 的 buildEnemyMesh) */
+   shape:畫法(03-engine.js 的 buildEnemyMesh)
+   bullet.kind:子彈長相(arrow 箭矢、hex 咒印球;見 03-engine.js 的 ebMesh) */
 const ARC_ENEMIES = {
   wisp:    { name: '霧魂',   hp: 26, dmg: 8,  speed: 2.6, r: 0.42, ai: 'chase',  shape: 'wisp',   color: 0x8a7cff, gold: 1, weak: ['holy', 'wind'], resist: ['phys'] },
   archer:  { name: '骨弓手', hp: 22, dmg: 7,  speed: 2.0, r: 0.42, ai: 'shoot',  shape: 'archer', color: 0xd9d2c0, gold: 1,
-             range: 7, fire: 1.8, bullet: { speed: 6.5, dmg: 7 }, weak: ['holy', 'phys'], resist: ['poison'] },
+             range: 7, fire: 1.8, bullet: { speed: 6.5, dmg: 7, kind: 'arrow', color: 0xffc070 }, weak: ['holy', 'phys'], resist: ['poison'] },
   brute:   { name: '岩甲蟲', hp: 70, dmg: 14, speed: 1.4, r: 0.7,  ai: 'charge', shape: 'brute',  color: 0x8a6a4a, gold: 2, armor: 2, weak: ['thunder', 'water'], resist: ['phys'] },
   caster:  { name: '咒術師', hp: 30, dmg: 6,  speed: 1.7, r: 0.45, ai: 'cast',   shape: 'caster', color: 0x5ad0b0, gold: 2,
-             range: 8, fire: 2.6, bullet: { speed: 5, dmg: 6, n: 5, spread: 0.9 }, weak: ['phys'], resist: ['dark'] },
+             range: 8, fire: 2.6, bullet: { speed: 5, dmg: 6, n: 5, spread: 0.9, kind: 'hex', color: 0x5ad0b0 }, weak: ['phys'], resist: ['dark'] },
   bomber:  { name: '爆裂菇', hp: 16, dmg: 18, speed: 3.4, r: 0.38, ai: 'bomb',   shape: 'bomber', color: 0xe0704a, gold: 1, weak: ['fire'], resist: ['poison'] },
   /* 深層才出現的(每十層換一種地貌,也換一種新怪) */
   frostbat:{ name: '霜翼蝠', hp: 24, dmg: 8,  speed: 3.8, r: 0.4,  ai: 'zigzag', shape: 'bat',    color: 0x9fe0ff, gold: 1, weak: ['fire'], resist: ['ice'] },
@@ -311,7 +312,7 @@ const ARC_ACHIEVEMENTS = [
   { id: 'ult10',   tier: 1, icon: '🌟', name: '大招連發',   text: '一層裡施放 10 次大招',            dust: 40,  check: r => r.ults >= 10 },
   { id: 'relic8',  tier: 1, icon: '🎒', name: '收藏家',     text: '一層裡同時帶著 8 件遺物',         dust: 40,  check: r => r.relics >= 8 },
   { id: 'rich',    tier: 1, icon: '💰', name: '北境富豪',   text: '一層裡身上同時有 300 金幣',       dust: 40,  check: r => r.maxGold >= 300 },
-  { id: 'noHit',   tier: 1, icon: '🛡️', name: '毫髮無傷',   text: '一層裡有 3 波完全沒受傷',         dust: 30,  check: r => (r.cleanWaves || 0) >= 3 },
+  { id: 'noHit',   tier: 1, icon: '🛡️', name: '毫髮無傷',   text: '一層裡有 3 間戰鬥房完全沒受傷',         dust: 30,  check: r => (r.cleanWaves || 0) >= 3 },
   { id: 'combo15', tier: 2, icon: '🔗', name: '組合大師',   text: '一層裡用過該流派全部的組合',      dust: 80,  check: r => r.comboTotal && r.combosSeen >= r.comboTotal },
   { id: 'tarot1',  tier: 2, icon: '✶', name: '命運翻開',   text: '用大阿爾克納累計通關 10 層',      dust: 60,  ...arcSchool10('tarot') },
   { id: 'iching1', tier: 2, icon: '☯', name: '卦象成陣',   text: '用易經卜卦累計通關 10 層',        dust: 60,  ...arcSchool10('iching') },
@@ -326,7 +327,7 @@ const ARC_ACHIEVEMENTS = [
   { id: 'kill300', tier: 2, icon: '☠️', name: '萬鬼辟易',   text: '一層裡擊敗 200 隻',               dust: 90,  check: r => r.kills >= 200 },
   { id: 'relic15', tier: 2, icon: '🧰', name: '遺物獵人',   text: '一層裡同時帶著 12 件遺物',        dust: 80,  check: r => r.relics >= 12 },
   { id: 'forge3',  tier: 2, icon: '⚒️', name: '鍛造大師',   text: '一層裡把一件可升級遺物升到 III',  dust: 60,  check: r => (r.maxLv || 0) >= 3 },
-  { id: 'clean3',  tier: 3, icon: '💠', name: '無瑕之舞',   text: '一整層 10 波完全沒受傷就通關',    dust: 150, check: r => r.cleared && r.cleanFloor },
+  { id: 'clean3',  tier: 3, icon: '💠', name: '無瑕之舞',   text: '一整層 10 間戰鬥房完全沒受傷就通關',    dust: 150, check: r => r.cleared && r.cleanFloor },
   { id: 'runs10',  tier: 1, icon: '🎟️', name: '地城常客',   text: '累計挑戰 20 次',                  dust: 50,  check: (r, m) => (m.attempts || 0) >= 20,
     prog: m => [Math.min(20, m.attempts || 0), 20] },
   { id: 'dust1k',  tier: 3, icon: '✨', name: '星塵收藏家', text: '累計獲得 1000 星塵',              dust: 100, check: (r, m) => (m.dustTotal || 0) >= 1000,
@@ -361,7 +362,7 @@ const ARC_TALENT_PATHS = { life: '生命', might: '力量', arcane: '秘儀' };
 const ARC_TRAIN = [
   { id: 'hp',     icon: '❤️', name: '體魄', text: '最大生命 +5',     cost: 40, step: 20, max: 30, mod: { Max_HP: 5 } },
   { id: 'atk',    icon: '⚔️', name: '力量', text: '基礎攻擊 +2%',    cost: 50, step: 25, max: 30, mod: { Base_Attack_Multiplier: 0.02 } },
-  { id: 'shield', icon: '🛡️', name: '守護', text: '每一波開頭護盾 +2', cost: 40, step: 20, max: 20, mod: { Room_Shield: 2 } },
+  { id: 'shield', icon: '🛡️', name: '守護', text: '每一間戰鬥房開頭護盾 +2', cost: 40, step: 20, max: 20, mod: { Room_Shield: 2 } },
   { id: 'crit',   icon: '🎯', name: '專注', text: '爆擊率 +0.5%',    cost: 60, step: 30, max: 20, mod: { Crit_Rate: 0.005 } },
   { id: 'energy', icon: '⚡', name: '蓄能', text: '每層開頭能量 +5', cost: 40, step: 20, max: 10, mod: { startEnergy: 5 } }
 ];
@@ -370,7 +371,7 @@ const ARC_TRAIN = [
    故事上牠「本來就是這個型態」,不是暫時變身,所以收穫多一點。 */
 const ARC_GUARDIAN_BONUS = 1.2;
 
-/* 操作方式:備戰的「操作」頁一張卡一種,暫停選單也從這裡列。
+/* 操作方式:備戰的「操作」頁一張卡一種,暫停 → 遊戲設定也從這裡列。
    steps 是三件事(走路 / 選牌 / 放招),每一件配一張畫出來的小圖(ArcLobby.ctrlPic),
    給還不熟鍵盤滑鼠的小學生一眼看懂該按哪裡。
    kind 決定圖的樣子:keys = 畫鍵帽,mouse = 畫滑鼠並把要按的那一邊亮起來。 */
