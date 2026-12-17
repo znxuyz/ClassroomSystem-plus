@@ -19,7 +19,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomManagementSystem2.0/`
 - repo:`znxuyz/ClassroomManagementSystem2.0`(舊名 `znxuyz/class`,GitHub 會轉址)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217e`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217f`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -45,6 +45,8 @@
   拍賣出價會先從帳本扣(凍結),被超過就退回;到期由排程(每 10 分鐘)與 `/v1/state` 順手結算。
 - 老師的卡牌交易紀錄與撤銷:設定 → 遊戲設定(`js/feature-card-deals.js`,測試 `tests/57-card-deals.mjs`),
   伺服器 `/v1/teacher/deals`、`/v1/teacher/revoke`。撤銷照原路退卡退點,卡不在對方手上就拒絕。
+- 看卡的 WebGL 光效:`js/arcade/09c-cards-holo.js`(包住 `CardGame.view3d`),測試 `tests/58-cards-holo.mjs`。
+  沒有 WebGL2 就退回 09-cards.js 的 CSS 傾斜;`tests/54` 刻意關掉光效驗 CSS 版。卡背看卡包資料的 `back`。
 
 ## 1.1.3 功能開關(2026-12-16)
 

@@ -125,6 +125,7 @@ ok('收集進度 2 / 30', book.ring === '已收集 2 / 30', book.ring);
 ok('重複的卡寫張數', book.count === '×2', book.count);
 
 const v = await frame().evaluate(async () => {
+  CardHolo.disabled = true;           // 這裡驗的是沒有 WebGL 時的 CSS 版;光效版在 58
   CardGame.view3d('Y1-03-027');
   await new Promise(r => setTimeout(r, 200));
   const stage = document.getElementById('cgStage'), card = document.getElementById('cgViewCard');
@@ -138,6 +139,7 @@ const v = await frame().evaluate(async () => {
   const forced = card.classList.contains('is-b');
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   await new Promise(r => setTimeout(r, 100));
+  CardHolo.disabled = false;
   return { flat, tilted, back, forced, hint, gone: !document.querySelector('.cg-layer') };
 });
 ok('傳說:平放是第一型態,稍微傾斜就換成第二型態', !v.flat && v.tilted && !v.back, JSON.stringify(v));
