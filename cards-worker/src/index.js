@@ -242,7 +242,7 @@ async function packInfo(req, env, ctx, m) {
     if (!own) cards.X = { tier: 'H', name: '？？？', zh: '抽到才知道是誰' };
   }
   return { code: pack, name: data.name || pack, style: data.style || '', dual: data.dual || '',
-    back: data.back || '', ver: data.ver || 1, cards };
+    ver: data.ver || 1, cards };
 }
 
 const MARKET = {

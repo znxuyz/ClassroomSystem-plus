@@ -31,8 +31,3 @@ packs/Y1-01.json                  卡名（用 tools/build_packs.py 產生）
 同一個檔名重新放上去就好。學生的瀏覽器會留著舊圖最多 7 天；
 想馬上換掉，把 `packs/Y1-01.json` 裡的 `ver` 加 1 一起推上去。
 
-## 卡背
-
-卡包資料的 `back` 決定翻到背面時的卡背:`crest`(學園紋章)、`star`(星圖羅盤)、`cloud`(祥雲國風)、
-`wave`(青海波)、`circuit`(電路晶片)、`magic`(魔法陣)、`candy`(萌萌糖果)、`gears`(機關齒輪)。
-`tools/build_packs.py` 會照畫風自動帶;想換就改 json 裡的 `back`,不用動卡圖。

@@ -5,7 +5,7 @@
    · 卡框是畫出來的灰階金屬,依等級在 shader 裡染色,等級越高裝飾越多
    · 鐳射箔、閃粒、掃光、反光點,強度依等級
    · 傳說／神話／隱藏是雙形態光柵卡:轉到 CardCodes.flipAt 的角度換成第二型態
-   · 可以翻到背面看卡背(卡包資料的 back,預設學園紋章)
+   · 可以翻到背面看卡背(所有卡包統一用電路晶片)
    瀏覽器沒有 WebGL2、或繪圖環境掉了,就退回原本的 CSS 傾斜(09-cards.js 的 bindTilt)。
 
    注意:卡面上的顏色(框的染色、卡背的花紋)是「卡的內容」,不是介面,
@@ -143,72 +143,10 @@ const CardHolo = (() => {
     x.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
   }
 
-  /* ---------- 卡背(每個卡包一種,卡包資料的 back) ---------- */
+  /* ---------- 卡背:所有卡包統一用「電路晶片」(正面是霓光終端版型,背面跟它同一個世界) ---------- */
   let seed = 1;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  function bg(x, c0, c1) { const g = x.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, 1150); g.addColorStop(0, c0); g.addColorStop(1, c1); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-  function rr(x, a, b, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); }
-  function bframe(x, col, w = 8) { x.strokeStyle = col; x.lineWidth = w; rr(x, 34, 34, W - 68, H - 68, 24); x.stroke(); x.lineWidth = 2; rr(x, 60, 60, W - 120, H - 120, 14); x.stroke(); }
-  function titles(x, col, sub, y = 1420) { T(x, '守護獸學園', W / 2, y, '900 80px ' + SERIF, col, 'center', 8); T(x, sub, W / 2, y + 66, '700 32px ' + SANS, col, 'center', 10); }
-  function gear(x, cx, cy, r, n) {
-    x.beginPath();
-    for (let i = 0; i < n * 2; i++) { const a0 = i * Math.PI / n, a1 = (i + 1) * Math.PI / n, R = i % 2 ? r : r * 1.14; x.arc(cx, cy, R, a0 + .06, a1 - .06); }
-    x.closePath(); x.moveTo(cx + r * .35, cy); x.arc(cx, cy, r * .35, 0, Math.PI * 2, true); x.fill('evenodd');
-  }
   const BACK = {
-    crest(x) {
-      bg(x, '#1a2440', '#070a12'); x.strokeStyle = 'rgba(232,195,106,.16)'; x.lineWidth = 2;
-      for (let yy = -H; yy < H * 2; yy += 46) { x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy + W * .58); x.stroke(); }
-      x.strokeStyle = '#e8c36a';
-      for (let r = 150; r <= 440; r += 58) { x.lineWidth = r === 440 ? 6 : 2; x.globalAlpha = r === 440 ? 1 : .55; hex(x, W / 2, 760, r); x.stroke(); }
-      x.globalAlpha = 1; x.fillStyle = '#e8c36a'; x.beginPath(); x.arc(W / 2, 760, 120, 0, 7); x.fill();
-      T(x, '獸', W / 2, 806, '900 130px ' + SERIF, '#141a28', 'center');
-      titles(x, '#e8c36a', 'GUARDIAN CARDS'); bframe(x, '#e8c36a', 10);
-    },
-    star(x) {
-      bg(x, '#1d1533', '#06050c'); seed = 7;
-      for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${.25 + rnd() * .7})`; x.beginPath(); x.arc(rnd() * W, rnd() * H, rnd() * 2.6 + .4, 0, 7); x.fill(); }
-      const pts = [[240, 300], [380, 420], [330, 600], [520, 680], [700, 560], [880, 640], [960, 820], [860, 1080], [1000, 1250], [760, 1380], [560, 1300], [380, 1460], [230, 1340]];
-      x.strokeStyle = 'rgba(180,200,255,.45)'; x.lineWidth = 2; x.beginPath(); pts.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b)); x.stroke();
-      x.fillStyle = '#dfe8ff'; pts.forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 7, 0, 7); x.fill(); });
-      x.strokeStyle = '#cdb8ff'; x.lineWidth = 3; for (const r of [330, 300]) { x.beginPath(); x.arc(W / 2, H / 2, r, 0, 7); x.stroke(); }
-      for (let i = 0; i < 72; i++) { const a = i * Math.PI / 36, l = i % 6 ? 14 : 34; x.beginPath(); x.moveTo(W / 2 + 300 * Math.cos(a), H / 2 + 300 * Math.sin(a)); x.lineTo(W / 2 + (300 - l) * Math.cos(a), H / 2 + (300 - l) * Math.sin(a)); x.stroke(); }
-      x.fillStyle = '#cdb8ff'; poly(x, [[W / 2, H / 2 - 150], [W / 2 + 70, H / 2], [W / 2, H / 2 + 150], [W / 2 - 70, H / 2]]); x.fill();
-      T(x, '獸', W / 2, H / 2 + 30, '900 80px ' + SERIF, '#06050c', 'center');
-      T(x, 'GUARDIAN ACADEMY', W / 2, 170, '700 40px ' + SANS, '#cdb8ff', 'center', 14);
-      T(x, 'COLLECTIBLE CARD', W / 2, H - 140, '700 32px ' + SANS, '#9aa1ab', 'center', 10); bframe(x, '#cdb8ff', 6);
-    },
-    cloud(x) {
-      bg(x, '#7a1520', '#2a0508'); x.strokeStyle = 'rgba(240,196,106,.3)'; x.lineWidth = 4;
-      for (let r = 0; r < 12; r++) for (let c = 0; c < 6; c++) {
-        const cx = c * 240 + (r % 2) * 120, cy = r * 170;
-        x.beginPath(); x.arc(cx - 40, cy, 40, Math.PI, Math.PI * 2.25); x.stroke();
-        x.beginPath(); x.arc(cx + 30, cy - 10, 56, Math.PI * .95, Math.PI * 2.05); x.stroke();
-        x.beginPath(); x.arc(cx + 30, cy - 10, 24, Math.PI, Math.PI * 2.6); x.stroke();
-        x.beginPath(); x.moveTo(cx - 90, cy + 16); x.lineTo(cx + 100, cy + 16); x.stroke();
-      }
-      x.fillStyle = 'rgba(42,5,8,.9)'; x.beginPath(); x.arc(W / 2, 760, 300, 0, 7); x.fill();
-      x.strokeStyle = '#f0c46a'; x.lineWidth = 8; x.beginPath(); x.arc(W / 2, 760, 300, 0, 7); x.stroke();
-      x.lineWidth = 3; x.beginPath(); x.arc(W / 2, 760, 268, 0, 7); x.stroke();
-      x.fillStyle = '#f0c46a'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.beginPath(); x.arc(W / 2 + 300 * Math.cos(a), 760 + 300 * Math.sin(a), 12, 0, 7); x.fill(); }
-      T(x, '獸', W / 2, 840, '900 230px ' + SERIF, '#f0c46a', 'center');
-      x.strokeStyle = '#f0c46a'; x.lineWidth = 6;
-      for (const [cx, cy, sx, sy] of [[90, 90, 1, 1], [W - 90, 90, -1, 1], [90, H - 90, 1, -1], [W - 90, H - 90, -1, -1]]) {
-        x.beginPath(); x.moveTo(cx, cy + sy * 60); x.lineTo(cx, cy); x.lineTo(cx + sx * 60, cy); x.lineTo(cx + sx * 60, cy + sy * 36); x.lineTo(cx + sx * 24, cy + sy * 36); x.lineTo(cx + sx * 24, cy + sy * 18); x.stroke();
-      }
-      titles(x, '#f0c46a', 'AUSPICIOUS · 祥雲國風'); bframe(x, '#f0c46a', 10);
-    },
-    wave(x) {
-      x.fillStyle = '#14275a'; x.fillRect(0, 0, W, H); const R0 = 70;
-      for (let r = -1; r < H / 35 + 2; r++) for (let c = -1; c < W / (R0 * 2) + 2; c++) {
-        const cx = c * R0 * 2 + (r % 2) * R0, cy = r * 35;
-        for (let k = 4; k >= 1; k--) { const R = R0 * k / 4; x.beginPath(); x.arc(cx, cy, R, Math.PI, 0); x.fillStyle = k % 2 ? '#14275a' : '#1d3672'; x.fill(); x.strokeStyle = 'rgba(220,232,255,.35)'; x.lineWidth = 2; x.stroke(); }
-      }
-      x.fillStyle = '#f3ead8'; x.beginPath(); x.arc(W / 2, 740, 250, 0, 7); x.fill();
-      x.fillStyle = '#c8372d'; x.beginPath(); x.arc(W / 2, 740, 190, 0, 7); x.fill();
-      T(x, '獸', W / 2, 810, '900 200px ' + SERIF, '#f3ead8', 'center');
-      x.fillStyle = 'rgba(10,20,48,.8)'; x.fillRect(200, 1330, 800, 180); titles(x, '#f3ead8', 'SEIGAIHA · 青海波'); bframe(x, '#f3ead8', 10);
-    },
     circuit(x) {
       x.fillStyle = '#03080c'; x.fillRect(0, 0, W, H); seed = 11; x.lineCap = 'round';
       for (let i = 0; i < 90; i++) {
@@ -223,42 +161,6 @@ const CardHolo = (() => {
       T(x, 'GUARDIAN.SYS', W / 2, 1420, '700 76px ' + SANS, '#46e1ff', 'center', 10);
       T(x, '守護獸學園 · 數位收藏卡', W / 2, 1486, '700 34px ' + SERIF, '#9fe9ff', 'center', 6);
       x.strokeStyle = '#46e1ff'; x.lineWidth = 6; poly(x, [[94, 34], [W - 34, 34], [W - 34, H - 94], [W - 94, H - 34], [34, H - 34], [34, 94]]); x.stroke();
-    },
-    magic(x) {
-      bg(x, '#0f3328', '#030a08'); const g = '#d8c27a', cy = 780; x.strokeStyle = g;
-      for (const [r, w] of [[430, 6], [400, 2], [270, 4], [248, 2]]) { x.lineWidth = w; x.beginPath(); x.arc(W / 2, cy, r, 0, 7); x.stroke(); }
-      const p = [...Array(7)].map((_, i) => [W / 2 + 400 * Math.cos(i * 2 * Math.PI / 7 - Math.PI / 2), cy + 400 * Math.sin(i * 2 * Math.PI / 7 - Math.PI / 2)]);
-      x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 7; i++) { const q = p[(i * 3) % 7]; x[i ? 'lineTo' : 'moveTo'](q[0], q[1]); } x.stroke();
-      const gly = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'; x.fillStyle = g; x.font = '700 28px serif'; x.textAlign = 'center';
-      for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18; x.save(); x.translate(W / 2 + 415 * Math.cos(a), cy + 415 * Math.sin(a)); x.rotate(a + Math.PI / 2); x.fillText(gly[i % gly.length], 0, 10); x.restore(); }
-      x.fillStyle = '#0b241c'; x.beginPath(); x.arc(W / 2, cy, 150, 0, 7); x.fill();
-      T(x, '獸', W / 2, cy + 56, '900 150px ' + SERIF, g, 'center');
-      for (const [a, b] of [[110, 110], [W - 110, 110], [110, H - 110], [W - 110, H - 110]]) { x.lineWidth = 3; x.beginPath(); x.arc(a, b, 40, 0, 7); x.stroke(); dia(x, a, b, 14); }
-      titles(x, g, 'ARCANUM · 魔法陣', 1440); bframe(x, g, 8);
-    },
-    candy(x) {
-      x.fillStyle = '#ffd6e4'; x.fillRect(0, 0, W, H); seed = 5; const cols = ['#ffffff', '#bff2e2', '#fff1a6', '#cdd9ff'];
-      for (let r = 0; r < 20; r++) for (let c = 0; c < 14; c++) { x.fillStyle = cols[(r + c) % 4]; x.beginPath(); x.arc(c * 92 + (r % 2) * 46 + rnd() * 10, r * 96 + rnd() * 10, 14 + rnd() * 12, 0, 7); x.fill(); }
-      x.save(); x.translate(W / 2, 740); x.fillStyle = '#ffd84d'; x.strokeStyle = '#ff7fa8'; x.lineWidth = 14; x.lineJoin = 'round';
-      x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 150 : 330; x.lineTo(r * Math.cos(a), r * Math.sin(a)); } x.closePath(); x.fill(); x.stroke(); x.restore();
-      T(x, '獸', W / 2, 800, '900 160px ' + SERIF, '#e0447a', 'center');
-      x.fillStyle = '#ff6f9c'; x.beginPath(); x.arc(W / 2 - 120, 800, 16, 0, 7); x.arc(W / 2 + 120, 800, 16, 0, 7); x.fill();
-      x.fillStyle = 'rgba(255,255,255,.85)'; rr(x, 180, 1330, 840, 190, 40); x.fill(); titles(x, '#ff6f9c', 'SWEET PALS · 萌萌糖果');
-      x.strokeStyle = '#ffffff'; x.lineWidth = 30; rr(x, 30, 30, W - 60, H - 60, 36); x.stroke();
-      x.strokeStyle = '#ff9cbc'; x.lineWidth = 5; x.setLineDash([22, 16]); rr(x, 62, 62, W - 124, H - 124, 26); x.stroke(); x.setLineDash([]);
-    },
-    gears(x) {
-      bg(x, '#46301a', '#120a04');
-      const br = x.createLinearGradient(0, 0, W, H); br.addColorStop(0, '#f2c46b'); br.addColorStop(.5, '#a8702e'); br.addColorStop(1, '#e3b35c');
-      x.globalAlpha = .35; x.fillStyle = '#b8693a'; gear(x, 220, 300, 170, 12); gear(x, 1020, 1200, 210, 14); gear(x, 980, 330, 110, 9); gear(x, 180, 1350, 140, 10); x.globalAlpha = 1;
-      x.fillStyle = br; gear(x, W / 2, 760, 300, 16);
-      x.fillStyle = '#1a1006'; x.beginPath(); x.arc(W / 2, 760, 200, 0, 7); x.fill();
-      x.strokeStyle = '#f2c46b'; x.lineWidth = 4; x.beginPath(); x.arc(W / 2, 760, 200, 0, 7); x.stroke();
-      T(x, '獸', W / 2, 830, '900 190px ' + SERIF, '#f2c46b', 'center');
-      x.fillStyle = '#e3b35c';
-      for (let p = 110; p < W - 80; p += 110) for (const yy of [48, H - 48]) { x.beginPath(); x.arc(p, yy, 8, 0, 7); x.fill(); }
-      for (let p = 120; p < H - 80; p += 120) for (const xx of [48, W - 48]) { x.beginPath(); x.arc(xx, p, 8, 0, 7); x.fill(); }
-      titles(x, '#f2c46b', 'CLOCKWORK · 機關齒輪'); bframe(x, '#e3b35c', 10);
     }
   };
 
@@ -323,7 +225,6 @@ void main(){
   const MAX_Y = 0.6, MAX_X = 0.3;      // 左右最多轉 34°,上下 17°
 
   return {
-    BACKS: Object.keys(BACK),
     disabled: false,
 
     ok() {
@@ -334,7 +235,7 @@ void main(){
       return support;
     },
 
-    /* 在 stage 裡放一張 3D 卡。d = { tier, name, en, text, pack, code, no, forms, flipAt, back }
+    /* 在 stage 裡放一張 3D 卡。d = { tier, name, en, text, pack, code, no, forms, flipAt }
        回傳控制器;失敗回傳 null(呼叫的人退回 CSS 版) */
     mount(stage, d, hooks = {}) {
       const cv = document.createElement('canvas');
@@ -385,7 +286,7 @@ void main(){
         A: paint(x => placeholder(x, { ...d, look }, 0)),
         M: paint(x => metal(x, look.idx)),
         FA: face(0),
-        back: paint(x => (BACK[d.back] || BACK.crest)(x))
+        back: paint(x => BACK.circuit(x))
       };
       T0.B = dual ? paint(x => placeholder(x, { ...d, look }, 1)) : T0.A;
       T0.FB = dual ? face(1) : T0.FA;
@@ -520,7 +421,7 @@ void main(){
       tier: v.tier, tierName: CARD_TIERS[v.tier].name,
       name: this.cardName(v.pack, v.no), en: meta.en ? String(meta.en).toUpperCase() : '', text: meta.zh || '',
       pack: `${v.pack} · ${this.packName(v.pack)}`, code: v.code, no: v.no === 'X' ? '★' : v.no,
-      forms: v.forms, flipAt: CardCodes.flipAt[v.tier], back: CardHolo.BACKS.includes(info.back) ? info.back : 'crest'
+      forms: v.forms, flipAt: CardCodes.flipAt[v.tier]
     }, {
       onAngle: (ang, flipped) => {
         if (!this.viewing || this.viewing.holo !== ctl || !v.forms || v.forced || flipped) return;
