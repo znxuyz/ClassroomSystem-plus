@@ -61,6 +61,7 @@ const Roster = {
       inventory: s.inventory || [],
       renameLeft: s.renameLeft || 0,   // 還剩幾次改名(改名卡兌換來的)
       starSpent: s.starSpent || 0,     // 花掉幾顆星(可用 = 總數 − 這個)
+      cardSeq: s.cardSeq || 0,         // 卡牌伺服器的帳本入帳到第幾筆(見 feature-card-sync.js)
       // 學園徽章:拿到哪些 + 進度數字(內部的計數器 c 不送)
       badges: { got: (s.badges && s.badges.got) || {}, f: (s.badges && s.badges.f) || {} },
       at: Date.now()

@@ -23,6 +23,19 @@
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
+## 1.1.2 卡牌收藏伺服器(2026-12-17,第 1 步)
+
+抽卡、買賣卡牌要用點數,所以**結果由伺服器決定**(`cards-worker/`,Cloudflare Workers + D1),
+學生的瀏覽器只送「我要抽」。設計見 `docs/卡牌收藏/系統設計.md`,部署見 `docs/卡牌收藏/部署.md`。
+
+- 伺服器用學生自己的 Firebase 憑證讀 Firestore(名冊、`mine/{學號}`、待處理兌換),照原本的安全規則。
+- 可用積分 = `mine.currentPoints` + 帳本裡 `cardSeq` 之後的加總 − 待處理兌換。
+- 老師端 `js/feature-card-sync.js` 每 5 分鐘入帳:加總加進 `currentPoints`、`cardSeq` 改成最後一筆
+  (`Roster.privateEntry` 帶著 `cardSeq`)。**這兩個欄位要一起存**,否則會重複扣或漏扣。
+- `CARDS_API`(`js/01-constants.js`)空著時入帳不跑;部署後填上 workers.dev 的網址。
+- 卡包要列進 `wrangler.toml` 的 `READY_PACKS` 才會開。
+- 測試:`cd cards-worker && npm test`(Miniflare,假的 Google 登入與 Firestore)、`tests/53-card-sync.mjs`。
+
 ## 1.1.3 功能開關(2026-12-16)
 
 設定 → **功能開關**(`js/feature-toggles.js`)。老師可以一個一個關掉:

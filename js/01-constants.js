@@ -273,6 +273,11 @@ const ATTENDANCE_AWARD_DEFAULTS = { present: 1, late: 0 };
 /* 遊戲大廳:每個班自己開關,預設關閉(老師先在測試班試玩)。
    prices 是每個遊戲各自的開啟價(可用積分,0 = 免費);沒訂的遊戲用 price。
    見 js/arcade/06-lobby.js */
+/* 卡牌收藏伺服器(cards-worker/,部署在 Cloudflare)的網址。
+   部署完填上,例如 'https://guardian-cards.你的帳號.workers.dev'。
+   空的時候卡牌收藏的點數入帳不會跑。 */
+const CARDS_API = '';
+
 const ARCADE_DEFAULTS = { enabled: false, price: 100, prices: {} };
 
 /* 功能開關(設定 → 功能開關)。off 裡面寫 true 的就是「維護中」:

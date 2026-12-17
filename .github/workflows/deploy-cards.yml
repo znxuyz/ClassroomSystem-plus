@@ -1,0 +1,65 @@
+# 卡牌收藏伺服器（cards-worker/）：測試通過後部署到 Cloudflare。
+# 需要在 GitHub 的 Settings → Secrets and variables → Actions 加三個 secret：
+#   CLOUDFLARE_API_TOKEN   Cloudflare 的 API 權杖（Workers 與 D1 編輯權限）
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare 帳號 ID
+#   CARDS_D1_ID            D1 資料庫 guardian-cards 的 ID
+# 還沒設好時只跑測試、不部署。步驟見 docs/卡牌收藏/部署.md
+name: 卡牌伺服器
+
+on:
+  push:
+    branches: [main]
+    paths: ['cards-worker/**', '.github/workflows/deploy-cards.yml']
+  pull_request:
+    paths: ['cards-worker/**']
+  workflow_dispatch:
+
+concurrency:
+  group: cards-worker
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cards-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cards-worker/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+      - name: 檢查部署設定
+        id: cfg
+        if: github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          D1: ${{ secrets.CARDS_D1_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$D1" ]; then echo "ready=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::還沒設定 Cloudflare 的 secret，這次只跑測試"; fi
+
+      - name: 填入資料庫 ID
+        if: steps.cfg.outputs.ready == '1'
+        env:
+          D1: ${{ secrets.CARDS_D1_ID }}
+        run: sed -i "s/REPLACE_WITH_D1_DATABASE_ID/$D1/" wrangler.toml
+
+      - name: 更新資料表
+        if: steps.cfg.outputs.ready == '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 d1 migrations apply guardian-cards --remote
+
+      - name: 部署
+        if: steps.cfg.outputs.ready == '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy

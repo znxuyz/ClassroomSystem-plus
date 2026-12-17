@@ -13,3 +13,7 @@ tools/pet3d/node_modules/
 tools/pet3d/rig/
 tools/pet3d/*.glb
 tools/pet3d/task*.json
+
+# 卡牌伺服器的套件(npm install 會重新裝)
+cards-worker/node_modules/
+cards-worker/.wrangler/

@@ -1,0 +1,21 @@
+# 守護獸學園 · 卡牌收藏伺服器
+# 部署說明：docs/卡牌收藏/部署.md
+name = "guardian-cards"
+main = "src/index.js"
+compatibility_date = "2026-07-01"
+
+[vars]
+# 接受哪些 Firebase 專案的登入（一班一個專案時，用逗號分開全部列出來）
+FIREBASE_PROJECTS = "classroom-management-sys-26f97"
+# 哪些網址可以呼叫這個伺服器
+ALLOWED_ORIGINS = "https://znxuyz.github.io"
+# 第 1 包開在哪個月
+START = "2027-01"
+# 圖已經準備好的卡包，逗號分開，例如 "Y1-01,Y1-02"。沒列的包不會開。
+READY_PACKS = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "guardian-cards"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"

@@ -86,6 +86,7 @@ const Session = {
     stopWatchingClass();
     if (typeof QuizWatch !== 'undefined') QuizWatch.stopAll();
     if (typeof PurchaseWatch !== 'undefined') PurchaseWatch.stop();
+    if (typeof CardSync !== 'undefined') CardSync.stop();
     if (typeof TerritoryGame !== 'undefined') TerritoryGame.stop();
     if (typeof SkillAdmin !== 'undefined') SkillAdmin.stop();
     if (typeof TerritoryWeekly !== 'undefined') TerritoryWeekly.stop();
@@ -170,6 +171,7 @@ const Session = {
     SkillAdmin.start();
     TerritoryWeekly.start();
     BlockWork.start();           // 積木冒險:收作品、判一次、發分
+    CardSync.start();            // 卡牌收藏:把伺服器上的加扣點入帳
     BlockTasks.reset();
     BlockTasks.publish().catch(e => console.warn('[積木] 題目發布失敗:', e.message));
     watchPetChoices();
@@ -210,6 +212,7 @@ const Session = {
       stopWatchingClass();
       QuizWatch.stopAll();
       PurchaseWatch.stop();
+      CardSync.stop();
       TerritoryGame.stop();
       SkillAdmin.stop();
       TerritoryWeekly.stop();

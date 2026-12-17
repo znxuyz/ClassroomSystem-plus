@@ -1,0 +1,84 @@
+/* ============================================
+   卡包排程與卡號
+   ────────────────────────────────────────────
+   72 包，每個月開 1 包、每包開 3 個月，6 年一輪，自動循環：
+   從 START（預設 2027 年 1 月）算起，第 k 個月（0 起算）開第 (k mod 72)+1 包。
+   月份照台灣時間（UTC+8）切換。
+
+   每包 30 張 + 1 張隱藏卡，卡號固定對應等級，所以不必另外存卡片清單：
+     001–012 普通、013–021 稀有、022–026 史詩、027–029 傳說、030 神話、X 隱藏
+============================================ */
+
+export const CYCLE = 72;
+export const TZ_OFFSET = 8 * 3600 * 1000;
+
+export const TIER_RANGE = {
+  N: [1, 12], R: [13, 21], SR: [22, 26], SSR: [27, 29], UR: [30, 30]
+};
+export const TIER_NAMES = { N: '普通', R: '稀有', SR: '史詩', SSR: '傳說', UR: '神話', H: '隱藏' };
+
+/* 第 n 包（1–72）的代號：Y1-01 … Y6-12 */
+export function packCode(n) {
+  const y = Math.floor((n - 1) / 12) + 1;
+  const m = ((n - 1) % 12) + 1;
+  return `Y${y}-${String(m).padStart(2, '0')}`;
+}
+
+export function packNumber(code) {
+  const m = /^Y([1-6])-(0[1-9]|1[0-2])$/.exec(code || '');
+  return m ? (Number(m[1]) - 1) * 12 + Number(m[2]) : 0;
+}
+
+function parseStart(start) {
+  const m = /^(\d{4})-(\d{2})$/.exec(start || '2027-01');
+  if (!m) throw new Error('START 格式要像 2027-01');
+  return { y: Number(m[1]), m: Number(m[2]) };
+}
+
+/* 台灣時間的「第幾個月」（從 START 那個月 = 0） */
+export function monthIndex(now, start) {
+  const s = parseStart(start);
+  const d = new Date(now + TZ_OFFSET);
+  return (d.getUTCFullYear() - s.y) * 12 + (d.getUTCMonth() + 1 - s.m);
+}
+
+/* 第 k 個月的開始時間（台灣時間該月 1 日 00:00）換成時間戳 */
+export function monthStart(k, start) {
+  const s = parseStart(start);
+  const total = s.y * 12 + (s.m - 1) + k;
+  return Date.UTC(Math.floor(total / 12), total % 12, 1) - TZ_OFFSET;
+}
+
+/* 現在開著的包：本月的新包 + 前兩個月的包（還沒到 START 的月份不算）。
+   ready 是已經準備好圖的卡包代號；沒有圖的包不開，免得抽出一張沒有圖的卡。 */
+export function openPacks(now, start, ready) {
+  const k = monthIndex(now, start);
+  const out = [];
+  for (let back = 0; back < 3; back++) {
+    const i = k - back;
+    if (i < 0) continue;
+    const n = (i % CYCLE) + 1;
+    const code = packCode(n);
+    if (ready && !ready.includes(code)) continue;
+    out.push({ code, n, opensAt: monthStart(i, start), closesAt: monthStart(i + 3, start), isNew: back === 0 });
+  }
+  return out;
+}
+
+export function tierOfNo(no) {
+  if (no === 'X') return 'H';
+  const n = Number(no);
+  for (const [t, [a, b]] of Object.entries(TIER_RANGE)) if (n >= a && n <= b) return t;
+  return null;
+}
+
+export function cardCode(pack, no) {
+  return `${pack}-${no === 'X' ? 'X' : String(no).padStart(3, '0')}`;
+}
+
+export function parseCard(code) {
+  const m = /^(Y[1-6]-\d{2})-(\d{3}|X)$/.exec(code || '');
+  if (!m || !packNumber(m[1])) return null;
+  const tier = tierOfNo(m[2]);
+  return tier ? { pack: m[1], no: m[2], tier } : null;
+}
