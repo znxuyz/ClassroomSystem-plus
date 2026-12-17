@@ -264,22 +264,16 @@ Object.assign(ArcGame, {
     if (this.roomGrp) { this.disposeTree(this.roomGrp); this.world.remove(this.roomGrp); }
     const grp = this.roomGrp = new T.Group();
     this.world.add(grp);
-    this._portal = null;
+    this._roomAnim = null;
     const band = this.band || this.BANDS[0];
     const W = this.W, H = this.H, D = this.DOOR, open = this.doorsOpen();
-    const wallMat = new T.MeshStandardMaterial({ color: band.wall, roughness: 0.9, flatShading: true });
     const glowMat = new T.MeshBasicMaterial({ color: band.glow });
-    const wall = (w, d, x, z) => {
-      if (w <= 0.05 || d <= 0.05) return;
-      const m = new T.Mesh(new T.BoxGeometry(w, 1.1, d), wallMat);
-      m.position.set(x, 0.55, z);
-      m.castShadow = true; m.receiveShadow = true;
-      grp.add(m);
-      /* 牆頂的符文光條:長的那一邊整條,薄的那一邊三成寬 */
-      const top = new T.Mesh(new T.BoxGeometry(w > d ? w : w * 0.3, 0.06, w > d ? d * 0.3 : d), glowMat);
-      top.position.set(x, 1.13, z);
-      grp.add(top);
-    };
+    /* 牆、門、傳送門的樣子在 03d-room-art.js;這裡只決定擺在哪裡 */
+    const art = this._art = { T, band, low: this.low, glowMat: (c, o) => this.glowMat(c, o), glowTex: this.shared().glowTex, anim: [] };
+    art.mats = ArcRoomArt.mats(art);
+    this._roomAnim = art.anim;
+    const segs = [];
+    const wall = (w, d, x, z) => segs.push({ w, d, x, z });
     /* 四面牆:有門的那一面拆成兩段 */
     const side = (dir) => {
       const has = room.links[dir] != null;
@@ -293,6 +287,8 @@ Object.assign(ArcGame, {
       this.buildDoor(grp, dir, pos, open, this.maze.rooms[room.links[dir]]);
     };
     ['n', 's', 'w', 'e'].forEach(side);
+    const cx = W + 0.3, cz = H + 0.3;
+    ArcRoomArt.walls(art, grp, segs, [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ x: a * cx, z: b * cz })), this.roomRand(room));
     /* 柱子:同一間每次一樣(房間自己的種子),避開門口、正中間 */
     const R = this.roomRand(room);
     this.pillars = [];
@@ -320,9 +316,9 @@ Object.assign(ArcGame, {
     this.buildProp(grp, room);
   },
 
-  /* 門:兩根門柱 + 地上的光條。關著的時候中間是一排紅色光柵(擋路) */
+  /* 門:石柱、拱門、拱心寶石、門檻箭頭;關著的時候放下鐵柵欄(樣子在 03d-room-art.js) */
   buildDoor(grp, dir, pos, open, to) {
-    const T = THREE, S = this.shared(), D = this.DOOR;
+    const T = THREE, D = this.DOOR;
     const horiz = dir === 'n' || dir === 's';
     const g = new T.Group();
     if (horiz) g.position.set(0, 0, pos); else { g.position.set(pos, 0, 0); g.rotation.y = Math.PI / 2; }
@@ -331,31 +327,8 @@ Object.assign(ArcGame, {
     const hexOf = s => parseInt(s.slice(1), 16);
     const known = to && (this.mz.seen.has(to.id) || ['shop', 'event', 'camp', 'portal'].includes(to.kind));
     const color = !isOpen ? 0xff4a5a : known && to.kind !== 'fight' && to.kind !== 'start' ? hexOf(ArcMaze.COLOR[to.kind]) : 0xffd060;
-    const postMat = new T.MeshStandardMaterial({ color: (this.band || this.BANDS[0]).wall, roughness: 0.7, flatShading: true });
-    [-1, 1].forEach(s => {
-      const m = new T.Mesh(new T.BoxGeometry(0.9, 2.2, 0.9), postMat);
-      m.position.set(s * (D + 0.3), 1.1, 0);
-      m.castShadow = true;
-      g.add(m);
-      const cap = new T.Sprite(this.glowMat(color, 0.9));
-      cap.scale.setScalar(1.3);
-      cap.position.set(s * (D + 0.3), 2.5, 0);
-      g.add(cap);
-    });
-    const strip = new T.Mesh(S.plane, new T.MeshBasicMaterial({ color, transparent: true, opacity: isOpen ? 0.55 : 0.35,
-      depthWrite: false, blending: T.AdditiveBlending }));
-    strip.rotation.x = -Math.PI / 2;
-    strip.scale.set(D * 2, 1.6, 1);
-    strip.position.set(0, 0.04, 0);
-    g.add(strip);
-    if (!isOpen) {
-      const barMat = new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.75, depthWrite: false, blending: T.AdditiveBlending });
-      for (let i = 0; i < 7; i++) {
-        const b = new T.Mesh(new T.BoxGeometry(0.08, 1.8, 0.08), barMat);
-        b.position.set(-D + (i + 0.5) * (D * 2 / 7), 0.9, 0);
-        g.add(b);
-      }
-    }
+    const inward = dir === 'n' || dir === 'w' ? 1 : -1;   // 群組自己的 z 方向上,房間在哪一邊
+    ArcRoomArt.door(this._art, g, { D, color, isOpen, inward, lowArch: dir === 's' });
     grp.add(g);
   },
 
@@ -369,18 +342,7 @@ Object.assign(ArcGame, {
     const stone = new T.MeshStandardMaterial({ color: (this.band || this.BANDS[0]).wall, roughness: 0.8, flatShading: true });
     const glow = (y, s, o) => { const sp = new T.Sprite(this.glowMat(col, used ? 0.25 : (o || 0.8))); sp.scale.setScalar(s); sp.position.y = y; g.add(sp); return sp; };
     if (kind === 'portal') {
-      const ring = new T.Mesh(new T.TorusGeometry(1.6, 0.16, 8, 40), new T.MeshBasicMaterial({ color: col }));
-      ring.position.y = 1.9;
-      g.add(ring);
-      const disc = new T.Mesh(new T.CircleGeometry(1.5, 40), new T.MeshBasicMaterial({ color: 0xa040ff, transparent: true, opacity: 0.45,
-        depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
-      disc.position.y = 1.9;
-      g.add(disc);
-      const base = new T.Mesh(new T.RingGeometry(1.2, 1.9, 40), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.6, depthWrite: false }));
-      base.rotation.x = -Math.PI / 2; base.position.y = 0.05;
-      g.add(base);
-      glow(1.9, 5, 0.7);
-      this._portal = { ring, disc };
+      ArcRoomArt.portal(this._art, g, col);
     } else if (kind === 'shop') {
       const table = new T.Mesh(new T.BoxGeometry(3.2, 0.9, 1.4), stone);
       table.position.y = 0.45; table.castShadow = true;

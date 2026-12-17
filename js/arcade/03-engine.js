@@ -82,6 +82,7 @@ const ArcGame = {
 
   disposeTree(o) {
     o.traverse(m => {
+      if (m.isInstancedMesh) m.dispose();
       if (m.geometry && !m.geometry.userData.shared) m.geometry.dispose();
       if (m.material) [].concat(m.material).forEach(mt => { if (!mt.userData.shared) mt.dispose(); });
     });
@@ -2838,7 +2839,7 @@ const ArcGame = {
       this.pSprite.position.y = (p.moving ? Math.abs(Math.sin(this.time * 9)) * 0.12 : 0);
     }
     if (this.motes) this.motes.rotation.y += 0.0008;
-    if (this._portal) { this._portal.ring.rotation.z += 0.02; this._portal.disc.material.opacity = 0.35 + Math.sin(this.time * 3) * 0.12; }
+    if (this._roomAnim) for (const f of this._roomAnim) f(this.time);   // 牆上水晶、門的火盆、傳送門漩渦
     this.renderer.render(this.scene, this.camera);
     ArcUI.project(this.camera, this.renderer.domElement);
   }
