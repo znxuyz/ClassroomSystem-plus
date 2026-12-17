@@ -41,6 +41,8 @@
   測試 `tests/54-cards-ui.mjs`。**卡牌收藏預設關著**(`ARCADE_DEFAULT_OFF`),功能開關打開才會
   `arcade.off.cards = false`,伺服器也只認這個值。
 - 卡圖放私人倉庫 `znxuyz/guardian-art` 的 `raw/`(推上去自動轉 webp 上傳 R2),範本在 `docs/卡牌收藏/卡圖倉庫範本/`。
+- **倉庫分家(進行中)**:公開倉庫只放程式碼,舊倉庫改名成私人保留歷史。步驟與目前進度見 `docs/倉庫分家.md`。
+  網站用的圖與 3D 都走 `ART_BASE`(`js/01-constants.js`),來源是 guardian-art 的 `site/`;本機用 `tools/link-art.sh`。
 - **原圖與 3D 原檔一律放 `znxuyz/guardian-art`**(`originals/`、`models/`),2026-12-17 已把 `art/` 整個搬過去並從這裡刪掉(`.gitignore` 擋著)。
   舊的 git 紀錄裡還有 `art/`;要清掉得改寫 main 的歷史,**先問使用者**。網站在用的 `assets/` 還是公開的(要改從 R2 讀才能搬)。
 - 卡牌商店(收購/販售/交換/拍賣):伺服器 `cards-worker/src/market.js`(共用的登入與錢包在 `src/core.js`),
