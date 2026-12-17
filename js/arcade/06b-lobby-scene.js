@@ -223,7 +223,7 @@ const ArcLobbyScene = {
      載好才換上去:換之前畫面上是程式畫的柱子,載不到就一直用那個,不會開天窗。 */
   loadModels() {
     const want = ['pillar', 'altar'];
-    Promise.all([PetRoom.loadJs(PetRoom.GLTF_SRC)].concat(want.map(n => PetRoom.loadJs('assets/arcade3d/' + n + '.js'))))
+    Promise.all([PetRoom.loadJs(PetRoom.GLTF_SRC)].concat(want.map(n => PetRoom.loadJs(ART_BASE + 'arcade3d/' + n + '.js'))))
       .then(ok => {
         if (!ok[0] || !THREE.GLTFLoader) return;
         want.forEach(n => {

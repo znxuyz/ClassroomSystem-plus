@@ -278,6 +278,13 @@ const ATTENDANCE_AWARD_DEFAULTS = { present: 1, late: 0 };
    空的時候卡牌收藏的點數入帳不會跑。 */
 const CARDS_API = 'https://guardian-cards.znxuyz103111.workers.dev';
 
+/* 網站用的圖與 3D(守護獸、徽章、技能圖示、遊戲大廳)放在私人倉庫 guardian-art 的 site/,
+   部署成 Cloudflare 的靜態檔案(不算請求次數、免費)。正式網站從 ART_CDN 讀;
+   自己電腦上跑或跑測試時讀 assets/(tools/link-art.sh 會把它連到 guardian-art/site)。
+   ART_CDN 空著 = 一律讀 assets/。 */
+const ART_CDN = '';
+const ART_BASE = (ART_CDN && /\.github\.io$/.test(location.hostname)) ? ART_CDN : 'assets/';
+
 /* 預設關著的遊戲:老師在「功能開關」打開之前,學生看到的是維護中、也買不到。
    (state.arcade.off[id] === false 才算打開) */
 const ARCADE_DEFAULT_OFF = ['cards'];

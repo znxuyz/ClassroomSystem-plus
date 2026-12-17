@@ -113,9 +113,9 @@ const Badges = {
     if (!b) return '';
     if (b.arcade) {
       const raw = b.id.slice(2);
-      return (typeof ARC_ACH_ART !== 'undefined' && ARC_ACH_ART.includes(raw)) ? `assets/arcade/ach-${raw}.png` : '';
+      return (typeof ARC_ACH_ART !== 'undefined' && ARC_ACH_ART.includes(raw)) ? `${ART_BASE}arcade/ach-${raw}.png` : '';
     }
-    return BADGE_ART.includes(b.id) ? `assets/badges/badge-${b.id}.png` : '';
+    return BADGE_ART.includes(b.id) ? `${ART_BASE}badges/badge-${b.id}.png` : '';
   },
 
   /* 圓形徽章裡面那一塊:有圖放圖,沒圖放 emoji */

@@ -177,7 +177,7 @@ const ARC_GAMES = [
     cover() {
       const info = ArcLobby.petInfo();
       /* 大廳主視覺(lobby.webp)當封面背景,守護獸站在中間下方;沒圖時退回程式畫的符文圈 */
-      const bg = ARC_INTRO_ART ? 'assets/arcade/intro/lobby.webp' : '';
+      const bg = ARC_INTRO_ART ? ART_BASE + 'arcade/intro/lobby.webp' : '';
       return `<div class="arc-cover is-dungeon">
         ${bg ? `<img class="arc-cover-bg" src="${bg}" alt="">` : `<span class="arc-cover-ring" aria-hidden="true">${'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ'.split('').map((g, i) =>
           `<i style="transform: rotate(${i * 30}deg) translateY(-92px)">${g}</i>`).join('')}</span>`}
@@ -331,7 +331,7 @@ const ArcLobby = {
       petName: s.petName || '守護獸',
       guardian: stage >= 3,
       nowSrc: s.pet ? PetEngine.getImageSrc(s) : '',
-      guardSrc: s.pet ? `assets/pets/${s.pet}-guardian.png` : ''
+      guardSrc: s.pet ? `${ART_BASE}pets/${s.pet}-guardian.png` : ''
     };
   },
 

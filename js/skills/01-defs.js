@@ -263,7 +263,7 @@ const PET_SKILLS = [
    外框一律由 CSS 畫,不靠圖片自己帶 —— AI 每張畫出來的底板都不一樣,
    交給程式才會八張完全一致,也才能隨主題與尺寸變化。
    圖檔還沒放進去時自動退回 emoji,所以不會開天窗。 */
-const SKILL_ICON_DIR = 'assets/skill/';
+const SKILL_ICON_DIR = ART_BASE + 'skill/';
 let SKILL_ICON_MISSING = {};        // 載入失敗的記在這裡,之後直接用 emoji
 
 /* 技能分區的順序。商店(學生端與老師端)、技能總表、說明都用這一份 ——

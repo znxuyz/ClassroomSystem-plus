@@ -34,7 +34,7 @@ Object.assign(StudentApp, {
 
     const badge = a => {
       const art = ARC_ACH_ART.includes(a.id)
-        ? `<img src="assets/arcade/ach-${a.id}.png" alt="" loading="lazy">`
+        ? `<img src="${ART_BASE}arcade/ach-${a.id}.png" alt="" loading="lazy">`
         : `<span>${a.icon}</span>`;
       return `<div class="ach-badge tier-${a.tier || 1}" aria-hidden="true">${art}</div>`;
     };

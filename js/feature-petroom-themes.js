@@ -1519,6 +1519,7 @@ const RoomThemes = {
     let im = this._badgeImgs[src];
     if (!im) {
       im = this._badgeImgs[src] = new Image();
+      im.crossOrigin = 'anonymous';
       im.onload = () => { if (typeof PetRoom !== 'undefined' && PetRoom.setBadgeWall) PetRoom.setBadgeWall(PetRoom.badgeItems); };
       im.src = src;
     }

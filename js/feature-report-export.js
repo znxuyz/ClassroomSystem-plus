@@ -71,7 +71,7 @@ async function buildStudentExport(student, fullHistory) {
   // 守護獸的圖:能內嵌就內嵌,不能就用表情符號
   let petImg = null;
   if (s.pet) {
-    petImg = await _inlinePetImage(`assets/pets/${s.pet}-${STAGE_KEYS[stage]}.png`);
+    petImg = await _inlinePetImage(`${ART_BASE}pets/${s.pet}-${STAGE_KEYS[stage]}.png`);
   }
   const petFallback = s.pet ? STAGE_ICONS[s.pet][stage] : '❓';
 

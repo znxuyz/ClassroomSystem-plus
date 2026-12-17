@@ -45,7 +45,7 @@ const PetEngine = {
     if (!student.pet) return '❓';
     const stage = this.getStage(student.totalPoints);
     const emoji = STAGE_ICONS[student.pet][stage];
-    const src = `assets/pets/${student.pet}-${STAGE_KEYS[stage]}.png`;
+    const src = `${ART_BASE}pets/${student.pet}-${STAGE_KEYS[stage]}.png`;
     return `<img class="pet-img" src="${src}" alt="${emoji}" loading="lazy"
       onerror="this.outerHTML='<span class=&quot;pet-emoji&quot;>${emoji}</span>'">`;
   },
@@ -53,7 +53,7 @@ const PetEngine = {
   // 圖片的路徑(房間那邊要的是路徑,不是一整段 HTML)
   getImageSrc(student) {
     if (!student.pet) return '';
-    return `assets/pets/${student.pet}-${STAGE_KEYS[this.getStage(student.totalPoints)]}.png`;
+    return `${ART_BASE}pets/${student.pet}-${STAGE_KEYS[this.getStage(student.totalPoints)]}.png`;
   },
 
   /* 選守護獸的畫面(老師幫學生選的彈窗、學生自己選,兩邊共用)。
@@ -75,7 +75,7 @@ const PetEngine = {
     const cards = PET_SPECIES.filter(p => p.series === info.id).map(p => `
       <div class="pet-choice ${p.id === selectedId ? 'selected' : ''}" data-pet-id="${p.id}"
            onclick="${pickFn}('${p.id}')">
-        <div class="pet-choice-icon"><img src="assets/pets/${p.id}-guardian.png" alt="" loading="lazy"
+        <div class="pet-choice-icon"><img src="${ART_BASE}pets/${p.id}-guardian.png" alt="" loading="lazy"
              onerror="this.replaceWith(document.createTextNode('${p.icon}'))"></div>
         <div class="pet-choice-name">${escapeHtml(p.name)}</div>
         <div class="pet-choice-desc">${escapeHtml(p.desc)}</div>

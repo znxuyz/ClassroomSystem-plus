@@ -170,7 +170,8 @@ const ArcGame = {
     if (!this._floorImgs) {
       this._floorImgs = [1, 2, 3, 4].map(i => {
         const im = new Image();
-        im.src = `assets/arcade/floors/floor-${i}.webp`;
+        im.crossOrigin = 'anonymous';
+        im.src = `${ART_BASE}arcade/floors/floor-${i}.webp`;
         return im;
       });
     }
@@ -460,7 +461,7 @@ const ArcGame = {
       if (this.later) this.later.length = Math.min(this.later.length, later0);
       this.shake = keep.shake; this._camPush = keep.push;
     }
-    (D.combos || []).forEach(d => { if (d && d.ult) { const im = new Image(); im.src = `assets/arcade/ults/ult-${d.id}.webp`; } });
+    (D.combos || []).forEach(d => { if (d && d.ult) { const im = new Image(); im.src = `${ART_BASE}arcade/ults/ult-${d.id}.webp`; } });
   },
 
   /* 一層的最開頭:遺物、金幣、營火加的生命全部歸零,可以換流派 */
@@ -2535,7 +2536,7 @@ const ArcGame = {
     const drop = k => { delete this._mon[k]; };
     PetRoom.loadJs(PetRoom.GLTF_SRC).then(ok => {
       if (!ok || !THREE.GLTFLoader) { need.forEach(drop); return; }
-      need.forEach(k => PetRoom.loadJs(`assets/arcade3d/mon-${k}.js`).then(ok2 => {
+      need.forEach(k => PetRoom.loadJs(`${ART_BASE}arcade3d/mon-${k}.js`).then(ok2 => {
         const store = window.ARC_MODEL_DATA || {}, b64 = ok2 && store['mon-' + k];
         if (!b64) { drop(k); return; }
         const bin = atob(b64), buf = new Uint8Array(bin.length);

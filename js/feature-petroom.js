@@ -549,7 +549,7 @@ const PetRoom = {
     this._modelKey = key;
     this.dropPetModel();
     if (!key) return;
-    Promise.all([this.loadJs(this.GLTF_SRC), this.loadJs('assets/pets3d/' + key + '.js')])
+    Promise.all([this.loadJs(this.GLTF_SRC), this.loadJs(ART_BASE + 'pets3d/' + key + '.js')])
       .then(([a, b]) => {
         if (this._modelKey !== key) return;
         const b64 = a && b && window.PET_MODEL_DATA && window.PET_MODEL_DATA[key];

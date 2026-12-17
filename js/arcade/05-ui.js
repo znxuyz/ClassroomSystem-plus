@@ -119,14 +119,14 @@ const ArcUI = {
   },
   /* 商店、營火、事件視窗最上面的場景插畫(美術prompt表 J);圖載不到就退回原本的 emoji */
   sceneArt(name, fallback) {
-    return `<div class="arc-scene-art"><img src="assets/arcade/scenes/${name}.webp" alt="" data-e="${escapeHtml(fallback)}"
+    return `<div class="arc-scene-art"><img src="${ART_BASE}arcade/scenes/${name}.webp" alt="" data-e="${escapeHtml(fallback)}"
       onerror="this.parentNode.outerHTML='<div class=&quot;arc-event-icon&quot;>'+this.dataset.e+'</div>'"></div>`;
   },
   relicIcon(def) {
-    return ARC_RELIC_NOART.includes(def.id) ? def.icon : this.iconImg(`assets/arcade/relics/relic-${def.id}.webp`, def.icon);
+    return ARC_RELIC_NOART.includes(def.id) ? def.icon : this.iconImg(`${ART_BASE}arcade/relics/relic-${def.id}.webp`, def.icon);
   },
   schoolIcon(s) {
-    return ARC_SCHOOL_ART ? this.iconImg(`assets/arcade/schools/school-${s.id}.webp`, s.icon) : s.icon;
+    return ARC_SCHOOL_ART ? this.iconImg(`${ART_BASE}arcade/schools/school-${s.id}.webp`, s.icon) : s.icon;
   },
 
   catColor(cat) { return '#' + cat.color.toString(16).padStart(6, '0'); },
@@ -135,7 +135,7 @@ const ArcUI = {
      ARC_CARD_ART 列出已經有圖的流派;沒有的照舊只顯示符號。 */
   cardArt(id) { return this.cardArtOf(ArcGame.opt.school, id); },
   cardArtOf(s, id) {
-    return ARC_CARD_ART.includes(s) ? `assets/arcade/cards/card-${s}-${id}.webp` : '';
+    return ARC_CARD_ART.includes(s) ? `${ART_BASE}arcade/cards/card-${s}-${id}.webp` : '';
   },
 
   /* ---------- 組合表 / 圖鑑共用:用卡牌插畫說明「哪幾張牌湊成什麼」 ----------
@@ -341,7 +341,7 @@ const ArcUI = {
     /* 大招特寫:從畫面中間閃過約 1 秒(assets/arcade/ults/ult-<組合id>.webp) */
     const cut = this.$('arcUltCut');
     if (cut && def.ult && ARC_ULT_ART.includes(def.id)) {
-      cut.innerHTML = `<img src="assets/arcade/ults/ult-${def.id}.webp" alt="" onerror="this.remove()">`;
+      cut.innerHTML = `<img src="${ART_BASE}arcade/ults/ult-${def.id}.webp" alt="" onerror="this.remove()">`;
       cut.classList.remove('is-on');
       void cut.offsetWidth;
       cut.classList.add('is-on');
@@ -782,7 +782,7 @@ const ArcUI = {
       const sl = slides[i];
       const img = sl.s === 'pet' ? info.nowSrc : (sl.s === 'transform' || sl.s === 'gate' || sl.s === 'rune') ? info.guardSrc : '';
       /* 背景插畫:assets/arcade/intro/intro-<s>.webp;有圖就不再疊程式畫的裂縫與符文圈 */
-      const art = ARC_INTRO_ART ? `assets/arcade/intro/intro-${sl.s}.webp` : '';
+      const art = ARC_INTRO_ART ? `${ART_BASE}arcade/intro/intro-${sl.s}.webp` : '';
       r.innerHTML = `
         <div class="arc-intro-scene s-${sl.s} ${art ? 'has-art' : ''}">
           ${art ? `<img src="${art}" alt="" class="arc-intro-bg">` : ''}
