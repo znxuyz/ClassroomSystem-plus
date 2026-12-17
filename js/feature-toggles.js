@@ -231,7 +231,7 @@ function renderFeatureToggles() {
   const fruitRow = (f, parentName) => row({
     id: `ftFruit-${f.fruit}`,
     label: `${parentName}的技能果實`,
-    hint: skillsOn ? '' : '守護獸技能還沒啟用(在「遊戲設定」打開)',
+    hint: skillsOn ? '' : '守護獸技能還沒啟用(在「設定 → 遊戲設定」打開)',
     on: skillsOn && FeatureAdmin.fruitOn(f.fruit),
     sub: !f.always, disabled: !skillsOn,
     onchange: `applyFeatureFruit('${f.fruit}', this.checked)`
@@ -266,7 +266,7 @@ function renderFeatureToggles() {
       <div class="ft-title">遊戲大廳</div>
       <div class="rules-editor">
         ${row({ id: 'ft-arcade', label: '遊戲大廳',
-                hint: '每個遊戲的開啟價在「遊戲設定」調整',
+                hint: '每個遊戲的開啟價在下面那一張卡調整',
                 on: arcadeOn, onchange: 'applyFeatureArcade(this.checked)' })}
         ${games.map(g => row({
           id: `ftGame-${g.id}`, label: g.name, sub: true,

@@ -1,7 +1,7 @@
 /* ============================================
    遊戲大廳 —— 學生端的一頁 + 進出遊戲
    ────────────────────────────────────────────
-   · 老師在「設定 → 遊戲設定」打開這個班的遊戲大廳,並替**每一個遊戲**
+   · 老師在「設定 → 功能開關」打開這個班的遊戲大廳,並替**每一個遊戲**
      各訂一個價錢(state.arcade.prices,跟著公開名冊傳到學生端)。
      沒打開的班,學生端選單上仍有這一格,點進去是「正在維護中」;
      單一遊戲也可以在「設定 → 功能開關」關掉(state.arcade.off)。
@@ -74,13 +74,8 @@ function renderArcadeSettings() {
     ArcadeShop.syncShelf(c);
     save();
   }
+  /* 開關(整個大廳、每一個遊戲)都在上面的「功能開關」裡,這裡只訂價錢 */
   box.innerHTML = `
-    <div class="tg-live-row">
-      <label class="tg-live-check">
-        <input type="checkbox" id="arcEnabled" ${c.enabled ? 'checked' : ''} onchange="applyArcadeSettings()" />
-        在這個班開啟遊戲大廳
-      </label>
-    </div>
     <div class="rules-editor">
       ${games.map(g => `
         <div class="tg-live-row">
@@ -91,16 +86,14 @@ function renderArcadeSettings() {
         </div>`).join('')}
     </div>
     <div class="quiz-mode-hint">
-      只影響<strong>這一個班</strong>,其他班看不到 —— 可以先在自己的測試班試玩。
-      學生進遊戲大廳就能看到全部遊戲,<strong>每個遊戲分開</strong>用可用積分兌換一次就永久開啟(自動扣點,不用按確認)。
-      <strong>遊戲的結果不會影響積分、守護獸經驗或兌換。</strong>
-      ${c.enabled ? '' : '<strong>目前是關閉狀態,學生端的遊戲大廳會顯示「正在維護中」。</strong>'}
-      <br>老師想自己玩:左側「學生模擬」選一位學生,就能從他的畫面進去(存檔只留在這台電腦)。
+      學生<strong>每個遊戲分開</strong>用可用積分兌換一次就永久開啟(自動扣點,不用按確認)。
+      ${c.enabled ? '' : '<strong>遊戲大廳目前關著,學生端會顯示「正在維護中」;要開放請打開上面的「遊戲大廳」。</strong>'}
+      怎麼玩、老師怎麼試玩,寫在「使用說明 → 遊戲大廳」。
     </div>`;
 }
 
 function applyArcadeSettings() {
-  const enabled = document.getElementById('arcEnabled').checked;
+  const enabled = !!(state.arcade && state.arcade.enabled);   // 開關在「功能開關」,這裡只改價錢
   const prices = { ...((state.arcade || {}).prices || {}) };
   document.querySelectorAll('#arcadeBoard .arc-price-input').forEach(el => {
     prices[el.dataset.game] = Math.max(0, Math.min(9999, parseInt(el.value, 10) || 0));
@@ -110,7 +103,7 @@ function applyArcadeSettings() {
   save();
   renderArcadeSettings();
   if (typeof renderFeatureToggles === 'function') renderFeatureToggles();
-  toast(enabled ? '遊戲大廳已開啟' : '遊戲大廳已關閉');
+  toast('遊戲的開啟價已更新');
 }
 
 /* ---------- 學生端 ---------- */
@@ -295,7 +288,7 @@ const ArcHub = {
     if (lk.short > 0) return;
     const itemId = ArcadeShop.itemId(id);
     if (!(StudentApp.shopItems || []).some(i => i.id === itemId && i.active)) {
-      toast('這個遊戲還沒上架,請老師在「遊戲設定」按一下儲存');
+      toast('這個遊戲還沒上架,請老師到「設定 → 功能開關」看一下遊戲大廳');
       return;
     }
     StudentApp.buy(itemId, 'point');    // 確認框、扣點、送出都走一般兌換
