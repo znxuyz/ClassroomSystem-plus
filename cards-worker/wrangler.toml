@@ -24,3 +24,7 @@ migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "ART"
 bucket_name = "guardian-card-art"
+
+# 每 10 分鐘：結算時間到的拍賣、收掉過期的上架
+[triggers]
+crons = ["*/10 * * * *"]

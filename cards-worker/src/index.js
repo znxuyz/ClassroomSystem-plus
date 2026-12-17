@@ -49,8 +49,9 @@ async function state(req, env, ctx) {
   const user = await login(req, env);
   const me = await whoInClass(env, user, checkClassId(new URL(req.url).searchParams.get('classId')));
   const fs = await firestoreSide(user, me);
-  const led = await ledgerSide(env, me, Number(fs.mine.cardSeq) || 0);
   await market.expireStale(env, Date.now()).catch(() => {});
+  await market.settleDue(env, Date.now(), 10).catch(() => {});
+  const led = await ledgerSide(env, me, Number(fs.mine.cardSeq) || 0);
   const [owned, pity] = await env.DB.batch([
     env.DB.prepare('SELECT card, count, locked FROM owned WHERE ckey=? AND sid=? AND count > 0').bind(me.ckey, me.sid),
     env.DB.prepare('SELECT pack, c10, c50, c120 FROM pity WHERE ckey=? AND sid=?').bind(me.ckey, me.sid)
@@ -69,7 +70,8 @@ async function state(req, env, ctx) {
     pity: Object.fromEntries(pity.results.map(p => [p.pack, { c10: p.c10, c50: p.c50, c120: p.c120 }])),
     listings: await market.myListings(env, me),
     shop: { buyback: market.BUYBACK, noFixedPrice: market.NO_FIXED_PRICE, maxSales: market.MAX_SALES,
-      maxTrades: market.MAX_TRADES, days: market.LISTING_DAYS }
+      maxTrades: market.MAX_TRADES, days: market.LISTING_DAYS, auctionOnly: market.AUCTION_ONLY,
+      auctionDays: market.AUCTION_DAYS, extendMinutes: market.EXTEND_MS / 60000 }
   };
 }
 
@@ -248,10 +250,19 @@ const MARKET = {
   '/v1/sale/buy': market.saleBuy,
   '/v1/trade': market.tradeCreate,
   '/v1/trade/cancel': market.tradeCancel,
-  '/v1/trade/accept': market.tradeAccept
+  '/v1/trade/accept': market.tradeAccept,
+  '/v1/auction': market.auctionCreate,
+  '/v1/auction/cancel': market.auctionCancel,
+  '/v1/auction/bid': market.auctionBid
 };
 
 export default {
+  /* 排程（wrangler.toml 的 crons）：時間到的拍賣結算、過期的上架收掉 */
+  async scheduled(event, env, ctx) {
+    const now = Date.now();
+    ctx.waitUntil(Promise.all([market.settleDue(env, now, 50), market.expireStale(env, now)]));
+  },
+
   async fetch(req, env, ctx) {
     const h = cors(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });

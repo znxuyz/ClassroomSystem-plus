@@ -161,16 +161,13 @@ ok('想換的最多選 3 種', mk.picked === 3, String(mk.picked));
 ok('放進交換區,寫出想換的卡', mk.mine === 1 && mk.wants === 3, JSON.stringify(mk));
 ok('一次只能放一張', mk.full && mk.label === '一次只能放一張', mk.label);
 
-const auc = await frame().evaluate(() => { CardGame.setShopTab('auction'); return document.querySelector('.cg-shop .student-empty-title').textContent; });
-ok('拍賣:寫「準備中」', auc === '拍賣場準備中', auc);
-
 const widths = {};
 for (const w of [390, 1024, 1440]) {
   await page.setViewportSize({ width: w, height: 900 });
   await page.waitForTimeout(300);
   widths[w] = await frame().evaluate(async () => {
     const out = {};
-    for (const k of ['buyback', 'sale', 'trade']) {
+    for (const k of ['buyback', 'sale', 'trade', 'auction']) {
       CardGame.setShopTab(k);
       await new Promise(r => setTimeout(r, 150));
       out[k] = document.documentElement.scrollWidth - document.documentElement.clientWidth;

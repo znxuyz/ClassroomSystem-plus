@@ -1,11 +1,12 @@
 /* ============================================
    遊戲大廳 · 守護獸卡牌收藏 —— 卡牌商店(學生端)
    ────────────────────────────────────────────
-   收購 / 販售 / 交換 / 拍賣(下一步)。規則與成交都在卡牌伺服器
+   收購 / 販售 / 交換 / 拍賣。規則與成交都在卡牌伺服器
    (cards-worker/src/market.js),這裡只負責畫面與確認:
    · 收購:賣掉最後一張要先提醒(圖鑑會少一格)
    · 販售:價錢只能在收購價的 0.5～3 倍之間;神話與隱藏不能定價賣
    · 交換:差兩個等級以上要先確認
+   · 拍賣:只有神話與隱藏卡;出價就先凍結點數,被超過會退回,最後 10 分鐘出價會延長
    上架中的卡會鎖住,圖鑑上標「上架中」。
 ============================================ */
 
@@ -29,11 +30,15 @@ Object.assign(CardApi, {
 
 /* ---------- 學生模擬:假的市場(別班的「示範同學」在賣東西) ---------- */
 Object.assign(CardDemo, {
-  locked: {}, mySales: [], myTrades: [], seq: 0,
+  locked: {}, mySales: [], myTrades: [], myAuctions: [], seq: 0,
   others: null,
   lockedOf(card) { return this.locked[card] || 0; },
   myListings() {
-    return { sales: this.mySales.map(x => ({ ...x })), trades: this.myTrades.map(x => ({ ...x })) };
+    this.seed();
+    const bidding = this.others.auction.filter(x => x.iBid).map(x => ({ ...x }));
+    return { sales: this.mySales.map(x => ({ ...x })), trades: this.myTrades.map(x => ({ ...x })),
+      auctions: this.myAuctions.map(x => ({ ...x })), bidding,
+      frozen: bidding.filter(x => x.myTop).reduce((a, x) => a + x.topBid, 0) };
   },
   seed() {
     if (this.others) return;
@@ -48,14 +53,17 @@ Object.assign(CardDemo, {
       trade: [
         { id: 'd-t1', card: 'Y1-03-028', wants: ['Y1-03-001', 'Y1-03-002', 'Y1-03-013'], seller: who[1], expiresAt: now + 4 * day },
         { id: 'd-t2', card: 'Y1-03-005', wants: ['Y1-03-027'], seller: who[0], expiresAt: now + 3 * day }
+      ],
+      auction: [
+        { id: 'd-a1', card: 'Y1-03-030', startPrice: 20, topBid: 34, bids: 3, minBid: 35, seller: who[1], endsAt: now + 2 * day + 5 * 3600e3 },
+        { id: 'd-a2', card: 'Y1-02-X', startPrice: 30, topBid: 0, bids: 0, minBid: 30, seller: who[0], endsAt: now + 47 * 60e3 }
       ]
     };
   },
   async market(kind) {
     this.seed();
-    const mine = kind === 'sale'
-      ? this.mySales.map(x => ({ ...x, mine: true, seller: { name: '我', className: '' } }))
-      : this.myTrades.map(x => ({ ...x, mine: true, seller: { name: '我', className: '' } }));
+    const own = { sale: this.mySales, trade: this.myTrades, auction: this.myAuctions }[kind] || [];
+    const mine = own.map(x => ({ ...x, mine: true, seller: { name: '我', className: '' } }));
     return { kind, list: mine.concat(this.others[kind]) };
   },
   avail(card) { return (this.owned[card] || 0) - this.lockedOf(card); },
@@ -112,6 +120,32 @@ Object.assign(CardDemo, {
       this.others.trade.splice(i, 1);
       return { got: t.card, gave: b.give };
     }
+    if (path === '/v1/auction') {
+      if (this.avail(b.card) < 1) throw this.err('gone', '這張卡已經沒有了');
+      this.locked[b.card] = this.lockedOf(b.card) + 1;
+      this.myAuctions.push({ id: 'm-a' + (++this.seq), card: b.card, startPrice: b.start, topBid: 0, bids: 0,
+        minBid: b.start, endsAt: now + 10 * 86400e3 });
+      return {};
+    }
+    if (path === '/v1/auction/cancel') {
+      const i = this.myAuctions.findIndex(x => x.id === b.id);
+      if (i < 0) throw this.err('gone', '這筆拍賣已經結束了');
+      this.locked[this.myAuctions[i].card] -= 1;
+      this.myAuctions.splice(i, 1);
+      return {};
+    }
+    if (path === '/v1/auction/bid') {
+      const a = this.others.auction.find(x => x.id === b.id);
+      if (!a) throw this.err('gone', '這筆拍賣已經結束了');
+      if (a.myTop) throw this.err('already_top', '你已經是最高出價了');
+      if (b.amount < a.minBid) throw this.err('too_low', `出價至少要 ${a.minBid} 點`);
+      if ((await bal()) < b.amount) throw this.err('poor', '點數不夠');
+      this.spent += b.amount;
+      const extended = a.endsAt - now < 10 * 60e3;
+      Object.assign(a, { topBid: b.amount, bids: a.bids + 1, minBid: b.amount + 1, myTop: true, iBid: true,
+        endsAt: extended ? now + 10 * 60e3 : a.endsAt });
+      return { extended, endsAt: a.endsAt };
+    }
     throw this.err('bad', '沒有這個功能');
   }
 });
@@ -126,7 +160,7 @@ Object.assign(CardGame, {
   marketLoading: {},
 
   shopCfg() { return (this.st && this.st.shop) || { buyback: CARD_BUYBACK, maxSales: 3, maxTrades: 1, days: 7 }; },
-  listings() { return (this.st && this.st.listings) || { sales: [], trades: [] }; },
+  listings() { return { sales: [], trades: [], auctions: [], bidding: [], frozen: 0, ...((this.st && this.st.listings) || {}) }; },
   split(code) { const x = CardCodes.split(code); return x ? { ...x, tier: CardCodes.tierOf(x.no) } : null; },
   nameOf(code) { const x = CardCodes.split(code); return x ? this.cardName(x.pack, x.no) : code; },
   daysTo(t) { return Math.max(0, Math.ceil((t - Date.now()) / 86400000)); },
@@ -140,7 +174,8 @@ Object.assign(CardGame, {
       .sort((a, b) => b.pack.localeCompare(a.pack) || CARD_RANK[b.tier] - CARD_RANK[a.tier] || a.no.localeCompare(b.no));
   },
 
-  setShopTab(k) { this.shopTab = k; this.redraw(); if (k === 'sale' || k === 'trade') this.loadMarket(k); },
+  isMarketTab(k) { return k === 'sale' || k === 'trade' || k === 'auction'; },
+  setShopTab(k) { this.shopTab = k; this.redraw(); if (this.isMarketTab(k)) this.loadMarket(k); },
 
   loadMarket(kind, force) {
     const m = this.market[kind];
@@ -161,7 +196,7 @@ Object.assign(CardGame, {
       aria-selected="${this.shopTab === k}" onclick="CardGame.setShopTab('${k}')">${label}</button>`;
     const body = this.shopTab === 'sale' ? this.saleHtml() : this.shopTab === 'trade' ? this.tradeHtml()
       : this.shopTab === 'auction' ? this.auctionHtml() : this.buybackHtml();
-    if (this.shopTab === 'sale' || this.shopTab === 'trade') setTimeout(() => this.loadMarket(this.shopTab), 0);
+    if (this.isMarketTab(this.shopTab)) setTimeout(() => this.loadMarket(this.shopTab), 0);
     return `<div class="cg-shop">
       <div class="cg-subtabs" role="tablist" aria-label="卡牌商店">
         ${sub('buyback', '收購')}${sub('sale', '販售')}${sub('trade', '交換')}${sub('auction', '拍賣')}
@@ -291,7 +326,7 @@ Object.assign(CardGame, {
     const no = this.shopCfg().noFixedPrice || ['UR', 'H'];
     const list = this.myCards(o => !no.includes(o.tier));
     this.picker('選一張要賣的卡', list, code => this.askPrice(code),
-      '神話和隱藏卡不能定價賣,可以交換(之後也可以拍賣)。');
+      '神話和隱藏卡不能定價賣,可以交換或拍賣。');
   },
   askPrice(code) {
     const x = this.split(code), [lo, hi] = cardSaleRange(x.tier), def = Math.min(hi, Math.max(lo, CARD_BUYBACK[x.tier] * 2));
@@ -436,10 +471,137 @@ Object.assign(CardGame, {
       () => `換到「${this.nameOf(x.card)}」了`, 'trade');
   },
 
-  /* ----- 拍賣(下一步) ----- */
+  /* ----- 拍賣 ----- */
+  /* 還剩多久:超過一天說天,一天內說小時,一小時內說分鐘 */
+  timeLeft(t) {
+    const ms = t - Date.now();
+    if (ms <= 0) return '結算中';
+    if (ms >= 86400e3) return `還剩 ${Math.floor(ms / 86400e3)} 天 ${Math.floor(ms % 86400e3 / 3600e3)} 小時`;
+    if (ms >= 3600e3) return `還剩 ${Math.floor(ms / 3600e3)} 小時 ${Math.floor(ms % 3600e3 / 60e3)} 分`;
+    return `還剩 ${Math.max(1, Math.ceil(ms / 60e3))} 分鐘`;
+  },
+  auctionInfo(x) {
+    const soon = x.endsAt - Date.now() < 3600e3;
+    return `<span class="${soon ? 'cg-soon' : ''}">${this.timeLeft(x.endsAt)}</span>
+      <span>${x.bids ? `最高 <strong>${x.topBid}</strong> 點 · ${x.bids} 次出價` : `起標 ${x.startPrice} 點 · 還沒有人出價`}</span>`;
+  },
+
   auctionHtml() {
-    return StudentApp.pageEmpty('🔨', '拍賣場準備中',
-      '神話和隱藏卡可以在這裡拍賣,10 天內出價最高的人得標。很快就會開放。');
+    const cfg = this.shopCfg(), ls = this.listings();
+    const only = cfg.auctionOnly || ['UR', 'H'];
+    const m = this.market.auction;
+    const list = m ? m.list.filter(x => !x.mine) : null;
+    const bal = this.st.balance;
+    const canSell = this.myCards(o => only.includes(o.tier)).length;
+    return `
+      <section class="cg-mine">
+        <div class="cg-mine-head">
+          <h3>我的拍賣 <small>${ls.auctions.length} 張</small></h3>
+          <button class="btn btn-accent" ${canSell ? '' : 'disabled'} onclick="CardGame.pickToAuction()">
+            ${canSell ? '＋ 拍賣一張' : '沒有神話或隱藏卡'}</button>
+        </div>
+        ${ls.auctions.length ? `<div class="cg-mine-list">${ls.auctions.map(x => `
+          <div class="cg-listing">
+            ${this.mini(x.card)}
+            <div class="cg-listing-info"><strong>${escapeHtml(this.nameOf(x.card))}</strong>${this.auctionInfo(x)}</div>
+            ${x.bids ? '<span class="cg-have">有人出價,不能下架</span>'
+              : `<button class="btn btn-ghost" onclick="CardGame.cancelAuction('${x.id}')">下架</button>`}
+          </div>`).join('')}</div>`
+          : `<p class="cg-shop-lead">神話和隱藏卡可以拍賣:訂一個起標價,${cfg.auctionDays || 10} 天後出價最高的同學得標,點數歸你。沒人出價,卡會回到你的圖鑑。</p>`}
+      </section>
+      ${ls.bidding.length ? `<section class="cg-mine">
+        <div class="cg-mine-head"><h3>我出過價的 <small>凍結 ${ls.frozen} 點</small></h3></div>
+        <div class="cg-mine-list">${ls.bidding.map(x => `
+          <div class="cg-listing">
+            ${this.mini(x.card, { count: 0 })}
+            <div class="cg-listing-info"><strong>${escapeHtml(this.nameOf(x.card))}</strong>${this.auctionInfo(x)}
+              ${x.myTop ? '<span class="cg-have">你是最高出價</span>' : '<span class="cg-outbid">被超過了,點數已經退回</span>'}</div>
+            ${x.myTop ? '' : this.bidButton(x, bal)}
+          </div>`).join('')}</div>
+      </section>` : ''}
+      <div class="cg-shop-bar">
+        <h3>拍賣場</h3>
+        <button class="btn btn-ghost" onclick="CardGame.loadMarket('auction', true)">重新整理</button>
+      </div>
+      ${!list ? '<div class="cg-loading">讀取中……</div>'
+        : m.err ? `<p class="cg-shop-lead">${escapeHtml(m.err)}</p>`
+        : !list.length ? StudentApp.pageEmpty('🔨', '現在沒有拍賣', '有同學拍賣神話或隱藏卡時,會出現在這裡。')
+        : `<div class="cg-market">${list.map(x => `
+            <div class="cg-listing">
+              ${this.mini(x.card, { count: 0 })}
+              <div class="cg-listing-info"><strong>${escapeHtml(this.nameOf(x.card))}</strong>
+                <span>${escapeHtml(x.seller.className)} ${escapeHtml(x.seller.name)}</span>${this.auctionInfo(x)}
+                ${x.myTop ? '<span class="cg-have">你是最高出價</span>' : ''}</div>
+              ${x.myTop ? '' : this.bidButton(x, bal)}
+            </div>`).join('')}</div>`}`;
+  },
+  bidButton(x, bal) {
+    const short = x.minBid - bal;
+    return `<button class="btn btn-accent" ${short > 0 || this.busy ? 'disabled' : ''}
+      onclick="CardGame.askBid('${x.id}')">${short > 0 ? `還差 ${short} 點` : '出價'}</button>`;
+  },
+
+  pickToAuction() {
+    const only = this.shopCfg().auctionOnly || ['UR', 'H'];
+    this.picker('選一張要拍賣的卡', this.myCards(o => only.includes(o.tier)), code => this.askStart(code),
+      '只有神話和隱藏卡可以拍賣。');
+  },
+  askStart(code) {
+    const x = this.split(code), lo = CARD_BUYBACK[x.tier];
+    const days = this.shopCfg().auctionDays || 10;
+    this.dialog(`
+      <div class="cg-ask-card">${this.mini(code, { big: true })}</div>
+      <div class="cg-ask-body">
+        <h3>訂起標價</h3>
+        <p>至少 <strong>${lo}</strong> 點(系統收購價)。${days} 天後出價最高的同學得標。</p>
+        <label class="cg-qty">起標價
+          <input type="number" id="cgStart" min="${lo}" max="9999" value="${lo}"> 點</label>
+        <p class="cg-ask-warn">有人出價之後就不能下架了。${this.count(code) - this.lockedOf(code) <= 1 ? '這是你的最後一張,賣掉之後圖鑑會少一格。' : ''}</p>
+        <div class="cg-ask-foot">
+          <button class="btn btn-ghost" onclick="CardGame.closeLayer(true)">取消</button>
+          <button class="btn btn-accent" onclick="CardGame.doAuction('${code}', ${lo})">開始拍賣</button>
+        </div>
+      </div>`);
+  },
+  async doAuction(code, lo) {
+    const p = parseInt((document.getElementById('cgStart') || {}).value, 10);
+    if (!(p >= lo && p <= 9999)) { toast(`起標價要在 ${lo}～9999 點之間`); return; }
+    await this.act(() => CardApi.shop('/v1/auction', { card: code, start: p }),
+      () => `「${this.nameOf(code)}」開始拍賣,起標 ${p} 點`, 'auction');
+  },
+  async cancelAuction(id) {
+    await this.act(() => CardApi.shop('/v1/auction/cancel', { id }), () => '已經下架,卡回到你的圖鑑', 'auction');
+  },
+  findAuction(id) {
+    const ls = this.listings();
+    return ((this.market.auction || {}).list || []).concat(ls.bidding).find(y => y.id === id);
+  },
+  askBid(id) {
+    const x = this.findAuction(id);
+    if (!x) return;
+    const bal = this.st.balance, ext = this.shopCfg().extendMinutes || 10;
+    this.dialog(`
+      <div class="cg-ask-card">${this.mini(x.card, { big: true })}</div>
+      <div class="cg-ask-body">
+        <h3>出價</h3>
+        <p>${x.bids ? `現在最高 <strong>${x.topBid}</strong> 點,` : `起標 <strong>${x.startPrice}</strong> 點,`}你至少要出 <strong>${x.minBid}</strong> 點。你有 ${bal} 點。</p>
+        <label class="cg-qty">出價
+          <input type="number" id="cgBid" min="${x.minBid}" max="${bal}" value="${x.minBid}"> 點</label>
+        <p class="cg-ask-sum">出價的點數會先凍結起來;被別人超過,會馬上退回給你。最後 ${ext} 分鐘有人出價,結束時間會延長 ${ext} 分鐘。</p>
+        <div class="cg-ask-foot">
+          <button class="btn btn-ghost" onclick="CardGame.closeLayer(true)">取消</button>
+          <button class="btn btn-accent" onclick="CardGame.doBid('${x.id}')">出價</button>
+        </div>
+      </div>`);
+  },
+  async doBid(id) {
+    const x = this.findAuction(id);
+    const p = parseInt((document.getElementById('cgBid') || {}).value, 10);
+    if (!x) return;
+    if (!(p >= x.minBid)) { toast(`出價至少要 ${x.minBid} 點`); return; }
+    if (p > this.st.balance) { toast(`點數不夠:你有 ${this.st.balance} 點`); return; }
+    await this.act(() => CardApi.shop('/v1/auction/bid', { id, amount: p }),
+      r => `出價 ${p} 點,先凍結起來` + (r && r.extended ? ',結束時間延長了' : ''), 'auction');
   },
 
   /* ----- 共用:選卡、對話框、確認、送出 ----- */

@@ -305,7 +305,7 @@ async function give(ckey, sid, card, n) {
 const ownedRow = (ckey, sid, card) => db.prepare('SELECT count, locked FROM owned WHERE ckey=? AND sid=? AND card=?').bind(ckey, sid, card).first();
 async function cleanMarket() {
   resetFs();
-  for (const t of ['owned', 'ledger', 'sales', 'trades', 'deals']) await db.prepare('DELETE FROM ' + t).run();
+  for (const t of ['owned', 'ledger', 'sales', 'trades', 'deals', 'auctions', 'bids']) await db.prepare('DELETE FROM ' + t).run();
 }
 
 test('收購：照固定價收，加進可用積分，留下紀錄', async () => {
@@ -433,4 +433,107 @@ test('上架超過 7 天自動下架、卡解鎖', async () => {
   const st = await call('GET', '/v1/state?classId=c601', kid);
   assert.equal(st.body.listings.sales.length + st.body.listings.trades.length, 0);
   assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-013'), { count: 2, locked: 0 });
+});
+
+/* ================= 拍賣 ================= */
+const balance = async (tok, cid) => (await call('GET', '/v1/state?classId=' + cid, tok)).body.balance;
+
+test('拍賣：只收神話與隱藏、起標價、出價凍結點數、被超過退回、不能自己出價、有人出價不能下架', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');       // 601 s1,100 點
+  const far = await token('far-uid', 'far@school.tw');       // 602 s9,50 點
+  const other = await token('other-uid', 'other@school.tw'); // 601 s2,3 點
+  await give(CK, 's1', 'Y1-01-030', 1);
+  await give(CK, 's1', 'Y1-01-027', 1);
+  const auc = (card, start) => call('POST', '/v1/auction', kid, { classId: 'c601', card, start });
+  assert.equal((await auc('Y1-01-027', 30)).body.error, 'not_auction');
+  assert.equal((await auc('Y1-01-030', 19)).body.error, 'bad_price');      // 神話起標至少 20
+  let r = await auc('Y1-01-030', 20);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const id = r.body.id;
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-030'), { count: 1, locked: 1 });
+  assert.equal((await auc('Y1-01-030', 20)).status, 409);                  // 只有一張
+
+  const bid = (tok, cid, amount) => call('POST', '/v1/auction/bid', tok, { classId: cid, id, amount });
+  assert.equal((await bid(kid, 'c601', 30)).body.error, 'own');
+  assert.equal((await bid(far, 'c602', 19)).body.error, 'too_low');
+  assert.equal((await bid(other, 'c601', 20)).status, 402);                // 只有 3 點
+  r = await bid(far, 'c602', 25);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(await balance(far, 'c602'), 25);                            // 凍結 25
+  assert.equal((await bid(far, 'c602', 30)).body.error, 'already_top');
+  assert.equal((await call('POST', '/v1/auction/cancel', kid, { classId: 'c601', id })).body.error, 'has_bids');
+
+  fsDocs['classes/c601/mine/s2'].currentPoints = 100;
+  assert.equal((await bid(other, 'c601', 25)).body.error, 'too_low');
+  r = await bid(other, 'c601', 26);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(await balance(far, 'c602'), 50);                            // 被超過,退回
+  assert.equal(await balance(other, 'c601'), 74);
+
+  const list = await call('GET', '/v1/market?classId=c602&kind=auction', far);
+  assert.equal(list.body.list.length, 1);
+  assert.equal(list.body.list[0].topBid, 26);
+  assert.equal(list.body.list[0].minBid, 27);
+  assert.equal(list.body.list[0].seller.className, '601');
+  const st = await call('GET', '/v1/state?classId=c601', other);
+  assert.equal(st.body.listings.bidding.length, 1);
+  assert.equal(st.body.listings.frozen, 26);
+  const farSt = await call('GET', '/v1/state?classId=c602', far);
+  assert.equal(farSt.body.listings.bidding[0].myTop, false);               // 被超過的也看得到
+  assert.equal((await call('GET', '/v1/state?classId=c601', kid)).body.listings.auctions.length, 1);
+});
+
+test('拍賣：同時出價只有一個成功；最後 10 分鐘出價會延長', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  const far = await token('far-uid', 'far@school.tw');
+  const other = await token('other-uid', 'other@school.tw');
+  fsDocs['classes/c601/mine/s2'].currentPoints = 100;
+  await give(CK, 's1', 'Y1-01-030', 1);
+  const id = (await call('POST', '/v1/auction', kid, { classId: 'c601', card: 'Y1-01-030', start: 20 })).body.id;
+  const both = await Promise.all([
+    call('POST', '/v1/auction/bid', far, { classId: 'c602', id, amount: 20 }),
+    call('POST', '/v1/auction/bid', other, { classId: 'c601', id, amount: 20 })
+  ]);
+  assert.equal(both.filter(x => x.status === 200).length, 1, JSON.stringify(both.map(x => x.body)));
+  const led = await db.prepare("SELECT COUNT(*) AS n FROM ledger WHERE reason='bid_hold'").first();
+  assert.equal(led.n, 1);
+
+  const soon = Date.now() + 3 * 60 * 1000;
+  await db.prepare('UPDATE auctions SET ends_at=? WHERE id=?').bind(soon, id).run();
+  const [tok, cid] = both[0].status === 200 ? [other, 'c601'] : [far, 'c602'];
+  const r = await call('POST', '/v1/auction/bid', tok, { classId: cid, id, amount: 21 });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.extended, true);
+  assert.ok(r.body.endsAt >= Date.now() + 9 * 60 * 1000);
+});
+
+test('拍賣結算：有人出價 → 卡給得標者、點數給賣家；沒人出價 → 卡回來', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  const far = await token('far-uid', 'far@school.tw');
+  await give(CK, 's1', 'Y1-01-030', 1);
+  await give(CK, 's1', 'Y1-01-X', 1);
+  const sold = (await call('POST', '/v1/auction', kid, { classId: 'c601', card: 'Y1-01-030', start: 20 })).body.id;
+  const unsold = (await call('POST', '/v1/auction', kid, { classId: 'c601', card: 'Y1-01-X', start: 30 })).body.id;
+  assert.equal((await call('POST', '/v1/auction/bid', far, { classId: 'c602', id: sold, amount: 40 })).status, 200);
+  await db.prepare('UPDATE auctions SET ends_at = ?').bind(Date.now() - 1000).run();
+  // 時間到之後不能再出價
+  assert.equal((await call('POST', '/v1/auction/bid', far, { classId: 'c602', id: unsold, amount: 30 })).status, 409);
+
+  const st = await call('GET', '/v1/state?classId=c601', kid);            // 有人來逛時順手結算
+  assert.equal(st.body.balance, 140);
+  assert.equal(st.body.listings.auctions.length, 0);
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-030'), { count: 0, locked: 0 });
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-X'), { count: 1, locked: 0 });
+  assert.equal((await ownedRow(CK2, 's9', 'Y1-01-030')).count, 1);
+  assert.equal(await balance(far, 'c602'), 10);
+  const rows = await db.prepare('SELECT id, status FROM auctions ORDER BY status').all();
+  assert.deepEqual(rows.results.map(r => r.status), ['sold', 'unsold']);
+  const d = await db.prepare("SELECT kind, price FROM deals").all();
+  assert.deepEqual(d.results, [{ kind: 'auction', price: 40 }]);
+  // 再結算一次也不會重複發
+  await call('GET', '/v1/market?classId=c601&kind=auction', kid);
+  assert.equal(await balance(kid, 'c601'), 140);
 });

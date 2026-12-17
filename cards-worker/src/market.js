@@ -120,7 +120,8 @@ export async function myListings(env, me) {
   const exp = r => r.created_at + LISTING_DAYS * DAY;
   return {
     sales: s.results.map(r => ({ id: r.id, card: r.card, price: r.price, expiresAt: exp(r) })),
-    trades: t.results.map(r => ({ id: r.id, card: r.card, wants: JSON.parse(r.wants), expiresAt: exp(r) }))
+    trades: t.results.map(r => ({ id: r.id, card: r.card, wants: JSON.parse(r.wants), expiresAt: exp(r) })),
+    ...(await myAuctions(env, me))
   };
 }
 
@@ -130,6 +131,7 @@ export async function browse(req, env, ctx) {
   const me = await who(req, env, q.get('classId'));
   const now = Date.now();
   ctx.waitUntil(expireStale(env, now).catch(() => {}));
+  if (q.get('kind') === 'auction') return browseAuctions(env, me, now);
   const kind = q.get('kind') === 'trade' ? 'trade' : 'sale';
   const cut = now - LISTING_DAYS * DAY;
   const exp = r => r.created_at + LISTING_DAYS * DAY;
@@ -279,4 +281,156 @@ export async function tradeAccept(req, env, ctx) {
     addCard(env, me.ckey, me.sid, t.card, 1, now)
   ], '這筆交換已經被換走了，或你手上的那張已經沒有了'));
   return { id: t.id, got: t.card, gave: give };
+}
+
+/* ================= 拍賣 =================
+   · 只有神話與隱藏卡，一人不限張數，10 天
+   · 出價就先從帳本扣掉（凍結），被別人超過就退回 —— 不會有人亂喊價到最後付不出來
+   · 最後 10 分鐘有人出價，結束時間往後延 10 分鐘
+   · 有人出價之後賣家不能下架；不能自己出價
+   · 時間到：有人出價 → 賣家拿到點數、卡給最高出價的人；沒人出價 → 卡回到賣家手上
+   結算由排程（每 10 分鐘）與有人來逛的時候順手做。 */
+export const AUCTION_ONLY = ['UR', 'H'];
+export const AUCTION_DAYS = 10;
+export const EXTEND_MS = 10 * 60 * 1000;
+
+export function minBid(a) {
+  return a.bids > 0 ? a.top_bid + 1 : a.start_price;
+}
+
+const auctionView = (me, r) => ({
+  id: r.id, card: r.card, startPrice: r.start_price, topBid: r.top_bid, bids: r.bids,
+  endsAt: r.ends_at, minBid: minBid(r), status: r.status,
+  mine: isMe(me, r), myTop: !!r.top_ckey && r.top_ckey === me.ckey && r.top_sid === me.sid,
+  seller: { name: r.name || '同學', className: r.class_name || '' }
+});
+
+export async function auctionCreate(req, env, ctx) {
+  const body = await req.json().catch(() => ({}));
+  const c = card(body.card);
+  if (!AUCTION_ONLY.includes(c.tier)) throw new HttpError(400, 'not_auction', '只有神話和隱藏卡可以拍賣');
+  const min = BUYBACK[c.tier];
+  const start = Math.round(Number(body.start));
+  if (!(start >= min && start <= 9999)) throw new HttpError(400, 'bad_price', `起標價要在 ${min}～9999 點之間`);
+  const { me } = await gate(req, env, ctx, body);
+  const now = Date.now(), id = crypto.randomUUID();
+  await commit(env, [
+    avail(env, me.ckey, me.sid, c.code, 1),
+    env.DB.prepare('INSERT INTO auctions (id, ckey, sid, card, start_price, created_at, ends_at) VALUES (?,?,?,?,?,?,?)')
+      .bind(id, me.ckey, me.sid, c.code, start, now, now + AUCTION_DAYS * DAY),
+    env.DB.prepare('UPDATE owned SET locked = locked + 1 WHERE ckey=? AND sid=? AND card=?').bind(me.ckey, me.sid, c.code)
+  ], '這張卡已經沒有了（上架中的卡不能再拍賣）');
+  return { id, card: c.code, start, endsAt: now + AUCTION_DAYS * DAY };
+}
+
+export async function auctionCancel(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const me = await who(req, env, body.classId);
+  const r = await env.DB.prepare('SELECT * FROM auctions WHERE id=?').bind(String(body.id || '')).first();
+  if (!r || !isMe(me, r)) throw new HttpError(404, 'not_found', '找不到這筆拍賣');
+  if (r.status !== 'open') throw new HttpError(409, 'gone', '這筆拍賣已經結束了');
+  if (r.bids > 0) throw new HttpError(409, 'has_bids', '已經有人出價了，不能下架');
+  await commit(env, [
+    check(env, "(SELECT status = 'open' AND bids = 0 FROM auctions WHERE id=?)", r.id),
+    env.DB.prepare('UPDATE owned SET locked = locked - 1 WHERE ckey=? AND sid=? AND card=? AND locked > 0').bind(r.ckey, r.sid, r.card),
+    env.DB.prepare("UPDATE auctions SET status='cancelled', closed_at=? WHERE id=?").bind(Date.now(), r.id)
+  ], '已經有人出價了，不能下架');
+  return { id: r.id, card: r.card };
+}
+
+export async function auctionBid(req, env, ctx) {
+  const body = await req.json().catch(() => ({}));
+  const { me, fs } = await gate(req, env, ctx, body);
+  const id = String(body.id || '');
+  const amount = Math.round(Number(body.amount));
+  return retrying(async () => {
+    const a = await env.DB.prepare('SELECT * FROM auctions WHERE id=?').bind(id).first();
+    const now = Date.now();
+    if (!a || a.status !== 'open' || a.ends_at <= now) throw new HttpError(409, 'gone', '這筆拍賣已經結束了');
+    if (isMe(me, a)) throw new HttpError(400, 'own', '不能對自己的拍賣出價');
+    if (a.top_ckey === me.ckey && a.top_sid === me.sid) throw new HttpError(409, 'already_top', '你已經是最高出價了');
+    if (!(amount >= minBid(a)) || amount > 99999) throw new HttpError(409, 'too_low', `出價至少要 ${minBid(a)} 點`);
+    const led = await ledgerSide(env, me, Number(fs.mine.cardSeq) || 0);
+    const balance = balanceOf(fs, led);
+    if (balance < amount) throw new HttpError(402, 'poor', `點數不夠：要 ${amount} 點，你有 ${balance} 點`);
+    const ends = a.ends_at - now < EXTEND_MS ? now + EXTEND_MS : a.ends_at;
+    const bidId = crypto.randomUUID();
+    const stmts = [
+      /* 這段時間沒有別人先出價：最高價還是剛剛讀到的那個 */
+      check(env, "(SELECT status = 'open' AND top_bid = ? AND bids = ? AND ends_at > ? FROM auctions WHERE id=?)",
+        a.top_bid, a.bids, now, a.id),
+      env.DB.prepare('INSERT INTO bids (id, auction_id, ckey, sid, amount, at) VALUES (?,?,?,?,?,?)')
+        .bind(bidId, a.id, me.ckey, me.sid, amount, now),
+      env.DB.prepare('UPDATE auctions SET top_bid=?, top_ckey=?, top_sid=?, bids=bids+1, ends_at=? WHERE id=?')
+        .bind(amount, me.ckey, me.sid, ends, a.id),
+      ledgerRow(env, me.ckey, me.sid, led.last + 1, -amount, 'bid_hold', a.id, now)
+    ];
+    if (a.bids > 0) {
+      const prevSeq = await lastSeq(env, a.top_ckey, a.top_sid);
+      stmts.push(ledgerRow(env, a.top_ckey, a.top_sid, prevSeq + 1, a.top_bid, 'bid_refund', a.id, now));
+    }
+    await commit(env, stmts, '剛剛有人出了更高的價，請重新看一下');
+    return { id: a.id, amount, endsAt: ends, extended: ends !== a.ends_at, balance: balance - amount };
+  });
+}
+
+/* 時間到的拍賣結算。排程與有人來逛時都會叫 */
+export async function settleDue(env, now, limit = 20) {
+  const rows = await env.DB.prepare("SELECT * FROM auctions WHERE status='open' AND ends_at <= ? LIMIT ?")
+    .bind(now, limit).all();
+  let n = 0;
+  for (const a of rows.results) {
+    try {
+      await retrying(async () => {
+        if (a.bids > 0) {
+          const seq = await lastSeq(env, a.ckey, a.sid);
+          await commit(env, [
+            check(env, "(SELECT status FROM auctions WHERE id=?) = 'open'", a.id),
+            env.DB.prepare("UPDATE auctions SET status='sold', closed_at=? WHERE id=?").bind(now, a.id),
+            env.DB.prepare("INSERT INTO deals (id, kind, a_ckey, a_sid, b_ckey, b_sid, card, price, at) VALUES (?, 'auction', ?, ?, ?, ?, ?, ?, ?)")
+              .bind(a.id, a.ckey, a.sid, a.top_ckey, a.top_sid, a.card, a.top_bid, now),
+            ledgerRow(env, a.ckey, a.sid, seq + 1, a.top_bid, 'auction_sold', a.id, now),
+            env.DB.prepare('UPDATE owned SET count = count - 1, locked = locked - 1 WHERE ckey=? AND sid=? AND card=?')
+              .bind(a.ckey, a.sid, a.card),
+            addCard(env, a.top_ckey, a.top_sid, a.card, 1, now)
+          ], 'settled');
+        } else {
+          await commit(env, [
+            check(env, "(SELECT status FROM auctions WHERE id=?) = 'open'", a.id),
+            env.DB.prepare('UPDATE owned SET locked = locked - 1 WHERE ckey=? AND sid=? AND card=? AND locked > 0').bind(a.ckey, a.sid, a.card),
+            env.DB.prepare("UPDATE auctions SET status='unsold', closed_at=? WHERE id=?").bind(now, a.id)
+          ], 'settled');
+        }
+      });
+      n++;
+    } catch (e) {
+      if (!(e instanceof HttpError && e.code === 'gone')) console.error('拍賣結算失敗', a.id, e && e.message);
+    }
+  }
+  return n;
+}
+
+export async function browseAuctions(env, me, now) {
+  await settleDue(env, now, 10).catch(() => {});
+  const rows = await env.DB.prepare(`SELECT a.*, p.name, p.class_name FROM auctions a
+    LEFT JOIN players p ON p.ckey = a.ckey AND p.sid = a.sid
+    WHERE a.status='open' ORDER BY a.ends_at ASC LIMIT 60`).all();
+  return { kind: 'auction', list: rows.results.map(r => auctionView(me, r)) };
+}
+
+/* 我的拍賣（賣的）、我出過價、還沒結束的（凍結中或被超過） */
+export async function myAuctions(env, me) {
+  const [mine, bidding] = await env.DB.batch([
+    env.DB.prepare(`SELECT a.*, '' AS name, '' AS class_name FROM auctions a WHERE ckey=? AND sid=? AND status='open'`)
+      .bind(me.ckey, me.sid),
+    env.DB.prepare(`SELECT a.*, p.name, p.class_name FROM auctions a
+      LEFT JOIN players p ON p.ckey = a.ckey AND p.sid = a.sid
+      WHERE a.status='open' AND a.id IN (SELECT auction_id FROM bids WHERE ckey=? AND sid=?)`).bind(me.ckey, me.sid)
+  ]);
+  const b = bidding.results.map(r => auctionView(me, r));
+  return {
+    auctions: mine.results.map(r => auctionView(me, r)),
+    bidding: b,
+    frozen: b.filter(x => x.myTop).reduce((s, x) => s + x.topBid, 0)
+  };
 }
