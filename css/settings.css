@@ -213,3 +213,81 @@
 /* 新加的面板和下一張卡之間要留空隙 —— .panel-card 自己沒有 margin,
    靠外層的版面給,而這一張是直接塞在子分頁下面的。 */
 #verPanel { margin-bottom: 16px; }
+
+/* ============================================
+   設定 → 功能開關(js/feature-toggles.js)
+   ────────────────────────────────────────────
+   一列 = 一個開關:打勾、名字(下面一行小字說明)、右邊是現在的狀態。
+   功能底下的「技能果實」「某一個遊戲」往右縮一階,看得出是誰的。
+   狀態用字 + 顏色一起講(色弱也讀得懂):開放中是綠字,維護中是紅褐字。
+============================================ */
+.ft-section + .ft-section { margin-top: 20px; }
+.ft-section:first-of-type { margin-top: 14px; }
+
+.ft-title {
+  font-family: var(--font-display);
+  font-size: var(--t-section);
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.ft-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-h);
+  padding: 8px 12px;
+  border: 1px solid var(--paper-shadow);
+  border-radius: var(--r-tile);
+  background: var(--paper);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.ft-row:hover { background: var(--paper-warm); border-color: var(--moss); }
+.ft-row:focus-within { box-shadow: 0 0 0 3px var(--paper-shadow); }
+.ft-row.is-sub { margin-left: 28px; }
+.ft-row.is-disabled { cursor: not-allowed; }
+.ft-row.is-disabled .ft-name { color: var(--ink-muted); }
+
+.ft-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--forest);
+  cursor: inherit;
+}
+
+.ft-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.ft-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.ft-hint { font-size: 12px; color: var(--ink-muted); line-height: 1.5; }
+
+.ft-state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ft-state::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: currentColor;
+}
+.ft-state.is-on  { color: var(--forest); }
+.ft-state.is-off { color: var(--sick-ink); }
+
+@media (max-width: 560px) {
+  .ft-row.is-sub { margin-left: 14px; }
+}

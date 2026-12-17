@@ -23,6 +23,21 @@
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
+## 1.1.3 功能開關(2026-12-16)
+
+設定 → **功能開關**(`js/feature-toggles.js`)。老師可以一個一個關掉:
+蜂巢戰紀、積木冒險、商店、家具、遊戲大廳、遊戲大廳裡的每一個遊戲,
+以及每個領域的技能果實(蜂巢戰紀／測驗／積木冒險／商店／守護獸)。
+
+- **關掉 ≠ 消失**:學生端選單上那一格照樣在(圖示淡掉),點進去是
+  「XX 正在維護中」的圖(`StudentApp.maintPage`)。遊戲大廳以前沒開是整格看不到,現在也改成維護中。
+- 資料放哪裡:`state.features.off`(新欄位,war/blocks/shop/room)、
+  `state.arcade.enabled` 與 `state.arcade.off[遊戲 id]`、`state.skills.off[領域]`。
+  都跟著主文件與公開名冊走,學生端是 `featureCfg / arcadeCfg / classSkills`。
+- 技能果實關掉的領域:果實卡寫「維護中」、買過的技能暫時用不了,
+  **授權表也不發**(`SkillEngine.grantsFor` 被包了一層),伺服器那端一起擋。
+- 測試:`tests/52-feature-toggles.mjs`。
+
 ## 1.1.4 遊戲大廳(2026-12-11,試玩版)
 
 - 系統設定 → 遊戲設定 → 「遊戲大廳」:**每個班各自開關**(預設關),**每個遊戲各訂一個價錢**(`state.arcade.prices[遊戲id]`,沒訂的用舊的 `price`;0 = 免費)。開了才會上架每個遊戲各一件兌換品 `arcade_game_{id}`(系統商品,自動交付;`ArcadeShop.syncShelf`,讀班級資料時也會自動補上架)。大廳本身不用買,學生進來就是選遊戲畫面,沒開的遊戲卡片顯示鎖與「用 N 點開啟」。舊的 `arcade_pass` 已停賣,買過的人算擁有秘儀地城(`ArcadeShop.owns`)。

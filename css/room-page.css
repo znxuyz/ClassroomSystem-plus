@@ -576,3 +576,6 @@ a.room-mail:focus-visible {
 /* 成長的「發動」/「生效中」靠右 */
 .pc-skill > .btn,
 .pc-skill > .skill-on { margin-left: auto; flex: none; }
+
+/* 維護中的那一格:仍然點得進去(裡面是維護中的畫面),只是圖示淡一點 */
+.dock-btn.is-maint .dock-ico { filter: grayscale(1); opacity: .55; }

@@ -83,6 +83,7 @@ const NAV_GROUPS = [
     items: [
       { name: '班級與學生', view: 'settings', sub: 'setClass' },
       { name: '遊戲設定',   view: 'settings', sub: 'setGame' },
+      { name: '功能開關',   view: 'settings', sub: 'setFeature' },
       { name: '資料與備份', view: 'settings', sub: 'setData' },
       { name: '外觀與 AI',  view: 'settings', sub: 'setLook' }
     ]
