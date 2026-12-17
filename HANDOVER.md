@@ -37,10 +37,15 @@
 - 技能果實關掉的領域:果實卡寫「維護中」、買過的技能暫時用不了,
   **授權表也不發**(`SkillEngine.grantsFor` 被包了一層),伺服器那端一起擋。
 - 測試:`tests/52-feature-toggles.mjs`。
+- **3.9.1**:遊戲大廳的開關只在功能開關;每個遊戲的開啟價(`renderArcadeSettings`,`#arcadePanel`)也搬到
+  功能開關那一頁下面。「遊戲設定」只剩守護獸技能,四階效果表與果實售價改放在使用說明(`skillTableForHelp('teacher')`)。
+- **使用說明跟著開關走**(`js/feature-help.js` 的 `helpFeatureOn` / `helpResolve`):段落或單一條目標 `need`
+  (`war`、`blocks`、`shop`、`room`、`arcade`、`skills`、`fruit:<領域>`,`a|b` 表示任一個)。
+  老師端全部顯示,學生端(含老師的「學生端」預覽)只顯示開著的。新增段落有 need 的話,記得也放進 `HELP_GROUPS`。
 
 ## 1.1.4 遊戲大廳(2026-12-11,試玩版)
 
-- 系統設定 → 遊戲設定 → 「遊戲大廳」:**每個班各自開關**(預設關),**每個遊戲各訂一個價錢**(`state.arcade.prices[遊戲id]`,沒訂的用舊的 `price`;0 = 免費)。開了才會上架每個遊戲各一件兌換品 `arcade_game_{id}`(系統商品,自動交付;`ArcadeShop.syncShelf`,讀班級資料時也會自動補上架)。大廳本身不用買,學生進來就是選遊戲畫面,沒開的遊戲卡片顯示鎖與「用 N 點開啟」。舊的 `arcade_pass` 已停賣,買過的人算擁有秘儀地城(`ArcadeShop.owns`)。
+- 系統設定 → 功能開關 → 「遊戲大廳」:**每個班各自開關**(預設關),**每個遊戲各訂一個價錢**(`state.arcade.prices[遊戲id]`,沒訂的用舊的 `price`;0 = 免費)。開了才會上架每個遊戲各一件兌換品 `arcade_game_{id}`(系統商品,自動交付;`ArcadeShop.syncShelf`,讀班級資料時也會自動補上架)。大廳本身不用買,學生進來就是選遊戲畫面,沒開的遊戲卡片顯示鎖與「用 N 點開啟」。舊的 `arcade_pass` 已停賣,買過的人算擁有秘儀地城(`ArcadeShop.owns`)。
 - 第一款:守護神獸 · 秘儀地城(俯瞰 roguelike × 牌組)。程式在 `js/arcade/01~07`,樣式 `css/arcade.css`。
   - 01 資料(屬性、盧恩 22 張、組合 15、敵人/Boss、遺物子集、成就、天賦)/ 02 存檔(`arcade/{uid}` + localStorage)/ 03 引擎 / 04 卡片與遺物效果 / 05 遊戲內介面 / 06 大廳與設定
   - 六派都能玩:前四派的牌組在 `01b-decks.js`(ARC_DECKS,引擎只認這個),三派效果在 `04b-schools-fx.js`。易經牌庫有重複牌(組合要乾×2+坤),占星把四象卡拆成 12 星座。**表三 290 項遺物全部都做了**(110 件固定 + 60 組可升級 × 3 階 = 170 組,`code` 對回 xlsx):前 71 組在 01/01b、04/04b,補完的 99 組在 `01c-relics.js` + `04c-relics-fx.js`。可升級遺物每階附帶的屬性(表三「屬性字典變數連動」欄)在 `ARC_RELIC_SMOD`,由 `ArcGame.relicStatMod` 套用。遺物 id 不能重複(`Object.assign(ArcRelicFx, …)` 會蓋掉前面同名的效果)。
