@@ -278,9 +278,9 @@ export default {
       else if (req.method === 'POST' && path === '/v1/teacher/revoke') out = await market.teacherRevoke(req, env);
       else if (req.method === 'GET' && path === '/v1/market') out = await market.browse(req, env, ctx);
       else if (req.method === 'POST' && Object.hasOwn(MARKET, path)) out = await MARKET[path](req, env, ctx);
-      else if (req.method === 'GET' && (m = /^\/v1\/art\/(Y[1-6]-(?:0[1-9]|1[0-2]))\/(\d{3}|X)(b?)$/.exec(path)))
+      else if (req.method === 'GET' && (m = /^\/v1\/art\/(Y[1-2]-(?:0[1-9]|1[0-2]))\/(\d{3}|X)(b?)$/.exec(path)))
         return await art(req, env, ctx, m, h);
-      else if (req.method === 'GET' && (m = /^\/v1\/pack\/(Y[1-6]-(?:0[1-9]|1[0-2]))$/.exec(path)))
+      else if (req.method === 'GET' && (m = /^\/v1\/pack\/(Y[1-2]-(?:0[1-9]|1[0-2]))$/.exec(path)))
         out = await packInfo(req, env, ctx, m);
       else if (path === '/' || path === '/v1') out = { ok: true, name: '守護獸學園卡牌收藏' };
       else throw new HttpError(404, 'not_found', '沒有這個功能');

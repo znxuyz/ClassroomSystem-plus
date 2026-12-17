@@ -302,255 +302,255 @@
  {
   "code": "Y1-02",
   "month": "第 1 年 2 月",
-  "name": "元宵花燈",
-  "style": "日系二次元",
+  "name": "煙火龍族",
+  "style": "節慶煙火",
   "model": "Niji 8",
-  "dual": "晝夜",
-  "hiddenNote": "元宵節熱鬧散場後，還獨自亮著的那一盞小燈。",
+  "dual": "覺醒",
+  "hiddenNote": "除夕要守歲 —— 很多人家整晚留一盞燈不關，說是替家人守住新的一年。燈芯裡那一點小小的火，守了一整夜。",
   "cards": [
    {
     "no": "001",
     "code": "Y1-02-001",
     "tier": "N",
     "tierName": "普通",
-    "name": "紅燈籠精",
-    "zh": "笑咪咪的紅燈籠小精靈",
-    "prompt": "a tiny round red paper lantern spirit with a cheerful face and little stubby arms, its golden tassel swaying like a tail, warm glow from inside, simple deep plum night background, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "爆竹小龍",
+    "zh": "身體是一串紅爆竹的小龍",
+    "prompt": "a tiny chibi dragon whose long body is a string of little red firecrackers, a golden fuse curling like a tail, grinning mischievously, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "002",
     "code": "Y1-02-002",
     "tier": "N",
     "tierName": "普通",
-    "name": "兔子燈",
-    "zh": "會自己滾的兔子花燈",
-    "prompt": "a cute white rabbit-shaped festival lantern on little wooden wheels, glowing softly from inside, painted red eyes, rolling along an old stone path, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "仙女棒蜥",
+    "zh": "尾巴是一根仙女棒",
+    "prompt": "a small round lizard holding up its tail like a lit sparkler, bright golden sparks fizzing from the tip, eyes wide with delight, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "003",
     "code": "Y1-02-003",
     "tier": "N",
     "tierName": "普通",
-    "name": "湯圓寶寶",
-    "zh": "從碗裡跳出來的三顆湯圓",
-    "prompt": "three small round glutinous rice ball spirits in pink, white and black sesame, bouncing out of a steaming blue-and-white porcelain bowl, happy faces, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "紅包蝠",
+    "zh": "翅膀像紅包的小蝙蝠",
+    "prompt": "a chubby little bat with glossy red envelope wings trimmed in gold, hanging upside down and smiling shyly, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "004",
     "code": "Y1-02-004",
     "tier": "N",
     "tierName": "普通",
-    "name": "燈謎小狐",
-    "zh": "拿著燈謎紙條在思考的小狐狸",
-    "prompt": "a little orange fox spirit holding a blank red paper riddle slip, thinking with one paw on its chin, a curly wisp of light above its head, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "燈籠小蛇",
+    "zh": "身體會發光的燈籠蛇",
+    "prompt": "a small coiled snake whose body is made of glowing red paper lantern segments, warm light shining through its ribbed skin, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "005",
     "code": "Y1-02-005",
     "tier": "N",
     "tierName": "普通",
-    "name": "金魚燈",
-    "zh": "像在空中游泳的金魚燈",
-    "prompt": "a goldfish-shaped silk lantern floating in the air as if swimming, flowing translucent fins, warm orange glow, little bubbles of light, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "金錢蟾",
+    "zh": "背上滿是金幣的胖蟾蜍",
+    "prompt": "a plump three-legged golden toad sitting on a pile of round gold coins, coins stuck to its back like scales, very pleased with itself, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "006",
     "code": "Y1-02-006",
     "tier": "N",
     "tierName": "普通",
-    "name": "蓮花燈",
-    "zh": "坐著水精靈的蓮花燈",
-    "prompt": "a pink lotus lantern floating on dark calm water, a tiny water sprite wearing a lotus-leaf hat sitting on its petals, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "煙火河豚",
+    "zh": "一生氣就炸成煙火",
+    "prompt": "a round pufferfish floating in the night air, puffed up with glowing spines that are bursting into tiny colorful firework sparks, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "007",
     "code": "Y1-02-007",
     "tier": "N",
     "tierName": "普通",
-    "name": "走馬燈",
-    "zh": "燈罩上有奔馬影子的走馬燈",
-    "prompt": "a spinning revolving lantern whose glowing paper shade shows dark silhouettes of galloping horses, flickering light rays, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "火花螢",
+    "zh": "屁股是一顆小火花",
+    "prompt": "a tiny firefly whose glowing tail is a crackling golden firework spark, drawing a bright looping trail in the dark, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "008",
     "code": "Y1-02-008",
     "tier": "N",
     "tierName": "普通",
-    "name": "福蝠",
-    "zh": "倒掛在燈籠繩上的紅色小蝙蝠",
-    "prompt": "a small red bat spirit, a symbol of good fortune, hanging upside down from a lantern string with its wings wrapped like a cape, a golden coin pendant, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "年糕龜",
+    "zh": "殼是一塊年糕",
+    "prompt": "a small turtle whose shell is a sticky golden new year rice cake with a red date on top, slowly walking with a proud smile, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "009",
     "code": "Y1-02-009",
     "tier": "N",
     "tierName": "普通",
-    "name": "提燈小貓",
-    "zh": "叼著小燈籠的三花貓",
-    "prompt": "a calico kitten carrying a tiny paper lantern in its mouth by the handle, walking proudly with its tail up, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "金橘狐",
+    "zh": "抱著一顆金橘的小狐狸",
+    "prompt": "a fluffy little orange fox hugging a shiny kumquat almost as big as its head, a tiny kumquat leaf on its ear, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "010",
     "code": "Y1-02-010",
     "tier": "N",
     "tierName": "普通",
-    "name": "天燈寶寶",
-    "zh": "第一次學飛的小天燈",
-    "prompt": "a small white sky lantern spirit with a shy face, hovering just above the grass for its very first flight, glowing softly, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "沖天炮雀",
+    "zh": "腳下綁著沖天炮的麻雀",
+    "prompt": "a determined round sparrow with a small bottle rocket strapped under its feet, zooming upward with a trail of sparks, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "011",
     "code": "Y1-02-011",
     "tier": "N",
     "tierName": "普通",
-    "name": "鞭炮精",
-    "zh": "頭頂冒著火花的鞭炮小精靈",
-    "prompt": "a tiny firecracker spirit shaped like a red paper cylinder with a sparkling fuse on its head, giggling, little harmless sparks around it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "銅鑼蛙",
+    "zh": "肚子是一面銅鑼",
+    "prompt": "a cheerful frog whose round belly is a shiny bronze gong, drumming on it with two tiny mallets, sound waves glowing gold, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "012",
     "code": "Y1-02-012",
     "tier": "N",
     "tierName": "普通",
-    "name": "燈芯螢火",
-    "zh": "捧著小火苗的螢火蟲",
-    "prompt": "a firefly spirit carrying a tiny flame wick in its arms, about to light a lantern, soft yellow glow, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "花炮鯉",
+    "zh": "尾鰭像綻開的煙火",
+    "prompt": "a red and gold koi fish swimming through the night sky, its tail fin opening like a blooming firework flower, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "013",
     "code": "Y1-02-013",
     "tier": "R",
     "tierName": "稀有",
-    "name": "提燈小巷",
-    "zh": "提著兔子燈走過燈籠巷的女孩",
-    "prompt": "a young girl in a red winter coat holding a rabbit lantern, walking through a narrow old street lined with hanging red lanterns, warm reflections on wet stone, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "守歲小龍",
+    "zh": "整晚守著暖爐不睡覺",
+    "prompt": "a sleepy little red dragon curled beside a warm glowing brazier on new year's eve, trying hard to keep its eyes open, a bowl of oranges nearby, snow falling outside the window, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "014",
     "code": "Y1-02-014",
     "tier": "R",
     "tierName": "稀有",
-    "name": "猜燈謎",
-    "zh": "燈籠精靈們圍著燈謎猜謎",
-    "prompt": "a crowd of lantern spirits gathered around rows of hanging blank riddle slips, a fox spirit triumphantly holding up the solved riddle, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "年獸寶寶",
+    "zh": "最怕鞭炮聲的小年獸",
+    "prompt": "a fluffy baby nian beast with tiny horns and a big mane, covering its ears and peeking nervously at distant firecrackers popping over a village rooftop, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "015",
     "code": "Y1-02-015",
     "tier": "R",
     "tierName": "稀有",
-    "name": "燈河",
-    "zh": "漂滿蓮花燈的河與石拱橋",
-    "prompt": "a river covered with hundreds of floating lotus lanterns at dusk, an old stone arch bridge, shimmering golden reflections, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "煙火工匠鼴",
+    "zh": "在工坊裡做煙火的鼴鼠",
+    "prompt": "a mole in tiny round goggles carefully packing glowing colored powder into paper firework shells in a cozy cluttered workshop, sparks drifting in the lamplight, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "016",
     "code": "Y1-02-016",
     "tier": "R",
     "tierName": "稀有",
-    "name": "醒獅",
-    "zh": "活過來的舞獅",
-    "prompt": "a lion dance costume come to life as a playful red and gold spirit lion, bells and fluffy fur, leaping joyfully, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "天燈鶴",
+    "zh": "用嘴叼著天燈飛上天",
+    "prompt": "a graceful white crane carrying a glowing sky lantern in its beak, rising above dark mountains with many small lanterns floating behind, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "017",
     "code": "Y1-02-017",
     "tier": "R",
     "tierName": "稀有",
-    "name": "舞龍燈",
-    "zh": "一排小燈籠精靈扛著龍燈飛",
-    "prompt": "a long glowing dragon lantern carried through the night sky by a line of tiny lantern spirits, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "火龍果龍",
+    "zh": "從火龍果裡孵出來的龍",
+    "prompt": "a small pink dragon hatching out of a split dragon fruit, its scales the same magenta and green as the fruit skin, seeds sparkling around it, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "018",
     "code": "Y1-02-018",
     "tier": "R",
     "tierName": "稀有",
-    "name": "天燈谷",
-    "zh": "從山谷升起的一群天燈",
-    "prompt": "dozens of sky lanterns rising from a green mountain valley with a small old railway, warm lights against the twilight, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "煙花水母",
+    "zh": "在夜空裡飄的煙火水母",
+    "prompt": "a glowing jellyfish drifting through the night sky, its trailing tentacles are long falling streams of golden firework sparks, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "019",
     "code": "Y1-02-019",
     "tier": "R",
     "tierName": "稀有",
-    "name": "屋頂看煙火",
-    "zh": "坐在屋頂看煙火的貓",
-    "prompt": "a cat spirit sitting on a tiled rooftop watching fireworks burst into flower shapes, its silhouette lit by colorful light, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "鯉躍龍門",
+    "zh": "往瀑布上跳的鯉魚",
+    "prompt": "a determined koi leaping up a roaring waterfall toward a glowing gate at the top, fireworks exploding in the sky above, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "020",
     "code": "Y1-02-020",
     "tier": "R",
     "tierName": "稀有",
-    "name": "燈籠樹",
-    "zh": "掛滿燈籠的大榕樹",
-    "prompt": "a giant old banyan tree hung with hundreds of glowing lanterns like fruit, small spirits playing among its roots, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "銅鑼獅犬",
+    "zh": "戴著獅頭的小狗",
+    "prompt": "a small fluffy dog wearing a colorful lion dance head almost bigger than itself, bouncing on a red street lined with lanterns, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "021",
     "code": "Y1-02-021",
     "tier": "R",
     "tierName": "稀有",
-    "name": "元宵夜市",
-    "zh": "小動物精靈開的燈籠攤位",
-    "prompt": "a lively night market of lantern stalls run by small animal spirits, steam from food stalls, strings of lights, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "星火狐",
+    "zh": "尾巴拖著火花跑過屋頂",
+    "prompt": "a slender fox racing across snowy tiled rooftops at night, its long tail trailing a ribbon of golden sparks behind it, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "022",
     "code": "Y1-02-022",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "燈獅守門",
-    "zh": "用燈籠紙紮成的守門石獅",
-    "prompt": "a large guardian lion made entirely of glowing red and gold lantern paper over a bamboo frame, light shining through its body, standing proudly at a temple gate, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "千響赤龍",
+    "zh": "身體是千串鞭炮的赤龍",
+    "prompt": "a crimson dragon whose coiling body is made of a thousand linked firecrackers, igniting in a chain of bursting light along its spine, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "023",
     "code": "Y1-02-023",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "錦鯉燈陣",
-    "zh": "在夜空中旋轉的錦鯉燈",
-    "prompt": "a swirling school of glowing koi lanterns forming a great vortex in the night sky, trails of light, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "煙火鳳凰",
+    "zh": "翅膀一張就炸開滿天煙火",
+    "prompt": "a phoenix made of firework light spreading its wings across the night sky, each feather exploding into a different color, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "024",
     "code": "Y1-02-024",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "月下燈仙",
-    "zh": "滿月下被燈籠環繞的燈仙",
-    "prompt": "a lantern fairy girl in flowing silk robes floating beneath a full moon, small lanterns orbiting around her like planets, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雷鼓龍",
+    "zh": "敲著雷鼓的龍",
+    "prompt": "a powerful blue-gold dragon coiled around a ring of floating war drums, striking them with its tail, shockwaves of golden light rippling outward, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "025",
     "code": "Y1-02-025",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "鳳凰花燈",
-    "zh": "展翅的鳳凰大花燈",
-    "prompt": "a magnificent phoenix-shaped festival lantern made of silk and light with wings spread wide, colorful light patterns glowing through its feathers, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "祥雲麒麟",
+    "zh": "踏著祥雲奔跑的麒麟",
+    "prompt": "a majestic qilin galloping across swirling auspicious clouds, flames curling from its hooves, fireworks blooming behind it, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "026",
     "code": "Y1-02-026",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "千燈廟會",
-    "zh": "千盞燈籠同時點亮的廟埕",
-    "prompt": "a temple courtyard where a thousand lanterns light up at once, beams of warm light, a festive crowd of spirits, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "龍門鯉王",
+    "zh": "正在變成龍的鯉魚王",
+    "prompt": "a giant golden koi halfway transformed into a dragon at the top of a waterfall, horns and whiskers sprouting, scales blazing with light, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "027",
     "code": "Y1-02-027",
     "tier": "SSR",
     "tierName": "傳說",
-    "name": "天燈之海",
-    "zh": "上千盞天燈飛向星空",
-    "prompt": "thousands of sky lanterns rising into a starry sky above a mountain valley, forming a winding river of light, epic scale, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same scene, same camera angle, same framing, the lanterns at the center bursting open together into a giant blossom of light, sparks of wishes scattering across the sky, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "年獸大逃亡",
+    "zh": "年獸被爆竹小龍追著跑",
+    "prompt": "a big shaggy nian beast tiptoeing away from a village at night while a crowd of little firecracker dragons wait hidden on the rooftops, lanterns glowing on every street, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same village night scene, same camera angle, same framing, the firecracker dragons all bursting at once in a huge blaze of red and gold, the nian beast leaping away in a comical panic, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "動作"
    },
    {
@@ -558,10 +558,10 @@
     "code": "Y1-02-028",
     "tier": "SSR",
     "tierName": "傳說",
-    "name": "燈龍巡天",
-    "zh": "千盞燈籠串成的巨龍",
-    "prompt": "a colossal dragon made of a thousand connected glowing lanterns flying over a sleeping old town, each lantern a shining scale, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same lantern dragon twisting into a mighty roar, same camera angle, same framing and body scale, every lantern flaring brightly, a stream of golden sparks pouring from its mouth, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "天燈之河",
+    "zh": "龍群把天燈送上夜空",
+    "prompt": "a calm river valley at night where a flight of small dragons gently lift hundreds of glowing sky lanterns up from the water, warm light reflected on the river, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same river valley, same camera angle, same framing, all the lanterns released at once and swirling upward into the shape of one enormous glowing dragon across the sky, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "動作"
    },
    {
@@ -569,10 +569,10 @@
     "code": "Y1-02-029",
     "tier": "SSR",
     "tierName": "傳說",
-    "name": "燈月雙輝",
-    "zh": "湖上升起的月亮花燈",
-    "prompt": "a giant moon-shaped lantern rising over a calm lake beside the real full moon, both reflected in the water, lantern spirits celebrating on little boats, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same scene, same camera angle, same framing, the moon lantern opening like a flower and releasing hundreds of tiny glowing lantern spirits into the night, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "港口煙火大會",
+    "zh": "龍族在港口上空放煙火",
+    "prompt": "a harbor town at night with dragons of every color perched on the masts and rooftops, the first few fireworks rising over the dark water, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same harbor town, same camera angle, same framing, the grand finale: the whole sky filled with giant fireworks, the dragons roaring colored flames up to join them, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "動作"
    },
    {
@@ -580,10 +580,10 @@
     "code": "Y1-02-030",
     "tier": "UR",
     "tierName": "神話",
-    "name": "燈守",
-    "zh": "白天：在燈籠工坊屋頂打盹｜夜晚：全城燈火亮起",
-    "prompt": "a lantern keeper beast, a large gentle white fox-lion creature with a paper lantern on the tip of its tail, resting on the roof of an old lantern workshop on a bright sunny afternoon, rows of unlit lanterns hanging around, clear blue sky, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same scene at night, same pose, same camera angle, same framing and body scale, every lantern now lit and glowing warm red and gold, the lantern on its tail blazing brightly, its eyes softly glowing, sky lanterns rising into a starry indigo sky, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "煙火神龍",
+    "zh": "平時：盤在燈塔上沉睡的金龍｜覺醒：點燃成橫越夜空的煙火巨龍",
+    "prompt": "a colossal golden dragon asleep and coiled around a tall lantern tower, its scales made of countless unlit firework shells, a single tiny spark glowing on its nose, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same colossal dragon fully awakened, same pose and framing, every scale ignited into blazing firework light, golden fire and colored sparks streaming from its body across the whole night sky, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "變身"
    },
    {
@@ -591,10 +591,10 @@
     "code": "Y1-02-X",
     "tier": "H",
     "tierName": "隱藏",
-    "name": "最後一盞燈",
-    "zh": "熱鬧散場後還亮著的小燈",
-    "prompt": "a tiny old lantern spirit with a patched paper body, its warm flame still glowing alone on an empty street after the festival, scattered paper confetti, a lost rabbit lantern beside it, quiet tender mood, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same scene, same pose, same camera angle, same framing, but its shadow on the wall reveals its true form: a great ancient lantern guardian that has watched over every festival for a thousand years, glowing solemn gold, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-end Japanese anime key visual illustration, clean refined linework, rich cel shading with soft gradients, luminous warm lantern light and bokeh, vivid saturated colors, sparkling highlights, detailed background art, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "守歲燈芯",
+    "zh": "守了一整夜的小火苗",
+    "prompt": "a tiny flame spirit with a round sleepy face sitting inside an old oil lamp on a windowsill on new year's eve, keeping watch over a sleeping house, snow outside, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same windowsill and lamp, same framing, the tiny flame revealed in its true form as a radiant golden fire bird spreading warm light over the whole snowy house, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, vibrant festive fantasy creature illustration, original non-humanoid creature design, bold clean lineart, rich cel shading with soft bloom, palette of crimson red, gold, deep night blue and firework magenta, sparkling firework light against a dark night sky, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "真身"
    }
   ]

@@ -302,255 +302,255 @@
  {
   "code": "Y1-05",
   "month": "第 1 年 5 月",
-  "name": "龍舟水族",
-  "style": "彩繪玻璃",
-  "model": "V8.2（HD）",
+  "name": "機甲獸戰隊",
+  "style": "機甲動物",
+  "model": "Niji 8",
   "dual": "覺醒",
-  "hiddenNote": "端午節把粽子丟進江裡，是希望魚兒不要去打擾投江的屈原。這張是兩千多年來，一直收著那些粽子的那條魚。",
+  "hiddenNote": "每一支機甲戰隊，最早都是從一台歪歪扭扭的原型機開始的。它早就退休了，被收在工坊的抽屜裡。",
   "cards": [
    {
     "no": "001",
     "code": "Y1-05-001",
     "tier": "N",
     "tierName": "普通",
-    "name": "錦鯉",
-    "zh": "紅白相間的小錦鯉",
-    "prompt": "a small red and white koi fish swimming in a gentle curve among lotus pads, ripples forming soft rings around it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "機甲柴犬",
+    "zh": "尾巴是一顆天線",
+    "prompt": "a small robot shiba inu with white armor plates and a curled antenna tail, sitting proudly with glowing cyan eyes, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "002",
     "code": "Y1-05-002",
     "tier": "N",
     "tierName": "普通",
-    "name": "河蝦",
-    "zh": "舉著兩隻長鉗的小河蝦",
-    "prompt": "a little freshwater shrimp holding up two long slender claws, translucent amber body, perched on a smooth river pebble, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "齒輪松鼠",
+    "zh": "抱著一顆大齒輪",
+    "prompt": "a little robot squirrel hugging a big brass gear like an acorn, its fluffy tail made of thin metal fins, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "003",
     "code": "Y1-05-003",
     "tier": "N",
     "tierName": "普通",
-    "name": "荷葉蛙",
-    "zh": "坐在荷葉上鼓起肚子",
-    "prompt": "a round green frog sitting on a lotus leaf with its throat puffed out mid-croak, a single water droplet beside it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "探照燈鴞",
+    "zh": "眼睛是兩盞探照燈",
+    "prompt": "a round robot owl perched on a pipe, its two big eyes are bright searchlights sweeping beams through the dark, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "004",
     "code": "Y1-05-004",
     "tier": "N",
     "tierName": "普通",
-    "name": "毛蟹",
-    "zh": "橫著走的小毛蟹",
-    "prompt": "a small hairy-clawed river crab scuttling sideways across wet sand, claws raised cheerfully, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "渦輪兔",
+    "zh": "耳朵是兩具渦輪",
+    "prompt": "a small robot rabbit whose long ears are spinning turbine engines, hovering just above the ground, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "005",
     "code": "Y1-05-005",
     "tier": "N",
     "tierName": "普通",
-    "name": "泥鰍",
-    "zh": "在泥裡鑽來鑽去",
-    "prompt": "a slender playful loach wriggling through soft river mud and waterweed, little bubbles rising, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "履帶龜",
+    "zh": "腳是履帶的烏龜",
+    "prompt": "a sturdy robot turtle rolling forward on tank treads instead of legs, its shell a riveted armor dome with a small hatch, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "006",
     "code": "Y1-05-006",
     "tier": "N",
     "tierName": "普通",
-    "name": "鴛鴦",
-    "zh": "一起游水的一對鴛鴦",
-    "prompt": "a pair of mandarin ducks swimming side by side, ornate orange and teal feathers, a single willow branch dipping into the water, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "磁力蟹",
+    "zh": "鉗子會吸起螺絲",
+    "prompt": "a robot crab with magnet claws pulling a little cloud of screws and bolts toward it, sparks crackling, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "007",
     "code": "Y1-05-007",
     "tier": "N",
     "tierName": "普通",
-    "name": "翠鳥",
-    "zh": "停在蘆葦上看著水面",
-    "prompt": "a bright blue kingfisher perched on a bending reed, watching the water intently with its long sharp beak, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "噴射雀",
+    "zh": "背著小噴射背包",
+    "prompt": "a tiny round robot sparrow wearing a jetpack, blue flame puffing out as it zips through the air, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "008",
     "code": "Y1-05-008",
     "tier": "N",
     "tierName": "普通",
-    "name": "水黽",
-    "zh": "在水面上溜冰",
-    "prompt": "a delicate water strider skating across a still pond, tiny dimples of light where its long legs touch the surface, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "偵察蜻蜓",
+    "zh": "翅膀是透明面板",
+    "prompt": "a robot dragonfly with transparent glowing panel wings and a camera lens head, hovering and scanning, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "009",
     "code": "Y1-05-009",
     "tier": "N",
     "tierName": "普通",
-    "name": "河蚌",
-    "zh": "張開殼露出一顆珍珠",
-    "prompt": "a river mussel slightly open on the riverbed, a glowing pearl resting inside, light rays falling through the water, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "電池刺蝟",
+    "zh": "背上插滿電池",
+    "prompt": "a small robot hedgehog whose spines are rows of glowing batteries, a charge meter on its side showing full, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "010",
     "code": "Y1-05-010",
     "tier": "N",
     "tierName": "普通",
-    "name": "蜻蜓",
-    "zh": "停在荷花尖上",
-    "prompt": "a jewel-winged dragonfly resting on the tip of a pink lotus bud, its wings catching the light like glass, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "鑽頭鼴",
+    "zh": "鼻子是一把鑽頭",
+    "prompt": "a robot mole with a spinning drill nose bursting up out of the ground in a spray of dirt and pebbles, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "011",
     "code": "Y1-05-011",
     "tier": "N",
     "tierName": "普通",
-    "name": "小烏龜",
-    "zh": "趴在石頭上曬太陽",
-    "prompt": "a small pond turtle resting on a sunlit stone, eyes half closed, stretching its neck toward the warmth, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雷達狐",
+    "zh": "耳朵是兩面雷達",
+    "prompt": "a slim robot fox whose ears are rotating radar dishes, crouched and listening, green scan lines around it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "012",
     "code": "Y1-05-012",
     "tier": "N",
     "tierName": "普通",
-    "name": "白鷺",
-    "zh": "單腳站在淺灘",
-    "prompt": "a graceful white egret standing on one leg in shallow water, long neck curved elegantly, reflection beneath it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "清掃企鵝",
+    "zh": "肚子是一台吸塵器",
+    "prompt": "a waddling robot penguin with a vacuum cleaner belly sucking up dust bunnies, very serious about its job, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "013",
     "code": "Y1-05-013",
     "tier": "R",
     "tierName": "稀有",
-    "name": "粽葉魚",
-    "zh": "身上包著粽葉的魚",
-    "prompt": "a cheerful fish wrapped in green bamboo leaves like a zongzi rice dumpling, tied with a colorful string, swimming past other curious fish, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "修理站機甲熊",
+    "zh": "在修理站換零件",
+    "prompt": "a big friendly robot bear sitting in a repair bay while robotic arms swap one of its glowing armor plates, tools hanging on the wall, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "014",
     "code": "Y1-05-014",
     "tier": "R",
     "tierName": "稀有",
-    "name": "艾草蛙",
-    "zh": "掛著艾草香包的青蛙",
-    "prompt": "a frog wearing a small embroidered herbal sachet stuffed with mugwort around its neck, sitting by a riverside doorway hung with mugwort and calamus leaves, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "夜巡機甲狼",
+    "zh": "在屋頂上巡邏城市",
+    "prompt": "a robot wolf standing on a rooftop edge at night overlooking a glowing city, its visor shining cyan, wind blowing its cable mane, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "015",
     "code": "Y1-05-015",
     "tier": "R",
     "tierName": "稀有",
-    "name": "鼓手蟹",
-    "zh": "用大鉗子打龍舟鼓",
-    "prompt": "a determined crab beating a red dragon boat drum with its two big claws, standing at the bow of a small festival boat on the river, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "衝浪機甲豚",
+    "zh": "踩著衝浪板的機甲海豚",
+    "prompt": "a robot dolphin riding a glowing hoverboard over a big ocean wave, water spraying off its white armor, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "016",
     "code": "Y1-05-016",
     "tier": "R",
     "tierName": "稀有",
-    "name": "划槳水獺",
-    "zh": "拿著木槳的水獺",
-    "prompt": "a river otter in a festival headband paddling hard with a wooden oar from a narrow boat, water splashing from the blade, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "救援機甲犬",
+    "zh": "從倒塌的倉庫救出小貓",
+    "prompt": "a robot rescue dog with a red cross on its armor carefully carrying a small kitten out of a collapsed warehouse, flashlight beams in the dust, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "017",
     "code": "Y1-05-017",
     "tier": "R",
     "tierName": "稀有",
-    "name": "蓮燈小鴨",
-    "zh": "背上托著一盞蓮花燈",
-    "prompt": "a little duckling carrying a glowing lotus lantern on its back, floating down a calm evening river among other drifting lanterns, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "機甲蜂群",
+    "zh": "在工廠裡組裝零件",
+    "prompt": "a swarm of small robot bees assembling tiny glowing parts on a factory conveyor belt, honeycomb-shaped machines around them, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "018",
     "code": "Y1-05-018",
     "tier": "R",
     "tierName": "稀有",
-    "name": "五色絲鯉",
-    "zh": "尾巴綁著五色絲線",
-    "prompt": "a carp with a festival five-colored silk thread bracelet tied around its tail fin, swimming up a gentle current, the threads flowing behind it, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "起重長頸鹿",
+    "zh": "脖子是一台起重機",
+    "prompt": "a tall robot giraffe at a construction site whose long neck is a crane arm lifting a steel beam, warning lights blinking, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "019",
     "code": "Y1-05-019",
     "tier": "R",
     "tierName": "稀有",
-    "name": "竹筏龜",
-    "zh": "背著竹筏渡河",
-    "prompt": "a large calm turtle carrying a tiny bamboo raft on its shell across a wide river, a small frog passenger riding on top, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "沙漠機甲蠍",
+    "zh": "在沙丘上掃描",
+    "prompt": "a robot scorpion on a desert dune at sunset, its tail a scanning antenna, sand blowing off its orange armor, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "020",
     "code": "Y1-05-020",
     "tier": "R",
     "tierName": "稀有",
-    "name": "江豚",
-    "zh": "在江面上笑著跳起來",
-    "prompt": "a smiling finless porpoise leaping gently out of a misty great river, droplets arcing around it, distant green hills, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雨夜機甲豹",
+    "zh": "在雨中的高架橋上奔跑",
+    "prompt": "a sleek black robot panther running along an elevated highway in the rain, neon reflections on its wet armor, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "021",
     "code": "Y1-05-021",
     "tier": "R",
     "tierName": "稀有",
-    "name": "中華鱘",
-    "zh": "江裡最古老的大魚",
-    "prompt": "an ancient Chinese sturgeon gliding along the riverbed, rows of bony armor plates along its back, wise old eyes, sunbeams above, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "通訊機甲鸚鵡",
+    "zh": "把訊息投影出來",
+    "prompt": "a colorful robot parrot perched on a control console projecting a holographic map from its beak, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "022",
     "code": "Y1-05-022",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "文鰩魚",
-    "zh": "長著鳥翅膀的飛魚",
-    "prompt": "the mythical wenyao fish from the Classic of Mountains and Seas, a flying fish with bird-like wings soaring out of the river at night, scattering droplets like stars, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雷霆機甲虎",
+    "zh": "全身繞著電光的機甲虎",
+    "prompt": "a powerful robot tiger crouched to pounce, blue lightning arcing across its armor stripes, energy claws extended, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "023",
     "code": "Y1-05-023",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "洛書神龜",
-    "zh": "殼上浮現發光的古老數圖",
-    "prompt": "a sacred giant turtle rising from the Luo River, ancient glowing dot patterns of the Luoshu magic square shining on its shell, mist around it, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "重裝機甲犀",
+    "zh": "頭上的角是一門能量砲",
+    "prompt": "a massive armored robot rhino charging forward, its horn a glowing energy lance, debris and sparks flying, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "024",
     "code": "Y1-05-024",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "漩渦蛟",
-    "zh": "在漩渦裡盤旋的蛟",
-    "prompt": "a young jiao water dragon coiling inside a swirling river whirlpool, sleek blue-green scales, fin-like whiskers flowing in the current, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "音速機甲鷹",
+    "zh": "衝破音障的機甲獵鷹",
+    "prompt": "a robot falcon breaking the sound barrier, a white vapor cone around it, wings folded back like a fighter jet, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "025",
     "code": "Y1-05-025",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "鼉龍鼓手",
-    "zh": "在江心敲戰鼓的鼉龍",
-    "prompt": "a mighty Chinese alligator tuo dragon pounding a huge war drum in the middle of the river, each beat sending rings of light across the water, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "深海機甲鯊",
+    "zh": "在深海亮起警示燈",
+    "prompt": "a giant robot shark gliding through the dark deep ocean, rows of orange warning lights along its sides, sonar rings pulsing, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "026",
     "code": "Y1-05-026",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "水晶蝦兵",
-    "zh": "龍宮的水晶蝦兵",
-    "prompt": "a shrimp soldier of the Dragon King's palace in gleaming crystal armor, holding a coral spear, standing guard before an underwater gate, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "熔岩機甲蜥",
+    "zh": "在火山口散熱",
+    "prompt": "a heavy robot lizard standing at the edge of a lava lake, its back vents glowing red hot and releasing steam, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "027",
     "code": "Y1-05-027",
     "tier": "SSR",
     "tierName": "傳說",
-    "name": "龍舟競渡",
-    "zh": "水族們划著龍舟衝向終點",
-    "prompt": "a thrilling dragon boat race on a wide river, long boats with carved dragon heads rowed by otters, frogs and crabs in matching headbands, drums pounding, spray flying, crowds of fish leaping alongside, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same dragon boat race at the finish line, same camera angle, same framing, the carved dragon head of the leading boat coming alive and roaring as it crosses first, the rowers raising their oars in triumph, a wave of light rippling across the river, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "出擊發射台",
+    "zh": "機甲獸戰隊在發射台集合",
+    "prompt": "the whole mecha animal squad lined up on a huge launch platform at dawn, tiger, wolf, falcon, rhino and shark side by side, warning lights spinning, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same launch platform, same camera angle, same framing, the squad launching all at once, thrusters firing, blazing trails of light and smoke shooting into the sky, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "動作"
    },
    {
@@ -558,10 +558,10 @@
     "code": "Y1-05-028",
     "tier": "SSR",
     "tierName": "傳說",
-    "name": "萬鱗護江",
-    "zh": "成千上萬的魚一起守護大江",
-    "prompt": "thousands of shimmering fish swirling together in a vast protective spiral in the middle of a great river, sunlight streaming down through the water, a calm sense of guardianship, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same swirl of fish, same camera angle, same framing, the thousands of fish suddenly rising together into the shape of a giant guardian fish-dragon bursting up through the river surface, water cascading in glittering sheets, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "機庫的夜晚",
+    "zh": "大家在機庫裡充電",
+    "prompt": "a quiet hangar at night where mecha animals rest in their charging docks, soft cyan glow, cables hanging, one small light blinking, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same hangar, same camera angle, same framing, red alarm lights flashing, every mecha animal waking at once with eyes and armor seams blazing to life, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "動作"
    },
    {
@@ -569,10 +569,10 @@
     "code": "Y1-05-029",
     "tier": "SSR",
     "tierName": "傳說",
-    "name": "鯉躍龍門",
-    "zh": "金鯉跳過龍門瀑布",
-    "prompt": "a golden carp at the base of the towering Dragon Gate waterfall, gathering its strength, other carp watching from the churning pool, the great gate glowing at the top of the falls, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same golden carp mid-leap over the Dragon Gate at the top of the waterfall, same camera angle, same framing, its fins stretching into dragon wings and horns sprouting as it transforms, golden light exploding through the falling water, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "颱風防線",
+    "zh": "在海堤上擋住颱風巨浪",
+    "prompt": "mecha animals bracing together on a seawall as a giant typhoon wave rises over the harbor, rain and lightning everywhere, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same seawall, same camera angle, same framing, the mecha animals linking up to project a huge glowing shield dome that splits the wave in two, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "動作"
    },
    {
@@ -580,10 +580,10 @@
     "code": "Y1-05-030",
     "tier": "UR",
     "tierName": "神話",
-    "name": "江神白龍",
-    "zh": "平時：盤在龍舟船頭的木雕龍｜覺醒：化成白龍騰出江面",
-    "prompt": "a beautifully carved wooden dragon figurehead resting at the bow of a festival dragon boat on a calm river at dawn, painted scales, peaceful closed eyes, red ribbons on its horns, gentle mist on the water, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same dragon in its awakened battle form, same pose, same camera angle, same framing and body scale, the wooden carving transformed into a living radiant white river dragon, eyes blazing open, scales glowing like moonlit water, a towering column of river water spiraling around it, the river itself rising in waves of light, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "合體機甲龍",
+    "zh": "平時：沉睡在古老機庫裡的巨龍｜覺醒：裝甲展開、能量翅膀全開",
+    "prompt": "a colossal mecha dragon dormant in an ancient dusty hangar, armor dull, eyes dark, cables draped over it, a single beam of light falling on its head, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same colossal mecha dragon fully awakened, same pose and framing, armor plates sliding open to reveal blazing cyan cores, huge energy wings unfolding, eyes burning bright, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "變身"
    },
    {
@@ -591,10 +591,10 @@
     "code": "Y1-05-X",
     "tier": "H",
     "tierName": "隱藏",
-    "name": "守江老魚",
-    "zh": "一直收著粽子的老魚",
-    "prompt": "an old gentle river fish with long whiskers resting quietly on the moonlit riverbed, holding a single zongzi rice dumpling wrapped in bamboo leaves, a few more dumplings gathered carefully beside it, soft moonlight filtering through the water, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same scene, same pose, same camera angle, same framing, but the moonlight reveals its true form: the ancient guardian spirit of the river, a vast luminous fish whose scales are countless glowing bamboo leaves, two thousand years of offerings shining around it like stars, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous cathedral stained glass artwork, bold black lead came lines, jewel-tone translucent glass in emerald, sapphire, ruby and amber, light shining through the glass with a radiant glow, intricate mosaic segments, flowing art nouveau curves, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "一號原型機",
+    "zh": "收在抽屜裡的第一台機甲",
+    "prompt": "a small clumsy prototype robot dog with mismatched parts and a dented tin body, sleeping in an open workshop drawer among old screws and sketches, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same workshop drawer, same framing, the little prototype revealed in its true form as a radiant golden mecha spirit dog, light pouring out of every seam, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, sleek mecha animal illustration, original non-humanoid creature design, robot animal with crisp hard-surface armor panels and glowing energy seams, dynamic anime mecha lighting, bold clean lineart, cel shading, palette of gunmetal grey, white armor, electric cyan and warning orange, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "真身"
    }
   ]
@@ -602,255 +602,255 @@
  {
   "code": "Y1-06",
   "month": "第 1 年 6 月",
-  "name": "深海探險",
-  "style": "歐美奇幻",
-  "model": "V8.2（HD）",
+  "name": "天空浮島",
+  "style": "晴空奇幻",
+  "model": "Niji 8",
   "dual": "晝夜",
-  "hiddenNote": "大家都在找沉船裡的寶藏。真正的寶藏卻是一封還沒有人讀過的信 —— 很久以前，一個孩子把願望裝進瓶子丟進了海裡。",
+  "hiddenNote": "以前的屋頂上常有一隻鐵做的風向雞，風從哪裡來，牠就轉向哪裡。傳說最高那座浮島上的那一隻，永遠指著回家的方向。",
   "cards": [
    {
     "no": "001",
     "code": "Y1-06-001",
     "tier": "N",
     "tierName": "普通",
-    "name": "小丑魚",
-    "zh": "躲在海葵裡探頭",
-    "prompt": "a bright orange clownfish peeking out from swaying sea anemone tentacles, curious little eyes, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雲朵羊",
+    "zh": "毛是一團白雲",
+    "prompt": "a fluffy little sheep whose wool is a soft white cloud, floating gently above a grassy floating island, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "002",
     "code": "Y1-06-002",
     "tier": "N",
     "tierName": "普通",
-    "name": "海星",
-    "zh": "趴在沙地上的紅海星",
-    "prompt": "a red starfish resting on rippled white sand, tiny bumps along its arms catching dappled sunlight, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "風車蜂鳥",
+    "zh": "翅膀轉得像風車",
+    "prompt": "a tiny hummingbird whose wings spin like a colorful pinwheel, hovering beside a blossom, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "003",
     "code": "Y1-06-003",
     "tier": "N",
     "tierName": "普通",
-    "name": "海馬",
-    "zh": "尾巴捲著海草",
-    "prompt": "a small seahorse with its tail curled around a strand of seagrass, upright and calm, delicate fins fluttering, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "蒲公英狐",
+    "zh": "抓著蒲公英飛起來",
+    "prompt": "a small fox kit holding onto a giant dandelion puff and floating up into the blue sky, seeds drifting around it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "004",
     "code": "Y1-06-004",
     "tier": "N",
     "tierName": "普通",
-    "name": "寄居蟹",
-    "zh": "背著海螺殼搬家",
-    "prompt": "a hermit crab carrying a spiral seashell on its back, walking across the seabed toward a bigger shell, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "氣球河豚",
+    "zh": "像熱氣球一樣飄",
+    "prompt": "a round pufferfish floating through the sky like a striped hot air balloon, a tiny basket hanging below it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "005",
     "code": "Y1-06-005",
     "tier": "N",
     "tierName": "普通",
-    "name": "河豚",
-    "zh": "生氣就鼓成一顆球",
-    "prompt": "a pufferfish puffed up into a round spiky ball, a grumpy but adorable expression, little fins flapping, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "紙飛機燕",
+    "zh": "像紙飛機一樣滑翔",
+    "prompt": "a swallow with folded white paper wings gliding on the wind like a paper airplane, crease lines on its feathers, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "006",
     "code": "Y1-06-006",
     "tier": "N",
     "tierName": "普通",
-    "name": "章魚寶寶",
-    "zh": "從瓶子裡探出頭",
-    "prompt": "a baby octopus peeking out of an old glass bottle lying on the sand, tentacles curling over the rim, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "彩虹變色龍",
+    "zh": "走過的地方留下彩虹",
+    "prompt": "a small chameleon walking along a branch, its body shifting through rainbow colors and leaving a rainbow trail behind, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "007",
     "code": "Y1-06-007",
     "tier": "N",
     "tierName": "普通",
-    "name": "海龜",
-    "zh": "在珊瑚上方滑翔",
-    "prompt": "a green sea turtle gliding gracefully over a coral reef, flippers spread wide, sunlight rippling on its shell, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雲海小鯨",
+    "zh": "在雲海裡游的小鯨",
+    "prompt": "a baby whale swimming through a sea of clouds, spouting a puff of mist, sunlight on its back, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "008",
     "code": "Y1-06-008",
     "tier": "N",
     "tierName": "普通",
-    "name": "燈籠魚",
-    "zh": "頭上掛著一盞小燈",
-    "prompt": "a small deep sea anglerfish with a glowing lure dangling from its head, lighting up the dark water around it, more cute than scary, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "風鈴貓",
+    "zh": "尾巴掛著一串風鈴",
+    "prompt": "a sleepy cat sitting on a floating rock with a string of glass wind chimes tied to its tail, chiming in the breeze, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "009",
     "code": "Y1-06-009",
     "tier": "N",
     "tierName": "普通",
-    "name": "鸚鵡螺",
-    "zh": "螺旋殼的古老生物",
-    "prompt": "a chambered nautilus drifting through blue water, its striped spiral shell gleaming, tentacles trailing, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "羽毛水母",
+    "zh": "觸手是長長的羽毛",
+    "prompt": "a gentle jellyfish floating in the open sky, its trailing tentacles are long soft feathers drifting in the wind, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "010",
     "code": "Y1-06-010",
     "tier": "N",
     "tierName": "普通",
-    "name": "魟魚",
-    "zh": "像毯子一樣滑過海底",
-    "prompt": "a spotted stingray gliding low over the sandy seabed like a floating blanket, sand swirling softly behind it, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "晴天蝸牛",
+    "zh": "殼上頂著一顆小太陽",
+    "prompt": "a happy snail on a cloud with a tiny glowing sun sitting on top of its shell like a lamp, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "011",
     "code": "Y1-06-011",
     "tier": "N",
     "tierName": "普通",
-    "name": "海蛞蝓",
-    "zh": "身上像開滿彩色的花",
-    "prompt": "a colorful nudibranch sea slug with frilly purple and orange gills like blooming flowers, crawling along a rock, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "氣流魟",
+    "zh": "乘著氣流滑行",
+    "prompt": "a manta ray gliding on warm air currents high above the clouds, wind ribbons curling off its wingtips, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "012",
     "code": "Y1-06-012",
     "tier": "N",
     "tierName": "普通",
-    "name": "月水母",
-    "zh": "透明的身體會發光",
-    "prompt": "a translucent moon jellyfish pulsing gently upward, its body glowing softly, delicate tentacles trailing like lace, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雨滴蛙",
+    "zh": "坐在雨滴上的小青蛙",
+    "prompt": "a tiny green frog riding inside a big clear raindrop falling from a cloud, looking out with curious eyes, simple uncluttered background, gentle soft lighting, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "013",
     "code": "Y1-06-013",
     "tier": "R",
     "tierName": "稀有",
-    "name": "寶箱蟹",
-    "zh": "守在沉船寶箱旁的螃蟹",
-    "prompt": "a red crab proudly guarding a small barnacle-covered treasure chest inside the timbers of a sunken ship, a few gold coins in the sand, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "浮島燈塔鴞",
+    "zh": "守著雲端燈塔",
+    "prompt": "an owl perched on top of a small lighthouse built on a floating island, its beam sweeping across a sea of clouds at dusk, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "014",
     "code": "Y1-06-014",
     "tier": "R",
     "tierName": "稀有",
-    "name": "潛水鐘海獺",
-    "zh": "從黃銅潛水鐘裡往外看",
-    "prompt": "a sea otter peering out of the round window of an old brass diving bell descending into blue water, bubbles rising from its seams, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雲瀑小鹿",
+    "zh": "在雲做的瀑布邊喝水",
+    "prompt": "a spotted fawn drinking at the edge of a floating island where a waterfall pours off into the clouds below, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "015",
     "code": "Y1-06-015",
     "tier": "R",
     "tierName": "稀有",
-    "name": "清潔蝦",
-    "zh": "幫大石斑魚清牙齒",
-    "prompt": "a tiny striped cleaner shrimp standing inside the open mouth of a patient giant grouper, cleaning its teeth on the coral reef, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "空中郵差鵜鶘",
+    "zh": "嘴裡裝滿信件",
+    "prompt": "a pelican mail carrier flying between floating islands with its beak pouch stuffed full of letters and small parcels, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "016",
     "code": "Y1-06-016",
     "tier": "R",
     "tierName": "稀有",
-    "name": "鯨落小鎮",
-    "zh": "住在鯨魚骨頭上的小生物",
-    "prompt": "the gentle ancient skeleton of a whale resting on the deep sea floor, turned into a peaceful glowing town for crabs, snails and little fish, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雲海牧場牛",
+    "zh": "在雲上吃草",
+    "prompt": "a calm cow grazing on a grassy floating island with a little wooden windmill, clouds drifting below its hooves, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "017",
     "code": "Y1-06-017",
     "tier": "R",
     "tierName": "稀有",
-    "name": "雪人蟹",
-    "zh": "住在海底熱泉旁",
-    "prompt": "a fluffy white yeti crab with hairy claws sitting beside a warm hydrothermal vent in the deep sea, shimmering heat rising, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "熱氣球浣熊",
+    "zh": "在空中市集擺攤",
+    "prompt": "a raccoon running a tiny market stall in the basket of a hot air balloon, trading fruit with birds flying by, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "018",
     "code": "Y1-06-018",
     "tier": "R",
     "tierName": "稀有",
-    "name": "船錨海鰻",
-    "zh": "纏在舊船錨上的海鰻",
-    "prompt": "a moray eel coiled around a huge rusty old ship anchor half buried in sand, peering out with a curious open mouth, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "彩虹溜滑梯",
+    "zh": "水獺從彩虹上溜下來",
+    "prompt": "a delighted otter sliding down a huge rainbow from one floating island to another, splashing into a cloud, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "019",
     "code": "Y1-06-019",
     "tier": "R",
     "tierName": "稀有",
-    "name": "羅盤章魚",
-    "zh": "研究一個舊羅盤",
-    "prompt": "a clever octopus holding an old brass compass in its tentacles, studying it among the wreckage of a sunken ship's cabin, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "風箏小龍",
+    "zh": "身體像一隻風箏",
+    "prompt": "a small dragon shaped like a colorful kite with a long ribbon tail, dancing on the wind above the islands, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "020",
     "code": "Y1-06-020",
     "tier": "R",
     "tierName": "稀有",
-    "name": "小飛象章魚",
-    "zh": "耳朵像小翅膀的章魚",
-    "prompt": "a dumbo octopus with ear-like fins flapping gently, hovering above the dark abyssal plain, glowing particles drifting by, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "蒲公英大遷徙",
+    "zh": "一群小動物跟著蒲公英飛",
+    "prompt": "a flock of small rabbits and mice floating across the sky clinging to dandelion seeds, migrating toward a distant island, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "021",
     "code": "Y1-06-021",
     "tier": "R",
     "tierName": "稀有",
-    "name": "玻璃海綿蝦",
-    "zh": "住在玻璃海綿裡的一對蝦",
-    "prompt": "a pair of tiny shrimp living together inside a delicate lattice glass sponge, the lacy white skeleton glowing in the deep, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "晨曦鷺",
+    "zh": "在日出時展開翅膀",
+    "prompt": "a white heron standing on a floating rock spreading its wings as the sunrise lights the sea of clouds gold, small storytelling scene, soft atmospheric depth, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "022",
     "code": "Y1-06-022",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "皇帶魚",
-    "zh": "傳說中大海蛇的真面目",
-    "prompt": "a giant silver oarfish undulating vertically through deep blue water, its long crimson dorsal fin rippling like a banner, ancient sea serpent legend made real, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雷霆鷲",
+    "zh": "翅膀帶著閃電",
+    "prompt": "a mighty eagle diving through a storm cloud, lightning crackling along the edges of its wings, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "023",
     "code": "Y1-06-023",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "大王烏賊",
-    "zh": "眼睛比盤子還大",
-    "prompt": "a colossal giant squid emerging from the dark depths, huge glowing eye, long tentacles curling majestically, awe rather than fear, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "天空巨鯨",
+    "zh": "背上有一座小森林",
+    "prompt": "a giant sky whale gliding above the clouds with a small forest and a waterfall growing on its back, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "024",
     "code": "Y1-06-024",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "沉沒燈塔龜",
-    "zh": "背上馱著沉沒的燈塔",
-    "prompt": "an enormous ancient sea turtle carrying a sunken stone lighthouse on its shell, the lighthouse lamp still glowing warmly in the deep, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "極光鳳鳥",
+    "zh": "尾巴拖著極光",
+    "prompt": "a radiant bird with a long tail streaming like an aurora curtain across the twilight sky, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "025",
     "code": "Y1-06-025",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "鯨鯊",
-    "zh": "溫柔的巨大鯊魚",
-    "prompt": "a gentle whale shark swimming through a shaft of sunlight, its white spotted pattern shining, small fish traveling alongside it, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "颶風蛟",
+    "zh": "捲起龍捲風的長蛇",
+    "prompt": "a long sky serpent spiraling upward inside a tornado of wind and leaves, eyes glowing teal, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "026",
     "code": "Y1-06-026",
     "tier": "SR",
     "tierName": "史詩",
-    "name": "吸血鬼魷",
-    "zh": "披著深紅色斗篷的魷魚",
-    "prompt": "a vampire squid drifting in the midnight zone, its webbed arms spread like a deep red velvet cloak, glowing blue eyes, mysterious but gentle, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame"
+    "name": "雲端獅鷲",
+    "zh": "守護最高的浮島",
+    "prompt": "a griffin with cloud-white wings standing guard on the edge of the highest floating island, wind whipping its feathers, dramatic lighting, glowing magical particles and energy, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character"
    },
    {
     "no": "027",
     "code": "Y1-06-027",
     "tier": "SSR",
     "tierName": "傳說",
-    "name": "沉船寶藏",
-    "zh": "在沉船裡找到發光的寶箱",
-    "prompt": "a great sunken galleon resting on the sea floor, a giant octopus curled protectively around an ornate treasure chest in the broken hull, schools of fish circling, light shafts from far above, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same sunken galleon, same camera angle, same framing, the octopus lifting the lid of the treasure chest, golden light and coins spilling out in a glittering cascade, fish scattering in surprise, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "浮島群起飛",
+    "zh": "一整群浮島一起升空",
+    "prompt": "a cluster of floating islands resting low over a calm sea of clouds at dawn, little creatures waking up on every island, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same cluster of islands, same camera angle, same framing, all the islands rising high into the sky together, waterfalls streaming off their edges, birds bursting into flight, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "動作"
    },
    {
@@ -858,10 +858,10 @@
     "code": "Y1-06-028",
     "tier": "SSR",
     "tierName": "傳說",
-    "name": "抹香鯨潛航",
-    "zh": "抹香鯨衝向深淵",
-    "prompt": "a mighty sperm whale diving straight down through a towering column of sunlight into the deep blue, its massive head leading the way, bubbles streaming from its body, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same sperm whale, same camera angle, same framing, the whale turning in a powerful spiral and releasing a giant glowing ring of bubbles that expands outward through the water, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "巨鯨大遷徙",
+    "zh": "天空巨鯨成群游過雲海",
+    "prompt": "a pod of sky whales swimming slowly through a golden sea of clouds at sunset, small birds riding on their backs, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same pod of sky whales, same camera angle, same framing, all of them breaching out of the cloud sea at once, mist and light spraying everywhere, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "動作"
    },
    {
@@ -869,10 +869,10 @@
     "code": "Y1-06-029",
     "tier": "SSR",
     "tierName": "傳說",
-    "name": "深海探險隊",
-    "zh": "黃銅潛水艇開往海溝",
-    "prompt": "a round brass submarine with porthole windows descending toward a glowing ocean trench, sea otter explorers in diving helmets peeking out of the portholes, searchlights still dark, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same brass submarine, same camera angle, same framing, its searchlights blazing on all at once and revealing the ruins of a glowing ancient city on the trench wall, the otter explorers pressing their faces to the windows in wonder, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "雷暴之眼",
+    "zh": "浮島飛進暴風雨中心",
+    "prompt": "a lone floating island drifting toward the dark spiral of a giant storm, its creatures huddled together, lightning in the distance, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same storm, same camera angle, same framing, the island bursting through into the calm sunlit eye of the storm, a ring of lightning circling around it, epic grand composition, radiant god rays, intricate fine detail, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "動作"
    },
    {
@@ -880,10 +880,10 @@
     "code": "Y1-06-030",
     "tier": "UR",
     "tierName": "神話",
-    "name": "深淵鯨王",
-    "zh": "白天：在陽光灑落的淺海悠游｜夜晚：沉入深淵、全身亮起藍光",
-    "prompt": "a colossal ancient whale king gliding through sunlit shallow seas, barnacle patterns on its skin forming a crown-like shape, schools of fish swirling around it, bright turquoise water and golden sun rays from above, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same scene at night, same pose, same camera angle, same framing, moonlight and glowing accents, deep blue shadows, the whale king's whole body lit with bioluminescent blue constellations, glowing jellyfish and lantern fish orbiting it like a galaxy in the dark ocean, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "天空之主",
+    "zh": "白天：背著花園的白鯨｜夜晚：全身亮起星座",
+    "prompt": "a colossal white sky whale carrying an entire floating garden island on its back, gliding through a bright noon sky full of clouds, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same colossal sky whale at night, same pose and framing, its whole body glowing with constellations and star patterns, the garden on its back lit by fireflies under a deep starry sky, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "變身"
    },
    {
@@ -891,10 +891,10 @@
     "code": "Y1-06-X",
     "tier": "H",
     "tierName": "隱藏",
-    "name": "瓶中信",
-    "zh": "漂到深海的瓶中信",
-    "prompt": "an old glass bottle with a rolled paper letter inside resting alone on the dark abyssal sea floor, a tiny seahorse sleeping curled against it, a single shaft of faint light from far above, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
-    "promptB": "the same scene, same pose, same camera angle, same framing, but the bottle reveals its true form: the rolled letter glowing and unfurling into a shining map of stars, a child's long-ago wish rising like a radiant spirit, the tiny seahorse waking up in its light, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic western fantasy oil painting, dramatic cinematic lighting, rich painterly brushwork, deep ocean palette of teal, indigo and bioluminescent cyan with warm gold accents, volumetric light shafts through water, highly detailed, masterpiece quality --v 8.2 --ar 2:3 --hd --no text, letters, words, numbers, calligraphy, seal stamp, signature, watermark, logo, border, frame, card frame",
+    "name": "風向雞",
+    "zh": "永遠指著回家方向的風向雞",
+    "prompt": "an old iron weathercock on the tip of the highest floating island, slightly rusty, turning gently in the wind under a pale morning sky, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
+    "promptB": "the same island tip, same framing, the weathercock revealed in its true form as a radiant golden wind bird, wind ribbons of light spiraling out toward home, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical collectible trading card illustration, full-bleed artwork, one clear hero subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, luminous sky fantasy creature illustration, original non-humanoid creature design, airy painterly anime background, soft volumetric clouds, crisp clean lineart, cel shading, palette of sky blue, cloud white, sunrise gold and soft teal, bright open atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, border, frame, card frame, people, human, humanoid, girl, boy, anime character",
     "dualKind": "真身"
    }
   ]

@@ -1,15 +1,16 @@
 /* ============================================
    卡包排程與卡號
    ────────────────────────────────────────────
-   72 包，每個月開 1 包、每包開 3 個月，6 年一輪，自動循環：
-   從 START（預設 2027 年 1 月）算起，第 k 個月（0 起算）開第 (k mod 72)+1 包。
+   24 包，每個月開 1 包、每包開 3 個月，2 年一輪，自動循環：
+   從 START（預設 2027 年 1 月）算起，第 k 個月（0 起算）開第 (k mod 24)+1 包。
+   （原本規劃 6 年 72 包，2026-12-17 改成 2 年 24 包。）
    月份照台灣時間（UTC+8）切換。
 
    每包 30 張 + 1 張隱藏卡，卡號固定對應等級，所以不必另外存卡片清單：
      001–012 普通、013–021 稀有、022–026 史詩、027–029 傳說、030 神話、X 隱藏
 ============================================ */
 
-export const CYCLE = 72;
+export const CYCLE = 24;
 export const TZ_OFFSET = 8 * 3600 * 1000;
 
 export const TIER_RANGE = {
@@ -17,7 +18,7 @@ export const TIER_RANGE = {
 };
 export const TIER_NAMES = { N: '普通', R: '稀有', SR: '史詩', SSR: '傳說', UR: '神話', H: '隱藏' };
 
-/* 第 n 包（1–72）的代號：Y1-01 … Y6-12 */
+/* 第 n 包（1–24）的代號：Y1-01 … Y2-12 */
 export function packCode(n) {
   const y = Math.floor((n - 1) / 12) + 1;
   const m = ((n - 1) % 12) + 1;
@@ -25,7 +26,7 @@ export function packCode(n) {
 }
 
 export function packNumber(code) {
-  const m = /^Y([1-6])-(0[1-9]|1[0-2])$/.exec(code || '');
+  const m = /^Y([1-2])-(0[1-9]|1[0-2])$/.exec(code || '');
   return m ? (Number(m[1]) - 1) * 12 + Number(m[2]) : 0;
 }
 
@@ -77,7 +78,7 @@ export function cardCode(pack, no) {
 }
 
 export function parseCard(code) {
-  const m = /^(Y[1-6]-\d{2})-(\d{3}|X)$/.exec(code || '');
+  const m = /^(Y[1-2]-\d{2})-(\d{3}|X)$/.exec(code || '');
   if (!m || !packNumber(m[1])) return null;
   const tier = tierOfNo(m[2]);
   return tier ? { pack: m[1], no: m[2], tier } : null;

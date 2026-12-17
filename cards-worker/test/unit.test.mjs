@@ -10,9 +10,10 @@ test('卡包代號', () => {
   assert.equal(packCode(1), 'Y1-01');
   assert.equal(packCode(12), 'Y1-12');
   assert.equal(packCode(13), 'Y2-01');
-  assert.equal(packCode(72), 'Y6-12');
-  for (let n = 1; n <= 72; n++) assert.equal(packNumber(packCode(n)), n);
-  assert.equal(packNumber('Y7-01'), 0);
+  assert.equal(packCode(24), 'Y2-12');
+  for (let n = 1; n <= 24; n++) assert.equal(packNumber(packCode(n)), n);
+  assert.equal(packNumber('Y3-01'), 0);
+  assert.equal(parseCard('Y3-01-001'), null);
   assert.deepEqual(parseCard('Y1-03-030'), { pack: 'Y1-03', no: '030', tier: 'UR' });
   assert.deepEqual(parseCard('Y1-03-X'), { pack: 'Y1-03', no: 'X', tier: 'H' });
   assert.equal(parseCard('Y1-03-031'), null);
@@ -34,10 +35,10 @@ test('以台灣時間換月，每包開三個月', () => {
   assert.equal(mar[2].closesAt, tw('2027-04-01T00:00:00'));
 });
 
-test('六年後自動從頭循環', () => {
-  assert.equal(monthIndex(tw('2033-01-05T00:00:00'), '2027-01'), 72);
-  const p = openPacks(tw('2033-02-05T00:00:00'), '2027-01');
-  assert.deepEqual(p.map(x => x.code), ['Y1-02', 'Y1-01', 'Y6-12']);
+test('兩年後自動從頭循環', () => {
+  assert.equal(monthIndex(tw('2029-01-05T00:00:00'), '2027-01'), 24);
+  const p = openPacks(tw('2029-02-05T00:00:00'), '2027-01');
+  assert.deepEqual(p.map(x => x.code), ['Y1-02', 'Y1-01', 'Y2-12']);
 });
 
 test('沒準備好圖的卡包不開', () => {
