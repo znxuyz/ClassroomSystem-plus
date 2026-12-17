@@ -276,7 +276,7 @@ const ATTENDANCE_AWARD_DEFAULTS = { present: 1, late: 0 };
 /* 卡牌收藏伺服器(cards-worker/,部署在 Cloudflare)的網址。
    部署完填上,例如 'https://guardian-cards.你的帳號.workers.dev'。
    空的時候卡牌收藏的點數入帳不會跑。 */
-const CARDS_API = '';
+const CARDS_API = 'https://guardian-cards.znxuyz103111.workers.dev';
 
 /* 預設關著的遊戲:老師在「功能開關」打開之前,學生看到的是維護中、也買不到。
    (state.arcade.off[id] === false 才算打開) */
