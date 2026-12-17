@@ -9,6 +9,8 @@
      GET  /v1/state?classId=…          我的點數、開著的卡包、手上的卡、保底
      POST /v1/draw  {classId, pack, count}   抽 1 或 10 張
      POST /v1/teacher/ledger {classId, seqs}  老師：每位學生還沒入帳的加扣點
+     GET  /v1/teacher/deals?classId&limit&before&beforeId&sid&kind  老師：交易紀錄（新的在前）
+     POST /v1/teacher/revoke {classId, id}    老師：撤銷一筆交易
      卡牌商店（src/market.js）：POST /v1/buyback、/v1/sale、/v1/sale/cancel、/v1/sale/buy、
        /v1/trade、/v1/trade/cancel、/v1/trade/accept；GET /v1/market?kind=sale|trade
      GET  /v1/pack/Y1-01?classId=…     卡包的卡名（隱藏卡的名字要先擁有才給）
@@ -272,6 +274,8 @@ export default {
       if (req.method === 'GET' && path === '/v1/state') out = await state(req, env, ctx);
       else if (req.method === 'POST' && path === '/v1/draw') out = await draw(req, env, cryptoRng);
       else if (req.method === 'POST' && path === '/v1/teacher/ledger') out = await teacherLedger(req, env);
+      else if (req.method === 'GET' && path === '/v1/teacher/deals') out = await market.teacherDeals(req, env);
+      else if (req.method === 'POST' && path === '/v1/teacher/revoke') out = await market.teacherRevoke(req, env);
       else if (req.method === 'GET' && path === '/v1/market') out = await market.browse(req, env, ctx);
       else if (req.method === 'POST' && Object.hasOwn(MARKET, path)) out = await MARKET[path](req, env, ctx);
       else if (req.method === 'GET' && (m = /^\/v1\/art\/(Y[1-6]-(?:0[1-9]|1[0-2]))\/(\d{3}|X)(b?)$/.exec(path)))

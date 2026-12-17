@@ -15,6 +15,7 @@
    條件不成立就寫不進去，整批還原 —— 兩個人同時按「買」，只有一個會成交。
 ============================================ */
 import { parseCard } from './packs.js';
+import { getDoc } from './firestore.js';
 import { HttpError, int, checkClassId, login, whoInClass, firestoreSide, cardCfg, ledgerSide, balanceOf,
   rememberName } from './core.js';
 
@@ -433,4 +434,79 @@ export async function myAuctions(env, me) {
     bidding: b,
     frozen: b.filter(x => x.myTop).reduce((s, x) => s + x.topBid, 0)
   };
+}
+
+/* ================= 老師：交易紀錄與撤銷 =================
+   老師看得到「自己班的學生有參與」的每一筆成交（收購、販售、交換、拍賣），
+   跨班的那一筆，兩邊的導師都看得到、都可以撤銷。
+   撤銷 = 卡與點數照原路退回去；卡已經不在對方手上（賣掉、上架中）就撤銷不了。
+   點數照實記帳，可能變成負的 —— 那是老師的決定，畫面上會先說。 */
+const KINDS = ['buyback', 'sale', 'trade', 'auction'];
+
+async function teacherOf(req, env, classId) {
+  const user = await login(req, env);
+  const cid = checkClassId(classId);
+  const cls = await getDoc(user.project, 'classes/' + cid, user.token, ['teacherUid']);
+  if (!cls || cls.teacherUid !== user.uid) throw new HttpError(403, 'not_teacher', '只有這個班的導師可以看交易紀錄');
+  return { user, ckey: user.project + '/' + cid };
+}
+
+const party = (ckey, sid, name, cls, mine) => sid ? { sid, name: name || '同學', className: cls || '', mine: ckey === mine } : null;
+
+export async function teacherDeals(req, env) {
+  const q = new URL(req.url).searchParams;
+  const { ckey } = await teacherOf(req, env, q.get('classId'));
+  const limit = int(q.get('limit') || undefined, 1, 50, 10);
+  const before = int(q.get('before') || undefined, 0, 9e15, 9e15);
+  const beforeId = String(q.get('beforeId') || '\uffff');
+  const sid = q.get('sid') ? String(q.get('sid')) : null;
+  const kind = KINDS.includes(q.get('kind')) ? q.get('kind') : null;
+  const side = col => `SELECT * FROM deals WHERE ${col}_ckey = ?1 ${sid ? `AND ${col}_sid = ?2` : ''}`;
+  const rows = await env.DB.prepare(`
+    SELECT d.*, pa.name AS a_name, pa.class_name AS a_class, pb.name AS b_name, pb.class_name AS b_class
+    FROM (${side('a')} UNION ${side('b')}) d
+    LEFT JOIN players pa ON pa.ckey = d.a_ckey AND pa.sid = d.a_sid
+    LEFT JOIN players pb ON pb.ckey = d.b_ckey AND pb.sid = d.b_sid
+    WHERE (d.at < ?3 OR (d.at = ?3 AND d.id < ?4)) ${kind ? 'AND d.kind = ?5' : ''}
+    ORDER BY d.at DESC, d.id DESC LIMIT ?6`)
+    .bind(ckey, sid || '', before, beforeId, kind || '', limit + 1).all();
+  const list = rows.results.slice(0, limit).map(r => ({
+    id: r.id, kind: r.kind, at: r.at, revoked: r.revoked || 0, card: r.card, card2: r.card2, n: r.n, price: r.price,
+    a: party(r.a_ckey, r.a_sid, r.a_name, r.a_class, ckey),
+    b: party(r.b_ckey, r.b_sid, r.b_name, r.b_class, ckey)
+  }));
+  return { list, more: rows.results.length > limit };
+}
+
+export async function teacherRevoke(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const { ckey } = await teacherOf(req, env, body.classId);
+  const d = await env.DB.prepare('SELECT * FROM deals WHERE id=?').bind(String(body.id || '')).first();
+  if (!d || (d.a_ckey !== ckey && d.b_ckey !== ckey)) throw new HttpError(404, 'not_found', '找不到這筆交易');
+  if (d.revoked) throw new HttpError(409, 'revoked', '這筆已經撤銷過了');
+  return retrying(async () => {
+    const now = Date.now();
+    const stmts = [check(env, '(SELECT revoked FROM deals WHERE id=?) = 0', d.id)];
+    const take = (k, s, c, n) => [avail(env, k, s, c, n),
+      env.DB.prepare('UPDATE owned SET count = count - ? WHERE ckey=? AND sid=? AND card=?').bind(n, k, s, c)];
+    const pay = async (k, s, delta) => {
+      if (delta) stmts.push(ledgerRow(env, k, s, (await lastSeq(env, k, s)) + 1, delta, 'revoke', d.id, now));
+    };
+    if (d.kind === 'buyback') {
+      stmts.push(addCard(env, d.a_ckey, d.a_sid, d.card, d.n, now));
+      await pay(d.a_ckey, d.a_sid, -d.price);
+    } else if (d.kind === 'sale' || d.kind === 'auction') {
+      stmts.push(...take(d.b_ckey, d.b_sid, d.card, 1), addCard(env, d.a_ckey, d.a_sid, d.card, 1, now));
+      await pay(d.a_ckey, d.a_sid, -d.price);
+      await pay(d.b_ckey, d.b_sid, d.price);
+    } else if (d.kind === 'trade') {
+      stmts.push(...take(d.b_ckey, d.b_sid, d.card, 1), addCard(env, d.a_ckey, d.a_sid, d.card, 1, now),
+        ...take(d.a_ckey, d.a_sid, d.card2, 1), addCard(env, d.b_ckey, d.b_sid, d.card2, 1, now));
+    } else {
+      throw new HttpError(400, 'bad_kind', '這種交易不能撤銷');
+    }
+    stmts.push(env.DB.prepare('UPDATE deals SET revoked=? WHERE id=?').bind(now, d.id));
+    await commit(env, stmts, '卡已經不在對方手上了（可能已經賣掉、換掉或正在上架），沒辦法撤銷');
+    return { id: d.id, revoked: now };
+  });
 }

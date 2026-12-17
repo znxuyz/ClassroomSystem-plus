@@ -375,3 +375,34 @@
   .cg-listing > .btn { grid-column: 1 / -1; }
   .cg-pick-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 }
+
+/* ============ 老師端:卡牌交易紀錄 ============ */
+.cd-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+.cd-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-muted); min-width: 0; }
+.cd-field select { height: var(--control-h); min-width: 120px; }
+.cd-bar .btn { height: var(--control-h); }
+.cd-list { list-style: none; margin: 0; padding: 0; }
+.cd-row {
+  display: grid; grid-template-columns: 80px 48px minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--paper-shadow); font-size: 13px; color: var(--ink);
+}
+.cd-time { font-variant-numeric: tabular-nums; color: var(--ink-muted); font-size: 12px; }
+.cd-kind {
+  justify-self: start; padding: 0 8px; border-radius: var(--r-pill); background: var(--paper-warm);
+  color: var(--ink-soft); font-size: 12px; white-space: nowrap;
+}
+.cd-text { min-width: 0; }
+.cd-price { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-soft); }
+.cd-undo { min-height: var(--control-h-sm); padding: 0 12px; font-size: 13px; }
+.cd-done { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+.cd-row.is-revoked .cd-text, .cd-row.is-revoked .cd-price { color: var(--ink-muted); text-decoration: line-through; }
+.cd-more { margin-top: 10px; }
+.cd-note { margin: 10px 0 0; font-size: 13px; color: var(--ink-muted); }
+@media (max-width: 640px) {
+  .cd-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 4px; }
+  .cd-text { grid-column: 1 / -1; grid-row: 2; }
+  .cd-price { grid-column: 2; grid-row: 1; justify-self: end; }
+  .cd-time { grid-column: 1; grid-row: 1; }
+  .cd-kind { display: none; }
+}
+#cardDealsPanel[hidden] { display: none; }

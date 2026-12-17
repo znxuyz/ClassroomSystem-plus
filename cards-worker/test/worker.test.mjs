@@ -537,3 +537,86 @@ test('拍賣結算：有人出價 → 卡給得標者、點數給賣家；沒人
   await call('GET', '/v1/market?classId=c601&kind=auction', kid);
   assert.equal(await balance(kid, 'c601'), 140);
 });
+
+/* ================= 老師：交易紀錄與撤銷 ================= */
+test('老師交易紀錄：只看得到自己班有參與的、新的在前、可以往前翻、可以只看一位', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  const far = await token('far-uid', 'far@school.tw');
+  const teacher = await token('teacher-uid', 'teacher@school.tw');
+  await give(CK, 's1', 'Y1-01-001', 5);
+  await give(CK2, 's9', 'Y1-01-027', 1);
+  for (let i = 0; i < 3; i++) await call('POST', '/v1/buyback', kid, { classId: 'c601', card: 'Y1-01-001', n: 1 });
+  const sid = (await call('POST', '/v1/sale', far, { classId: 'c602', card: 'Y1-01-027', price: 20 })).body.id;
+  assert.equal((await call('POST', '/v1/sale/buy', kid, { classId: 'c601', id: sid })).status, 200);
+  await give(CK2, 's9', 'Y1-01-002', 2);
+  await call('POST', '/v1/buyback', far, { classId: 'c602', card: 'Y1-01-002', n: 1 });   // 別班自己的,601 看不到
+
+  assert.equal((await call('GET', '/v1/teacher/deals?classId=c601', kid)).status, 403);
+  let r = await call('GET', '/v1/teacher/deals?classId=c601&limit=3', teacher);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.list.length, 3);
+  assert.equal(r.body.more, true);
+  assert.equal(r.body.list[0].kind, 'sale');
+  assert.deepEqual(r.body.list[0].a, { sid: 's9', name: '小美', className: '602', mine: false });
+  assert.equal(r.body.list[0].b.mine, true);
+  const last = r.body.list[2];
+  r = await call('GET', `/v1/teacher/deals?classId=c601&limit=3&before=${last.at}&beforeId=${last.id}`, teacher);
+  assert.equal(r.body.list.length, 1);
+  assert.equal(r.body.more, false);
+  r = await call('GET', '/v1/teacher/deals?classId=c601', teacher);
+  assert.equal(r.body.list.length, 4);                                   // 預設 10 筆,這裡只有 4 筆
+  r = await call('GET', '/v1/teacher/deals?classId=c601&kind=sale', teacher);
+  assert.equal(r.body.list.length, 1);
+  r = await call('GET', '/v1/teacher/deals?classId=c601&sid=s2', teacher);
+  assert.equal(r.body.list.length, 0);
+});
+
+test('撤銷：卡與點數退回去、不能撤兩次、卡不在對方手上就撤不了', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  const far = await token('far-uid', 'far@school.tw');
+  const teacher = await token('teacher-uid', 'teacher@school.tw');
+  await give(CK, 's1', 'Y1-01-001', 2);
+  await give(CK2, 's9', 'Y1-01-027', 1);
+  const bb = (await call('POST', '/v1/buyback', kid, { classId: 'c601', card: 'Y1-01-001', n: 2 })).body.id;
+  const sid = (await call('POST', '/v1/sale', far, { classId: 'c602', card: 'Y1-01-027', price: 20 })).body.id;
+  await call('POST', '/v1/sale/buy', kid, { classId: 'c601', id: sid });
+  assert.equal(await balance(kid, 'c601'), 82);                          // 100 + 2 − 20
+
+  assert.equal((await call('POST', '/v1/teacher/revoke', kid, { classId: 'c601', id: sid })).status, 403);
+  let r = await call('POST', '/v1/teacher/revoke', teacher, { classId: 'c601', id: sid });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal((await ownedRow(CK, 's1', 'Y1-01-027')).count, 0);
+  assert.equal((await ownedRow(CK2, 's9', 'Y1-01-027')).count, 1);
+  assert.equal(await balance(kid, 'c601'), 102);
+  assert.equal(await balance(far, 'c602'), 50);
+  assert.equal((await call('POST', '/v1/teacher/revoke', teacher, { classId: 'c601', id: sid })).body.error, 'revoked');
+
+  r = await call('POST', '/v1/teacher/revoke', teacher, { classId: 'c601', id: bb });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal((await ownedRow(CK, 's1', 'Y1-01-001')).count, 2);
+  assert.equal(await balance(kid, 'c601'), 100);
+  const list = await call('GET', '/v1/teacher/deals?classId=c601', teacher);
+  assert.ok(list.body.list.every(d => d.revoked > 0));
+
+  // 交換之後,換到的卡又上架了:撤不了,什麼都沒動
+  await give(CK, 's1', 'Y1-01-022', 1);
+  await give(CK2, 's9', 'Y1-01-023', 1);
+  const tid = (await call('POST', '/v1/trade', kid, { classId: 'c601', card: 'Y1-01-022', wants: ['Y1-01-023'] })).body.id;
+  assert.equal((await call('POST', '/v1/trade/accept', far, { classId: 'c602', id: tid, give: 'Y1-01-023' })).status, 200);
+  await call('POST', '/v1/sale', far, { classId: 'c602', card: 'Y1-01-022', price: 6 });
+  r = await call('POST', '/v1/teacher/revoke', teacher, { classId: 'c601', id: tid });
+  assert.equal(r.status, 409);
+  assert.match(r.body.message, /不在對方手上/);
+  assert.equal((await ownedRow(CK, 's1', 'Y1-01-023')).count, 1);
+  // 對方下架之後就撤得了;別班導師(c602)也可以撤
+  const st = await call('GET', '/v1/state?classId=c602', far);
+  await call('POST', '/v1/sale/cancel', far, { classId: 'c602', id: st.body.listings.sales[0].id });
+  fsDocs['classes/c602'] = { teacherUid: 'teacher-uid' };
+  r = await call('POST', '/v1/teacher/revoke', teacher, { classId: 'c602', id: tid });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-022'), { count: 1, locked: 0 });
+  assert.equal((await ownedRow(CK, 's1', 'Y1-01-023')).count, 0);
+  assert.equal((await ownedRow(CK2, 's9', 'Y1-01-023')).count, 1);
+});
