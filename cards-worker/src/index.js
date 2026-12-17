@@ -9,6 +9,8 @@
      GET  /v1/state?classId=…          我的點數、開著的卡包、手上的卡、保底
      POST /v1/draw  {classId, pack, count}   抽 1 或 10 張
      POST /v1/teacher/ledger {classId, seqs}  老師：每位學生還沒入帳的加扣點
+     卡牌商店（src/market.js）：POST /v1/buyback、/v1/sale、/v1/sale/cancel、/v1/sale/buy、
+       /v1/trade、/v1/trade/cancel、/v1/trade/accept；GET /v1/market?kind=sale|trade
      GET  /v1/pack/Y1-01?classId=…     卡包的卡名（隱藏卡的名字要先擁有才給）
      GET  /v1/art/Y1-01/027[b]?classId=…&v=…   卡圖（第二型態與隱藏卡要先擁有）
 
@@ -16,18 +18,13 @@
      art/Y1-01/001.webp … 030.webp、027b.webp（第二型態）、X.webp、Xb.webp
      packs/Y1-01.json
 ============================================ */
-import { verifyIdToken, AuthError } from './auth.js';
-import { getDoc, queryEq, FsError } from './firestore.js';
-import { openPacks, parseCard } from './packs.js';
+import { AuthError } from './auth.js';
+import { FsError, getDoc } from './firestore.js';
+import { parseCard } from './packs.js';
 import { pullMany, cryptoRng } from './gacha.js';
-
-const IDENT_TTL = 6 * 3600 * 1000;
-const CARD_GAME = 'cards';
-const CARD_ITEM = 'arcade_game_' + CARD_GAME;
-
-class HttpError extends Error {
-  constructor(status, code, message) { super(message); this.status = status; this.code = code; }
-}
+import { HttpError, int, checkClassId, login, whoInClass, firestoreSide, cardCfg, ledgerSide, balanceOf,
+  packsNow, rememberName } from './core.js';
+import * as market from './market.js';
 
 function cors(req, env) {
   const origin = req.headers.get('origin');
@@ -47,95 +44,13 @@ const json = (body, status, headers) => new Response(JSON.stringify(body), {
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers }
 });
 
-const list = s => (s || '').split(',').map(x => x.trim()).filter(Boolean);
-const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
-
-function checkClassId(id) {
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id || '')) throw new HttpError(400, 'bad_class', '班級代號不對');
-  return id;
-}
-
-async function login(req, env) {
-  const h = req.headers.get('authorization') || '';
-  const token = h.startsWith('Bearer ') ? h.slice(7) : '';
-  if (!token) throw new HttpError(401, 'no_login', '請先登入');
-  return verifyIdToken(token, list(env.FIREBASE_PROJECTS));
-}
-
-/* 這個帳號在這個班是幾號。查 rosterIndex（只有老師寫得進去），查過就快取 */
-async function whoInClass(env, user, classId) {
-  const now = Date.now();
-  const row = await env.DB.prepare('SELECT sid, checked_at FROM ident WHERE project=? AND uid=? AND class_id=?')
-    .bind(user.project, user.uid, classId).first();
-  let sid = row && now - row.checked_at < IDENT_TTL ? row.sid : null;
-  if (!sid) {
-    if (!user.email) throw new HttpError(403, 'no_email', '這個帳號沒有信箱，認不出是哪位學生');
-    const idx = await getDoc(user.project, 'rosterIndex/' + user.email, user.token);
-    sid = idx && idx.classes && idx.classes[classId] && idx.classes[classId].studentId;
-    if (!sid) throw new HttpError(403, 'not_in_class', '你不在這個班的名單上');
-    sid = String(sid);
-    await env.DB.prepare('INSERT INTO ident (project, uid, class_id, sid, checked_at) VALUES (?,?,?,?,?) '
-      + 'ON CONFLICT (project, uid, class_id) DO UPDATE SET sid=excluded.sid, checked_at=excluded.checked_at')
-      .bind(user.project, user.uid, classId, sid, now).run();
-  }
-  return { ckey: user.project + '/' + classId, project: user.project, classId, sid };
-}
-
-/* Firestore 那一側：班級設定、可用積分、入帳到第幾筆、還在等老師處理的兌換 */
-async function firestoreSide(user, me) {
-  const base = `classes/${me.classId}`;
-  const [roster, mine, pend] = await Promise.all([
-    getDoc(user.project, base + '/public/roster', user.token, ['arcade', 'features', 'students']),
-    getDoc(user.project, base + '/mine/' + me.sid, user.token, ['currentPoints', 'cardSeq', 'inventory']),
-    queryEq(user.project, base, 'purchases', { uid: user.uid, status: 'pending' }, user.token)
-  ]);
-  if (!roster || !mine) throw new HttpError(409, 'not_ready', '班級資料還沒準備好，請老師先打開一次系統');
-  const pendPoints = pend.filter(p => p.currency !== 'star')
-    .reduce((a, p) => a + (Number(p.requestedPrice) || 0), 0);
-  return { roster, mine, pend, pendPoints };
-}
-
-/* 卡牌收藏在這個班開了沒、這位學生開啟了沒、抽卡多少錢 */
-function cardCfg(fs) {
-  const a = fs.roster.arcade || {};
-  /* 卡牌收藏預設關著:老師在功能開關打開之後 off.cards 才會是 false */
-  const open = !!a.enabled && !!a.off && a.off[CARD_GAME] === false;
-  const raw = a.prices && a.prices[CARD_GAME] != null ? a.prices[CARD_GAME] : (a.price != null ? a.price : 100);
-  const unlockPrice = Math.max(0, Number(raw) || 0);
-  const inv = fs.mine.inventory || [];
-  const unlocked = unlockPrice <= 0 || inv.includes(CARD_ITEM) || fs.pend.some(p => p.itemId === CARD_ITEM);
-  const c = a.cards || {};
-  return { open, unlocked, unlockPrice, single: int(c.single, 1, 1000, 5), ten: int(c.ten, 1, 10000, 45) };
-}
-
-/* 帳本那一側：最後一筆流水號、還沒入帳的加總 */
-async function ledgerSide(env, me, cardSeq) {
-  const r = await env.DB.prepare(
-    'SELECT COALESCE(MAX(seq),0) AS last, COALESCE(SUM(CASE WHEN seq > ? THEN delta ELSE 0 END),0) AS unsynced '
-    + 'FROM ledger WHERE ckey=? AND sid=?').bind(cardSeq, me.ckey, me.sid).first();
-  return { last: r.last, unsynced: r.unsynced };
-}
-
-const balanceOf = (fs, led) => (Number(fs.mine.currentPoints) || 0) + led.unsynced - fs.pendPoints;
-
-function packsNow(env, now) {
-  return openPacks(now, env.START || '2027-01', list(env.READY_PACKS));
-}
-
-async function rememberName(env, me, fs) {
-  const s = (fs.roster.students || []).find(x => String(x.id) === me.sid);
-  if (!s) return;
-  await env.DB.prepare('INSERT INTO players (ckey, sid, name, updated_at) VALUES (?,?,?,?) '
-    + 'ON CONFLICT (ckey, sid) DO UPDATE SET name=excluded.name, updated_at=excluded.updated_at')
-    .bind(me.ckey, me.sid, String(s.name || '').slice(0, 40), Date.now()).run();
-}
-
 /* ---------- GET /v1/state ---------- */
 async function state(req, env, ctx) {
   const user = await login(req, env);
   const me = await whoInClass(env, user, checkClassId(new URL(req.url).searchParams.get('classId')));
   const fs = await firestoreSide(user, me);
   const led = await ledgerSide(env, me, Number(fs.mine.cardSeq) || 0);
+  await market.expireStale(env, Date.now()).catch(() => {});
   const [owned, pity] = await env.DB.batch([
     env.DB.prepare('SELECT card, count, locked FROM owned WHERE ckey=? AND sid=? AND count > 0').bind(me.ckey, me.sid),
     env.DB.prepare('SELECT pack, c10, c50, c120 FROM pity WHERE ckey=? AND sid=?').bind(me.ckey, me.sid)
@@ -151,7 +66,10 @@ async function state(req, env, ctx) {
     cfg: cardCfg(fs),
     packs: packsNow(env, Date.now()),
     owned: owned.results,
-    pity: Object.fromEntries(pity.results.map(p => [p.pack, { c10: p.c10, c50: p.c50, c120: p.c120 }]))
+    pity: Object.fromEntries(pity.results.map(p => [p.pack, { c10: p.c10, c50: p.c50, c120: p.c120 }])),
+    listings: await market.myListings(env, me),
+    shop: { buyback: market.BUYBACK, noFixedPrice: market.NO_FIXED_PRICE, maxSales: market.MAX_SALES,
+      maxTrades: market.MAX_TRADES, days: market.LISTING_DAYS }
   };
 }
 
@@ -323,6 +241,16 @@ async function packInfo(req, env, ctx, m) {
     ver: data.ver || 1, cards };
 }
 
+const MARKET = {
+  '/v1/buyback': market.buyback,
+  '/v1/sale': market.saleCreate,
+  '/v1/sale/cancel': market.saleCancel,
+  '/v1/sale/buy': market.saleBuy,
+  '/v1/trade': market.tradeCreate,
+  '/v1/trade/cancel': market.tradeCancel,
+  '/v1/trade/accept': market.tradeAccept
+};
+
 export default {
   async fetch(req, env, ctx) {
     const h = cors(req, env);
@@ -333,6 +261,8 @@ export default {
       if (req.method === 'GET' && path === '/v1/state') out = await state(req, env, ctx);
       else if (req.method === 'POST' && path === '/v1/draw') out = await draw(req, env, cryptoRng);
       else if (req.method === 'POST' && path === '/v1/teacher/ledger') out = await teacherLedger(req, env);
+      else if (req.method === 'GET' && path === '/v1/market') out = await market.browse(req, env, ctx);
+      else if (req.method === 'POST' && Object.hasOwn(MARKET, path)) out = await MARKET[path](req, env, ctx);
       else if (req.method === 'GET' && (m = /^\/v1\/art\/(Y[1-6]-(?:0[1-9]|1[0-2]))\/(\d{3}|X)(b?)$/.exec(path)))
         return await art(req, env, ctx, m, h);
       else if (req.method === 'GET' && (m = /^\/v1\/pack\/(Y[1-6]-(?:0[1-9]|1[0-2]))$/.exec(path)))

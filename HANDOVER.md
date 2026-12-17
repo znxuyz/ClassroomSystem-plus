@@ -19,7 +19,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomManagementSystem2.0/`
 - repo:`znxuyz/ClassroomManagementSystem2.0`(舊名 `znxuyz/class`,GitHub 會轉址)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217b`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217c`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -39,6 +39,9 @@
   測試 `tests/54-cards-ui.mjs`。**卡牌收藏預設關著**(`ARCADE_DEFAULT_OFF`),功能開關打開才會
   `arcade.off.cards = false`,伺服器也只認這個值。
 - 卡圖放私人倉庫,範本在 `docs/卡牌收藏/卡圖倉庫範本/`。
+- 卡牌商店(收購/販售/交換):伺服器 `cards-worker/src/market.js`(共用的登入與錢包在 `src/core.js`),
+  學生端 `js/arcade/09b-cards-shop.js`,測試 `tests/55-cards-shop.mjs`。一筆交易的檢查都放在同一批
+  寫入裡(`asserts` 表),不要拆成先查再寫。
 
 ## 1.1.3 功能開關(2026-12-16)
 

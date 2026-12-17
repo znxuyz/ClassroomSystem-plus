@@ -142,8 +142,10 @@ const CardDemo = {
       demo: true, student: { id: s.id },
       balance: Math.max(0, (Number(s.currentPoints) || 0) - this.spent), unsynced: 0, cardSeq: Number(s.cardSeq) || 0,
       cfg: this.cfg(), packs: this.packs(),
-      owned: Object.entries(this.owned).map(([card, count]) => ({ card, count, locked: 0 })),
-      pity: JSON.parse(JSON.stringify(this.pity))
+      owned: Object.entries(this.owned).map(([card, count]) => ({ card, count, locked: this.lockedOf(card) })),
+      pity: JSON.parse(JSON.stringify(this.pity)),
+      listings: this.myListings(),
+      shop: { buyback: CARD_BUYBACK, noFixedPrice: ['UR', 'H'], maxSales: 3, maxTrades: 1, days: 7 }
     };
   },
   async pack(code) {
@@ -204,6 +206,11 @@ const CardGame = {
     return m;
   },
   count(code) { return this.owned()[code] || 0; },
+  lockedOf(code) {
+    const o = ((this.st && this.st.owned) || []).find(x => x.card === code);
+    return o ? (o.locked || 0) : 0;
+  },
+  availOf(code) { return Math.max(0, this.count(code) - this.lockedOf(code)); },
 
   /* 還沒被老師入帳的花費:商店、遊戲大廳顯示的可用積分要一起扣掉。
      cardSeq 對不上 = 老師已經入帳了,這個數字已經算進 currentPoints,不能再扣一次。 */
@@ -277,7 +284,7 @@ const CardGame = {
     }
     return `<section class="cg-app">
       ${this.head()}
-      ${this.view === 'book' ? this.bookHtml() : this.drawHtml()}
+      ${this.view === 'book' ? this.bookHtml() : this.view === 'shop' ? this.shopHtml() : this.drawHtml()}
     </section>`;
   },
 
@@ -288,7 +295,7 @@ const CardGame = {
     return `<header class="cg-head">
       <button class="btn btn-ghost cg-leave" onclick="CardGame.leave()" aria-label="回到遊戲大廳">‹ 遊戲大廳</button>
       <h2 class="cg-title">守護獸卡牌收藏</h2>
-      <div class="cg-tabs" role="tablist">${tab('draw', '抽卡')}${tab('book', '圖鑑')}</div>
+      <div class="cg-tabs" role="tablist">${tab('draw', '抽卡')}${tab('book', '圖鑑')}${tab('shop', '商店')}</div>
       <div class="cg-balance" title="可以用來抽卡的積分">
         <span>可用積分</span><strong>${bal == null ? '—' : bal}</strong>
       </div>
@@ -370,7 +377,7 @@ const CardGame = {
       st.pity = Object.assign({}, st.pity, { [pack]: res.pity });
       const own = this.owned();
       res.cards.forEach(c => { own[c.code] = (own[c.code] || 0) + 1; });
-      st.owned = Object.entries(own).map(([card, count]) => ({ card, count, locked: 0 }));
+      st.owned = Object.entries(own).map(([card, count]) => ({ card, count, locked: this.lockedOf(card) }));
       if (res.cards.some(c => c.tier === 'H')) {
         CardApi.forget(pack, 'X');
         await this.loadInfo(pack, true);      // 隱藏卡的名字現在可以看了
@@ -408,6 +415,8 @@ const CardGame = {
         <strong>${escapeHtml(hiddenSlot ? '？？？' : name)}</strong>
       </div>
       ${o.count > 1 ? `<span class="cg-card-count" aria-label="有 ${o.count} 張">×${o.count}</span>` : ''}
+      ${o.locked ? `<span class="cg-card-lock">上架中${o.locked > 1 ? ' ×' + o.locked : ''}</span>` : ''}
+      ${o.price != null ? `<span class="cg-card-price">${o.price} 點</span>` : ''}
       <span class="cg-sr">${escapeHtml(code)}</span>
     </div>`;
   },
@@ -509,7 +518,7 @@ const CardGame = {
       <div class="cg-book-grid">
         ${nos.map(no => {
           const n = own[`${code}-${no}`] || 0;
-          const inner = this.cardHtml(code, no, { missing: !n, count: n });
+          const inner = this.cardHtml(code, no, { missing: !n, count: n, locked: this.lockedOf(`${code}-${no}`) });
           return n ? `<button class="cg-slot" onclick="CardGame.view3d('${code}-${no}')"
                          aria-label="看 ${escapeHtml(this.cardName(code, no))}">${inner}</button>`
                    : `<div class="cg-slot is-empty" aria-label="還沒有這張">${inner}</div>`;

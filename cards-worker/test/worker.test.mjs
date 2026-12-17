@@ -3,7 +3,7 @@
 // Firestore 的回應由 fake 物件決定。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { webcrypto as wc } from 'node:crypto';
 import { Miniflare } from 'miniflare';
@@ -43,9 +43,15 @@ function resetFs() {
   Object.assign(fsDocs, {
     'rosterIndex/kid@school.tw': { classes: { c601: { studentId: 's1' } } },
     'rosterIndex/other@school.tw': { classes: { c601: { studentId: 's2' } } },
+    'rosterIndex/far@school.tw': { classes: { c602: { studentId: 's9' } } },
+    'classes/c602/public/roster': {
+      className: '602', arcade: { enabled: true, price: 0, off: { cards: false } },
+      students: [{ id: 's9', name: '小美' }]
+    },
+    'classes/c602/mine/s9': { currentPoints: 50, cardSeq: 0, inventory: [] },
     'classes/c601': { teacherUid: 'teacher-uid' },
     'classes/c601/public/roster': {
-      arcade: { enabled: true, price: 100, prices: { cards: 0 }, off: { cards: false }, cards: { single: 5, ten: 45 } },
+      className: '601', arcade: { enabled: true, price: 100, prices: { cards: 0 }, off: { cards: false }, cards: { single: 5, ten: 45 } },
       students: [{ id: 's1', name: '小明' }, { id: 's2', name: '小華' }]
     },
     'classes/c601/mine/s1': { currentPoints: 100, cardSeq: 0, inventory: [] },
@@ -95,9 +101,11 @@ const art = await mf.getR2Bucket('ART');
 for (const k of ['001', '027', '027b', 'X', 'Xb']) await art.put(`art/Y1-01/${k}.webp`, 'img-' + k, { httpMetadata: { contentType: 'image/webp' } });
 await art.put('packs/Y1-01.json', JSON.stringify({ name: '生肖瑞獸', ver: 2, cards: {
   '001': { tier: 'N', name: '靈鼠' }, '027': { tier: 'SSR', name: '天河競渡' }, X: { tier: 'H', name: '錯過的貓', zh: '秘密' } } }));
-const schema = readFileSync(here('../migrations/0001_init.sql'), 'utf8')
-  .split('\n').filter(l => !l.trim().startsWith('--')).join('\n');
-for (const stmt of schema.split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(stmt).run();
+for (const f of readdirSync(here('../migrations')).sort()) {
+  const schema = readFileSync(here('../migrations/' + f), 'utf8')
+    .split('\n').filter(l => !l.trim().startsWith('--')).join('\n');
+  for (const stmt of schema.split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(stmt).run();
+}
 
 async function call(method, path, tok, body) {
   const r = await mf.dispatchFetch('http://cards.test' + path, {
@@ -286,4 +294,143 @@ test('卡包資料：隱藏卡的名字要擁有才給', async () => {
   assert.equal(r.body.cards.X.name, '錯過的貓');
   r = await call('GET', '/v1/pack/Y1-02', kid);
   assert.equal(r.status, 404);
+});
+
+/* ================= 卡牌商店 ================= */
+const CK = PROJECT + '/c601', CK2 = PROJECT + '/c602';
+async function give(ckey, sid, card, n) {
+  await db.prepare('INSERT INTO owned (ckey, sid, card, count, locked, first_at) VALUES (?,?,?,?,0,0) '
+    + 'ON CONFLICT (ckey, sid, card) DO UPDATE SET count = excluded.count, locked = 0').bind(ckey, sid, card, n).run();
+}
+const ownedRow = (ckey, sid, card) => db.prepare('SELECT count, locked FROM owned WHERE ckey=? AND sid=? AND card=?').bind(ckey, sid, card).first();
+async function cleanMarket() {
+  resetFs();
+  for (const t of ['owned', 'ledger', 'sales', 'trades', 'deals']) await db.prepare('DELETE FROM ' + t).run();
+}
+
+test('收購：照固定價收，加進可用積分，留下紀錄', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  await give(CK, 's1', 'Y1-01-027', 2);
+  let r = await call('POST', '/v1/buyback', kid, { classId: 'c601', card: 'Y1-01-027', n: 1 });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.gain, 8);
+  assert.equal(r.body.balance, 108);
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-027'), { count: 1, locked: 0 });
+  r = await call('POST', '/v1/buyback', kid, { classId: 'c601', card: 'Y1-01-027', n: 2 });
+  assert.equal(r.status, 409);                       // 只剩一張
+  const d = await db.prepare("SELECT kind, price FROM deals").all();
+  assert.deepEqual(d.results, [{ kind: 'buyback', price: 8 }]);
+  const st = await call('GET', '/v1/state?classId=c601', kid);
+  assert.equal(st.body.balance, 108);
+  assert.equal(st.body.shop.buyback.UR, 20);
+});
+
+test('販售：價錢範圍、神話與隱藏不能定價、最多三張、上架中的卡鎖住', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  await give(CK, 's1', 'Y1-01-001', 5);
+  await give(CK, 's1', 'Y1-01-030', 1);
+  const sell = (card, price) => call('POST', '/v1/sale', kid, { classId: 'c601', card, price });
+  assert.equal((await sell('Y1-01-001', 4)).body.error, 'bad_price');     // 普通 1～3
+  assert.equal((await sell('Y1-01-001', 0)).body.error, 'bad_price');
+  assert.equal((await sell('Y1-01-030', 30)).body.error, 'no_fixed_price');
+  for (let i = 0; i < 3; i++) assert.equal((await sell('Y1-01-001', 2)).status, 200);
+  assert.equal((await sell('Y1-01-001', 2)).status, 409);                 // 第四張
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-001'), { count: 5, locked: 3 });
+  // 鎖住的不能收購
+  assert.equal((await call('POST', '/v1/buyback', kid, { classId: 'c601', card: 'Y1-01-001', n: 3 })).status, 409);
+  const st = await call('GET', '/v1/state?classId=c601', kid);
+  assert.equal(st.body.listings.sales.length, 3);
+  // 下架:解鎖
+  const id = st.body.listings.sales[0].id;
+  assert.equal((await call('POST', '/v1/sale/cancel', kid, { classId: 'c601', id })).status, 200);
+  assert.equal((await call('POST', '/v1/sale/cancel', kid, { classId: 'c601', id })).status, 409);
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-001'), { count: 5, locked: 2 });
+});
+
+test('販售：跨班買賣，點數各記各的帳，同時兩個人買只有一個成交', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');       // 601 s1,100 點
+  const far = await token('far-uid', 'far@school.tw');       // 602 s9,50 點
+  const other = await token('other-uid', 'other@school.tw'); // 601 s2,3 點
+  await give(CK2, 's9', 'Y1-01-027', 1);
+  let r = await call('POST', '/v1/sale', far, { classId: 'c602', card: 'Y1-01-027', price: 20 });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const id = r.body.id;
+  const list = await call('GET', '/v1/market?classId=c601&kind=sale', kid);
+  assert.equal(list.body.list.length, 1);
+  assert.deepEqual(list.body.list[0].seller, { name: '小美', className: '602' });
+  assert.equal(list.body.list[0].mine, false);
+  assert.equal((await call('POST', '/v1/sale/buy', far, { classId: 'c602', id })).body.error, 'own');
+  assert.equal((await call('POST', '/v1/sale/buy', other, { classId: 'c601', id })).status, 402);
+
+  fsDocs['classes/c601/mine/s2'].currentPoints = 100;
+  const both = await Promise.all([
+    call('POST', '/v1/sale/buy', kid, { classId: 'c601', id }),
+    call('POST', '/v1/sale/buy', other, { classId: 'c601', id })
+  ]);
+  assert.equal(both.filter(x => x.status === 200).length, 1, JSON.stringify(both.map(x => x.body)));
+  const winner = both[0].status === 200 ? 's1' : 's2';
+  assert.equal((await ownedRow(CK, winner, 'Y1-01-027')).count, 1);
+  assert.deepEqual(await ownedRow(CK2, 's9', 'Y1-01-027'), { count: 0, locked: 0 });
+  const led = await db.prepare('SELECT ckey, sid, delta, reason FROM ledger ORDER BY ckey').all();
+  assert.deepEqual(led.results.map(x => [x.ckey, x.sid, x.delta, x.reason]),
+    [[CK, winner, -20, 'buy'], [CK2, 's9', 20, 'sold']]);
+  // 賣家那一班的老師拿得到這筆
+  const teacher2 = await token('teacher-uid', 'teacher@school.tw');
+  fsDocs['classes/c602'] = { teacherUid: 'teacher-uid' };
+  r = await call('POST', '/v1/teacher/ledger', teacher2, { classId: 'c602', seqs: { s9: 0 } });
+  assert.deepEqual(r.body.students.s9, { sum: 20, last: 1, count: 1, drawn: 0 });
+});
+
+test('交換：一人一筆、直接換、差兩級以上要確認、同時換只有一個成交', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  const far = await token('far-uid', 'far@school.tw');
+  const other = await token('other-uid', 'other@school.tw');
+  await give(CK, 's1', 'Y1-01-027', 1);                         // 傳說
+  let r = await call('POST', '/v1/trade', kid, { classId: 'c601', card: 'Y1-01-027', wants: ['Y1-01-001', 'Y1-01-022'] });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const id = r.body.id;
+  await give(CK, 's1', 'Y1-01-028', 1);
+  assert.equal((await call('POST', '/v1/trade', kid, { classId: 'c601', card: 'Y1-01-028', wants: ['Y1-01-002'] })).status, 409);
+  assert.equal((await call('POST', '/v1/trade', kid, { classId: 'c601', card: 'Y1-01-028', wants: [] })).body.error, 'bad_wants');
+
+  await give(CK2, 's9', 'Y1-01-001', 1);
+  await give(CK, 's2', 'Y1-01-022', 1);
+  assert.equal((await call('POST', '/v1/trade/accept', far, { classId: 'c602', id, give: 'Y1-01-005' })).body.error, 'bad_give');
+  // 普通換傳說:差三級,要先確認
+  r = await call('POST', '/v1/trade/accept', far, { classId: 'c602', id, give: 'Y1-01-001' });
+  assert.equal(r.body.error, 'confirm');
+  assert.match(r.body.message, /確定/);
+  const both = await Promise.all([
+    call('POST', '/v1/trade/accept', far, { classId: 'c602', id, give: 'Y1-01-001', confirm: true }),
+    call('POST', '/v1/trade/accept', other, { classId: 'c601', id, give: 'Y1-01-022' })     // 史詩:差一級,不用確認
+  ]);
+  assert.equal(both.filter(x => x.status === 200).length, 1, JSON.stringify(both.map(x => x.body)));
+  const farWon = both[0].status === 200;
+  const [tk, ts, gave] = farWon ? [CK2, 's9', 'Y1-01-001'] : [CK, 's2', 'Y1-01-022'];
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-027'), { count: 0, locked: 0 });
+  assert.equal((await ownedRow(CK, 's1', gave)).count, 1);
+  assert.equal((await ownedRow(tk, ts, 'Y1-01-027')).count, 1);
+  assert.equal((await ownedRow(tk, ts, gave)).count, 0);
+  const loser = farWon ? [CK, 's2', 'Y1-01-022'] : [CK2, 's9', 'Y1-01-001'];
+  assert.equal((await ownedRow(...loser)).count, 1);           // 沒換到的人卡還在
+});
+
+test('上架超過 7 天自動下架、卡解鎖', async () => {
+  await cleanMarket();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  await give(CK, 's1', 'Y1-01-013', 2);
+  await call('POST', '/v1/sale', kid, { classId: 'c601', card: 'Y1-01-013', price: 2 });
+  await call('POST', '/v1/trade', kid, { classId: 'c601', card: 'Y1-01-013', wants: ['Y1-01-014'] });
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-013'), { count: 2, locked: 2 });
+  await db.prepare('UPDATE sales SET created_at = created_at - 8 * 86400000').run();
+  await db.prepare('UPDATE trades SET created_at = created_at - 8 * 86400000').run();
+  const list = await call('GET', '/v1/market?classId=c601&kind=sale', kid);
+  assert.equal(list.body.list.length, 0);
+  const st = await call('GET', '/v1/state?classId=c601', kid);
+  assert.equal(st.body.listings.sales.length + st.body.listings.trades.length, 0);
+  assert.deepEqual(await ownedRow(CK, 's1', 'Y1-01-013'), { count: 2, locked: 0 });
 });

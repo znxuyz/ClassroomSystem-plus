@@ -293,3 +293,80 @@
   .cg-stage-art .cg-card { animation: none; }
   .cg-flip-in, .cg-view-card { transition: none; }
 }
+
+/* ───────── 卡牌商店 ───────── */
+.cg-shop { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.cg-subtabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--paper-shadow); }
+.cg-subtab {
+  min-height: 36px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  background: none; color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.cg-subtab:hover { color: var(--ink); border-bottom-color: var(--paper-shadow); }
+.cg-subtab.is-on { color: var(--forest-deep); border-bottom-color: var(--forest); }
+.cg-subtab:focus-visible, .cg-check input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--gold); }
+.cg-shop-lead { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
+.cg-shop-lead .cg-book-tier { display: inline-block; margin: 2px 0; }
+.cg-shop-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cg-shop-bar h3, .cg-mine-head h3 { margin: 0; font-size: var(--t-section); color: var(--ink); flex: 1 1 auto; min-width: 0; }
+.cg-mine-head h3 small { color: var(--ink-muted); font-size: 13px; font-weight: 400; margin-left: 6px; }
+.cg-check { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-size: 13px; color: var(--ink-soft); cursor: pointer; }
+.cg-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--forest); cursor: pointer; }
+.cg-check:hover { color: var(--ink); }
+.cg-mine { display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--paper-shadow); }
+.cg-mine-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cg-mine-list, .cg-market { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.cg-listing {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  padding: 10px; border-radius: var(--r-tile); background: var(--paper); border: 1px solid var(--paper-shadow); min-width: 0;
+}
+.cg-listing.is-trade { grid-template-columns: 64px minmax(0, 1fr); }
+.cg-listing.is-trade .cg-listing-acts { grid-column: 1 / -1; }
+.cg-listing .cg-card .cg-card-plate { display: none; }
+.cg-listing-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; color: var(--ink-muted); }
+.cg-listing-info strong { font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-listing-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.cg-listing-acts .btn { min-width: 0; min-height: var(--control-h-sm); padding: 0 12px; font-size: 13px; }
+.cg-have { color: var(--ink-muted); }
+.cg-need { color: var(--moss-deep); font-weight: 700; }
+.cg-want {
+  display: inline-block; margin: 2px 4px 2px 0; padding: 0 8px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--tier) 20%, var(--paper)); color: var(--ink); font-size: 12px;
+}
+.cg-card-lock, .cg-card-price {
+  position: absolute; top: 4px; left: 4px; padding: 0 6px; border-radius: var(--r-pill);
+  font-size: 11px; font-weight: 800; color: var(--cg-night);
+}
+.cg-card-lock { background: var(--gold); }
+.cg-card-price { top: auto; bottom: 44px; left: 4px; background: var(--cg-on-night); }
+
+/* 對話框:左邊卡、右邊說明 */
+.cg-ask { flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; gap: 28px; }
+.cg-ask-card { width: min(220px, 50vw); }
+.cg-ask-body { display: flex; flex-direction: column; gap: 10px; max-width: 360px; min-width: 0; }
+.cg-ask-body p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--cg-on-night); }
+.cg-ask-body strong { color: var(--gold); }
+.cg-ask-warn { color: var(--gold) !important; }
+.cg-ask-sum { color: var(--on-dark-muted) !important; }
+.cg-qty { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.cg-qty input {
+  width: 90px; min-height: var(--control-h); padding: 0 10px; border-radius: var(--control-r);
+  border: 1px solid var(--paper-shadow); background: var(--paper); color: var(--ink); font: inherit; font-size: 16px;
+}
+.cg-qty input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--gold); }
+.cg-ask-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.cg-ask .btn-ghost { color: var(--cg-on-night); border-color: rgba(255, 255, 255, .35); }
+.cg-ask .btn-ghost:hover { background: rgba(255, 255, 255, .1); }
+.cg-pick { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+.cg-pick h3 small { margin-left: 10px; font-family: var(--font-body); font-size: 13px; font-weight: 400; color: var(--on-dark-muted); }
+.cg-pick .cg-book-pick { color: var(--on-dark-muted); }
+.cg-pick .cg-shop-lead { color: var(--on-dark-muted); }
+.cg-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; max-height: 60vh; overflow: auto; padding: 4px; }
+.cg-slot.is-picked .cg-card { box-shadow: 0 0 0 3px var(--gold), 0 0 18px color-mix(in srgb, var(--gold) 60%, transparent); }
+
+@media (max-width: 720px) {
+  .cg-mine-list, .cg-market { grid-template-columns: minmax(0, 1fr); }
+  .cg-listing { grid-template-columns: 52px minmax(0, 1fr); }
+  .cg-listing > .btn { grid-column: 1 / -1; }
+  .cg-pick-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+}
