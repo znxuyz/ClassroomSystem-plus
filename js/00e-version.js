@@ -42,7 +42,20 @@ const Version = {
     return m ? m[1] : '';
   },
 
-  /* 檢查一次。回傳 'ok' / 'stale' / 'unknown'。 */
+  /* 比兩個版號:正數 = a 比較新。版號是「日期 + 字母」(20261217j),
+     字母用完會變兩個字母(…z、aa),所以先比長度再比字。看不懂的格式就只看一不一樣。 */
+  cmp(a, b) {
+    const pa = /^(\d{8})([a-z]*)$/.exec(a || ''), pb = /^(\d{8})([a-z]*)$/.exec(b || '');
+    if (!pa || !pb) return a === b ? 0 : 1;
+    if (pa[1] !== pb[1]) return pa[1] > pb[1] ? 1 : -1;
+    if (pa[2].length !== pb[2].length) return pa[2].length - pb[2].length;
+    return pa[2] === pb[2] ? 0 : (pa[2] > pb[2] ? 1 : -1);
+  },
+
+  /* 檢查一次。回傳 'ok' / 'stale' / 'unknown'。
+     只有伺服器上的**比較新**才算舊版。GitHub Pages 前面有一層快取,剛推完的那幾分鐘,
+     不同的快取點可能還在給上一版 —— 以前只要「不一樣」就跳提示,
+     手上已經是最新的,也會因為問到一份舊的而一直被叫去更新。 */
   async check() {
     if (location.protocol === 'file:') return 'unknown';   // 單機模式
     try {
@@ -50,7 +63,7 @@ const Version = {
       const latest = await this.latest();
       if (!mine || !latest) return 'unknown';
       this.latestSeen = latest;
-      return mine === latest ? 'ok' : 'stale';
+      return this.cmp(latest, mine) > 0 ? 'stale' : 'ok';
     } catch (e) {
       /* 離線、或 GitHub Pages 一時連不到。不是舊版,只是問不到 ——
          這種時候**不要**跳更新提示,不然沒網路的教室會一直被打擾。 */
@@ -61,9 +74,24 @@ const Version = {
   /* 載入後檢查一次,之後每半小時再看一次 ——
      一節課中間老師推了修正,下一節課不必請全班手動重整。 */
   start() {
-    const run = () => this.check().then(r => { if (r === 'stale') this.show(); });
+    const run = () => this.tick();
     setTimeout(run, 3000);          // 讓畫面先載完,不要和開場搶資源
     setInterval(run, 30 * 60 * 1000);
+  },
+
+  /* 檢查一次、需要就跳提示。
+     剛按過「立刻更新」、拿回來的還是同一個舊版:快取還沒換完。
+     這一次先不要再跳,等下一輪(半小時後)再看,不然會變成按了又跳、跳了又按。 */
+  async tick() {
+    const r = await this.check();
+    let tried = '';
+    try { tried = sessionStorage.getItem('verTried') || ''; } catch (e) { /* 無痕模式 */ }
+    if (r === 'stale' && tried === this.latestSeen) {
+      try { sessionStorage.removeItem('verTried'); } catch (e) { /* 無痕模式 */ }
+      return 'waiting';
+    }
+    if (r === 'stale') this.show();
+    return r;
   },
 
   /* 要跳去哪個網址。拆成一支是為了測得到 ——
@@ -75,7 +103,10 @@ const Version = {
   },
 
   /* 換一個網址重新載入。reload() 不保證繞過快取,換網址一定繞得過。 */
-  update() { location.replace(this.updateUrl()); },
+  update() {
+    try { if (this.latestSeen) sessionStorage.setItem('verTried', this.latestSeen); } catch (e) { /* 無痕模式 */ }
+    location.replace(this.updateUrl());
+  },
 
   show() {
     if (document.getElementById('verBar')) return;

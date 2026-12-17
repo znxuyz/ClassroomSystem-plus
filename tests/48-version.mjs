@@ -51,7 +51,7 @@ const r = await page.evaluate(async () => {
        latest() + 比對那一段邏輯 */
     try {
       const latest = await Version.latest();
-      return Version.mine() === latest ? 'ok' : 'stale';
+      return Version.cmp(latest, Version.mine()) > 0 ? 'stale' : 'ok';
     } catch (e) {
       return 'unknown';
     } finally {
@@ -67,6 +67,19 @@ const r = await page.evaluate(async () => {
   /* 踩過:最上面的 css 版號和 js 差一個字,以前會永遠判成舊版,按更新也一直跳 */
   out.cssFirst = await asIf('<link rel="stylesheet" href="css/a.css?v=99999999z"><script src="js/a.js?v=' + out.mine + '"></script>');
   out.offline = await asIf(null);
+  /* 快取點還在給上一版:手上的比較新,不可以叫人更新 */
+  out.older = await asIf('<script src="js/a.js?v=20000101a"></script>');
+
+  /* 剛按過更新、拿回來的還是同一個舊版 → 這一輪先不跳,下一輪才跳 */
+  const keepCheck = Version.check;
+  Version.check = async () => { Version.latestSeen = '99999999z'; return 'stale'; };
+  sessionStorage.setItem('verTried', '99999999z');
+  out.tick1 = await Version.tick();
+  out.tick1Bar = !!document.getElementById('verBar');
+  out.tick2 = await Version.tick();
+  out.tick2Bar = !!document.getElementById('verBar');
+  document.getElementById('verBar') && document.getElementById('verBar').remove();
+  Version.check = keepCheck;
 
   /* 橫幅 */
   out.noBarYet = !document.getElementById('verBar');
@@ -101,7 +114,11 @@ ok('問伺服器時會繞過快取,不然問到的也是舊的',
    r.probeCache === 'no-store' && /probe=\d+/.test(r.probeUrl || ''),
    r.probeCache + ' · ' + r.probeUrl);
 ok('版號一樣就安靜', r.same === 'ok', r.same);
-ok('版號不一樣就是舊版', r.different === 'stale', r.different);
+ok('伺服器的比較新就是舊版', r.different === 'stale', r.different);
+ok('伺服器給的比手上舊(快取還沒換完)不跳 —— 以前會一直叫人更新', r.older === 'ok', r.older);
+ok('剛按過更新、還是同一個舊版:這一輪不跳,下一輪才跳',
+   r.tick1 === 'waiting' && !r.tick1Bar && r.tick2 === 'stale' && r.tick2Bar,
+   [r.tick1, r.tick1Bar, r.tick2, r.tick2Bar].join(','));
 ok('只比 <script> 的版號 —— css 版號不同不會一直跳更新', r.cssFirst === 'ok', r.cssFirst);
 ok('**問不到的時候不可以跳** —— 離線的教室會被一直打擾',
    r.offline === 'unknown', r.offline);

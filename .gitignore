@@ -20,3 +20,11 @@ cards-worker/.wrangler/
 
 # 原圖與 3D 原檔放私人倉庫 znxuyz/guardian-art,不要再放進這裡
 /art/
+
+# 網站用的圖與 3D 在私人倉庫 guardian-art 的 site/(tools/link-art.sh 會連過來)
+/assets/arcade
+/assets/arcade3d
+/assets/badges
+/assets/pets
+/assets/pets3d
+/assets/skill

@@ -12,7 +12,7 @@ Firebase 免費方案的額度是**每個專案每天** 5 萬次讀取、2 萬�
 
 ## 做完之後會變成什麼樣子
 
-- **網址還是同一個**,後面帶班級:`…/ClassroomManagementSystem2.0/?c=601`
+- **網址還是同一個**,後面帶班級:`…/ClassroomSystem-plus/?c=601`
 - **你的介面完全不變**:右上角那個切換班級的下拉還在,別班一樣列在裡面,
   選到就自動重新載入進那一班
 - 學生拿到的是各班自己的連結,點一次就記住
@@ -103,7 +103,7 @@ const firebaseConfig = {
 1. Firestore Database → 分頁 **規則**
 2. 把裡面原本的全部刪掉
 3. 打開 GitHub 上的
-   [`firestore.rules`](https://github.com/znxuyz/ClassroomManagementSystem2.0/blob/main/firestore.rules),
+   [`firestore.rules`](https://github.com/znxuyz/ClassroomSystem-plus/blob/main/firestore.rules),
    按右上角的複製鈕,**整份貼進去**
 4. 按 **發布**
 
@@ -114,7 +114,7 @@ const firebaseConfig = {
 ## 步驟 7 把這一班填進程式
 
 1. 打開 GitHub 上的
-   [`js/00a-projects.js`](https://github.com/znxuyz/ClassroomManagementSystem2.0/blob/main/js/00a-projects.js)
+   [`js/00a-projects.js`](https://github.com/znxuyz/ClassroomSystem-plus/blob/main/js/00a-projects.js)
 2. 按鉛筆圖示編輯
 3. 找到 `const FIREBASE_PROJECTS = [`,把步驟 2 複製的那一塊填進去:
 
@@ -139,7 +139,7 @@ const FIREBASE_PROJECTS = [
 
 ## 步驟 8 把自己設成老師
 
-1. 開 `https://znxuyz.github.io/ClassroomManagementSystem2.0/?c=601`
+1. 開 `https://znxuyz.github.io/ClassroomSystem-plus/?c=601`
 2. 用 Google 登入一次(**一定要先登入過,帳號文件才會產生**)
 3. 回 Firebase 控制台 → **Firestore Database → 資料**
 4. 找到 **`users`** 集合,裡面有一份文件(文件 id 是一串亂碼)
@@ -192,7 +192,7 @@ const FIREBASE_PROJECTS = [
 
 | 班級 | 連結 |
 |---|---|
-| 601 | `https://znxuyz.github.io/ClassroomManagementSystem2.0/?c=601` |
+| 601 | `https://znxuyz.github.io/ClassroomSystem-plus/?c=601` |
 | 602 | `…/?c=602` |
 | … | |
 

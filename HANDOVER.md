@@ -17,9 +17,9 @@
 
 - 純前端,沒有 build step。`index.html` 用 `<script>` 一支一支載。
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
-  `znxuyz.github.io/ClassroomManagementSystem2.0/`
-- repo:`znxuyz/ClassroomManagementSystem2.0`(舊名 `znxuyz/class`,GitHub 會轉址)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217j`)。
+  `znxuyz.github.io/ClassroomSystem-plus/`
+- repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217k`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -41,8 +41,8 @@
   測試 `tests/54-cards-ui.mjs`。**卡牌收藏預設關著**(`ARCADE_DEFAULT_OFF`),功能開關打開才會
   `arcade.off.cards = false`,伺服器也只認這個值。
 - 卡圖放私人倉庫 `znxuyz/guardian-art` 的 `raw/`(推上去自動轉 webp 上傳 R2),範本在 `docs/卡牌收藏/卡圖倉庫範本/`。
-- **倉庫分家(2026-12-17)**:開發在私人的 `znxuyz/ClassroomManagementSystem2.0-private`(這裡);公開的 `ClassroomManagementSystem2.0`
-  的 `gh-pages` 分支發布網站,`main` 只在老師確認要分享時更新。見 `docs/倉庫分家.md`。
+- **倉庫分家(2026-12-17)**:開發在公開的 `znxuyz/ClassroomSystem-plus`(這裡),Pages 從 main 發布;
+  `ClassroomManagementSystem2.0` 是老師演講分享用的,不要動。見 `docs/倉庫分家.md`。
   網站用的圖與 3D 都走 `ART_BASE`(`js/01-constants.js`),來源是 guardian-art 的 `site/`;本機用 `tools/link-art.sh`。
 - **原圖與 3D 原檔一律放 `znxuyz/guardian-art`**(`originals/`、`models/`),2026-12-17 已把 `art/` 整個搬過去並從這裡刪掉(`.gitignore` 擋著)。
   舊的 git 紀錄裡還有 `art/`;要清掉得改寫 main 的歷史,**先問使用者**。網站在用的 `assets/` 還是公開的(要改從 R2 讀才能搬)。

@@ -15,11 +15,11 @@
 
 ## 🎬 四分鐘看完
 
-[![守護獸學園 · 功能介紹](docs/介紹影片/preview.gif)](https://github.com/znxuyz/ClassroomManagementSystem2.0/blob/main/docs/介紹影片/demo.mp4)
+[![守護獸學園 · 功能介紹](docs/介紹影片/preview.gif)](https://github.com/znxuyz/ClassroomSystem-plus/blob/main/docs/介紹影片/demo.mp4)
 
 上面這段在首頁**自己會動**(13 秒循環:老師加分 → 學生的守護獸 → 積木冒險)。
 點下去看完整的 **4 分 13 秒**介紹,有字幕與配樂;也可以
-[下載 mp4](https://github.com/znxuyz/ClassroomManagementSystem2.0/raw/main/docs/介紹影片/demo.mp4)
+[下載 mp4](https://github.com/znxuyz/ClassroomSystem-plus/raw/main/docs/介紹影片/demo.mp4)
 或拿[字幕檔](docs/介紹影片/demo.srt)。
 
 這支影片**是用真的程式錄出來的** —— 畫面上每一個反應都是系統自己跑出來的,
@@ -526,7 +526,7 @@ Firebase 免費方案是**每個專案**每天 5 萬次讀取。頂到上限之�
 **網址還是同一個**,後面帶班級就好:
 
 ```
-https://你的帳號.github.io/ClassroomManagementSystem2.0/?c=601
+https://你的帳號.github.io/ClassroomSystem-plus/?c=601
 ```
 
 #### 怎麼設定

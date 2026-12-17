@@ -29,7 +29,7 @@
 
 - 一個 **Google 帳號**(學校的或自己的都可以,之後用它登入當老師)
 - 電腦,用 **Chrome** 瀏覽器
-- 這個系統的網址(例如 `https://znxuyz.github.io/ClassroomManagementSystem2.0/`)
+- 這個系統的網址(例如 `https://znxuyz.github.io/ClassroomSystem-plus/`)
 
 ---
 
@@ -141,8 +141,8 @@
 每個班都有自己的專案、自己的免費額度。**網址還是同一個**,後面多一段 `?c=班級`:
 
 ```
-https://znxuyz.github.io/ClassroomManagementSystem2.0/?c=601
-https://znxuyz.github.io/ClassroomManagementSystem2.0/?c=602
+https://znxuyz.github.io/ClassroomSystem-plus/?c=601
+https://znxuyz.github.io/ClassroomSystem-plus/?c=602
 ```
 
 ## 先備份(已經在用方案 A 的人一定要做)
