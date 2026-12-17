@@ -17,3 +17,6 @@ tools/pet3d/task*.json
 # 卡牌伺服器的套件(npm install 會重新裝)
 cards-worker/node_modules/
 cards-worker/.wrangler/
+
+# 原圖與 3D 原檔放私人倉庫 znxuyz/guardian-art,不要再放進這裡
+/art/

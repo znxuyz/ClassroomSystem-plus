@@ -40,7 +40,9 @@
 - 學生端畫面:`js/arcade/09-cards.js`(抽卡、圖鑑、看卡;學生模擬裡是示範模式 `CardDemo`)、`css/cards.css`,
   測試 `tests/54-cards-ui.mjs`。**卡牌收藏預設關著**(`ARCADE_DEFAULT_OFF`),功能開關打開才會
   `arcade.off.cards = false`,伺服器也只認這個值。
-- 卡圖放私人倉庫,範本在 `docs/卡牌收藏/卡圖倉庫範本/`。
+- 卡圖放私人倉庫 `znxuyz/guardian-art` 的 `raw/`(推上去自動轉 webp 上傳 R2),範本在 `docs/卡牌收藏/卡圖倉庫範本/`。
+- **原圖與 3D 原檔一律放 `znxuyz/guardian-art`**(`originals/`、`models/`),2026-12-17 已把 `art/` 整個搬過去並從這裡刪掉(`.gitignore` 擋著)。
+  舊的 git 紀錄裡還有 `art/`;要清掉得改寫 main 的歷史,**先問使用者**。網站在用的 `assets/` 還是公開的(要改從 R2 讀才能搬)。
 - 卡牌商店(收購/販售/交換/拍賣):伺服器 `cards-worker/src/market.js`(共用的登入與錢包在 `src/core.js`),
   學生端 `js/arcade/09b-cards-shop.js`,測試 `tests/55-cards-shop.mjs`、`tests/56-cards-auction.mjs`。
   一筆交易的檢查都放在同一批寫入裡(`asserts` 表),不要拆成先查再寫。
@@ -88,10 +90,10 @@
 - 守護獸系列的開局加成在 `PET_SERIES_GAME`(01-constants.js);選守護獸的畫面只有在該班開了遊戲大廳時才顯示。
 - **成就 30 個(`ARC_ACHIEVEMENTS`;`run.flow` 相生次數、`run.stones` 賢者之石次數給成就用)不在遊戲裡顯示**:學生端左邊選單「成就」(`js/arcade/07-achievements.js`,tab key `achieve`,和遊戲大廳同一個開關)。遊戲只在結算時說解鎖了什麼。成就只能加在陣列最後(已拿到的用 id 記)。徽章圖放 `assets/arcade/ach-<id>.png` 後把 id 加進 `ARC_ACH_ART`。
 - 美術 prompt 表:`docs/遊戲大廳/美術prompt表.md`(全遊戲 471 張:卡牌 119、大招 42、遺物 230、流派徽章 6、成就徽章 30 …;每張圖一整段,直接複製;改卡牌、遺物、怪物時要一起改這份。做好後放 `assets/arcade/`,找不到圖要退回程式畫的)。
-  - **卡牌插畫 119 張已接(2026-12-15)**:縮成 240×360 webp 放 `assets/arcade/cards/card-<流派>-<卡id>.webp`,原圖在 `art/arcade/cards/`。`ArcUI.cardArt(id)` 依 `ArcGame.opt.school` 找圖,流派要列在 `ARC_CARD_ART`(05-ui.js 開頭);手牌加 `has-art`,符號疊在插畫上方留白處。易經 9 張插畫給 22 張牌共用(同卦同 id)。
+  - **卡牌插畫 119 張已接(2026-12-15)**:縮成 240×360 webp 放 `assets/arcade/cards/card-<流派>-<卡id>.webp`,原圖在 `guardian-art/originals/arcade/cards/`。`ArcUI.cardArt(id)` 依 `ArcGame.opt.school` 找圖,流派要列在 `ARC_CARD_ART`(05-ui.js 開頭);手牌加 `has-art`,符號疊在插畫上方留白處。易經 9 張插畫給 22 張牌共用(同卦同 id)。
   - 對檔名:Midjourney 的原檔名是 prompt 開頭 + uuid,把 prompt 正規化(非英數→`_`)後比前綴就能一張不差地對回 prompt 表的檔名。遺物 230、流派徽章 6 也接了(2026-12-16),**美術表全部到齊**(之後缺圖的遺物 id 列進 `ARC_RELIC_NOART` 就會退回 emoji)。
-  - 遺物/流派徽章:綠幕去背用 `tools/clean-relic.py`(邊緣估背景色 → 四邊 flood → 清內部小塊背景 → 去溢色 → 裁切置中);輸出縮成遺物 128、流派 192 的透明 webp,放 `assets/arcade/relics/`、`assets/arcade/schools/`,原圖在 `art/arcade/relics|schools/`。顯示用 `ArcUI.relicIcon(def)`、`ArcUI.schoolIcon(s)`(`.arc-ico` 跟著外框字級縮放;載不到退回 emoji)。`CIRCLE` 留著給背景跟主體分不開的圖用(裁成圓形)。
-  - **其他已接的圖(2026-12-15)**,原圖都在 `art/arcade/<類>/`:
+  - 遺物/流派徽章:綠幕去背用 `tools/clean-relic.py`(邊緣估背景色 → 四邊 flood → 清內部小塊背景 → 去溢色 → 裁切置中);輸出縮成遺物 128、流派 192 的透明 webp,放 `assets/arcade/relics/`、`assets/arcade/schools/`,原圖在 `guardian-art/originals/arcade/relics|schools/`。顯示用 `ArcUI.relicIcon(def)`、`ArcUI.schoolIcon(s)`(`.arc-ico` 跟著外框字級縮放;載不到退回 emoji)。`CIRCLE` 留著給背景跟主體分不開的圖用(裁成圓形)。
+  - **其他已接的圖(2026-12-15)**,原圖都在 `guardian-art/originals/arcade/<類>/`:
     - 大招特寫 42 張 → `assets/arcade/ults/ult-<組合id>.webp`(960×540)。`ArcUI.castName` 放大招時在 `#arcUltCut` 斜切橫幅閃 1.1 秒;`ARC_ULT_ART` 直接從 `ARC_DECKS` 的 ult 組合算出來,新增大招要記得補圖。
     - 地板 4 張 → `assets/arcade/floors/floor-<1~4>.webp`(512),`ArcGame.floorImg(n)` 載一次快取;`buildFloor` 用 pattern 鋪(一格 340px)再壓暗 50%,圖沒載好先畫程式石磚、載好後重畫貼圖。
     - 開場 6 張 + 大廳 → `assets/arcade/intro/`(1280×720)。`ArcUI.intro` 每幕用 `intro-<s>.webp` 當 16:9 背景、守護獸站下方;有圖時不疊程式的裂縫與符文圈。`lobby.webp` 是遊戲大廳選遊戲那頁的地城封面。`ARC_INTRO_ART` 一個開關。
@@ -103,7 +105,7 @@
 - **敵方子彈(3.7.4)**:`ArcGame.enemyShot(..., extra)` 的 `extra.kind` 決定長相(`ebMesh`):arrow 骨弓手、hex 咒術師、blade 霧影騎士、thorn 深淵樹妖、chaos 混沌守門者、shard 反射彈、沒寫是 orb。小怪的 kind/顏色寫在 `ARC_ENEMIES[type].bullet`,Boss 的在 `bossAI` 的 `shotKind`。`children[0]` 一定是光暈(閃避會調淡它)。同時最多 `EB_CAP` 70 顆(省電 45):滿了小怪不射,Boss 擠掉最舊的小怪子彈;小怪子彈 `reach` = 射程 + 4 格,最後 0.25 秒縮小消失。新增會射的怪要給 `bullet.kind`,沒有就退回圓球。
 - **房間美術(3.9.2)**:牆、門、終點傳送門的樣子在 `js/arcade/03d-room-art.js`(`ArcRoomArt.walls / door / portal`),03c 的 `buildRoom / buildDoor / buildProp` 只決定擺哪裡;碰撞、門開關都沒動。牆磚、城垛、扶壁用 InstancedMesh(一種一次畫完)。會動的東西(水晶閃、火盆、箭頭、鐵柵光幕、漩渦)放進 `this._roomAnim`,`draw()` 每格叫一次。省電畫質不畫傳送門的碎晶、光柱、光點和符文貼圖。
 - **迷宮地圖(3.8.0)**:一層 = 一座迷宮(`js/arcade/03c-maze.js` 的 `ArcMaze.gen(floor, seed)`,9×7 格):起點 → 10 間戰鬥房一路連下去 → 傳送門;商店、事件(和機率出現的營火/事件)是掛在戰鬥房旁邊的死路分支。房間 `ArcGame.W/H` 26×17(52×34 公尺,舊地圖的四倍),鏡頭跟著主角。進戰鬥房 → 門關上(紅柵欄)→ `startWave(d)` 打 1~3 波(`room.cnt`,前面的房多半 1 波、後面多半 3 波,怪數依房間與波次)→ `waveCleared` 選遺物 → `roomDone` 開門;第 10 間 Boss 層是 Boss 房。`this.wave` 現在是「第幾間戰鬥房」、`this.sub/subN` 是房內第幾波,舊的方法名(startWave / waveCleared / betweenWaves)保留,因為 03b、08-audio 有包它們。分支房第一次走進去才開商店/事件(`betweenWaves(go, kind)`),用過就只是空房。十間打完傳送門才開,走進去 `floorCleared`。存檔多一個 `maze`({seed, cur, done, used, seen},`mazeState/loadMaze`);沒有 maze 的舊存檔會把前面幾間當打完、從第 wave 間接著打。存檔點 cp = 第 5 間打完選好遺物那一刻。小地圖 `ArcUI.minimap()`(`#arcMap`,右下角 SVG,只畫走過和看得到的房間);換房間黑幕 `ArcUI.fade()`。預覽頁(之前給老師看的)已經不用。
-- **場景插畫(3.8.1)**:商店、營火、事件視窗頂端用 `ArcUI.sceneArt(name, emoji)` → `assets/arcade/scenes/<shop|camp|event-<id>>.webp`(960×540,原圖 `art/arcade/scenes/` 先切掉 MJ 的黑邊再裁 16:9);新增事件要補一張 `event-<id>`,沒有圖會自動退回 emoji。怪物肖像原圖在 `art/arcade/mon-icons/`,用 `tools/clean-relic.py` 去背(樹妖是洋紅底,一樣能去)。
+- **場景插畫(3.8.1)**:商店、營火、事件視窗頂端用 `ArcUI.sceneArt(name, emoji)` → `assets/arcade/scenes/<shop|camp|event-<id>>.webp`(960×540,原圖 `guardian-art/originals/arcade/scenes/` 先切掉 MJ 的黑邊再裁 16:9);新增事件要補一張 `event-<id>`,沒有圖會自動退回 emoji。怪物肖像原圖在 `guardian-art/originals/arcade/mon-icons/`,用 `tools/clean-relic.py` 去背(樹妖是洋紅底,一樣能去)。
 - **圖鑑(3.8.0)**:大廳左下「備戰」上面的「圖鑑」鈕,`js/arcade/06c-codex.js`(`Object.assign(ArcLobby, …)`):卡牌(六派切換,每類先列牌、再列組合技)/ 怪物(小怪 + Boss,怪物圓章用 `assets/arcade/monsters/mon-<type>.webp`(3.8.1,192px 去背;載不到退回 `DEX_MON_ICON` 的 emoji))/ 遺物(通用 + 各派,固定與可升級分開,可升級三階一行一階)。沿用備戰視窗外框,`redraw` 用 body 的 `data-key` 判斷要不要保留捲動位置。**組合技一律用卡牌插畫說明**:`ArcUI.comboRowHtml(school, combo)`(遊戲中的組合表 `showRecipes` 和圖鑑共用),圖在上、字在圖外面,窄的時候說明換到下一行;同類任選的組合顯示「X 任選 N 張」加那一類的小卡。新增怪物要補 `DEX_MON_ICON`、`DEX_MON_AI` 或 `DEX_BOSS` 的說明。
 - 學生模擬裡有「老師試玩(預覽限定)」,只存本機不寫雲端。
 
@@ -295,13 +297,13 @@
 - **守護獸擴充**:老師要把守護獸擴成十系、每系 12 隻(台灣、中國、希臘、歐美、
   克蘇魯、北歐、古生物、元素精靈、星座、花之精靈;甜點精靈效果不好已拿掉)。prompt 全在
   `docs/美術prompt/守護獸生成prompt.md`,老師用 Midjourney 畫,**一系一系**交原圖。
-  **2026-12-14 十系 120 隻全部收進系統**(甜點精靈拿掉了)。12-14 那批 76 隻的原圖沒進 repo(約 290 MB),在老師電腦裡,見 `art/README.md`。
+  **2026-12-14 十系 120 隻全部收進系統**(甜點精靈拿掉了)。12-14 那批 76 隻的原圖沒進 repo(約 290 MB),在老師電腦裡,見 `guardian-art/originals/README.md`。
   每個系列在遊戲大廳有一種開局加成(`PET_SERIES_GAME`),新系列要一起補。
   老師把原圖上傳到 `inbox/`(GitHub 網頁上傳曾經整包跑到最外層,要先點進資料夾再上傳)。
   收到圖之後:`python3 tools/clean-pet.py inbox/ -o assets/pets/`(邊緣連通法去背、保留光效;
   有 rembg 會用 AI 補回被吃掉的白毛;畫了整片場景背景的用 `--ai-only`;pngquant 壓到每張約 80KB)
   → 淺色、深色兩種底都要看過 → `js/01-constants.js` 的 `PET_SPECIES` 加一行(`series` 指定系列,
-  `STAGE_ICONS` 會自動用物種的 emoji 補)→ 原圖搬到 `art/pets/` → 重產 `assets/pets/README.md` 的清單。
+  `STAGE_ICONS` 會自動用物種的 emoji 補)→ 原圖搬到 `guardian-art/originals/pets/` → 重產 `assets/pets/README.md` 的清單。
   選守護獸(老師的彈窗、學生自選)共用 `PetEngine.pickerHtml()`:**先選系列分頁、再選物種**,卡片放守護神獸那一階的圖。
 - **學園徽章 / 徽章牆**(2.8.0):定義與老師端計算在 `js/feature-badges.js`(`SCHOOL_BADGES`,
   新增只能加在後面,id 不能改)。班級相關的由**老師端 `save()` 前的 `Badges.sync()`** 算,
@@ -313,7 +315,7 @@
   老師端「數據成果 → 徽章總覽」(`renderTeacherBadges`)看全班:房間與遊戲大廳的部分讀 rooms/arcade 集合,
   靠學生端寫進去的 `studentId` 對到人(uid 對不到學生)。門檻老師說先照現在這樣。測試:`tests/51-badges.mjs`。
   徽章插畫:prompt 在 `docs/美術prompt/學園徽章生成prompt.md`,老師上傳到 `inbox/badges/` → 裁圓縮 256 放 `assets/badges/badge-<id>.png`
-  → id 加進 `BADGE_ART`(沒登記的用 emoji)。**35 張已全部到齊(2026-12-15)**,原圖在 `art/badges/`。
+  → id 加進 `BADGE_ART`(沒登記的用 emoji)。**35 張已全部到齊(2026-12-15)**,原圖在 `guardian-art/originals/badges/`。
 - **3D 守護獸**:目前房間裡守護獸還是 2D 圖。老師可能自己用 Meshy/Tripo 做 `.glb`。
   收到後用 three.js GLTFLoader 接;注意 `file://` 讀不到外部檔,要轉成 base64 的 .js
   (像 `assets/room/*-data.js` 那樣),每個模型壓在 1–2 MB 內。建模用圖的 prompt

@@ -3053,7 +3053,7 @@ six different magic emblems arranged in a circle around a galaxy, round achievem
 ## I. 怪物肖像(11 張,綠幕 1:1)
 
 大廳「圖鑑 → 怪物」的圓章用(現在先用 emoji 代替,有圖就換)。半身像,和 C 的 3D 模型同一個長相。
-做好的原圖放 **`art/arcade/mon-icons/`**,檔名照下面標示;去背、縮圖、接程式由 Claude 做(和遺物一樣用 `tools/clean-relic.py`)。
+做好的原圖放 **`guardian-art/originals/arcade/mon-icons/`**,檔名照下面標示;去背、縮圖、接程式由 Claude 做(和遺物一樣用 `tools/clean-relic.py`)。
 
 **`mon-wisp.png`** 霧魂
 
@@ -3124,7 +3124,7 @@ an ancient stone golem boss made of grey-purple square stone blocks, a big purpl
 ## J. 地城場景(7 張,16:9)
 
 迷宮岔路上的商店、營火和事件,視窗最上面的橫幅用(現在是一個 emoji)。
-做好的原圖放 **`art/arcade/scenes/`**,檔名照下面標示。
+做好的原圖放 **`guardian-art/originals/arcade/scenes/`**,檔名照下面標示。
 
 **`shop.png`** 地城商人(商店視窗)
 

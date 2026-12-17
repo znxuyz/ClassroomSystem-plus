@@ -8,13 +8,13 @@
    選遺物、商店、事件、結算這些「停下來想」的畫面才佔中間。
 ============================================ */
 
-/* 已經有大招特寫的組合 id(六派 42 張,2026-12-15 收到;原圖在 art/arcade/ults/) */
+/* 已經有大招特寫的組合 id(六派 42 張,2026-12-15 收到;原圖在 guardian-art/originals/arcade/ults/) */
 const ARC_ULT_ART = Object.values(ARC_DECKS).flatMap(d => d.combos.filter(c => c.ult).map(c => c.id));
 
 /* 開場動畫六張背景與大廳主視覺(assets/arcade/intro/)已經到齊 */
 const ARC_INTRO_ART = true;
 
-/* 遺物圖示(assets/arcade/relics/relic-<id>.webp,原圖在 art/arcade/relics/)。
+/* 遺物圖示(assets/arcade/relics/relic-<id>.webp,原圖在 guardian-art/originals/arcade/relics/)。
    列在這裡的還沒有圖,照舊用 emoji。可升級的 I/II/III 共用一張。 */
 const ARC_RELIC_NOART = [];  /* 230 件都有圖了(2026-12-16) */
 /* 流派徽章(assets/arcade/schools/school-<id>.webp)六張都有 */
@@ -131,7 +131,7 @@ const ArcUI = {
 
   catColor(cat) { return '#' + cat.color.toString(16).padStart(6, '0'); },
 
-  /* 卡牌插畫(assets/arcade/cards/card-<流派>-<id>.webp,原圖在 art/arcade/cards/)。
+  /* 卡牌插畫(assets/arcade/cards/card-<流派>-<id>.webp,原圖在 guardian-art/originals/arcade/cards/)。
      ARC_CARD_ART 列出已經有圖的流派;沒有的照舊只顯示符號。 */
   cardArt(id) { return this.cardArtOf(ArcGame.opt.school, id); },
   cardArtOf(s, id) {

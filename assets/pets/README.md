@@ -12,7 +12,7 @@
    - 原圖畫了整片場景背景的,加 `--ai-only 檔名` 整張改用 AI 去背。
    - 去完一定要在淺色和深色兩種底上都看過(深色主題也會用到)。
 2. `js/01-constants.js` 的 `PET_SPECIES` 加一行(`series` 指定系列)。
-3. 原圖搬到 `art/pets/` 留存。
+3. 原圖搬到 `guardian-art/originals/pets/` 留存。
 
 prompt 與檔名:[`docs/美術prompt/守護獸生成prompt.md`](../../docs/美術prompt/守護獸生成prompt.md)。
 

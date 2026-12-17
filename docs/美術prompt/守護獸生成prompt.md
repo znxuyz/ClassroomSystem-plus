@@ -3226,4 +3226,4 @@ chibi mythical evolved morning glory hummingbird, violet and blue feathers (no g
 
 老師把原圖上傳到 `inbox/` → `python3 tools/clean-pet.py inbox/ -o assets/pets/` 去背
 (步驟與注意事項見 `assets/pets/README.md`)→ `js/01-constants.js` 的 `PET_SPECIES` 加上新物種(`series` 指定系列;
-新的系列要先加進 `PET_SERIES`)→ 原圖搬到 `art/pets/`。選守護獸的畫面會自動多出新的系列分頁。
+新的系列要先加進 `PET_SERIES`)→ 原圖搬到 `guardian-art/originals/pets/`。選守護獸的畫面會自動多出新的系列分頁。
