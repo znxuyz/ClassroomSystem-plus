@@ -1,0 +1,295 @@
+/* ============================================
+   遊戲大廳 · 守護獸卡牌收藏
+   ────────────────────────────────────────────
+   主角是卡。頁面本身用系統的紙色與代幣;卡片與浮層用一組自己的等級色,
+   顏色只做一件事:告訴你這張卡是哪個等級(文字也一定寫出等級名稱,色弱也讀得懂)。
+============================================ */
+
+.cg-app, .cg-layer, .arc-cover.is-cards {
+  --cg-n: #8b98a3;
+  --cg-r: #3f8fd2;
+  --cg-sr: #9b62d8;
+  --cg-ssr: #e0a43a;
+  --cg-ur: #e0574d;
+  --cg-h: #e8c46a;
+  --cg-night: #17141f;
+  --cg-night-2: #2a2338;
+  --cg-on-night: #f4efe4;
+  --cg-holo: linear-gradient(115deg, #ff6b9a, #ffd36b 20%, #7cf2b5 40%, #6bc8ff 60%, #b98bff 80%, #ff6b9a);
+}
+.t-N {
+  --tier: var(--cg-n);
+}
+.t-R {
+  --tier: var(--cg-r);
+}
+.t-SR {
+  --tier: var(--cg-sr);
+}
+.t-SSR {
+  --tier: var(--cg-ssr);
+}
+.t-UR {
+  --tier: var(--cg-ur);
+}
+.t-H {
+  --tier: var(--cg-h);
+}
+
+.cg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ───────── 頁首 ───────── */
+.cg-app { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.cg-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cg-leave { min-height: var(--control-h-sm); }
+.cg-title { margin: 0; font-family: var(--font-display); font-size: 24px; color: var(--ink); flex: 1 1 auto; min-width: 0; }
+.cg-tabs { display: flex; gap: 4px; padding: 4px; border-radius: var(--r-pill); background: var(--paper-warm); }
+.cg-tab {
+  min-height: 32px; padding: 0 18px; border: 0; border-radius: var(--r-pill);
+  background: transparent; color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.cg-tab:hover { background: var(--paper-shadow); color: var(--ink); }
+.cg-tab.is-on { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm); }
+.cg-tab:focus-visible, .cg-pack:focus-visible, .cg-slot:focus-visible, .cg-flip:focus-visible {
+  outline: none; box-shadow: 0 0 0 3px var(--gold);
+}
+.cg-balance { display: flex; align-items: baseline; gap: 8px; color: var(--ink-muted); font-size: 13px; }
+.cg-balance strong { font-family: var(--font-display); font-size: 24px; color: var(--ink); }
+.cg-demo {
+  padding: 2px 10px; border-radius: var(--r-pill); background: var(--paper-warm);
+  color: var(--ink-soft); font-size: 12px; font-weight: 700;
+}
+.cg-loading { padding: 40px; text-align: center; color: var(--ink-muted); }
+
+/* ───────── 選卡包 ───────── */
+.cg-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.cg-pack {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0;
+  padding: var(--pad-sm); border: 1px solid var(--paper-shadow); border-radius: var(--r-card);
+  background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+}
+.cg-pack:hover { border-color: var(--moss); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.cg-pack.is-on { border-color: var(--forest); box-shadow: 0 0 0 1px var(--forest), var(--shadow-sm); }
+.cg-pack strong { font-size: 16px; }
+.cg-pack small { color: var(--ink-muted); font-size: 12px; }
+.cg-pack-code { display: flex; gap: 8px; align-items: center; color: var(--ink-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cg-pack-code em {
+  font-style: normal; padding: 0 8px; border-radius: var(--r-pill);
+  background: var(--sunset-deep); color: var(--paper); font-weight: 700;
+}
+
+/* ───────── 抽卡台 ───────── */
+.cg-stage {
+  display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); gap: 28px; align-items: center;
+  padding: var(--pad-lg); border-radius: var(--r-card);
+  background: radial-gradient(circle at 25% 40%, var(--cg-night-2), var(--cg-night) 70%);
+  color: var(--cg-on-night); box-shadow: var(--shadow-md);
+}
+.cg-stage-art { perspective: 900px; }
+.cg-stage-art .cg-card { animation: cg-float 6s ease-in-out infinite; }
+@keyframes cg-float { 0%, 100% { transform: rotateY(-8deg) translateY(0); } 50% { transform: rotateY(8deg) translateY(-6px); } }
+.cg-stage-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cg-stage-side h3 { margin: 0; font-family: var(--font-display); font-size: 28px; }
+.cg-rates, .cg-note { margin: 0; font-size: 13px; color: var(--on-dark-muted); }
+.cg-pity { display: flex; flex-direction: column; gap: 8px; }
+.cg-pity-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 110px; gap: 10px; align-items: center; font-size: 13px; }
+.cg-pity-row small { color: var(--on-dark-muted); font-size: 12px; text-align: right; }
+.cg-pity-bar { height: 6px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .12); overflow: hidden; }
+.cg-pity-bar i { display: block; height: 100%; border-radius: inherit; background: var(--gold); transition: width var(--dur-slow) var(--ease-out); }
+.cg-draw-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.cg-draw-btn { flex: 1 1 140px; min-height: var(--control-h-lg); flex-direction: column; gap: 0; line-height: 1.2; }
+.cg-draw-btn small { font-size: 12px; font-weight: 400; opacity: .85; }
+.cg-stage .btn-ghost { color: var(--cg-on-night); border-color: rgba(255, 255, 255, .35); }
+.cg-stage .btn-ghost:hover:not([disabled]) { background: rgba(255, 255, 255, .1); }
+
+/* ───────── 一張卡 ───────── */
+.cg-card {
+  position: relative; aspect-ratio: 2 / 3; width: 100%; min-width: 0;
+  border-radius: 8px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tier) 55%, var(--cg-night-2)), var(--cg-night));
+  box-shadow: 0 0 0 2px var(--tier), var(--shadow-sm);
+  color: var(--cg-on-night);
+}
+.cg-card.is-big { border-radius: 12px; box-shadow: 0 0 0 3px var(--tier), 0 0 32px color-mix(in srgb, var(--tier) 45%, transparent), var(--shadow-lg); }
+.cg-card-art { position: absolute; inset: 0; display: grid; place-items: center; }
+.cg-card-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cg-card-no {
+  font-family: var(--font-display); font-size: 40px; font-weight: 900;
+  color: color-mix(in srgb, var(--tier) 60%, var(--cg-on-night)); opacity: .55;
+}
+.cg-card.is-big .cg-card-no { font-size: 96px; }
+.cg-card-q { font-family: var(--font-display); font-size: 44px; font-weight: 900; color: var(--cg-h); opacity: .75; }
+.cg-card-plate {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 6px;
+  display: flex; flex-direction: column; gap: 2px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .72));
+}
+.cg-card-plate strong { font-size: 12px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-card.is-big .cg-card-plate { padding: 32px 14px 12px; }
+.cg-card.is-big .cg-card-plate strong { font-size: 18px; }
+.cg-card-tier {
+  align-self: flex-start; padding: 0 6px; border-radius: var(--r-pill);
+  background: var(--tier); color: var(--cg-night); font-size: 10px; font-weight: 800;
+}
+.cg-card.is-big .cg-card-tier { font-size: 12px; padding: 1px 10px; }
+.cg-card-count {
+  position: absolute; top: 4px; right: 4px; padding: 0 6px; border-radius: var(--r-pill);
+  background: rgba(0, 0, 0, .65); color: var(--cg-on-night); font-size: 11px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* 還沒有的卡:暗下來、只留輪廓;隱藏卡是一個問號 */
+.cg-card.is-missing {
+  box-shadow: none; outline: 1px dashed var(--ink-muted); outline-offset: -1px;
+  background: var(--paper-warm); color: var(--ink-muted);
+}
+.cg-card.is-missing .cg-card-no { color: var(--ink-muted); opacity: .3; }
+.cg-card.is-missing .cg-card-q { color: var(--ink-muted); opacity: .6; }
+.cg-card.is-missing .cg-card-plate { background: none; }
+.cg-card.is-missing .cg-card-art img { filter: brightness(0) opacity(.35); }
+.cg-card.is-missing .cg-card-tier { background: var(--paper-shadow); color: var(--ink-soft); }
+
+/* ───────── 圖鑑 ───────── */
+.cg-book-head { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.cg-book-pick { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-muted); }
+.cg-book-pick select { min-height: var(--control-h); padding: 0 var(--control-px); border-radius: var(--control-r);
+  border: 1px solid var(--paper-shadow); background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; }
+.cg-book-prog { display: flex; gap: 14px; align-items: center; min-width: 0; flex: 1 1 280px; }
+.cg-book-prog strong { font-size: 16px; color: var(--ink); }
+.cg-ring {
+  flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background:
+    radial-gradient(closest-side, var(--paper) 78%, transparent 80%),
+    conic-gradient(var(--forest) calc(var(--p) * 1%), var(--paper-shadow) 0);
+  line-height: 1;
+}
+.cg-ring b { font-family: var(--font-display); font-size: 20px; color: var(--ink); }
+.cg-ring small { font-size: 10px; color: var(--ink-muted); }
+.cg-book-tiers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cg-book-tier {
+  padding: 1px 8px; border-radius: var(--r-pill); font-size: 12px; color: var(--ink);
+  background: color-mix(in srgb, var(--tier) 20%, var(--paper)); font-variant-numeric: tabular-nums;
+}
+.cg-book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px; }
+.cg-slot {
+  display: block; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; min-width: 0;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.cg-slot:hover { transform: translateY(-3px); }
+.cg-slot:hover .cg-card { box-shadow: 0 0 0 2px var(--tier), var(--shadow-md); }
+.cg-slot.is-empty { cursor: default; }
+.cg-slot.is-empty:hover { transform: none; }
+
+/* ───────── 浮層 ───────── */
+.cg-layer {
+  position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 16px;
+  background: rgba(10, 8, 16, .9); overflow: auto;
+  animation: cg-fade var(--dur) var(--ease-out);
+}
+@keyframes cg-fade { from { opacity: 0; } }
+.cg-modal { width: min(920px, 100%); color: var(--cg-on-night); display: flex; flex-direction: column; gap: 20px; align-items: center; }
+.cg-modal h3 { margin: 0; font-family: var(--font-display); font-size: 22px; }
+.cg-result-grid { display: grid; gap: 14px; width: 100%; justify-content: center; }
+.cg-result-grid.n-1 { grid-template-columns: minmax(0, 220px); }
+.cg-result-grid.n-10 { grid-template-columns: repeat(5, minmax(0, 150px)); }
+.cg-result-foot { display: flex; gap: 10px; }
+.cg-result-foot .btn-ghost { color: var(--cg-on-night); border-color: rgba(255, 255, 255, .35); }
+.cg-result-foot .btn-ghost:hover:not([disabled]) { background: rgba(255, 255, 255, .1); }
+
+.cg-flip { position: relative; padding: 0; border: 0; background: none; perspective: 800px; cursor: pointer; aspect-ratio: 2 / 3; border-radius: 8px; }
+.cg-flip-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform var(--dur-slow) var(--ease-out); }
+.cg-flip:hover .cg-flip-in { transform: translateY(-4px); }
+.cg-flip.is-open .cg-flip-in { transform: rotateY(180deg); }
+.cg-back, .cg-front { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 8px; }
+.cg-back {
+  display: grid; place-items: center;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .04) 0 6px, transparent 6px 12px),
+    radial-gradient(circle at 50% 45%, var(--cg-night-2), var(--cg-night));
+  box-shadow: 0 0 0 2px var(--cg-night-2), 0 0 0 3px color-mix(in srgb, var(--gold) 50%, transparent);
+}
+.cg-back b { font-family: var(--font-display); font-size: 32px; color: var(--gold); opacity: .8; }
+/* 背面就透露一點點:好卡的背面會發光(抽卡的期待感) */
+.cg-flip.t-SSR .cg-back, .cg-flip.t-UR .cg-back, .cg-flip.t-H .cg-back {
+  box-shadow: 0 0 0 2px var(--tier), 0 0 22px color-mix(in srgb, var(--tier) 60%, transparent);
+}
+.cg-front { transform: rotateY(180deg); }
+.cg-flip.is-open.t-SSR .cg-front .cg-card, .cg-flip.is-open.t-UR .cg-front .cg-card, .cg-flip.is-open.t-H .cg-front .cg-card {
+  box-shadow: 0 0 0 2px var(--tier), 0 0 28px color-mix(in srgb, var(--tier) 70%, transparent);
+}
+.cg-new {
+  position: absolute; top: -6px; left: -6px; z-index: 2; padding: 0 8px; border-radius: var(--r-pill);
+  background: var(--sunset-deep); color: var(--paper); font-style: normal; font-size: 11px; font-weight: 900;
+}
+
+/* ───────── 拿起來看 ───────── */
+.cg-sub { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(10, 8, 16, .9); overflow: auto; }
+.cg-viewer { flex-direction: row; justify-content: center; gap: 40px; flex-wrap: wrap; }
+.cg-view-stage { perspective: 1000px; padding: 24px; touch-action: none; }
+.cg-view-card {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  position: relative; width: min(320px, 70vw); border-radius: 12px;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  isolation: isolate;   /* 彩虹箔只跟卡片自己混色,不要透出後面的頁面 */
+  transition: transform 80ms linear;
+}
+.cg-view-b { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; opacity: 0; transition: opacity var(--dur) var(--ease-out); pointer-events: none; }
+.cg-view-b img { width: 100%; height: 100%; object-fit: cover; }
+.cg-view-b-ph {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tier) 70%, var(--cg-night)), var(--cg-night));
+  font-family: var(--font-display); font-size: 32px; font-weight: 900; color: var(--cg-on-night);
+}
+.cg-view-card.is-b .cg-view-b { opacity: 1; }
+/* 閃卡:彩虹箔跟著光線位置滑動,反光點跟著手指 —— 等級越高越明顯 */
+.cg-foil, .cg-glare { position: absolute; inset: 0; border-radius: 12px; pointer-events: none; }
+.cg-foil {
+  background: var(--cg-holo); background-size: 300% 300%;
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: color-dodge; opacity: 0;
+}
+.cg-view-card.t-R .cg-foil { opacity: .08; }
+.cg-view-card.t-SR .cg-foil { opacity: .16; }
+.cg-view-card.t-SSR .cg-foil { opacity: .24; }
+.cg-view-card.t-UR .cg-foil, .cg-view-card.t-H .cg-foil { opacity: .32; }
+.cg-glare { background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .35), transparent 45%); mix-blend-mode: overlay; }
+.cg-view-info { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; max-width: 320px; min-width: 0; }
+.cg-view-info h3 { font-size: 28px; }
+.cg-view-info p { margin: 0; color: var(--on-dark-muted); font-size: 14px; }
+.cg-view-info .cg-card-tier { font-size: 12px; padding: 1px 10px; }
+.cg-view-meta { font-variant-numeric: tabular-nums; }
+.cg-view-hint { color: var(--gold) !important; }
+.cg-viewer .btn-ghost { color: var(--cg-on-night); border-color: rgba(255, 255, 255, .35); }
+.cg-viewer .btn-ghost:hover { background: rgba(255, 255, 255, .1); }
+
+/* ───────── 遊戲大廳的封面 ───────── */
+.arc-cover.is-cards { display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, var(--cg-night-2), var(--cg-night)); }
+.cg-fan { position: relative; width: 120px; height: 150px; }
+.cg-fan i {
+  position: absolute; left: 30px; top: 10px; width: 80px; height: 120px; border-radius: 8px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tier) 70%, var(--cg-night-2)), var(--cg-night));
+  box-shadow: 0 0 0 2px var(--tier), 0 6px 16px rgba(0, 0, 0, .4);
+  transform-origin: 50% 100%;
+}
+.cg-fan i:nth-child(1) { transform: rotate(-16deg) translateX(-14px); }
+.cg-fan i:nth-child(3) { transform: rotate(16deg) translateX(14px); }
+
+/* 老師端:遊戲設定裡的抽卡價錢那一列 */
+.cg-set-row { gap: 8px; }
+
+/* ───────── 窄螢幕 ───────── */
+@media (max-width: 720px) {
+  .cg-stage { grid-template-columns: minmax(0, 1fr); padding: var(--pad); }
+  .cg-stage-art { width: min(200px, 60%); margin: 0 auto; }
+  .cg-result-grid.n-10 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .cg-result-grid.n-10 .cg-card-plate { display: none; }
+  .cg-book-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+  .cg-pity-row { grid-template-columns: 64px minmax(0, 1fr) 96px; }
+  .cg-viewer { gap: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-stage-art .cg-card { animation: none; }
+  .cg-flip-in, .cg-view-card { transition: none; }
+}

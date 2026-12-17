@@ -79,7 +79,9 @@ Object.assign(StudentApp, {
   /* 這個遊戲是不是單獨關掉了(遊戲大廳開著,這一個在維護) */
   gameOff(gameId) {
     const c = this.arcadeCfg;
-    return !!(c && c.off && c.off[gameId]);
+    const v = c && c.off ? c.off[gameId] : undefined;
+    if (v === undefined) return ARCADE_DEFAULT_OFF.includes(gameId);
+    return !!v;
   },
 
   /* 這個領域的技能果實開著沒 */
@@ -205,7 +207,10 @@ Object.assign(StudentApp, {
 const FeatureAdmin = {
   off(key) { return !!((state.features || {}).off || {})[key]; },
   fruitOn(area) { return SkillEngine.areaOn(state.skills, area); },
-  gameOn(id) { return !((state.arcade || {}).off || {})[id]; },
+  gameOn(id) {
+    const v = ((state.arcade || {}).off || {})[id];
+    return v === undefined ? !ARCADE_DEFAULT_OFF.includes(id) : !v;
+  },
   skillsOn() { return !!SkillEngine.cfg(state.skills).enabled; }
 };
 
@@ -313,8 +318,10 @@ function applyFeatureArcade(on) {
 
 function applyFeatureGame(id, on) {
   const off = { ...((state.arcade || {}).off || {}) };
-  if (on) delete off[id]; else off[id] = true;
+  if (on) { if (ARCADE_DEFAULT_OFF.includes(id)) off[id] = false; else delete off[id]; }
+  else off[id] = true;
   state.arcade = { ...ARCADE_DEFAULTS, ...(state.arcade || {}), off };
+  if (typeof ArcadeShop !== 'undefined') ArcadeShop.syncShelf(state.arcade);   // 預設關著的遊戲,打開才上架
   const g = ARC_GAMES.find(x => x.id === id);
   featureSaved(g ? `「${g.name}」` : '遊戲', on);
 }

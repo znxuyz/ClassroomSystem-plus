@@ -1,0 +1,709 @@
+/* ============================================
+   遊戲大廳 · 守護獸卡牌收藏(學生端)
+   ────────────────────────────────────────────
+   抽卡、保底、扣點、發卡都在卡牌伺服器上決定(cards-worker/,
+   設計見 docs/卡牌收藏/系統設計.md),這一頁只負責:
+     · 抽卡:選卡包、單抽／十連、翻牌
+     · 圖鑑:每一包 30 張 + 1 張隱藏卡,沒有的卡是暗的,隱藏卡是問號
+     · 看卡:拿起來轉,傳說／神話／隱藏轉到某個角度會換成第二型態
+
+   卡圖從伺服器拿(要帶登入憑證,所以是 fetch → blob 網址)。
+   還沒放圖的卡畫成「等級色 + 卡號」的佔位卡,不會是一片空白。
+
+   老師的「學生模擬」沒有學生的登入,改用 CardDemo:在這台電腦上
+   照同樣的機率與保底抽,不扣點、不存檔 —— 讓老師看得到畫面。
+============================================ */
+
+const CARD_TIERS = {
+  N:   { name: '普通', stars: 1 },
+  R:   { name: '稀有', stars: 2 },
+  SR:  { name: '史詩', stars: 3 },
+  SSR: { name: '傳說', stars: 4 },
+  UR:  { name: '神話', stars: 5 },
+  H:   { name: '隱藏', stars: 0 }
+};
+const CARD_TIER_ORDER = ['N', 'R', 'SR', 'SSR', 'UR', 'H'];
+const CARD_RANGE = { N: [1, 12], R: [13, 21], SR: [22, 26], SSR: [27, 29], UR: [30, 30] };
+
+/* 卡號 → 等級;一包的全部卡號(001–030 + X) */
+const CardCodes = {
+  tierOf(no) {
+    if (no === 'X') return 'H';
+    const n = Number(no);
+    return Object.keys(CARD_RANGE).find(t => n >= CARD_RANGE[t][0] && n <= CARD_RANGE[t][1]) || 'N';
+  },
+  all() {
+    const out = [];
+    for (let i = 1; i <= 30; i++) out.push(String(i).padStart(3, '0'));
+    out.push('X');
+    return out;
+  },
+  split(code) {
+    const m = /^(Y\d-\d{2})-(\d{3}|X)$/.exec(code || '');
+    return m ? { pack: m[1], no: m[2] } : null;
+  },
+  /* 第二型態的名字:傳說 = 動作、神話 = 卡包的主題(覺醒／晝夜／成長)、隱藏 = 真身 */
+  forms(tier, packDual) {
+    if (tier === 'SSR') return ['動作前', '動作後'];
+    if (tier === 'H') return ['表面', '真身'];
+    if (tier === 'UR') {
+      return ({ 覺醒: ['平時', '覺醒'], 晝夜: ['白天', '夜晚'], 成長: ['幼年', '成年'] })[packDual] || ['平時', '變身'];
+    }
+    return null;
+  },
+  /* 轉到幾度換成第二型態(見 docs/卡牌收藏/卡包規劃.md 的雙型態表) */
+  flipAt: { SSR: 4, UR: 15, H: 24 }
+};
+
+/* ---------- 跟伺服器講話 ---------- */
+const CardApi = {
+  base() { return typeof CARDS_API === 'string' ? CARDS_API.replace(/\/$/, '') : ''; },
+  demo() { return !!StudentApp.preview || !this.base(); },
+  classId() { return (StudentApp.classInfo || {}).classId || ''; },
+
+  async req(path, body) {
+    const u = typeof Cloud !== 'undefined' && Cloud.auth && Cloud.auth.currentUser;
+    if (!u) throw Object.assign(new Error('請先登入'), { code: 'no_login' });
+    const headers = { authorization: 'Bearer ' + await u.getIdToken() };
+    if (body) headers['content-type'] = 'application/json';
+    let r;
+    try {
+      r = await fetch(this.base() + path, { method: body ? 'POST' : 'GET', headers,
+        body: body ? JSON.stringify(body) : undefined });
+    } catch (e) {
+      throw Object.assign(new Error('連不上卡牌伺服器,請檢查網路'), { code: 'offline' });
+    }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.message || ('卡牌伺服器回應 ' + r.status)), { code: j.error, status: r.status });
+    return j;
+  },
+
+  state() {
+    return this.demo() ? CardDemo.state()
+      : this.req('/v1/state?classId=' + encodeURIComponent(this.classId()));
+  },
+  draw(pack, count) {
+    return this.demo() ? CardDemo.draw(pack, count)
+      : this.req('/v1/draw', { classId: this.classId(), pack, count });
+  },
+  pack(code) {
+    return this.demo() ? CardDemo.pack(code)
+      : this.req('/v1/pack/' + code + '?classId=' + encodeURIComponent(this.classId()));
+  },
+
+  /* 卡圖:成功回傳 blob 網址,沒有圖(還沒放、沒擁有)回傳 null。
+     同一張只問一次;瀏覽器自己也會快取(伺服器回 private, max-age)。 */
+  _art: new Map(),
+  art(pack, no, side, ver) {
+    if (this.demo()) return Promise.resolve(null);
+    const key = `${pack}/${no}${side || ''}`;
+    if (!this._art.has(key)) {
+      const secret = side || no === 'X';
+      const q = [`v=${ver || 1}`].concat(secret ? ['classId=' + encodeURIComponent(this.classId())] : []).join('&');
+      this._art.set(key, (async () => {
+        try {
+          const u = Cloud.auth && Cloud.auth.currentUser;
+          if (!u) return null;
+          const r = await fetch(`${this.base()}/v1/art/${key}?${q}`,
+            { headers: { authorization: 'Bearer ' + await u.getIdToken() } });
+          if (!r.ok) return null;
+          return URL.createObjectURL(await r.blob());
+        } catch (e) { return null; }
+      })());
+    }
+    return this._art.get(key);
+  },
+  artNow: new Map(),       // 已經拿到的圖(重畫時直接放上去,不閃)
+  forget(pack, no) {       // 剛抽到隱藏卡/傳說:之前問過「沒有」的要重問
+    ['', 'b'].forEach(s => { this._art.delete(`${pack}/${no}${s}`); });
+  }
+};
+
+/* ---------- 學生模擬用的示範伺服器(只在這台電腦,不扣點、不存檔) ---------- */
+const CardDemo = {
+  owned: {}, pity: {}, spent: 0,
+  NAMES: { 'Y1-01': ['生肖瑞獸', '覺醒'], 'Y1-02': ['元宵花燈', '晝夜'], 'Y1-03': ['春櫻花精', '成長'] },
+  RATES: [['H', 0.002], ['N', 0.518], ['R', 0.30], ['SR', 0.12], ['SSR', 0.05], ['UR', 0.01]],
+  RANK: { H: 0, N: 0, R: 1, SR: 2, SSR: 3, UR: 4 },
+
+  cfg() {
+    const a = StudentApp.arcadeCfg || {}, c = a.cards || {};
+    const n = (v, d) => Math.max(1, Math.round(Number(v)) || d);
+    return { open: true, unlocked: true, unlockPrice: 0, single: n(c.single, 5), ten: n(c.ten, 45) };
+  },
+  packs() {
+    const d = new Date(Date.now() + 8 * 3600e3);
+    const end = k => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + k, 1) - 8 * 3600e3;
+    return ['Y1-03', 'Y1-02', 'Y1-01'].map((code, i) => ({ code, n: 3 - i, isNew: i === 0, closesAt: end(3 - i) }));
+  },
+  async state() {
+    const s = StudentApp.student || {};
+    return {
+      demo: true, student: { id: s.id },
+      balance: Math.max(0, (Number(s.currentPoints) || 0) - this.spent), unsynced: 0, cardSeq: Number(s.cardSeq) || 0,
+      cfg: this.cfg(), packs: this.packs(),
+      owned: Object.entries(this.owned).map(([card, count]) => ({ card, count, locked: 0 })),
+      pity: JSON.parse(JSON.stringify(this.pity))
+    };
+  },
+  async pack(code) {
+    const [name, dual] = this.NAMES[code] || [code, ''];
+    const cards = {};
+    CardCodes.all().forEach(no => {
+      const t = CardCodes.tierOf(no);
+      cards[no] = { tier: t, name: no === 'X' ? (this.owned[code + '-X'] ? '示範隱藏卡' : '？？？') : `示範卡 ${no}` };
+    });
+    return { code, name, dual, ver: 1, cards };
+  },
+  roll(min) {
+    const list = this.RATES.filter(([t]) => (t === 'H' ? min === 0 : this.RANK[t] >= min));
+    let x = Math.random() * list.reduce((a, [, p]) => a + p, 0);
+    for (const [t, p] of list) { if (x < p) return t; x -= p; }
+    return list[list.length - 1][0];
+  },
+  async draw(pack, count) {
+    const c = this.cfg(), cost = count === 10 ? c.ten : c.single;
+    const st = await this.state();
+    if (st.balance < cost) throw Object.assign(new Error(`點數不夠:要 ${cost} 點,你有 ${st.balance} 點`), { code: 'poor' });
+    let p = { c10: 0, c50: 0, c120: 0, ...(this.pity[pack] || {}) };
+    const cards = [];
+    for (let i = 0; i < count; i++) {
+      let min = 0, forced = null;
+      if (p.c120 >= 120) { min = 4; forced = 'c120'; } else if (p.c50 >= 50) { min = 3; forced = 'c50'; }
+      else if (p.c10 >= 9) { min = 2; forced = 'c10'; }
+      const tier = this.roll(min);
+      const no = tier === 'H' ? 'X'
+        : String(CARD_RANGE[tier][0] + Math.floor(Math.random() * (CARD_RANGE[tier][1] - CARD_RANGE[tier][0] + 1))).padStart(3, '0');
+      const r = this.RANK[tier], good = tier !== 'H';
+      p = { c10: good && r >= 2 ? 0 : p.c10 + 1, c50: good && r >= 3 ? 0 : p.c50 + 1, c120: good && r >= 4 ? 0 : p.c120 + 1 };
+      const code = `${pack}-${no}`;
+      cards.push({ code, tier, isNew: !this.owned[code] && !cards.some(x => x.code === code), pity: forced });
+    }
+    cards.forEach(x => { this.owned[x.code] = (this.owned[x.code] || 0) + 1; });
+    this.pity[pack] = p;
+    this.spent += cost;
+    return { id: 'demo', pack, cost, cards, pity: p, balance: st.balance - cost };
+  }
+};
+
+/* ---------- 畫面 ---------- */
+const CardGame = {
+  view: 'draw',        // draw / book
+  st: null,            // /v1/state 的結果
+  err: null,
+  loading: null,
+  pack: null,          // 抽卡頁選的卡包
+  bookPack: null,      // 圖鑑頁看的卡包
+  busy: false,
+  info: {},            // 卡包資料(卡名),一包問一次
+  layer: null,         // 抽卡結果、看卡的浮層
+
+  owned() {
+    const m = {};
+    ((this.st && this.st.owned) || []).forEach(o => { m[o.card] = o.count; });
+    return m;
+  },
+  count(code) { return this.owned()[code] || 0; },
+
+  /* 還沒被老師入帳的花費:商店、遊戲大廳顯示的可用積分要一起扣掉。
+     cardSeq 對不上 = 老師已經入帳了,這個數字已經算進 currentPoints,不能再扣一次。 */
+  unsyncedSpend() {
+    const st = this.st, s = StudentApp.student;
+    if (!st || st.demo || !s || st.cardSeq !== (Number(s.cardSeq) || 0)) return 0;
+    return Math.max(0, -(Number(st.unsynced) || 0));
+  },
+
+  load(force) {
+    if (this.loading && !force) return this.loading;
+    this.err = null;
+    this.loading = CardApi.state().then(st => {
+      this.st = st;
+      const codes = (st.packs || []).map(p => p.code);
+      if (!codes.includes(this.pack)) this.pack = codes[0] || null;
+      if (!this.bookPack) this.bookPack = this.pack || this.ownedPacks()[0] || null;
+      return Promise.all(this.knownPacks().map(c => this.loadInfo(c)));
+    }).catch(e => { this.err = e; }).then(() => {
+      this.loading = null;
+      this.redraw();
+    });
+    return this.loading;
+  },
+
+  loadInfo(code, force) {
+    if (!code || (this.info[code] && !force)) return Promise.resolve(this.info[code]);
+    return CardApi.pack(code).then(j => { this.info[code] = j; return j; })
+      .catch(() => { this.info[code] = { code, name: code, cards: {}, missing: true }; return this.info[code]; });
+  },
+
+  ownedPacks() {
+    const s = new Set();
+    Object.keys(this.owned()).forEach(c => { const x = CardCodes.split(c); if (x) s.add(x.pack); });
+    return [...s].sort().reverse();
+  },
+  knownPacks() {
+    return [...new Set([...((this.st && this.st.packs) || []).map(p => p.code), ...this.ownedPacks()])];
+  },
+  packName(code) { return (this.info[code] && this.info[code].name) || code; },
+  cardName(pack, no) {
+    const c = this.info[pack] && this.info[pack].cards && this.info[pack].cards[no];
+    if (c && c.name) return c.name;
+    return no === 'X' ? '？？？' : `第 ${Number(no)} 號`;
+  },
+
+  redraw() {
+    const el = document.querySelector('.cg-app');
+    if (!el || StudentApp.tab !== 'arcade' || StudentApp.arcadeGame !== 'cards') return;
+    el.outerHTML = this.html();
+    this.hydrate(document.querySelector('.cg-app'));
+  },
+
+  html() {
+    if (!this.st && !this.err) {
+      this.load();
+      return `<section class="cg-app">${this.head()}<div class="cg-loading">正在打開卡冊……</div></section>`;
+    }
+    if (this.err) {
+      return `<section class="cg-app">${this.head()}
+        <div class="student-empty is-page">
+          <div class="student-empty-icon">🃏</div>
+          <div class="student-empty-title">${escapeHtml(this.err.message || '卡牌伺服器暫時連不上')}</div>
+          <div class="student-empty-hint">等一下再試一次;一直不行的話請告訴老師。</div>
+          <button class="btn btn-accent" onclick="CardGame.load(true)">再試一次</button>
+        </div></section>`;
+    }
+    const cfg = this.st.cfg || {};
+    if (!cfg.open) {
+      return `<section class="cg-app">${this.head()}${StudentApp.pageEmpty('🃏', '卡牌收藏正在維護中', '老師打開之後就能抽卡。')}</section>`;
+    }
+    return `<section class="cg-app">
+      ${this.head()}
+      ${this.view === 'book' ? this.bookHtml() : this.drawHtml()}
+    </section>`;
+  },
+
+  head() {
+    const bal = this.st ? this.st.balance : null;
+    const tab = (k, label) => `<button class="cg-tab ${this.view === k ? 'is-on' : ''}" role="tab"
+      aria-selected="${this.view === k}" onclick="CardGame.setView('${k}')">${label}</button>`;
+    return `<header class="cg-head">
+      <button class="btn btn-ghost cg-leave" onclick="CardGame.leave()" aria-label="回到遊戲大廳">‹ 遊戲大廳</button>
+      <h2 class="cg-title">守護獸卡牌收藏</h2>
+      <div class="cg-tabs" role="tablist">${tab('draw', '抽卡')}${tab('book', '圖鑑')}</div>
+      <div class="cg-balance" title="可以用來抽卡的積分">
+        <span>可用積分</span><strong>${bal == null ? '—' : bal}</strong>
+      </div>
+      ${this.st && this.st.demo ? '<span class="cg-demo" title="學生模擬:在這台電腦上抽,不扣點、不存檔">示範</span>' : ''}
+    </header>`;
+  },
+
+  setView(v) { this.view = v; this.redraw(); },
+  leave() { StudentApp.arcadeGame = null; StudentApp.render(); },
+
+  /* ----- 抽卡頁 ----- */
+  daysLeft(t) { return Math.max(0, Math.ceil((t - Date.now()) / 86400000)); },
+
+  drawHtml() {
+    const st = this.st, packs = st.packs || [];
+    if (!packs.length) {
+      return StudentApp.pageEmpty('🃏', '現在沒有開放的卡包', '每個月 1 號會開一個新卡包,每包開放三個月。');
+    }
+    const cur = packs.find(p => p.code === this.pack) || packs[0];
+    const own = this.owned();
+    const got = code => CardCodes.all().filter(n => n !== 'X' && own[`${code}-${n}`]).length;
+    const pity = Object.assign({ c10: 0, c50: 0, c120: 0 }, (st.pity || {})[cur.code]);
+    const cfg = st.cfg;
+    const btn = (n, cost) => {
+      const short = cost - st.balance;
+      return `<button class="btn ${n === 10 ? 'btn-accent' : 'btn-ghost'} cg-draw-btn" ${short > 0 || this.busy ? 'disabled' : ''}
+        onclick="CardGame.draw(${n})">
+        <strong>${n === 1 ? '單抽' : '十連抽'}</strong>
+        <small>${short > 0 ? `還差 ${short} 點` : `${cost} 點`}</small></button>`;
+    };
+    const bar = (label, left, total) => `
+      <div class="cg-pity-row">
+        <span>${label}</span>
+        <div class="cg-pity-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${total - left}">
+          <i style="width:${Math.round((total - left) / total * 100)}%"></i></div>
+        <small>再 ${left} 抽一定有</small>
+      </div>`;
+    return `
+      <div class="cg-packs" role="radiogroup" aria-label="選卡包">
+        ${packs.map(p => `
+          <button class="cg-pack ${p.code === cur.code ? 'is-on' : ''}" role="radio" aria-checked="${p.code === cur.code}"
+                  onclick="CardGame.pickPack('${p.code}')">
+            <span class="cg-pack-code">${p.code}${p.isNew ? '<em>本月新包</em>' : ''}</span>
+            <strong>${escapeHtml(this.packName(p.code))}</strong>
+            <small>已收集 ${got(p.code)} / 30 · 還剩 ${this.daysLeft(p.closesAt)} 天</small>
+          </button>`).join('')}
+      </div>
+      <div class="cg-stage">
+        <div class="cg-stage-art">
+          ${this.cardHtml(cur.code, '030', { big: true })}
+        </div>
+        <div class="cg-stage-side">
+          <h3>${escapeHtml(this.packName(cur.code))}</h3>
+          <p class="cg-rates">普通 51.8% · 稀有 30% · 史詩 12% · 傳說 5% · 神話 1% · 還有一張隱藏卡</p>
+          <div class="cg-pity">
+            ${bar('史詩以上', 10 - Math.min(9, pity.c10), 10)}
+            ${bar('傳說以上', 51 - Math.min(50, pity.c50), 51)}
+            ${bar('神話', 121 - Math.min(120, pity.c120), 121)}
+          </div>
+          <div class="cg-draw-btns">${btn(1, cfg.single)}${btn(10, cfg.ten)}</div>
+          <p class="cg-note">抽到的卡會放進圖鑑。重複的卡之後可以在卡牌商店賣掉或交換。</p>
+        </div>
+      </div>`;
+  },
+
+  pickPack(code) { this.pack = code; this.redraw(); },
+
+  async draw(n) {
+    if (this.busy || !this.st) return;
+    const pack = this.pack;
+    this.busy = true;
+    this.redraw();
+    try {
+      const res = await CardApi.draw(pack, n);
+      /* 不必再問一次伺服器:結果裡就有點數、保底,卡自己加上去 */
+      const st = this.st;
+      st.balance = res.balance;
+      st.unsynced = (Number(st.unsynced) || 0) - res.cost;
+      st.pity = Object.assign({}, st.pity, { [pack]: res.pity });
+      const own = this.owned();
+      res.cards.forEach(c => { own[c.code] = (own[c.code] || 0) + 1; });
+      st.owned = Object.entries(own).map(([card, count]) => ({ card, count, locked: 0 }));
+      if (res.cards.some(c => c.tier === 'H')) {
+        CardApi.forget(pack, 'X');
+        await this.loadInfo(pack, true);      // 隱藏卡的名字現在可以看了
+      }
+      res.cards.filter(c => ['SSR', 'UR'].includes(c.tier)).forEach(c => CardApi.forget(pack, CardCodes.split(c.code).no));
+      this.showResult(res);
+    } catch (e) {
+      toast(e.message || '抽卡失敗,請再試一次');
+      if (e.code === 'poor' || e.code === 'maintenance' || e.code === 'pack_closed') this.load(true);
+    } finally {
+      this.busy = false;
+      this.redraw();
+    }
+  },
+
+  /* ----- 一張卡 ----- */
+  cardHtml(pack, no, opt) {
+    const o = opt || {};
+    const tier = CardCodes.tierOf(no);
+    const code = `${pack}-${no}`;
+    const ver = (this.info[pack] && this.info[pack].ver) || 1;
+    const name = this.cardName(pack, no);
+    const key = `${pack}/${no}`;
+    const src = CardApi.artNow.get(key);
+    const hiddenSlot = o.missing && no === 'X';
+    return `<div class="cg-card t-${tier} ${o.big ? 'is-big' : ''} ${o.missing ? 'is-missing' : ''}"
+        data-art="${hiddenSlot ? '' : key}" data-ver="${ver}">
+      <div class="cg-card-art">
+        ${hiddenSlot ? '<span class="cg-card-q" aria-hidden="true">?</span>'
+          : src ? `<img src="${src}" alt="">`
+          : `<span class="cg-card-no" aria-hidden="true">${no === 'X' ? '★' : Number(no)}</span>`}
+      </div>
+      <div class="cg-card-plate">
+        <span class="cg-card-tier">${CARD_TIERS[tier].name}</span>
+        <strong>${escapeHtml(hiddenSlot ? '？？？' : name)}</strong>
+      </div>
+      ${o.count > 1 ? `<span class="cg-card-count" aria-label="有 ${o.count} 張">×${o.count}</span>` : ''}
+      <span class="cg-sr">${escapeHtml(code)}</span>
+    </div>`;
+  },
+
+  /* 畫面放上去之後才去拿圖,拿到就換上去(不重畫整頁) */
+  hydrate(root) {
+    if (!root) return;
+    root.querySelectorAll('.cg-card[data-art]').forEach(el => {
+      const key = el.dataset.art;
+      if (!key || el.querySelector('img')) return;
+      const [pack, no] = key.split('/');
+      CardApi.art(pack, no, '', el.dataset.ver).then(src => {
+        if (!src) return;
+        CardApi.artNow.set(key, src);
+        const box = el.querySelector('.cg-card-art');
+        if (box && !box.querySelector('img')) box.innerHTML = `<img src="${src}" alt="">`;
+      });
+    });
+  },
+
+  /* ----- 抽卡結果:先背面朝上,一張一張翻(或全部翻開) ----- */
+  showResult(res) {
+    this.result = res;
+    const best = res.cards.reduce((a, c) => Math.max(a, CARD_TIER_ORDER.indexOf(c.tier)), 0);
+    this.openLayer(`
+      <div class="cg-modal cg-result" role="dialog" aria-modal="true" aria-label="抽卡結果" data-best="${CARD_TIER_ORDER[best]}">
+        <h3>${res.cards.length === 1 ? '單抽' : '十連抽'} · ${escapeHtml(this.packName(res.pack))}</h3>
+        <div class="cg-result-grid n-${res.cards.length}">
+          ${res.cards.map((c, i) => {
+            const x = CardCodes.split(c.code);
+            return `<button class="cg-flip t-${c.tier}" data-i="${i}" onclick="CardGame.flipOne(this)"
+                     aria-label="翻開第 ${i + 1} 張">
+              <span class="cg-flip-in">
+                <span class="cg-back" aria-hidden="true"><b>守</b></span>
+                <span class="cg-front">${this.cardHtml(x.pack, x.no)}
+                  ${c.isNew ? '<em class="cg-new">NEW</em>' : ''}</span>
+              </span></button>`;
+          }).join('')}
+        </div>
+        <div class="cg-result-foot">
+          <button class="btn btn-ghost" onclick="CardGame.flipAll()" id="cgFlipAll">全部翻開</button>
+          <button class="btn btn-accent" onclick="CardGame.closeLayer()">收進卡冊</button>
+        </div>
+      </div>`);
+    const first = this.layer.querySelector('.cg-flip');
+    if (first) first.focus();
+  },
+
+  flipOne(btn) {
+    if (btn.classList.contains('is-open')) {       // 翻開的再按一下 = 拿起來看
+      const c = this.result && this.result.cards[Number(btn.dataset.i)];
+      if (c) this.view3d(c.code, { back: true });
+      return;
+    }
+    btn.classList.add('is-open');
+    btn.setAttribute('aria-label', '看這張卡');
+    this.hydrate(btn);
+  },
+  flipAll() {
+    if (!this.layer) return;
+    this.layer.querySelectorAll('.cg-flip:not(.is-open)').forEach((b, i) => {
+      setTimeout(() => this.flipOne(b), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : i * 90);
+    });
+    const b = document.getElementById('cgFlipAll');
+    if (b) b.disabled = true;
+  },
+
+  /* ----- 圖鑑 ----- */
+  bookHtml() {
+    const packs = this.knownPacks();
+    if (!packs.length) return StudentApp.pageEmpty('📖', '圖鑑還是空的', '去「抽卡」抽第一張卡吧。');
+    const code = packs.includes(this.bookPack) ? this.bookPack : packs[0];
+    if (!this.info[code]) this.loadInfo(code).then(() => this.redraw());
+    const own = this.owned();
+    const nos = CardCodes.all();
+    const got = nos.filter(n => n !== 'X' && own[`${code}-${n}`]).length;
+    const hidden = !!own[`${code}-X`];
+    const pct = Math.round(got / 30 * 100);
+    const byTier = CARD_TIER_ORDER.filter(t => t !== 'H').map(t => {
+      const list = nos.filter(n => CardCodes.tierOf(n) === t);
+      return `<span class="cg-book-tier t-${t}">${CARD_TIERS[t].name} ${list.filter(n => own[`${code}-${n}`]).length}/${list.length}</span>`;
+    }).join('');
+    return `
+      <div class="cg-book-head">
+        <label class="cg-book-pick">
+          <span>卡包</span>
+          <select onchange="CardGame.pickBook(this.value)">
+            ${packs.map(p => `<option value="${p}" ${p === code ? 'selected' : ''}>${p} ${escapeHtml(this.packName(p))}</option>`).join('')}
+          </select>
+        </label>
+        <div class="cg-book-prog">
+          <span class="cg-ring" style="--p:${pct}" role="img" aria-label="已收集 ${got} / 30"><b>${got}</b><small>/ 30</small></span>
+          <div>
+            <strong>${escapeHtml(this.packName(code))}</strong>
+            <div class="cg-book-tiers">${byTier}<span class="cg-book-tier t-H">隱藏 ${hidden ? '1' : '0'}/1</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cg-book-grid">
+        ${nos.map(no => {
+          const n = own[`${code}-${no}`] || 0;
+          const inner = this.cardHtml(code, no, { missing: !n, count: n });
+          return n ? `<button class="cg-slot" onclick="CardGame.view3d('${code}-${no}')"
+                         aria-label="看 ${escapeHtml(this.cardName(code, no))}">${inner}</button>`
+                   : `<div class="cg-slot is-empty" aria-label="還沒有這張">${inner}</div>`;
+        }).join('')}
+      </div>`;
+  },
+  pickBook(code) { this.bookPack = code; this.redraw(); },
+
+  /* ----- 拿起來看:跟著滑鼠／手指傾斜,轉過某個角度換成第二型態 ----- */
+  view3d(code, opt) {
+    const x = CardCodes.split(code);
+    if (!x) return;
+    const tier = CardCodes.tierOf(x.no);
+    const info = this.info[x.pack] || {};
+    const forms = CardCodes.forms(tier, info.dual);
+    const n = this.count(code);
+    const meta = (info.cards || {})[x.no] || {};
+    const viewing = { code, pack: x.pack, no: x.no, tier, forms, flip: false, forced: false, back: !!(opt && opt.back && this.layer) };
+    const html = `
+      <div class="cg-modal cg-viewer" role="dialog" aria-modal="true" aria-label="${escapeHtml(this.cardName(x.pack, x.no))}">
+        <div class="cg-view-stage" id="cgStage">
+          <div class="cg-view-card t-${tier}" id="cgViewCard">
+            ${this.cardHtml(x.pack, x.no, { big: true })}
+            <div class="cg-view-b" aria-hidden="true"></div>
+            <i class="cg-foil" aria-hidden="true"></i><i class="cg-glare" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="cg-view-info">
+          <span class="cg-card-tier t-${tier}">${CARD_TIERS[tier].name}</span>
+          <h3>${escapeHtml(this.cardName(x.pack, x.no))}</h3>
+          ${meta.zh ? `<p>${escapeHtml(meta.zh)}</p>` : ''}
+          <p class="cg-view-meta">${escapeHtml(code)} · 有 ${n} 張</p>
+          ${forms ? `<p class="cg-view-hint">${tier === 'SSR' ? '稍微傾斜' : tier === 'UR' ? '傾斜到一半' : '用力轉到很斜'}就會變成「${escapeHtml(forms[1])}」</p>
+            <button class="btn btn-ghost" id="cgFormBtn" onclick="CardGame.toggleForm()">看「${escapeHtml(forms[1])}」</button>` : ''}
+          <button class="btn btn-accent" onclick="CardGame.closeViewer()">關閉</button>
+        </div>
+      </div>`;
+    if (viewing.back) {
+      this.layer.insertAdjacentHTML('beforeend', `<div class="cg-sub">${html}</div>`);
+    } else {
+      this.openLayer(html);
+    }
+    this.viewing = viewing;     // openLayer 會清掉舊的,所以放在它後面
+    const card = document.getElementById('cgViewCard');
+    this.hydrate(card);
+    if (forms) {
+      CardApi.art(x.pack, x.no, 'b', info.ver).then(src => {
+        const b = card && card.querySelector('.cg-view-b');
+        if (b && src) b.innerHTML = `<img src="${src}" alt="">`;
+        else if (b) b.innerHTML = `<span class="cg-view-b-ph">${escapeHtml(forms[1])}</span>`;
+      });
+    }
+    this.bindTilt();
+    const close = this.layer.querySelectorAll('.cg-viewer .btn-accent');
+    if (close.length) close[close.length - 1].focus();
+  },
+
+  bindTilt() {
+    const stage = document.getElementById('cgStage'), card = document.getElementById('cgViewCard');
+    if (!stage || !card) return;
+    const MAX = 30;
+    const set = (rx, ry, mx, my) => {
+      card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+      card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+      card.style.setProperty('--mx', (mx * 100).toFixed(1) + '%');
+      card.style.setProperty('--my', (my * 100).toFixed(1) + '%');
+      const v = this.viewing;
+      if (!v || !v.forms || v.forced) return;
+      const at = CardCodes.flipAt[v.tier];
+      const ang = Math.max(Math.abs(rx), Math.abs(ry));
+      this.setForm(ang >= at);
+    };
+    const move = e => {
+      const r = stage.getBoundingClientRect();
+      const mx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const my = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      set((0.5 - my) * 2 * MAX, (mx - 0.5) * 2 * MAX, mx, my);
+    };
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerdown', e => { move(e); });
+    stage.addEventListener('pointerleave', () => set(0, 0, 0.5, 0.5));
+    set(0, 0, 0.5, 0.5);
+  },
+
+  setForm(on) {
+    const v = this.viewing, card = document.getElementById('cgViewCard');
+    if (!v || !card || v.flip === on) return;
+    v.flip = on;
+    card.classList.toggle('is-b', on);
+    const b = document.getElementById('cgFormBtn');
+    if (b && v.forms) b.textContent = `看「${v.forms[on ? 0 : 1]}」`;
+  },
+  toggleForm() {
+    const v = this.viewing;
+    if (!v) return;
+    v.forced = true;
+    this.setForm(!v.flip);
+  },
+
+  closeViewer() {
+    const sub = this.layer && this.layer.querySelector('.cg-sub');
+    this.viewing = null;
+    if (sub) { sub.remove(); const b = this.layer.querySelector('.cg-flip.is-open'); if (b) b.focus(); return; }
+    this.closeLayer();
+  },
+
+  /* ----- 浮層:放在 body 底下,學生端整頁重畫時不會被一起洗掉 ----- */
+  openLayer(html) {
+    this.closeLayer(true);
+    const el = document.createElement('div');
+    el.className = 'cg-layer';
+    el.innerHTML = html;
+    el.addEventListener('click', e => { if (e.target === el) this.closeLayer(); });
+    document.body.appendChild(el);
+    this.layer = el;
+    if (!this._esc) {
+      this._esc = e => {
+        if (e.key !== 'Escape' || !this.layer) return;
+        if (this.viewing) this.closeViewer(); else this.closeLayer();
+      };
+      document.addEventListener('keydown', this._esc);
+    }
+  },
+  closeLayer(quiet) {
+    if (this.layer) { this.layer.remove(); this.layer = null; }
+    this.viewing = null;
+    if (!quiet) {
+      this.result = null;
+      this.redraw();
+      const b = document.querySelector('.cg-draw-btn:not([disabled])');
+      if (b) b.focus();
+    }
+  }
+};
+
+/* ---------- 接進遊戲大廳 ---------- */
+ARC_GAMES.push({
+  id: 'cards', name: '守護獸卡牌收藏', icon: '🃏',
+  /* 伺服器還沒部署(CARDS_API 空的)就不上架;學生模擬裡照樣看得到(示範模式) */
+  get ready() {
+    return !!(typeof CARDS_API === 'string' && CARDS_API)
+      || !!(typeof StudentApp !== 'undefined' && StudentApp.preview);
+  },
+  tags: ['收藏', '抽卡', '圖鑑'],
+  blurb: '每個月一個新卡包,每包 30 張卡加一張隱藏卡。抽卡用可用積分,收集滿一整本圖鑑!',
+  shelfNote: '開啟遊戲大廳的「守護獸卡牌收藏」。抽卡另外用可用積分(單抽、十連的價錢老師可以調)。',
+  cover() {
+    return `<div class="arc-cover is-cards" aria-hidden="true">
+      <span class="cg-fan"><i class="t-SR"></i><i class="t-UR"></i><i class="t-SSR"></i></span>
+    </div>`;
+  },
+  progress() {
+    const n = CardGame.st ? Object.keys(CardGame.owned()).length : null;
+    return n == null ? '每個月都有新卡包' : `已收集 ${n} 種卡`;
+  },
+  open() { StudentApp.arcadeGame = 'cards'; StudentApp.render(); },
+
+  /* 老師端:遊戲設定裡多兩格(單抽、十連的價錢) */
+  settingsHtml(c) {
+    const k = Object.assign({ single: 5, ten: 45 }, c.cards || {});
+    return `<div class="tg-live-row cg-set-row">
+      <span style="flex:1 1 auto; min-width:0;">　└ 抽卡價錢</span>
+      <label for="cgSingle">單抽</label>
+      <input type="number" id="cgSingle" class="rule-editor-input" style="width:80px;" min="1" max="1000"
+             value="${Number(k.single) || 5}" onchange="applyArcadeSettings()" />
+      <label for="cgTen">十連</label>
+      <input type="number" id="cgTen" class="rule-editor-input" style="width:80px;" min="1" max="10000"
+             value="${Number(k.ten) || 45}" onchange="applyArcadeSettings()" />
+      <span>點</span>
+    </div>`;
+  },
+  applySettings(next) {
+    const a = document.getElementById('cgSingle'), b = document.getElementById('cgTen');
+    if (!a || !b) return;
+    const clamp = (v, hi, d) => Math.max(1, Math.min(hi, parseInt(v, 10) || d));
+    next.cards = { single: clamp(a.value, 1000, 5), ten: clamp(b.value, 10000, 45) };
+  }
+});
+
+(function hookStudentApp() {
+  const A = StudentApp;
+  const tab = A.renderArcadeTab;
+  A.renderArcadeTab = function () {
+    if (this.arcadeGame === 'cards' && this.student && this.gameOwned('cards')
+        && !(this.gameOff && this.gameOff('cards'))) {
+      setTimeout(() => CardGame.hydrate(document.querySelector('.cg-app')), 0);
+      return CardGame.html();
+    }
+    return tab.call(this);
+  };
+  /* 卡牌花掉、老師還沒入帳的點數,商店與遊戲大廳也要當成已經花掉 */
+  const cost = A.pendingCost;
+  A.pendingCost = function (cur) {
+    const v = cost.call(this, cur);
+    return cur === 'star' ? v : v + CardGame.unsyncedSpend();
+  };
+})();

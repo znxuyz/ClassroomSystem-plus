@@ -55,8 +55,9 @@ const ArcadeShop = {
       }
       Object.assign(it, {
         name: g.name, icon: g.icon || '🎮', price: this.price(cfg, g.id),
-        description: `開啟遊戲大廳的「${g.name}」。開了之後隨時都可以玩;遊戲結果不會影響積分。`,
-        active: !!cfg.enabled
+        description: g.shelfNote || `開啟遊戲大廳的「${g.name}」。開了之後隨時都可以玩;遊戲結果不會影響積分。`,
+        /* 預設關著的遊戲(卡牌收藏)要老師在功能開關打開才上架 */
+        active: !!cfg.enabled && !(ARCADE_DEFAULT_OFF.includes(g.id) && !(cfg.off && cfg.off[g.id] === false))
       });
     });
   }
@@ -88,7 +89,7 @@ function renderArcadeSettings() {
           <input type="number" id="arcPrice-${g.id}" data-game="${g.id}" class="rule-editor-input arc-price-input" style="width:90px;"
                  value="${ArcadeShop.price(c, g.id)}" min="0" max="9999" onchange="applyArcadeSettings()" />
           <label for="arcPrice-${g.id}">點(0 = 免費)${c.enabled ? ` · ${owners(g)} 位已開啟` : ''}</label>
-        </div>`).join('')}
+        </div>${g.settingsHtml ? g.settingsHtml(c) : ''}`).join('')}
     </div>
     <div class="quiz-mode-hint">
       只影響<strong>這一個班</strong>,其他班看不到 —— 可以先在自己的測試班試玩。
@@ -106,6 +107,7 @@ function applyArcadeSettings() {
     prices[el.dataset.game] = Math.max(0, Math.min(9999, parseInt(el.value, 10) || 0));
   });
   state.arcade = { ...ARCADE_DEFAULTS, ...(state.arcade || {}), enabled, prices };
+  ARC_GAMES.forEach(g => { if (g.ready && g.applySettings) g.applySettings(state.arcade); });
   ArcadeShop.syncShelf(state.arcade);
   save();
   renderArcadeSettings();
@@ -215,7 +217,7 @@ const ArcHub = {
       <section class="arc-hub">
         <header class="arc-hub-head">
           <h2>遊戲大廳</h2>
-          <p>選一個遊戲開始玩。每個遊戲用積分分開開啟,開了之後隨時都能玩;遊戲的結果不會影響積分與守護獸。</p>
+          <p>選一個遊戲開始玩。每個遊戲用積分分開開啟,開了之後隨時都能玩;遊戲的結果不會影響積分與守護獸(卡牌收藏的抽卡會用到可用積分)。</p>
           ${app.preview && anyLocked ? `<button class="btn btn-ghost" onclick="StudentApp.arcadeTry = true; StudentApp.render()"
               title="只在學生模擬裡出現,學生看不到">老師試玩(預覽限定)</button>` : ''}
         </header>

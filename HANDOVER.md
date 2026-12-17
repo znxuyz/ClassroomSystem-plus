@@ -19,7 +19,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomManagementSystem2.0/`
 - repo:`znxuyz/ClassroomManagementSystem2.0`(舊名 `znxuyz/class`,GitHub 會轉址)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261216e`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217a`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -35,6 +35,10 @@
 - `CARDS_API`(`js/01-constants.js`)空著時入帳不跑;部署後填上 workers.dev 的網址。
 - 卡包要列進 `wrangler.toml` 的 `READY_PACKS` 才會開。
 - 測試:`cd cards-worker && npm test`(Miniflare,假的 Google 登入與 Firestore)、`tests/53-card-sync.mjs`。
+- 學生端畫面:`js/arcade/09-cards.js`(抽卡、圖鑑、看卡;學生模擬裡是示範模式 `CardDemo`)、`css/cards.css`,
+  測試 `tests/54-cards-ui.mjs`。**卡牌收藏預設關著**(`ARCADE_DEFAULT_OFF`),功能開關打開才會
+  `arcade.off.cards = false`,伺服器也只認這個值。
+- 卡圖放私人倉庫,範本在 `docs/卡牌收藏/卡圖倉庫範本/`。
 
 ## 1.1.3 功能開關(2026-12-16)
 

@@ -278,6 +278,10 @@ const ATTENDANCE_AWARD_DEFAULTS = { present: 1, late: 0 };
    空的時候卡牌收藏的點數入帳不會跑。 */
 const CARDS_API = '';
 
+/* 預設關著的遊戲:老師在「功能開關」打開之前,學生看到的是維護中、也買不到。
+   (state.arcade.off[id] === false 才算打開) */
+const ARCADE_DEFAULT_OFF = ['cards'];
+
 const ARCADE_DEFAULTS = { enabled: false, price: 100, prices: {} };
 
 /* 功能開關(設定 → 功能開關)。off 裡面寫 true 的就是「維護中」:

@@ -45,7 +45,7 @@ function resetFs() {
     'rosterIndex/other@school.tw': { classes: { c601: { studentId: 's2' } } },
     'classes/c601': { teacherUid: 'teacher-uid' },
     'classes/c601/public/roster': {
-      arcade: { enabled: true, price: 100, prices: { cards: 0 }, off: {}, cards: { single: 5, ten: 45 } },
+      arcade: { enabled: true, price: 100, prices: { cards: 0 }, off: { cards: false }, cards: { single: 5, ten: 45 } },
       students: [{ id: 's1', name: '小明' }, { id: 's2', name: '小華' }]
     },
     'classes/c601/mine/s1': { currentPoints: 100, cardSeq: 0, inventory: [] },
@@ -192,11 +192,14 @@ test('等老師處理的兌換會先從可用積分扣掉', async () => {
 
 test('維護中、還沒開啟都不能抽', async () => {
   resetFs();
+  fsDocs['classes/c601/public/roster'].arcade.off = {};          // 老師還沒在功能開關打開(預設關)
+  const tok0 = await token('kid-uid', 'kid@school.tw');
+  assert.equal((await call('POST', '/v1/draw', tok0, { classId: 'c601', pack: 'Y1-01', count: 1 })).body.error, 'maintenance');
   const tok = await token('kid-uid', 'kid@school.tw');
   fsDocs['classes/c601/public/roster'].arcade.off = { cards: true };
   let r = await call('POST', '/v1/draw', tok, { classId: 'c601', pack: 'Y1-01', count: 1 });
   assert.equal(r.body.error, 'maintenance');
-  fsDocs['classes/c601/public/roster'].arcade.off = {};
+  fsDocs['classes/c601/public/roster'].arcade.off = { cards: false };
   fsDocs['classes/c601/public/roster'].arcade.prices = { cards: 80 };
   r = await call('POST', '/v1/draw', tok, { classId: 'c601', pack: 'Y1-01', count: 1 });
   assert.equal(r.body.error, 'locked');

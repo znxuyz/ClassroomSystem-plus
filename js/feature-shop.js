@@ -388,6 +388,8 @@ const PurchaseWatch = {
 
     this.processing = true;
     try {
+      /* 先把卡牌收藏花掉的點數入帳,才不會讓同一份點數在商店再花一次 */
+      if (typeof CardSync !== 'undefined' && CardSync.enabled()) await CardSync.run();
       // 依送出時間處理,先按的人先扣,庫存只剩一份時才公平
       pending.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 

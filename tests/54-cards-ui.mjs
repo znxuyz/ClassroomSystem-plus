@@ -1,0 +1,194 @@
+/* ============================================
+   遊戲大廳 · 守護獸卡牌收藏(學生端畫面,js/arcade/09-cards.js)
+   ────────────────────────────────────────────
+   學生模擬裡用示範伺服器(CardDemo)跑:
+   1. 遊戲大廳裡有卡牌收藏;開了之後點進去是抽卡頁,看得到卡包、保底、價錢。
+   2. 十連抽:跳出十張背面朝上的卡,全部翻開後有一張史詩以上,點數扣掉。
+   3. 點數不夠時按鈕是灰的,寫「還差 N 點」。
+   4. 圖鑑:31 格(30 + 隱藏),沒有的卡是暗的,隱藏卡沒抽到是問號。
+   5. 看卡:傳說轉一點點就換成第二型態;按鈕也能切換;Esc 關掉。
+   6. 卡牌花掉、老師還沒入帳的點數,商店顯示的可用積分也要扣掉。
+   7. 老師端遊戲設定:單抽、十連的價錢存進 arcade.cards。
+   8. 三種寬度都沒有水平捲動。
+============================================ */
+import { loadPlaywright, openApp, prepare, report } from './lib.mjs';
+
+const chromium = await loadPlaywright();
+const { page, errors, close } = await openApp(chromium, { width: 1440, height: 1000 });
+await prepare(page);
+
+const lines = [];
+const ok = (n, c, e) => lines.push((c ? '✓ ' : '✗ ') + n + (e ? ' — ' + e : ''));
+
+await page.evaluate(() => {
+  window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
+  state.arcade = { enabled: true, price: 100, prices: { cards: 0 }, off: {}, cards: { single: 5, ten: 45 } };
+  state.students[0].currentPoints = 120;
+  showApp();
+  StudentPreview.studentId = state.students[0].id;
+  navGoItem('preview', 'preview', '');
+});
+await page.waitForTimeout(2600);
+const frame = () => page.frames().find(f => f !== page.mainFrame());
+await page.evaluate(() => StudentPreview.setDevice('desktop'));
+await page.waitForTimeout(1200);
+
+const hub = await frame().evaluate(async () => {
+  StudentApp.dockOpen = StudentApp.groupOf('arcade');
+  StudentApp.setTab('arcade');
+  await new Promise(r => setTimeout(r, 600));
+  return [...document.querySelectorAll('.arc-game-title')].map(e => e.textContent);
+});
+ok('遊戲大廳裡有卡牌收藏', hub.includes('守護獸卡牌收藏'), hub.join(' / '));
+const maint = await frame().evaluate(() => [...document.querySelectorAll('.arc-game.is-maint .arc-game-title')].map(e => e.textContent));
+ok('預設是關著的(老師還沒在功能開關打開 → 維護中)', maint.includes('守護獸卡牌收藏'), maint.join(' / '));
+const shelf = await page.evaluate(() => {
+  /* 老師端:伺服器網址填了才會上架(測試裡沒有網址,這裡當成填了) */
+  Object.defineProperty(ARC_GAMES.find(x => x.id === 'cards'), 'ready', { get: () => true, configurable: true });
+  ArcadeShop.syncShelf(state.arcade);
+  const before = (state.shopItems.find(i => i.id === 'arcade_game_cards') || {}).active;
+  applyFeatureGame('cards', true);
+  const after = (state.shopItems.find(i => i.id === 'arcade_game_cards') || {}).active;
+  StudentPreview.push();
+  return { before: !!before, after: !!after, off: JSON.stringify(state.arcade.off) };
+});
+ok('關著的時候兌換品不上架,打開才上架', !shelf.before && shelf.after && shelf.off === '{"cards":false}', JSON.stringify(shelf));
+await page.waitForTimeout(1500);
+await frame().evaluate(async () => {
+  StudentApp.dockOpen = StudentApp.groupOf('arcade'); StudentApp.setTab('arcade');
+  await new Promise(r => setTimeout(r, 400));
+});
+
+const d = await frame().evaluate(async () => {
+  ArcHub.open('cards');
+  await new Promise(r => setTimeout(r, 400));
+  return {
+    title: (document.querySelector('.cg-title') || {}).textContent,
+    packs: document.querySelectorAll('.cg-pack').length,
+    pity: document.querySelectorAll('.cg-pity-row').length,
+    btns: [...document.querySelectorAll('.cg-draw-btn')].map(b => b.textContent.replace(/\s+/g, ' ').trim()),
+    bal: (document.querySelector('.cg-balance strong') || {}).textContent
+  };
+});
+ok('點進去是抽卡頁', d.title === '守護獸卡牌收藏', d.title);
+ok('看得到開著的卡包與三條保底', d.packs === 3 && d.pity === 3, JSON.stringify(d));
+ok('單抽 5 點、十連 45 點', d.btns[0].includes('5 點') && d.btns[1].includes('45 點'), d.btns.join(' | '));
+ok('顯示可用積分', d.bal === '120', d.bal);
+
+const r = await frame().evaluate(async () => {
+  document.querySelectorAll('.cg-draw-btn')[1].click();
+  await new Promise(r => setTimeout(r, 300));
+  const n = document.querySelectorAll('.cg-layer .cg-flip').length;
+  const closed = document.querySelectorAll('.cg-layer .cg-flip:not(.is-open)').length;
+  document.getElementById('cgFlipAll').click();
+  await new Promise(r => setTimeout(r, 1500));
+  const open = document.querySelectorAll('.cg-layer .cg-flip.is-open').length;
+  const tiers = [...document.querySelectorAll('.cg-layer .cg-flip')].map(b => [...b.classList].find(c => c.startsWith('t-')));
+  const news = document.querySelectorAll('.cg-layer .cg-new').length;
+  document.querySelector('.cg-result-foot .btn-accent').click();
+  await new Promise(r => setTimeout(r, 200));
+  return { n, closed, open, tiers, news, layer: !!document.querySelector('.cg-layer'),
+    bal: document.querySelector('.cg-balance strong').textContent };
+});
+ok('十連抽:跳出十張背面朝上的卡', r.n === 10 && r.closed === 10, JSON.stringify(r));
+ok('全部翻開', r.open === 10);
+ok('十連一定有史詩以上', r.tiers.some(t => ['t-SR', 't-SSR', 't-UR'].includes(t)), r.tiers.join(','));
+ok('第一次抽到的卡標 NEW', r.news >= 1, String(r.news));
+ok('收進卡冊後浮層關掉、點數扣 45', !r.layer && r.bal === '75', r.bal);
+
+const poor = await frame().evaluate(async () => {
+  CardDemo.spent = 118;   // 剩 2 點
+  await CardGame.load(true);
+  return [...document.querySelectorAll('.cg-draw-btn')].map(b => ({ dis: b.disabled, t: b.textContent.replace(/\s+/g, ' ').trim() }));
+});
+ok('點數不夠:按鈕是灰的,寫還差幾點', poor.every(b => b.dis) && poor[0].t.includes('還差 3 點'), JSON.stringify(poor));
+
+const book = await frame().evaluate(async () => {
+  CardDemo.owned = { 'Y1-03-027': 2, 'Y1-03-001': 1 };
+  await CardGame.load(true);
+  CardGame.bookPack = 'Y1-03';
+  CardGame.setView('book');
+  await new Promise(r => setTimeout(r, 300));
+  return {
+    slots: document.querySelectorAll('.cg-book-grid > *').length,
+    owned: document.querySelectorAll('.cg-book-grid .cg-slot:not(.is-empty)').length,
+    missing: document.querySelectorAll('.cg-book-grid .cg-card.is-missing').length,
+    q: !!document.querySelector('.cg-book-grid .cg-card-q'),
+    ring: (document.querySelector('.cg-ring') || {}).getAttribute && document.querySelector('.cg-ring').getAttribute('aria-label'),
+    count: (document.querySelector('.cg-card-count') || {}).textContent
+  };
+});
+ok('圖鑑 31 格:30 張 + 隱藏卡', book.slots === 31, String(book.slots));
+ok('有的卡可以點、沒有的是暗的', book.owned === 2 && book.missing === 29, JSON.stringify(book));
+ok('隱藏卡沒抽到是問號', book.q);
+ok('收集進度 2 / 30', book.ring === '已收集 2 / 30', book.ring);
+ok('重複的卡寫張數', book.count === '×2', book.count);
+
+const v = await frame().evaluate(async () => {
+  CardGame.view3d('Y1-03-027');
+  await new Promise(r => setTimeout(r, 200));
+  const stage = document.getElementById('cgStage'), card = document.getElementById('cgViewCard');
+  const rc = stage.getBoundingClientRect();
+  const ev = (x, y) => stage.dispatchEvent(new PointerEvent('pointermove', { clientX: rc.left + rc.width * x, clientY: rc.top + rc.height * y, bubbles: true }));
+  ev(0.5, 0.5); const flat = card.classList.contains('is-b');
+  ev(0.6, 0.5); const tilted = card.classList.contains('is-b');     // 約 6 度
+  ev(0.5, 0.5); const back = card.classList.contains('is-b');
+  const hint = (document.querySelector('.cg-view-hint') || {}).textContent;
+  document.getElementById('cgFormBtn').click();
+  const forced = card.classList.contains('is-b');
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  await new Promise(r => setTimeout(r, 100));
+  return { flat, tilted, back, forced, hint, gone: !document.querySelector('.cg-layer') };
+});
+ok('傳說:平放是第一型態,稍微傾斜就換成第二型態', !v.flat && v.tilted && !v.back, JSON.stringify(v));
+ok('說明寫出第二型態的名字', /動作後/.test(v.hint || ''), v.hint);
+ok('按鈕也能切換(不能用滑鼠的也看得到)', v.forced);
+ok('Esc 關掉', v.gone);
+
+const shop = await frame().evaluate(() => {
+  CardGame.st.demo = false;
+  CardGame.st.cardSeq = Number(StudentApp.student.cardSeq) || 0;
+  CardGame.st.unsynced = -30;
+  const a = StudentApp.pendingCost('point');
+  CardGame.st.cardSeq += 1;          // 老師入帳了:不能再扣一次
+  const b = StudentApp.pendingCost('point');
+  CardGame.st.demo = true;
+  return [a, b];
+});
+ok('還沒入帳的卡牌花費算進商店的待扣點數', shop[0] === 30, String(shop[0]));
+ok('老師入帳之後就不再重複扣', shop[1] === 0, String(shop[1]));
+
+/* 三種寬度 */
+const widths = {};
+for (const w of [390, 1024, 1440]) {
+  await page.setViewportSize({ width: w, height: 900 });
+  await page.evaluate(() => StudentPreview.setDevice && StudentPreview.setDevice('desktop'));
+  await page.waitForTimeout(300);
+  widths[w] = await frame().evaluate(async () => {
+    const res = {};
+    for (const v of ['draw', 'book']) {
+      CardGame.setView(v);
+      await new Promise(r => setTimeout(r, 150));
+      res[v] = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    }
+    return res;
+  });
+}
+ok('沒有水平捲動(390 / 1024 / 1440)', Object.values(widths).every(x => x.draw <= 1 && x.book <= 1), JSON.stringify(widths));
+
+/* 老師端:抽卡價錢 */
+await page.setViewportSize({ width: 1440, height: 1000 });
+const set = await page.evaluate(() => {
+  let box = document.getElementById('arcadeBoard');
+  if (!box) { box = document.createElement('div'); box.id = 'arcadeBoard'; document.body.appendChild(box); }
+  renderArcadeSettings();
+  const a = document.getElementById('cgSingle'), b = document.getElementById('cgTen');
+  if (!a) return null;
+  a.value = '6'; b.value = '50';
+  applyArcadeSettings();
+  return JSON.stringify(state.arcade.cards);
+});
+ok('老師端遊戲設定:單抽、十連的價錢存進 arcade.cards', set === '{"single":6,"ten":50}', set);
+
+await close();
+process.exit(report('卡牌收藏畫面', lines, errors) ? 0 : 1);

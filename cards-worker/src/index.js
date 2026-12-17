@@ -98,7 +98,8 @@ async function firestoreSide(user, me) {
 /* 卡牌收藏在這個班開了沒、這位學生開啟了沒、抽卡多少錢 */
 function cardCfg(fs) {
   const a = fs.roster.arcade || {};
-  const open = !!a.enabled && !(a.off && a.off[CARD_GAME]);
+  /* 卡牌收藏預設關著:老師在功能開關打開之後 off.cards 才會是 false */
+  const open = !!a.enabled && !!a.off && a.off[CARD_GAME] === false;
   const raw = a.prices && a.prices[CARD_GAME] != null ? a.prices[CARD_GAME] : (a.price != null ? a.price : 100);
   const unlockPrice = Math.max(0, Number(raw) || 0);
   const inv = fs.mine.inventory || [];
@@ -143,6 +144,10 @@ async function state(req, env, ctx) {
   return {
     student: { id: me.sid },
     balance: balanceOf(fs, led),
+    /* 還沒被老師入帳的加扣點，與這是對著哪一個 cardSeq 算的 ——
+       學生端拿來把商店、遊戲大廳顯示的可用積分一起扣掉 */
+    unsynced: led.unsynced,
+    cardSeq: Number(fs.mine.cardSeq) || 0,
     cfg: cardCfg(fs),
     packs: packsNow(env, Date.now()),
     owned: owned.results,
