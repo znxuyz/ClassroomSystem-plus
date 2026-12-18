@@ -95,7 +95,7 @@ const ArcFx = {
       onHit: e => {
         const wasSlow = e.st.slow && e.st.slow.t > 0;
         G.status(e, 'slow', 2, 0.3);
-        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.6); }
+        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.4); }
       } });
   },
   curse(G, c) {
@@ -380,30 +380,30 @@ const ArcRelicFx = {
     onLethal(G, R) {
       if (R.st.used) return;
       R.st.used = true;
-      G.p.hp = 1; G.p.invuln = 2;
+      G.p.hp = 1; G.p.invuln = 3;
       G.shock(G.p.x, G.p.z, 3, 0xffffff);
       ArcUI.toast('破曉生命石碎了 —— 保住一命');
     }
   },
   turtle: {
-    init(G, R) { R.mod = { Armor: 2 }; },
+    init(G, R) { R.mod = { Armor: 3 }; },
     onHurt(G, R, amt, from) {
       if (!from || from.x == null) return;
-      arcRelicShot(G, { ang: arcAngTo(G, from), dmg: 8, color: 0x7ac08a });
+      arcRelicShot(G, { ang: arcAngTo(G, from), dmg: 12, color: 0x7ac08a });
     }
   },
   eclipse: {
-    onKill(G, R) { if (++R.st.n >= 8) { R.st.n = 0; R.st.ready = true; } },
+    onKill(G, R) { if (++R.st.n >= 6) { R.st.n = 0; R.st.ready = true; } },
     init(G, R) { R.st.n = 0; },
     onCast(G, R, c) {
       if (!R.st.ready) return;
       R.st.ready = false;
-      arcRelicShot(G, { ang: c.aim, dmg: 18, elem: 'dark', color: ARC_ELEM_COLOR.dark, homing: true, size: 0.8 });
+      arcRelicShot(G, { ang: c.aim, dmg: 26, elem: 'dark', color: ARC_ELEM_COLOR.dark, homing: true, size: 0.8 });
     }
   },
   echoFlute: {
     onCast(G, R, c) {
-      const dmg = Math.max(4, Math.round((c.def.dmg || 20) * 0.35));
+      const dmg = Math.max(4, Math.round((c.def.dmg || 20) * 0.5));
       G.later.push({ t: 0.6, fn: () => arcRelicShot(G, { ang: c.aim, dmg, color: 0xe0e0ff, pierce: 2 }) });
     }
   },
@@ -421,9 +421,9 @@ const ArcRelicFx = {
     tick(G, R, dt) { R.st.cd -= dt; },
     onBullet(G, R) {
       if (R.st.cd > 0) return false;
-      R.st.cd = 12;
+      R.st.cd = 9;
       const t = arcNear(G, G.p.x, G.p.z);
-      if (t) arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 12, color: 0xffc070, homing: t });
+      if (t) arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 18, color: 0xffc070, homing: t });
       G.puff(G.p.x, G.p.z, 0xffc070, 1.4);
       return true;
     }
@@ -431,22 +431,22 @@ const ArcRelicFx = {
   quiver: {
     init(G, R) { R.st.n = 0; },
     onCast(G, R, c) {
-      if (++R.st.n < 4) return;
+      if (++R.st.n < 3) return;
       R.st.n = 0;
       const ts = G.enemies.filter(e => e.spawn <= 0).sort((a, b) =>
         Math.hypot(a.x - G.p.x, a.z - G.p.z) - Math.hypot(b.x - G.p.x, b.z - G.p.z)).slice(0, 3);
       for (let i = 0; i < 3; i++) {
         const t = ts[i % Math.max(1, ts.length)];
-        G.later.push({ t: i * 0.08, fn: () => arcRelicShot(G, { ang: t ? arcAngTo(G, t) : c.aim, dmg: 10, color: 0xfff0b0, homing: t || true, speed: 15 }) });
+        G.later.push({ t: i * 0.08, fn: () => arcRelicShot(G, { ang: t ? arcAngTo(G, t) : c.aim, dmg: 12, color: 0xfff0b0, homing: t || true, speed: 15 }) });
       }
     }
   },
   bell: {
-    init(G, R) { R.st.t = 10; },
+    init(G, R) { R.st.t = 8; },
     tick(G, R, dt) {
       if ((R.st.t -= dt) > 0) return;
-      R.st.t = 10;
-      G.aoe(G.p.x, G.p.z, 2, 10, { src: 'relic', color: 0xd0a060, onHit: e => {
+      R.st.t = 8;
+      G.aoe(G.p.x, G.p.z, 2, 16, { src: 'relic', color: 0xd0a060, onHit: e => {
         if (!e.boss) { e.windup = false; e.winding = 0; e.cd = Math.max(e.cd, 1); G.status(e, 'stun', 0.3); }
       } });
     }
@@ -454,7 +454,7 @@ const ArcRelicFx = {
   mask: {
     tick(G, R) {
       if (G.p.moving) { if (R.st.on) { R.st.on = false; G._maskCrit = false; } return; }
-      if (G.p.still >= 1.2 && !R.st.on) { R.st.on = true; G._maskCrit = true; G.puff(G.p.x, G.p.z, 0x8080a0, 1); }
+      if (G.p.still >= 0.8 && !R.st.on) { R.st.on = true; G._maskCrit = true; G.puff(G.p.x, G.p.z, 0x8080a0, 1); }
       if (R.st.on && !G._maskCrit) R.st.on = false;
     },
     onHurt(G, R) { R.st.on = false; G._maskCrit = false; G.p.still = 0; }
@@ -465,7 +465,7 @@ const ArcRelicFx = {
       const t = G.nearest(e.x, e.z, 4, o => o !== e);
       if (!t) return;
       G.bolt(e.x, e.z, t.x, t.z, ARC_ELEM_COLOR.thunder);
-      G.damage(t, 12, { elem: 'thunder', src: 'relic', noCrit: true });
+      G.damage(t, 22, { elem: 'thunder', src: 'relic', noCrit: true });
     }
   },
   mirror: {
@@ -473,22 +473,22 @@ const ArcRelicFx = {
     tick(G, R, dt) {
       if (R.st.m && !R.st.m.dead) return;
       if ((R.st.t -= dt) > 0) return;
-      R.st.t = 7;
+      R.st.t = 5;
       R.st.m = G.orbitAdd({ rad: 1.1, speed: 2.5, life: 999, blocks: true, color: 0xd0e8ff, size: 0.8,
         onBlock: b => {
           const back = Math.atan2(-b.vx, -b.vz);
-          arcRelicShot(G, { x: b.x, z: b.z, ang: back, dmg: 15, color: 0xd0e8ff });
+          arcRelicShot(G, { x: b.x, z: b.z, ang: back, dmg: 24, color: 0xd0e8ff });
         } });
     }
   },
   frostCompass: {
-    init(G, R) { R.st.t = 6; },
+    init(G, R) { R.st.t = 5; },
     tick(G, R, dt) {
       if ((R.st.t -= dt) > 0) return;
-      R.st.t = 6;
+      R.st.t = 5;
       const t = arcNear(G, G.p.x, G.p.z);
       if (!t) return;
-      G.status(t, 'freeze', 1);
+      G.status(t, 'freeze', 1.5);
       G.puff(t.x, t.z, ARC_ELEM_COLOR.ice, 1.6);
     }
   },
@@ -504,7 +504,7 @@ const ArcRelicFx = {
   warHorn: {
     onFew(G) {
       G.hornUsed = true;
-      G.enemies.slice().forEach(e => G.damage(e, 25, { elem: 'phys', src: 'relic' }));
+      G.enemies.slice().forEach(e => G.damage(e, 45, { elem: 'phys', src: 'relic' }));
       G.shock(G.p.x, G.p.z, 8, 0xffd080);
     }
   },
@@ -513,7 +513,7 @@ const ArcRelicFx = {
       if (i.src !== 'card' || G.p.hp >= G.stat('Max_HP') * 0.5) return;
       if ((R.st.t || -9) > G.time - 0.5) return;
       R.st.t = G.time;
-      G.p.hp = Math.min(G.stat('Max_HP'), G.p.hp + 1);
+      G.p.hp = Math.min(G.stat('Max_HP'), G.p.hp + 2);
     }
   },
   odinEye: {
@@ -637,21 +637,21 @@ const ArcRelicFx = {
       if (!both || (e._clash || -9) > G.time - 3) return;
       e._clash = G.time;
       G.puff(e.x, e.z, 0xff80ff, 2);
-      G.damage(e, 22, { elem: 'true', src: 'relic' });
+      G.damage(e, 40, { elem: 'true', src: 'relic' });
     }
   },
   /* 12/15 改:跟著擊破、超擊破走 */
   stag: {
     onBreak(G, R, e) {
       const x = e.x, z = e.z;
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 5; k++) {
         G.later.push({ t: 0.12 + k * 0.12, fn: () => {
           const near = G.enemies.filter(o => o.spawn <= 0 && o.hp > 0 && Math.hypot(o.x - x, o.z - z) < 4 + o.r);
           const t = near.indexOf(e) >= 0 && k === 0 ? e : (near.length ? near[k % near.length] : null);
           if (!t) return;
           G.bolt(t.x, t.z - 0.01, t.x, t.z, ARC_ELEM_COLOR.thunder);
           G.shock(t.x, t.z, 1, ARC_ELEM_COLOR.thunder);
-          G.damage(t, 16, { elem: 'thunder', src: 'relic', noCrit: true });
+          G.damage(t, 22, { elem: 'thunder', src: 'relic', noCrit: true });
         } });
       }
     }

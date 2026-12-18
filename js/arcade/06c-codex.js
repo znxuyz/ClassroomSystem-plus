@@ -173,11 +173,11 @@ Object.assign(ArcLobby, {
       const text = def.up
         ? lvs.map(lv => `<span class="arc-dex-relic-lv"><b>${'I'.repeat(lv)}</b>${escapeHtml(ArcGame.relicText(def, lv))}</span>`).join('')
         : `<span class="arc-dex-relic-lv">${escapeHtml(ArcGame.relicText(def, 1))}</span>`;
-      return `<article class="arc-dex-relic r${def.up ? 3 : def.rarity}">
+      return `<article class="arc-dex-relic r${arcRelicTier(def, 3)}">
         <span class="arc-dex-relic-pic">${ArcUI.relicIcon(def)}</span>
         <span class="arc-dex-relic-info">
           <strong>${escapeHtml(def.name)}</strong>
-          <small>${def.up ? '可升級 · 銅 → 銀 → 金' : ArcUI.relicMeta(def, 1)}</small>
+          <small>${def.up ? `可升級 · 銅 → 銀 → ${ARC_RARITY[arcRelicTier(def, 3)]}` : ArcUI.relicMeta(def, 1)}</small>
           ${text}
         </span>
       </article>`;

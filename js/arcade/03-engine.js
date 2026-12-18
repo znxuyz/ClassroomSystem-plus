@@ -830,9 +830,9 @@ const ArcGame = {
       if (def.up) {
         if (have && have.lv >= 3) return;
         const lv = have ? have.lv + 1 : 1;
-        cands.push({ id: def.id, lv, w: lv === 1 ? 6 : lv === 2 ? 3 : 1.5 });
+        cands.push({ id: def.id, lv, w: arcRelicTier(def, lv) === 4 ? 0.7 : lv === 1 ? 6 : lv === 2 ? 3 : 1.5 });
       } else if (!have) {
-        cands.push({ id: def.id, lv: 0, w: def.rarity === 1 ? 6 : def.rarity === 2 ? 3.5 : 1.6 });
+        cands.push({ id: def.id, lv: 0, w: [0, 6, 3.5, 1.6, 0.7][def.rarity] || 1.6 });
       }
     });
     const out = [];
@@ -942,7 +942,7 @@ const ArcGame = {
   shopStock() {
     const price = o => {
       const d = ARC_RELICS.find(x => x.id === o.id);
-      return d.up ? [0, 70, 100, 140][o.lv] : [0, 60, 95, 140, 200][d.rarity];
+      return d.up ? (arcRelicTier(d, o.lv) === 4 ? 200 : [0, 70, 100, 140][o.lv]) : [0, 60, 95, 140, 200][d.rarity];
     };
     return this.relicOffer(3).map(o => Object.assign(o, { price: price(o) }));
   },

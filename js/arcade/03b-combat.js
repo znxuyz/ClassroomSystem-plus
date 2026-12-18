@@ -352,7 +352,7 @@ const ArcCombat = {
     }
     const n = (cx.segBy && cx.segBy[o.elem]) || cx.seg.n, total = n + extra;
     /* 正義的天秤:擲到最少段數,這一招每段 +40% */
-    const per = amt / cx.seg.avg * 1.1 * (cx.seg.scales ? 1.4 : 1);
+    const per = amt / cx.seg.avg * 1.1 * (cx.seg.scales ? 1.7 : 1);
     let first = 0;
     for (let i = 0; i < total; i++) {
       const oo = Object.assign({}, o, { seg: true, noCrit: true, crit: false, segCrit: i >= n, noEnergy: i > 0 });
@@ -845,11 +845,11 @@ const ArcCombat = {
     const mode = h.yang > h.yin ? 'thunder' : h.yin > h.yang ? 'ice' : 'holy';
     /* 陰多:爆炸小一點(×0.8),換冰凍、減速 */
     const k = full ? 2 : h.yang === h.yin ? 1.5 : mode === 'ice' ? 0.8 : 1;
-    /* 陽爻燃魂:陽 2 個以上,傷害 +30%、再疊 2 層燃燒 */
+    /* 陽爻燃魂:陽 2 個以上,傷害 +50%、再疊 3 層燃燒 */
     const yangUp = h.yang >= 2 && !!G.ownedRelic('yangSoul');
     /* 陰爻藏鋒:陰 2 個以上,冰凍多 1 秒 */
     const yinUp = h.yin >= 2 && !!G.ownedRelic('yinBlade');
-    const dmg = ARC_HEX_DMG[n] * k * (yangUp ? 1.3 : 1);
+    const dmg = ARC_HEX_DMG[n] * k * (yangUp ? 1.5 : 1);
     if (yangUp) G.relicFired('yangSoul');
     const x = e.x, z = e.z, r = full ? 1.8 : 1.3;
     G.shock(x, z, r, ARC_HIT_COLOR[mode]);
@@ -870,14 +870,14 @@ const ArcCombat = {
       if (fr) G.status(e, 'freeze', fr);
       if (yinUp) G.relicFired('yinBlade');
       if (mode === 'holy') { G.status(e, 'slow', 2, 0.4); G.status(e, 'stun', 0.6); }
-      if (yangUp && e.hp > 0) this.addDot(e, 'burn', 2, ARC_DOT_CAP);
+      if (yangUp && e.hp > 0) this.addDot(e, 'burn', 3, ARC_DOT_CAP);
     }
-    /* 太極回流盤:1 秒後同一隻再震一次(30% 傷害) */
+    /* 太極回流盤:1 秒後同一隻再震一次(60% 傷害) */
     if (G.ownedRelic('taijiFlow')) {
       G.later.push({ t: 1, fn: () => {
         if (e.hp <= 0 || !G.enemies.includes(e)) return;
         G.shock(e.x, e.z, r, 0xa0e0ff);
-        G.damage(e, dmg * 0.3, { elem: mode, src: 'relic', noCrit: true, relic: 'taijiFlow' });
+        G.damage(e, dmg * 0.6, { elem: mode, src: 'relic', noCrit: true, relic: 'taijiFlow' });
       } });
     }
     /* 坤:土牆還在的話,牆那裡再爆一次(一半傷害,打牆邊一圈) */
@@ -902,9 +902,9 @@ const ArcCombat = {
   astroCast(G, cx) {
     if (G.time >= this.heatLock) this.heat = Math.min(100, this.heat + ({ single: 10, combo: 20, ult: 35 }[cx.kind] || 10));
     const h = this.heat;
-    /* 黃道十二宮星盤:熱度 70 以上多 1 次 */
+    /* 黃道十二宮星盤:熱度 70 以上多 2 次 */
     const disk = h >= 70 && !!G.ownedRelic('zodiacDisk');
-    const n = (h >= 100 ? 3 : h >= 70 ? 2 : h >= 40 ? 1 : 0) + (disk ? 1 : 0);
+    const n = (h >= 100 ? 3 : h >= 70 ? 2 : h >= 40 ? 1 : 0) + (disk ? 2 : 0);
     if (disk) G.relicFired('zodiacDisk');
     /* 射手座彗星弓:追加攻擊穿透,打到後面 1 隻 */
     const bow = !!G.ownedRelic('cometBow');

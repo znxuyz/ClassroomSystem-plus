@@ -743,7 +743,7 @@ Object.assign(ArcRelicFx, {
       arcStack(G, e, 'burn', 2);
     }
   },
-  gzSoilJar: { onCast(G, R, c) { if (c.kind === 'single' && c.wx === 'earth') G.addShield(4); } },
+  gzSoilJar: { onCast(G, R, c) { if (c.kind === 'single' && c.wx === 'earth') G.addShield(3); } },
   gzHilt: {
     onCast(G, R, c) {
       if (c.wx !== 'metal') return;
@@ -761,12 +761,12 @@ Object.assign(ArcRelicFx, {
     preCast(G, R) {
       if (!R.st.ready) return;
       R.st.ready = false;
-      G.addBoost({ dmg: 1.3 });
+      G.addBoost({ dmg: 1.45 });
       G.puff(G.p.x, G.p.z, 0xff5a4a, 1.2);
     },
     onCast(G, R) {
       const m = Math.floor((G._gzChain || 0) / 5);
-      if (m > (R.st.m || 0)) { R.st.ready = true; ArcUI.dmgNum(G.p.x, G.p.z, '硃筆:下一張 +30%', false, 'fire', 'info'); }
+      if (m > (R.st.m || 0)) { R.st.ready = true; ArcUI.dmgNum(G.p.x, G.p.z, '硃筆:下一張 +45%', false, 'fire', 'info'); }
       R.st.m = m;
     }
   },
@@ -775,11 +775,11 @@ Object.assign(ArcRelicFx, {
   gzLuopan: {
     onCast(G, R, c) {
       if (GZ_SAN.indexOf(c.def.id) < 0) return;
-      G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 20);
+      G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 35);
       ArcUI.refresh();
     }
   },
-  gzRatPurse: { onPickup(G, R, kind) { if (kind === 'gold' && G.rand() < 0.15) { G.p.gold += 1; ArcUI.refresh(); } } },
+  gzRatPurse: { onPickup(G, R, kind) { if (kind === 'gold' && G.rand() < 0.1) { G.p.gold += 1; ArcUI.refresh(); } } },
   gzYoke: {
     onKnock(G, R, e) { if (G.p.dash && (e._yoke || -9) < G.time - 0.5) { e._yoke = G.time; G.status(e, 'stun', 0.6); } }
   },
@@ -822,7 +822,7 @@ Object.assign(ArcRelicFx, {
       R.st.t = 10;
       const a = arcAngTo(G, t);
       G.lineMark(G.p.x, G.p.z, a, 9, 0.9, GZ_C.fire, 0.4);
-      const v = 30 + 2 * Math.min(25, G._gzChain || 0);
+      const v = 45 + 3 * Math.min(25, G._gzChain || 0);
       arcInLine(G, G.p.x, G.p.z, a, 9, 0.9).forEach(e => G.damage(e, v, { elem: 'fire', src: 'relic' }));
     }
   },
@@ -922,8 +922,8 @@ Object.assign(ArcRelicFx, {
       G.aoe(e.x, e.z, 1.3, 15, { elem: 'ice', src: 'relic', color: ARC_ELEM_COLOR.ice });
     }
   },
-  arGoldLeaf: { onPickup(G, R, kind) { if (kind === 'gold' && G.rand() < 0.1) G.heal(1); } },
-  arRaven: { onHit(G, R, e, i) { if (i.src !== 'relic' && i.elem === 'poison' && e.hp > 0) G.status(e, 'slow', 2, 0.25); } },
+  arGoldLeaf: { onPickup(G, R, kind) { if (kind === 'gold' && G.rand() < 0.07) G.heal(1); } },
+  arRaven: { onHit(G, R, e, i) { if (i.src !== 'relic' && i.elem === 'poison' && e.hp > 0) G.status(e, 'slow', 2, 0.2); } },
   arDove: {
     onRoom(G, R) { if (R.st.floor !== G.floor) { R.st.floor = G.floor; R.st.used = false; } },
     hurtMod(G, R, v) {
@@ -939,19 +939,19 @@ Object.assign(ArcRelicFx, {
     onHurt(G, R) {
       if (R.st.used || G.p.hp <= 0 || G.p.hp >= G.stat('Max_HP') * 0.25) return;
       R.st.used = true;
-      G.aoe(G.p.x, G.p.z, 3, 30, { elem: 'fire', src: 'relic', color: 0xff6030 });
-      G.heal(20);
+      G.aoe(G.p.x, G.p.z, 3, 50, { elem: 'fire', src: 'relic', color: 0xff6030 });
+      G.heal(30);
     }
   },
   arDust: { onGoldDrop(G, R, o) { if (G.rand() < 0.25) o.add(1); } },
   arHomunculus: {
     tick(G, R, dt) {
-      if ((R.st.t = (R.st.t == null ? 8 : R.st.t) - dt) > 0) return;
+      if ((R.st.t = (R.st.t == null ? 6 : R.st.t) - dt) > 0) return;
       const t = arcNear(G, G.p.x, G.p.z, 10);
       if (!t) { R.st.t = 1; return; }
-      R.st.t = 8;
+      R.st.t = 6;
       /* 12/15 改:藥瓶打中再疊 3 層燃燒、中毒或腐蝕(隨機一種) */
-      arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 15, elem: 'poison', color: 0x9be060, homing: true, glyph: '⚗', size: 0.8,
+      arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 24, elem: 'poison', color: 0x9be060, homing: true, glyph: '⚗', size: 0.8,
         onHit: e => arcStack(G, e, G.pick(['burn', 'poison', 'corrode']), 3) });
     }
   },
