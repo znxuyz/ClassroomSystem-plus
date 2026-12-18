@@ -1906,6 +1906,25 @@ body.arc-open { overflow: hidden; }
   font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: .1em;
 }
 
+/* 流派數據鈕(06e-school-stats.js):底色、框線和圖鑑鈕一樣;位置和大小交給下面的 .arc-home-dock-btn。
+   3.10.1 漏了這一段,按鈕沒有 position: absolute,被 3D 場景蓋住,畫面上看不到 */
+.arc-home-stats-btn {
+  position: absolute;
+  display: flex; align-items: center; gap: 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--arc-line);
+  background: rgba(18, 14, 30, 0.78);
+  color: var(--arc-ink);
+  font: inherit; text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast), border-color var(--dur-fast);
+}
+.arc-home-stats-btn:hover { transform: translateY(-2px); background: rgba(60, 48, 96, 0.92); border-color: var(--arc-gold); }
+.arc-home-stats-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-gold); }
+
 /* ───────── 大廳左下角四顆鈕(備戰 / 圖鑑 / 排行榜 / 流派數據):同寬同高一直排(12/18) ─────────
    --dock-i 是由下往上第幾顆;這裡蓋掉上面各自的位置與大小 */
 .arc-home {

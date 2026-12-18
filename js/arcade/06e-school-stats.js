@@ -38,9 +38,12 @@ Object.assign(ArcLobby, {
     return ARC_SCHOOLS.some(s => s.id === id) ? id : 'rune';
   },
 
+  /* 讀哪一班的全校合計。學生模擬(老師端預覽)的存檔不上雲,但這份合計只是讀,
+     老師也讀得到,所以預覽裡一樣讀雲端那份 —— 老師在預覽看到的就是學生看到的 */
   sstatsClass() {
-    const k = ArcMeta._key || {};
-    return k.classId && typeof Cloud !== 'undefined' && Cloud.loadArcadeStatsPub && !StudentApp.preview ? k.classId : null;
+    if (typeof Cloud === 'undefined' || !Cloud.loadArcadeStatsPub || !Cloud.uid) return null;
+    const cid = StudentApp.preview ? (StudentApp.classInfo || {}).classId : (ArcMeta._key || {}).classId;
+    return cid && cid !== 'preview' ? cid : null;
   },
 
   async loadSchoolStats(force) {
