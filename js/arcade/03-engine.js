@@ -895,9 +895,34 @@ const ArcGame = {
     try {
       for (const R of this.relics) {
         const h = ArcRelicFx[R.def.id];
-        if (h && h[hook]) h[hook](this, R, a, b, c);
+        if (!h || !h[hook]) continue;
+        /* 12/18 遺物觸發提示:呼叫前後比一下看得到的狀態,有變就算這件遺物發動了 */
+        const s0 = this.relicSig(hook, a), m0 = this.relicModKey(R);
+        h[hook](this, R, a, b, c);
+        if (this.relicSig(hook, a) !== s0) this.relicFired(R.def.id);
+        else {
+          /* 只改屬性的被動(站在地形裡加速、加護甲):開始生效那一下閃圖示 */
+          const m1 = this.relicModKey(R);
+          if (m1 !== m0 && /[1-9]/.test(m1)) this.relicFired(R.def.id, true);
+        }
       }
     } finally { this._inRelic = was; }
+  },
+
+  /* 遺物有沒有真的做事:血、盾、能量、金幣、增益、地形、子彈、延遲動作、遺物打出的傷害與控制 */
+  relicSig(hook, a) {
+    const p = this.p;
+    return [p.hp, p.shield, p.energy, p.gold, p.buffs.length, this.zones.length, this.bullets.length,
+      this.later.length, this.orbit.length, this.decoys.length, this.pickups.length, this._relicAct || 0,
+      hook === 'onDraw' && a ? a.id : ''].join('|');
+  },
+  relicModKey(R) {
+    const m = R.mod;
+    return m ? Object.keys(m).filter(k => m[k]).map(k => k + m[k]).join(',') : '';
+  },
+  /* 通知畫面:遺物圖示閃一下、角色頭上飄遺物名字(quiet = 只閃圖示,給每一下都在加成的被動) */
+  relicFired(id, quiet) {
+    if (typeof ArcUI !== 'undefined' && ArcUI.relicPing) ArcUI.relicPing(this, id, quiet);
   },
 
   /* 施法加成(遺物在 preCast 裡加):這一次施法 0.8 秒內的傷害/範圍/地形時間倍率。
@@ -907,6 +932,7 @@ const ArcGame = {
     ['dmg', 'range', 'dur'].forEach(k => { if (o[k]) b[k] *= o[k]; });
     b.until = this.time + 0.8;
     this.boost = b;
+    if (this._inRelic) this._relicAct = (this._relicAct || 0) + 1;
   },
   boostK(k) { return this.boost && this.time < this.boost.until ? this.boost[k] : 1; },
 
@@ -1689,6 +1715,7 @@ const ArcGame = {
     const hard = kind === 'freeze' || kind === 'stun' || kind === 'charm' || kind === 'turn';
     /* 控制抗性(03b-combat.js):每被控一次更難控,滿了免疫 4 秒 */
     if (hard && typeof ArcCombat !== 'undefined') { dur = ArcCombat.ccDur(this, e, dur); if (dur <= 0) return; }
+    if (this._inRelic) this._relicAct = (this._relicAct || 0) + 1;
     if (e.boss && hard) { kind = 'slow'; p = 0.35; dur *= 0.6; }
     const t = dur * (hard || kind === 'slow' ? this.stat('CC_Duration_Multiplier') : 1);
     const cur = e.st[kind];
@@ -1727,13 +1754,19 @@ const ArcGame = {
     if (CB) v = CB.mul(this, e, v, o);
     for (const R of this.relics) {
       const h = ArcRelicFx[R.def.id];
-      if (h && h.dmgMod && o.src !== 'relic') v = h.dmgMod(this, R, v, e, o);
+      if (h && h.dmgMod && o.src !== 'relic') {
+        const v0 = v;
+        v = h.dmgMod(this, R, v, e, o);
+        if (v !== v0) this.relicFired(R.def.id, true);
+      }
     }
     if (o.elem === 'phys' && e.armor) v = Math.max(1, v - e.armor);
     if (CB) v = CB.absorb(this, e, v, o);
     v = Math.max(o._absorbed ? 0 : 1, Math.round(v));
     e.hp -= v;
     e.flash = 0.12;
+    if (this._inRelic || o.src === 'relic') this._relicAct = (this._relicAct || 0) + 1;
+    if (typeof o.relic === 'string') this.relicFired(o.relic);
     ArcUI.dmgNum(e.x, e.z, v, crit || !!o.segCrit, o.elem, o._tag);
     /* 塔羅爆擊多打的那一段(segCrit)不乘爆傷,但對遺物來說也算爆擊 */
     const info = { amt: v, crit: crit || !!o.segCrit, elem: o.elem, src: o.src || 'card', card: o.card };
@@ -1845,7 +1878,11 @@ const ArcGame = {
   emitHurtMod(v) {
     for (const R of this.relics) {
       const h = ArcRelicFx[R.def.id];
-      if (h && h.hurtMod) v = h.hurtMod(this, R, v);
+      if (h && h.hurtMod) {
+        const v0 = v;
+        v = h.hurtMod(this, R, v);
+        if (v !== v0) this.relicFired(R.def.id);
+      }
     }
     return v;
   },
@@ -2228,7 +2265,7 @@ const ArcGame = {
   dropGold(x, z, n) {
     let k = n;
     if (this.zones.some(zz => zz.wealth)) k *= 2;
-    this.emit('onGoldDrop', { n: k, add: m => { k += m; } });
+    this.emit('onGoldDrop', { n: k, add: m => { k += m; this._relicAct = (this._relicAct || 0) + 1; } });
     for (let i = 0; i < k; i++) this.pickup(x, z, 'gold', 1);
   },
 

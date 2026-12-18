@@ -19,7 +19,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261217k`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261218a`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -83,6 +83,9 @@
   - 六派都能玩:前四派的牌組在 `01b-decks.js`(ARC_DECKS,引擎只認這個),三派效果在 `04b-schools-fx.js`。易經牌庫有重複牌(組合要乾×2+坤),占星把四象卡拆成 12 星座。**表三 290 項遺物全部都做了**(110 件固定 + 60 組可升級 × 3 階 = 170 組,`code` 對回 xlsx):前 71 組在 01/01b、04/04b,補完的 99 組在 `01c-relics.js` + `04c-relics-fx.js`。可升級遺物每階附帶的屬性(表三「屬性字典變數連動」欄)在 `ARC_RELIC_SMOD`,由 `ArcGame.relicStatMod` 套用。遺物 id 不能重複(`Object.assign(ArcRelicFx, …)` 會蓋掉前面同名的效果)。
   - 第五、六派:天干地支(`ganzhi`)、煉金術(`alchemy`),資料在 `01d-decks2.js`(直接掛進 ARC_DECKS、ARC_SCHOOLS),效果在 `04d-schools2-fx.js`。天干地支的「五行相生」在 `gzFlow()`(每張牌的效果開頭呼叫,用 `G._gzLast` 記上一次的五行);煉金術的錫盾(下一招範圍 +30%,`G._tinBoost`)與不死鳥(`p.phoenix`,擋一次致命傷)寫在引擎裡。兩派的專屬遺物(每派 20 固定 + 10 可升級,code `天干地_*`、`煉金術_*`)資料也在 `01d-decks2.js`、效果在 `04d-schools2-fx.js` 最後;天干地支的遺物看 ctx 上的 `wx`(這次的五行)、`prevWx`、`flow`(有沒有相生),由 `gzFlow` 寫入。遺物總數 230 組 / 390 項。
   - 遺物掛勾(`emit`):tick / onRoom / preCast / onCast / onHit / onKill / onHurt(第 3 個參數是 o,有 elem) / onLethal / onDraw(o) / onDash / onPickup / onZone / onZoneEnd / onCC / onShoot / onAoe / onKnock / onDodge / onShieldAbsorb,加上 dmgMod / hurtMod。遺物自己打的傷害一律 `src:'relic'`;`emitCard` 只在不是遺物觸發時才發(防連鎖)。`G.addBoost({dmg,range,dur})` 是「這一次施法」0.8 秒內的倍率。
+  - **遺物發動提示(3.9.3)**:`emit` 在每件遺物的掛勾前後比 `G.relicSig()`(血、盾、能量、金幣、增益、地形、子彈、later、遺物打的傷害/控制次數 `_relicAct`),有變就 `G.relicFired(id)`;只改 `R.mod` 的被動開始生效時、`dmgMod`/`hurtMod` 有改到數字時也會叫(前者與 dmgMod 用 quiet)。寫在別支的遺物(03b 的陽爻燃魂、陰爻藏鋒、無極、黃道星盤、彗星弓、太陽耀斑、獅牙、天秤、倒吊、輪軸、汞瓶、坩堝、銜尾蛇;04p 冰雹核、冰之刻痕、野牛角;04b 離火核、火星徽章;04d 相剋玉環;04c 坎瓶)要自己呼叫 `G.relicFired(id[, quiet])`,傷害帶 `relic:'id'` 也會自動叫。畫面在 `ArcUI.relicPing`(05b):HUD 那格(`data-relic`)加 `.is-fired` 閃一下、頭上飄「✦ 名字」;同一件圖示 0.5 秒、名字 3 秒一次,名字全部合計 0.6 秒一個,quiet 只閃不飄字。HUD 遺物列現在內容有變才重畫(`_relicHtml`),不然閃光會被洗掉。測試 `tests/00d-arcade-relic-ping.mjs`。
+  - **易經陰陽記在怪身上(3.9.3,使用者 12/18 指定)**:打中怪(`ArcCombat.after` → `touchYao`,同一招同一隻只算一次)就在那隻的 `e.hex` 記一爻,陰陽各最多 3(3+3 上限保留),第一爻起 7 秒(`ARC_HEX_TIME`)在牠身上爆、只打牠自己;湊滿三陰三陽 0.25 秒後立刻爆;怪死了卦就散;擊破那隻 +2 秒;巽停住所有倒數。不打傷害的牌(坤牆、巽風、艮、太極)碰到的怪也記爻。`ArcCombat.hexed` 是身上有卦的怪,`hexFocus` 是 HUD 顯示的那隻。測試 `tests/00c-arcade-iching.mjs`。
+  - **施法提示對實際(3.9.3)**:`tools/build-cast-shapes.mjs` 現在會模擬子彈轉向、會動的地形、衝刺落點、地形結束爆炸、延遲動作與 4 秒增益,另有 `['o',半徑,寬]` 繞身環、`['a']` 全場兩種形狀(`05c-aim.js` 會畫)。`node tools/audit-cast-shapes.mjs` 擺一圈不會動的怪真的施放每一招,比對打到的怪和提示範圍,列出不一致的(目前 202 招 0 招)。
   - 深層新怪:霜翼蝠(11 層起)、熔岩蛞蝓(21 層起,留岩漿 hazard)、影刺客(31 層起,瞬移斬)。
   - 修正過的企劃表:`docs/遊戲大廳/基礎設定_修正版.xlsx`。
 - **爬塔(2026-12-12 改版)**:沒有「一局」了。`ArcMeta.data.tower = { floor, save, cp }`:floor 是正在打的那層,save 是最近一波開頭的快照(`ArcGame.snapshot()`:生命、遺物含 st、金幣、流派、run 統計),cp 是第 5 波開頭的存檔點。引擎流程 `beginFloor → (schoolPick) → startWave(1..10) → waveCleared → floorCleared / die → fell`,每波開頭 `opt.onSave` 寫檔;`ArcGame.leave()` 是暫停選單的「先離開」。通關/力竭由 `opt.onFloorEnd` → `ArcMeta.settleFloor` 結算星塵與成就。遺物、金幣、營火加的生命只在一層內有效。流派:`data.schools`(第一個是自選的起始流派)+ 每通關 10 層一張解鎖券(`ArcMeta.tickets()`),每層開頭才能換(`ArcGame.setSchool`)。基礎修練 `ARC_TRAIN` / `data.train`。舊存檔由 `ArcMeta.migrate` 轉成 v2(最深層 = 塔的進度,盧恩當起始流派)。

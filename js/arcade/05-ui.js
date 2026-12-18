@@ -68,6 +68,8 @@ const ArcUI = {
     this.root = r;
     this._modal = null;
     this.nums = [];
+    this._relicHtml = null;
+    this._relicPing = {};
     return r.querySelector('#arcStage');
   },
 
@@ -102,8 +104,10 @@ const ArcUI = {
     this.$('arcGold').innerHTML = `<span>🪙 ${p.gold}</span>${gp ? `<small title="每 50 金幣符文傷害 +3%">符文 +${gp}%</small>` : ''}`;
     this.$('arcBuffs').innerHTML = p.buffs.map(b =>
       `<span class="arc-buff" title="${escapeHtml(b.id)}">${b.icon || '✦'}<i style="width:${Math.max(0, b.t / b.max * 100)}%"></i></span>`).join('');
-    this.$('arcRelics').innerHTML = G.relics.map(R =>
-      `<span class="arc-relic r${R.def.up ? Math.min(3, R.lv) : R.def.rarity}" title="${escapeHtml(R.def.name + (R.def.up ? ' ' + 'I'.repeat(R.lv) : '') + '\n' + G.relicText(R.def, R.lv))}">${this.relicIcon(R.def)}${R.def.up ? `<sub>${'I'.repeat(R.lv)}</sub>` : ''}</span>`).join('');
+    /* 12/18:內容有變才重畫,不然遺物發動時的閃光(relicPing)會被每 0.1 秒的重畫洗掉 */
+    const relicHtml = G.relics.map(R =>
+      `<span class="arc-relic r${R.def.up ? Math.min(3, R.lv) : R.def.rarity}" data-relic="${R.def.id}" title="${escapeHtml(R.def.name + (R.def.up ? ' ' + 'I'.repeat(R.lv) : '') + '\n' + G.relicText(R.def, R.lv))}">${this.relicIcon(R.def)}${R.def.up ? `<sub>${'I'.repeat(R.lv)}</sub>` : ''}</span>`).join('');
+    if (relicHtml !== this._relicHtml) { this.$('arcRelics').innerHTML = relicHtml; this._relicHtml = relicHtml; }
     this._lastRefresh = performance.now();
   },
 
