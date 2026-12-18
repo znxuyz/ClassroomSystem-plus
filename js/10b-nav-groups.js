@@ -59,6 +59,7 @@ const NAV_GROUPS = [
       { name: '班級概況',     view: 'overview',  sub: 'general' },
       { name: '排行榜',       view: 'overview',  sub: 'rank' },
       { name: '徽章總覽',     view: 'overview',  sub: 'badges' },
+      { name: '流派數據',     view: 'overview',  sub: 'arcStats' },
       { name: '學期成長報表', view: 'overview',  sub: 'report' },
       { name: '投影模式',     view: 'projector' },
       { name: '評語生成',     view: 'ai',        sub: 'aiComment' },

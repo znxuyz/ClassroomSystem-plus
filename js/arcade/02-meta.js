@@ -32,6 +32,7 @@ const ArcMeta = {
 
   async load(classId, uid) {
     this._key = { classId, uid };
+    this._boardSig = null;
     let d = null;
     try {
       const raw = localStorage.getItem(this.localKey(classId, uid));
@@ -64,6 +65,8 @@ const ArcMeta = {
     d.schools = (d.schools || []).filter(id => ARC_SCHOOLS.some(s => s.id === id));
     d.train = d.train || {};
     d.schoolFloors = d.schoolFloors || {};
+    /* 流派數據與排行榜的數字(08c-stats.js) */
+    if (typeof ArcStats !== 'undefined') ArcStats.ensure(d);
     return d;
   },
 
@@ -83,7 +86,23 @@ const ArcMeta = {
     if (classId && uid && typeof Cloud !== 'undefined' && Cloud.saveArcade) {
       try { await Cloud.saveArcade(classId, uid, this.data); }
       catch (e) { console.warn('[遊戲大廳] 雲端存檔失敗,這台電腦有留一份:', e.code || e.message); }
+      this.saveBoard();
     }
+  },
+
+  /* 排行榜那一小份(classes/{班}/arcadeBoard/{uid},同班同學讀得到):
+     只有學號和幾個數字,數字沒變就不寫。學號是名冊上的那一個,安全規則會核對 */
+  async saveBoard() {
+    const { classId, uid } = this._key || {};
+    const sid = typeof StudentApp !== 'undefined' && StudentApp.classInfo && StudentApp.classInfo.studentId;
+    if (!classId || !uid || !sid || typeof Cloud === 'undefined' || !Cloud.saveArcadeBoard
+        || typeof ArcStats === 'undefined') return;
+    const b = ArcStats.boardOf(this.data);
+    const sig = JSON.stringify(b);
+    if (!b || sig === this._boardSig) return;
+    this._boardSig = sig;
+    try { await Cloud.saveArcadeBoard(classId, uid, sid, b); }
+    catch (e) { this._boardSig = null; console.warn('[遊戲大廳] 排行榜寫不進去:', e.code || e.message); }
   },
 
   /* ---------- 流派 ----------

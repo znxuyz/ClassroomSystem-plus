@@ -158,6 +158,7 @@ Object.assign(StudentApp, {
         if (ArcLobby.ctrlHelp) ArcLobby.closeCtrlHelp();
         else if (ArcLobby.prep) ArcLobby.closePrep();
         else if (ArcLobby.codex) ArcLobby.closeCodex();
+        else if (ArcLobby.board) ArcLobby.closeBoard();
         else if (ArcLobby.railOpen) ArcLobby.toggleRail();
       };
       document.addEventListener('keydown', this._arcEsc);
@@ -356,6 +357,7 @@ const ArcLobby = {
   openPrep(k) {
     if (!this.prep) { this.schoolView = null; this.talSel = null; }   // 每次打開都從「現在用的」看起
     this.codex = null;
+    this.board = null;
     this.prep = k || this.prep || 'school';
     this.redraw();
   },
@@ -372,7 +374,7 @@ const ArcLobby = {
     const tmp = document.createElement('div');
     tmp.innerHTML = this.pageHtml();
     const pick = (root, sel) => [...root.children].find(el => el.matches(sel));
-    ['.arc-home-head', '.arc-home-prep-btn', '.arc-home-codex-btn'].forEach(sel => {
+    ['.arc-home-head', '.arc-home-prep-btn', '.arc-home-codex-btn', '.arc-home-board-btn'].forEach(sel => {
       const a = pick(home, sel), b = pick(tmp, sel);
       if (a && b) a.replaceWith(b);
     });
@@ -453,7 +455,9 @@ const ArcLobby = {
         ${dot ? '<i class="arc-home-dot" aria-label="有可以做的事"></i>' : ''}
       </button>
       ${this.codexBtnHtml ? this.codexBtnHtml() : ''}
-      ${this.ctrlHelp ? this.ctrlHelpHtml() : this.prep ? this.prepHtml(starter, sv) : this.codex ? this.codexHtml() : ''}`;
+      ${this.boardBtnHtml ? this.boardBtnHtml() : ''}
+      ${this.ctrlHelp ? this.ctrlHelpHtml() : this.prep ? this.prepHtml(starter, sv) : this.codex ? this.codexHtml()
+        : this.board && this.boardHtml ? this.boardHtml() : ''}`;
   },
 
   /* ---------- 備戰視窗:流派 / 基礎修練 / 天賦樹 / 操作 / 玩法 ---------- */
@@ -584,6 +588,7 @@ const ArcLobby = {
   openCtrlHelp() {
     this.prep = null;
     this.codex = null;
+    this.board = null;
     this.ctrlHelp = true;
     this.redraw();
     const b = document.querySelector('.arc-ctrl-help .arc-codex-go');
@@ -816,6 +821,7 @@ const ArcLobby = {
     this.railOpen = false;
     this.ctrlHelp = false;
     this.codex = null;
+    this.board = null;
     /* 第一次:開場動畫 → 操作說明(按確認)→ 進遊戲 */
     const go = () => m.seenControls ? this.launch() : this.openCtrlHelp();
     if (!m.seenIntro) {

@@ -37,6 +37,7 @@ Object.assign(ArcLobby, {
 
   openCodex(k) {
     this.prep = null;
+    this.board = null;
     this.ctrlHelp = false;
     if (!this.codex) this.dexSchool = null;
     this.codex = k || this.codex || 'card';
