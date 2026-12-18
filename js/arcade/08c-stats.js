@@ -360,5 +360,26 @@ const ArcStats = (() => {
     return list;
   }
 
-  return { install, ensure, aggregate, boardOf, rank, keyName, median, schoolName, MECH, _cur: cur };
+  /* 給學生看的全校合計(老師端算好寫到 classes/{班}/arcadeStats/pub,學生端大廳「流派數據」讀)。
+     只有合計的數字,沒有名字、學號或任何一位學生自己的數字;不到 minN 位學生的流派只給人數。
+     每一層的陣亡率也一樣,那一層不到 minN 次挑戰就不放。r = 小數兩位的比例 */
+  function pubSummary(A, at) {
+    const r2 = v => v == null ? null : Math.round(v * 1000) / 1000;
+    const s = {};
+    Object.values((A && A.bySchool) || {}).forEach(S => {
+      if (!S.enough) { s[S.id] = { n: S.students }; return; }
+      s[S.id] = {
+        n: S.students, pick: r2(S.pick), med: S.medianFloor,
+        ws: S.waveSecs == null ? null : Math.round(S.waveSecs * 10) / 10,
+        cr: r2(S.cleanRate), hit: S.hit || 0,
+        fl: S.floors.filter(f => f.n >= A.minN).map(f => [f.floor, r2(f.rate), f.n]),
+        sh: S.share.slice(0, 10).map(x => [x.key, r2(x.p)]),
+        rp: S.relics.slice(0, 6).map(x => [x.id, x.n])
+      };
+    });
+    return { ep: (A && A.ep) || ARC_TUNE_EPOCH, at: at || Date.now(), total: (A && A.total) || 0,
+             minN: (A && A.minN) || 5, s };
+  }
+
+  return { install, ensure, aggregate, boardOf, rank, keyName, median, schoolName, pubSummary, MECH, _cur: cur };
 })();

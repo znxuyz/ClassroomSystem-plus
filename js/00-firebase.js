@@ -216,7 +216,7 @@ const Cloud = {
   CLASS_SUBCOLLECTIONS: [
     'mine', 'public', 'history', 'archives', 'backups',
     'quizzes', 'qanswers', 'submissions', 'homework', 'hwsubs',
-    'petChoices', 'rooms', 'arcade', 'arcadeBoard', 'blockWork', 'purchases',
+    'petChoices', 'rooms', 'arcade', 'arcadeBoard', 'arcadeStats', 'blockWork', 'purchases',
     'territory', 'tqbank', 'tattempts', 'tfails', 'tevents',
     'skills', 'skilluses'
   ],
@@ -629,6 +629,18 @@ const Cloud = {
   async listArcadeBoard(classId) {
     const snap = await this.db.collection('classes').doc(classId).collection('arcadeBoard').get();
     return snap.docs.map(d => d.data());
+  },
+
+  /* 地下城流派數據的全校合計(學生端大廳看得到):老師端算好寫進每一班的 arcadeStats/pub,
+     只有合計的數字(ArcStats.pubSummary),沒有任何一位學生的名字或數字 */
+  async saveArcadeStatsPub(classId, sum) {
+    await this.db.collection('classes').doc(classId).collection('arcadeStats').doc('pub')
+      .set({ ep: sum.ep, at: sum.at, total: sum.total, minN: sum.minN, s: sum.s });
+  },
+
+  async loadArcadeStatsPub(classId) {
+    const snap = await this.db.collection('classes').doc(classId).collection('arcadeStats').doc('pub').get();
+    return snap.exists ? snap.data() : null;
   },
 
   /* 老師自己補的地下城流派調整紀錄(老師端 · 流派數據):存在老師帳號的 users 文件。

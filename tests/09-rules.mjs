@@ -400,6 +400,27 @@ s = await req('DELETE', '/classes/C1/arcadeBoard/KID0_UID', 'kid1');
 ok('學生刪不了排行榜成績', s === DENY, 'HTTP ' + s);
 ok('導師刪得了(刪除學生資料時用)', await req('DELETE', '/classes/C1/arcadeBoard/KID0_UID', 'teacher') === ALLOW);
 
+// ── 流派數據(全校合計):只有導師寫得進、只能是 pub、同班讀得到、別班讀不到 ──
+const pub = (extra = {}) => doc(Object.assign({ ep: 1, at: 1, total: 6, minN: 5, s: { rune: { n: 6 } } }, extra));
+s = await req('PATCH', '/classes/C1/arcadeStats/pub', 'teacher', pub());
+ok('導師寫得進流派數據合計', s === ALLOW, 'HTTP ' + s);
+s = await req('PATCH', '/classes/C1/arcadeStats/pub', 'kid0', pub());
+ok('**學生寫不進流派數據合計**', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/classes/C1/arcadeStats/pub', 'teacher', pub({ names: ['小明'] }));
+ok('流派數據合計不能多放別的欄位(例如名字)', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/classes/C1/arcadeStats/other', 'teacher', pub());
+ok('流派數據只能寫在 pub 這一份', s === DENY, 'HTTP ' + s);
+s = await req('GET', '/classes/C1/arcadeStats/pub', 'kid1');
+ok('同班同學讀得到流派數據合計', s === ALLOW, 'HTTP ' + s);
+s = await req('GET', '/classes/C1/arcadeStats/pub', 'stranger');
+ok('**外人讀不到流派數據合計**', s === DENY, 'HTTP ' + s);
+await seed('/classes/C9/arcadeStats/pub', { ep: 1, at: 1, total: 9, minN: 5, s: {} });
+s = await req('GET', '/classes/C9/arcadeStats/pub', 'kid0');
+ok('學生讀不到別班的流派數據', s === DENY, 'HTTP ' + s);
+s = await req('DELETE', '/classes/C1/arcadeStats/pub', 'kid0');
+ok('學生刪不了流派數據合計', s === DENY, 'HTTP ' + s);
+ok('導師刪得了流派數據合計', await req('DELETE', '/classes/C1/arcadeStats/pub', 'teacher') === ALLOW);
+
 stop();
 cleanLog();
 process.exit(report('安全規則(真的規則引擎)', lines, []) ? 0 : 1);
