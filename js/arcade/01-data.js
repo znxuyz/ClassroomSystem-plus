@@ -39,6 +39,8 @@ const ARC_STATS = {
   Free_Reroll: 0                 // 每層可以免費整手重洗幾次
 };
 /* 能量:命中 +2、擊殺 +5;三張大招要 50 */
+/* 環繞物「待命追擊」:怪進到這個距離(格)就飛過去撞 */
+const ARC_ORBIT_SEEK_R = 4.5;
 const ARC_ENERGY = { hit: 2, kill: 5, ultimate: 50 };
 
 /* ---------- 流派 ----------
@@ -97,7 +99,7 @@ const ARC_RUNES = [
   { id: 'tiwaz',   glyph: 'ᛏ', name: 'Tiwaz',   zh: '戰神',   cat: 'might',  elem: 'phys',  fx: 'slash',     dmg: 35,
     text: '前方重斬,35 點;打擊破中的怪 ×1.5,超擊破 ×2' },
   { id: 'sowilo',  glyph: 'ᛋ', name: 'Sowilo',  zh: '太陽',   cat: 'might',  elem: 'fire',  fx: 'sunAura',   dmg: 6, dur: 3,
-    text: '三顆小太陽繞著身邊轉 3 秒,碰到怪 6 點火傷' },
+    text: '三顆小太陽繞身 3 秒,怪一靠近就飛過去撞,6 點火傷並推開' },
   { id: 'ansuz',   glyph: 'ᚨ', name: 'Ansuz',   zh: '信使',   cat: 'bond',   elem: 'wind',  fx: 'gust',      dmg: 12,
     text: '蓄力 0.35 秒後放出大風波 12 點,擊退 2.5 格' },
   { id: 'raidho',  glyph: 'ᚱ', name: 'Raidho',  zh: '旅行',   cat: 'bond',   elem: 'wind',  fx: 'haste',     dur: 3,
@@ -253,7 +255,7 @@ const ARC_RELICS = [
   { id: 'urdWell',    code: 'GEN_UP_15',  pool: 'gen', up: true, icon: '🏺', name: '命運泉水的容器',
     lv: { need: [3, 3, 2], en: [8, 12, 16] }, text: l => `每施放 ${l.need} 次組合技回 ${l.en} 能量` },
   { id: 'serpent',    code: 'GEN_UP_19',  pool: 'gen', up: true, icon: '🐉', name: '塵世巨蟒的鱗片',
-    lv: { every: [8, 7, 6], n: [2, 3, 4], dmg: [6, 8, 10] }, text: l => `每 ${l.every} 秒生成 ${l.n} 枚環繞鱗片,${l.dmg} 點並消彈` },
+    lv: { every: [8, 7, 6], n: [2, 3, 4], dmg: [6, 8, 10] }, text: l => `每 ${l.every} 秒生成 ${l.n} 枚環繞鱗片,${l.dmg} 點、推開並消彈` },
   { id: 'helVeil',    code: 'GEN_UP_20',  pool: 'gen', up: true, icon: '🖤', name: '死之國的黑紗',
     lv: { p: [0.2, 0.3, 0.4], dmg: [12, 16, 20] }, text: l => `擊殺時 ${Math.round(l.p * 100)}% 生成靈魂追蹤彈 ${l.dmg} 點` },
   /* 盧恩・固定 */

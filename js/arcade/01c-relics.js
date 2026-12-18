@@ -123,7 +123,7 @@ ARC_RELICS.push(
   { id: 'bifrost',     code: 'GEN_UP_16', pool: 'gen', up: true, icon: '🌈', name: '彩虹橋的碎片',
     lv: { n: [2, 3, 4], dmg: [6, 8, 10] }, text: l => `連續施放不同元素的技能,第二次追加 ${l.n} 枚彩虹碎片各 ${l.dmg} 點` },
   { id: 'goldBrick',   code: 'GEN_UP_17', pool: 'gen', up: true, icon: '🧱', name: '金宮的黃金磚',
-    lv: { need: [10, 8, 6], n: [1, 2, 3] }, text: l => `每撿 ${l.need} 枚金幣生成 ${l.n} 枚環繞金磚,擋子彈、碰撞 8 點` },
+    lv: { need: [10, 8, 6], n: [1, 2, 3] }, text: l => `每撿 ${l.need} 枚金幣生成 ${l.n} 枚環繞金磚,擋子彈、碰撞 8 點並推開` },
   { id: 'fenrir',      code: 'GEN_UP_18', pool: 'gen', up: true, icon: '⛓️', name: '巨狼芬里爾的鎖鏈',
     lv: { p: [0.08, 0.12, 0.18], dur: [1, 1.5, 2], dmg: [10, 15, 20] }, text: l => `技能命中 ${Math.round(l.p * 100)}% 機率鎖住普通敵人 ${l.dur} 秒並追加 ${l.dmg} 點` },
 

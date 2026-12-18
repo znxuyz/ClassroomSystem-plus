@@ -513,7 +513,7 @@ Object.assign(ArcFx, {
   icTwo(G) {
     const dmg = 10;
     for (let k = 0; k < 2; k++) {
-      const o = G.orbitAdd({ rad: 1.6, speed: 3.2, phase: k * Math.PI, life: 5, color: k ? 0x222230 : 0xffffff, size: 0.9, group: 'twofish' });
+      const o = G.orbitAdd({ rad: 1.6, speed: 3.2, phase: k * Math.PI, life: 5, color: k ? 0x222230 : 0xffffff, size: 0.9, group: 'twofish', path: 'seek', knock: 0.8 });
       o.onTouch = e => G.damage(e, dmg, { elem: 'holy', src: 'card', card: 'iTwo' });
     }
   },
@@ -740,7 +740,7 @@ Object.assign(ArcFx, {
   },
   pSaturn(G) {
     for (let k = 0; k < 4; k++) {
-      const o = G.orbitAdd({ rad: 1.7, speed: 2.4, phase: k / 4 * Math.PI * 2, life: 4, color: 0xd8c090, size: 0.7, group: 'saturn' });
+      const o = G.orbitAdd({ rad: 1.7, speed: 2.4, phase: k / 4 * Math.PI * 2, life: 4, color: 0xd8c090, size: 0.7, group: 'saturn', path: 'in', knock: 0.8 });
       o.onTouch = e => G.damage(e, 14, { elem: 'phys', src: 'card', card: 'pSaturn' });
     }
   },
@@ -841,7 +841,7 @@ Object.assign(ArcFx, {
       ArcUI.refresh();
     } });
     for (let k = 0; k < 6; k++) {
-      G.orbitAdd({ rad: 2, speed: 2.6, life: 5, color: 0xd8c090, size: 0.8, group: 'greatConj',
+      G.orbitAdd({ rad: 2, speed: 2.6, life: 5, color: 0xd8c090, size: 0.8, group: 'greatConj', path: 'dual', knock: 0.8,
         onTouch: e => G.damage(e, 16, { elem: 'phys', src: 'card', card: 'aGreatConj' }) });
     }
   },
@@ -936,7 +936,7 @@ Object.assign(ArcRelicFx, {
       G.orbit.forEach(o => { if (o.group === 'foolTop') o.dead = true; });
       const L = G.relicLevelData(R.def, R.lv);
       for (let k = 0; k < L.n; k++) {
-        const o = G.orbitAdd({ rad: 1.5, speed: 2.2, phase: k / L.n * Math.PI * 2, life: 9999, color: 0xf2c85a, size: 0.55, group: 'foolTop' });
+        const o = G.orbitAdd({ rad: 1.5, speed: 2.2, phase: k / L.n * Math.PI * 2, life: 9999, color: 0xf2c85a, size: 0.55, group: 'foolTop', knock: 0.8 });
         o.onTouch = e => G.damage(e, L.dmg, { elem: 'holy', src: 'relic' });
       }
     }
@@ -1111,7 +1111,7 @@ Object.assign(ArcRelicFx, {
       if (c.kind !== 'combo') return;
       const L = G.relicLevelData(R.def, R.lv);
       for (let k = 0; k < L.n; k++) {
-        const o = G.orbitAdd({ rad: 1.5, speed: 3, phase: k / L.n * Math.PI * 2, life: 5, color: 0xffb040, size: 0.55, group: 'lionMane' });
+        const o = G.orbitAdd({ rad: 1.5, speed: 3, phase: k / L.n * Math.PI * 2, life: 5, color: 0xffb040, size: 0.55, group: 'lionMane', path: 'in', knock: 0.8 });
         o.onTouch = e => G.damage(e, L.dmg, { elem: 'fire', src: 'relic' });
       }
     }

@@ -369,7 +369,7 @@ Object.assign(ArcFx, {
       }
     } else {
       for (let i = 0; i < 12; i++) {
-        G.orbitAdd({ group: 'gzSword', life: 6, rad: 1.8, speed: 3.5, dmg: 18, elem: 'phys', color, size: 0.7,
+        G.orbitAdd({ group: 'gzSword', life: 6, rad: 1.8, speed: 3.5, dmg: 18, elem: 'phys', color, size: 0.7, path: 'out', knock: 0.8,
           onTouch: e => G.damage(e, 18, { elem: 'phys', src: 'card', card: id }) });
       }
       for (let i = 0; i < 12; i++) {
@@ -650,7 +650,7 @@ Object.assign(ArcFx, {
       G.heal(20);
     } else if (st === 'citrin') {
       for (let i = 0; i < 8; i++) {
-        G.orbitAdd({ group: 'alSun', life: 6, rad: 2, speed: 2.6, color: 0xffd040, size: 0.8,
+        G.orbitAdd({ group: 'alSun', life: 6, rad: 2, speed: 2.6, color: 0xffd040, size: 0.8, path: 'breathe', knock: 0.8,
           onTouch: e => { G.damage(e, 20, { elem: 'holy', src: 'card', card: id }); alGoldOnKill(G, e, 1); } });
       }
     } else {

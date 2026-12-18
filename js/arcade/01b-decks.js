@@ -164,7 +164,7 @@ const ARC_ICHING_COMBOS = [
   { id: 'iSwamp',   name: '澤山咸‧大地萬劫陣', cards: ['gen', 'dui', 'dui'],    fx: 'icSwamp', ult: true,
     text: '全場化為毒泥潭,140 點並定身 4 秒' },
   { id: 'iTwo',     name: '兩儀',               cards: ['taiji', 'taiji'],       fx: 'icTwo',
-    text: '黑白雙魚繞身 5 秒,碰到的怪每次 10 點' },
+    text: '黑白雙魚繞身 5 秒,怪一靠近就游過去撞,每次 10 點並推開' },
   /* 不同組的兩卦疊成六十四卦裡的重卦(v2.9.6 補齊 11 個組合技、7 個大招) */
   { id: 'iDayou',   name: '火天大有',           cards: ['qian', 'li'],           fx: 'icDayou',
     text: '天火從天降下,鎖定處 3 格 40 點火傷並擊退' },
@@ -248,7 +248,7 @@ const ARC_ASTRO = [
   { id: 'pJupiter', glyph: '♃︎', name: 'Jupiter', zh: '木星',   cat: 'planet', elem: 'none',    fx: 'pJupiter',
     text: '巨大化 4 秒:得 40 臨時護盾、Armor +3;期間熱度滿了放完超新星不會歸零' },
   { id: 'pSaturn',  glyph: '♄︎', name: 'Saturn',  zh: '土星',   cat: 'planet', elem: 'phys',    fx: 'pSaturn',
-    text: '隕石星環繞身 4 秒,每顆撞擊 14 點' },
+    text: '隕石星環從外往內收緊,繞身 4 秒,每顆撞擊 14 點並推開' },
   { id: 'pUranus',  glyph: '♅︎', name: 'Uranus',  zh: '天王星', cat: 'planet', elem: 'dark',    fx: 'pUranus',
     text: '前方微型黑洞,把 4 格內小怪吸過來 2 秒' },
   { id: 'pNeptune', glyph: '♆︎', name: 'Neptune', zh: '海王星', cat: 'planet', elem: 'water',   fx: 'pNeptune', dmg: 15,
@@ -285,7 +285,7 @@ const ARC_ASTRO_COMBOS = [
   { id: 'aVenusMars', name: '金火相會',     cards: ['pVenus', 'pMars'],     fx: 'acVenusMars',
     text: '8 枚愛心火箭追蹤各 9 點,命中的怪攻擊力 -20% 4 秒' },
   { id: 'aGreatConj', name: '木土大合相',   cards: ['pJupiter', 'pSaturn'], fx: 'acGreatConj',
-    text: '巨大化 5 秒:30 護盾、Armor +3,6 顆隕石繞身各 16 點' },
+    text: '巨大化 5 秒:30 護盾、Armor +3,6 顆隕石分內外兩圈反方向繞身,各 16 點並推開' },
   /* 行星和它守護的星座 */
   { id: 'aMercGemini',name: '水星入雙子',   cards: ['pMercury', 'gemini'],  fx: 'acMercGemini',
     text: '向前閃現 4 格,原地留下 2 個分身 3 秒,冰晶爆裂 20 點並減速' },
@@ -317,7 +317,7 @@ ARC_RELICS.push(
   { id: 'empressRod', code: '大阿爾_UP_1',   pool: 'tarot', up: true, icon: '👑', name: '女皇的豐盛權杖',
     lv: { p: [0.05, 0.08, 0.12] }, text: l => `塔羅技能命中時 ${Math.round(l.p * 100)}% 回 1 血(滿血轉護盾)` },
   { id: 'foolTop',    code: '大阿爾_UP_5',   pool: 'tarot', up: true, icon: '🪀', name: '愚者的顛倒陀螺',
-    lv: { n: [2, 4, 4], dmg: [5, 7, 9] }, text: l => `${l.n} 顆星體球環繞身邊,碰到的怪 ${l.dmg} 點` },
+    lv: { n: [2, 4, 4], dmg: [5, 7, 9] }, text: l => `${l.n} 顆星體球環繞身邊,碰到的怪 ${l.dmg} 點並推開` },
   { id: 'reaperCloak',code: '大阿爾_UP_7',   pool: 'tarot', up: true, icon: '🧥', name: '死神的破舊斗篷',
     lv: { hp: [0.2, 0.25, 0.3], dmg: [15, 20, 25] }, text: l => `命中生命低於 ${Math.round(l.hp * 100)}% 的小怪追加 ${l.dmg} 點` },
   { id: 'judgeScale', code: '大阿爾_UP_10',  pool: 'tarot', up: true, icon: '🔆', name: '審判的黃金天平',
@@ -363,7 +363,7 @@ ARC_RELICS.push(
   { id: 'saturnShard',code: '西洋占_UP_7',   pool: 'astro', up: true, icon: '🪐', name: '土星的隕石碎片',
     lv: { p: [0.1, 0.15, 0.2], dmg: [20, 28, 36] }, text: l => `命中時 ${Math.round(l.p * 100)}% 追加隕石 ${l.dmg} 點` },
   { id: 'lionMane',   code: '西洋占_UP_6',   pool: 'astro', up: true, icon: '🌞', name: '獅子座的曜日鬃毛',
-    lv: { n: [3, 4, 5], dmg: [8, 10, 12] }, text: l => `施放組合技後 ${l.n} 枚日冕火球繞身 5 秒,各 ${l.dmg} 點` }
+    lv: { n: [3, 4, 5], dmg: [8, 10, 12] }, text: l => `施放組合技後 ${l.n} 枚日冕火球從外往內收、繞身 5 秒,各 ${l.dmg} 點並推開` }
 );
 
 /* ═════════ 四派收在一起 ═════════ */
