@@ -856,6 +856,7 @@ Object.assign(ArcRelicFx, {
       b.onEnd = bb => {
         if (end0) end0(bb);
         const d = Math.hypot(G.p.x - bb.x, G.p.z - bb.z);
+        G.relicFired('kanVase');
         arcRelicShot(G, { x: bb.x, z: bb.z, ang: Math.atan2(G.p.x - bb.x, G.p.z - bb.z), dmg: Math.max(1, Math.round(12 * pct)),
           elem: 'water', color: ARC_ELEM_COLOR.water, pierce: 99, speed: 16, life: Math.max(0.1, d / 16), size: 0.9 });
       };

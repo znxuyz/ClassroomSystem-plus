@@ -53,6 +53,7 @@ function gzKeSave(G) {
   if (!R || (R.st.saveAt != null && G.time - R.st.saveAt < 8)) return false;
   R.st.saveAt = G.time;
   ArcUI.dmgNum(G.p.x, G.p.z, '剋而不斷', false, null, 'info');
+  G.relicFired('gzKeRing', true);
   return true;
 }
 
@@ -88,7 +89,7 @@ Object.assign(ArcFx, {
   },
   gzDing(G, c) {
     gzFlow(G, c);
-    G.arcFx(G.p.x, G.p.z, c.aim, 4.5, GZ_C.fire, true);
+    G.arcFx(G.p.x, G.p.z, c.aim, 4.5, GZ_C.fire, 1.5);
     arcInFan(G, G.p.x, G.p.z, c.aim, 4.5, 1.2).forEach(e => {
       G.damage(e, 14, { elem: 'fire', src: 'card', card: 'ding' });
       arcStack(G, e, 'burn', 3);
@@ -181,7 +182,7 @@ Object.assign(ArcFx, {
   gzTiger(G, c) {
     gzFlow(G, c);
     const add = Math.min(20, G._gzChain || 0);
-    G.arcFx(G.p.x, G.p.z, c.aim, 3.6, GZ_C.wood, true);
+    G.arcFx(G.p.x, G.p.z, c.aim, 3.6, GZ_C.wood, 1.9);
     arcInFan(G, G.p.x, G.p.z, c.aim, 3.6, 1.6).forEach(e => {
       G.damage(e, 20 + add, { elem: 'phys', src: 'card', card: 'tiger' });
       if (e.hp > 0) G.status(e, 'weaken', 3, 0.25);
@@ -269,7 +270,7 @@ Object.assign(ArcFx, {
   },
   gcHeWater(G, c) {
     gzFlow(G, c);
-    G.arcFx(G.p.x, G.p.z, c.aim, 6, GZ_C.water, true);
+    G.arcFx(G.p.x, G.p.z, c.aim, 6, GZ_C.water, 2.3);
     arcInFan(G, G.p.x, G.p.z, c.aim, 6, 2).forEach(e => {
       G.damage(e, 28, { elem: 'water', src: 'card', card: 'gzHeWater' });
       if (e.hp > 0) { G.status(e, 'wet', 5, 0.3); G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 2); }

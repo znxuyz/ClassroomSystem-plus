@@ -53,7 +53,7 @@ const ARC_SCHOOLS = [
     blurb: '二十二張生命歷程。每招隨機打好幾段,爆擊會多一段。',
     unlock: null },
   { id: 'iching', name: '易經卜卦', icon: '☯\uFE0E', ready: true,
-    blurb: '5 秒內累積陰爻陽爻,依數量爆炸;湊滿三陰三陽就成卦。',
+    blurb: '打中的怪會在身上累積陰爻陽爻,每隻各算各的,7 秒後在牠身上爆炸;湊滿三陰三陽就成卦。',
     unlock: null },
   { id: 'astro', name: '西洋占星', icon: '☉\uFE0E', ready: true,
     blurb: '行星與星座的引力場。熱度越高追加越多道星光,滿了引發超新星。',

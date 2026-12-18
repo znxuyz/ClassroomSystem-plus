@@ -241,8 +241,8 @@ const ArcAudio = (() => {
         for (let i = 1; i <= n; i++) later(90 + i * 75, () => sfx('tarotHit', { n: i }));
         if (cx.seg.n >= cx.seg.mx) later(130 + n * 75, () => sfx('tarotFinish'));
       });
-      wrap(CB, 'explodeHex', function (r, a, pre) { sfx('icHexagram', { n: pre || 6 }); },
-        function () { return this.hex ? (this.hex.yang || 0) + (this.hex.yin || 0) : 0; });
+      /* 12/18:卦象記在每隻怪身上,explodeHex 回傳爆了幾爻(0 = 沒爆) */
+      wrap(CB, 'explodeHex', function (r) { if (r) sfx('icHexagram', { n: r }); });
       wrap(CB, 'astroCast', function (r, a, pre) {
         const h = this.heat || 0;
         sfx('astroHeat', { heat: h / 100 });

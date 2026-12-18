@@ -400,38 +400,50 @@ Object.assign(ArcFx, {
       G.aoe(pt.x, pt.z, 1.2, 24, { elem: 'fire', card: 'li', color: ARC_ELEM_COLOR.fire });
       G.puff(pt.x, pt.z, ARC_ELEM_COLOR.fire, 2);
       const core = G.ownedRelic('liCore');
-      if (core) ArcRelicFx.liCore.ember(G, core, pt);
+      if (core) { ArcRelicFx.liCore.ember(G, core, pt); G.relicFired('liCore'); }
     } });
   },
-  /* 坎(12/15):卦象裡每有 1 陰,水鞭 +4 點 */
+  /* 坎(12/18):打到的那隻怪身上每有 1 陰(含這一爻),水鞭多 4 點 */
   iKan(G, c) {
-    const h = ArcCombat.hex, yin = h && G.time < h.until ? h.yin : 0;
-    G.shoot({ ang: c.aim, dmg: 12 + 4 * yin, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 18, life: 0.4, size: 1.2, r: 0.55,
-      pierce: 99, glyph: '☵', card: 'kan', onHit: e => G.knock(e, c.aim, 3) });
+    G.shoot({ ang: c.aim, dmg: 12, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 18, life: 0.4, size: 1.2, r: 0.55,
+      pierce: 99, glyph: '☵', card: 'kan', onHit: e => {
+        const yin = e.hex && G.time < e.hex.until ? e.hex.yin : 0;
+        if (yin && e.hp > 0) G.damage(e, 4 * yin, { elem: 'water', src: 'card', card: 'kan' });
+        if (e.hp > 0) G.knock(e, c.aim, 3);
+      } });
   },
   iZhen(G, c) {
     G.dash(c.aim, 3.5, 20, { dmg: 18, elem: 'thunder', card: 'zhen', trail: (x, z) => G.puff(x, z, ARC_ELEM_COLOR.thunder, 0.7) });
   },
-  /* 巽(12/15):旋風期間卦象倒數停住 */
+  /* 巽(12/15):旋風期間所有怪的卦象倒數停住;12/18:旋風碰到的怪記一陰 */
   iXun(G) {
+    const cx = G._cx;
     ArcCombat.hexPause = G.time + 3;
     G.buff('xun', 3, { icon: '☴', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.7) });
-    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 1.7, life: 3, tick: 9, color: ARC_ELEM_COLOR.wind, spin: 4 });
+    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 1.7, life: 3, tick: 0.25, color: ARC_ELEM_COLOR.wind, spin: 4,
+      onEnemy: e => ArcCombat.touchYao(G, e, cx) });
   },
+  /* 艮:重力石;12/18:被壓住的怪記一陽 */
   iGen(G, c) {
+    const cx = G._cx;
     const pt = arcTargetPoint(G, c.aim, 3.5);
     G.zone({ x: pt.x, z: pt.z, r: 2.2, life: 2.5, tick: 0.25, color: 0xb0a080, spin: -1, field: true,
-      onEnemy: e => G.status(e, 'slow', 0.4, 0.8) });
+      onEnemy: e => { G.status(e, 'slow', 0.4, 0.8); ArcCombat.touchYao(G, e, cx); } });
   },
   iDui(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3);
     G.zone({ x: pt.x, z: pt.z, r: 1.9, life: 4, tick: 1, color: ARC_ELEM_COLOR.poison, field: true,
       onEnemy: e => G.damage(e, 6, { elem: 'poison', src: 'card', card: 'dui' }) });
   },
+  /* 太極:回血加護盾;12/18:身邊 3 格內的怪各記一陰一陽 */
   iTaiji(G) {
     G.heal(6);
     G.addShield(6);
-    G.shock(G.p.x, G.p.z, 1.6, 0xe8e8f0);
+    G.shock(G.p.x, G.p.z, 3, 0xe8e8f0);
+    const cx = G._cx;
+    G.enemies.slice().forEach(e => {
+      if (e.spawn <= 0 && e.hp > 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) <= 3 + e.r) ArcCombat.touchYao(G, e, cx);
+    });
   },
 
   /* 易經組合 */
@@ -712,7 +724,7 @@ Object.assign(ArcFx, {
     for (let i = 0; i < n; i++) {
       G.later.push({ t: i * 0.07, fn: () => G.shoot({ ang: c.aim + (G.rand() - 0.5) * 0.35, dmg: 6, elem: 'fire', color: 0xff6040,
         speed: 16, size: 0.5, card: 'pMars', homing: true, turn: 4,
-        onHit: e => { if (badge) G.aoe(e.x, e.z, 1.1, 6, { elem: 'fire', src: 'relic', color: 0xff6040 }); } }) });
+        onHit: e => { if (badge) { G.aoe(e.x, e.z, 1.1, 6, { elem: 'fire', src: 'relic', color: 0xff6040 }); G.relicFired('marsBadge', true); } } }) });
     }
   },
   /* 木星(12/15):巨大化期間,熱度滿了放完超新星不會歸零 */

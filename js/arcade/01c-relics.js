@@ -233,9 +233,9 @@ ARC_RELICS.push(
   { id: 'yinBlade',    code: '易經卜_FIX_17', pool: 'iching', rarity: 3, icon: '🗡️', name: '陰爻藏鋒',
     text: '卦象爆炸時,陰爻有 2 個以上的話,冰凍多 1 秒' },
   { id: 'yangSoul',    code: '易經卜_FIX_18', pool: 'iching', rarity: 3, icon: '🔥', name: '陽爻燃魂',
-    text: '卦象爆炸時,陽爻有 2 個以上的話,範圍 +30%,再疊 2 層燃燒' },
+    text: '卦象爆炸時,陽爻有 2 個以上的話,傷害 +30%,再疊 2 層燃燒' },
   { id: 'taijiFlow',   code: '易經卜_FIX_19', pool: 'iching', rarity: 3, icon: '☯', name: '太極回流盤',
-    text: '卦象爆炸 1 秒後,同一個地方再震一次(30% 傷害)' },
+    text: '卦象爆炸 1 秒後,同一隻怪再震一次(30% 傷害)' },
 
   /* ═══ 易經・可升級(補) ═══ */
   { id: 'taijiSeal',   code: '易經卜_UP_1',  pool: 'iching', up: true, icon: '☯', name: '兩儀太極印',

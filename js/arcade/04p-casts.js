@@ -247,6 +247,7 @@ Object.assign(ArcFx, {
       G.aoe(pt.x, pt.z, R[i], D[i], { elem: 'ice', card: 'hagalaz', tKey: 'hail' + i, tough: i === 2 ? 2 : 1,
         onHit: e => { if (i === 2) G.status(e, 'slow', 1.5, 0.3); } });
       if (G.ownedRelic('hailCore')) {
+        G.relicFired('hailCore');
         for (let k = 0; k < 3; k++) {
           G.shoot({ x: pt.x, z: pt.z, ang: k / 3 * Math.PI * 2 + G.rand(), speed: 8, life: 0.4, dmg: 5,
                     elem: 'ice', color: ARC_ELEM_COLOR.ice, size: 0.45, src: 'relic' });
@@ -262,7 +263,7 @@ Object.assign(ArcFx, {
       onHit: e => {
         const wasSlow = e.st.slow && e.st.slow.t > 0;
         G.status(e, 'slow', 2, 0.3);
-        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.6); }
+        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.6); G.relicFired('isaNotch'); }
       } });
   },
   /* 匱乏 ᚾ:打上詛咒印記(攻擊減半 5 秒),印記結束或目標倒下時炸開 */
@@ -298,6 +299,7 @@ Object.assign(ArcFx, {
             G.damage(e, 8, { elem: 'phys', src: 'card', card: 'uruz' });
             const side = (e.x - from.x) * sa + (e.z - from.z) * ca >= 0 ? 1 : -1;
             if (e.hp > 0) G.knock(e, Math.atan2(sa * side, ca * side), 1.1);
+            if (horn) G.relicFired('uruzHorn');
             if (horn) for (let k = 0; k < 3; k++) G.shoot({ x: e.x, z: e.z, ang: G.rand() * Math.PI * 2, speed: 9, life: 0.35,
               dmg: 8, color: 0xc8a070, size: 0.45, src: 'relic' });
           });
@@ -534,11 +536,16 @@ Object.assign(ArcFx, {
   iQian(G, c) {
     const D = [8, 8, 12];
     ArcCast.T.qian.forEach((t, i) => G.later.push({ t, fn: () => {
-      /* 12/15:卦象是 3 陽 0 陰(含這一爻)時,第三掌傷害 ×2 */
-      const h = ArcCombat.hex, pure = i === 2 && h && h.yang === 3 && h.yin === 0;
-      if (pure) ArcUI.dmgNum(G.p.x, G.p.z, '純陽', false, 'phys', 'info');
-      G.shoot({ ang: c.aim, dmg: pure ? D[i] * 2 : D[i], elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1 + i * 0.2, r: 0.5 + i * 0.1, glyph: '☰', card: 'qian', cast: 'combo', stage: i,
-        onHit: e => G.knock(e, c.aim, i === 2 ? 2 : 0.5) });
+      /* 12/18:第三掌打到的怪身上是 3 陽 0 陰(含這一爻)時,這一掌再多打一次(×2) */
+      G.shoot({ ang: c.aim, dmg: D[i], elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1 + i * 0.2, r: 0.5 + i * 0.1, glyph: '☰', card: 'qian', cast: 'combo', stage: i,
+        onHit: e => {
+          const h = e.hex;
+          if (i === 2 && h && h.yang === 3 && h.yin === 0 && e.hp > 0) {
+            ArcUI.dmgNum(e.x, e.z, '純陽', false, 'phys', 'info');
+            G.damage(e, D[i], { elem: 'phys', src: 'card', card: 'qian' });
+          }
+          if (e.hp > 0) G.knock(e, c.aim, i === 2 ? 2 : 0.5);
+        } });
     } }));
   },
   /* 坤 ☷:前方隆起一道黃土牆,擋子彈 4 秒 */
@@ -547,6 +554,14 @@ Object.assign(ArcFx, {
     ArcCast.wall(G, { x: pt.x, z: pt.z, ang: c.aim, len: 3.6, life: 4, color: 0xc8a050 });
     /* 12/15:土牆還在時卦象爆炸,牆這裡也跟著爆(03b-combat.js explodeHex) */
     ArcCombat.kunWall = { x: pt.x, z: pt.z, until: G.time + 4 };
+    /* 12/18:牆隆起時壓在牆邊、之後被牆推回去的怪記一陰 */
+    const cx = G._cx, sa = Math.sin(c.aim), ca = Math.cos(c.aim);
+    G.zone({ x: pt.x, z: pt.z, r: 0.01, life: 4, tick: 0.2, mech: true,
+      onTick: () => G.enemies.forEach(e => {
+        if (e.spawn > 0 || e.hp <= 0) return;
+        const dx = e.x - pt.x, dz = e.z - pt.z;
+        if (Math.abs(dx * sa + dz * ca) < 0.9 + e.r && Math.abs(dx * ca - dz * sa) < 1.8 + e.r) ArcCombat.touchYao(G, e, cx);
+      }) });
   },
   /* 震 ☳:化成閃電穿身衝過一排怪,衝過後每隻再落雷 */
   iZhen(G, c) {
@@ -557,8 +572,8 @@ Object.assign(ArcFx, {
           G.bolt(e.x, e.z - 4, e.x, e.z, ARC_ELEM_COLOR.thunder);
           G.damage(e, 8, { elem: 'thunder', src: 'card', card: 'zhen' });
         });
-        /* 12/15:衝完立刻引爆目前的卦象(含這一爻),不用等時間到 */
-        if (ArcCombat.school(G) === 'iching' && ArcCombat.hex) ArcCombat.explodeHex(G);
+        /* 12/18:衝完立刻引爆衝過的每一隻怪身上的卦象(含這一爻),不用等時間到 */
+        if (ArcCombat.school(G) === 'iching') hits.forEach(e => ArcCombat.explodeHex(G, e));
       } }) });
   },
   /* 兌 ☱:毒囊埋在地上,踩到才爆成毒沼 */
