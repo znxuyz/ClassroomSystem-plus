@@ -116,7 +116,7 @@
 - 學生模擬裡有「老師試玩(預覽限定)」,只存本機不寫雲端。
 - **流派數據與排行榜(3.10.0)**:`js/arcade/08c-stats.js`(ArcStats)包住 ArcGame 的方法記數字,不改戰鬥邏輯,存在 `ArcMeta.data.stats`(`by[期別][流派]` 的 die/clr 每層陣亡與通過、wv/wt 波數與秒數、clean 無傷波、hit 最高單擊、dmg 傷害來源、rpick 選了哪些遺物;`best`、`tot` 給排行榜)。傷害來源 key:`c:/k:/u:<id>` 單張/組合/大招、`m:<src>` 擊破等機制、`r:<遺物id>`,寫在招式程式裡用 `ownedRelic` 判斷的遺物分不出來,記成 `r:?`(其他遺物)。
   - **調了流派強弱就在 `js/arcade/01f-tune-log.js` 的 `ARC_TUNE_LOG` 最上面加一筆**(id、version、date、school、text):新的一筆就是新的期別,之後的數字分開算,老師頁可以對照前一期。只留最近 3 期。
-  - 老師端「數據成果 → 流派數據」(`js/feature-arc-stats.js`):至少 5 位學生(`ARC_STATS_MIN`)才顯示數字;老師自己記的調整紀錄存在 `users/{uid}.arcTuneNotes`,會附當時的數字。
+  - 老師端原本有「數據成果 → 流派數據」頁(分班、對照上一期、老師自己記的調整筆記),**3.10.5 照使用者意思拿掉了,流派數據只放遊戲裡**。`js/feature-arc-stats.js` 只剩 `ArcStatsPub`。老師以前記的筆記還在 `users/{uid}.arcTuneNotes`,只是沒有畫面讀。
   - 排行榜:大廳左下角(`js/arcade/06d-board.js`)。`ArcMeta.saveBoard()` 把四個數字寫到 `classes/{班}/arcadeBoard/{uid}`(只有 uid、學號、時間、總層數、無傷波數、各流派層數與最高單擊),規則只讓同班學生讀、只能寫自己的;名字由畫面用全班名冊換,別班看不到。
   - 學生看的流派數據(3.10.1):大廳左下角「流派數據」(`js/arcade/06e-school-stats.js`),讀 `classes/{班}/arcadeStats/pub`。這份只有合計數字(`ArcStats.pubSummary`,不含名字和 uid),由老師端 `ArcStatsPub`(`js/feature-arc-stats.js`)在老師開著系統時每小時整理一次:把老師所有班的地下城資料合起來、少於 5 人的流派只放人數,寫進每一班的 pub;規則只讓導師寫、只能叫 pub、欄位只能是 ep/at/total/minN/s。學生端的調整紀錄只列 `ARC_TUNE_LOG`,老師自己記的不給學生看。期別不符(調過流派還沒重新整理)就顯示「還沒整理出來」。
   - 學生模擬裡的流派數據也讀雲端的 pub(老師讀得到),老師在預覽看到的就是學生看到的。

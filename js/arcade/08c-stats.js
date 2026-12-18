@@ -244,7 +244,7 @@ const ArcStats = (() => {
   if (typeof ArcGame !== 'undefined') install(ArcGame);
 
   /* ============================================
-     下面是「讀」:老師端的流派數據頁、學生端的排行榜都用這些(純函式,測試也用)
+     下面是「讀」:學生端的流派數據、排行榜都用這些(純函式,測試也用)
   ============================================ */
 
   const schools = () => (typeof ARC_SCHOOLS !== 'undefined' ? ARC_SCHOOLS : []);
