@@ -351,8 +351,8 @@ const ArcLobby = {
   /* ---------- 主畫面 ----------
      整頁就是那座地城(ArcLobbyScene,自己慢慢轉),畫面上只留三樣東西:
      上面中間的層數與「出發」、左下角的「備戰」、左上角收起來的選單鈕。
-     流派、修練、天賦、操作、玩法全部收進「備戰」那一個視窗 —— 地城才是主角。 */
-  prep: null,          // 備戰視窗開著的話是哪一頁:school / train / talent / control / guide
+     流派、天賦、操作、玩法全部收進「備戰」那一個視窗 —— 地城才是主角。 */
+  prep: null,          // 備戰視窗開著的話是哪一頁:school / talent / control / sound / guide
   railOpen: false,     // 左上角的選單展開了沒
 
   openPrep(k) {
@@ -433,9 +433,8 @@ const ArcLobby = {
   pageHtml() {
     const m = ArcMeta.data, t = m.tower, sv = this.midFloor();
     const starter = !this.owned().length, cur = ARC_SCHOOLS.find(x => x.id === this.curSchool());
-    /* 備戰鈕上的小紅點:有解鎖券沒用、或有星塵買得起修練 */
-    const canBuy = ARC_TRAIN.some(x => ArcMeta.trainLv(x.id) < x.max && m.dust >= ArcMeta.trainCost(x.id));
-    const dot = starter || ArcMeta.tickets() > 0 || canBuy;
+    /* 備戰鈕上的小紅點:有解鎖券沒用、或有星塵點得起天賦 */
+    const dot = starter || ArcMeta.tickets() > 0 || ArcMeta.canBuyAnyTal();
     return `
       <div class="arc-home-stage" id="arcHomeStage" aria-hidden="true"></div>
       <div class="arc-home-shade" aria-hidden="true"></div>
@@ -463,12 +462,11 @@ const ArcLobby = {
         : this.board && this.boardHtml ? this.boardHtml() : this.sstats && this.schoolStatsHtml ? this.schoolStatsHtml() : ''}`;
   },
 
-  /* ---------- 備戰視窗:流派 / 基礎修練 / 天賦樹 / 操作 / 玩法 ---------- */
+  /* ---------- 備戰視窗:流派 / 天賦樹 / 操作 / 聲音 / 玩法 ---------- */
   /* 備戰視窗的幾頁都做成遊戲畫面,不是一格一格的清單:
-     流派 = 一本會轉的法陣圖鑑、修練 = 五顆水晶、天賦 = 一棵真的樹 */
+     流派 = 一本會轉的法陣圖鑑、天賦 = 一棵往下長的樹(3.11.0 起基礎修練併進來了) */
   PREP_TABS: [
     ['school', '流派', 'M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zm0 13a3 3 0 0 1 3-3h9'],
-    ['train', '基礎修練', 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'],
     ['talent', '天賦樹', 'M12 21v-7m0 0l-5-4m5 4l5-4M7 10V5m10 5V5m-5 9V7'],
     ['control', '操作', 'M7 8h10a4 4 0 0 1 4 4v1.5a2.5 2.5 0 0 1-4.6 1.4L15 13H9l-1.4 1.9A2.5 2.5 0 0 1 3 13.5V12a4 4 0 0 1 4-4zM8 10v4M6 12h4M15.5 11h.01M17.5 13h.01'],
     ['sound', '聲音', 'M4 10v4h4l5 4V6L8 10H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11'],
@@ -477,7 +475,7 @@ const ArcLobby = {
 
   prepHtml(starter, sv) {
     const m = ArcMeta.data, k = this.prep;
-    const body = k === 'train' ? this.trainTab() : k === 'talent' ? this.talentTab()
+    const body = k === 'talent' ? this.talentTab()
       : k === 'control' ? this.controlTab() : k === 'guide' ? this.guideHtml(sv)
       : k === 'sound' ? (typeof ArcAudio !== 'undefined' ? ArcAudio.tabHtml() : '') : this.schoolTab(starter, sv);
     return `<div class="arc-home-modal" data-kind="prep" onclick="if (event.target === this) ArcLobby.closePrep()">
@@ -504,7 +502,7 @@ const ArcLobby = {
       ['ᚱ', '迷宮分支', '商店、事件、營火在岔路上(右下角小地圖看得到)。十間都打完,走進傳送門結算或前往下一層。'],
       ['ᛉ', 'Boss', '第 10 間是 Boss 房:第 3、8 層小 Boss,第 5 層大 Boss,每 10 層兩階段的守門者。'],
       ['ᛋ', '存檔', '每進一間戰鬥房、每打完一間都自動存檔,中途離開下次接著打。<strong>第 5 間打完是存檔點</strong>:力竭從那裡重來。'],
-      ['ᛟ', '星塵', '遺物與金幣只在這一層有效;通關時遺物換成星塵,拿來修練、點天賦。'],
+      ['ᛟ', '星塵', '遺物與金幣只在這一層有效;通關時遺物換成星塵,拿來點天賦樹。'],
       ['ᛞ', '解鎖券', '每通關 10 層得一張,可以開一個新流派。']
     ];
     return `<div class="arc-guide">
@@ -729,79 +727,129 @@ const ArcLobby = {
     if (ArcMeta.unlockSchool(id)) { toast(`🎟️ ${s.name} 解鎖了!下一層開始就能用`); this.redraw(); }
   },
 
-  /* ---------- 備戰 → 基礎修練:五顆水晶 ----------
-     外圈是進度(練到第幾級),中間是圖示與等級,底下是「現在累積了多少」 */
-  TRAIN_COLOR: { hp: '--arc-hp', atk: '--arc-ult', shield: '--arc-shield', crit: '--arc-gold', energy: '--arc-energy' },
-
-  trainTab() {
-    const m = ArcMeta.data;
-    return `<div class="arc-altar">${ARC_TRAIN.map(t => {
-      const lv = ArcMeta.trainLv(t.id), cost = ArcMeta.trainCost(t.id), full = lv >= t.max;
-      const now = lv ? t.text.replace(/[\d.]+/, x => +(x * lv).toFixed(2)) : '還沒修練';
-      return `<div class="arc-crystal ${full ? 'is-full' : ''}" style="--c: var(${this.TRAIN_COLOR[t.id] || '--arc-accent'}); --p: ${(lv / t.max * 100).toFixed(1)}">
-          <div class="arc-crystal-orb"><span>${t.icon}</span><b>Lv ${lv}</b></div>
-          <strong>${escapeHtml(t.name)}</strong>
-          <small>${lv} / ${t.max}</small>
-          <p class="arc-crystal-now">${escapeHtml(now)}</p>
-          <p class="arc-crystal-step">每級 ${escapeHtml(t.text)}</p>
-          <button class="arc-home-buy" ${!full && m.dust >= cost ? '' : 'disabled'} onclick="ArcLobby.buyTrain('${t.id}')">
-            ${full ? '已練滿' : `✦ ${cost}`}</button>
-        </div>`;
-    }).join('')}</div>
-    <p class="arc-home-sub">修練可以一直升級、越來越貴;卡關的時候多打幾次存星塵,就能變強。</p>`;
-  },
-
-  /* ---------- 備戰 → 天賦樹:一棵真的樹 ----------
-     根在下面,三條枝往上長(生命 / 力量 / 秘儀),點亮的枝會發光。
-     點一顆節點看詳細,右邊那塊才有「點亮」的按鈕 —— 不會一點就扣星塵。 */
+  /* ---------- 備戰 → 天賦樹(3.11.0):一棵往下長的樹,做到第 100 層 ----------
+     十段,每段對應 10 層;每段三條路(生命 / 力量 / 秘儀)各 3 格小天賦 + 1 格大天賦,
+     最下面一格核心天賦。點一格看詳細,下面那塊才有「點一級」的按鈕 —— 不會一點就扣星塵。
+     資料在 01g-talent-tree.js,買和算屬性在 ArcMeta(02-meta.js)。 */
   TAL_ICON: { life: '❤️', might: '⚔️', arcane: '✨' },
   talSel: null,
 
   selTalent(id) { this.talSel = id; this.redraw(); },
 
-  talentTab() {
-    const m = ArcMeta.data, paths = Object.keys(ARC_TALENT_PATHS);
-    const cols = paths.map(p => ARC_TALENTS.filter(t => t.path === p));
-    const tiers = Math.max(...cols.map(c => c.length));
-    const st = t => ArcMeta.hasTalent(t.id) ? 'is-have'
-      : t.need && !ArcMeta.hasTalent(t.need) ? 'is-locked'
-      : m.dust >= t.cost ? 'is-ready' : 'is-open';
-    /* 連線:座標用 0~100 的百分比,和格子的中心對齊 */
-    const X = i => (i + 0.5) / paths.length * 100, Y = r => (r + 0.5) / (tiers + 1) * 100;
-    const lines = [];
-    cols.forEach((col, i) => col.forEach((t, k) => {
-      const y1 = Y(tiers - 1 - k), [x0, y0] = k ? [X(i), Y(tiers - k)] : [50, Y(tiers)];
-      lines.push(`<line x1="${x0}" y1="${y0}" x2="${X(i)}" y2="${y1}" class="${ArcMeta.hasTalent(t.id) ? 'is-lit' : ''}"/>`);
-    }));
-    const sel = ARC_TALENTS.find(t => t.id === this.talSel) || ARC_TALENTS.find(t => st(t) === 'is-ready')
-      || ARC_TALENTS.find(t => st(t) === 'is-open') || ARC_TALENTS[0];
-    const ss = st(sel), need = sel.need && ARC_TALENTS.find(t => t.id === sel.need);
-    const got = (m.talents || []).length;
-    return `<div class="arc-tree-wrap">
-      <div class="arc-tree" style="--cols: ${paths.length}; --rows: ${tiers + 1}">
-        <svg class="arc-tree-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>
-        ${paths.map((p, i) => `<span class="arc-tree-path" style="grid-column: ${i + 1}">${ARC_TALENT_PATHS[p]}</span>`).join('')}
-        ${cols.map((col, i) => col.map((t, k) => `
-          <button class="arc-node ${st(t)} ${t.id === sel.id ? 'is-sel' : ''}" style="grid-column: ${i + 1}; grid-row: ${tiers - k}"
-                  onclick="ArcLobby.selTalent('${t.id}')" aria-label="${escapeHtml(t.name)}">
-            <span class="arc-node-gem">${this.TAL_ICON[t.path] || '✦'}</span>
-            <span class="arc-node-name">${escapeHtml(t.name)}</span>
-          </button>`).join('')).join('')}
-        <div class="arc-tree-root" style="grid-row: ${tiers + 1}"><span>✦</span><small>${got} / ${ARC_TALENTS.length}</small></div>
-      </div>
-      <aside class="arc-tree-card ${ss}">
-        <span class="arc-tree-card-path">${this.TAL_ICON[sel.path] || ''} ${ARC_TALENT_PATHS[sel.path]}</span>
-        <h3>${escapeHtml(sel.name)}</h3>
-        <p>${escapeHtml(sel.text)}</p>
-        <p class="arc-tree-card-note">${ss === 'is-have' ? '已經點亮,永久生效。'
-          : ss === 'is-locked' ? `要先點亮「${escapeHtml(need ? need.name : '')}」。`
-          : ss === 'is-ready' ? '星塵夠了,可以點亮。' : `還差 ✦ ${sel.cost - m.dust}。`}</p>
-        <button class="arc-codex-go" ${ss === 'is-ready' ? '' : 'disabled'} onclick="ArcLobby.buyTalent('${sel.id}')">
-          ${ss === 'is-have' ? '✦ 已點亮' : `點亮 ✦ ${sel.cost}`}</button>
-      </aside>
-    </div>`;
+  talState(n) {
+    const M = ArcMeta, lv = M.talLv(n.id);
+    if (lv >= n.max) return 'is-max';
+    if (!M.talGateOk(n)) return lv ? 'is-have' : 'is-gated';
+    if (!M.talNeedOk(n)) return lv ? 'is-have' : 'is-locked';
+    if (M.data.dust >= M.talNextCost(n)) return 'is-ready';
+    return lv ? 'is-have' : 'is-open';
   },
-  buyTrain(id) { if (ArcMeta.buyTrain(id)) { toast('✦ 修練提升了'); this.redraw(); } },
+
+  talNodeHtml(n, sel) {
+    const lv = ArcMeta.talLv(n.id), st = this.talState(n);
+    const gem = n.kind === 'small' ? '' : n.kind === 'core' ? '◆' : n.kind === 'end' ? '✧'
+      : n.kind === 'school' ? ((ARC_SCHOOLS.find(x => x.id === n.school) || {}).icon || '✦') : (this.TAL_ICON[n.lane] || '✦');
+    return `<button class="arc-tal-node is-${n.kind} ${n.lane ? 'ln-' + n.lane : ''} ${st} ${n.id === sel ? 'is-sel' : ''}"
+        onclick="ArcLobby.selTalent('${n.id}')" aria-label="${escapeHtml(n.name)} ${lv} / ${n.max}">
+        <span class="arc-tal-gem">${escapeHtml(gem)}</span>
+        <span class="arc-tal-name">${escapeHtml(n.name)}${n.max > 1 ? `<small>${lv}/${n.max}</small>` : ''}</span>
+      </button>`;
+  },
+
+  /* 這一格的效果(小天賦:每級多少、現在多少、點滿多少) */
+  talEffect(n) {
+    const lv = ArcMeta.talLv(n.id);
+    if (n.kind === 'small') {
+      const [nm, f] = ARC_TAL_STAT[n.key];
+      return (n.max > 1 ? `每級 ${nm} ${f(n.per)},點滿 ${f(n.per * n.max)}` : `${nm} ${f(n.per)}`)
+        + (lv && n.max > 1 ? `(現在 ${f(n.per * lv)})` : '');
+    }
+    if (n.kind === 'end') return `${n.text};現在 ${lv} 級:最大生命 +${3 * lv}、攻擊 +${lv}%`;
+    return n.text;
+  },
+
+  talentTab() {
+    const m = ArcMeta.data, M = ArcMeta;
+    const all = ARC_TREE.concat(ARC_SCHOOL_TALENTS);
+    const sel = arcTalNode(this.talSel) || all.find(n => this.talState(n) === 'is-ready')
+      || all.find(n => ['is-open', 'is-have'].includes(this.talState(n))) || ARC_TREE[0];
+    const lanes = Object.keys(ARC_TAL_LANES);
+    const cleared = m.cleared || 0;
+    const stages = ARC_TAL_STAGES.map((S, k) => {
+      const open = cleared >= S.gate;
+      const nodes = ARC_TREE.filter(n => n.stage === k);
+      return `<section class="arc-tal-stage ${open ? '' : 'is-shut'}" id="arcTalStage${k + 1}">
+        <header class="arc-tal-stage-head"><b>第 ${k + 1} 段</b><span>第 ${S.gate + 1}~${S.gate + 10} 層</span>
+          <em>${open ? (S.gate ? `通關 ${S.gate} 層,已開放` : '一開始就能點') : `通關 ${S.gate} 層開放(還差 ${S.gate - cleared} 層)`}</em></header>
+        <div class="arc-tal-lanes">${lanes.map(ln => `<div class="arc-tal-lane ln-${ln}">
+            ${k ? '' : `<span class="arc-tal-lane-name">${this.TAL_ICON[ln]} ${ARC_TAL_LANES[ln]}</span>`}
+            ${nodes.filter(n => n.lane === ln).map(n => this.talNodeHtml(n, sel.id)).join('')}</div>`).join('')}</div>
+        <div class="arc-tal-core">${nodes.filter(n => n.kind === 'core').map(n => this.talNodeHtml(n, sel.id)).join('')}</div>
+      </section>`;
+    }).join('');
+    const end = ARC_TREE.find(n => n.kind === 'end');
+    const schools = ARC_SCHOOLS.map(sc => `<div class="arc-tal-school">
+        <span class="arc-tal-school-name">${escapeHtml(sc.icon)} ${escapeHtml(sc.name)}<small>通關 ${(m.schoolFloors || {})[sc.id] || 0} 層</small></span>
+        <div>${ARC_SCHOOL_TALENTS.filter(n => n.school === sc.id).map(n => this.talNodeHtml(n, sel.id)).join('')}</div>
+      </div>`).join('');
+    /* 選到的那一格 */
+    const ss = this.talState(sel), lv = M.talLv(sel.id);
+    const kindT = { small: '小天賦', big: '大天賦', core: '核心天賦', end: '無盡', school: '流派天賦' }[sel.kind];
+    const needN = sel.need && sel.need !== 'root' ? arcTalNode(sel.need) : null;
+    const scName = sel.school ? ((ARC_SCHOOLS.find(x => x.id === sel.school) || {}).name || '') : '';
+    const note = ss === 'is-max' ? (sel.max > 1 ? '已經點滿,永久生效。' : '已經點亮,永久生效。')
+      : !M.talGateOk(sel) ? (sel.kind === 'school' ? `用${scName}通關 ${sel.gate} 層開放(現在 ${(m.schoolFloors || {})[sel.school] || 0} 層)。`
+        : `通關 ${sel.gate} 層開放(現在 ${cleared} 層)。`)
+      : !M.talNeedOk(sel) ? (sel.needAny ? '同一段任一顆大天賦點亮後就能點。' : `要先點「${escapeHtml(needN ? needN.name : '')}」。`)
+      : ss === 'is-ready' ? '星塵夠了,可以點。' : `還差 ✦ ${M.talNextCost(sel) - m.dust}。`;
+    const btn = ss === 'is-max' ? (sel.max > 1 ? '✦ 已點滿' : '✦ 已點亮')
+      : `${sel.max > 1 ? '點一級' : '點亮'} ✦ ${M.talNextCost(sel).toLocaleString()}`;
+    const tags = [kindT, sel.lane ? ARC_TAL_LANES[sel.lane] : scName, sel.kind === 'school' || sel.kind === 'end' ? '' : `第 ${sel.stage + 1} 段`,
+      sel.series ? `${sel.series}系列` : ''].filter(Boolean);
+    const total = ARC_TREE.filter(n => n.kind !== 'end').length;
+    const got = ARC_TREE.filter(n => n.kind !== 'end' && M.talLv(n.id) > 0).length;
+    const refund = m.talRefund > 0 ? `<div class="arc-tal-refund">✦ 天賦樹改版了:以前的天賦和基礎修練退回 <b>${m.talRefund.toLocaleString()}</b> 星塵,可以在新的樹重新點。
+        <button class="arc-home-chip" onclick="ArcLobby.talRefundOk()">知道了</button></div>` : '';
+    return `${refund}
+      <div class="arc-tal-top">
+        <span>點了 ${got} / ${total} 格 · 花了 ✦ ${M.talSpent().toLocaleString()}</span>
+        <nav class="arc-tal-jump">${ARC_TAL_STAGES.map((S, k) => `<button class="${cleared >= S.gate ? '' : 'is-shut'}"
+          onclick="ArcLobby.talJump('arcTalStage${k + 1}')">${S.gate + 1}~${S.gate + 10} 層</button>`).join('')}
+          <button onclick="ArcLobby.talJump('arcTalSchools')">流派天賦</button></nav>
+      </div>
+      <div class="arc-tal-wrap">
+        <div class="arc-tal-tree">
+          <div class="arc-tal-root"><span>✦</span><small>起點</small></div>
+          ${stages}
+          <section class="arc-tal-stage arc-tal-end ${cleared >= end.gate ? '' : 'is-shut'}">
+            <header class="arc-tal-stage-head"><b>第 100 層之後</b><em>${cleared >= end.gate ? '已開放' : `通關 ${end.gate} 層開放`}</em></header>
+            <div class="arc-tal-core">${this.talNodeHtml(end, sel.id)}</div>
+          </section>
+          <section class="arc-tal-stage arc-tal-schools" id="arcTalSchools">
+            <header class="arc-tal-stage-head"><b>流派天賦</b><em>用那個流派通關 ${ARC_SCHOOL_TAL_GATE.join('、')} 層開放</em></header>
+            ${schools}
+          </section>
+        </div>
+        <aside class="arc-tree-card arc-tal-card ${ss}">
+          <span class="arc-tree-card-path">${tags.map(escapeHtml).join(' · ')}</span>
+          <h3>${escapeHtml(sel.name)}${sel.max > 1 ? ` <small>${lv} / ${sel.max}</small>` : ''}</h3>
+          <p>${escapeHtml(this.talEffect(sel))}</p>
+          <p class="arc-tree-card-note">${note}</p>
+          <button class="arc-codex-go" ${ss === 'is-ready' ? '' : 'disabled'} onclick="ArcLobby.buyTalent('${sel.id}')">${btn}</button>
+        </aside>
+      </div>`;
+  },
+
+  talJump(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+
+  talRefundOk() {
+    ArcMeta.data.talRefund = 0;
+    ArcMeta.save();
+    this.redraw();
+  },
 
   setControl(k) {
     if (!ARC_CONTROLS.some(c => c.id === k) || ArcMeta.data.control === k) return;
@@ -809,7 +857,7 @@ const ArcLobby = {
     ArcMeta.save();
     this.redraw();
   },
-  buyTalent(id) { if (ArcMeta.buyTalent(id)) { toast('✦ 天賦點亮了'); this.redraw(); } },
+  buyTalent(id) { if (ArcMeta.buyTal(id)) { toast('✦ 天賦點亮了'); this.redraw(); } },
 
   replayIntro() {
     const info = this.petInfo();

@@ -22,9 +22,10 @@ const ArcMeta = {
       counts: {}, school: 'rune',
       /* 爬塔(v2):tower.floor 是正在打的那一層;save 是最近一次的存檔(進戰鬥房、打完一間);
          cp 是這一層第 5 間打完的存檔點。schools 是已經擁有的流派(第一個是自己選的起始流派)。
-         train 是基礎修練的等級。schoolFloors:每個流派通關過幾層。 */
+         tal:天賦樹每一格的等級({ 格子 id: 級 },01g-talent-tree.js)。schoolFloors:每個流派通關過幾層。
+         talV:天賦樹版本(2 = 3.11.0 的新樹)。talents、train 是舊樹和基礎修練,改版時退星塵後清空。 */
       tower: { floor: 1, save: null, cp: null },
-      schools: [], train: {}, schoolFloors: {}, attempts: 0, cleared: 0
+      schools: [], tal: {}, schoolFloors: {}, attempts: 0, cleared: 0
     };
   },
 
@@ -63,8 +64,22 @@ const ArcMeta = {
     }
     d.tower = Object.assign({ floor: 1, save: null, cp: null }, d.tower || {});
     d.schools = (d.schools || []).filter(id => ARC_SCHOOLS.some(s => s.id === id));
-    d.train = d.train || {};
     d.schoolFloors = d.schoolFloors || {};
+    d.tal = d.tal || {};
+    /* 3.11.0:基礎修練併進天賦樹。舊天賦和修練花的星塵全部退回來,讓學生在新樹重新點 */
+    if ((d.talV || 1) < 2) {
+      let back = 0;
+      (d.talents || []).forEach(id => { back += ARC_OLD_TALENT_COST[id] || 0; });
+      Object.keys(d.train || {}).forEach(k => {
+        const c = ARC_OLD_TRAIN[k], lv = Math.max(0, Math.floor(d.train[k] || 0));
+        if (c) for (let i = 0; i < lv; i++) back += c[0] + c[1] * i;
+      });
+      d.dust = (d.dust || 0) + back;
+      d.talRefund = back;
+      d.talents = [];
+      d.train = {};
+      d.talV = 2;
+    }
     /* 流派數據與排行榜的數字(08c-stats.js) */
     if (typeof ArcStats !== 'undefined') ArcStats.ensure(d);
     return d;
@@ -126,30 +141,58 @@ const ArcMeta = {
     return true;
   },
 
-  /* ---------- 基礎修練:用星塵買的永久小幅提升,可以一直買(越來越貴) ---------- */
-  trainLv(k) { return (this.data.train || {})[k] || 0; },
-  trainCost(k) { const t = ARC_TRAIN.find(x => x.id === k); return t ? t.cost + t.step * this.trainLv(k) : Infinity; },
-  buyTrain(k) {
-    const t = ARC_TRAIN.find(x => x.id === k);
-    if (!t || this.trainLv(k) >= t.max || this.data.dust < this.trainCost(k)) return false;
-    this.data.dust -= this.trainCost(k);
-    this.data.train[k] = this.trainLv(k) + 1;
+  /* ---------- 天賦樹(01g-talent-tree.js) ----------
+     小天賦可以點好幾級;大天賦、核心天賦、流派天賦一格一級。
+     要先點前一格(核心天賦:同一段任一顆大天賦),而且通關層數要夠 */
+  talLv(id) { return (this.data && this.data.tal || {})[id] || 0; },
+  /* 這一格的層數到了沒(一般天賦看總通關層數,流派天賦看那個流派自己通關幾層) */
+  talGateOk(n) {
+    const d = this.data;
+    if (n.kind === 'school') return ((d.schoolFloors || {})[n.school] || 0) >= n.gate;
+    return (d.cleared || 0) >= n.gate;
+  },
+  talNeedOk(n) {
+    if (n.needAny) return n.needAny.some(id => this.talLv(id) > 0);
+    return !n.need || n.need === 'root' || this.talLv(n.need) > 0;
+  },
+  talNextCost(n) { const lv = this.talLv(n.id); return lv >= n.max ? Infinity : arcTalCost(n, lv + 1); },
+  canBuyTal(n) {
+    return !!n && this.talLv(n.id) < n.max && this.talGateOk(n) && this.talNeedOk(n) && this.data.dust >= this.talNextCost(n);
+  },
+  buyTal(id) {
+    const n = arcTalNode(id);
+    if (!this.canBuyTal(n)) return false;
+    this.data.dust -= this.talNextCost(n);
+    this.data.tal[id] = this.talLv(id) + 1;
     this.save();
     return true;
   },
-
-  /* ---------- 天賦 ---------- */
-  hasTalent(id) { return (this.data.talents || []).includes(id); },
-  canBuyTalent(t) {
-    return !this.hasTalent(t.id) && (!t.need || this.hasTalent(t.need)) && this.data.dust >= t.cost;
+  /* 有沒有哪一格點得起(備戰鈕的小紅點) */
+  canBuyAnyTal() {
+    if (!this.data) return false;
+    return ARC_TREE.some(n => this.canBuyTal(n)) || ARC_SCHOOL_TALENTS.some(n => this.canBuyTal(n));
   },
-  buyTalent(id) {
-    const t = ARC_TALENTS.find(x => x.id === id);
-    if (!t || !this.canBuyTalent(t)) return false;
-    this.data.dust -= t.cost;
-    this.data.talents.push(id);
-    this.save();
-    return true;
+  /* 花在天賦樹上的星塵 */
+  talSpent() {
+    let s = 0;
+    Object.keys(this.data.tal || {}).forEach(id => {
+      const n = arcTalNode(id), lv = this.talLv(id);
+      if (n) for (let i = 1; i <= lv; i++) s += arcTalCost(n, i);
+    });
+    return s;
+  },
+  /* 天賦樹加的屬性(小天賦 × 級數、大天賦和核心天賦的屬性與 T_ 玩法效果) */
+  talMods() {
+    const st = {};
+    const add = (k, v) => { st[k] = (st[k] || 0) + v; };
+    Object.keys(this.data && this.data.tal || {}).forEach(id => {
+      const n = arcTalNode(id), lv = Math.min(this.talLv(id), n ? n.max : 0);
+      if (!n || !lv) return;
+      if (n.kind === 'small') add(n.key, n.per * lv);
+      else if (n.kind === 'end') Object.keys(n.per).forEach(k => add(k, n.per[k] * lv));
+      else Object.keys(n.mod || {}).forEach(k => add(k, n.mod[k]));
+    });
+    return st;
   },
 
   /* 開局屬性 = 基礎 + 天賦 */
@@ -163,15 +206,8 @@ const ArcMeta = {
     const st = Object.assign({ startShield: 0, startEnergy: 0 }, ARC_STATS);
     const sb = this.seriesBonus(petId);
     if (sb) Object.keys(sb.mod).forEach(k => { st[k] = (st[k] || 0) + sb.mod[k]; });
-    (this.data.talents || []).forEach(id => {
-      const t = ARC_TALENTS.find(x => x.id === id);
-      if (!t) return;
-      Object.keys(t.mod).forEach(k => { st[k] = (st[k] || 0) + t.mod[k]; });
-    });
-    ARC_TRAIN.forEach(t => {
-      const lv = (this.data.train || {})[t.id] || 0;
-      if (lv) Object.keys(t.mod).forEach(k => { st[k] = (st[k] || 0) + t.mod[k] * lv; });
-    });
+    const tm = this.talMods();
+    Object.keys(tm).forEach(k => { st[k] = (st[k] || 0) + tm[k]; });
     st.Hand_Capacity = Math.min(7, st.Hand_Capacity);
     st.Draw_Delay = Math.max(0.2, st.Draw_Delay);
     return st;

@@ -15,6 +15,10 @@
    一個 Group。房間本身完全不受影響。
 ============================================ */
 
+/* 3.11.0 遺物越深越強(ArcGame.relicK):遺物加的這幾種屬性跟著樓層放大。
+   手牌、重洗、子彈時間、補牌延遲這類有上限或整數的不放大 */
+const ARC_RELIC_DEEP_KEYS = { Max_HP: 1, Base_Attack_Multiplier: 1, Crit_Damage: 1, Armor: 1, Room_Shield: 1 };
+
 const ArcGame = {
   W: 26, H: 17,              // 一間房的半寬、半高(公尺):52×34,以前場地的四倍大(3.8.0 迷宮)
   CAM: { y: 15.5, z: 9.5 },  // 鏡頭在主角後上方
@@ -400,7 +404,7 @@ const ArcGame = {
   freshPlayer() {
     const st = this.base;
     return {
-      x: 0, z: 0, r: 0.5, face: Math.PI, hp: st.Max_HP, shield: st.startShield || 0,
+      x: 0, z: 0, r: 0.5, face: Math.PI, hp: st.Max_HP, shield: Math.round((st.startShield || 0) * (1 + (st.T_ShieldGain || 0))),
       energy: st.startEnergy || 0, gold: 0, buffs: [], iframe: 0, invuln: 0, armorUp: 0,
       moveTarget: null, moving: false, still: 0, slow: { p: 0, t: 0 }, extraAtk: 0,
       stealth: 0, lastHurt: 0, pierceN: 0
@@ -473,6 +477,8 @@ const ArcGame = {
     this.p = this.freshPlayer();
     this.cp = null;
     this.rerolls = 0;
+    this.talFlags = {};      // 天賦「不屈」「再看看」這一層用過了沒
+    this.p.gold += this.stat('T_StartGold');
     this.run = this.blankRun(floor, this.opt.school);
     this.clearArena();
     this.phase = 'pick';
@@ -484,6 +490,7 @@ const ArcGame = {
       this.buildFloor();
       this.warmVfx();
       this.enterRoom(this.maze.start, null);
+      this.startPicks();
     };
     /* 從大廳進來的第一層已經在大廳左下角選好流派了,不再問一次 */
     const picked = this.opt.picked && owned.includes(this.opt.school);
@@ -500,6 +507,7 @@ const ArcGame = {
     const r = this.run, p = this.p;
     return {
       floor: this.floor, wave: this.wave, school: this.opt.school, rerolls: this.rerolls || 0,
+      talFlags: Object.assign({}, this.talFlags || {}),
       maze: this.maze ? this.mazeState() : null,
       hpBonus: (this.base.Max_HP || 0) - ((this.opt.stats || {}).Max_HP || 0),
       hp: Math.max(1, Math.ceil(p.hp)), shield: Math.ceil(p.shield), energy: Math.floor(p.energy),
@@ -536,6 +544,7 @@ const ArcGame = {
     Object.assign(this.p, { hp: Math.min(this.stat('Max_HP'), sv.hp || 1), shield: sv.shield || 0, energy: sv.energy || 0,
                             gold: sv.gold || 0, extraAtk: sv.extraAtk || 0 });
     this.rerolls = sv.rerolls || 0;
+    this.talFlags = Object.assign({}, sv.talFlags || {});
     this.loadMaze(sv);
     this.wave = sv.wave || 1;
     this.floorHurt = !!this.run.hurt;
@@ -620,7 +629,8 @@ const ArcGame = {
      基礎 + 遺物 + 正在生效的增益。每次要用都算一次(數量很少,不必快取) */
   stat(k) {
     let v = this.base[k] || 0;
-    this.relics.forEach(R => { if (R.mod && R.mod[k]) v += R.mod[k]; });
+    const rk = ARC_RELIC_DEEP_KEYS[k] ? this.relicK() : 1;
+    this.relics.forEach(R => { if (R.mod && R.mod[k]) v += R.mod[k] * rk; });
     (this.p ? this.p.buffs : []).forEach(b => { if (b.mod && b.mod[k]) v += b.mod[k]; });
     if (k === 'Hand_Capacity') return Math.min(7, v);
     if (k === 'Draw_Delay') {
@@ -633,7 +643,14 @@ const ArcGame = {
 
   /* 金幣越多,符文越強:每 50 金幣 +3%,最多 +60% —— 花掉金幣就變弱,
      所以商店裡每一筆都是取捨 */
-  goldPower() { return Math.min(0.6, Math.floor(this.p.gold / 50) * 0.03); },
+  goldPower() { return Math.min(0.6, Math.floor(this.p.gold / 50) * (0.03 + this.stat('T_rune_Gold'))); },
+
+  /* 3.11.0 遺物越深越強:每深一層,遺物的傷害與加的攻擊、生命、爆傷、護甲、房間護盾 +1%
+     (第 50 層 ×1.49、第 100 層 ×1.99)。遺物每層歸零,才不會後段只剩天賦在撐 */
+  relicK() { return 1 + 0.01 * Math.max(0, (this.floor || 1) - 1); },
+
+  /* 大招要多少能量(天賦「省力」減少) */
+  ultCost() { return Math.max(10, ARC_ENERGY.ultimate - this.stat('T_UltCost')); },
 
   /* ---------- 樓層 ----------
      個位數 3、8:小 Boss;個位數 5:大 Boss;每 10 層:兩階段 Boss */
@@ -644,11 +661,13 @@ const ArcGame = {
     return 'normal';
   },
 
-  /* 越深越強:血量每層 +10%,傷害每層 +5%;同一層後面的房間再強一點(this.wave = 第幾間)。
-     遺物每層歸零,能帶著走的只有天賦與基礎修練,所以比以前的「一局」平緩 */
+  /* 越深越強:血量每層 +10%(加一點點平方),傷害每層 +4%;同一層後面的房間再強一點(this.wave = 第幾間)。
+     3.11.0 調整:平方項 0.002 → 0.0005、傷害 5% → 4%。遺物每層歸零,能帶著走的只有天賦,
+     照舊的成長第 100 層要打第 1 層的 16 倍久;現在加上遺物越深越強(relicK),
+     點滿開放的天賦大約維持在 3 倍多。紀錄在 01f-tune-log.js */
   scale(f) {
     const w = Math.max(0, (this.wave || 1) - 1);
-    return { hp: (1 + 0.1 * (f - 1) + 0.002 * (f - 1) * (f - 1)) * (1 + 0.035 * w), dmg: (1 + 0.05 * (f - 1)) * (1 + 0.015 * w) };
+    return { hp: (1 + 0.1 * (f - 1) + 0.0005 * (f - 1) * (f - 1)) * (1 + 0.035 * w), dmg: (1 + 0.04 * (f - 1)) * (1 + 0.015 * w) };
   },
 
   /* 走進一間還沒打過的戰鬥房(enterRoom 叫的):出口關上,照這一間的波數排好,一波一波出 */
@@ -665,7 +684,7 @@ const ArcGame = {
     if (resumed) this.floorHurt = !!this.run.hurt;
     this.saveTower();
     /* 提爾的斷臂繃帶等:每一間戰鬥房開頭給的護盾 */
-    if (this.stat('Room_Shield')) this.p.shield += this.stat('Room_Shield');
+    if (this.stat('Room_Shield')) this.p.shield += Math.round(this.stat('Room_Shield') * (1 + this.stat('T_ShieldGain')));
     this.emit('onRoom');
     const kind = this.floorKind(this.floor);
     if (room.kind === 'boss') this.plan = [{ kind }];
@@ -770,7 +789,7 @@ const ArcGame = {
     const id = this.mz ? this.mz.cur : null;
     this.later.push({ t: 1.1, fn: () => {
       this.phase = 'reward';
-      ArcUI.relicChoice(this.relicOffer(3), rid => {
+      ArcUI.relicChoice(this.relicOffer(3 + this.stat('T_OfferN')), rid => {
         if (rid) this.addRelic(rid);
         if (id != null) this.roomDone(id);
       });
@@ -817,13 +836,78 @@ const ArcGame = {
     else this.beginFloor(this.floor);
   },
 
+  /* ---------- 天賦樹的玩法效果(T_ 屬性,01g-talent-tree.js) ---------- */
+  /* 以盾為矛、獵首、乘勝追擊、背水:加在一起變成一個倍率 */
+  talDmgK(e) {
+    let k = 0;
+    if (this.p.shield > 0) k += this.stat('T_ShieldAtk');
+    if (e.elite || e.boss) k += this.stat('T_EliteDmg');
+    if (e.tough && e.tough.broken) k += this.stat('T_BrokenDmg');
+    if (this.p.hp < this.stat('Max_HP') * 0.3) k += this.stat('T_LowHpDmg');
+    return 1 + k;
+  },
+
+  /* 吸取:每 5 隻回生命;大招迴響:放完大招 3 秒內每隻返還能量(最多 20) */
+  talOnKill() {
+    const kh = this.stat('T_KillHeal');
+    if (kh) { this._killN = (this._killN || 0) + 1; if (this._killN % 5 === 0) this.heal(kh); }
+    const ue = this._ultEcho, rf = this.stat('T_UltRefund');
+    if (rf && ue && this.time < ue.until && ue.got < 20) {
+      const add = Math.min(rf, 20 - ue.got);
+      ue.got += add;
+      this.p.energy = Math.min(this.stat('Energy_Max'), this.p.energy + add);
+    }
+  },
+
+  /* 反震護盾:護盾被打破時震開身邊的怪 */
+  talShieldBurst() {
+    const d = this.stat('T_ShieldBurst');
+    if (!d) return;
+    const p = this.p;
+    this.shock(p.x, p.z, 2.6, 0x9bd8ff);
+    this.enemies.slice().forEach(e => {
+      if (e.spawn > 0 || e.hp <= 0 || Math.hypot(e.x - p.x, e.z - p.z) > 2.6 + e.r) return;
+      this.damage(e, d, { elem: 'phys', src: 'talent', noCrit: true });
+      if (e.hp > 0 && this.enemies.includes(e)) this.knock(e, Math.atan2(e.x - p.x, e.z - p.z), 1.4);
+    });
+  },
+
+  /* 有備而來:每層開頭先選幾件遺物(I 銅銀、II 可能出金、III 可能出幻彩;IV 第一件一定是金或幻彩) */
+  startPicks() {
+    const n = Math.min(3, this.stat('T_StartRelics'));
+    if (!n) return;
+    const cap = Math.min(4, 1 + this.stat('T_StartTier'));
+    const good = this.stat('T_StartGood') > 0;
+    let i = 0;
+    const next = () => {
+      if (i >= n || this.phase === 'dead') { this.saveTower(); ArcUI.refresh(); return; }
+      let offers = this.relicOffer(3, null, { maxTier: cap, minTier: good && i === 0 ? 3 : 0 });
+      if (!offers.length) offers = this.relicOffer(3, null, { maxTier: cap });
+      const k = i + 1;
+      ArcUI.relicChoice(offers, rid => { if (rid) this.addRelic(rid); i++; next(); },
+        { title: `有備而來:開局先選一件遺物(${k} / ${n})`, pick: { maxTier: cap } });
+    };
+    next();
+  },
+
+  /* 再看看:每層一次把遺物選項整組重抽 */
+  canRelicReroll() { return Math.max(0, this.stat('T_RelicReroll') - ((this.talFlags || {}).relicRerolls || 0)); },
+  relicReroll(offers, opt) {
+    if (!this.canRelicReroll()) return null;
+    this.talFlags = Object.assign(this.talFlags || {}, { relicRerolls: ((this.talFlags || {}).relicRerolls || 0) + 1 });
+    return this.relicOffer(offers.length, null, opt);
+  },
+
   /* ---------- 遺物 ---------- */
   ownedRelic(id) { return this.relics.find(R => R.def.id === id); },
 
   /* 掉落池:沒拿過的固定遺物 + 可升級的下一階。稀有度越高越少見 */
-  relicOffer(n, priceMode) {
+  /* opt.maxTier / opt.minTier:只出這幾種稀有度(開局選遺物用);天賦「慧眼識寶 II」:金、幻彩 ×1.5 */
+  relicOffer(n, priceMode, opt) {
     const school = this.opt.school || 'rune';
     const cands = [];
+    opt = opt || {};
+    const luck = 1 + this.stat('T_Luck');
     ARC_RELICS.forEach(def => {
       if (def.pool !== 'gen' && def.pool !== school) return;
       const have = this.ownedRelic(def.id);
@@ -835,6 +919,11 @@ const ArcGame = {
         cands.push({ id: def.id, lv: 0, w: [0, 6, 3.5, 1.6, 0.7][def.rarity] || 1.6 });
       }
     });
+    for (let i = cands.length - 1; i >= 0; i--) {
+      const c = cands[i], t = arcRelicTier(ARC_RELICS.find(d => d.id === c.id), c.lv);
+      if ((opt.maxTier && t > opt.maxTier) || (opt.minTier && t < opt.minTier)) { cands.splice(i, 1); continue; }
+      if (t >= 3) c.w *= luck;
+    }
     const out = [];
     while (out.length < n && cands.length) {
       const sum = cands.reduce((a, c) => a + c.w, 0);
@@ -944,7 +1033,9 @@ const ArcGame = {
       const d = ARC_RELICS.find(x => x.id === o.id);
       return d.up ? (arcRelicTier(d, o.lv) === 4 ? 200 : [0, 70, 100, 140][o.lv]) : [0, 60, 95, 140, 200][d.rarity];
     };
-    return this.relicOffer(3).map(o => Object.assign(o, { price: price(o) }));
+    /* 天賦「老主顧」:商店打 9 折 */
+    const off = 1 - this.stat('T_ShopOff');
+    return this.relicOffer(3).map(o => Object.assign(o, { price: Math.round(price(o) * off) }));
   },
 
   /* ---------- 輸入 ---------- */
@@ -1053,8 +1144,8 @@ const ArcGame = {
     if (ids.length === 1) return { ok: true, kind: 'single', def: this.card(ids[0]) };
     const c = arcFindCombo(this.opt.school, ids);
     if (!c) return { ok: false, why: '沒有這個組合,取消到剩一張就能單獨發動' };
-    if (c.ult && this.p.energy < ARC_ENERGY.ultimate) {
-      return { ok: false, kind: 'combo', def: c, why: `大招需要 ${ARC_ENERGY.ultimate} 能量` };
+    if (c.ult && this.p.energy < this.ultCost()) {
+      return { ok: false, kind: 'combo', def: c, why: `大招需要 ${this.ultCost()} 能量` };
     }
     return { ok: true, kind: 'combo', def: c };
   },
@@ -1085,10 +1176,14 @@ const ArcGame = {
       this.hand[i] = { id: null, t: this.stat('Draw_Delay') };
     });
     this.sel = [];
+    this._orbX = new Set();
     if (rc.kind === 'combo' && rc.def.ult) {
-      this.p.energy -= ARC_ENERGY.ultimate;
+      this.p.energy -= this.ultCost();
       this.run.ults++;
-      this.bulletTime(1.1);
+      /* 天賦「時之長息」:子彈時間更長;「餘威」:放完無敵;「大招迴響」:3 秒內擊殺返還能量 */
+      this.bulletTime(1.1 + this.stat('T_UltTime'));
+      if (this.stat('T_UltInvuln')) this.p.invuln = Math.max(this.p.invuln || 0, this.stat('T_UltInvuln'));
+      if (this.stat('T_UltRefund')) this._ultEcho = { until: this.time + 3, got: 0 };
     }
     if (rc.kind === 'combo' && !this.run.combos[rc.def.id]) {
       this.run.combos[rc.def.id] = 1;
@@ -1339,9 +1434,10 @@ const ArcGame = {
         if (e.spawn > 0 || d.hit.has(e)) return;
         if (Math.hypot(e.x - p.x, e.z - p.z) < e.r + p.r + 0.3) {
           d.hit.add(e);
-          this.damage(e, d.dmg, { elem: d.elem || 'phys', src: 'card', card: d.card });
+          /* 天賦「衝鋒陷陣」:衝撞類傷害 +15%,穿身突刺也會擊退 */
+          this.damage(e, d.dmg * (1 + this.stat('T_DashDmg')), { elem: d.elem || 'phys', src: 'card', card: d.card });
           if (d.onHit) d.onHit(e);
-          if (!d.pass) this.knock(e, d.ang, 1.2);   // 穿身突刺(v3.0):直接穿過去,不把怪撞開
+          if (!d.pass || this.stat('T_DashKnock')) this.knock(e, d.ang, 1.2);   // 穿身突刺(v3.0):直接穿過去,不把怪撞開
         }
       });
     }
@@ -1353,6 +1449,16 @@ const ArcGame = {
       p.dash = null;
       p.lift = 0;
       if (end) end();
+      /* 天賦「衝鋒陷陣 II」:衝撞類技能結束時,落點震一圈 */
+      const wv = this.stat('T_DashWave');
+      if (wv && (d.dmg || d.leap) && this.phase !== 'dead') {
+        this.shock(p.x, p.z, 2.2, 0xffc070);
+        this.enemies.slice().forEach(e => {
+          if (e.spawn > 0 || e.hp <= 0 || Math.hypot(e.x - p.x, e.z - p.z) > 2.2 + e.r) return;
+          this.damage(e, wv, { elem: 'phys', src: 'talent', noCrit: true });
+          if (e.hp > 0 && this.enemies.includes(e)) this.knock(e, Math.atan2(e.x - p.x, e.z - p.z), 1);
+        });
+      }
     }
   },
 
@@ -1741,6 +1847,9 @@ const ArcGame = {
       v *= this.stat('Base_Attack_Multiplier') + (this.opt.school === 'rune' ? this.goldPower() : 0)
          + this.p.buffs.reduce((a, b) => a + (b.atk || 0), 0) + this.p.extraAtk;
     }
+    /* 遺物打出的傷害:越深越強 */
+    if (o.src === 'relic') v *= this.relicK();
+    else v *= this.talDmgK(e);
     let crit = !!o.crit;
     if (!crit && !o.noCrit && o.elem !== 'true') {
       if (this._maskCrit && o.src === 'card') { crit = true; this._maskCrit = false; }
@@ -1757,6 +1866,8 @@ const ArcGame = {
       if (h && h.dmgMod && o.src !== 'relic') {
         const v0 = v;
         v = h.dmgMod(this, R, v, e, o);
+        /* 遺物加的倍率也越深越強(+30% 的遺物在第 100 層是 +60%) */
+        if (v !== v0 && v0 > 0) v = v0 * (1 + (v / v0 - 1) * this.relicK());
         if (v !== v0) this.relicFired(R.def.id, true);
       }
     }
@@ -1771,7 +1882,7 @@ const ArcGame = {
     /* 塔羅爆擊多打的那一段(segCrit)不乘爆傷,但對遺物來說也算爆擊 */
     const info = { amt: v, crit: crit || !!o.segCrit, elem: o.elem, src: o.src || 'card', card: o.card };
     if (info.src === 'card' && !o.noEnergy) {
-      this.p.energy = Math.min(this.stat('Energy_Max'), this.p.energy + ARC_ENERGY.hit);
+      this.p.energy = Math.min(this.stat('Energy_Max'), this.p.energy + ARC_ENERGY.hit + this.stat('T_HitEnergy'));
     }
     this._lastHitSrc = info.src;
     if (typeof ArcVfx !== 'undefined' && ArcVfx.P) ArcVfx.hit(e, info);
@@ -1802,6 +1913,7 @@ const ArcGame = {
     if (silent && e.type === 'bomber') { /* 自爆的不掉錢 */ } else {
       this.run.kills++;
       this.p.energy = Math.min(this.stat('Energy_Max'), this.p.energy + ARC_ENERGY.kill);
+      this.talOnKill();
       const gold = (e.def.gold || 1) * (e.elite ? 4 : 1);
       this.dropGold(e.x, e.z, gold);
       if (this.rand() < (e.elite ? 0.5 : 0.04)) this.dropHeart(e.x, e.z);
@@ -1845,6 +1957,8 @@ const ArcGame = {
       ArcUI.refresh();
       return;
     }
+    /* 天賦「守護神獸」:身上有護盾時受到的傷害 -15% */
+    if (p.shield > 0 && this.stat('T_ShieldDR')) v *= 1 - this.stat('T_ShieldDR');
     if (o.elem && o.elem !== 'phys') v *= 1 - Math.min(0.75, this.stat('Elemental_Resistance'));
     else v = Math.max(1, v - this.stat('Armor'));
     v = Math.round(v);
@@ -1853,7 +1967,7 @@ const ArcGame = {
       const s = Math.min(p.shield, v);
       p.shield -= s; v -= s;
       if (s > 0) this.emit('onShieldAbsorb', s);
-      if (p.shield <= 0) this.emit('onShieldBreak');
+      if (p.shield <= 0) { this.emit('onShieldBreak'); this.talShieldBurst(); }
     }
     p.hp -= v;
     p.iframe = 0.45;
@@ -1868,6 +1982,14 @@ const ArcGame = {
         p.iframe = 1.2;
         this.puff(p.x, p.z, 0xff7040, 2.4);
         ArcUI.toast('不死鳥:浴火重生!');
+      }
+      /* 天賦「不屈」:每層一次,倒下時改回 30%(II:50%)生命、2 秒無敵 */
+      if (p.hp <= 0 && this.stat('T_Revive') > 0 && !(this.talFlags || {}).revived) {
+        this.talFlags = Object.assign(this.talFlags || {}, { revived: true });
+        p.hp = Math.max(1, Math.round(this.stat('Max_HP') * Math.min(1, this.stat('T_Revive'))));
+        p.invuln = Math.max(p.invuln || 0, 2);
+        this.puff(p.x, p.z, 0xffe08a, 2.4);
+        ArcUI.toast('不屈:再站起來!');
       }
       if (p.hp <= 0) this.die();
     }
@@ -1896,7 +2018,8 @@ const ArcGame = {
     return over;
   },
 
-  addShield(n) { this.p.shield += n; ArcUI.refresh(); },
+  /* 天賦「厚盾」:每次獲得護盾 +15% */
+  addShield(n) { this.p.shield += n > 0 ? n * (1 + this.stat('T_ShieldGain')) : n; ArcUI.refresh(); },
 
   buff(id, dur, o) {
     this.p.buffs = this.p.buffs.filter(b => b.id !== id);
@@ -2100,7 +2223,7 @@ const ArcGame = {
       const b = this.bullets[i];
       b.life -= dt;
       if (b.homing) {
-        const t = (b.homing.hp > 0 && b.homing) || this.nearest(b.x, b.z, 12, e => !b.hit.has(e));
+        const t = (b.homing.hp > 0 && b.homing) || this.nearest(b.x, b.z, 12 * (1 + (b.src === 'card' ? this.stat('T_Seek') : 0)), e => !b.hit.has(e));
         if (t) {
           const want = Math.atan2(t.x - b.x, t.z - b.z);
           b.ang = this.turnTo(b.ang, want, dt * (b.turn || 7));
@@ -2119,7 +2242,15 @@ const ArcGame = {
               this.damage(e, b.dmg, { elem: b.elem, src: b.src, card: b.card, crit: b.crit });
               if (b.onHit) b.onHit(e, b);
             }, b);
-            if (b.pierce-- <= 0) { dead = true; break; }
+            if (b.pierce-- <= 0) {
+              /* 天賦「鷹眼 II」:追蹤彈打中後再去找下一隻怪(每顆一次) */
+              if (b.homing && b.src === 'card' && !b._bounced && this.stat('T_Bounce')) {
+                b._bounced = true;
+                const t2 = this.nearest(b.x, b.z, 12 * (1 + this.stat('T_Seek')), x => !b.hit.has(x) && x.hp > 0);
+                if (t2) { b.homing = t2; b.pierce = 0; b.life = Math.max(b.life, 1.2); break; }
+              }
+              dead = true; break;
+            }
           }
         }
       }
@@ -2378,6 +2509,24 @@ const ArcGame = {
                                path: 'ring', knock: 0, age: 0, idx: 0, hitT: new Map(), mesh: s,
                                cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null,
                                ccx: this.liveCast() }, o);
+    /* 天賦「星環延展」:技能放出來的環繞物(不是遺物的)持續更久、擊退更強,還多一顆 */
+    if (!this._inRelic && (this._castCtx || this._cxLive) && it.life <= 30 && !it._extra) {
+      it.life *= 1 + this.stat('T_Orbit');
+      if (it.knock) it.knock *= 1 + this.stat('T_OrbitKnock');
+      if (this.stat('T_OrbitExtra') && it.group && this._orbX && !this._orbX.has(it.group)) {
+        this._orbX.add(it.group);
+        this.later.push({ t: 0, fn: () => {
+          const same = this.orbit.filter(x => x.group === it.group && !x._extra);
+          const src = same[same.length - 1];
+          if (!src || src.dead) return;
+          const c = Object.assign({}, src);
+          ['mesh', 'hitT', 'x', 'z', 'ang', 'idx', 'age', 'life0', 'st', 'tgt', 'cd', 'r'].forEach(k => delete c[k]);
+          c.life = src.life;
+          c._extra = true;
+          this.orbitAdd(c);
+        } });
+      }
+    }
     this.orbit.push(it);
     /* 同一批平均分布在圓上 */
     const same = this.orbit.filter(x => x.group && x.group === it.group);
