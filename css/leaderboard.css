@@ -485,3 +485,36 @@
 .tb-scroll { overflow-x: auto; }
 .tb-icon { overflow: hidden; }
 .tb-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- 老師端 · 流派數據(js/feature-arc-stats.js) ---------- */
+.as-ep { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); }
+.as-ep select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--paper-shadow); background: transparent; color: var(--ink); }
+.as-table td { vertical-align: top; }
+.as-table .rank-score { white-space: nowrap; }
+.as-prev { display: block; font-size: 11px; color: var(--ink-muted); font-weight: 400; }
+.as-few td { color: var(--ink-muted); }
+.as-hint { margin: 10px 0 0; }
+.as-school { margin-top: 12px; }
+.as-school > summary { cursor: pointer; list-style: none; margin-bottom: 0; }
+.as-school > summary::-webkit-details-marker { display: none; }
+.as-school > summary::after { content: ' ▾'; color: var(--ink-muted); }
+.as-school[open] > summary { margin-bottom: 12px; }
+.as-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.as-grid h4 { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); }
+.as-grid h4:not(:first-child) { margin-top: 14px; }
+.as-mini { font-size: 13px; }
+.as-mini td { padding: 5px 8px; }
+.as-bars, .as-list, .as-log { list-style: none; margin: 0; padding: 0; }
+.as-bars li { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0; }
+.as-bar { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+.as-bar i { display: block; height: 100%; background: var(--sky); border-radius: 4px; }
+.as-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.as-bars b, .as-list b { font-variant-numeric: tabular-nums; }
+.as-list li { font-size: 13px; padding: 3px 0; }
+.as-log li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); }
+.as-log-meta { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+.as-log-text { flex: 1 1 240px; font-size: 14px; color: var(--ink); }
+.as-log-snap { flex-basis: 100%; font-size: 12px; color: var(--ink-soft); }
+.as-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.as-add select, .as-add input { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--paper-shadow); background: transparent; color: var(--ink); }
+.as-add input { flex: 1 1 240px; min-width: 0; }

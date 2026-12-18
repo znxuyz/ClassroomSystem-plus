@@ -19,7 +19,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261218a`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261218b`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -114,6 +114,10 @@
 - **場景插畫(3.8.1)**:商店、營火、事件視窗頂端用 `ArcUI.sceneArt(name, emoji)` → `assets/arcade/scenes/<shop|camp|event-<id>>.webp`(960×540,原圖 `guardian-art/originals/arcade/scenes/` 先切掉 MJ 的黑邊再裁 16:9);新增事件要補一張 `event-<id>`,沒有圖會自動退回 emoji。怪物肖像原圖在 `guardian-art/originals/arcade/mon-icons/`,用 `tools/clean-relic.py` 去背(樹妖是洋紅底,一樣能去)。
 - **圖鑑(3.8.0)**:大廳左下「備戰」上面的「圖鑑」鈕,`js/arcade/06c-codex.js`(`Object.assign(ArcLobby, …)`):卡牌(六派切換,每類先列牌、再列組合技)/ 怪物(小怪 + Boss,怪物圓章用 `assets/arcade/monsters/mon-<type>.webp`(3.8.1,192px 去背;載不到退回 `DEX_MON_ICON` 的 emoji))/ 遺物(通用 + 各派,固定與可升級分開,可升級三階一行一階)。沿用備戰視窗外框,`redraw` 用 body 的 `data-key` 判斷要不要保留捲動位置。**組合技一律用卡牌插畫說明**:`ArcUI.comboRowHtml(school, combo)`(遊戲中的組合表 `showRecipes` 和圖鑑共用),圖在上、字在圖外面,窄的時候說明換到下一行;同類任選的組合顯示「X 任選 N 張」加那一類的小卡。新增怪物要補 `DEX_MON_ICON`、`DEX_MON_AI` 或 `DEX_BOSS` 的說明。
 - 學生模擬裡有「老師試玩(預覽限定)」,只存本機不寫雲端。
+- **流派數據與排行榜(3.10.0)**:`js/arcade/08c-stats.js`(ArcStats)包住 ArcGame 的方法記數字,不改戰鬥邏輯,存在 `ArcMeta.data.stats`(`by[期別][流派]` 的 die/clr 每層陣亡與通過、wv/wt 波數與秒數、clean 無傷波、hit 最高單擊、dmg 傷害來源、rpick 選了哪些遺物;`best`、`tot` 給排行榜)。傷害來源 key:`c:/k:/u:<id>` 單張/組合/大招、`m:<src>` 擊破等機制、`r:<遺物id>`,寫在招式程式裡用 `ownedRelic` 判斷的遺物分不出來,記成 `r:?`(其他遺物)。
+  - **調了流派強弱就在 `js/arcade/01f-tune-log.js` 的 `ARC_TUNE_LOG` 最上面加一筆**(id、version、date、school、text):新的一筆就是新的期別,之後的數字分開算,老師頁可以對照前一期。只留最近 3 期。
+  - 老師端「數據成果 → 流派數據」(`js/feature-arc-stats.js`):至少 5 位學生(`ARC_STATS_MIN`)才顯示數字;老師自己記的調整紀錄存在 `users/{uid}.arcTuneNotes`,會附當時的數字。
+  - 排行榜:大廳圖鑑鈕上面(`js/arcade/06d-board.js`)。`ArcMeta.saveBoard()` 把四個數字寫到 `classes/{班}/arcadeBoard/{uid}`(只有 uid、學號、時間、總層數、無傷波數、各流派層數與最高單擊),規則只讓同班學生讀、只能寫自己的;名字由畫面用全班名冊換,別班看不到。
 
 ### 技能特效(ArcVfx,2026-12-12)
 - `js/arcade/04e-vfx.js` 是特效引擎,**全部程式畫,沒有用圖**:4×4 粒子圖集(火花、餘燼、冰晶、煙、金幣、葉子、愛心…,canvas 畫的)+ GPU 點精靈(最多 3000 顆,加亮/一般兩組)、流派法陣(`circleTex(school)`:盧恩字、羅馬數字、八卦、黃道、干支、煉金符號,會一筆一筆畫出來)、弧形斬擊 shader、光柱、閃電、護盾泡泡、4 盞共用點光源(開場就放進場景,不要中途加燈,會讓整個場景重編 shader)。

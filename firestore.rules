@@ -166,6 +166,39 @@ service cloud.firestore {
         allow delete: if isClassTeacher();
       }
 
+      /* ---------- 地下城排行榜 ----------
+         一位學生一份(文件 id = uid),只有學號和幾個數字。
+         **同班同學讀得到**(排行榜要看到別人),別班的人、外人讀不到 ——
+         「是不是這一班的」看名冊索引,那份只有導師寫得了。
+         寫的時候學號必須是名冊索引裡自己的那一個,不能掛同學的名字上榜。
+         存檔本體(arcade/)還是只有本人和導師讀得到。 */
+      match /arcadeBoard/{uid} {
+        function isClassTeacher() {
+          return signedIn()
+            && get(/databases/$(database)/documents/classes/$(classId)).data.teacherUid == request.auth.uid;
+        }
+        function myEntry() {
+          return get(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower()))
+                   .data.classes[classId];
+        }
+        function inThisClass() {
+          return signedIn()
+            && request.auth.token.email != null
+            && exists(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower()))
+            && classId in get(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower())).data.classes;
+        }
+        allow create, update: if inThisClass()
+                              && request.auth.uid == uid
+                              && request.resource.data.uid == uid
+                              && request.resource.data.studentId == myEntry().studentId
+                              && request.resource.data.keys().hasOnly(['uid', 'studentId', 'at', 'total', 'clean', 'sch'])
+                              && request.resource.data.total is int
+                              && request.resource.data.clean is int
+                              && request.resource.data.sch is map;
+        allow read: if isClassTeacher() || inThisClass();
+        allow delete: if isClassTeacher();
+      }
+
       /* 獎品兌換申請:
          學生只能建立自己的申請,而且不能自己決定結果 ——
          status 必須是 pending,實際扣點與核可都在老師端執行。

@@ -216,7 +216,7 @@ const Cloud = {
   CLASS_SUBCOLLECTIONS: [
     'mine', 'public', 'history', 'archives', 'backups',
     'quizzes', 'qanswers', 'submissions', 'homework', 'hwsubs',
-    'petChoices', 'rooms', 'arcade', 'blockWork', 'purchases',
+    'petChoices', 'rooms', 'arcade', 'arcadeBoard', 'blockWork', 'purchases',
     'territory', 'tqbank', 'tattempts', 'tfails', 'tevents',
     'skills', 'skilluses'
   ],
@@ -615,6 +615,34 @@ const Cloud = {
   async listArcade(classId) {
     const snap = await this.db.collection('classes').doc(classId).collection('arcade').get();
     return snap.docs.map(d => d.data());
+  },
+
+  /* 地下城排行榜(同班同學讀得到):一位學生一份,文件 id 是 uid。
+     只放學號和幾個數字(通過層數、無傷波數、各流派層數與單次最高傷害),
+     名字由學生端的公開名冊對回來 —— 所以別班的人看不到是誰。 */
+  async saveArcadeBoard(classId, uid, studentId, b) {
+    await this.db.collection('classes').doc(classId)
+      .collection('arcadeBoard').doc(uid)
+      .set({ uid, studentId, at: Date.now(), total: b.total || 0, clean: b.clean || 0, sch: b.sch || {} });
+  },
+
+  async listArcadeBoard(classId) {
+    const snap = await this.db.collection('classes').doc(classId).collection('arcadeBoard').get();
+    return snap.docs.map(d => d.data());
+  },
+
+  /* 老師自己補的地下城流派調整紀錄(老師端 · 流派數據):存在老師帳號的 users 文件。
+     update 只動這個欄位,role 不變,所以安全規則放得過 */
+  async loadArcTuneNotes() {
+    if (!this.uid) return null;
+    const snap = await this.db.collection('users').doc(this.uid).get();
+    const v = snap.exists ? snap.data().arcTuneNotes : null;
+    return Array.isArray(v) ? v : [];
+  },
+
+  async saveArcTuneNotes(list) {
+    if (!this.uid) return;
+    await this.db.collection('users').doc(this.uid).update({ arcTuneNotes: list || [] });
   },
 
   async loadArcade(classId, uid) {
