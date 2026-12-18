@@ -38,6 +38,7 @@ Object.assign(ArcLobby, {
   openCodex(k) {
     this.prep = null;
     this.board = null;
+    this.sstats = null;
     this.ctrlHelp = false;
     if (!this.codex) this.dexSchool = null;
     this.codex = k || this.codex || 'card';
@@ -59,9 +60,9 @@ Object.assign(ArcLobby, {
   },
 
   codexBtnHtml() {
-    return `<button class="arc-home-codex-btn" onclick="ArcLobby.openCodex()" title="圖鑑">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5zM12 6v13.5"
-          fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    return `<button class="arc-home-codex-btn arc-home-dock-btn" style="--dock-i:1" onclick="ArcLobby.openCodex()" title="圖鑑">
+        <span class="arc-home-dock-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5zM12 6v13.5"
+          fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="arc-home-codex-text"><strong>圖鑑</strong><small>卡牌 · 怪物 · 遺物</small></span>
       </button>`;
   },

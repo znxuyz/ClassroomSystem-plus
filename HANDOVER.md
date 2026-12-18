@@ -19,7 +19,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261218b`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261218c`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -117,7 +117,9 @@
 - **流派數據與排行榜(3.10.0)**:`js/arcade/08c-stats.js`(ArcStats)包住 ArcGame 的方法記數字,不改戰鬥邏輯,存在 `ArcMeta.data.stats`(`by[期別][流派]` 的 die/clr 每層陣亡與通過、wv/wt 波數與秒數、clean 無傷波、hit 最高單擊、dmg 傷害來源、rpick 選了哪些遺物;`best`、`tot` 給排行榜)。傷害來源 key:`c:/k:/u:<id>` 單張/組合/大招、`m:<src>` 擊破等機制、`r:<遺物id>`,寫在招式程式裡用 `ownedRelic` 判斷的遺物分不出來,記成 `r:?`(其他遺物)。
   - **調了流派強弱就在 `js/arcade/01f-tune-log.js` 的 `ARC_TUNE_LOG` 最上面加一筆**(id、version、date、school、text):新的一筆就是新的期別,之後的數字分開算,老師頁可以對照前一期。只留最近 3 期。
   - 老師端「數據成果 → 流派數據」(`js/feature-arc-stats.js`):至少 5 位學生(`ARC_STATS_MIN`)才顯示數字;老師自己記的調整紀錄存在 `users/{uid}.arcTuneNotes`,會附當時的數字。
-  - 排行榜:大廳圖鑑鈕上面(`js/arcade/06d-board.js`)。`ArcMeta.saveBoard()` 把四個數字寫到 `classes/{班}/arcadeBoard/{uid}`(只有 uid、學號、時間、總層數、無傷波數、各流派層數與最高單擊),規則只讓同班學生讀、只能寫自己的;名字由畫面用全班名冊換,別班看不到。
+  - 排行榜:大廳左下角(`js/arcade/06d-board.js`)。`ArcMeta.saveBoard()` 把四個數字寫到 `classes/{班}/arcadeBoard/{uid}`(只有 uid、學號、時間、總層數、無傷波數、各流派層數與最高單擊),規則只讓同班學生讀、只能寫自己的;名字由畫面用全班名冊換,別班看不到。
+  - 學生看的流派數據(3.10.1):大廳左下角「流派數據」(`js/arcade/06e-school-stats.js`),讀 `classes/{班}/arcadeStats/pub`。這份只有合計數字(`ArcStats.pubSummary`,不含名字和 uid),由老師端 `ArcStatsPub`(`js/feature-arc-stats.js`)在老師開著系統時每小時整理一次:把老師所有班的地下城資料合起來、少於 5 人的流派只放人數,寫進每一班的 pub;規則只讓導師寫、只能叫 pub、欄位只能是 ep/at/total/minN/s。學生端的調整紀錄只列 `ARC_TUNE_LOG`,老師自己記的不給學生看。期別不符(調過流派還沒重新整理)就顯示「還沒整理出來」。
+  - 左下角四顆鈕(出發準備、圖鑑、排行榜、流派數據)都加 `arc-home-dock-btn` 和 `--dock-i:0~3`,位置和大小由 `css/arcade.css` 的 `--dock-w/--dock-h/--dock-gap` 決定(電腦 188×56、寬 ≤760px 164×48、高 ≤500px 150×40)。要再加一顆就給它下一個 `--dock-i`。
 
 ### 技能特效(ArcVfx,2026-12-12)
 - `js/arcade/04e-vfx.js` 是特效引擎,**全部程式畫,沒有用圖**:4×4 粒子圖集(火花、餘燼、冰晶、煙、金幣、葉子、愛心…,canvas 畫的)+ GPU 點精靈(最多 3000 顆,加亮/一般兩組)、流派法陣(`circleTex(school)`:盧恩字、羅馬數字、八卦、黃道、干支、煉金符號,會一筆一筆畫出來)、弧形斬擊 shader、光柱、閃電、護盾泡泡、4 盞共用點光源(開場就放進場景,不要中途加燈,會讓整個場景重編 shader)。

@@ -27,6 +27,7 @@ Object.assign(ArcLobby, {
   openBoard(k) {
     this.prep = null;
     this.codex = null;
+    this.sstats = null;
     this.ctrlHelp = false;
     if (!this.board) this.boardSchool = null;
     this.board = k || this.board || 'school';
@@ -86,9 +87,9 @@ Object.assign(ArcLobby, {
   boardKeyStr() { return 'board-' + this.board + (this.board === 'school' || this.board === 'hit' ? '-' + this.curBoardSchool() : ''); },
 
   boardBtnHtml() {
-    return `<button class="arc-home-board-btn" onclick="ArcLobby.openBoard()" title="排行榜">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 20V11h4v9M10 20V5h4v15M15 20v-7h4v7M3 20h18"
-          fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    return `<button class="arc-home-board-btn arc-home-dock-btn" style="--dock-i:2" onclick="ArcLobby.openBoard()" title="排行榜">
+        <span class="arc-home-dock-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 20V11h4v9M10 20V5h4v15M15 20v-7h4v7M3 20h18"
+          fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="arc-home-codex-text"><strong>排行榜</strong><small>同班同學</small></span>
       </button>`;
   },

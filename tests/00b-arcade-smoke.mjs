@@ -594,12 +594,55 @@ const dex = run(`(() => {
       ArcLobby.boardClass = keep.bc; ArcLobby._boardRows = keep.rows; StudentApp.allStudents = keep.all;
       StudentApp.classInfo = keep.ci; ArcLobby.loadBoard = keep.load; ArcLobby.board = null;
     }
+    /* 流派數據(學生看的全校合計):只有合計的數字,不到 5 人的流派只給人數;三頁都畫得出來 */
+    const keep2 = { sc: ArcLobby.sstatsClass, pub: ArcLobby._sstatsPub, load: ArcLobby.loadSchoolStats };
+    try {
+      const ep = ARC_TUNE_EPOCH;
+      const stu = (i, sch) => ({ uid: 'u' + i, studentId: 'S' + i, name: '學生' + i, stats: { by: { [ep]: { [sch]: {
+        die: { 2: 1 }, clr: { 1: 1, 2: i % 2 }, wv: 10, wt: 100, clean: 3, hit: 50 + i,
+        dmg: { ['c:' + arcDeck(sch).cards[0].id]: 300, 'r:?': 100 }, rpick: { [ARC_RELICS.find(r => r.pool === 'gen').id]: 1 } } } } } });
+      const docs = [1, 2, 3, 4, 5, 6].map(i => stu(i, 'rune')).concat([stu(7, 'tarot'), stu(8, 'tarot')]);
+      const sum = ArcStats.pubSummary(ArcStats.aggregate(docs, ep, 5), 1766016000000);
+      const js = JSON.stringify(sum);
+      if (/學生\\d|"S\\d|"u\\d/.test(js)) bad.push('全校合計裡有學生的名字或學號');
+      if (!sum.s.rune || sum.s.rune.n !== 6 || sum.s.rune.pick == null || !sum.s.rune.fl.length || !sum.s.rune.sh.length)
+        bad.push('全校合計少了流派數字:' + JSON.stringify(sum.s.rune));
+      if (!sum.s.tarot || sum.s.tarot.n !== 2 || 'pick' in sum.s.tarot) bad.push('不到 5 人的流派不應該有數字');
+      ArcLobby.loadSchoolStats = () => {};
+      ArcLobby.sstatsClass = () => 'C1';
+      ArcLobby._sstatsPub = sum;
+      ArcLobby.sstatsSchool = 'rune';
+      ArcLobby.SSTATS_TABS.forEach(([k]) => {
+        ArcLobby.sstats = k;
+        const h = ArcLobby.schoolStatsHtml();
+        chk(h, '流派數據 ' + k);
+        if (k === 'sum' && (!h.includes('資料不足') || !/\\d+%/.test(h))) bad.push('流派數據概況少了數字或「資料不足」');
+        if (k === 'school' && (!h.includes('第 2 層') || !h.includes('其他遺物'))) bad.push('流派細節少了每層陣亡率或傷害占比');
+        if (k === 'log' && !h.includes(escapeHtml(ARC_TUNE_LOG[0].text).slice(0, 10))) bad.push('調整紀錄沒列出來');
+      });
+      ArcLobby.sstats = 'school'; ArcLobby.sstatsSchool = 'tarot';
+      if (!ArcLobby.schoolStatsHtml().includes('要 5 位以上')) bad.push('不到 5 人的流派細節沒說資料不足');
+      ArcLobby._sstatsPub = Object.assign({}, sum, { ep: 'old-epoch' });
+      ArcLobby.sstats = 'sum';
+      if (!ArcLobby.schoolStatsHtml().includes('還沒整理出來')) bad.push('上一期的合計不應該拿來顯示');
+      ArcLobby.sstatsClass = () => null;
+      const hl = ArcLobby.schoolStatsHtml();
+      chk(hl, '流派數據 單機');
+      if (!hl.includes('只用你自己玩的紀錄')) bad.push('沒有全校資料時應該說只用自己的紀錄');
+      const home3 = ArcLobby.pageHtml();
+      if (!/arc-home-stats-btn/.test(home3) || !/data-kind="sstats"/.test(home3)) bad.push('大廳沒有流派數據鈕或視窗');
+      const dock = [...home3.matchAll(/class="arc-home-[a-z]+-btn arc-home-dock-btn" style="--dock-i:(\\d)"/g)].map(m => +m[1]).sort();
+      if (dock.join() !== '0,1,2,3') bad.push('左下角四顆鈕沒有排成一列:' + dock.join());
+    } finally {
+      ArcLobby.sstatsClass = keep2.sc; ArcLobby._sstatsPub = keep2.pub; ArcLobby.loadSchoolStats = keep2.load;
+      ArcLobby.sstats = null; ArcLobby.sstatsSchool = null;
+    }
     const home = ArcLobby.pageHtml();
     if (!/arc-home-codex-btn/.test(home)) bad.push('大廳沒有圖鑑鈕');
   } catch (e) { bad.push('例外:' + e.message + ' ' + (e.stack || '').split('\\n')[1]); }
   return { bad, n };
 })()`, 'arcade-codex');
-ok(`圖鑑(卡牌、怪物、遺物)與排行榜每一頁都畫得出來;組合表 ${dex.n.combos} 個組合都用卡牌插畫說明(${dex.n.thumbs} 個圖示)`,
+ok(`圖鑑(卡牌、怪物、遺物)、排行榜、流派數據每一頁都畫得出來,左下角四顆鈕排成一列;組合表 ${dex.n.combos} 個組合都用卡牌插畫說明(${dex.n.thumbs} 個圖示)`,
   dex.bad.length === 0 && dex.n.combos > 0, dex.bad.slice(0, 6).join('; '));
 
 const fmt = m => [...m].slice(0, 8).map(([k, v]) => k + (v ? ' (' + v + ')' : '')).join('; ');

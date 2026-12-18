@@ -172,6 +172,26 @@ service cloud.firestore {
          「是不是這一班的」看名冊索引,那份只有導師寫得了。
          寫的時候學號必須是名冊索引裡自己的那一個,不能掛同學的名字上榜。
          存檔本體(arcade/)還是只有本人和導師讀得到。 */
+      // 地下城流派數據的全校合計(只有合計的數字):導師寫,同班學生讀
+      match /arcadeStats/{doc} {
+        function isClassTeacher() {
+          return signedIn()
+            && get(/databases/$(database)/documents/classes/$(classId)).data.teacherUid == request.auth.uid;
+        }
+        function inThisClass() {
+          return signedIn()
+            && request.auth.token.email != null
+            && exists(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower()))
+            && classId in get(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower())).data.classes;
+        }
+        allow read: if isClassTeacher() || inThisClass();
+        allow create, update: if isClassTeacher()
+                              && doc == 'pub'
+                              && request.resource.data.keys().hasOnly(['ep', 'at', 'total', 'minN', 's'])
+                              && request.resource.data.s is map;
+        allow delete: if isClassTeacher();
+      }
+
       match /arcadeBoard/{uid} {
         function isClassTeacher() {
           return signedIn()
