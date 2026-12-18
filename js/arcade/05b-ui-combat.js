@@ -43,6 +43,42 @@
     if (tag === 'shield') el.textContent = '盾';
   };
 
+  /* ---------- 遺物發動提示(12/18) ----------
+     G.relicFired(id) 叫到這裡:HUD 上那件遺物的圖示亮一下,角色頭上飄遺物名字。
+     同一件遺物:圖示最快 0.5 秒閃一次,名字最快 3 秒飄一次(全部加起來 0.6 秒一個);
+     一直在加成的被動(quiet)只閃圖示 */
+  U.relicPing = function (G, id, quiet) {
+    if (!this.root || !G || !G.p) return;
+    const R = G.relics.find(x => x.def.id === id);
+    if (!R) return;
+    const st = this._relicPing || (this._relicPing = {});
+    const s = st[id] || (st[id] = { flash: -9, text: -9 });
+    const now = G.time;
+    if (now < s.flash) { s.flash = -9; s.text = -9; }
+    if (now - s.flash >= 0.5) {
+      s.flash = now;
+      const el = this.root.querySelector(`#arcRelics [data-relic="${id}"]`);
+      if (el) {
+        el.classList.remove('is-fired');
+        void el.offsetWidth;
+        el.classList.add('is-fired');
+        clearTimeout(el._firedT);
+        el._firedT = setTimeout(() => el.classList.remove('is-fired'), 700);
+      }
+    }
+    /* 名字:同一件 3 秒一次、全部遺物加起來 0.6 秒一次,其他時候只閃圖示 */
+    if (now < (this._relicTextAt || 0)) this._relicTextAt = 0;
+    if (!quiet && now - s.text >= 3 && now - (this._relicTextAt || -9) >= 0.6) {
+      s.text = now;
+      this._relicTextAt = now;
+      /* 同時好幾件發動:往上錯開,字才不會疊在一起 */
+      const k = (this.nums || []).filter(n => n.el.classList.contains('is-relic')).length;
+      const n0 = this.nums ? this.nums.length : 0;
+      this.dmgNum(G.p.x, G.p.z - 0.55 * k, '✦ ' + R.def.name, false, null, 'relic');
+      if (this.nums && this.nums.length > n0) this.nums[this.nums.length - 1].x = G.p.x;
+    }
+  };
+
   /* ---------- 怪頭上的標籤 ---------- */
   U.tagHtml = function (G, e) {
     const out = [];
@@ -56,6 +92,13 @@
       out.push(`<div class="arc-tag-bar is-tough${T.broken ? ' is-broken' : ''}"><i style="width:${T.broken ? 100 - pct(T.broken - G.time, ARC_TOUGH.refill) : pct(T.v, T.max)}%"></i>${T.broken ? `<em>擊破 ${left}</em>` : ''}</div>`);
     }
     if (e.shield > 0) out.push(`<div class="arc-tag-bar is-shield"><i style="width:${pct(e.shield, e.shieldMax)}%"></i></div>`);
+    /* 易經(12/18):這隻怪身上的卦象 —— 陽爻、陰爻各 3 格,下面一條倒數 */
+    const hx = e.hex && G.time < e.hex.until ? e.hex : null;
+    if (hx && (hx.yang || hx.yin)) {
+      const slot = (k, c, ch) => [0, 1, 2].map(i => `<span class="arc-yao ${i < k ? 'on' : ''} ${c}">${ch}</span>`).join('');
+      out.push(`<div class="arc-tag-hex">${slot(hx.yang, 'is-yang', '⚊')}${slot(hx.yin, 'is-yin', '⚋')}</div>` +
+        `<div class="arc-tag-bar is-hex"><i style="width:${pct(hx.until - G.time, ARC_HEX_TIME)}%"></i></div>`);
+    }
     let ch = null;
     if (e.slam) ch = 1 - e.slam.t / e.slam.max;
     else if (e.boss && e.act && e._actT0 && e.act.run && e.act.run.length === 0) ch = 1 - e.act.t / e._actT0;
@@ -124,17 +167,19 @@
         ${next ? `<span class="arc-school-next">下一個 <b class="arc-wx wx-${next}">${ARC_GANZHI_CATS[next].name}</b></span>` : '<span class="arc-school-next">先出任一張</span>'}
         ${alive ? `<i class="arc-school-time" style="width:${pct(G._gzUntil - G.time, 4)}%"></i>` : ''}`;
     } else if (sc === 'iching') {
-      const hx = C.hex && G.time < C.hex.until ? C.hex : null;
+      /* 12/18:卦象記在每隻怪頭上;這裡顯示最近被加爻的那一隻 */
+      const f = C.hexFocus, hx = f && f.hp > 0 && f.hex && G.time < f.hex.until ? f.hex : null;
       const y = hx ? hx.yang : 0, n = hx ? hx.yin : 0;
+      const many = [...C.hexed].filter(e => e.hp > 0 && e.hex && G.time < e.hex.until).length;
       const slots = (k, c, ch) => [0, 1, 2].map(i => `<span class="arc-yao ${i < k ? 'on' : ''} ${c}">${ch}</span>`).join('');
       html = `<span class="arc-school-k">卦象</span>${slots(y, 'is-yang', '⚊')}${slots(n, 'is-yin', '⚋')}
-        ${hx ? `<small>${Math.ceil(hx.until - G.time)} 秒後爆炸</small><i class="arc-school-time" style="width:${pct(hx.until - G.time, 5)}%"></i>` : '<small>出爻開始累積</small>'}`;
+        ${hx ? `<small>剛打的那隻 · ${Math.ceil(hx.until - G.time)} 秒後爆${many > 1 ? ` · 共 ${many} 隻有卦` : ''}</small><i class="arc-school-time" style="width:${pct(hx.until - G.time, ARC_HEX_TIME)}%"></i>` : '<small>打中怪就在牠身上記爻</small>'}`;
     } else if (sc === 'astro') {
       const lock = G.time < C.heatLock;
       const h = Math.round(C.heat);
       html = `<span class="arc-school-k">熱度 <strong>${lock ? '冷卻' : h}</strong></span>
         <span class="arc-heat ${lock ? 'is-lock' : ''}"><i style="width:${lock ? pct(C.heatLock - G.time, 3) : h}%"></i><em style="left:40%"></em><em style="left:70%"></em></span>
-        <small>${h >= 100 ? '超新星' : h >= 70 ? `追加 ${G.ownedRelic('zodiacDisk') ? 3 : 2} 道` : h >= 40 ? '追加 1 道' : '40 起追加'}</small>`;
+        <small>${h >= 100 ? '超新星' : h >= 70 ? `追加 ${G.ownedRelic('zodiacDisk') ? 4 : 2} 道` : h >= 40 ? '追加 1 道' : '40 起追加'}</small>`;
     } else if (sc === 'tarot') {
       const need = C.tarotNeed(G);
       html = `<span class="arc-school-k">保底</span>${Array.from({ length: need }, (_, i) => `<span class="arc-dot ${i < C.tarotLow ? 'on' : ''}"></span>`).join('')}

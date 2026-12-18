@@ -80,6 +80,210 @@
 
 .gate-foot a { color: var(--forest-light); }
 
+#authGoogleBtn:disabled { opacity: .7; cursor: progress; }
+
+/* 登入視窗開了 5 秒還沒好時才出現 */
+.gate-reopen {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.gate-reopen a { color: var(--forest-light); }
+
+/* ---------- 登入畫面:守護獸大集合(3.10.4) ----------
+   四方神獸圍著麒麟,下面(電腦上是右邊)是登入卡片。
+   登入畫面刻意不跟著主題換色:極光主題會把 --forest 換成藍色,
+   但登入畫面要一眼看出是守護獸學園,所以固定用森林綠和米紙色。
+   顏色都收在下面這組 --login-* 變數,不在規則裡寫死。
+   對比(在卡片底 #faf7f0 上):標題 11.9、說明 7.46、副標金 5.11、
+   連結 5.73、灰字 5.29;按鈕白字在綠底上 8.41。 */
+:root {
+  --login-bg:        #f3ede0;
+  --login-glow:      rgba(74, 124, 98, 0.16);
+  --login-hill:      #dfe8d6;
+  --login-hill-edge: #cddcc2;
+  --login-card:      #faf7f0;
+  --login-line:      #e2dccd;
+  --login-title:     #1e3a2f;
+  --login-gold:      #80661f;
+  --login-ink:       #55504a;
+  --login-muted:     #6d665d;
+  --login-link:      #3d6b53;
+  --login-btn:       #2d5545;
+  --login-btn-hover: #1e3a2f;
+  --login-btn-text:  #ffffff;
+  --login-ring:      rgba(45, 85, 69, 0.38);
+  --login-shadow:    0 18px 40px rgba(30, 58, 47, 0.16);
+  --login-beast-shadow: drop-shadow(0 8px 10px rgba(30, 58, 47, 0.18));
+}
+
+.gate-view:has(.gate-login) {
+  background:
+    radial-gradient(ellipse at top, var(--login-glow), transparent 60%),
+    var(--login-bg);
+}
+
+.gate-login {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 神獸區:用百分比排,任何寬度都是同一個構圖 */
+.gate-hero {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+}
+
+.gate-hero-beasts {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 13 / 12;
+}
+
+/* 後面那座小山丘,神獸站在上面 */
+.gate-hero-beasts::before {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 4%;
+  height: 44%;
+  border-radius: 50%;
+  background: var(--login-hill);
+  box-shadow: inset 0 -6px 0 var(--login-hill-edge);
+}
+
+.gate-beast {
+  position: absolute;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  filter: var(--login-beast-shadow);
+}
+
+.gate-beast-qinglong { left: 1%;  top: 9%;  width: 34%; }
+.gate-beast-zhuque   { right: 2%; top: 7%;  width: 33%; }
+.gate-beast-xuanwu   { left: 0;   top: 49%; width: 36%; }
+.gate-beast-baihu    { right: 0;  top: 49%; width: 36%; }
+.gate-beast-qilin {
+  left: 23%;
+  top: 20%;
+  width: 54%;
+  animation: gate-float 6s ease-in-out infinite;
+}
+
+@keyframes gate-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-beast-qilin { animation: none; }
+}
+
+/* 手機上不放這行字,神獸和卡片要在一個畫面裡 */
+.gate-hero-caption { display: none; }
+
+.gate-login-card {
+  position: relative;
+  margin-top: -16px;
+  background: var(--login-card);
+  border-color: var(--login-line);
+  box-shadow: var(--login-shadow);
+  padding: var(--pad-lg) var(--pad);
+}
+
+.gate-login .gate-title {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: 0.1em;
+  color: var(--login-title);
+}
+
+.gate-login .gate-subtitle {
+  color: var(--login-gold);
+  letter-spacing: 0.3em;
+}
+
+.gate-login .gate-desc {
+  color: var(--login-ink);
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 20px 0;
+}
+
+.gate-login-btn {
+  background: var(--login-btn);
+  color: var(--login-btn-text);
+}
+
+/* Google 的 G 放在白色小圓裡。用 ::before 畫,
+   setAuthBusy 改按鈕文字時才不會把圖示一起洗掉 */
+.gate-login-btn::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--login-btn-text) url('../assets/google-g.svg') center / 16px no-repeat;
+}
+
+.gate-login-btn:hover:not(:disabled) {
+  background: var(--login-btn-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.gate-login-btn:focus-visible,
+.gate-login a:focus-visible {
+  box-shadow: 0 0 0 3px var(--login-ring);
+}
+
+.gate-login .gate-foot,
+.gate-login .gate-reopen { color: var(--login-muted); }
+
+.gate-login .gate-foot a,
+.gate-login .gate-reopen a { color: var(--login-link); }
+
+.gate-login .gate-foot a:hover,
+.gate-login .gate-reopen a:hover { color: var(--login-title); }
+
+/* 電腦和平板橫放:神獸在左、卡片在右 */
+@media (min-width: 900px) {
+  .gate-login {
+    max-width: 1040px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .gate-hero { max-width: 560px; flex: 1 1 560px; }
+
+  .gate-hero-caption {
+    display: block;
+    margin-top: 8px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.2em;
+    color: var(--login-gold);
+  }
+
+  .gate-login-card {
+    flex: 0 0 420px;
+    margin-top: 0;
+    padding: 40px 36px;
+  }
+
+  .gate-login .gate-title { font-size: 36px; }
+}
+
 /* ---------- 班級卡片 ---------- */
 
 .class-card-grid {

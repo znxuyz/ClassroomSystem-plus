@@ -223,6 +223,29 @@ const res = await run(`(async () => {
       const want = 'rar-' + (d.up ? 1 : d.rarity);
       if (!ArcUI.relicRar({ id: d.id, lv: 1 }).includes(want)) R.face.miss.push(d.id + ' 稀有度外觀不對');
     }
+    /* 稀有度比例:通用和六派一樣。固定遺物 銅 10%、銀 50%、金 30%、幻彩 10%;
+       可升級遺物 10% 的 III 階是幻彩。拿到幻彩 III 要有彩虹框,圖鑑也要看得到 */
+    const pools = {};
+    for (const d of ARC_RELICS) {
+      const P = pools[d.pool] = pools[d.pool] || { fix: [0, 0, 0, 0, 0], up: 0, peak: 0 };
+      if (d.up) { P.up++; if (arcRelicTier(d, 3) === 4) P.peak++; } else P.fix[d.rarity]++;
+    }
+    for (const [id, P] of Object.entries(pools)) {
+      const n = P.fix.reduce((x, y) => x + y, 0), want = [0, 0.1, 0.5, 0.3, 0.1].map(f => f * n);
+      if (P.fix.some((c, k) => c !== want[k])) R.face.miss.push(id + ' 固定遺物稀有度比例不對:' + P.fix.slice(1).join('/'));
+      if (P.peak !== P.up / 10) R.face.miss.push(id + ' 幻彩 III 階數量不對:' + P.peak + '/' + P.up);
+    }
+    for (const d of ARC_RELICS.filter(x => arcRelicTier(x, 3) === 4)) {
+      const lv = d.up ? 3 : 0;
+      if (!ArcUI.relicRar({ id: d.id, lv }).includes('rar-4')) R.face.miss.push(d.id + ' 不是幻彩外觀');
+      if (!ArcUI.relicMeta(d, lv || 1).endsWith('幻彩')) R.face.miss.push(d.id + ' 說明沒寫幻彩');
+      if (d.up && !ArcUI.relicRar({ id: d.id, lv: 2 }).includes('rar-2')) R.face.miss.push(d.id + ' II 階應該是銀');
+      if (typeof ArcLobby !== 'undefined' && ArcLobby.dexRelicHtml) {
+        const pool0 = ArcLobby.dexPool; ArcLobby.dexPool = d.pool;
+        const dex = ArcLobby.dexRelicHtml(); ArcLobby.dexPool = pool0;
+        if (!/arc-dex-relic r4/.test(dex) || (d.up && !dex.includes('銅 → 銀 → 幻彩'))) R.face.miss.push(d.id + ' 圖鑑看不到幻彩');
+      }
+    }
     const om = ArcUI.openModal; let seen = '';
     ArcUI.openModal = (k, html) => { seen = html; };
     ArcUI._relicOffers = ARC_RELICS.slice(0, 3).map(d => ({ id: d.id, lv: 1 }));
@@ -292,6 +315,7 @@ const res = await run(`(async () => {
     step(1 / 30, '第 1 層 第 ' + G.wave + ' 間 第 ' + (G.sub || 0) + ' 波');
   }
   R.floor = G.phase === 'done' ? 1 : 0;
+  R.stat1 = JSON.parse(JSON.stringify(ArcMeta.data.stats || {}));
   R.maze.doneRooms = G.mz ? G.mz.done.size : 0;
   R.maze.entered = R.maze.entered.size;
   /* 迷宮產生器:1000 座都要有 10 間戰鬥房、商店、事件,門兩邊對得起來,前後幾間的波數機率對 */
@@ -340,6 +364,8 @@ const res = await run(`(async () => {
 
   /* 3b. 每一派的每一張牌、每一個組合技、大招 */
   const fill = where => {
+    /* 怪把主角推進傳送門時會跳通關畫面,開著就出不了牌(原本就偶爾會這樣) */
+    if (ArcUI.modalOpen()) { ArcUI.closeModal(); G._settled = false; }
     if (G.enemies.filter(e => e.hp > 0).length < 6) {
       const types = Object.keys(ARC_ENEMIES);
       for (let i = 0; i < 6; i++) {
@@ -391,6 +417,7 @@ const res = await run(`(async () => {
     }
     G.relics = [];
   }
+  R.stat2 = JSON.parse(JSON.stringify(ArcMeta.data.stats || {}));
 
   /* 3d. 持續效果(地形、子彈、延遲爆炸、倒戈)的傷害要算回放出它的那張牌:
      先出 A、馬上出 B,之後 A 留在場上的東西打到的每一下都要記在 A 名下。
@@ -462,6 +489,62 @@ const res = await run(`(async () => {
   return R;
 })()`, 'arcade-smoke');
 
+/* 流派數據(08c-stats.js):打完第 1 層之後有記到東西;遺物的傷害算得出是哪一件;
+   老師端彙整、排行榜排名算得對 */
+const st = run(`(() => {
+  const bad = [];
+  const ep = ARC_TUNE_EPOCH, s1 = (${JSON.stringify(res.stat1)}), s2 = (${JSON.stringify(res.stat2)});
+  const R1 = s1.by && s1.by[ep] && s1.by[ep].rune;
+  if (!R1) bad.push('第 1 層打完沒有盧恩的數據');
+  else {
+    if (!(R1.clr && R1.clr[1] === 1)) bad.push('第 1 層通關沒有記到:' + JSON.stringify(R1.clr));
+    if (!(R1.wv >= 10)) bad.push('每一小波的時間沒有記到(' + R1.wv + ' 波)');
+    if (!(R1.wt > 0)) bad.push('波的秒數是 0');
+    if (!Object.keys(R1.dmg || {}).some(k => k.startsWith('c:') || k.startsWith('k:'))) bad.push('沒有牌的傷害');
+    if (!Object.keys(R1.rpick || {}).length) bad.push('沒有記到選了哪些遺物');
+    if (!(R1.hit > 0)) bad.push('沒有單次最高傷害');
+  }
+  if (!(s1.tot && s1.tot.waves >= 10)) bad.push('總波數沒有記到');
+  if (!(s1.best && s1.best.reach && s1.best.reach.rune === 1)) bad.push('到過的最深層沒有記到');
+  /* 遺物的傷害:每一派都試過全部遺物,大部分要對得到是哪一件 */
+  let named = 0, unknown = 0;
+  Object.values((s2.by || {})[ep] || {}).forEach(S => Object.keys(S.dmg || {}).forEach(k => {
+    if (k === 'r:?') unknown += S.dmg[k]; else if (k.startsWith('r:')) named += S.dmg[k];
+  }));
+  if (!named) bad.push('遺物的傷害一件都對不到');
+  else if (unknown > named * 0.2) bad.push('對不到是哪一件遺物的傷害太多:' + unknown + ' / ' + named);
+  const relicKeys = new Set(); Object.values((s2.by || {})[ep] || {}).forEach(S => Object.keys(S.dmg || {}).forEach(k => { if (k.startsWith('r:') && k !== 'r:?') relicKeys.add(k); }));
+  for (const k of relicKeys) if (!ARC_RELICS.some(d => 'r:' + d.id === k)) bad.push('不存在的遺物 ' + k);
+  /* 彙整:6 位學生用盧恩、2 位用塔羅 → 塔羅不夠 5 人,不顯示 */
+  const mk = (sch, die, clr, sec) => ({ stats: { by: { [ep]: { [sch]: { die, clr, wv: 4, wt: sec * 4, clean: 1, hit: 50, dmg: { 'c:x': 30, 'r:?': 10 }, rpick: {} } } } } });
+  const docs = [1, 2, 3, 4, 5, 6].map(i => mk('rune', { 2: 1 }, { 1: 1, 2: i > 3 ? 1 : 0 }, 10))
+    .concat([mk('tarot', {}, { 1: 1, 2: 1, 3: 1 }, 5), mk('tarot', {}, { 1: 1 }, 5)]);
+  const A = ArcStats.aggregate(docs, ep, 5);
+  const ru = A.bySchool.rune, ta = A.bySchool.tarot;
+  if (!(ru.students === 6 && ru.enough && !ta.enough && ta.students === 2)) bad.push('最少人數判斷錯:' + ru.students + '/' + ta.students);
+  const f2 = ru.floors.find(f => f.floor === 2);
+  if (!f2 || f2.die !== 6 || f2.clr !== 3 || Math.abs(f2.rate - 6 / 9) > 1e-9) bad.push('第 2 層陣亡率算錯:' + JSON.stringify(f2));
+  if (ru.waveSecs !== 10) bad.push('每波平均秒數算錯:' + ru.waveSecs);
+  if (ru.medianFloor !== 2) bad.push('到達層數中位數算錯:' + ru.medianFloor);
+  if (Math.abs(ru.share[0].p - 0.75) > 1e-9 || !ru.share[1].name.startsWith('其他遺物')) bad.push('傷害占比算錯:' + JSON.stringify(ru.share));
+  if (Math.abs(ru.pick + ta.pick - 1) > 1e-9) bad.push('選用率加起來不是 100%');
+  /* 排行榜:只列名單上有的人,同分同名次 */
+  const rows = [{ studentId: 'a', total: 5, clean: 3, sch: { rune: { f: 5, h: 200 } } },
+                { studentId: 'b', total: 5, clean: 9, sch: { tarot: { f: 2, h: 900 } } },
+                { studentId: 'c', total: 7, clean: 0, sch: {} },
+                { studentId: 'zz', total: 99, clean: 99, sch: {} }];
+  const names = { a: '甲', b: '乙', c: '丙' };
+  const t = ArcStats.rank(rows, 'total', null, names);
+  if (t.map(r => r.name + r.place).join() !== '丙1,乙2,甲2') bad.push('總通過層數排名錯:' + t.map(r => r.name + r.place).join());
+  if (ArcStats.rank(rows, 'hit', 'tarot', names).map(r => r.name).join() !== '乙') bad.push('單次最高傷害要分流派');
+  if (ArcStats.rank(rows, 'clean', null, names).some(r => r.studentId === 'zz')) bad.push('名單上沒有的人不該上榜');
+  const b = ArcStats.boardOf({ cleared: 4, schoolFloors: { rune: 3, tarot: 1 }, stats: { best: { hit: { rune: 88 } }, tot: { clean: 12 } } });
+  if (b.total !== 4 || b.clean !== 12 || b.sch.rune.f !== 3 || b.sch.rune.h !== 88 || b.sch.tarot.h !== 0) bad.push('排行榜那一份算錯:' + JSON.stringify(b));
+  return { bad, named, unknown };
+})()`, 'arcade-stats');
+ok(`流派數據:打完一層記到通關、每波時間、牌和遺物的傷害(遺物傷害 ${st.named} 對得到是哪一件、${st.unknown} 對不到);彙整與排行榜排名算得對`,
+   st.bad.length === 0, st.bad.slice(0, 6).join('; '));
+
 /* 圖鑑(大廳左下角)與組合表:每一派、每一頁都畫得出來,組合技用卡牌插畫,沒有 undefined */
 const dex = run(`(() => {
   const bad = [], n = { combos: 0, thumbs: 0, pages: 0 };
@@ -501,12 +584,88 @@ const dex = run(`(() => {
       if (k !== want) bad.push('遺物圖鑑 ' + pool + ' ' + k + ' / ' + want);
     });
     ArcLobby.codex = null;
+    /* 排行榜:四頁都畫得出來;同班的名字對得上,名冊上沒有的人不列,自己那一列標出來 */
+    const keep = { bc: ArcLobby.boardClass, rows: ArcLobby._boardRows, all: StudentApp.allStudents, ci: StudentApp.classInfo, load: ArcLobby.loadBoard };
+    try {
+      ArcLobby.loadBoard = () => {};
+      ArcLobby.boardClass = () => 'C1';
+      StudentApp.allStudents = [{ id: 's1', name: '王同學' }, { id: 's2', name: '李同學' }, { id: 'me', name: '自己' }];
+      StudentApp.classInfo = { classId: 'C1', studentId: 'me' };
+      ArcLobby._boardRows = [
+        { studentId: 's1', total: 9, clean: 40, sch: { rune: { f: 9, h: 300 }, tarot: { f: 2, h: 999 } } },
+        { studentId: 's2', total: 4, clean: 4, sch: { rune: { f: 4, h: 120 } } },
+        { studentId: 'other-class', total: 50, clean: 50, sch: { rune: { f: 50, h: 5000 } } }];
+      ArcLobby.boardSchool = 'rune';
+      ArcLobby.BOARD_TABS.forEach(([k]) => {
+        ArcLobby.board = k;
+        const h = ArcLobby.boardHtml();
+        chk(h, '排行榜 ' + k);
+        if (!h.includes('王同學')) bad.push('排行榜 ' + k + ' 少了同學');
+        if (h.includes('other-class') || h.includes('5000')) bad.push('排行榜 ' + k + ' 列出了名冊上沒有的人');
+      });
+      ArcLobby.board = 'hit'; ArcLobby.boardSchool = 'tarot';
+      const ht = ArcLobby.boardHtml();
+      if (!ht.includes('999') || ht.includes('李同學')) bad.push('單次最高傷害沒有分流派');
+      ArcLobby.boardClass = () => null;
+      ArcLobby.board = 'total';
+      const hl = ArcLobby.boardHtml();
+      if (hl.includes('王同學') || !hl.includes('只看得到你自己')) bad.push('沒有全班資料時應該只列自己');
+      ArcLobby.board = 'school';
+      const home2 = ArcLobby.pageHtml();
+      if (!/arc-home-board-btn/.test(home2) || !/data-kind="board"/.test(home2)) bad.push('大廳沒有排行榜鈕或視窗');
+    } finally {
+      ArcLobby.boardClass = keep.bc; ArcLobby._boardRows = keep.rows; StudentApp.allStudents = keep.all;
+      StudentApp.classInfo = keep.ci; ArcLobby.loadBoard = keep.load; ArcLobby.board = null;
+    }
+    /* 流派數據(學生看的全校合計):只有合計的數字,不到 5 人的流派只給人數;三頁都畫得出來 */
+    const keep2 = { sc: ArcLobby.sstatsClass, pub: ArcLobby._sstatsPub, load: ArcLobby.loadSchoolStats };
+    try {
+      const ep = ARC_TUNE_EPOCH;
+      const stu = (i, sch) => ({ uid: 'u' + i, studentId: 'S' + i, name: '學生' + i, stats: { by: { [ep]: { [sch]: {
+        die: { 2: 1 }, clr: { 1: 1, 2: i % 2 }, wv: 10, wt: 100, clean: 3, hit: 50 + i,
+        dmg: { ['c:' + arcDeck(sch).cards[0].id]: 300, 'r:?': 100 }, rpick: { [ARC_RELICS.find(r => r.pool === 'gen').id]: 1 } } } } } });
+      const docs = [1, 2, 3, 4, 5, 6].map(i => stu(i, 'rune')).concat([stu(7, 'tarot'), stu(8, 'tarot')]);
+      const sum = ArcStats.pubSummary(ArcStats.aggregate(docs, ep, 5), 1766016000000);
+      const js = JSON.stringify(sum);
+      if (/學生\\d|"S\\d|"u\\d/.test(js)) bad.push('全校合計裡有學生的名字或學號');
+      if (!sum.s.rune || sum.s.rune.n !== 6 || sum.s.rune.pick == null || !sum.s.rune.fl.length || !sum.s.rune.sh.length)
+        bad.push('全校合計少了流派數字:' + JSON.stringify(sum.s.rune));
+      if (!sum.s.tarot || sum.s.tarot.n !== 2 || 'pick' in sum.s.tarot) bad.push('不到 5 人的流派不應該有數字');
+      ArcLobby.loadSchoolStats = () => {};
+      ArcLobby.sstatsClass = () => 'C1';
+      ArcLobby._sstatsPub = sum;
+      ArcLobby.sstatsSchool = 'rune';
+      ArcLobby.SSTATS_TABS.forEach(([k]) => {
+        ArcLobby.sstats = k;
+        const h = ArcLobby.schoolStatsHtml();
+        chk(h, '流派數據 ' + k);
+        if (k === 'sum' && (!h.includes('資料不足') || !/\\d+%/.test(h))) bad.push('流派數據概況少了數字或「資料不足」');
+        if (k === 'school' && (!h.includes('第 2 層') || !h.includes('其他遺物'))) bad.push('流派細節少了每層陣亡率或傷害占比');
+        if (k === 'log' && !h.includes(escapeHtml(ARC_TUNE_LOG[0].text).slice(0, 10))) bad.push('調整紀錄沒列出來');
+      });
+      ArcLobby.sstats = 'school'; ArcLobby.sstatsSchool = 'tarot';
+      if (!ArcLobby.schoolStatsHtml().includes('要 5 位以上')) bad.push('不到 5 人的流派細節沒說資料不足');
+      ArcLobby._sstatsPub = Object.assign({}, sum, { ep: 'old-epoch' });
+      ArcLobby.sstats = 'sum';
+      if (!ArcLobby.schoolStatsHtml().includes('還沒整理出來')) bad.push('上一期的合計不應該拿來顯示');
+      ArcLobby.sstatsClass = () => null;
+      const hl = ArcLobby.schoolStatsHtml();
+      chk(hl, '流派數據 單機');
+      if (!hl.includes('只用你自己玩的紀錄')) bad.push('沒有全校資料時應該說只用自己的紀錄');
+      const home3 = ArcLobby.pageHtml();
+      if (!/arc-home-stats-btn/.test(home3) || !/data-kind="sstats"/.test(home3)) bad.push('大廳沒有流派數據鈕或視窗');
+      const dock = [...home3.matchAll(/class="arc-home-[a-z]+-btn arc-home-dock-btn" style="--dock-i:(\\d)"/g)].map(m => +m[1]).sort();
+      if (dock.join() !== '0,1,2,3') bad.push('左下角四顆鈕沒有排成一列:' + dock.join());
+    } finally {
+      ArcLobby.sstatsClass = keep2.sc; ArcLobby._sstatsPub = keep2.pub; ArcLobby.loadSchoolStats = keep2.load;
+      ArcLobby.sstats = null; ArcLobby.sstatsSchool = null;
+    }
     const home = ArcLobby.pageHtml();
     if (!/arc-home-codex-btn/.test(home)) bad.push('大廳沒有圖鑑鈕');
   } catch (e) { bad.push('例外:' + e.message + ' ' + (e.stack || '').split('\\n')[1]); }
   return { bad, n };
 })()`, 'arcade-codex');
-ok(`圖鑑(卡牌、怪物、遺物)每一頁都畫得出來;組合表 ${dex.n.combos} 個組合都用卡牌插畫說明(${dex.n.thumbs} 個圖示)`,
+ok(`圖鑑(卡牌、怪物、遺物)、排行榜、流派數據每一頁都畫得出來,左下角四顆鈕排成一列;組合表 ${dex.n.combos} 個組合都用卡牌插畫說明(${dex.n.thumbs} 個圖示)`,
   dex.bad.length === 0 && dex.n.combos > 0, dex.bad.slice(0, 6).join('; '));
 
 const fmt = m => [...m].slice(0, 8).map(([k, v]) => k + (v ? ' (' + v + ')' : '')).join('; ');
@@ -520,7 +679,7 @@ ok('存檔記得迷宮進度;舊存檔(第幾波)讀進來接到第幾間', res.
 ok('暫停只有繼續遊戲 / 遊戲設定 / 先離開;操作、組合表、聲音、出牌提示都在遊戲設定,Esc 一層層退回', res.menu.length === 0, res.menu.slice(0, 6).join('; '));
 ok(`出牌提示:選一張牌,能一起組合的牌發亮、不能的不亮(六派 ${res.hint.n} 個組合)`, res.hint.n > 0 && res.hint.miss.length === 0, res.hint.miss.slice(0, 6).join('; '));
 ok(`施放範圍提示:每一張牌、每一個組合選好時地上出現灰色範圍並跟著瞄準方向轉,沒選牌或關掉就不見(${res.aim.n} 招)`, res.aim.n > 0 && res.aim.miss.length === 0, res.aim.miss.slice(0, 6).join('; '));
-ok(`卡面只留插畫、屬性、效果數值、技能名色條;遺物卡依稀有度換底色與框線(${res.face.n} 張牌)`, res.face.n > 0 && res.face.miss.length === 0, res.face.miss.slice(0, 6).join('; '));
+ok(`卡面只留插畫、屬性、效果數值、技能名色條;遺物卡依稀有度換底色與框線,通用和六派稀有度比例一樣(${res.face.n} 張牌)`, res.face.n > 0 && res.face.miss.length === 0, res.face.miss.slice(0, 6).join('; '));
 ok(`選遺物時「我的遺物」列出每一件持有的遺物,Esc 回到選遺物(看了 ${res.held} 次)`, res.held > 0);
 ok('每一次出牌都真的放出了招式', res.casts > 0 && res.silent.length === 0, res.silent.slice(0, 8).join(', '));
 ok(`六派 ${res.cards} 張牌和組合技、${res.relics} 件遺物實際施放都沒有例外(共 ${res.casts} 次)`, res.err.size === 0, fmt(res.err));

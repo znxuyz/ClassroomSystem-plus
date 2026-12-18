@@ -15,7 +15,7 @@
    · 班級主文件裡的這位學生,以及出缺席、聯絡簿個別備註、作業繳交、
      兌換紀錄、分組、座位表裡指向他的那一格
    · mine/{學號}、封存的加分歷程(history)
-   · 學生自己寫的:petChoices、rooms、arcade、blockWork、hwsubs、
+   · 學生自己寫的:petChoices、rooms、arcade、arcadeBoard、blockWork、hwsubs、
      purchases、submissions、qanswers、skilluses
    · 每日快照(backups)和舊學期封存(archives)裡的他
    · 名冊索引(rosterIndex)—— 刪完之後他就登不進這個班
@@ -56,10 +56,10 @@ const Privacy = {
   busy: false,
 
   /* 學生自己寫、而且帶 studentId 欄位的集合 */
-  BY_STUDENT_ID: ['history', 'petChoices', 'rooms', 'arcade', 'blockWork',
+  BY_STUDENT_ID: ['history', 'petChoices', 'rooms', 'arcade', 'arcadeBoard', 'blockWork',
                   'hwsubs', 'purchases', 'submissions', 'qanswers', 'skilluses'],
   /* 文件 id 就是 uid 的集合 */
-  BY_UID_DOC: ['petChoices', 'rooms', 'arcade', 'blockWork'],
+  BY_UID_DOC: ['petChoices', 'rooms', 'arcade', 'arcadeBoard', 'blockWork'],
   /* 帶 uid 欄位的集合(有些舊文件沒有 studentId,靠 uid 補找) */
   BY_UID_FIELD: ['hwsubs', 'purchases', 'submissions', 'qanswers', 'skilluses'],
   /* 只用來找 uid,不刪 */

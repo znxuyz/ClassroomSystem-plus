@@ -158,6 +158,8 @@ Object.assign(StudentApp, {
         if (ArcLobby.ctrlHelp) ArcLobby.closeCtrlHelp();
         else if (ArcLobby.prep) ArcLobby.closePrep();
         else if (ArcLobby.codex) ArcLobby.closeCodex();
+        else if (ArcLobby.board) ArcLobby.closeBoard();
+        else if (ArcLobby.sstats) ArcLobby.closeSchoolStats();
         else if (ArcLobby.railOpen) ArcLobby.toggleRail();
       };
       document.addEventListener('keydown', this._arcEsc);
@@ -356,6 +358,8 @@ const ArcLobby = {
   openPrep(k) {
     if (!this.prep) { this.schoolView = null; this.talSel = null; }   // 每次打開都從「現在用的」看起
     this.codex = null;
+    this.board = null;
+    this.sstats = null;
     this.prep = k || this.prep || 'school';
     this.redraw();
   },
@@ -372,7 +376,7 @@ const ArcLobby = {
     const tmp = document.createElement('div');
     tmp.innerHTML = this.pageHtml();
     const pick = (root, sel) => [...root.children].find(el => el.matches(sel));
-    ['.arc-home-head', '.arc-home-prep-btn', '.arc-home-codex-btn'].forEach(sel => {
+    ['.arc-home-head', '.arc-home-prep-btn', '.arc-home-codex-btn', '.arc-home-board-btn', '.arc-home-stats-btn'].forEach(sel => {
       const a = pick(home, sel), b = pick(tmp, sel);
       if (a && b) a.replaceWith(b);
     });
@@ -446,14 +450,17 @@ const ArcLobby = {
         <button class="arc-home-go" onclick="ArcLobby.${starter ? "openPrep('school')" : 'play()'}">
           ${starter ? '選起始流派' : sv ? '繼續冒險' : '出發'}</button>
       </header>
-      <button class="arc-home-prep-btn" onclick="ArcLobby.openPrep()">
-        <span class="arc-home-prep-icon">${cur ? ArcUI.schoolIcon(cur) : '⚔'}</span>
+      <button class="arc-home-prep-btn arc-home-dock-btn" style="--dock-i:0" onclick="ArcLobby.openPrep()">
+        <span class="arc-home-prep-icon arc-home-dock-ico">${cur ? ArcUI.schoolIcon(cur) : '⚔'}</span>
         <span class="arc-home-prep-text"><strong>備戰</strong>
           <small>${cur ? escapeHtml(cur.name) : '還沒選流派'} · ✦ ${m.dust}</small></span>
         ${dot ? '<i class="arc-home-dot" aria-label="有可以做的事"></i>' : ''}
       </button>
       ${this.codexBtnHtml ? this.codexBtnHtml() : ''}
-      ${this.ctrlHelp ? this.ctrlHelpHtml() : this.prep ? this.prepHtml(starter, sv) : this.codex ? this.codexHtml() : ''}`;
+      ${this.boardBtnHtml ? this.boardBtnHtml() : ''}
+      ${this.sstatsBtnHtml ? this.sstatsBtnHtml() : ''}
+      ${this.ctrlHelp ? this.ctrlHelpHtml() : this.prep ? this.prepHtml(starter, sv) : this.codex ? this.codexHtml()
+        : this.board && this.boardHtml ? this.boardHtml() : this.sstats && this.schoolStatsHtml ? this.schoolStatsHtml() : ''}`;
   },
 
   /* ---------- 備戰視窗:流派 / 基礎修練 / 天賦樹 / 操作 / 玩法 ---------- */
@@ -584,6 +591,8 @@ const ArcLobby = {
   openCtrlHelp() {
     this.prep = null;
     this.codex = null;
+    this.board = null;
+    this.sstats = null;
     this.ctrlHelp = true;
     this.redraw();
     const b = document.querySelector('.arc-ctrl-help .arc-codex-go');
@@ -816,6 +825,8 @@ const ArcLobby = {
     this.railOpen = false;
     this.ctrlHelp = false;
     this.codex = null;
+    this.board = null;
+    this.sstats = null;
     /* 第一次:開場動畫 → 操作說明(按確認)→ 進遊戲 */
     const go = () => m.seenControls ? this.launch() : this.openCtrlHelp();
     if (!m.seenIntro) {

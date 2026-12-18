@@ -1490,6 +1490,17 @@ body.arc-open { overflow: hidden; }
 .arc-num.is-shield { font-size: 13px; color: var(--arc-shield); }
 .arc-num.is-dot { font-size: 12px; opacity: 0.85; }
 .arc-num.is-info { font-size: 14px; color: var(--arc-ink); }
+/* 遺物發動(12/18):角色頭上飄遺物名字、HUD 那件遺物亮一下 */
+.arc-num.is-relic { font-size: 13px; font-weight: 700; color: var(--arc-gold); }
+.arc-relic.is-fired { animation: arc-relic-fired 0.6s ease-out; }
+@keyframes arc-relic-fired {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 208, 96, 0); }
+  25% { transform: scale(1.24); box-shadow: 0 0 16px 4px rgba(255, 208, 96, 0.85); border-color: var(--arc-gold); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 208, 96, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc-relic.is-fired { animation: none; box-shadow: 0 0 12px 2px rgba(255, 208, 96, 0.85); }
+}
 .arc-num.is-break { font-size: 22px; color: #ffe066; letter-spacing: 1px; }
 .arc-num.e-wind { color: #a8f0c8; }
 .arc-num.e-water { color: #8ccaff; }
@@ -1531,6 +1542,11 @@ body.arc-open { overflow: hidden; }
   font-style: normal; font-weight: 700; font-size: 10px; line-height: 12px; text-align: center;
 }
 .arc-tag-row { display: flex; gap: 2px; align-items: center; }
+/* 易經(12/18):怪頭上的卦象 —— 陽爻、陰爻各 3 格 */
+.arc-tag-hex { display: flex; gap: 1px; justify-content: center; align-items: center; }
+.arc-tag-hex .arc-yao { font-size: 13px; }
+.arc-tag-hex .arc-yao.is-yang + .arc-yao.is-yin { margin-left: 4px; }
+.arc-tag-bar.is-hex i { background: #e8e8f0; }
 .arc-el {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 14px; height: 14px; padding: 0 2px;
@@ -1828,9 +1844,53 @@ body.arc-open { overflow: hidden; }
 .arc-dex-relic-lv { margin-top: 4px; font-size: 12px; line-height: 1.6; color: var(--arc-ink); overflow-wrap: anywhere; }
 .arc-dex-relic-lv b { display: inline-block; min-width: 26px; margin-right: 6px; color: var(--arc-gold); font-family: serif; }
 
+/* ───────── 大廳:排行榜鈕(圖鑑鈕上面)與排行榜視窗(06d-board.js) ───────── */
+.arc-home-board-btn {
+  position: absolute;
+  left: calc(16px + env(safe-area-inset-left));
+  bottom: calc(16px + 60px + 12px + 48px + 10px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px;
+  min-height: 48px;
+  padding: 6px 18px 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--arc-line);
+  background: rgba(18, 14, 30, 0.78);
+  color: var(--arc-ink);
+  font: inherit; text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast), border-color var(--dur-fast);
+}
+.arc-home-board-btn svg { color: var(--arc-gold); flex: 0 0 auto; }
+.arc-home-board-btn:hover { transform: translateY(-2px); background: rgba(60, 48, 96, 0.92); border-color: var(--arc-gold); }
+.arc-home-board-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-gold); }
+.arc-home-prep.is-board { width: min(640px, 100%); }
+.arc-board-hint { margin: 12px 0; font-size: 12px; line-height: 1.6; color: var(--arc-muted); }
+.arc-board-hint span { display: block; }
+.arc-board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.arc-board-row {
+  display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px;
+  padding: 8px 14px; border-radius: 10px;
+  border: 1px solid var(--arc-line); background: rgba(255, 255, 255, 0.03);
+  color: var(--arc-ink);
+}
+.arc-board-row.is-me { border-color: var(--arc-gold); background: rgba(240, 200, 90, 0.12); }
+.arc-board-place { font-family: serif; font-size: 18px; text-align: center; color: var(--arc-muted); font-variant-numeric: tabular-nums; }
+.arc-board-row.p1 .arc-board-place, .arc-board-row.p2 .arc-board-place, .arc-board-row.p3 .arc-board-place { color: var(--arc-gold); font-weight: 700; }
+.arc-board-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.arc-board-name small { margin-left: 4px; font-size: 11px; color: var(--arc-gold); }
+.arc-board-v { font-size: 16px; font-variant-numeric: tabular-nums; }
+.arc-board-v small { margin-left: 2px; font-size: 11px; font-weight: 400; color: var(--arc-muted); }
+.arc-board-gap { text-align: center; color: var(--arc-muted); line-height: 1; }
+.arc-board-empty { margin: 24px 0; text-align: center; color: var(--arc-muted); }
+
 @media (max-width: 760px) {
   .arc-home-prep.is-dex { width: 100%; height: 100%; }
   .arc-home-codex-btn { min-height: 44px; padding: 4px 14px 4px 10px; }
+  .arc-home-board-btn { min-height: 44px; padding: 4px 14px 4px 10px;
+    bottom: calc(16px + 60px + 12px + 44px + 8px + env(safe-area-inset-bottom)); }
   .arc-home-codex-text small { display: none; }
   .arc-dex-card-pic { flex-basis: 60px; width: 60px; height: 90px; }
   .arc-recipes { grid-template-columns: 1fr; }
@@ -1845,3 +1905,117 @@ body.arc-open { overflow: hidden; }
   background: var(--mild-deep); color: var(--arc-ink);
   font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: .1em;
 }
+
+/* 流派數據鈕(06e-school-stats.js):底色、框線和圖鑑鈕一樣;位置和大小交給下面的 .arc-home-dock-btn。
+   3.10.1 漏了這一段,按鈕沒有 position: absolute,被 3D 場景蓋住,畫面上看不到 */
+.arc-home-stats-btn {
+  position: absolute;
+  display: flex; align-items: center; gap: 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--arc-line);
+  background: rgba(18, 14, 30, 0.78);
+  color: var(--arc-ink);
+  font: inherit; text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast), border-color var(--dur-fast);
+}
+.arc-home-stats-btn:hover { transform: translateY(-2px); background: rgba(60, 48, 96, 0.92); border-color: var(--arc-gold); }
+.arc-home-stats-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-gold); }
+
+/* ───────── 大廳左下角四顆鈕(備戰 / 圖鑑 / 排行榜 / 流派數據):同寬同高一直排(12/18) ─────────
+   --dock-i 是由下往上第幾顆;這裡蓋掉上面各自的位置與大小 */
+.arc-home {
+  --dock-w: 188px;
+  --dock-h: 56px;
+  --dock-gap: 10px;
+}
+.arc-home .arc-home-dock-btn {
+  left: calc(16px + env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom) + var(--dock-i, 0) * (var(--dock-h) + var(--dock-gap)));
+  width: var(--dock-w);
+  height: var(--dock-h);
+  min-height: 0;
+  padding: 0 14px 0 8px;
+  gap: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.arc-home .arc-home-dock-ico {
+  flex: 0 0 auto;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 208, 96, 0.16);
+  color: var(--arc-gold);
+  font-family: serif; font-size: 20px;
+}
+.arc-home .arc-home-dock-ico .arc-ico { width: 26px; height: 26px; }
+.arc-home .arc-home-dock-btn .arc-home-prep-text,
+.arc-home .arc-home-dock-btn .arc-home-codex-text { min-width: 0; line-height: 1.25; }
+.arc-home .arc-home-dock-btn strong { font-size: 16px; letter-spacing: 0.08em; }
+.arc-home .arc-home-dock-btn small {
+  display: block; font-size: 11px; color: var(--arc-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.arc-home .arc-home-dock-btn .arc-home-dot { top: 6px; left: 38px; }
+@media (max-width: 760px) {
+  .arc-home { --dock-w: 164px; --dock-h: 48px; --dock-gap: 8px; }
+  .arc-home .arc-home-dock-ico { width: 32px; height: 32px; font-size: 17px; }
+  .arc-home .arc-home-dock-ico .arc-ico { width: 22px; height: 22px; }
+  .arc-home .arc-home-dock-btn strong { font-size: 14px; }
+}
+/* 橫拿的手機:矮,四顆擠不下兩行字 */
+@media (max-height: 500px) {
+  .arc-home { --dock-w: 150px; --dock-h: 40px; --dock-gap: 6px; }
+  .arc-home .arc-home-dock-ico { width: 28px; height: 28px; font-size: 15px; }
+  .arc-home .arc-home-dock-btn small { display: none; }
+}
+
+/* ───────── 流派數據視窗(06e-school-stats.js) ───────── */
+.arc-home-prep.is-sstats { width: min(760px, 100%); }
+.arc-sstat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.arc-sstat-tile {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border-radius: var(--r-tile);
+  border: 1px solid var(--arc-line); background: rgba(255, 255, 255, 0.04);
+  color: var(--arc-ink); font: inherit; text-align: left; cursor: pointer;
+}
+.arc-sstat-tile:hover { border-color: var(--arc-gold); background: rgba(255, 255, 255, 0.07); }
+.arc-sstat-tile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-gold); }
+.arc-sstat-tile.is-thin { opacity: 0.7; }
+.arc-sstat-name { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.arc-sstat-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.arc-sstat-figs span { display: flex; flex-direction: column; }
+.arc-sstat-figs .is-wide { grid-column: 1 / -1; }
+.arc-sstat-figs small { font-size: 11px; color: var(--arc-muted); }
+.arc-sstat-figs b { font-size: 18px; color: var(--arc-gold); }
+.arc-sstat-figs b i { font-style: normal; font-size: 11px; font-weight: 400; margin-left: 2px; color: var(--arc-muted); }
+.arc-sstat-figs b.is-dim { font-size: 14px; color: var(--arc-muted); }
+.arc-sstat-head { margin: 12px 0 4px; font-size: 13px; line-height: 1.6; color: var(--arc-ink); }
+.arc-sstat-h { margin: 16px 0 8px; font-size: 14px; color: var(--arc-gold); letter-spacing: 0.06em; }
+.arc-sstat-bars, .arc-sstat-relics, .arc-sstat-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.arc-sstat-bar { display: grid; grid-template-columns: minmax(0, 9em) 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
+.arc-sstat-bar-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arc-sstat-bar-t { height: 8px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.arc-sstat-bar-t i { display: block; height: 100%; border-radius: inherit; background: var(--arc-gold); }
+.arc-sstat-bar b, .arc-sstat-relic b { min-width: 3.2em; text-align: right; font-size: 13px; }
+.arc-sstat-bar b small, .arc-sstat-relic b small { margin-left: 4px; font-size: 11px; font-weight: 400; color: var(--arc-muted); }
+.arc-sstat-relic { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 2px 8px; font-size: 13px; }
+.arc-sstat-relic .arc-sstat-bar-t { grid-column: 2 / -1; }
+.arc-sstat-relic-ico { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; grid-row: 1 / 3; }
+.arc-sstat-relic-ico .arc-ico { width: 28px; height: 28px; }
+.arc-sstat-log li { padding: 10px 12px; border-radius: var(--r-tile); background: rgba(255, 255, 255, 0.04); }
+.arc-sstat-log-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; }
+.arc-sstat-log-h small { margin-left: auto; font-size: 11px; color: var(--arc-muted); }
+.arc-sstat-log p { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--arc-muted); overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .arc-home-prep.is-sstats { width: 100%; height: 100%; }
+  .arc-sstat-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .arc-sstat-tile { padding: 10px; }
+  .arc-sstat-figs b { font-size: 16px; }
+  .arc-sstat-bar { grid-template-columns: minmax(0, 7em) 1fr auto; }
+}
+@media (max-width: 380px) { .arc-sstat-grid { grid-template-columns: 1fr; } }

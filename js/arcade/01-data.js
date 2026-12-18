@@ -39,6 +39,8 @@ const ARC_STATS = {
   Free_Reroll: 0                 // 每層可以免費整手重洗幾次
 };
 /* 能量:命中 +2、擊殺 +5;三張大招要 50 */
+/* 環繞物「待命追擊」:怪進到這個距離(格)就飛過去撞 */
+const ARC_ORBIT_SEEK_R = 4.5;
 const ARC_ENERGY = { hit: 2, kill: 5, ultimate: 50 };
 
 /* ---------- 流派 ----------
@@ -53,7 +55,7 @@ const ARC_SCHOOLS = [
     blurb: '二十二張生命歷程。每招隨機打好幾段,爆擊會多一段。',
     unlock: null },
   { id: 'iching', name: '易經卜卦', icon: '☯\uFE0E', ready: true,
-    blurb: '5 秒內累積陰爻陽爻,依數量爆炸;湊滿三陰三陽就成卦。',
+    blurb: '打中的怪會在身上累積陰爻陽爻,每隻各算各的,7 秒後在牠身上爆炸;湊滿三陰三陽就成卦。',
     unlock: null },
   { id: 'astro', name: '西洋占星', icon: '☉\uFE0E', ready: true,
     blurb: '行星與星座的引力場。熱度越高追加越多道星光,滿了引發超新星。',
@@ -97,7 +99,7 @@ const ARC_RUNES = [
   { id: 'tiwaz',   glyph: 'ᛏ', name: 'Tiwaz',   zh: '戰神',   cat: 'might',  elem: 'phys',  fx: 'slash',     dmg: 35,
     text: '前方重斬,35 點;打擊破中的怪 ×1.5,超擊破 ×2' },
   { id: 'sowilo',  glyph: 'ᛋ', name: 'Sowilo',  zh: '太陽',   cat: 'might',  elem: 'fire',  fx: 'sunAura',   dmg: 6, dur: 3,
-    text: '三顆小太陽繞著身邊轉 3 秒,碰到怪 6 點火傷' },
+    text: '三顆小太陽繞身 3 秒,怪一靠近就飛過去撞,6 點火傷並推開' },
   { id: 'ansuz',   glyph: 'ᚨ', name: 'Ansuz',   zh: '信使',   cat: 'bond',   elem: 'wind',  fx: 'gust',      dmg: 12,
     text: '蓄力 0.35 秒後放出大風波 12 點,擊退 2.5 格' },
   { id: 'raidho',  glyph: 'ᚱ', name: 'Raidho',  zh: '旅行',   cat: 'bond',   elem: 'wind',  fx: 'haste',     dur: 3,
@@ -197,46 +199,47 @@ const ARC_BOSSES = {
    表三的子集。每一件都有 hook,在 04-effects.js 的 ArcRelicFx 裡實作。
    up:true 的是可升級家族(I/II/III,數值陣列依階取),其餘固定。
    pool:'gen' 通用、'rune' 盧恩專用。rarity:銅 1 / 銀 2 / 金 3 / 幻彩 4。
+   可升級的遺物 I 銅、II 銀、III 金;表三把 III 標成幻彩級的(質變型)加 peak: 4。
    code 對回表三的遺物代碼,以後要查原文就搜這個。 */
 const ARC_RELICS = [
   /* 通用・固定 */
-  { id: 'dawnStone',  code: 'GEN_FIX_1',  pool: 'gen', rarity: 1, icon: '💎', name: '破曉生命石',
-    text: '受到致命傷害時保留 1 點生命並無敵 2 秒(每層一次)' },
-  { id: 'turtle',     code: 'GEN_FIX_2',  pool: 'gen', rarity: 1, icon: '🐢', name: '玄武龜甲',
-    text: 'Armor +2;受傷時向攻擊者彈出龜甲碎片 8 點' },
-  { id: 'eclipse',    code: 'GEN_FIX_3',  pool: 'gen', rarity: 1, icon: '🌘', name: '月蝕鏡片',
-    text: '每擊敗 8 隻敵人,下次施法多一枚追蹤月刃 18 點' },
-  { id: 'echoFlute',  code: 'GEN_FIX_5',  pool: 'gen', rarity: 1, icon: '🦴', name: '回聲骨笛',
-    text: '施法 0.6 秒後在原方向重播一道 35% 傷害的殘響' },
+  { id: 'dawnStone',  code: 'GEN_FIX_1',  pool: 'gen', rarity: 2, icon: '💎', name: '破曉生命石',
+    text: '受到致命傷害時保留 1 點生命並無敵 3 秒(每層一次)' },
+  { id: 'turtle',     code: 'GEN_FIX_2',  pool: 'gen', rarity: 2, icon: '🐢', name: '玄武龜甲',
+    text: 'Armor +3;受傷時向攻擊者彈出龜甲碎片 12 點' },
+  { id: 'eclipse',    code: 'GEN_FIX_3',  pool: 'gen', rarity: 2, icon: '🌘', name: '月蝕鏡片',
+    text: '每擊敗 6 隻敵人,下次施法多一枚追蹤月刃 26 點' },
+  { id: 'echoFlute',  code: 'GEN_FIX_5',  pool: 'gen', rarity: 2, icon: '🦴', name: '回聲骨笛',
+    text: '施法 0.6 秒後在原方向重播一道 50% 傷害的殘響' },
   { id: 'ashHeart',   code: 'GEN_FIX_6',  pool: 'gen', rarity: 1, icon: '❤️‍🔥', name: '灰燼心臟',
     text: '生命低於 35% 時,火焰命中留下灰燼地帶' },
-  { id: 'dreamNet',   code: 'GEN_FIX_7',  pool: 'gen', rarity: 1, icon: '🕸️', name: '琥珀捕夢網',
-    text: '每 12 秒攔下一枚子彈,反射回去 12 點' },
-  { id: 'quiver',     code: 'GEN_FIX_10', pool: 'gen', rarity: 1, icon: '🏹', name: '獵星者箭袋',
-    text: '每施法 4 次,追加 3 支星矢各 10 點' },
-  { id: 'bell',       code: 'GEN_FIX_11', pool: 'gen', rarity: 1, icon: '🔔', name: '銅鐘碎片',
-    text: '每 10 秒震盪周圍 2 公尺,10 點並打斷' },
-  { id: 'mask',       code: 'GEN_FIX_15', pool: 'gen', rarity: 1, icon: '🎭', name: '靜默面具',
-    text: '靜止 1.2 秒後,下一次攻擊必定爆擊' },
-  { id: 'thunderRing',code: 'GEN_FIX_18', pool: 'gen', rarity: 2, icon: '💍', name: '雷鳴指環',
-    text: '爆擊時跳一道 12 點雷電到附近敵人' },
-  { id: 'mirror',     code: 'GEN_FIX_23', pool: 'gen', rarity: 2, icon: '🪞', name: '鏡面甲片',
-    text: '每 7 秒一面鏡片擋子彈,並反射 15 點光彈' },
-  { id: 'frostCompass',code:'GEN_FIX_25', pool: 'gen', rarity: 2, icon: '🧭', name: '寒霜羅盤',
-    text: '每 6 秒定身最近的敵人 1 秒(Boss 改減速)' },
+  { id: 'dreamNet',   code: 'GEN_FIX_7',  pool: 'gen', rarity: 2, icon: '🕸️', name: '琥珀捕夢網',
+    text: '每 9 秒攔下一枚子彈,反射回去 18 點' },
+  { id: 'quiver',     code: 'GEN_FIX_10', pool: 'gen', rarity: 2, icon: '🏹', name: '獵星者箭袋',
+    text: '每施法 3 次,追加 3 支星矢各 12 點' },
+  { id: 'bell',       code: 'GEN_FIX_11', pool: 'gen', rarity: 2, icon: '🔔', name: '銅鐘碎片',
+    text: '每 8 秒震盪周圍 2 公尺,16 點並打斷' },
+  { id: 'mask',       code: 'GEN_FIX_15', pool: 'gen', rarity: 2, icon: '🎭', name: '靜默面具',
+    text: '靜止 0.8 秒後,下一次攻擊必定爆擊' },
+  { id: 'thunderRing',code: 'GEN_FIX_18', pool: 'gen', rarity: 3, icon: '💍', name: '雷鳴指環',
+    text: '爆擊時跳一道 22 點雷電到附近敵人' },
+  { id: 'mirror',     code: 'GEN_FIX_23', pool: 'gen', rarity: 3, icon: '🪞', name: '鏡面甲片',
+    text: '每 5 秒一面鏡片擋子彈,並反射 24 點光彈' },
+  { id: 'frostCompass',code:'GEN_FIX_25', pool: 'gen', rarity: 3, icon: '🧭', name: '寒霜羅盤',
+    text: '每 5 秒定身最近的敵人 1.5 秒(Boss 改減速)' },
   { id: 'greedPurse', code: 'GEN_FIX_26', pool: 'gen', rarity: 2, icon: '👛', name: '貪婪錢袋',
     text: '金幣掉落 20% 機率多一枚' },
-  { id: 'warHorn',    code: 'GEN_FIX_27', pool: 'gen', rarity: 2, icon: '📯', name: '戰場號角',
-    text: '房間剩 3 隻以下時震波 25 點(每波一次)' },
-  { id: 'candle',     code: 'GEN_FIX_29', pool: 'gen', rarity: 2, icon: '🕯️', name: '守夜燭台',
-    text: '生命低於 50% 時,技能命中回 1 血' },
+  { id: 'warHorn',    code: 'GEN_FIX_27', pool: 'gen', rarity: 3, icon: '📯', name: '戰場號角',
+    text: '房間剩 3 隻以下時震波 45 點(每波一次)' },
+  { id: 'candle',     code: 'GEN_FIX_29', pool: 'gen', rarity: 3, icon: '🕯️', name: '守夜燭台',
+    text: '生命低於 50% 時,技能命中回 2 血' },
   /* 通用・可升級 */
   { id: 'odinEye',    code: 'GEN_UP_1',   pool: 'gen', up: true, icon: '👁️', name: '奧丁的殘缺眼罩',
     lv: { dmg: [10, 16, 24] }, text: l => `移動 1 秒後,下次施法多一發追蹤眼光彈 ${l.dmg} 點` },
   { id: 'norns',      code: 'GEN_UP_2',   pool: 'gen', up: true, icon: '🧵', name: '命運的三女神之線',
     lv: { need: [3, 3, 2], dmg: [18, 25, 35] }, text: l => `命中累積 ${l.need} 線,射出命運剪刃 ${l.dmg} 點真實傷害` },
-  { id: 'ouroboros',  code: 'GEN_UP_3',   pool: 'gen', up: true, icon: '🐍', name: '銜尾蛇之環',
-    lv: { delay: [1.0, 0.7, 0.5], pct: [0.3, 0.45, 0.6] }, text: l => `施法 ${l.delay} 秒後回返一發 ${Math.round(l.pct * 100)}% 傷害` },
+  { id: 'ouroboros',  code: 'GEN_UP_3',   pool: 'gen', up: true, peak: 4, icon: '🐍', name: '銜尾蛇之環',
+    lv: { delay: [1.0, 0.7, 0.4], pct: [0.3, 0.45, 0.8] }, text: l => `施法 ${l.delay} 秒後回返一發 ${Math.round(l.pct * 100)}% 傷害` },
   { id: 'yggFruit',   code: 'GEN_UP_5',   pool: 'gen', up: true, icon: '🍎', name: '世界樹之果',
     lv: { need: [8, 6, 5], heal: [5, 7, 10] }, text: l => `每擊敗 ${l.need} 名敵人回 ${l.heal} 血(滿血轉護盾)` },
   { id: 'drum',       code: 'GEN_UP_6',   pool: 'gen', up: true, icon: '🥁', name: '英靈殿的戰鼓',
@@ -247,35 +250,35 @@ const ARC_RELICS = [
     lv: { every: [10, 8, 6], sh: [8, 12, 16], n: [3, 4, 5] }, text: l => `生命低於 40% 時每 ${l.every} 秒得 ${l.sh} 護盾並散射 ${l.n} 枚羽刃` },
   { id: 'cyclops',    code: 'GEN_UP_12',  pool: 'gen', up: true, icon: '🔨', name: '獨眼巨人的鍛錘',
     lv: { dmg: [15, 22, 30], cd: [2, 1.5, 1] }, text: l => `命中精英或 Boss 時追加落錘 ${l.dmg} 點` },
-  { id: 'hourglass',  code: 'GEN_UP_14',  pool: 'gen', up: true, icon: '⏳', name: '命運之神的時間沙漏',
+  { id: 'hourglass',  code: 'GEN_UP_14',  pool: 'gen', up: true, peak: 4, icon: '⏳', name: '命運之神的時間沙漏',
     lv: { add: [2, 5, 5], cap: [10, 20, 30] }, text: l => `每 5 秒 +${l.add} 護盾(上限 ${l.cap})` },
   { id: 'urdWell',    code: 'GEN_UP_15',  pool: 'gen', up: true, icon: '🏺', name: '命運泉水的容器',
     lv: { need: [3, 3, 2], en: [8, 12, 16] }, text: l => `每施放 ${l.need} 次組合技回 ${l.en} 能量` },
   { id: 'serpent',    code: 'GEN_UP_19',  pool: 'gen', up: true, icon: '🐉', name: '塵世巨蟒的鱗片',
-    lv: { every: [8, 7, 6], n: [2, 3, 4], dmg: [6, 8, 10] }, text: l => `每 ${l.every} 秒生成 ${l.n} 枚環繞鱗片,${l.dmg} 點並消彈` },
+    lv: { every: [8, 7, 6], n: [2, 3, 4], dmg: [6, 8, 10] }, text: l => `每 ${l.every} 秒生成 ${l.n} 枚環繞鱗片,${l.dmg} 點、推開並消彈` },
   { id: 'helVeil',    code: 'GEN_UP_20',  pool: 'gen', up: true, icon: '🖤', name: '死之國的黑紗',
     lv: { p: [0.2, 0.3, 0.4], dmg: [12, 16, 20] }, text: l => `擊殺時 ${Math.round(l.p * 100)}% 生成靈魂追蹤彈 ${l.dmg} 點` },
   /* 盧恩・固定 */
   { id: 'fehuCoin',   code: '盧恩符_FIX_1',  pool: 'rune', rarity: 2, icon: 'ᚠ', name: 'Fehu 豐饒金幣',
     text: 'Fehu 類命中時噴出金幣(每次施法最多 3 枚)' },
-  { id: 'isaNotch',   code: '盧恩符_FIX_4',  pool: 'rune', rarity: 2, icon: 'ᛁ', name: 'Isa 永凍刻痕',
-    text: 'Isa 命中已減速的敵人追加凍結 0.6 秒' },
+  { id: 'isaNotch',   code: '盧恩符_FIX_4',  pool: 'rune', rarity: 1, icon: 'ᛁ', name: 'Isa 永凍刻痕',
+    text: 'Isa 命中已減速的敵人追加凍結 0.4 秒' },
   { id: 'hailCore',   code: '盧恩符_FIX_5',  pool: 'rune', rarity: 2, icon: 'ᚺ', name: 'Hagalaz 冰雹核心',
     text: '冰雹落地分裂 3 枚小冰晶各 5 點' },
   { id: 'kenazWick',  code: '盧恩符_FIX_7',  pool: 'rune', rarity: 2, icon: 'ᚲ', name: 'Kenaz 火炬芯',
     text: '火球留下燃燒印記,2 秒內再受火傷 +8' },
   { id: 'uruzHorn',   code: '盧恩符_FIX_8',  pool: 'rune', rarity: 2, icon: 'ᚢ', name: 'Uruz 野牛角',
     text: '衝撞每撞一隻留下碎片,結束時爆開各 8 點' },
-  { id: 'iceFire',    code: '盧恩符_FIX_13', pool: 'rune', rarity: 3, icon: '☯', name: '冰火雙生環',
-    text: '同一目標先後受火與冰傷,引爆 22 點' },
-  { id: 'stag',       code: '盧恩符_FIX_14', pool: 'rune', rarity: 3, icon: '🦌', name: '雷霆鹿角',
-    text: '擊破敵人時,落下 3 道雷,每道 16 點' },
+  { id: 'iceFire',    code: '盧恩符_FIX_13', pool: 'rune', rarity: 4, icon: '☯', name: '冰火雙生環',
+    text: '同一目標先後受火與冰傷,引爆 40 點' },
+  { id: 'stag',       code: '盧恩符_FIX_14', pool: 'rune', rarity: 4, icon: '🦌', name: '雷霆鹿角',
+    text: '擊破敵人時,落下 5 道雷,每道 22 點' },
   { id: 'warBanner',  code: '盧恩符_FIX_18', pool: 'rune', rarity: 3, icon: '🚩', name: '諸神戰旗',
     text: '超擊破時回 5 能量,並生成 1 枚守護符片擋子彈(最多 3 枚)' },
   { id: 'raven',      code: '盧恩符_FIX_20', pool: 'rune', rarity: 3, icon: '🐦‍⬛', name: '奧丁渡鴉羽',
     text: '對精英和 Boss 的削韌 +50%' },
   /* 盧恩・可升級 */
-  { id: 'cornucopia', code: '盧恩符_UP_1',  pool: 'rune', up: true, icon: '🌽', name: '豐饒之角',
+  { id: 'cornucopia', code: '盧恩符_UP_1',  pool: 'rune', up: true, peak: 4, icon: '🌽', name: '豐饒之角',
     lv: { every: [5, 4, 3] }, text: l => `金幣彈每命中 ${l.every} 次,噴出 3 枚散射金幣彈` },
   { id: 'thorHammer', code: '盧恩符_UP_3',  pool: 'rune', up: true, icon: '🔨', name: '索爾的風暴雷錘',
     lv: { n: [2, 4, 6], dmg: [10, 12, 15] }, text: l => `每次施法多發 ${l.n} 顆追蹤雷球各 ${l.dmg} 點` },
@@ -287,6 +290,12 @@ const ARC_RELICS = [
     lv: { dur: [2, 3, 4], dmg: [5, 7, 9] }, text: l => `火符文命中留下 ${l.dur} 秒火徑,每 0.5 秒 ${l.dmg} 點` }
 ];
 const ARC_RARITY = { 1: '銅', 2: '銀', 3: '金', 4: '幻彩' };
+/* 一件遺物在某一階的稀有度(1~4)。固定遺物看 rarity;可升級的看階,III 階有 peak 就用 peak */
+function arcRelicTier(def, lv) {
+  if (!def.up) return def.rarity || 1;
+  const t = Math.min(3, lv || 1);
+  return t === 3 && def.peak ? def.peak : t;
+}
 
 /* ---------- 成就(30 個) ----------
    顯示在學生端左邊的「成就」選單(js/arcade/07-achievements.js),不在遊戲裡面。

@@ -372,10 +372,11 @@
       orbitLine(G.p.x, G.p.z, 2, { life: 4, follow: true, color: 0xffd0a0, alpha: 0.4, spin: 0.5 });
       V.burst(G.p.x, 0.3, G.p.z, { n: 20, cell: 'twinkle', color: 0xffffff, color1: 0xffc080, speed: 4, up: 2, size: 0.4, life: 0.7 });
     },
-    /* 土星:地上一道傾斜的環,四顆碎石沿著環轉 */
+    /* 土星:地上一道環從外往內收,四顆碎石沿著環轉 */
     pSaturn(G) {
-      orbitLine(G.p.x, G.p.z, 1.8, { life: 4, follow: true, color: 0xf0dcaa, alpha: 0.75, sx: 1 });
-      orbitLine(G.p.x, G.p.z, 2.1, { life: 4, follow: true, color: 0xc0a060, alpha: 0.4 });
+      /* 3.10.6:碎石由外往內收網,地上的土星環跟著從 4.2 格收到 1.4 格 */
+      orbitLine(G.p.x, G.p.z, 1.4, { r0: 4.2, life: 4, follow: true, color: 0xf0dcaa, alpha: 0.75, sx: 1 });
+      orbitLine(G.p.x, G.p.z, 1.7, { r0: 4.5, life: 4, follow: true, color: 0xc0a060, alpha: 0.4 });
       const rocks = G.orbit.filter(o => o.group === 'saturn').slice(-4);
       V.aura({ life: 4, every: 0.04, fn: () => rocks.forEach(o => {
         if (o.life <= 0) return;
@@ -509,12 +510,13 @@
         G.bullets.forEach(b => { if (b.card === 'aVenusMars' && !b.vfxTrail) b.vfxTrail = heart; });
       } });
     },
-    /* 木土大合相:木星與土星疊在頭上,身體變大,六顆隕石沿著土星環轉 */
+    /* 木土大合相:木星與土星疊在頭上,身體變大,六顆隕石分內外兩圈反方向轉 */
     acGreatConj(G) {
       planet('pJupiter', G.p.x, 3.8, G.p.z, { size: 2.2, life: 5, move: (k, s) => s.position.set(G.p.x - 0.5, 3.8 + Math.sin(k * 8) * 0.08, G.p.z + 0.3) });
       planet('pSaturn', G.p.x, 3.8, G.p.z, { size: 1.6, life: 5, move: (k, s) => s.position.set(G.p.x + 0.9, 3.4, G.p.z + 0.4) });
       V.dome(G.p.x, G.p.z, { r: 1.6, color: 0xffc080, life: 5, op: 0.5, follow: true });
-      orbitLine(G.p.x, G.p.z, 2, { life: 5, follow: true, color: 0xf0dcaa, alpha: 0.7 });
+      orbitLine(G.p.x, G.p.z, 1.4, { life: 5, follow: true, color: 0xffd0a0, alpha: 0.6 });     // 內圈(木星)
+      orbitLine(G.p.x, G.p.z, 3.4, { life: 5, follow: true, color: 0xf0dcaa, alpha: 0.6, spin: -0.5 });   // 外圈(土星),反方向
       const rocks = G.orbit.filter(o => o.group === 'greatConj').slice(-6);
       V.aura({ life: 5, every: 0.04, fn: () => rocks.forEach(o => {
         if (o.life <= 0) return;

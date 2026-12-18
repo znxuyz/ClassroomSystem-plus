@@ -159,4 +159,15 @@ const lateConsts = [...new Set(usedConsts)]
 ok('02-state.js 用到的常數都在更早載入的檔案裡定義',
    lateConsts.length === 0, lateConsts.join(', '));
 
+// ── 地下城大廳左下角的按鈕:每一顆自己的 class 都要有 position: absolute ──
+// (.arc-home-dock-btn 只管位置和大小;3.10.1 的流派數據鈕少了底色那段,被 3D 場景蓋住看不到)
+const arcCss = read('css/arcade.css');
+const dockCls = [...jsAll.matchAll(/class="([a-z0-9-]+) arc-home-dock-btn"/g)].map(m => m[1]);
+const noAbs = dockCls.filter(c => {
+  const m = arcCss.match(new RegExp('^\\.' + c + ' \\{([^}]*)\\}', 'm'));
+  return !m || !/position:\s*absolute/.test(m[1]);
+});
+ok('大廳左下角每一顆按鈕都有自己的底色與 position: absolute(' + dockCls.length + ' 顆)',
+   dockCls.length >= 4 && noAbs.length === 0, noAbs.join(', '));
+
 process.exit(report('靜態檢查', lines, []) ? 0 : 1);

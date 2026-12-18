@@ -28,23 +28,84 @@ function showAuthView() {
     showGate(Projects.pickerHtml());
     return;
   }
+  /* 四方神獸 + 麒麟圍在一起,一看就知道是守護獸學園。
+     圖只是裝飾:哪一隻讀不到(例如本機沒有 assets/pets/)就把那隻藏起來,不影響登入。 */
+  const art = typeof ART_BASE !== 'undefined' ? ART_BASE : 'assets/';
+  const beast = id =>
+    `<img class="gate-beast gate-beast-${id}" src="${art}pets/${id}-guardian.png" alt="" aria-hidden="true" draggable="false" onerror="this.hidden=true">`;
   showGate(`
-    <div class="gate-card">
-      <div class="gate-title">守護獸學園</div>
-      <div class="gate-subtitle">— 班 級 養 成 系 統 —</div>
-      <div class="gate-desc">
-        請使用你的 Google 帳號登入。<br>
-        老師登入後可建立班級,學生登入後會自動進入老師已安排好的班級。
+    <div class="gate-login">
+      <div class="gate-hero" aria-hidden="true">
+        <div class="gate-hero-beasts">
+          ${['qinglong', 'zhuque', 'xuanwu', 'baihu', 'qilin'].map(beast).join('')}
+        </div>
+        <div class="gate-hero-caption">四方神獸，與你一起長大</div>
       </div>
-      <button class="btn btn-primary btn-block btn-large" onclick="Session.signIn()">
-        使用 Google 帳號登入
-      </button>
-      <div class="gate-foot">
-        沒有網路也想用?<a href="#" onclick="useLocalMode(); return false;">切換為單機模式</a>
-        <br><a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>(存了哪些資料、誰看得到)
+      <div class="gate-card gate-login-card">
+        <h1 class="gate-title">守護獸學園</h1>
+        <div class="gate-subtitle">— 班級養成系統 —</div>
+        <div class="gate-desc">
+          用你的 Google 帳號登入。<br>
+          老師可以建立班級，同學會直接進到自己的班級。
+        </div>
+        <button id="authGoogleBtn" class="btn btn-block btn-large gate-login-btn" onclick="Session.signIn()">
+          使用 Google 帳號登入
+        </button>
+        <div id="authReopen" class="gate-reopen" hidden>
+          看不到登入視窗?<a href="#" onclick="Session.signIn({ reopen: true }); return false;">按這裡重新開啟</a>
+        </div>
+        <div class="gate-foot">
+          沒有網路也想用?<a href="#" onclick="useLocalMode(); return false;">切換為單機模式</a>
+          <br><a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>(存了哪些資料、誰看得到)
+        </div>
       </div>
     </div>
   `);
+  // 登入視窗還開著時畫面被重畫(例如網路狀態改變),按鈕要維持鎖住
+  if (typeof Session !== 'undefined' && Session.signingIn) setAuthBusy(true);
+}
+
+/* 登入視窗開著的時候:按鈕鎖住、改字,過 5 秒還沒好就給「重新開啟」。
+   畫面可能已經換掉(登入成功),找不到按鈕就什麼都不做。 */
+let authReopenTimer = null;
+function setAuthBusy(busy) {
+  clearTimeout(authReopenTimer);
+  const btn = document.getElementById('authGoogleBtn');
+  const reopen = document.getElementById('authReopen');
+  if (btn) {
+    btn.disabled = busy;
+    btn.textContent = busy ? '正在開啟 Google 登入視窗…' : '使用 Google 帳號登入';
+  }
+  if (reopen) reopen.hidden = true;
+  if (busy && reopen) {
+    authReopenTimer = setTimeout(() => {
+      const r = document.getElementById('authReopen');
+      if (r && Session.signingIn) r.hidden = false;
+    }, 5000);
+  }
+}
+
+/* Firebase 登入錯誤 → 給老師和學生看得懂的話。回傳空字串 = 不用跳提示 */
+function signInErrorMessage(e) {
+  const code = (e && e.code) || '';
+  switch (code) {
+    case 'auth/cancelled-popup-request':     // 被新開的視窗取代,不是失敗
+    case 'auth/popup-closed-by-user':        // 自己關掉視窗
+    case 'auth/user-cancelled':
+      return '';
+    case 'auth/popup-blocked':
+      return '瀏覽器擋住了 Google 登入視窗。請按網址列右邊的圖示,允許這個網站開彈出視窗,再按一次登入';
+    case 'auth/network-request-failed':
+      return '連不上網路,請確認網路後再按一次登入(沒有網路可以先用單機模式)';
+    case 'auth/unauthorized-domain':
+      return '這個網址還不能登入:請到 Firebase 主控台 → Authentication → 設定 → 授權網域,加上 '
+        + location.hostname;
+    case 'auth/web-storage-unsupported':
+    case 'auth/operation-not-supported-in-this-environment':
+      return '這個瀏覽器關掉了登入需要的儲存功能(例如無痕視窗或封鎖 Cookie),請用一般視窗再試一次';
+    default:
+      return '登入失敗:' + ((e && e.message) || '請再試一次');
+  }
 }
 
 /* 讓老師在沒網路的場合仍能使用(資料只存在這台電腦) */

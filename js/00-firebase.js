@@ -216,7 +216,7 @@ const Cloud = {
   CLASS_SUBCOLLECTIONS: [
     'mine', 'public', 'history', 'archives', 'backups',
     'quizzes', 'qanswers', 'submissions', 'homework', 'hwsubs',
-    'petChoices', 'rooms', 'arcade', 'blockWork', 'purchases',
+    'petChoices', 'rooms', 'arcade', 'arcadeBoard', 'arcadeStats', 'blockWork', 'purchases',
     'territory', 'tqbank', 'tattempts', 'tfails', 'tevents',
     'skills', 'skilluses'
   ],
@@ -615,6 +615,32 @@ const Cloud = {
   async listArcade(classId) {
     const snap = await this.db.collection('classes').doc(classId).collection('arcade').get();
     return snap.docs.map(d => d.data());
+  },
+
+  /* 地下城排行榜(同班同學讀得到):一位學生一份,文件 id 是 uid。
+     只放學號和幾個數字(通過層數、無傷波數、各流派層數與單次最高傷害),
+     名字由學生端的公開名冊對回來 —— 所以別班的人看不到是誰。 */
+  async saveArcadeBoard(classId, uid, studentId, b) {
+    await this.db.collection('classes').doc(classId)
+      .collection('arcadeBoard').doc(uid)
+      .set({ uid, studentId, at: Date.now(), total: b.total || 0, clean: b.clean || 0, sch: b.sch || {} });
+  },
+
+  async listArcadeBoard(classId) {
+    const snap = await this.db.collection('classes').doc(classId).collection('arcadeBoard').get();
+    return snap.docs.map(d => d.data());
+  },
+
+  /* 地下城流派數據的全校合計(學生端大廳看得到):老師端算好寫進每一班的 arcadeStats/pub,
+     只有合計的數字(ArcStats.pubSummary),沒有任何一位學生的名字或數字 */
+  async saveArcadeStatsPub(classId, sum) {
+    await this.db.collection('classes').doc(classId).collection('arcadeStats').doc('pub')
+      .set({ ep: sum.ep, at: sum.at, total: sum.total, minN: sum.minN, s: sum.s });
+  },
+
+  async loadArcadeStatsPub(classId) {
+    const snap = await this.db.collection('classes').doc(classId).collection('arcadeStats').doc('pub').get();
+    return snap.exists ? snap.data() : null;
   },
 
   async loadArcade(classId, uid) {
