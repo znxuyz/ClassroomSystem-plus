@@ -106,7 +106,7 @@ const ArcUI = {
       `<span class="arc-buff" title="${escapeHtml(b.id)}">${b.icon || '✦'}<i style="width:${Math.max(0, b.t / b.max * 100)}%"></i></span>`).join('');
     /* 12/18:內容有變才重畫,不然遺物發動時的閃光(relicPing)會被每 0.1 秒的重畫洗掉 */
     const relicHtml = G.relics.map(R =>
-      `<span class="arc-relic r${R.def.up ? Math.min(3, R.lv) : R.def.rarity}" data-relic="${R.def.id}" title="${escapeHtml(R.def.name + (R.def.up ? ' ' + 'I'.repeat(R.lv) : '') + '\n' + G.relicText(R.def, R.lv))}">${this.relicIcon(R.def)}${R.def.up ? `<sub>${'I'.repeat(R.lv)}</sub>` : ''}</span>`).join('');
+      `<span class="arc-relic r${arcRelicTier(R.def, R.lv)}" data-relic="${R.def.id}" title="${escapeHtml(R.def.name + (R.def.up ? ' ' + 'I'.repeat(R.lv) : '') + '\n' + G.relicText(R.def, R.lv))}">${this.relicIcon(R.def)}${R.def.up ? `<sub>${'I'.repeat(R.lv)}</sub>` : ''}</span>`).join('');
     if (relicHtml !== this._relicHtml) { this.$('arcRelics').innerHTML = relicHtml; this._relicHtml = relicHtml; }
     this._lastRefresh = performance.now();
   },
@@ -439,7 +439,7 @@ const ArcUI = {
     const G = ArcGame, def = ARC_RELICS.find(d => d.id === o.id);
     const lvTag = def.up ? `<span class="arc-lv">${o.lv > 1 ? '升級 → ' : ''}${'I'.repeat(o.lv)}</span>` : '';
     return `
-      <span class="arc-relic-big is-lg r${def.up ? o.lv : def.rarity}">${this.relicIcon(def)}</span>
+      <span class="arc-relic-big is-lg r${arcRelicTier(def, o.lv)}">${this.relicIcon(def)}</span>
       <span class="arc-relic-name">${escapeHtml(def.name)} ${lvTag}</span>
       <span class="arc-relic-meta">${this.relicMeta(def, o.lv)}</span>
       <span class="arc-relic-text">${escapeHtml(G.relicText(def, o.lv))}</span>
@@ -447,15 +447,15 @@ const ArcUI = {
   },
 
   /* 遺物卡的稀有度外觀(rar-1 銅、rar-2 銀、rar-3 金、rar-4 幻彩):
-     方框底色、框線跟著圓形外框一起變。可升級的遺物看這次拿到的等級 */
+     方框底色、框線跟著圓形外框一起變。可升級的遺物看這次拿到的等級(III 階可能是幻彩) */
   relicRar(o) {
     const def = ARC_RELICS.find(d => d.id === o.id);
     if (!def) return '';
-    return 'is-rar rar-' + (def.up ? Math.min(3, o.lv || 1) : def.rarity);
+    return 'is-rar rar-' + arcRelicTier(def, o.lv);
   },
 
   relicMeta(def, lv) {
-    const rar = def.up ? ['', '銅', '銀', '金'][Math.min(3, lv)] : ARC_RARITY[def.rarity];
+    const rar = ARC_RARITY[arcRelicTier(def, lv)];
     return `${def.pool === 'gen' ? '通用' : ((ARC_SCHOOLS.find(x => x.id === def.pool) || {}).name || '') + '專用'} · ${def.up ? '可升級' : '固定'} · ${rar}`;
   },
 
@@ -498,7 +498,7 @@ const ArcUI = {
     return `<div class="arc-held-list">${G.relics.map(R => {
       const def = R.def, lv = R.lv || 1;
       return `<div class="arc-held">
-        <span class="arc-relic-big r${def.up ? Math.min(3, lv) : def.rarity}">${this.relicIcon(def)}</span>
+        <span class="arc-relic-big r${arcRelicTier(def, lv)}">${this.relicIcon(def)}</span>
         <div class="arc-held-body">
           <span class="arc-relic-name">${escapeHtml(def.name)}${def.up ? ` <span class="arc-lv">${'I'.repeat(Math.min(3, lv))}</span>` : ''}</span>
           <span class="arc-relic-meta">${this.relicMeta(def, lv)}</span>

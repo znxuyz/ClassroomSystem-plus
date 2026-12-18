@@ -198,7 +198,7 @@ ARC_RELICS.push(
     lv: { need: [3, 3, 2] }, text: l => `每用掉 ${l.need} 張塔羅牌,下一張補進來的牌換成能湊組合的牌` },
   { id: 'magicHat',    code: '大阿爾_UP_3',  pool: 'tarot', up: true, icon: '🎩', name: '魔術師的發光高帽',
     lv: { n: [5, 6, 8], dmg: [8, 10, 12] }, text: l => `魔術師的彈命中後分裂成 ${l.n} 顆,各 ${l.dmg} 點元素傷害` },
-  { id: 'chronosGlass',code: '大阿爾_UP_4',  pool: 'tarot', up: true, icon: '⌛', name: '時間之神的沙漏',
+  { id: 'chronosGlass',code: '大阿爾_UP_4',  pool: 'tarot', up: true, peak: 4, icon: '⌛', name: '時間之神的沙漏',
     lv: { add: [0.2, 0.4, 0.6] }, text: l => `世界牌的時間停止延長 ${l.add} 秒` },
   { id: 'ironCrown',   code: '大阿爾_UP_6',  pool: 'tarot', up: true, icon: '👑', name: '皇帝的鐵血皇冠',
     lv: { dur: [2, 3, 4], arm: [3, 5, 7], slow: [0.15, 0.2, 0.25] }, text: l => `皇帝震地後生成 ${l.dur} 秒指揮領域:Armor +${l.arm},敵人減速 ${Math.round(l.slow * 100)}%` },

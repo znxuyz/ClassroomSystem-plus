@@ -197,6 +197,7 @@ const ARC_BOSSES = {
    表三的子集。每一件都有 hook,在 04-effects.js 的 ArcRelicFx 裡實作。
    up:true 的是可升級家族(I/II/III,數值陣列依階取),其餘固定。
    pool:'gen' 通用、'rune' 盧恩專用。rarity:銅 1 / 銀 2 / 金 3 / 幻彩 4。
+   可升級的遺物 I 銅、II 銀、III 金;表三把 III 標成幻彩級的(質變型)加 peak: 4。
    code 對回表三的遺物代碼,以後要查原文就搜這個。 */
 const ARC_RELICS = [
   /* 通用・固定 */
@@ -247,7 +248,7 @@ const ARC_RELICS = [
     lv: { every: [10, 8, 6], sh: [8, 12, 16], n: [3, 4, 5] }, text: l => `生命低於 40% 時每 ${l.every} 秒得 ${l.sh} 護盾並散射 ${l.n} 枚羽刃` },
   { id: 'cyclops',    code: 'GEN_UP_12',  pool: 'gen', up: true, icon: '🔨', name: '獨眼巨人的鍛錘',
     lv: { dmg: [15, 22, 30], cd: [2, 1.5, 1] }, text: l => `命中精英或 Boss 時追加落錘 ${l.dmg} 點` },
-  { id: 'hourglass',  code: 'GEN_UP_14',  pool: 'gen', up: true, icon: '⏳', name: '命運之神的時間沙漏',
+  { id: 'hourglass',  code: 'GEN_UP_14',  pool: 'gen', up: true, peak: 4, icon: '⏳', name: '命運之神的時間沙漏',
     lv: { add: [2, 5, 5], cap: [10, 20, 30] }, text: l => `每 5 秒 +${l.add} 護盾(上限 ${l.cap})` },
   { id: 'urdWell',    code: 'GEN_UP_15',  pool: 'gen', up: true, icon: '🏺', name: '命運泉水的容器',
     lv: { need: [3, 3, 2], en: [8, 12, 16] }, text: l => `每施放 ${l.need} 次組合技回 ${l.en} 能量` },
@@ -275,7 +276,7 @@ const ARC_RELICS = [
   { id: 'raven',      code: '盧恩符_FIX_20', pool: 'rune', rarity: 3, icon: '🐦‍⬛', name: '奧丁渡鴉羽',
     text: '對精英和 Boss 的削韌 +50%' },
   /* 盧恩・可升級 */
-  { id: 'cornucopia', code: '盧恩符_UP_1',  pool: 'rune', up: true, icon: '🌽', name: '豐饒之角',
+  { id: 'cornucopia', code: '盧恩符_UP_1',  pool: 'rune', up: true, peak: 4, icon: '🌽', name: '豐饒之角',
     lv: { every: [5, 4, 3] }, text: l => `金幣彈每命中 ${l.every} 次,噴出 3 枚散射金幣彈` },
   { id: 'thorHammer', code: '盧恩符_UP_3',  pool: 'rune', up: true, icon: '🔨', name: '索爾的風暴雷錘',
     lv: { n: [2, 4, 6], dmg: [10, 12, 15] }, text: l => `每次施法多發 ${l.n} 顆追蹤雷球各 ${l.dmg} 點` },
@@ -287,6 +288,12 @@ const ARC_RELICS = [
     lv: { dur: [2, 3, 4], dmg: [5, 7, 9] }, text: l => `火符文命中留下 ${l.dur} 秒火徑,每 0.5 秒 ${l.dmg} 點` }
 ];
 const ARC_RARITY = { 1: '銅', 2: '銀', 3: '金', 4: '幻彩' };
+/* 一件遺物在某一階的稀有度(1~4)。固定遺物看 rarity;可升級的看階,III 階有 peak 就用 peak */
+function arcRelicTier(def, lv) {
+  if (!def.up) return def.rarity || 1;
+  const t = Math.min(3, lv || 1);
+  return t === 3 && def.peak ? def.peak : t;
+}
 
 /* ---------- 成就(30 個) ----------
    顯示在學生端左邊的「成就」選單(js/arcade/07-achievements.js),不在遊戲裡面。

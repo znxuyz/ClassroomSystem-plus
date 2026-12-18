@@ -223,6 +223,22 @@ const res = await run(`(async () => {
       const want = 'rar-' + (d.up ? 1 : d.rarity);
       if (!ArcUI.relicRar({ id: d.id, lv: 1 }).includes(want)) R.face.miss.push(d.id + ' 稀有度外觀不對');
     }
+    /* 表三把這三組的 III 階標成幻彩級:拿到 III 要是幻彩,圖鑑也要看得到 */
+    const peak = ['GEN_UP_14', '盧恩符_UP_1', '大阿爾_UP_4'];
+    const got = ARC_RELICS.filter(d => arcRelicTier(d, 3) === 4).map(d => d.code).sort().join();
+    if (got !== peak.slice().sort().join()) R.face.miss.push('幻彩遺物對不上表三:' + got);
+    for (const code of peak) {
+      const d = ARC_RELICS.find(x => x.code === code);
+      if (!d) { R.face.miss.push(code + ' 找不到'); continue; }
+      if (!ArcUI.relicRar({ id: d.id, lv: 3 }).includes('rar-4')) R.face.miss.push(code + ' III 階不是幻彩外觀');
+      if (!ArcUI.relicRar({ id: d.id, lv: 2 }).includes('rar-2')) R.face.miss.push(code + ' II 階應該是銀');
+      if (!ArcUI.relicMeta(d, 3).endsWith('幻彩')) R.face.miss.push(code + ' III 階說明沒寫幻彩');
+      if (typeof ArcLobby !== 'undefined' && ArcLobby.dexRelicHtml) {
+        const pool0 = ArcLobby.dexPool; ArcLobby.dexPool = d.pool;
+        const dex = ArcLobby.dexRelicHtml(); ArcLobby.dexPool = pool0;
+        if (!/arc-dex-relic r4/.test(dex) || !dex.includes('銅 → 銀 → 幻彩')) R.face.miss.push(code + ' 圖鑑看不到幻彩');
+      }
+    }
     const om = ArcUI.openModal; let seen = '';
     ArcUI.openModal = (k, html) => { seen = html; };
     ArcUI._relicOffers = ARC_RELICS.slice(0, 3).map(d => ({ id: d.id, lv: 1 }));
