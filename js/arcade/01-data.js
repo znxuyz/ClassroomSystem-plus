@@ -9,7 +9,7 @@
      · ARC_RUNES      盧恩 22 張單牌 + 18 個組合(11 個組合技、7 個大招)
      · ARC_ENEMIES    一般敵人 / 精英 / 小 Boss / 大 Boss / 十層雙階段 Boss
      · ARC_RELICS     遺物(表三的子集:有程式效果的才進掉落池)
-     · ARC_ACHIEVEMENTS / ARC_TALENTS  局外成長
+     · ARC_ACHIEVEMENTS  局外成長(天賦樹在 01g-talent-tree.js)
 
    卡牌效果的「怎麼做」在 js/arcade/04-effects.js,這裡只描述「是什麼」。
    數值照表;表裡沒寫清楚的(能量怎麼來、補牌多快)在這裡定案,並註明。
@@ -350,31 +350,7 @@ const ARC_ACHIEVEMENTS = [
     prog: m => [ARC_SCHOOLS.filter(s => arcSF(m, s.id) >= 10).length, 6] }
 ];
 
-/* ---------- 天賦樹(局外成長) ----------
-   三條路,每一格用星塵買;需要前一格。數值刻意小 ——
-   新手和老手的差距要來自操作與選遺物,不是來自天數。 */
-const ARC_TALENTS = [
-  { id: 'hp1',   path: 'life',  name: '堅韌 I',   cost: 30,  text: '最大生命 +10',      mod: { Max_HP: 10 } },
-  { id: 'hp2',   path: 'life',  name: '堅韌 II',  cost: 70,  need: 'hp1', text: '最大生命 +15', mod: { Max_HP: 15 } },
-  { id: 'arm1',  path: 'life',  name: '岩膚',     cost: 120, need: 'hp2', text: 'Armor +1、每層開頭 10 護盾', mod: { Armor: 1, startShield: 10 } },
-  { id: 'atk1',  path: 'might', name: '鋒芒 I',   cost: 30,  text: '基礎攻擊 +5%',      mod: { Base_Attack_Multiplier: 0.05 } },
-  { id: 'crit1', path: 'might', name: '洞察',     cost: 70,  need: 'atk1', text: '爆擊率 +4%', mod: { Crit_Rate: 0.04 } },
-  { id: 'atk2',  path: 'might', name: '鋒芒 II',  cost: 120, need: 'crit1', text: '基礎攻擊 +10%', mod: { Base_Attack_Multiplier: 0.10 } },
-  { id: 'draw1', path: 'arcane', name: '靈巧',    cost: 30,  text: '補牌延遲 -0.1 秒',   mod: { Draw_Delay: -0.1 } },
-  { id: 'en1',   path: 'arcane', name: '蓄能',    cost: 70,  need: 'draw1', text: '每層開頭 30 能量', mod: { startEnergy: 30 } },
-  { id: 'hand1', path: 'arcane', name: '博學',    cost: 160, need: 'en1', text: '手牌上限 +1', mod: { Hand_Capacity: 1 } }
-];
-const ARC_TALENT_PATHS = { life: '生命', might: '力量', arcane: '秘儀' };
-
-/* 基礎修練:天賦點完之後的星塵出口,可以一直買(每一級越來越貴,有上限)。
-   卡在某一層的學生多打幾次、累積星塵就能變強,不會永遠卡關。 */
-const ARC_TRAIN = [
-  { id: 'hp',     icon: '❤️', name: '體魄', text: '最大生命 +5',     cost: 40, step: 20, max: 30, mod: { Max_HP: 5 } },
-  { id: 'atk',    icon: '⚔️', name: '力量', text: '基礎攻擊 +2%',    cost: 50, step: 25, max: 30, mod: { Base_Attack_Multiplier: 0.02 } },
-  { id: 'shield', icon: '🛡️', name: '守護', text: '每一間戰鬥房開頭護盾 +2', cost: 40, step: 20, max: 20, mod: { Room_Shield: 2 } },
-  { id: 'crit',   icon: '🎯', name: '專注', text: '爆擊率 +0.5%',    cost: 60, step: 30, max: 20, mod: { Crit_Rate: 0.005 } },
-  { id: 'energy', icon: '⚡', name: '蓄能', text: '每層開頭能量 +5', cost: 40, step: 20, max: 10, mod: { startEnergy: 5 } }
-];
+/* 天賦樹(含以前的基礎修練)在 01g-talent-tree.js */
 
 /* 守護神獸的學生(已經是第四階)星塵 ×1.2:
    故事上牠「本來就是這個型態」,不是暫時變身,所以收穫多一點。 */

@@ -32,12 +32,19 @@ function gzFlow(G, c) {
   let chain = alive ? (G._gzChain || 0) : 0;
   const wild = c.kind !== 'combo' && GZ_WILD.includes(c.def.id);
   let flow = false;
-  if (wild) { chain++; flow = true; if (!prev) G._gzLast = cat; G._gzUntil = G.time + 4; }
-  else if (cat && prev && ARC_WUXING_NEXT[prev] === cat) { chain++; flow = true; G._gzLast = cat; G._gzUntil = G.time + 4; }
-  else if (cat && prev === cat) { G._gzLast = cat; G._gzUntil = G.time + 3; }
-  else if (cat && prev && GZ_KE[cat] === prev && gzKeSave(G)) { G._gzLast = cat; G._gzUntil = G.time + 4; }
-  else { chain = 0; G._gzLast = cat; G._gzUntil = G.time + 4; }
+  /* 天賦「生生不息」:連擊斷掉的時間多 1.5 秒 */
+  const win = G.stat('T_ganzhi_Window'), chain0 = alive ? (G._gzChain || 0) : 0;
+  if (wild) { chain++; flow = true; if (!prev) G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
+  else if (cat && prev && ARC_WUXING_NEXT[prev] === cat) { chain++; flow = true; G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
+  else if (cat && prev === cat) { G._gzLast = cat; G._gzUntil = G.time + 3 + win; }
+  else if (cat && prev && GZ_KE[cat] === prev && gzKeSave(G)) { G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
+  else { chain = 0; G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
   G._gzChain = chain;
+  /* 天賦「三合」:連擊到 10 段時回 10 能量 */
+  if (chain >= 10 && chain0 < 10 && G.stat('T_ganzhi_Three')) {
+    G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + G.stat('T_ganzhi_Three'));
+    ArcUI.dmgNum(G.p.x, G.p.z, '三合 能量 +' + G.stat('T_ganzhi_Three'), false, 'holy', 'info');
+  }
   if (!flow) return false;
   c.flow = true;
   if (G.run) G.run.flow = (G.run.flow || 0) + 1;

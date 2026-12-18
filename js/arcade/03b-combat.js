@@ -356,8 +356,10 @@ const ArcCombat = {
     let first = 0;
     for (let i = 0; i < total; i++) {
       const oo = Object.assign({}, o, { seg: true, noCrit: true, crit: false, segCrit: i >= n, noEnergy: i > 0 });
-      if (i === 0) first = G.damage(e, per, oo);
-      else G.later.push({ t: i * 0.09, fn: () => { if (e.hp > 0) G.damage(e, per, oo); } });
+      /* 天賦「命運加冕」:爆擊多出的那一段傷害 +25% */
+      const pi = i >= n ? per * (1 + G.stat('T_tarot_Crit')) : per;
+      if (i === 0) first = G.damage(e, pi, oo);
+      else G.later.push({ t: i * 0.09, fn: () => { if (e.hp > 0) G.damage(e, pi, oo); } });
     }
     return first;
   },
@@ -386,6 +388,9 @@ const ArcCombat = {
     if (pity === true && this.tarotNeed(G) < 3) G.relicFired('wheelAxle');
     /* 倒吊人的繩結:站著不動 1 秒後施法,段數 +1 */
     if (G.p && G.p.still >= 1 && G.ownedRelic('hangedKnot')) { n++; tag += '(倒吊)'; G.relicFired('hangedKnot'); }
+    /* 天賦「大牌」:大招段數 +1;「多重命運」:每次出牌 10% 機率多一段 */
+    if (cx.kind === 'ult' && G.stat('T_tarot_Ult')) n += G.stat('T_tarot_Ult');
+    if (G.stat('T_tarot_Extra') && G.rand() < G.stat('T_tarot_Extra')) { n++; tag += '(多重命運)'; }
     return { n, mn, mx, avg: (mn + mx) / 2, pity, tag, scales };
   },
   /* 連續幾次最少段數就保底(命運之輪輪軸:2 次) */
@@ -414,6 +419,9 @@ const ArcCombat = {
       const wheel = !!G.ownedRelic('gzWheel');
       v *= 1 + (wheel ? 0.05 : 0.04) * Math.min(25, G._gzChain);
       if (wheel) G.relicFired('gzWheel', true);
+      /* 天賦「五行加護」:連擊每一段再 +3%,最多 +15% */
+      const gk = G.stat('T_ganzhi_Chain');
+      if (gk) v *= 1 + Math.min(5 * gk, gk * G._gzChain);
     }
     /* 反射:這 1 秒裡打它的傷害只剩兩成,還會彈一發回來 */
     if (src === 'card' && e.reflOn > G.time) {
@@ -455,9 +463,12 @@ const ArcCombat = {
       /* 符文獵手之眼:弱點 +5 削韌;奧丁渡鴉羽:精英、Boss 削韌 +50% */
       if (isWeak && G.ownedRelic('hunterEye')) { amt += 5; G.relicFired('hunterEye', true); }
       if ((e.elite || e.boss) && G.ownedRelic('raven')) { amt *= 1.5; G.relicFired('raven', true); }
+      /* 天賦「碎岩」(盧恩):削韌 +15% */
+      if (sc === 'rune') amt *= 1 + G.stat('T_rune_Tough');
       if (e.tough.broken) {
         if (sc === 'rune') {
-          const x = Math.round(amt * 1.2 * (o.superK || 1) * (1 + (G.goldPower ? G.goldPower() : 0)));
+          /* 天賦「超擊破」:超擊破傷害 +30% */
+          const x = Math.round(amt * 1.2 * (o.superK || 1) * (1 + (G.goldPower ? G.goldPower() : 0)) * (1 + G.stat('T_rune_Super')));
           G.later.push({ t: 0.06, fn: () => G.damage(e, x, { elem: 'true', src: 'super', noCrit: true, _super: true }) });
           G.emit('onSuper', e);
         }
@@ -473,7 +484,7 @@ const ArcCombat = {
         const tbl = ARC_ALC_STACK[id];
         if (!tbl) return;
         if (tbl.mult) {
-          Object.keys(e.dot || {}).forEach(tp => { const d = e.dot[tp]; d.n = Math.min(ARC_DOT_CAP, Math.ceil(d.n * 1.5)); d.t = ARC_DOT[tp].dur; });
+          Object.keys(e.dot || {}).forEach(tp => { const d = e.dot[tp]; d.n = Math.min(ARC_DOT_CAP, Math.ceil(d.n * 1.5)); d.t = ARC_DOT[tp].dur + G.stat('T_alch_Slow'); });
           return;
         }
         Object.keys(tbl).forEach(tp => this.addDot(e, tp, tbl[tp][0], tbl[tp][1]));
@@ -542,7 +553,7 @@ const ArcCombat = {
     /* 干支:擊破 +3 連擊 */
     if (sc === 'ganzhi') {
       G._gzChain = (G._gzChain || 0) + 3;
-      G._gzUntil = Math.max(G._gzUntil || 0, G.time + 3);
+      G._gzUntil = Math.max(G._gzUntil || 0, G.time + 3 + G.stat('T_ganzhi_Window'));
       if (!G._gzLast) G._gzLast = 'earth';
       ArcUI.refreshHand();
     }
@@ -575,8 +586,11 @@ const ArcCombat = {
     e.dot = e.dot || {};
     const d = e.dot[tp] || (e.dot[tp] = { n: 0, t: 0, acc: 0 });
     if (d.n < cap) d.n = Math.min(cap, d.n + n);
-    d.t = ARC_DOT[tp].dur;
+    /* 天賦「緩釋」(煉金):持續傷害多 1 秒 */
+    d.t = ARC_DOT[tp].dur + this.talK('T_alch_Slow');
   },
+  /* 天賦的 T_ 屬性(沒有遊戲在跑就是 0) */
+  talK(k) { return typeof ArcGame !== 'undefined' && ArcGame.base && ArcGame.stat ? ArcGame.stat(k) || 0 : 0; },
 
   tickDots(G, e, dt) {
     if (!e.dot) return;
@@ -619,7 +633,7 @@ const ArcCombat = {
       if (v > best) { best = v; main = tp; }
       if (o.spread) {
         G.enemies.forEach(x => {
-          if (x !== e && !(skip && skip.has(x)) && x.spawn <= 0 && x.hp > 0 && Math.hypot(x.x - e.x, x.z - e.z) < (o.r || 3.5) + x.r) this.addDot(x, tp, Math.ceil(d.n / 2), ARC_DOT_CAP);
+          if (x !== e && !(skip && skip.has(x)) && x.spawn <= 0 && x.hp > 0 && Math.hypot(x.x - e.x, x.z - e.z) < (o.r || 3.5) + G.stat('T_alch_Spread') + x.r) this.addDot(x, tp, Math.ceil(d.n / 2), ARC_DOT_CAP);
         });
       }
       delete e.dot[tp];
@@ -629,6 +643,8 @@ const ArcCombat = {
     if (e._coag > G.time) { total *= 1.5; e._coag = 0; ArcUI.dmgNum(e.x, e.z, '凝結', false, 'phys', 'info'); }
     /* 煉金坩堝:引爆 +20% */
     if (G.ownedRelic('arCrucible')) { total *= 1.2; G.relicFired('arCrucible'); }
+    /* 天賦「催化」:引爆 +20% */
+    total *= 1 + G.stat('T_alch_Det');
     G.shock(e.x, e.z, e.r * 2.4, ARC_DOT[main].color);
     G.damage(e, total, { elem: ARC_DOT[main].elem, src: 'det', noCrit: true });
     /* 銜尾蛇環:引爆打倒的話,牠身上的層數整包傳給最近的怪 */
@@ -789,7 +805,8 @@ const ArcCombat = {
         else if (G.time >= h.until) this.explodeHex(G, e);
       });
     }
-    if (sc === 'astro' && this.heat > 0 && G.time >= this.heatLock && G.time >= this.heatHold) this.heat = Math.max(0, this.heat - (this.satRing ? 5 : 8) * dt);
+    /* 天賦「餘溫」:熱度降得慢 20% */
+    if (sc === 'astro' && this.heat > 0 && G.time >= this.heatLock && G.time >= this.heatHold) this.heat = Math.max(0, this.heat - (this.satRing ? 5 : 8) * (G.stat('T_astro_Warm') ? 0.8 : 1) * dt);
   },
 
   /* 易經(12/18):爻記在被打到(或碰到)的怪身上;同一招、同一隻只記一次 */
@@ -800,7 +817,7 @@ const ArcCombat = {
   },
 
   addYao(G, e, cx) {
-    if (!e.hex || G.time >= e.hex.until) e.hex = { yang: 0, yin: 0, until: G.time + ARC_HEX_TIME };
+    if (!e.hex || G.time >= e.hex.until) e.hex = { yang: 0, yin: 0, until: G.time + ARC_HEX_TIME + G.stat('T_iching_Time') };
     const h = e.hex;
     this.hexed.add(e);
     this.hexFocus = e;
@@ -844,7 +861,8 @@ const ArcCombat = {
     const full = h.yang === 3 && h.yin === 3;
     const mode = h.yang > h.yin ? 'thunder' : h.yin > h.yang ? 'ice' : 'holy';
     /* 陰多:爆炸小一點(×0.8),換冰凍、減速 */
-    const k = full ? 2 : h.yang === h.yin ? 1.5 : mode === 'ice' ? 0.8 : 1;
+    /* 天賦「陰陽調和」:成卦 2 倍 → 2.4 倍 */
+    const k = full ? 2 + G.stat('T_iching_Full') : h.yang === h.yin ? 1.5 : mode === 'ice' ? 0.8 : 1;
     /* 陽爻燃魂:陽 2 個以上,傷害 +50%、再疊 3 層燃燒 */
     const yangUp = h.yang >= 2 && !!G.ownedRelic('yangSoul');
     /* 陰爻藏鋒:陰 2 個以上,冰凍多 1 秒 */
@@ -864,6 +882,15 @@ const ArcCombat = {
       ArcUI.refresh && ArcUI.refresh();
     }
     G.damage(e, dmg, { elem: mode, src: 'hex', noCrit: true });
+    /* 天賦「卦象擴散」:30% 機率把一爻傳給 3 格內最近的另一隻怪 */
+    if (G.stat('T_iching_Spread') && G.rand() < G.stat('T_iching_Spread')) {
+      const t = G.nearest(x, z, 3, o => o !== e && o.hp > 0 && o.spawn <= 0);
+      if (t) {
+        if (!t.hex || G.time >= t.hex.until) t.hex = { yang: 0, yin: 0, until: G.time + ARC_HEX_TIME + G.stat('T_iching_Time') };
+        const kk = h.yang >= h.yin ? 'yang' : 'yin';
+        if (t.hex[kk] < 3) { t.hex[kk]++; this.hexed.add(t); G.bolt(x, z, t.x, t.z, 0xe8e8f0); }
+      }
+    }
     if (e.hp > 0) {
       if (mode === 'ice') G.status(e, 'slow', 3, 0.5);
       const fr = (mode === 'ice' && h.yin >= 3 ? 1 : 0) + (yinUp ? 1 : 0);
@@ -904,7 +931,8 @@ const ArcCombat = {
     const h = this.heat;
     /* 黃道十二宮星盤:熱度 70 以上多 2 次 */
     const disk = h >= 70 && !!G.ownedRelic('zodiacDisk');
-    const n = (h >= 100 ? 3 : h >= 70 ? 2 : h >= 40 ? 1 : 0) + (disk ? 2 : 0);
+    /* 天賦「星火」:追加攻擊從熱度 40 改成 35 就開始 */
+    const n = (h >= 100 ? 3 : h >= 70 ? 2 : h >= 40 - G.stat('T_astro_Early') ? 1 : 0) + (disk ? 2 : 0);
     if (disk) G.relicFired('zodiacDisk');
     /* 射手座彗星弓:追加攻擊穿透,打到後面 1 隻 */
     const bow = !!G.ownedRelic('cometBow');
@@ -957,7 +985,8 @@ const ArcCombat = {
       else { this.heat = 0; this.heatLock = G.time + 3; }
       /* 太陽耀斑核心:超新星傷害 +30%、範圍 +1 */
       const flare = !!G.ownedRelic('sunFlare');
-      const R0 = flare ? 6 : 5, D0 = flare ? 45 * 1.3 : 45;
+      /* 天賦「超新星」:傷害 +30% */
+      const R0 = flare ? 6 : 5, D0 = (flare ? 45 * 1.3 : 45) * (1 + G.stat('T_astro_Nova'));
       if (flare) G.relicFired('sunFlare');
       G.later.push({ t: 0.6, fn: () => {
         const x = G.p.x, z = G.p.z;
@@ -1066,6 +1095,8 @@ const ArcCombat = {
   const startWave = G.startWave;
   G.startWave = function () {
     ArcCombat.reset();
+    /* 天賦「餘溫」(占星):每間戰鬥房開頭熱度 20 */
+    if (this.opt && this.opt.school === 'astro' && this.stat('T_astro_Warm')) ArcCombat.heat = this.stat('T_astro_Warm');
     this._cx = null;
     this._gzChain = 0; this._gzLast = null; this._gzUntil = null;
     return startWave.apply(this, arguments);

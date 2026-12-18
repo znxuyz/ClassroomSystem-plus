@@ -41,7 +41,7 @@ const ArcUI = {
       <div class="arc-hud-tl">
         <div class="arc-floor" id="arcFloor"></div>
         <div class="arc-bar arc-hp" title="生命"><i id="arcHpFill"></i><b id="arcShFill"></b><span id="arcHpText"></span></div>
-        <div class="arc-bar arc-en" title="能量(大招要 ${ARC_ENERGY.ultimate})"><i id="arcEnFill"></i><em style="left:${ARC_ENERGY.ultimate}%"></em><span id="arcEnText"></span></div>
+        <div class="arc-bar arc-en" title="能量(大招要 ${this.ultCost()})"><i id="arcEnFill"></i><em style="left:${this.ultCost()}%"></em><span id="arcEnText"></span></div>
         <div class="arc-gold" id="arcGold"></div>
         <div class="arc-buffs" id="arcBuffs"></div>
       </div>
@@ -99,9 +99,11 @@ const ArcUI = {
     const emax = G.stat('Energy_Max');
     this.$('arcEnFill').style.width = (p.energy / emax * 100) + '%';
     this.$('arcEnText').textContent = `能量 ${Math.floor(p.energy)}`;
-    this.$('arcEnFill').parentNode.classList.toggle('is-ready', p.energy >= ARC_ENERGY.ultimate);
+    const ult = this.ultCost(), enBar = this.$('arcEnFill').parentNode, enMark = enBar.querySelector('em');
+    enBar.classList.toggle('is-ready', p.energy >= ult);
+    if (enMark && enMark.dataset.ult !== String(ult)) { enMark.dataset.ult = ult; enMark.style.left = (ult / emax * 100) + '%'; enBar.title = `能量(大招要 ${ult})`; }
     const gp = G.opt.school === 'rune' ? Math.round(G.goldPower() * 100) : 0;
-    this.$('arcGold').innerHTML = `<span>🪙 ${p.gold}</span>${gp ? `<small title="每 50 金幣符文傷害 +3%">符文 +${gp}%</small>` : ''}`;
+    this.$('arcGold').innerHTML = `<span>🪙 ${p.gold}</span>${gp ? `<small title="每 50 金幣符文傷害 +${Math.round((0.03 + G.stat('T_rune_Gold')) * 100)}%">符文 +${gp}%</small>` : ''}`;
     this.$('arcBuffs').innerHTML = p.buffs.map(b =>
       `<span class="arc-buff" title="${escapeHtml(b.id)}">${b.icon || '✦'}<i style="width:${Math.max(0, b.t / b.max * 100)}%"></i></span>`).join('');
     /* 12/18:內容有變才重畫,不然遺物發動時的閃光(relicPing)會被每 0.1 秒的重畫洗掉 */
@@ -460,9 +462,10 @@ const ArcUI = {
   },
 
   /* 每間戰鬥房打完選遺物。旁邊的「我的遺物」按鈕切到持有清單,看完回來三件還在 */
-  relicChoice(offers, done) {
+  relicChoice(offers, done, opts) {
     if (!offers.length) { done(null); return; }
     this._relicOffers = offers;
+    this._relicOpts = opts || {};
     this._relicDone = (id) => { this._relicOffers = null; this.closeModal(); done(id); };
     this.relicPick();
   },
@@ -472,15 +475,30 @@ const ArcUI = {
     if (!offers) return;
     this.openModal('relic', `
       <div class="arc-relic-head">
-        <div class="arc-panel-title">這一間打完了!選一件遺物(只在這一層有效)</div>
+        <div class="arc-panel-title">${escapeHtml((this._relicOpts && this._relicOpts.title) || '這一間打完了!選一件遺物(只在這一層有效)')}</div>
         <button class="arc-btn arc-held-btn" onclick="ArcUI.relicHeld()">🎒 我的遺物 ${ArcGame.relics.length} 件</button>
       </div>
+      ${ArcGame.canRelicReroll && ArcGame.canRelicReroll() ? `<div class="arc-panel-foot"><button class="arc-btn" onclick="ArcUI.relicReroll()">🔄 再看看(天賦:這一層還能換 ${ArcGame.canRelicReroll()} 次)</button></div>` : ''}
       <div class="arc-choice-row">
         ${offers.map(o => `<button class="arc-choice ${this.relicRar(o)}" onclick="ArcUI._relicDone('${o.id}')">${this.relicCard(o)}</button>`).join('')}
       </div>`, true);
     /* 鍵盤焦點照舊落在第一件遺物,不是「我的遺物」按鈕 */
     const first = this.$('arcModal').querySelector('.arc-choice');
     if (first) first.focus({ preventScroll: true });
+  },
+
+  /* 天賦「再看看」:把這一組遺物換一組新的 */
+  relicReroll() {
+    if (!this._relicOffers || !ArcGame.canRelicReroll()) return;
+    const next = ArcGame.relicReroll(this._relicOffers, (this._relicOpts || {}).pick);
+    if (next && next.length) this._relicOffers = next;
+    this.relicPick();
+  },
+
+  /* 大招要多少能量(天賦「蓄勢」會降低) */
+  ultCost() {
+    try { return typeof ArcGame !== 'undefined' && ArcGame.base && ArcGame.ultCost ? ArcGame.ultCost() : ARC_ENERGY.ultimate; }
+    catch (e) { return ARC_ENERGY.ultimate; }
   },
 
   relicHeld() {
@@ -720,7 +738,7 @@ const ArcUI = {
       </section>`).join('');
     this.openModal('recipes', `
       <div class="arc-panel-title">📖 ${S.title}</div>
-      <div class="arc-panel-sub">${S.hint}3 張的大招要 ${ARC_ENERGY.ultimate} 能量,會讓時間變慢。</div>
+      <div class="arc-panel-sub">${S.hint}3 張的大招要 ${this.ultCost()} 能量,會讓時間變慢。</div>
       <div class="arc-recipes">${byCat}</div>
       <div class="arc-panel-foot">${this._recipesFrom
         ? '<button class="arc-btn is-main" onclick="ArcUI.settings()">回到設定</button>'
