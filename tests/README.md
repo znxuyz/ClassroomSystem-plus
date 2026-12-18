@@ -5,7 +5,7 @@ bash tests/run.sh          # 全部
 bash tests/run.sh 02       # 只跑 02 那一套
 ```
 
-需要 playwright 與 chromium(`00-static.mjs`、`00b-arcade-smoke.mjs` 兩套不用,只要 node):
+需要 playwright 與 chromium(`00-static.mjs`、`00b-arcade-smoke.mjs`、`00c-arcade-iching.mjs`、`00d-arcade-relic-ping.mjs` 四套不用,只要 node):
 
 ```bash
 npm i -g playwright && npx playwright install chromium
@@ -45,6 +45,8 @@ npm i -g firebase-tools
 |---|---|
 | `00-static.mjs` | 不開瀏覽器就查得到的坑:檔案有沒有被載入、快取版號一致、CSS 變數有定義、存檔欄位對稱、每個子集合都有安全規則、沒用到相容 SDK 不存在的 API、載入順序 |
 | `00b-arcade-smoke.mjs` | 不開瀏覽器的地下城快速測試(Node 的 vm,十幾秒):全站程式載入沒有錯、六派每張牌與組合技、每件遺物實際施放沒有例外、自動打完第 1 層。改完地下城可以先跑 `node tests/00b-arcade-smoke.mjs`;只抓「會不會壞」,不看數值平衡 |
+| `00c-arcade-iching.mjs` | 易經:陰陽爻記在被打到的那隻怪身上、同一招只記一次、7 秒在那隻身上爆、三陰三陽成卦、太極碰到也記爻;兩儀的施放提示是繞身的環 |
+| `00d-arcade-relic-ping.mjs` | 遺物發動提示:真的做事才亮、沒做事不亮、寫在 03b 的遺物也會亮、節流(圖示 0.5 秒、名字 3 秒、同時只飄一個名字) |
 | `01-layout.mjs` | 每一個頁面 × 390/768/1440 三種寬度:render 不丟例外、沒有水平溢出、沒有 console 錯誤。**包含點開某一位學生的報告** —— 之前只走到學生清單那一層,所以報告在手機上破版一直沒被抓到 |
 | `02-roster.mjs` | 同學之間**不可以**看到彼此的加分明細(含扣分原因)、測驗成績、可用積分、Google 帳號 |
 | `03-question-bank.mjs` | 題庫分片:加一題只重寫一片;而且任何失敗都不可以弄壞雲端已經有的題庫 |

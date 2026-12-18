@@ -12,6 +12,8 @@
      ['s',x,z,ang,R,W]    扇形(揮砍),W 是整個角度
      ['k',range,width]    只鎖定這個錐形裡最近的怪,width 是半角
      ['n',r]              自動鎖定 r 以內最近的怪
+     ['o',r,w]            繞著自己轉的球:半徑 r、寬 ±w 的一圈環
+     ['a']                打整個房間(畫一大片)
      []                   只作用在自己身上(補血、加速…)
    ============================================================ */
 const ArcAim = {
@@ -59,6 +61,34 @@ const ArcAim = {
     return this.poly(pts, dim);
   },
 
+  /* 一圈環(繞身旋轉的球打得到的地方);內圈太小就畫實心圓 */
+  ring(r, w) {
+    const ri = r - w, ro = r + w;
+    if (ri < 0.3) return this.circle(0, 0, ro);
+    const T = THREE, g = new T.Group(), n = Math.max(32, Math.min(72, Math.round(ro * 12)));
+    const outer = [], inner = [];
+    for (let i = 0; i < n; i++) {
+      const t = i / n * Math.PI * 2;
+      outer.push([ro * Math.sin(t), ro * Math.cos(t)]);
+      inner.push([ri * Math.sin(t), ri * Math.cos(t)]);
+    }
+    const shape = new T.Shape(outer.map(p => new T.Vector2(p[0], p[1])));
+    shape.holes.push(new T.Path(inner.slice().reverse().map(p => new T.Vector2(p[0], p[1]))));
+    const geo = new T.ShapeGeometry(shape);
+    geo.rotateX(Math.PI / 2);
+    const fill = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xcfd3dc, transparent: true,
+      opacity: 0.17, side: T.DoubleSide, depthWrite: false }));
+    fill.renderOrder = 2;
+    g.add(fill);
+    [outer, inner].forEach(pts => {
+      const l = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts.map(p => new T.Vector3(p[0], 0.01, p[1]))),
+        new T.LineBasicMaterial({ color: 0xe6e9f0, transparent: true, opacity: 0.6, depthWrite: false }));
+      l.renderOrder = 2;
+      g.add(l);
+    });
+    return g;
+  },
+
   line(x, z, ang, len, w) {
     const s = Math.sin(ang), c = Math.cos(ang), h = Math.max(0.25, w / 2);
     const px = c * h, pz = -s * h;          // 跟前進方向垂直的半寬
@@ -68,9 +98,11 @@ const ArcAim = {
   build(fx) {
     const T = THREE, g = new T.Group();
     const list = (typeof ARC_CAST_SHAPES !== 'undefined' && ARC_CAST_SHAPES[fx]) || [];
-    const real = list.filter(s => s[0] === 'c' || s[0] === 'l' || s[0] === 's');
+    const real = list.filter(s => 'clsoa'.includes(s[0]));
     list.forEach(s => {
-      if (s[0] === 'c') g.add(this.circle(s[1], s[2], s[3]));
+      if (s[0] === 'a') g.add(this.circle(0, 0, 14));
+      else if (s[0] === 'o') g.add(this.ring(s[1], s[2]));
+      else if (s[0] === 'c') g.add(this.circle(s[1], s[2], s[3]));
       else if (s[0] === 'l') g.add(this.line(s[1], s[2], s[3], s[4], s[5]));
       else if (s[0] === 's') g.add(this.sector(s[1], s[2], s[3], s[4], s[5] / 2));
       else if (s[0] === 'k') g.add(this.sector(0, 0, 0, s[1], s[2], true));

@@ -1490,6 +1490,17 @@ body.arc-open { overflow: hidden; }
 .arc-num.is-shield { font-size: 13px; color: var(--arc-shield); }
 .arc-num.is-dot { font-size: 12px; opacity: 0.85; }
 .arc-num.is-info { font-size: 14px; color: var(--arc-ink); }
+/* 遺物發動(12/18):角色頭上飄遺物名字、HUD 那件遺物亮一下 */
+.arc-num.is-relic { font-size: 13px; font-weight: 700; color: var(--arc-gold); }
+.arc-relic.is-fired { animation: arc-relic-fired 0.6s ease-out; }
+@keyframes arc-relic-fired {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 208, 96, 0); }
+  25% { transform: scale(1.24); box-shadow: 0 0 16px 4px rgba(255, 208, 96, 0.85); border-color: var(--arc-gold); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 208, 96, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc-relic.is-fired { animation: none; box-shadow: 0 0 12px 2px rgba(255, 208, 96, 0.85); }
+}
 .arc-num.is-break { font-size: 22px; color: #ffe066; letter-spacing: 1px; }
 .arc-num.e-wind { color: #a8f0c8; }
 .arc-num.e-water { color: #8ccaff; }
@@ -1531,6 +1542,11 @@ body.arc-open { overflow: hidden; }
   font-style: normal; font-weight: 700; font-size: 10px; line-height: 12px; text-align: center;
 }
 .arc-tag-row { display: flex; gap: 2px; align-items: center; }
+/* 易經(12/18):怪頭上的卦象 —— 陽爻、陰爻各 3 格 */
+.arc-tag-hex { display: flex; gap: 1px; justify-content: center; align-items: center; }
+.arc-tag-hex .arc-yao { font-size: 13px; }
+.arc-tag-hex .arc-yao.is-yang + .arc-yao.is-yin { margin-left: 4px; }
+.arc-tag-bar.is-hex i { background: #e8e8f0; }
 .arc-el {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 14px; height: 14px; padding: 0 2px;
