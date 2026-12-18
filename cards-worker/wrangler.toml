@@ -9,10 +9,13 @@ compatibility_date = "2026-07-01"
 FIREBASE_PROJECTS = "classroom-management-sys-26f97"
 # 哪些網址可以呼叫這個伺服器
 ALLOWED_ORIGINS = "https://znxuyz.github.io"
-# 第 1 包開在哪個月
-START = "2027-01"
+# 第 1 包開在哪個月（2026-12-18 使用者要先開來測試：12 月就開第一包）
+START = "2026-12"
+# 開包順序：列出的包先照順序開（一個月一包），其他照編號接在後面。
+# 2026-12 生肖瑞獸、2027-01 糖果王國、2027-02 煙火龍族（圖還沒放）
+ORDER = "Y1-01,Y1-04,Y1-02"
 # 圖已經準備好的卡包，逗號分開，例如 "Y1-01,Y1-02"。沒列的包不會開。
-READY_PACKS = ""
+READY_PACKS = "Y1-01,Y1-04"
 
 [[d1_databases]]
 binding = "DB"

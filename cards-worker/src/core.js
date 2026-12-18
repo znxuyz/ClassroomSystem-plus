@@ -85,7 +85,7 @@ export async function ledgerSide(env, me, cardSeq) {
 export const balanceOf = (fs, led) => (Number(fs.mine.currentPoints) || 0) + led.unsynced - fs.pendPoints;
 
 export function packsNow(env, now) {
-  return openPacks(now, env.START || '2027-01', list(env.READY_PACKS));
+  return openPacks(now, env.START || '2027-01', list(env.READY_PACKS), list(env.ORDER));
 }
 
 export async function rememberName(env, me, fs) {

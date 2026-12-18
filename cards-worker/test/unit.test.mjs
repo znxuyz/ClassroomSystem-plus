@@ -1,7 +1,7 @@
 // 不用伺服器就能測的部分：卡包時程、機率、保底
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openPacks, packCode, packNumber, parseCard, monthIndex } from '../src/packs.js';
+import { openPacks, packCode, packNumber, parseCard, monthIndex, packOrder } from '../src/packs.js';
 import { pullOne, pullMany, rollTier } from '../src/gacha.js';
 
 const tw = s => Date.parse(s + '+08:00');
@@ -44,6 +44,45 @@ test('兩年後自動從頭循環', () => {
 test('沒準備好圖的卡包不開', () => {
   const p = openPacks(tw('2027-03-15T12:00:00'), '2027-01', ['Y1-01', 'Y1-02']);
   assert.deepEqual(p.map(x => x.code), ['Y1-02', 'Y1-01']);
+});
+
+test('ORDER：照指定順序開包，其他照編號接在後面', () => {
+  const order = ['Y1-01', 'Y1-04', 'Y1-02'];
+  const seq = packOrder(order);
+  assert.equal(seq.length, 24);
+  assert.equal(new Set(seq).size, 24);
+  assert.deepEqual(seq.slice(0, 5), ['Y1-01', 'Y1-04', 'Y1-02', 'Y1-03', 'Y1-05']);
+  // 不認得的、重複的略過
+  assert.deepEqual(packOrder(['Y9-01', 'Y1-04', 'Y1-04']).slice(0, 3), ['Y1-04', 'Y1-01', 'Y1-02']);
+  // 沒給 ORDER 跟原本一樣
+  assert.deepEqual(packOrder([]).slice(0, 3), ['Y1-01', 'Y1-02', 'Y1-03']);
+
+  const dec = openPacks(tw('2026-12-18T22:00:00'), '2026-12', null, order);
+  assert.deepEqual(dec.map(p => p.code), ['Y1-01']);
+  assert.equal(dec[0].opensAt, tw('2026-12-01T00:00:00'));
+  assert.equal(dec[0].closesAt, tw('2027-03-01T00:00:00'));
+  const jan = openPacks(tw('2027-01-01T00:00:00'), '2026-12', null, order);
+  assert.deepEqual(jan.map(p => p.code), ['Y1-04', 'Y1-01']);
+  assert.equal(jan[0].n, 4);
+  const feb = openPacks(tw('2027-02-10T00:00:00'), '2026-12', null, order);
+  assert.deepEqual(feb.map(p => p.code), ['Y1-02', 'Y1-04', 'Y1-01']);
+  const mar = openPacks(tw('2027-03-01T00:00:00'), '2026-12', null, order);
+  assert.deepEqual(mar.map(p => p.code), ['Y1-03', 'Y1-02', 'Y1-04']);
+  // 煙火龍族的圖還沒放：2 月只開前兩包
+  const feb2 = openPacks(tw('2027-02-10T00:00:00'), '2026-12', ['Y1-01', 'Y1-04'], order);
+  assert.deepEqual(feb2.map(p => p.code), ['Y1-04', 'Y1-01']);
+  // 11 月還沒開始
+  assert.deepEqual(openPacks(tw('2026-11-30T23:59:00'), '2026-12', null, order), []);
+});
+
+test('wrangler.toml 的設定：12 月生肖瑞獸、1 月糖果王國、2 月煙火龍族', async () => {
+  const { readFileSync } = await import('node:fs');
+  const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const v = k => (new RegExp(`^${k} = "([^"]*)"`, 'm').exec(toml) || [])[1];
+  const ready = v('READY_PACKS').split(','), order = v('ORDER').split(',');
+  const at = d => openPacks(tw(d), v('START'), ready, order).map(p => p.code);
+  assert.deepEqual(at('2026-12-18T12:00:00'), ['Y1-01']);
+  assert.deepEqual(at('2027-01-15T12:00:00'), ['Y1-04', 'Y1-01']);
 });
 
 function seeded(seed) {
