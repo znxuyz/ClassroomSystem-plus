@@ -643,20 +643,6 @@ const Cloud = {
     return snap.exists ? snap.data() : null;
   },
 
-  /* 老師自己補的地下城流派調整紀錄(老師端 · 流派數據):存在老師帳號的 users 文件。
-     update 只動這個欄位,role 不變,所以安全規則放得過 */
-  async loadArcTuneNotes() {
-    if (!this.uid) return null;
-    const snap = await this.db.collection('users').doc(this.uid).get();
-    const v = snap.exists ? snap.data().arcTuneNotes : null;
-    return Array.isArray(v) ? v : [];
-  },
-
-  async saveArcTuneNotes(list) {
-    if (!this.uid) return;
-    await this.db.collection('users').doc(this.uid).update({ arcTuneNotes: list || [] });
-  },
-
   async loadArcade(classId, uid) {
     const snap = await this.db.collection('classes').doc(classId)
       .collection('arcade').doc(uid).get();
