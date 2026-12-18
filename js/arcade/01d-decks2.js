@@ -113,7 +113,7 @@ const ARC_GANZHI_COMBOS = [
   { id: 'gzSanFire',  name: '寅午戌・三合火局 · 金烏焚天', cards: ['tiger', 'horse', 'dog'],  fx: 'gcSan', el: 'fire',  ult: true,
     text: '十隻金烏從天而降,每隻砸中 40 點火傷' },
   { id: 'gzSanMetal', name: '巳酉丑・三合金局 · 干將莫邪劍陣', cards: ['snake', 'rooster', 'ox'], fx: 'gcSan', el: 'metal', ult: true,
-    text: '12 把劍繞身 6 秒各 18 點,並朝四方齊射一輪' },
+    text: '12 把劍從身邊旋出去再收回,6 秒各 18 點並推開,並朝四方齊射一輪' },
   /* 三奇(大招,v2.9.6 補齊 7 個):三張天干。el 是收尾那一招的五行(五行相生看這個) */
   { id: 'gzQiHeaven', name: '甲戊庚・天上三奇 · 開天闢地', cards: ['jia', 'wu', 'geng'], fx: 'gcQi', el: 'metal', ult: true,
     text: '自動三段:建木一排木刺 40 點 → 不周山砸落 60 點、暈眩 1.5 秒 → 干將劍氣橫掃前方 60 點' },
@@ -219,7 +219,7 @@ const ARC_ALCHEMY_COMBOS = [
   { id: 'alAlbedo3',  name: '白化大成 · 白鴿聖光', need: { cat: 'albedo', n: 3 },  fx: 'acStage3', st: 'albedo', ult: true,
     text: '全場 40 點聖光、凍結 1.5 秒,自己回 20 血' },
   { id: 'alCitrin3',  name: '黃化大成 · 黃金日輪', need: { cat: 'citrin', n: 3 },  fx: 'acStage3', st: 'citrin', ult: true,
-    text: '日輪繞身 6 秒,8 道光刃各 20 點,打倒的怪掉金幣' },
+    text: '日輪繞身 6 秒,8 道光刃一內一外伸縮,各 20 點並推開,打倒的怪掉金幣' },
   { id: 'alRubedo3',  name: '紅化大成 · 不死鳥',   need: { cat: 'rubedo', n: 3 },  fx: 'acStage3', st: 'rubedo', ult: true,
     text: '化成不死鳥向前衝 7 格,沿路 60 點火傷,身後火路燒 2 秒,盡頭炸開 30 點;5 秒內第一次致命傷改成回 30 血' },
   /* v2.9.6 補齊 7 個大招 */

@@ -146,7 +146,8 @@ export async function buildCastShapes() {
     tap('inCone', (ang, range, width) => { if (range < 40) rec.push(['k', range, 2 * (width || 0.7)]); });
     tap('nearest', (x, z, maxR) => { if (maxR != null && maxR < 40 && atMe(x, z)) rec.push(['n', maxR]); });
     /* 繞身旋轉的球:一圈環 */
-    tap('orbitAdd', o => rec.push(['o', o.rad == null ? 1.2 : o.rad, (o.size || 0.7) / 2 + 0.4]));
+    /* 繞身的球:照它的轉法(path)記下會掃過的那一圈,寬度含球本身大小 */
+    tap('orbitAdd', o => { const [a, b] = G.orbitSpan(o); rec.push(['o', r1((a + b) / 2), r1((b - a) / 2 + (o.size || 0.7) / 2 + 0.4)]); });
     /* 光束、一瞬間的直線、陷阱 */
     tapO(ArcCast, 'beam', (G2, o) => {
       const sw = o.sweep || 0;

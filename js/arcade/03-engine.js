@@ -2359,28 +2359,98 @@ const ArcGame = {
   },
 
   /* ---------- 環繞主角的東西(鱗片、鏡片、符片、護盾泡泡) ----------
-     o:{ life, rad, speed, blocks, dmg, onBlock, color, size } */
+     o:{ life, rad, speed, blocks, dmg, onBlock, color, size, path, knock }
+     path 轉法(3.10.6;沒寫就是 ring):
+       ring    固定半徑繞身轉(原本的轉法)
+       in      由外往內收網:從 4.2 格外收到 1.4 格,之後貼身守住
+       out     由內往外再收回:從身邊旋出去到 4.3 格,再轉回來
+       breathe 交錯呼吸:同一批一顆內一顆外,在 1.3～3.8 格來回伸縮
+       dual    雙層反轉:同一批單數顆在外圈 3.4 格、偶數顆在內圈 1.4 格,反方向轉
+       seek    待命追擊:平常照 rad 繞身,怪進到 4.5 格就飛過去撞,撞完飛回來
+     knock:打到就把怪往外推(Boss 不吃),數字是推的力道,0.8 約推開 1.2 格。
+     為什麼要這樣改:怪走過一圈固定半徑的環只要 0.6 秒,常常只挨一下就貼到主角身上,
+     半徑 2 的環連貼身的怪都打不到;只把半徑加大,怪鑽進圈內就完全打不到。 */
   orbitAdd(o) {
     const s = new THREE.Sprite(this.glowMat(o.color || 0xffffff, 0.95));
     s.scale.setScalar(o.size || 0.7);
     this.scene.add(s);
     const it = Object.assign({ ang: this.rand() * Math.PI * 2, rad: 1.2, speed: 3, life: 5, x: this.p.x, z: this.p.z,
-                               hitT: new Map(), mesh: s, cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null,
+                               path: 'ring', knock: 0, age: 0, idx: 0, hitT: new Map(), mesh: s,
+                               cx: typeof ArcVfx !== 'undefined' ? ArcVfx._cur : null,
                                ccx: this.liveCast() }, o);
     this.orbit.push(it);
     /* 同一批平均分布在圓上 */
     const same = this.orbit.filter(x => x.group && x.group === it.group);
-    same.forEach((x, i) => { x.ang = (same[0].ang || 0) + i / same.length * Math.PI * 2; });
+    same.forEach((x, i) => { x.ang = (same[0].ang || 0) + i / same.length * Math.PI * 2; x.idx = i; });
+    if (it.path === 'seek') { it.x = this.p.x + Math.sin(it.ang) * it.rad; it.z = this.p.z + Math.cos(it.ang) * it.rad; it.st = 'home'; it.cd = 0; }
     return it;
+  },
+
+  /* 這種轉法會掃過的半徑範圍 [最近, 最遠](施放提示畫範圍用) */
+  orbitSpan(o) {
+    const r = o.rad == null ? 1.2 : o.rad;
+    switch (o.path) {
+      case 'in': return [1.4, 4.2];
+      case 'out': return [1.3, 4.3];
+      case 'breathe': return [1.3, 3.8];
+      case 'dual': return [1.4, 3.4];
+      /* 待命追擊只畫平常繞身的那一圈:使用者之前要兩儀的提示是「繞身的一圈環」,不要一大圈 */
+      case 'seek': return [r, r];
+      default: return [r, r];
+    }
+  },
+
+  /* 照轉法算出這一顆現在離主角多遠、轉到哪個角度 */
+  orbitRing(o, dt) {
+    const R0 = o.rad, T = o.age, TAU = Math.PI * 2;
+    const spin = r => o.speed * R0 / Math.max(r, R0);      // 外圈轉慢一點,外緣速度跟原本差不多
+    let r = R0, w = o.speed;
+    switch (o.path) {
+      case 'in': { const k = Math.min(1, T / (Math.min(o.life0, 4) * 0.6)); r = 4.2 - 2.8 * k; w = spin(r); break; }
+      case 'out': { const k = Math.sin(Math.PI * Math.min(1, T / Math.min(o.life0, 3))); r = 1.3 + 3 * k; w = spin(r); break; }
+      case 'breathe': r = 2.55 + 1.25 * Math.sin(T * TAU / 1.8 + (o.idx % 2) * Math.PI); w = spin(2.5); break;
+      case 'dual': { const outer = o.idx % 2 === 1; r = outer ? 3.4 : 1.4; w = (outer ? -1 : 1) * spin(r); break; }
+    }
+    o.r = r;
+    o.ang += w * dt;
+  },
+
+  /* 待命追擊:平常繞身,怪靠近就飛過去撞,撞完回到自己的位置 */
+  orbitSeek(o, dt) {
+    o.ang += o.speed * dt;
+    const hx = this.p.x + Math.sin(o.ang) * o.rad, hz = this.p.z + Math.cos(o.ang) * o.rad;
+    o.cd = Math.max(0, o.cd - dt);
+    const fly = (tx, tz, v) => {
+      const dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz);
+      if (d <= v * dt) { o.x = tx; o.z = tz; return true; }
+      o.x += dx / d * v * dt; o.z += dz / d * v * dt; return false;
+    };
+    if (o.st === 'go') {
+      const e = o.tgt;
+      if (!e || e.hp <= 0 || !this.enemies.includes(e)) { o.st = 'back'; o.tgt = null; }
+      else if (fly(e.x, e.z, 16) || Math.hypot(e.x - o.x, e.z - o.z) < e.r) { o.st = 'back'; o.tgt = null; o.cd = 0.4; }
+      return;
+    }
+    if (o.st === 'back') { if (fly(hx, hz, 13)) o.st = 'home'; return; }
+    o.x = hx; o.z = hz;
+    if (o.cd > 0 || o.life < 0.2) return;
+    const busy = new Set(this.orbit.filter(q => q !== o && q.st === 'go' && q.tgt).map(q => q.tgt));
+    const t = this.nearest(this.p.x, this.p.z, ARC_ORBIT_SEEK_R, e => !busy.has(e));
+    if (t) { o.st = 'go'; o.tgt = t; }
   },
 
   updateOrbit(dt) {
     for (let i = this.orbit.length - 1; i >= 0; i--) {
       const o = this.orbit[i];
+      if (o.life0 == null) o.life0 = o.life;
       o.life -= dt;
-      o.ang += o.speed * dt;
-      o.x = this.p.x + Math.sin(o.ang) * o.rad;
-      o.z = this.p.z + Math.cos(o.ang) * o.rad;
+      o.age += dt;
+      if (o.path === 'seek') this.orbitSeek(o, dt);
+      else {
+        this.orbitRing(o, dt);
+        o.x = this.p.x + Math.sin(o.ang) * o.r;
+        o.z = this.p.z + Math.cos(o.ang) * o.r;
+      }
       o.mesh.position.set(o.x, 0.8, o.z);
       if (o.dmg || o.onTouch) {
         this.enemies.slice().forEach(e => {
@@ -2390,6 +2460,7 @@ const ArcGame = {
           o.hitT.set(e, this.time);
           if (o.onTouch) this.vcx(o.cx, () => o.onTouch(e), o);
           else this.damage(e, o.dmg, { elem: o.elem || 'phys', src: 'relic' });
+          if (o.knock && e.hp > 0 && this.enemies.includes(e)) this.knock(e, Math.atan2(e.x - this.p.x, e.z - this.p.z), o.knock);
         });
       }
       if (o.life <= 0 || o.dead) { this.removeMesh(o); this.orbit.splice(i, 1); }
