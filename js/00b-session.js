@@ -71,13 +71,40 @@ const Session = {
     showNotEnrolled();
   },
 
-  async signIn() {
+  /* ---------- Google 登入 ----------
+     踩過的坑:學校電腦開登入視窗比較慢,學生以為沒按到又按一次,
+     Firebase 就把第一個視窗取消,第一個的錯誤
+     (auth/cancelled-popup-request)跳成「登入失敗」,其實第二個視窗正常。
+     所以:
+       · 登入中按鈕先鎖住,第二下不會再開一個視窗
+       · 被「新的視窗」取消的那一次,安靜略過,不算失敗
+       · 視窗藏到後面看不到時,過幾秒給一個「重新開啟」,
+         不然按鈕鎖住又找不到視窗,學生就卡死了
+     注意:signInWithGoogle 一定要在點擊當下同步呼叫(前面不能有 await),
+     不然瀏覽器會把它當成不是使用者按的,直接擋掉彈出視窗。 */
+  signingIn: false,
+  signInAttempt: 0,
+
+  async signIn(opts) {
+    const reopen = !!(opts && opts.reopen);
+    if (this.signingIn && !reopen) return;   // 已經有一個登入視窗在等了
+    const attempt = ++this.signInAttempt;
+    this.signingIn = true;
+    setAuthBusy(true);
     try {
       await Cloud.signInWithGoogle();
+      /* 成功:畫面會由 onAuthChanged 換掉。按鈕維持「登入中」,
+         避免讀取帳號資料那幾秒又被按一次。 */
+      if (attempt === this.signInAttempt) this.signingIn = false;
     } catch (e) {
-      if (e.code === 'auth/popup-closed-by-user') return;
+      // 已經有更新的一次登入接手了,這一次的結果都不用管
+      if (attempt !== this.signInAttempt) return;
+      this.signingIn = false;
+      setAuthBusy(false);
+      const msg = signInErrorMessage(e);
+      if (!msg) return;
       console.error(e);
-      toast('登入失敗:' + e.message);
+      toast(msg);
     }
   },
 
