@@ -223,20 +223,27 @@ const res = await run(`(async () => {
       const want = 'rar-' + (d.up ? 1 : d.rarity);
       if (!ArcUI.relicRar({ id: d.id, lv: 1 }).includes(want)) R.face.miss.push(d.id + ' 稀有度外觀不對');
     }
-    /* 表三把這三組的 III 階標成幻彩級:拿到 III 要是幻彩,圖鑑也要看得到 */
-    const peak = ['GEN_UP_14', '盧恩符_UP_1', '大阿爾_UP_4'];
-    const got = ARC_RELICS.filter(d => arcRelicTier(d, 3) === 4).map(d => d.code).sort().join();
-    if (got !== peak.slice().sort().join()) R.face.miss.push('幻彩遺物對不上表三:' + got);
-    for (const code of peak) {
-      const d = ARC_RELICS.find(x => x.code === code);
-      if (!d) { R.face.miss.push(code + ' 找不到'); continue; }
-      if (!ArcUI.relicRar({ id: d.id, lv: 3 }).includes('rar-4')) R.face.miss.push(code + ' III 階不是幻彩外觀');
-      if (!ArcUI.relicRar({ id: d.id, lv: 2 }).includes('rar-2')) R.face.miss.push(code + ' II 階應該是銀');
-      if (!ArcUI.relicMeta(d, 3).endsWith('幻彩')) R.face.miss.push(code + ' III 階說明沒寫幻彩');
+    /* 稀有度比例:通用和六派一樣。固定遺物 銅 10%、銀 50%、金 30%、幻彩 10%;
+       可升級遺物 10% 的 III 階是幻彩。拿到幻彩 III 要有彩虹框,圖鑑也要看得到 */
+    const pools = {};
+    for (const d of ARC_RELICS) {
+      const P = pools[d.pool] = pools[d.pool] || { fix: [0, 0, 0, 0, 0], up: 0, peak: 0 };
+      if (d.up) { P.up++; if (arcRelicTier(d, 3) === 4) P.peak++; } else P.fix[d.rarity]++;
+    }
+    for (const [id, P] of Object.entries(pools)) {
+      const n = P.fix.reduce((x, y) => x + y, 0), want = [0, 0.1, 0.5, 0.3, 0.1].map(f => f * n);
+      if (P.fix.some((c, k) => c !== want[k])) R.face.miss.push(id + ' 固定遺物稀有度比例不對:' + P.fix.slice(1).join('/'));
+      if (P.peak !== P.up / 10) R.face.miss.push(id + ' 幻彩 III 階數量不對:' + P.peak + '/' + P.up);
+    }
+    for (const d of ARC_RELICS.filter(x => arcRelicTier(x, 3) === 4)) {
+      const lv = d.up ? 3 : 0;
+      if (!ArcUI.relicRar({ id: d.id, lv }).includes('rar-4')) R.face.miss.push(d.id + ' 不是幻彩外觀');
+      if (!ArcUI.relicMeta(d, lv || 1).endsWith('幻彩')) R.face.miss.push(d.id + ' 說明沒寫幻彩');
+      if (d.up && !ArcUI.relicRar({ id: d.id, lv: 2 }).includes('rar-2')) R.face.miss.push(d.id + ' II 階應該是銀');
       if (typeof ArcLobby !== 'undefined' && ArcLobby.dexRelicHtml) {
         const pool0 = ArcLobby.dexPool; ArcLobby.dexPool = d.pool;
         const dex = ArcLobby.dexRelicHtml(); ArcLobby.dexPool = pool0;
-        if (!/arc-dex-relic r4/.test(dex) || !dex.includes('銅 → 銀 → 幻彩')) R.face.miss.push(code + ' 圖鑑看不到幻彩');
+        if (!/arc-dex-relic r4/.test(dex) || (d.up && !dex.includes('銅 → 銀 → 幻彩'))) R.face.miss.push(d.id + ' 圖鑑看不到幻彩');
       }
     }
     const om = ArcUI.openModal; let seen = '';
@@ -672,7 +679,7 @@ ok('存檔記得迷宮進度;舊存檔(第幾波)讀進來接到第幾間', res.
 ok('暫停只有繼續遊戲 / 遊戲設定 / 先離開;操作、組合表、聲音、出牌提示都在遊戲設定,Esc 一層層退回', res.menu.length === 0, res.menu.slice(0, 6).join('; '));
 ok(`出牌提示:選一張牌,能一起組合的牌發亮、不能的不亮(六派 ${res.hint.n} 個組合)`, res.hint.n > 0 && res.hint.miss.length === 0, res.hint.miss.slice(0, 6).join('; '));
 ok(`施放範圍提示:每一張牌、每一個組合選好時地上出現灰色範圍並跟著瞄準方向轉,沒選牌或關掉就不見(${res.aim.n} 招)`, res.aim.n > 0 && res.aim.miss.length === 0, res.aim.miss.slice(0, 6).join('; '));
-ok(`卡面只留插畫、屬性、效果數值、技能名色條;遺物卡依稀有度換底色與框線(${res.face.n} 張牌)`, res.face.n > 0 && res.face.miss.length === 0, res.face.miss.slice(0, 6).join('; '));
+ok(`卡面只留插畫、屬性、效果數值、技能名色條;遺物卡依稀有度換底色與框線,通用和六派稀有度比例一樣(${res.face.n} 張牌)`, res.face.n > 0 && res.face.miss.length === 0, res.face.miss.slice(0, 6).join('; '));
 ok(`選遺物時「我的遺物」列出每一件持有的遺物,Esc 回到選遺物(看了 ${res.held} 次)`, res.held > 0);
 ok('每一次出牌都真的放出了招式', res.casts > 0 && res.silent.length === 0, res.silent.slice(0, 8).join(', '));
 ok(`六派 ${res.cards} 張牌和組合技、${res.relics} 件遺物實際施放都沒有例外(共 ${res.casts} 次)`, res.err.size === 0, fmt(res.err));

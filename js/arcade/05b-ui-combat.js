@@ -179,7 +179,7 @@
       const h = Math.round(C.heat);
       html = `<span class="arc-school-k">熱度 <strong>${lock ? '冷卻' : h}</strong></span>
         <span class="arc-heat ${lock ? 'is-lock' : ''}"><i style="width:${lock ? pct(C.heatLock - G.time, 3) : h}%"></i><em style="left:40%"></em><em style="left:70%"></em></span>
-        <small>${h >= 100 ? '超新星' : h >= 70 ? `追加 ${G.ownedRelic('zodiacDisk') ? 3 : 2} 道` : h >= 40 ? '追加 1 道' : '40 起追加'}</small>`;
+        <small>${h >= 100 ? '超新星' : h >= 70 ? `追加 ${G.ownedRelic('zodiacDisk') ? 4 : 2} 道` : h >= 40 ? '追加 1 道' : '40 起追加'}</small>`;
     } else if (sc === 'tarot') {
       const need = C.tarotNeed(G);
       html = `<span class="arc-school-k">保底</span>${Array.from({ length: need }, (_, i) => `<span class="arc-dot ${i < C.tarotLow ? 'on' : ''}"></span>`).join('')}

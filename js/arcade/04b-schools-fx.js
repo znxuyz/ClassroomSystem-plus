@@ -724,7 +724,7 @@ Object.assign(ArcFx, {
     for (let i = 0; i < n; i++) {
       G.later.push({ t: i * 0.07, fn: () => G.shoot({ ang: c.aim + (G.rand() - 0.5) * 0.35, dmg: 6, elem: 'fire', color: 0xff6040,
         speed: 16, size: 0.5, card: 'pMars', homing: true, turn: 4,
-        onHit: e => { if (badge) { G.aoe(e.x, e.z, 1.1, 6, { elem: 'fire', src: 'relic', color: 0xff6040 }); G.relicFired('marsBadge', true); } } }) });
+        onHit: e => { if (badge) { G.aoe(e.x, e.z, 1.1, 4, { elem: 'fire', src: 'relic', color: 0xff6040 }); G.relicFired('marsBadge', true); } } }) });
     }
   },
   /* 木星(12/15):巨大化期間,熱度滿了放完超新星不會歸零 */
@@ -917,10 +917,10 @@ Object.assign(ArcRelicFx, {
     }
   },
   moonMask: {
-    init(G, R) { R.st.t = 10; },
+    init(G, R) { R.st.t = 12; },
     tick(G, R, dt) {
       if ((R.st.t -= dt) > 0) return;
-      R.st.t = 10;
+      R.st.t = 12;
       if (G.enemies.length) G.decoy(20, 2, { x: G.p.x + (G.rand() - 0.5) * 3, z: G.p.z + (G.rand() - 0.5) * 3 });
     }
   },
@@ -989,7 +989,7 @@ Object.assign(ArcRelicFx, {
   mountSeal: {
     tick(G, R) {
       const inField = G.zones.some(z => z.field && Math.hypot(z.x - G.p.x, z.z - G.p.z) < z.r);
-      R.mod = inField ? { Armor: 6 } : null;
+      R.mod = inField ? { Armor: 4 } : null;
     }
   },
   wuji: {},                                     // 效果寫在 03b-combat.js 的 explodeHex(成卦回 10 能量)
@@ -1054,7 +1054,7 @@ Object.assign(ArcRelicFx, {
   /* 占星 */
   marsBadge: {},
   venusMirror: {
-    onHit(G, R, e, i) { if (i.src !== 'relic' && G.rand() < 0.1) G.addShield(3); }
+    onHit(G, R, e, i) { if (i.src !== 'relic' && G.rand() < 0.07) G.addShield(3); }
   },
   plutoGem: {
     onKill(G, R, e) {
@@ -1066,7 +1066,7 @@ Object.assign(ArcRelicFx, {
   twinStar: {
     onCast(G, R, c) {
       if (c.kind !== 'single') return;
-      const dmg = Math.max(4, Math.round((c.def.dmg || 15) * 0.4));
+      const dmg = Math.max(4, Math.round((c.def.dmg || 15) * 0.7));
       arcRelicShot(G, { ang: c.aim + Math.PI, dmg, color: 0xfff0c0, homing: true, size: 0.6 });
     }
   },

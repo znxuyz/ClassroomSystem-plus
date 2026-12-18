@@ -263,7 +263,7 @@ Object.assign(ArcFx, {
       onHit: e => {
         const wasSlow = e.st.slow && e.st.slow.t > 0;
         G.status(e, 'slow', 2, 0.3);
-        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.6); G.relicFired('isaNotch'); }
+        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.4); G.relicFired('isaNotch'); }
       } });
   },
   /* 匱乏 ᚾ:打上詛咒印記(攻擊減半 5 秒),印記結束或目標倒下時炸開 */

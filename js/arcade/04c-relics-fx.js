@@ -76,7 +76,7 @@ Object.assign(ArcRelicFx, {
     preCast(G, R) {
       if ((R.st.n || 0) < 3) return;
       R.st.n = 0;
-      G.addBoost({ dmg: 1.4 });
+      G.addBoost({ dmg: 1.6 });
       G.puff(G.p.x, G.p.z, 0xffd060, 1.6);
     }
   },
@@ -92,7 +92,7 @@ Object.assign(ArcRelicFx, {
   },
   shadowCloak: {
     leave(G, x, z) {
-      arcTouchZone(G, x, z, 0.8, 1.5, 14, { elem: 'dark', color: ARC_ELEM_COLOR.dark });
+      arcTouchZone(G, x, z, 0.8, 1.5, 22, { elem: 'dark', color: ARC_ELEM_COLOR.dark });
     },
     onDodge(G, R) { this.leave(G, G.p.x, G.p.z); },
     onDash(G, R, o) { this.leave(G, o.x, o.z); }
@@ -103,8 +103,8 @@ Object.assign(ArcRelicFx, {
       if (R.st.used) return;
       R.st.used = true;
       const k = G.pick(['dmg', 'range', 'dur']);
-      G.addBoost({ [k]: 1.3 });
-      ArcUI.toast('赤銅骰子:' + { dmg: '傷害', range: '範圍', dur: '持續時間' }[k] + ' +30%');
+      G.addBoost({ [k]: 1.45 });
+      ArcUI.toast('赤銅骰子:' + { dmg: '傷害', range: '範圍', dur: '持續時間' }[k] + ' +45%');
     }
   },
   boneCup: {
@@ -113,7 +113,7 @@ Object.assign(ArcRelicFx, {
     onCast(G, R, c) {
       if (!R.st.n) return;
       R.st.n--;
-      for (let k = 0; k < 5; k++) arcRelicShot(G, { ang: c.aim + (k - 2) * 0.18, dmg: 7, color: 0xf0e8d0, speed: 13 });
+      for (let k = 0; k < 6; k++) arcRelicShot(G, { ang: c.aim + (k - 2.5) * 0.18, dmg: 10, color: 0xf0e8d0, speed: 13 });
     }
   },
   lavaCharm: {
@@ -123,7 +123,7 @@ Object.assign(ArcRelicFx, {
       if (e._lava < 5 || (e._lavaT || -9) > G.time - 5) return;
       e._lava = 0; e._lavaT = G.time;
       G.zone({ x: e.x, z: e.z, r: 1, life: 3, tick: 1, relic: true, color: 0xff5020,
-        onEnemy: t => G.damage(t, 9, { elem: 'fire', src: 'relic' }) });
+        onEnemy: t => G.damage(t, 15, { elem: 'fire', src: 'relic' }) });
     }
   },
   frostPin: {
@@ -131,16 +131,16 @@ Object.assign(ArcRelicFx, {
       if (i.elem !== 'ice' || i.src === 'relic' || !(e.st.slow && e.st.slow.t > 0)) return;
       if ((e._pin || -9) > G.time - 0.5) return;
       e._pin = G.time;
-      arcBurst(G, e.x, e.z, 3, 6, { elem: 'ice', color: ARC_ELEM_COLOR.ice });
+      arcBurst(G, e.x, e.z, 5, 8, { elem: 'ice', color: ARC_ELEM_COLOR.ice });
     }
   },
   inkDrop: {
     onCast(G, R, c) {
-      if (G.rand() >= 0.08) return;
+      if (G.rand() >= 0.15) return;
       const t = G.inCone(c.aim, 9, 0.7);
       const x = t ? t.x : G.p.x + Math.sin(c.aim) * 3, z = t ? t.z : G.p.z + Math.cos(c.aim) * 3;
       G.zone({ x, z, r: 1.5, life: 4, tick: 0.3, relic: true, color: 0x302050,
-        onEnemy: e => G.status(e, 'slow', 0.5, 0.25) });
+        onEnemy: e => G.status(e, 'slow', 0.5, 0.35) });
     }
   },
   silverNeedle: {
@@ -148,10 +148,10 @@ Object.assign(ArcRelicFx, {
     onHit(G, R, e, i) {
       if (i.src === 'relic') return;
       R.st.sum += i.amt;
-      if (R.st.sum < 300) return;
-      R.st.sum -= 300;
+      if (R.st.sum < 200) return;
+      R.st.sum -= 200;
       const t = arcNear(G, G.p.x, G.p.z);
-      if (t) R.st.link = { e: t, until: G.time + 3, tt: 0 };
+      if (t) R.st.link = { e: t, until: G.time + 4, tt: 0 };
     },
     tick(G, R, dt) {
       const L = R.st.link;
@@ -160,7 +160,7 @@ Object.assign(ArcRelicFx, {
       if ((L.tt -= dt) > 0) return;
       L.tt = 0.25;
       G.bolt(G.p.x, G.p.z, L.e.x, L.e.z, 0xe0e8ff);
-      G.damage(L.e, 5, { elem: 'true', src: 'relic', noCrit: true });
+      G.damage(L.e, 8, { elem: 'true', src: 'relic', noCrit: true });
     }
   },
   windBoots: {
@@ -172,7 +172,7 @@ Object.assign(ArcRelicFx, {
     onDash(G, R, o) {
       if (!R.st.n) return;
       R.st.n--;
-      arcRelicShot(G, { x: o.x, z: o.z, ang: o.ang, dmg: 16, elem: 'wind', color: ARC_ELEM_COLOR.wind, pierce: 99, speed: 14, life: 0.5, size: 1.1 });
+      arcRelicShot(G, { x: o.x, z: o.z, ang: o.ang, dmg: 26, elem: 'wind', color: ARC_ELEM_COLOR.wind, pierce: 99, speed: 14, life: 0.5, size: 1.1 });
     }
   },
   styxCoin: {
@@ -190,7 +190,7 @@ Object.assign(ArcRelicFx, {
       if (!(e._fireT > G.time - 2)) return;
       let from = e;
       const done = new Set([e]);
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 5; k++) {
         const t = G.nearest(from.x, from.z, 5, x => !done.has(x));
         if (!t) break;
         done.add(t);
@@ -198,7 +198,7 @@ Object.assign(ArcRelicFx, {
         G.later.push({ t: k * 0.12, fn: () => {
           if (t.hp <= 0) return;
           G.bolt(fx, fz, t.x, t.z, ARC_ELEM_COLOR.fire);
-          G.damage(t, 20, { elem: 'fire', src: 'relic' });
+          G.damage(t, 32, { elem: 'fire', src: 'relic' });
         } });
         from = t;
       }
@@ -231,7 +231,7 @@ Object.assign(ArcRelicFx, {
   },
   fateShard: {
     onDraw(G, R, o) {
-      if (G.rand() >= 0.05) return;
+      if (G.rand() >= 0.15) return;
       const h = G.hand.find(x => !x.id);
       if (!h) return;
       h.id = o.id; h.t = 0;
@@ -337,7 +337,7 @@ Object.assign(ArcRelicFx, {
   /* ═══ 盧恩・固定 ═══ */
   jeraRing: {
     onHit(G, R, e, i) {
-      if (i.card !== 'jera' || G.rand() >= 0.1) return;
+      if (i.card !== 'jera' || G.rand() >= 0.07) return;
       const a = G.rand() * Math.PI * 2;
       G.zone({ x: e.x + Math.sin(a) * 1.2, z: e.z + Math.cos(a) * 1.2, r: 0.8, life: 2, tick: 0.5, relic: true, color: 0x9be070,
         onEnemy: t => G.damage(t, 5, { elem: 'phys', src: 'relic' }),
@@ -414,7 +414,7 @@ Object.assign(ArcRelicFx, {
   yggResin: {
     onZoneEnd(G, R, z) {
       if (z.follow) return;
-      arcTouchZone(G, z.x, z.z, z.r, 2, 12, { color: 0x8a6a3a });
+      arcTouchZone(G, z.x, z.z, z.r, 2, 8, { color: 0x8a6a3a });
     }
   },
   winterHorn: {
@@ -422,7 +422,7 @@ Object.assign(ArcRelicFx, {
     onHit(G, R, e, i) {
       if (!R.st.ready || i.elem !== 'fire' || i.src === 'relic') return;
       R.st.ready = false;
-      G.damage(e, 15, { elem: 'fire', src: 'relic' });
+      G.damage(e, 10, { elem: 'fire', src: 'relic' });
     }
   },
   hunterEye: {},                                // 效果寫在 03b-combat.js(弱點傷害 +10%、削韌 +5)
@@ -493,10 +493,10 @@ Object.assign(ArcRelicFx, {
     }
   },
   moonVeil: {
-    init(G, R) { R.st.t = 8; },
+    init(G, R) { R.st.t = 10; },
     tick(G, R, dt) {
       if ((R.st.t -= dt) > 0) return;
-      R.st.t = 8;
+      R.st.t = 10;
       const t = arcNear(G, G.p.x, G.p.z, 10);
       if (t) G.ringMark(t.x, t.z, t.r * 1.6, 0xc8d8ff, 0.8);
       G.addShield(1);
@@ -538,7 +538,7 @@ Object.assign(ArcRelicFx, {
       const hit = arcFoes(G).filter(e => Math.hypot(e.x - G.p.x, e.z - G.p.z) < e.r + 1);
       if (!hit.length) return;
       R.st.cd = 0.4;
-      hit.forEach(e => G.damage(e, 10, { elem: 'phys', src: 'relic' }));
+      hit.forEach(e => G.damage(e, 7, { elem: 'phys', src: 'relic' }));
       G.puff(G.p.x, G.p.z, 0xf2c85a, 1);
     }
   },
@@ -614,10 +614,10 @@ Object.assign(ArcRelicFx, {
       if (i.src === 'relic' || (i.elem !== 'fire' && i.elem !== 'holy')) return;
       if (R.st.ready) {
         R.st.ready = false;
-        G.aoe(e.x, e.z, 1.5, 20, { elem: 'holy', src: 'relic', color: 0xffd060 });
+        G.aoe(e.x, e.z, 2.2, 45, { elem: 'holy', src: 'relic', color: 0xffd060 });
         return;
       }
-      if ((R.st.n = (R.st.n || 0) + 1) >= 5) { R.st.n = 0; R.st.ready = true; }
+      if ((R.st.n = (R.st.n || 0) + 1) >= 4) { R.st.n = 0; R.st.ready = true; }
     }
   },
 
@@ -713,7 +713,7 @@ Object.assign(ArcRelicFx, {
   },
   xunCharm: {
     init(G, R) { R.mod = { Move_Speed: 0 }; },
-    tick(G, R) { R.mod.Move_Speed = arcSchoolZones(G).some(z => arcInZone(z, G.p.x, G.p.z)) ? 0.8 : 0; }
+    tick(G, R) { R.mod.Move_Speed = arcSchoolZones(G).some(z => arcInZone(z, G.p.x, G.p.z)) ? 0.5 : 0; }
   },
   kanMirror: {
     onHit(G, R, e, i) {
@@ -767,7 +767,7 @@ Object.assign(ArcRelicFx, {
       const o = G.nearest(e.x, e.z, 6, x => x !== e && !x.boss);
       if (!o) return;
       G.bolt(e.x, e.z, o.x, o.z, 0xd0c090);
-      G.status(o, kind, t * 0.2, e.st[kind] && e.st[kind].p);
+      G.status(o, kind, t * 0.15, e.st[kind] && e.st[kind].p);
     }
   },
   heartMirror: {
@@ -946,7 +946,7 @@ Object.assign(ArcRelicFx, {
       if ((R.st.t = (R.st.t == null ? 6 : R.st.t) - dt) > 0) return;
       R.st.t = 6;
       G.clearEnemyBullets(G.p.x, G.p.z, 1.5);
-      G.aoe(G.p.x, G.p.z, 1.5, 6, { elem: 'holy', src: 'relic', color: 0xfff0d0 });
+      G.aoe(G.p.x, G.p.z, 1.5, 4, { elem: 'holy', src: 'relic', color: 0xfff0d0 });
     }
   },
   libraStar: {
@@ -974,7 +974,7 @@ Object.assign(ArcRelicFx, {
       R.st.cd = 6;
       const a = arcAngTo(G, from);
       const x = G.p.x + Math.sin(a), z = G.p.z + Math.cos(a);
-      G.aoe(x, z, 1.4, 14, { elem: 'phys', src: 'relic', color: 0xd8c090, onHit: e => G.knock(e, a, 2) });
+      G.aoe(x, z, 1.4, 10, { elem: 'phys', src: 'relic', color: 0xd8c090, onHit: e => G.knock(e, a, 2) });
     },
     tick(G, R, dt) { if (R.st.cd > 0) R.st.cd -= dt; }
   },
