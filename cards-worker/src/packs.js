@@ -6,6 +6,10 @@
    （原本規劃 6 年 72 包，2026-12-17 改成 2 年 24 包。）
    月份照台灣時間（UTC+8）切換。
 
+   ORDER（選填）可以改開包的順序：列出的包照列的順序先開，其他的包照編號接在後面，
+   一輪還是 24 包、每包只出現一次。例如 START = 2026-12、ORDER = Y1-01,Y1-04,Y1-02：
+   2026-12 生肖瑞獸 → 2027-01 糖果王國 → 2027-02 煙火龍族 → 2027-03 Y1-03 → 2027-04 Y1-05 …
+
    每包 30 張 + 1 張隱藏卡，卡號固定對應等級，所以不必另外存卡片清單：
      001–012 普通、013–021 稀有、022–026 史詩、027–029 傳說、030 神話、X 隱藏
 ============================================ */
@@ -36,6 +40,15 @@ function parseStart(start) {
   return { y: Number(m[1]), m: Number(m[2]) };
 }
 
+/* 一輪 24 包的開包順序：ORDER 裡的包先（不認得的、重複的略過），其他照編號 */
+export function packOrder(order) {
+  const first = [];
+  for (const c of order || []) if (packNumber(c) && !first.includes(c)) first.push(c);
+  const rest = [];
+  for (let n = 1; n <= CYCLE; n++) if (!first.includes(packCode(n))) rest.push(packCode(n));
+  return [...first, ...rest];
+}
+
 /* 台灣時間的「第幾個月」（從 START 那個月 = 0） */
 export function monthIndex(now, start) {
   const s = parseStart(start);
@@ -51,15 +64,17 @@ export function monthStart(k, start) {
 }
 
 /* 現在開著的包：本月的新包 + 前兩個月的包（還沒到 START 的月份不算）。
-   ready 是已經準備好圖的卡包代號；沒有圖的包不開，免得抽出一張沒有圖的卡。 */
-export function openPacks(now, start, ready) {
+   ready 是已經準備好圖的卡包代號；沒有圖的包不開，免得抽出一張沒有圖的卡。
+   order 見上面的 ORDER。 */
+export function openPacks(now, start, ready, order) {
   const k = monthIndex(now, start);
+  const seq = packOrder(order);
   const out = [];
   for (let back = 0; back < 3; back++) {
     const i = k - back;
     if (i < 0) continue;
-    const n = (i % CYCLE) + 1;
-    const code = packCode(n);
+    const code = seq[i % CYCLE];
+    const n = packNumber(code);
     if (ready && !ready.includes(code)) continue;
     out.push({ code, n, opensAt: monthStart(i, start), closesAt: monthStart(i + 3, start), isNew: back === 0 });
   }

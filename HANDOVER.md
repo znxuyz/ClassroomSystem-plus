@@ -41,6 +41,7 @@
   測試 `tests/54-cards-ui.mjs`。**卡牌收藏預設關著**(`ARCADE_DEFAULT_OFF`),功能開關打開才會
   `arcade.off.cards = false`,伺服器也只認這個值。
 - 卡圖放私人倉庫 `znxuyz/guardian-art` 的 `raw/`(推上去自動轉 webp 上傳 R2),範本在 `docs/卡牌收藏/卡圖倉庫範本/`。
+- **開包時程(2026-12-18)**:`wrangler.toml` 的 `START = 2026-12`、`ORDER = Y1-01,Y1-04,Y1-02`(列出的先開,其他照編號接,`packOrder()`),`READY_PACKS = Y1-01,Y1-04`。12 月生肖瑞獸、1 月糖果王國、2 月煙火龍族(圖放好再加進 `READY_PACKS`)。
 - **倉庫分家(2026-12-17)**:開發在公開的 `znxuyz/ClassroomSystem-plus`(這裡),Pages 從 main 發布;
   `ClassroomManagementSystem2.0` 是老師演講分享用的,不要動。見 `docs/倉庫分家.md`。
   網站用的圖與 3D 都走 `ART_BASE`(`js/01-constants.js`),來源是 guardian-art 的 `site/`;本機用 `tools/link-art.sh`。
