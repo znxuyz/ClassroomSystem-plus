@@ -80,6 +80,17 @@
 
 .gate-foot a { color: var(--forest-light); }
 
+#authGoogleBtn:disabled { opacity: .7; cursor: progress; }
+
+/* 登入視窗開了 5 秒還沒好時才出現 */
+.gate-reopen {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.gate-reopen a { color: var(--forest-light); }
+
 /* ---------- 班級卡片 ---------- */
 
 .class-card-grid {
