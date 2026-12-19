@@ -108,6 +108,21 @@
 }
 .cg-head > * { pointer-events: auto; }
 .cg-head-l, .cg-head-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+/* 左上角:收起來的選單(和秘儀地城同一招)。學生端的左邊選單本來就在頁面上,
+   卡牌收藏開著的時候先藏起來,按這顆才浮到展示間上面 */
+.cg-rail-btn {
+  width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-tile); border: 1px solid var(--cg-line); background: rgba(12, 11, 18, .6); color: var(--cg-on-night);
+  cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.cg-rail-btn:hover, .cg-app.is-rail .cg-rail-btn { background: rgba(232, 196, 106, .14); border-color: var(--cg-line-hi); }
+.cg-rail-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--cg-gold); }
+body:has(.cg-app) .side-rail { display: none; }
+body:has(.cg-app.is-rail) .side-rail {
+  display: flex; z-index: 46; top: calc(16px + 44px + 8px + env(safe-area-inset-top)); max-height: calc(100vh - 92px);
+  animation: cg-rail-in var(--dur) var(--ease-out);
+}
+@keyframes cg-rail-in { from { opacity: 0; transform: translateY(-8px); } }
 .cg-chip {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill);
   border: 1px solid var(--cg-line); background: rgba(12, 11, 18, .6); color: var(--cg-on-night);

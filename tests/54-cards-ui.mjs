@@ -68,6 +68,15 @@ const d = await frame().evaluate(async () => {
     pity: document.querySelectorAll('.cg-rates-pop .cg-pity-row').length,
     btns: [...document.querySelectorAll('.cg-draw-btn')].map(b => b.textContent.replace(/\s+/g, ' ').trim()),
     bal: (document.querySelector('.cg-balance strong') || {}).textContent,
+    rail: (() => {
+      const rail = document.querySelector('.side-rail'), btn = document.getElementById('cgRailBtn');
+      if (!rail || !btn) return null;
+      const before = getComputedStyle(rail).display;
+      btn.click();
+      const open = getComputedStyle(rail).display, z = Number(getComputedStyle(rail).zIndex);
+      btn.click();
+      return { before, open, z, after: getComputedStyle(rail).display };
+    })(),
     /* 3.12.0 上線時卡包整包看不見:卡包的 class 跟看卡的彩虹箔(.cg-foil,opacity 0)撞名 */
     pack: (() => { const p = document.querySelector('.cg-pack-wrap .cg-pk'), art = p && p.querySelector('.cg-pk-art.is-on');
       if (!p || !art) return null;
@@ -75,6 +84,7 @@ const d = await frame().evaluate(async () => {
       return { op: getComputedStyle(p).opacity, artOp: getComputedStyle(art).opacity, h: Math.round(r.height) }; })()
   };
 });
+ok('左邊選單平常收起來,左上角的鈕展開在展示間上面(和秘儀地城一樣)', d.rail && d.rail.before === 'none' && d.rail.open === 'flex' && d.rail.z > 45 && d.rail.after === 'none', JSON.stringify(d.rail));
 ok('中間的卡包看得到(不透明、有高度、正面卡圖亮著)', d.pack && d.pack.op === '1' && d.pack.artOp === '1' && d.pack.h > 150, JSON.stringify(d.pack));
 ok('點進去是抽卡頁', d.title === '守護獸卡牌收藏', d.title);
 ok('看得到開著的卡包;三條保底收在左下角', d.packs === 3 && d.pity === 3, JSON.stringify(d));
