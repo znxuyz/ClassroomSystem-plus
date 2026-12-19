@@ -296,7 +296,7 @@ const CardGame = {
           + `--t:${(9 + r(4) * 10).toFixed(1)}s;--d:${(-r(5) * 15).toFixed(1)}s;--dx:${((r(6) - 0.5) * 120).toFixed(0)}px"></i>`;
       }).join('');
     }
-    return `<section class="cg-app is-${this.view}">
+    return `<section class="cg-app is-${this.view}${this.railOpen ? ' is-rail' : ''}">
       <div class="cg-bg" aria-hidden="true"><i class="cg-cone"></i><i class="cg-floor"></i><span class="cg-dust">${this._dust}</span></div>
       ${head}
       <div class="cg-main">${body}</div>
@@ -310,7 +310,10 @@ const CardGame = {
       aria-selected="${this.view === k}" onclick="CardGame.setView('${k}')">${label}</button>`;
     return `<header class="cg-head">
       <div class="cg-head-l">
-        <button class="cg-chip cg-leave" onclick="CardGame.leave()" aria-label="回到遊戲大廳">‹ 遊戲大廳</button>
+        <button class="cg-rail-btn" id="cgRailBtn" aria-expanded="${!!this.railOpen}"
+                onclick="CardGame.toggleRail()" title="選單" aria-label="選單">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"
+            fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         <h2 class="cg-title">守護獸卡牌收藏</h2>
       </div>
       <div class="cg-head-r">
@@ -324,7 +327,15 @@ const CardGame = {
   },
 
   setView(v) { this.view = v; this.redraw(); },
-  leave() { StudentApp.arcadeGame = null; StudentApp.render(); },
+  /* 左邊那條選單和秘儀地城一樣:平常收起來,左上角一顆小鈕展開(不重畫,只換 class) */
+  toggleRail() {
+    this.railOpen = !this.railOpen;
+    const el = document.querySelector('.cg-app');
+    if (el) el.classList.toggle('is-rail', this.railOpen);
+    const b = document.getElementById('cgRailBtn');
+    if (b) b.setAttribute('aria-expanded', this.railOpen);
+  },
+  leave() { this.railOpen = false; StudentApp.arcadeGame = null; StudentApp.render(); },
 
   /* ----- 抽卡頁 ----- */
   daysLeft(t) { return Math.max(0, Math.ceil((t - Date.now()) / 86400000)); },
@@ -337,12 +348,12 @@ const CardGame = {
   PACK_SHOW: ['027', '030', '028', '030', '029', '030'],
   packHtml(code) {
     const at = (this._showAt || 0) % this.PACK_SHOW.length;
-    return `<div class="cg-foil">
-      <div class="cg-foil-top"><i class="cg-sheen"></i></div>
-      <div class="cg-foil-body">
-        ${this.PACK_SHOW.map((no, i) => `<div class="cg-foil-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
+    return `<div class="cg-pk">
+      <div class="cg-pk-top"><i class="cg-sheen"></i></div>
+      <div class="cg-pk-body">
+        ${this.PACK_SHOW.map((no, i) => `<div class="cg-pk-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
         <i class="cg-sheen"></i>
-        <div class="cg-foil-label"><span>${escapeHtml(code)}</span><strong>${escapeHtml(this.packName(code))}</strong></div>
+        <div class="cg-pk-label"><span>${escapeHtml(code)}</span><strong>${escapeHtml(this.packName(code))}</strong></div>
       </div>
     </div>`;
   },
@@ -434,10 +445,10 @@ const CardGame = {
     }
     if (!this._showTimer) {
       this._showTimer = setInterval(() => {
-        const foils = document.querySelectorAll('.cg-foil');
+        const foils = document.querySelectorAll('.cg-pk');
         if (!foils.length) { clearInterval(this._showTimer); this._showTimer = null; return; }
         this._showAt = ((this._showAt || 0) + 1) % this.PACK_SHOW.length;
-        foils.forEach(f => f.querySelectorAll('.cg-foil-art').forEach((a, i) => a.classList.toggle('is-on', i === this._showAt)));
+        foils.forEach(f => f.querySelectorAll('.cg-pk-art').forEach((a, i) => a.classList.toggle('is-on', i === this._showAt)));
       }, 2600);
     }
   },
@@ -562,7 +573,7 @@ const CardGame = {
     this.show = { L, cards, best, order, at: 0, step: 'pack', timers: [], raf: 0, lit: true };
     this.hydrate(L);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.endShow(); return; }
-    const wrap = L.querySelector('.cg-show-pack'), foil = wrap.querySelector('.cg-foil');
+    const wrap = L.querySelector('.cg-show-pack'), foil = wrap.querySelector('.cg-pk');
     const later = (ms, f) => this.show.timers.push(setTimeout(f, ms));
     requestAnimationFrame(() => { wrap.classList.add('is-sink'); foil.classList.add('is-shake'); });   // 下沉 + 蓄力
     later(300, () => foil.classList.add('is-edge'));                                                 // 白金切線
@@ -938,7 +949,7 @@ ARC_GAMES.push({
     const n = CardGame.st ? Object.keys(CardGame.owned()).length : null;
     return n == null ? '每個月都有新卡包' : `已收集 ${n} 種卡`;
   },
-  open() { StudentApp.arcadeGame = 'cards'; StudentApp.render(); },
+  open() { CardGame.railOpen = false; StudentApp.arcadeGame = 'cards'; StudentApp.render(); },
 
   /* 老師端:遊戲設定裡多兩格(單抽、十連的價錢) */
   settingsHtml(c) {

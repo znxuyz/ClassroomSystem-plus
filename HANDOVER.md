@@ -19,7 +19,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261219a`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261219b`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -53,8 +53,8 @@
   拍賣出價會先從帳本扣(凍結),被超過就退回;到期由排程(每 10 分鐘)與 `/v1/state` 順手結算。
 - 老師的卡牌交易紀錄與撤銷:設定 → 功能開關(`js/feature-card-deals.js`,測試 `tests/57-card-deals.mjs`),
   伺服器 `/v1/teacher/deals`、`/v1/teacher/revoke`。撤銷照原路退卡退點,卡不在對方手上就拒絕。
-- **卡牌收藏畫面(2026-12-19,3.12.0)**:`.cg-app` 是全螢幕的典藏展示間(`position: fixed; z-index: 45`,蓋住左邊選單,用左上「‹ 遊戲大廳」回去),
-  圖鑑、商店放在 `.cg-panel` 深色玻璃面板裡。抽卡頁中間是燙金卡包(`packHtml`,正面 `PACK_SHOW` 輪播 027–030),機率與保底收在左下角 `.cg-rates-pop`。
+- **卡牌收藏畫面(2026-12-19,3.12.0)**:`.cg-app` 是全螢幕的典藏展示間(`position: fixed; z-index: 45`;左邊選單和秘儀地城一樣收起來,左上角 `#cgRailBtn` 切換 `.cg-app.is-rail`,CSS 用 `body:has(.cg-app)` 藏/顯示 `.side-rail`),
+  圖鑑、商店放在 `.cg-panel` 深色玻璃面板裡。抽卡頁中間是燙金卡包(`packHtml`,class 是 `.cg-pk*`,**不要叫 `.cg-foil`:那是看卡的彩虹箔,opacity 0**;正面 `PACK_SHOW` 輪播 027–030),機率與保底收在左下角 `.cg-rates-pop`。
   抽卡演出在 `showResult` → `beam` → `showCard` → `endShow`:卡包下沉撕口 → canvas 光束(每升一階停 `SHOW_STAGE` 480ms、頓 80ms、衝擊環)→
   逐張揭曉(史詩以上先剪影)→ 總覽 `.cg-res`(點一張走 `view3d(..., { back: true })`)。光色在 CSS 的 `--cg-glow-*`。
   交換「想換哪幾張」對話框只開一次,`toggleWant` 原地切換(以前整個重開會閃)。

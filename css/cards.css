@@ -108,6 +108,21 @@
 }
 .cg-head > * { pointer-events: auto; }
 .cg-head-l, .cg-head-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+/* 左上角:收起來的選單(和秘儀地城同一招)。學生端的左邊選單本來就在頁面上,
+   卡牌收藏開著的時候先藏起來,按這顆才浮到展示間上面 */
+.cg-rail-btn {
+  width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-tile); border: 1px solid var(--cg-line); background: rgba(12, 11, 18, .6); color: var(--cg-on-night);
+  cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.cg-rail-btn:hover, .cg-app.is-rail .cg-rail-btn { background: rgba(232, 196, 106, .14); border-color: var(--cg-line-hi); }
+.cg-rail-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--cg-gold); }
+body:has(.cg-app) .side-rail { display: none; }
+body:has(.cg-app.is-rail) .side-rail {
+  display: flex; z-index: 46; top: calc(16px + 44px + 8px + env(safe-area-inset-top)); max-height: calc(100vh - 92px);
+  animation: cg-rail-in var(--dur) var(--ease-out);
+}
+@keyframes cg-rail-in { from { opacity: 0; transform: translateY(-8px); } }
 .cg-chip {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill);
   border: 1px solid var(--cg-line); background: rgba(12, 11, 18, .6); color: var(--cg-on-night);
@@ -169,53 +184,53 @@
 
 /* 燙金鋁箔卡包:上下鋸齒封口、滿版卡圖、斜向金屬反光 */
 .cg-pack-wrap { --rx: 0deg; --ry: 0deg; --mx: 0; perspective: 900px; width: min(240px, 52vw, 34vh); aspect-ratio: 5 / 7.4; flex: none; }
-.cg-foil {
+.cg-pk {
   position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
   transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 300ms var(--ease-out);
   animation: cg-hover 4s ease-in-out infinite; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .55));
 }
 @keyframes cg-hover { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
-.cg-foil-top, .cg-foil-body {
+.cg-pk-top, .cg-pk-body {
   position: absolute; left: 0; right: 0; overflow: hidden;
   background: linear-gradient(135deg, var(--cg-foil-1) 0%, var(--cg-foil-2) 45%, var(--cg-foil-1) 70%, var(--cg-foil-3) 100%);
 }
-.cg-foil-top {
+.cg-pk-top {
   top: 0; height: 13%; z-index: 2; transform-origin: 85% 100%;
   clip-path: polygon(0 0, 3.6% 14%, 7.1% 0, 10.7% 14%, 14.3% 0, 17.9% 14%, 21.4% 0, 25% 14%, 28.6% 0, 32.1% 14%, 35.7% 0, 39.3% 14%, 42.9% 0, 46.4% 14%, 50% 0, 53.6% 14%, 57.1% 0, 60.7% 14%, 64.3% 0, 67.9% 14%, 71.4% 0, 75% 14%, 78.6% 0, 82.1% 14%, 85.7% 0, 89.3% 14%, 92.9% 0, 96.4% 14%, 100% 0, 100% 100%, 0 100%);
 }
-.cg-foil-top::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: 18%; border-bottom: 2px dashed rgba(255, 241, 194, .55); }
-.cg-foil-body {
+.cg-pk-top::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: 18%; border-bottom: 2px dashed rgba(255, 241, 194, .55); }
+.cg-pk-body {
   top: 12.6%; bottom: 0;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 96.4% 96.6%, 92.9% 100%, 89.3% 96.6%, 85.7% 100%, 82.1% 96.6%, 78.6% 100%, 75% 96.6%, 71.4% 100%, 67.9% 96.6%, 64.3% 100%, 60.7% 96.6%, 57.1% 100%, 53.6% 96.6%, 50% 100%, 46.4% 96.6%, 42.9% 100%, 39.3% 96.6%, 35.7% 100%, 32.1% 96.6%, 28.6% 100%, 25% 96.6%, 21.4% 100%, 17.9% 96.6%, 14.3% 100%, 10.7% 96.6%, 7.1% 100%, 3.6% 96.6%, 0 100%);
 }
-.cg-foil-body::before {
+.cg-pk-body::before {
   content: ""; position: absolute; inset: 5% 7% 9%; z-index: 2; pointer-events: none;
   border: 1.5px solid rgba(255, 241, 194, .6); border-radius: 6px;
 }
-.cg-foil-art { position: absolute; inset: 0 0 3.4%; opacity: 0; transition: opacity 700ms ease; }
-.cg-foil-art.is-on { opacity: 1; }
-.cg-foil-art .cg-card { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
-.cg-foil-art .cg-card-plate, .cg-foil-art .cg-card-count { display: none; }
-.cg-foil-label {
+.cg-pk-art { position: absolute; inset: 0 0 3.4%; opacity: 0; transition: opacity 700ms ease; }
+.cg-pk-art.is-on { opacity: 1; }
+.cg-pk-art .cg-card { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.cg-pk-art .cg-card-plate, .cg-pk-art .cg-card-count { display: none; }
+.cg-pk-label {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 18% 8px 12%; color: var(--cg-gold-hi); text-align: center;
   background: linear-gradient(transparent, color-mix(in srgb, var(--cg-foil-3) 92%, transparent) 45%);
 }
-.cg-foil-label span { font-size: 11px; letter-spacing: .2em; opacity: .85; font-variant-numeric: tabular-nums; }
-.cg-foil-label strong { font-family: var(--font-display); font-weight: 900; font-size: 20px; letter-spacing: .12em; }
+.cg-pk-label span { font-size: 11px; letter-spacing: .2em; opacity: .85; font-variant-numeric: tabular-nums; }
+.cg-pk-label strong { font-family: var(--font-display); font-weight: 900; font-size: 20px; letter-spacing: .12em; }
 .cg-sheen {
   position: absolute; inset: -20%; z-index: 3; pointer-events: none; mix-blend-mode: screen;
   background: linear-gradient(115deg, transparent 35%, rgba(255, 250, 225, .55) 47%, rgba(255, 250, 225, .1) 53%, transparent 62%);
   transform: translateX(calc(var(--mx) * 30%)); animation: cg-sweep 3.6s ease-in-out infinite;
 }
 @keyframes cg-sweep { 0% { translate: -60% 0; } 60%, 100% { translate: 60% 0; } }
-.cg-foil.is-shake { animation: cg-shake 90ms linear 5; }
+.cg-pk.is-shake { animation: cg-shake 90ms linear 5; }
 @keyframes cg-shake { 0%, 100% { translate: 0 0; } 25% { translate: -3px 1px; } 75% { translate: 3px -1px; } }
-.cg-foil.is-edge .cg-foil-top::after {
+.cg-pk.is-edge .cg-pk-top::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 12%; height: 3px;
   background: var(--cg-gold-hi); box-shadow: 0 0 18px 6px var(--cg-gold-hi);
 }
-.cg-foil.is-torn .cg-foil-top { animation: cg-tear 360ms var(--ease-out) forwards; }
+.cg-pk.is-torn .cg-pk-top { animation: cg-tear 360ms var(--ease-out) forwards; }
 @keyframes cg-tear { to { transform: translate(70px, -140px) rotate(24deg); opacity: 0; } }
 
 .cg-pity-badge {
@@ -345,8 +360,8 @@
   transition: top 420ms cubic-bezier(.5, 0, .3, 1), transform 420ms cubic-bezier(.5, 0, .3, 1); }
 .cg-show-pack.is-sink { top: 100%; transform: translate(-50%, -26%) scale(1.1); }
 .cg-show-pack.is-out { top: 100%; transform: translate(-50%, 30%) scale(1.1); transition-duration: 500ms; }
-.cg-show-pack .cg-foil { animation: none; }
-.cg-show-pack .cg-foil.is-shake { animation: cg-shake 90ms linear 5; }
+.cg-show-pack .cg-pk { animation: none; }
+.cg-show-pack .cg-pk.is-shake { animation: cg-shake 90ms linear 5; }
 .cg-spark {
   position: fixed; z-index: 4; width: 6px; height: 6px; border-radius: 50%; pointer-events: none;
   background: var(--cg-gold-hi); box-shadow: 0 0 8px var(--cg-gold); animation: cg-spark 800ms var(--ease-out) forwards;
@@ -524,8 +539,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cg-dust, .cg-sheen { display: none; }
-  .cg-foil, .cg-res, .cg-rv-card, .cg-rv-info > *, .cg-rays { animation: none; }
-  .cg-foil-art, .cg-view-card { transition: none; }
+  .cg-pk, .cg-res, .cg-rv-card, .cg-rv-info > *, .cg-rays { animation: none; }
+  .cg-pk-art, .cg-view-card { transition: none; }
 }
 
 /* ───────── 圖鑑與商店:同一個展示間,深色玻璃面板 ───────── */
