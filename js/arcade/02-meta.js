@@ -22,10 +22,10 @@ const ArcMeta = {
       counts: {}, school: 'rune',
       /* 爬塔(v2):tower.floor 是正在打的那一層;save 是最近一次的存檔(進戰鬥房、打完一間);
          cp 是這一層第 5 間打完的存檔點。schools 是已經擁有的流派(第一個是自己選的起始流派)。
-         tal:天賦樹每一格的等級({ 格子 id: 級 },01g-talent-tree.js)。schoolFloors:每個流派通關過幾層。
-         talV:天賦樹版本(2 = 3.11.0 的新樹)。talents、train 是舊樹和基礎修練,改版時退星塵後清空。 */
+         tal:天賦樹每一格的等級({ 格子 id: 級 },01g-talent-tree.js)。awaken:流派覺醒點了幾階(0~4)。schoolFloors:每個流派通關過幾層。
+         talV:天賦樹版本(2 = 3.11.0 的新樹,3 = 3.13.0 流派覺醒)。talents、train 是舊樹和基礎修練,改版時退星塵後清空。 */
       tower: { floor: 1, save: null, cp: null },
-      schools: [], tal: {}, schoolFloors: {}, attempts: 0, cleared: 0
+      schools: [], tal: {}, awaken: 0, schoolFloors: {}, attempts: 0, cleared: 0
     };
   },
 
@@ -79,6 +79,20 @@ const ArcMeta = {
       d.talents = [];
       d.train = {};
       d.talV = 2;
+    }
+    /* 3.13.0:流派天賦改成「流派覺醒」(看總通關層數、六派一起學會)。3.11.0 每派分開點的流派天賦退星塵 */
+    d.awaken = Math.max(0, Math.min(ARC_AWAKEN_GATE.length, Math.floor(d.awaken || 0)));
+    if ((d.talV || 2) < 3) {
+      let back = 0;
+      Object.keys(d.tal).forEach(id => {
+        const m = /^x_[a-z]+(\d)$/.exec(id);
+        if (!m) return;
+        if (d.tal[id] > 0) back += ARC_OLD_SCHOOL_TAL_COST[+m[1]] || 0;
+        delete d.tal[id];
+      });
+      d.dust = (d.dust || 0) + back;
+      if (back) d.awakenRefund = back;
+      d.talV = 3;
     }
     /* 流派數據與排行榜的數字(08c-stats.js) */
     if (typeof ArcStats !== 'undefined') ArcStats.ensure(d);
@@ -142,13 +156,12 @@ const ArcMeta = {
   },
 
   /* ---------- 天賦樹(01g-talent-tree.js) ----------
-     小天賦可以點好幾級;大天賦、核心天賦、流派天賦一格一級。
+     小天賦可以點好幾級;大天賦、核心天賦一格一級。
      要先點前一格(核心天賦:同一段任一顆大天賦),而且通關層數要夠 */
   talLv(id) { return (this.data && this.data.tal || {})[id] || 0; },
-  /* 這一格的層數到了沒(一般天賦看總通關層數,流派天賦看那個流派自己通關幾層) */
+  /* 這一格的層數到了沒(看總通關層數) */
   talGateOk(n) {
     const d = this.data;
-    if (n.kind === 'school') return ((d.schoolFloors || {})[n.school] || 0) >= n.gate;
     return (d.cleared || 0) >= n.gate;
   },
   talNeedOk(n) {
@@ -170,8 +183,26 @@ const ArcMeta = {
   /* 有沒有哪一格點得起(備戰鈕的小紅點) */
   canBuyAnyTal() {
     if (!this.data) return false;
-    return ARC_TREE.some(n => this.canBuyTal(n)) || ARC_SCHOOL_TALENTS.some(n => this.canBuyTal(n));
+    return ARC_TREE.some(n => this.canBuyTal(n)) || this.canAwaken();
   },
+  /* ---------- 流派覺醒(3.13.0) ---------- */
+  awakenLv() { return (this.data && this.data.awaken) || 0; },
+  /* 第 i 階(0 起算)的層數到了沒 */
+  awakenGateOk(i) { return ((this.data && this.data.cleared) || 0) >= ARC_AWAKEN_GATE[i]; },
+  canAwaken() {
+    if (!this.data) return false;
+    const i = this.awakenLv();
+    return i < ARC_AWAKEN_GATE.length && this.awakenGateOk(i) && this.data.dust >= ARC_AWAKEN_COST[i];
+  },
+  buyAwaken() {
+    if (!this.canAwaken()) return false;
+    const i = this.awakenLv();
+    this.data.dust -= ARC_AWAKEN_COST[i];
+    this.data.awaken = i + 1;
+    this.save();
+    return true;
+  },
+
   /* 花在天賦樹上的星塵 */
   talSpent() {
     let s = 0;
@@ -192,6 +223,9 @@ const ArcMeta = {
       else if (n.kind === 'end') Object.keys(n.per).forEach(k => add(k, n.per[k] * lv));
       else Object.keys(n.mod || {}).forEach(k => add(k, n.mod[k]));
     });
+    /* 流派覺醒:點了幾階,六派那幾階的效果全部加上(T_ 名字帶流派,只有那一派讀得到) */
+    const aw = this.awakenLv();
+    ARC_SCHOOL_TALENTS.forEach(n => { if (n.tier < aw) Object.keys(n.mod).forEach(k => add(k, n.mod[k])); });
     return st;
   },
 

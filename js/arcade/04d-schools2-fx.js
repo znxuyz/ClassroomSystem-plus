@@ -32,12 +32,16 @@ function gzFlow(G, c) {
   let chain = alive ? (G._gzChain || 0) : 0;
   const wild = c.kind !== 'combo' && GZ_WILD.includes(c.def.id);
   let flow = false;
+  /* 流派覺醒「五行歸元」:斷掉後留下一半段數,下一招不管什麼五行都接得上 */
+  const kept = alive && G._gzKeep && !prev;
+  G._gzKeep = false;
   /* 天賦「生生不息」:連擊斷掉的時間多 1.5 秒 */
   const win = G.stat('T_ganzhi_Window'), chain0 = alive ? (G._gzChain || 0) : 0;
   if (wild) { chain++; flow = true; if (!prev) G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
   else if (cat && prev && ARC_WUXING_NEXT[prev] === cat) { chain++; flow = true; G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
   else if (cat && prev === cat) { G._gzLast = cat; G._gzUntil = G.time + 3 + win; }
   else if (cat && prev && GZ_KE[cat] === prev && gzKeSave(G)) { G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
+  else if (kept && cat) { G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
   else { chain = 0; G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
   G._gzChain = chain;
   /* 天賦「三合」:連擊到 10 段時回 10 能量 */

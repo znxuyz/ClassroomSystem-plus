@@ -426,7 +426,7 @@ const ArcGame = {
     this.discard = []; this.sel = []; this.hand = [];
     this.run.school = id;
     this.run.comboTotal = this.S.combos.length;
-    this._tinBoost = false; this._gzLast = null; this._gzChain = 0;
+    this._tinBoost = false; this._gzLast = null; this._gzChain = 0; this._gzKeep = false;
     for (let i = 0; i < this.stat('Hand_Capacity'); i++) this.hand.push({ id: this.drawCard(), t: 0 });
     ArcUI.refreshHand();
   },
@@ -629,6 +629,8 @@ const ArcGame = {
      基礎 + 遺物 + 正在生效的增益。每次要用都算一次(數量很少,不必快取) */
   stat(k) {
     let v = this.base[k] || 0;
+    /* 流派覺醒「世界」:用塔羅時爆擊率 +8% */
+    if (k === 'Crit_Rate' && this.opt && this.opt.school === 'tarot') v += this.base.T_tarot_World || 0;
     const rk = ARC_RELIC_DEEP_KEYS[k] ? this.relicK() : 1;
     this.relics.forEach(R => { if (R.mod && R.mod[k]) v += R.mod[k] * rk; });
     (this.p ? this.p.buffs : []).forEach(b => { if (b.mod && b.mod[k]) v += b.mod[k]; });

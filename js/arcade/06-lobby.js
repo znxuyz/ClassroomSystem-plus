@@ -352,7 +352,7 @@ const ArcLobby = {
      整頁就是那座地城(ArcLobbyScene,自己慢慢轉),畫面上只留三樣東西:
      上面中間的層數與「出發」、左下角的「備戰」、左上角收起來的選單鈕。
      流派、天賦、操作、玩法全部收進「備戰」那一個視窗 —— 地城才是主角。 */
-  prep: null,          // 備戰視窗開著的話是哪一頁:school / talent / control / sound / guide
+  prep: null,          // 備戰視窗開著的話是哪一頁:school / talent / awaken / control / sound / guide
   railOpen: false,     // 左上角的選單展開了沒
 
   openPrep(k) {
@@ -468,6 +468,7 @@ const ArcLobby = {
   PREP_TABS: [
     ['school', '流派', 'M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zm0 13a3 3 0 0 1 3-3h9'],
     ['talent', '天賦樹', 'M12 21v-7m0 0l-5-4m5 4l5-4M7 10V5m10 5V5m-5 9V7'],
+    ['awaken', '流派覺醒', 'M12 3l2.4 5.2 5.6.7-4.1 3.9 1 5.6L12 15.7l-4.9 2.7 1-5.6L4 8.9l5.6-.7z'],
     ['control', '操作', 'M7 8h10a4 4 0 0 1 4 4v1.5a2.5 2.5 0 0 1-4.6 1.4L15 13H9l-1.4 1.9A2.5 2.5 0 0 1 3 13.5V12a4 4 0 0 1 4-4zM8 10v4M6 12h4M15.5 11h.01M17.5 13h.01'],
     ['sound', '聲音', 'M4 10v4h4l5 4V6L8 10H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11'],
     ['guide', '玩法', 'M7 4h10v16H7zM10 8h4M10 12h4M10 16h2']
@@ -475,7 +476,7 @@ const ArcLobby = {
 
   prepHtml(starter, sv) {
     const m = ArcMeta.data, k = this.prep;
-    const body = k === 'talent' ? this.talentTab()
+    const body = k === 'talent' ? this.talentTab() : k === 'awaken' ? this.awakenTab()
       : k === 'control' ? this.controlTab() : k === 'guide' ? this.guideHtml(sv)
       : k === 'sound' ? (typeof ArcAudio !== 'undefined' ? ArcAudio.tabHtml() : '') : this.schoolTab(starter, sv);
     return `<div class="arc-home-modal" data-kind="prep" onclick="if (event.target === this) ArcLobby.closePrep()">
@@ -748,7 +749,7 @@ const ArcLobby = {
   talNodeHtml(n, sel) {
     const lv = ArcMeta.talLv(n.id), st = this.talState(n);
     const gem = n.kind === 'small' ? '' : n.kind === 'core' ? '◆' : n.kind === 'end' ? '✧'
-      : n.kind === 'school' ? ((ARC_SCHOOLS.find(x => x.id === n.school) || {}).icon || '✦') : (this.TAL_ICON[n.lane] || '✦');
+      : (this.TAL_ICON[n.lane] || '✦');
     return `<button class="arc-tal-node is-${n.kind} ${n.lane ? 'ln-' + n.lane : ''} ${st} ${n.id === sel ? 'is-sel' : ''}"
         onclick="ArcLobby.selTalent('${n.id}')" aria-label="${escapeHtml(n.name)} ${lv} / ${n.max}">
         <span class="arc-tal-gem">${escapeHtml(gem)}</span>
@@ -770,7 +771,7 @@ const ArcLobby = {
 
   talentTab() {
     const m = ArcMeta.data, M = ArcMeta;
-    const all = ARC_TREE.concat(ARC_SCHOOL_TALENTS);
+    const all = ARC_TREE;
     const sel = arcTalNode(this.talSel) || all.find(n => this.talState(n) === 'is-ready')
       || all.find(n => ['is-open', 'is-have'].includes(this.talState(n))) || ARC_TREE[0];
     const lanes = Object.keys(ARC_TAL_LANES);
@@ -788,23 +789,17 @@ const ArcLobby = {
       </section>`;
     }).join('');
     const end = ARC_TREE.find(n => n.kind === 'end');
-    const schools = ARC_SCHOOLS.map(sc => `<div class="arc-tal-school">
-        <span class="arc-tal-school-name">${escapeHtml(sc.icon)} ${escapeHtml(sc.name)}<small>通關 ${(m.schoolFloors || {})[sc.id] || 0} 層</small></span>
-        <div>${ARC_SCHOOL_TALENTS.filter(n => n.school === sc.id).map(n => this.talNodeHtml(n, sel.id)).join('')}</div>
-      </div>`).join('');
     /* 選到的那一格 */
     const ss = this.talState(sel), lv = M.talLv(sel.id);
-    const kindT = { small: '小天賦', big: '大天賦', core: '核心天賦', end: '無盡', school: '流派天賦' }[sel.kind];
+    const kindT = { small: '小天賦', big: '大天賦', core: '核心天賦', end: '無盡' }[sel.kind];
     const needN = sel.need && sel.need !== 'root' ? arcTalNode(sel.need) : null;
-    const scName = sel.school ? ((ARC_SCHOOLS.find(x => x.id === sel.school) || {}).name || '') : '';
     const note = ss === 'is-max' ? (sel.max > 1 ? '已經點滿,永久生效。' : '已經點亮,永久生效。')
-      : !M.talGateOk(sel) ? (sel.kind === 'school' ? `用${scName}通關 ${sel.gate} 層開放(現在 ${(m.schoolFloors || {})[sel.school] || 0} 層)。`
-        : `通關 ${sel.gate} 層開放(現在 ${cleared} 層)。`)
+      : !M.talGateOk(sel) ? `通關 ${sel.gate} 層開放(現在 ${cleared} 層)。`
       : !M.talNeedOk(sel) ? (sel.needAny ? '同一段任一顆大天賦點亮後就能點。' : `要先點「${escapeHtml(needN ? needN.name : '')}」。`)
       : ss === 'is-ready' ? '星塵夠了,可以點。' : `還差 ✦ ${M.talNextCost(sel) - m.dust}。`;
     const btn = ss === 'is-max' ? (sel.max > 1 ? '✦ 已點滿' : '✦ 已點亮')
       : `${sel.max > 1 ? '點一級' : '點亮'} ✦ ${M.talNextCost(sel).toLocaleString()}`;
-    const tags = [kindT, sel.lane ? ARC_TAL_LANES[sel.lane] : scName, sel.kind === 'school' || sel.kind === 'end' ? '' : `第 ${sel.stage + 1} 段`,
+    const tags = [kindT, sel.lane ? ARC_TAL_LANES[sel.lane] : '', sel.kind === 'end' ? '' : `第 ${sel.stage + 1} 段`,
       sel.series ? `${sel.series}系列` : ''].filter(Boolean);
     const total = ARC_TREE.filter(n => n.kind !== 'end').length;
     const got = ARC_TREE.filter(n => n.kind !== 'end' && M.talLv(n.id) > 0).length;
@@ -815,7 +810,7 @@ const ArcLobby = {
         <span>點了 ${got} / ${total} 格 · 花了 ✦ ${M.talSpent().toLocaleString()}</span>
         <nav class="arc-tal-jump">${ARC_TAL_STAGES.map((S, k) => `<button class="${cleared >= S.gate ? '' : 'is-shut'}"
           onclick="ArcLobby.talJump('arcTalStage${k + 1}')">${S.gate + 1}~${S.gate + 10} 層</button>`).join('')}
-          <button onclick="ArcLobby.talJump('arcTalSchools')">流派天賦</button></nav>
+          <button onclick="ArcLobby.openPrep('awaken')">流派覺醒 ›</button></nav>
       </div>
       <div class="arc-tal-wrap">
         <div class="arc-tal-tree">
@@ -824,10 +819,6 @@ const ArcLobby = {
           <section class="arc-tal-stage arc-tal-end ${cleared >= end.gate ? '' : 'is-shut'}">
             <header class="arc-tal-stage-head"><b>第 100 層之後</b><em>${cleared >= end.gate ? '已開放' : `通關 ${end.gate} 層開放`}</em></header>
             <div class="arc-tal-core">${this.talNodeHtml(end, sel.id)}</div>
-          </section>
-          <section class="arc-tal-stage arc-tal-schools" id="arcTalSchools">
-            <header class="arc-tal-stage-head"><b>流派天賦</b><em>用那個流派通關 ${ARC_SCHOOL_TAL_GATE.join('、')} 層開放</em></header>
-            ${schools}
           </section>
         </div>
         <aside class="arc-tree-card arc-tal-card ${ss}">
@@ -838,6 +829,45 @@ const ArcLobby = {
           <button class="arc-codex-go" ${ss === 'is-ready' ? '' : 'disabled'} onclick="ArcLobby.buyTalent('${sel.id}')">${btn}</button>
         </aside>
       </div>`;
+  },
+
+  /* ---------- 備戰 → 流派覺醒(3.13.0) ----------
+     看總通關層數,10 / 30 / 60 / 90 層各開一階;一階點一次六派一起學會,
+     每一派的效果只在用那一派的時候有作用。資料在 01g-talent-tree.js,買在 ArcMeta.buyAwaken。 */
+  awakenTab() {
+    const m = ArcMeta.data, M = ArcMeta, lv = M.awakenLv(), cleared = m.cleared || 0;
+    const cur = this.curSchool();
+    const tiers = ARC_AWAKEN_GATE.map((g, i) => {
+      const done = i < lv, next = i === lv, gate = M.awakenGateOk(i), cost = ARC_AWAKEN_COST[i];
+      const st = done ? 'is-on' : !next ? 'is-wait' : !gate ? 'is-gated' : m.dust >= cost ? 'is-ready' : 'is-open';
+      const note = done ? '已覺醒' : !next ? `先完成${ARC_AWAKEN_NAME[i - 1]}`
+        : !gate ? `通關 ${g} 層開放(還差 ${g - cleared} 層)` : m.dust >= cost ? '星塵夠了' : `還差 ✦ ${(cost - m.dust).toLocaleString()}`;
+      return `<div class="arc-awk-tier ${st}">
+          <b>${ARC_AWAKEN_NAME[i]}</b><span>通關 ${g} 層 · ✦ ${cost.toLocaleString()}</span><em>${note}</em>
+          ${next && gate ? `<button class="arc-codex-go" ${st === 'is-ready' ? '' : 'disabled'} onclick="ArcLobby.buyAwaken()">覺醒 ✦ ${cost.toLocaleString()}</button>` : ''}
+        </div>`;
+    }).join('');
+    const schools = ARC_SCHOOLS.map(sc => `<div class="arc-awk-school ${sc.id === cur ? 'is-cur' : ''}">
+        <h4>${escapeHtml(sc.icon)} ${escapeHtml(sc.name)}${sc.id === cur ? '<small>現在用的</small>' : ''}</h4>
+        ${ARC_SCHOOL_TALENTS.filter(n => n.school === sc.id).map(n => `<div class="arc-awk-row ${n.tier < lv ? 'is-on' : ''}">
+          <span>${ARC_AWAKEN_GATE[n.tier]} 層</span><span><b>${escapeHtml(n.name)}</b><small>${escapeHtml(n.text)}</small></span></div>`).join('')}
+      </div>`).join('');
+    const refund = m.awakenRefund > 0 ? `<div class="arc-tal-refund">✦ 流派天賦改成流派覺醒了:以前點的流派天賦退回 <b>${m.awakenRefund.toLocaleString()}</b> 星塵。
+        <button class="arc-home-chip" onclick="ArcLobby.awakenRefundOk()">知道了</button></div>` : '';
+    return `${refund}
+      <div class="arc-tal-top"><span>總通關 ${cleared} 層 · 已覺醒 ${lv} / ${ARC_AWAKEN_GATE.length} 階 · 星塵 ✦ ${(m.dust || 0).toLocaleString()}</span>
+        <span>每一階點一次,六個流派一起學會;每一派的效果只在用那一派的時候有作用,換流派也不用重練。</span></div>
+      <div class="arc-awk-tiers">${tiers}</div>
+      <div class="arc-awk-schools">${schools}</div>`;
+  },
+  buyAwaken() {
+    const i = ArcMeta.awakenLv();
+    if (ArcMeta.buyAwaken()) { toast(`✦ ${ARC_AWAKEN_NAME[i]}!六個流派都變強了`); this.redraw(); }
+  },
+  awakenRefundOk() {
+    ArcMeta.data.awakenRefund = 0;
+    ArcMeta.save();
+    this.redraw();
   },
 
   talJump(id) {

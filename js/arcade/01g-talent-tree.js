@@ -6,7 +6,8 @@
      · 大天賦:每條路 1 格,玩法效果;有「系列」的(堅盾開局 I、II…)效果會疊加
      · 核心天賦:一段一格,同一段任一條路的大天賦點亮後才能點
    最後一格「無盡星輝」給全部點完的學生繼續花星塵。
-   另外每個流派 3 格流派天賦,看那個流派自己通關幾層開放。
+   流派的強化另外放在「流派覺醒」(3.13.0):看總通關層數,10 / 30 / 60 / 90 層開一階,
+   每一階點一次六派一起學會(data.awaken = 點了幾階)。
 
    玩法效果一律用 T_ 開頭的屬性(T_ShieldGain…)放進開局屬性,
    同一系列兩格就是兩個數字相加;引擎用 G.stat('T_…') 讀。
@@ -144,37 +145,48 @@ const ARC_TREE = (() => {
   return N;
 })();
 
-/* 流派天賦:看那個流派自己通關幾層(data.schoolFloors)開放 */
-const ARC_SCHOOL_TAL_GATE = [10, 30, 60];
-const ARC_SCHOOL_TAL_COST = [500, 1200, 2500];
+/* 流派覺醒(3.13.0):看總通關層數(data.cleared),每一階點一次六派一起學會。
+   每派每階一格,只在用那一派的時候有作用(T_ 屬性的名字都帶流派)。
+   3.11.0 的「流派天賦」是每派分開、看那一派自己的層數(x_ 開頭的格子),改版時退星塵。 */
+const ARC_AWAKEN_GATE = [10, 30, 60, 90];
+const ARC_AWAKEN_COST = [500, 1200, 2500, 4000];
+const ARC_AWAKEN_NAME = ['第一覺醒', '第二覺醒', '第三覺醒', '第四覺醒'];
 const ARC_SCHOOL_TALENTS = (() => {
   const T = {
     rune: [['碎岩', '打韌性條削得多 15%', { T_rune_Tough: 0.15 }],
            ['金符', '金幣加成從每 50 金幣 +3% 變 +4%(上限一樣 +60%)', { T_rune_Gold: 0.01 }],
-           ['超擊破', '超擊破傷害 +30%', { T_rune_Super: 0.3 }]],
+           ['超擊破', '超擊破傷害 +30%', { T_rune_Super: 0.3 }],
+           ['符文共鳴', '每擊破一隻怪回 6 能量', { T_rune_Break: 6 }]],
     tarot: [['多重命運', '每次出牌 10% 機率多打一段', { T_tarot_Extra: 0.1 }],
             ['命運加冕', '爆擊多出的那一段傷害 +25%', { T_tarot_Crit: 0.25 }],
-            ['大牌', '大招的段數 +1', { T_tarot_Ult: 1 }]],
+            ['大牌', '大招的段數 +1', { T_tarot_Ult: 1 }],
+            ['世界', '爆擊率 +8%(爆擊就是多一段)', { T_tarot_World: 0.08 }]],
     iching: [['爻象綿長', '怪身上陰陽的倒數從 7 秒變 8.5 秒', { T_iching_Time: 1.5 }],
              ['陰陽調和', '三陰三陽成卦的傷害從 2 倍變 2.4 倍', { T_iching_Full: 0.4 }],
-             ['卦象擴散', '陰陽爆開時 30% 機率把一爻傳到旁邊的怪', { T_iching_Spread: 0.3 }]],
+             ['卦象擴散', '陰陽爆開時 30% 機率把一爻傳到旁邊的怪', { T_iching_Spread: 0.3 }],
+             ['八卦連環', '成卦時,旁邊 3 格內的怪各記一陰一陽', { T_iching_Chain: 1 }]],
     astro: [['餘溫', '每間戰鬥房開頭熱度 20,熱度降得慢 20%', { T_astro_Warm: 20 }],
             ['星火', '追加攻擊從熱度 40 改成 35 就開始', { T_astro_Early: 5 }],
-            ['超新星', '熱度滿的超新星傷害 +30%', { T_astro_Nova: 0.3 }]],
+            ['超新星', '熱度滿的超新星傷害 +30%', { T_astro_Nova: 0.3 }],
+            ['恆星不滅', '超新星之後熱度從 40 開始,不用等 3 秒', { T_astro_Star: 40 }]],
     ganzhi: [['生生不息', '五行相生連擊斷掉的時間多 1.5 秒', { T_ganzhi_Window: 1.5 }],
              ['五行加護', '連擊每多一段傷害再 +3%(最多 +15%)', { T_ganzhi_Chain: 0.03 }],
-             ['三合', '連擊到 10 段時回 10 能量', { T_ganzhi_Three: 10 }]],
+             ['三合', '連擊到 10 段時回 10 能量', { T_ganzhi_Three: 10 }],
+             ['五行歸元', '連擊時間到斷掉時,只掉一半段數', { T_ganzhi_Keep: 0.5 }]],
     alchemy: [['緩釋', '燃燒、中毒等持續傷害多 1 秒', { T_alch_Slow: 1 }],
               ['催化', '引爆持續傷害的傷害 +20%', { T_alch_Det: 0.2 }],
-              ['傳染', '傳染的範圍 +1 格', { T_alch_Spread: 1 }]]
+              ['傳染', '傳染的範圍 +1 格', { T_alch_Spread: 1 }],
+              ['賢者之石', '怪身上每多一種持續傷害,持續傷害再 +10%', { T_alch_Stone: 0.1 }]]
   };
   const out = [];
   Object.keys(T).forEach(sc => T[sc].forEach((x, i) => out.push({
-    id: `x_${sc}${i}`, kind: 'school', school: sc, name: x[0], text: x[1], mod: x[2], max: 1,
-    base: ARC_SCHOOL_TAL_COST[i], gate: ARC_SCHOOL_TAL_GATE[i]
+    id: `w_${sc}${i}`, kind: 'school', school: sc, tier: i, name: x[0], text: x[1], mod: x[2]
   })));
   return out;
 })();
+
+/* 3.11.0 的流派天賦(每派分開買)價錢:改成流派覺醒時退星塵用 */
+const ARC_OLD_SCHOOL_TAL_COST = [500, 1200, 2500];
 
 /* 第 lv 級要多少星塵 */
 function arcTalCost(n, lv) {
@@ -182,7 +194,7 @@ function arcTalCost(n, lv) {
   if (n.kind === 'end') return n.base + 80 * (lv - 1);
   return n.base;
 }
-function arcTalNode(id) { return ARC_TREE.find(n => n.id === id) || ARC_SCHOOL_TALENTS.find(n => n.id === id) || null; }
+function arcTalNode(id) { return ARC_TREE.find(n => n.id === id) || null; }
 
 /* 舊的 9 格天賦和 5 種基礎修練(3.10 以前)的價錢:改版時全額退星塵用 */
 const ARC_OLD_TALENT_COST = { hp1: 30, hp2: 70, arm1: 120, atk1: 30, crit1: 70, atk2: 120, draw1: 30, en1: 70, hand1: 160 };
