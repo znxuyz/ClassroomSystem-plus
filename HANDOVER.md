@@ -8,6 +8,7 @@
 - 老師的話:「整個 github 專案都給你維護 你都直接推入更新就好」
   —— 直接 commit 並 push 到 `main`,不必每次問。
 - 改畫面之前先讀 `ui-design` skill;改完照它最後的清單跑測試。
+- **改遊戲之前先讀 `docs/遊戲設計/<遊戲>.md`,改完在同一個 commit 更新它**;新遊戲畫面照 `docs/遊戲設計/遊戲畫面規範.md`(使用者 2026-12-19 指示,規則在 `CLAUDE.md`)。
 - 測試:`bash tests/run.sh`(49 套,約十幾分鐘)+ `bash tools/check-css-vars.sh`。**不要只跑單一套就說沒問題。**
 
 ## 1. 這是什麼
