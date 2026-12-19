@@ -411,34 +411,64 @@ Object.assign(CardGame, {
   pickToTrade() {
     this.picker('選一張要拿去換的卡', this.myCards(), code => this.pickWants(code));
   },
+  /* 想換哪幾張:對話框只開一次。
+     以前每點一張就整個對話框重開(浮層重新淡入、31 張卡圖重建、列表捲回最上面、焦點跳走),
+     看起來就是一直閃。現在點一張只切換那一張的選取狀態,上面的計數、下面的已選列、送出鈕跟著改;
+     只有換卡包時才重畫格子(浮層不動)。 */
   pickWants(offer, pack, chosen) {
     const packs = this.knownPacks();
     const p = pack || this.split(offer).pack;
-    const sel = chosen || [];
-    this._wants = { offer, pack: p, sel };
-    if (!this.info[p]) { this.loadInfo(p).then(() => this.pickWants(offer, p, sel)); return; }
+    this._wants = { offer, pack: p, sel: chosen || [] };
+    if (!this.info[p]) { this.loadInfo(p).then(() => this.pickWants(offer, p, this._wants.sel)); return; }
     this.dialog(`
       <div class="cg-pick">
-        <h3>想換哪幾張?<small>最多 3 種,已選 ${sel.length}</small></h3>
-        <label class="cg-book-pick"><span>卡包</span>
-          <select onchange="CardGame.pickWants(CardGame._wants.offer, this.value, CardGame._wants.sel)">
-            ${packs.map(k => `<option value="${k}" ${k === p ? 'selected' : ''}>${k} ${escapeHtml(this.packName(k))}</option>`).join('')}
-          </select></label>
-        <div class="cg-pick-grid">
-          ${CardCodes.all().map(no => {
-            const code = `${p}-${no}`, on = sel.includes(code);
-            if (code === offer) return '';
-            return `<button class="cg-slot ${on ? 'is-picked' : ''}" aria-pressed="${on}"
-                onclick="CardGame.toggleWant('${code}')" aria-label="${escapeHtml(this.cardName(p, no))}">
-              ${this.cardHtml(p, no, { count: this.count(code), missing: !this.count(code) && no === 'X' })}</button>`;
-          }).join('')}
+        <h3>想換哪幾張?<small id="cgWantN">最多 3 種,已選 ${this._wants.sel.length}</small></h3>
+        <div class="cg-pick-bar">
+          <div class="cg-pick-offer">${this.mini(offer)}<span>要拿去換:<b>${escapeHtml(this.nameOf(offer))}</b></span></div>
+          <label class="cg-book-pick"><span>卡包</span>
+            <select onchange="CardGame.wantPack(this.value)">
+              ${packs.map(k => `<option value="${k}" ${k === p ? 'selected' : ''}>${k} ${escapeHtml(this.packName(k))}</option>`).join('')}
+            </select></label>
         </div>
+        <div class="cg-pick-grid ${this._wants.sel.length ? 'has-sel' : ''}" id="cgWantGrid">${this.wantGridHtml()}</div>
+        <div class="cg-want-sum" id="cgWantSum" aria-live="polite">${this.wantSumHtml()}</div>
         <div class="cg-ask-foot">
           <button class="btn btn-ghost" onclick="CardGame.closeLayer(true)">取消</button>
-          <button class="btn btn-accent" ${sel.length ? '' : 'disabled'} onclick="CardGame.doTrade()">
+          <button class="btn btn-accent" id="cgWantOk" ${this._wants.sel.length ? '' : 'disabled'} onclick="CardGame.doTrade()">
             拿「${escapeHtml(this.nameOf(offer))}」去換</button>
         </div>
       </div>`);
+  },
+  wantGridHtml() {
+    const w = this._wants;
+    return CardCodes.all().map(no => {
+      const code = `${w.pack}-${no}`, on = w.sel.includes(code);
+      if (code === w.offer) return '';
+      return `<button class="cg-slot ${on ? 'is-picked' : ''}" data-code="${code}" aria-pressed="${on}"
+          onclick="CardGame.toggleWant('${code}')" aria-label="${escapeHtml(this.cardName(w.pack, no))}">
+        ${this.cardHtml(w.pack, no, { count: this.count(code), missing: !this.count(code) && no === 'X' })}
+        <span class="cg-picked" aria-hidden="true">✓ 已選擇</span></button>`;
+    }).join('');
+  },
+  wantSumHtml() {
+    const sel = this._wants.sel;
+    if (!sel.length) return '<span>點上面的卡來選,最多 3 種。再點一次可以取消。</span>';
+    return '<span>想換到:</span>' + sel.map(c => `<button class="cg-want-pill" onclick="CardGame.toggleWant('${c}')"
+        aria-label="取消 ${escapeHtml(this.nameOf(c))}">${this.mini(c)}${escapeHtml(this.nameOf(c))}<em aria-hidden="true">×</em></button>`).join('');
+  },
+  wantPack(pack) {
+    const w = this._wants;
+    if (!w) return;
+    w.pack = pack;
+    const fill = () => {
+      const grid = document.getElementById('cgWantGrid');
+      if (!grid || this._wants !== w) return;
+      grid.innerHTML = this.wantGridHtml();
+      grid.classList.toggle('has-sel', w.sel.length > 0);
+      grid.scrollTop = 0;
+      this.hydrate(grid);
+    };
+    if (this.info[pack]) fill(); else this.loadInfo(pack).then(fill);
   },
   toggleWant(code) {
     const w = this._wants;
@@ -446,8 +476,15 @@ Object.assign(CardGame, {
     const i = w.sel.indexOf(code);
     if (i >= 0) w.sel.splice(i, 1);
     else if (w.sel.length < 3) w.sel.push(code);
-    else { toast('最多選 3 種'); return; }
-    this.pickWants(w.offer, w.pack, w.sel);
+    else { toast('最多選 3 種,先點一張取消'); return; }
+    const on = i < 0;
+    const b = this.layer && this.layer.querySelector(`.cg-pick-grid .cg-slot[data-code="${code}"]`);
+    if (b) { b.classList.toggle('is-picked', on); b.setAttribute('aria-pressed', on); }
+    const grid = document.getElementById('cgWantGrid'), sum = document.getElementById('cgWantSum');
+    if (grid) grid.classList.toggle('has-sel', w.sel.length > 0);
+    if (sum) { sum.innerHTML = this.wantSumHtml(); this.hydrate(sum); }
+    const n = document.getElementById('cgWantN'); if (n) n.textContent = `最多 3 種,已選 ${w.sel.length}`;
+    const ok = document.getElementById('cgWantOk'); if (ok) ok.disabled = !w.sel.length;
   },
   async doTrade() {
     const w = this._wants;

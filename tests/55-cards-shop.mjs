@@ -149,15 +149,22 @@ const mk = await frame().evaluate(async () => {
   CardGame.pickToTrade();
   CardGame._pick('Y1-03-013');
   await new Promise(r => setTimeout(r, 100));
+  const layer = CardGame.layer, grid = document.getElementById('cgWantGrid'), slot = grid.querySelector('.cg-slot');
   ['Y1-03-002', 'Y1-03-003', 'Y1-03-004', 'Y1-03-005'].forEach(c => CardGame.toggleWant(c));
   const picked = document.querySelectorAll('.cg-layer .cg-slot.is-picked').length;
+  /* 以前每點一張就整個對話框重開(會閃);現在浮層、格子、每一格都是同一個 */
+  const same = CardGame.layer === layer && document.getElementById('cgWantGrid') === grid && grid.querySelector('.cg-slot') === slot;
+  const sum = document.querySelectorAll('#cgWantSum .cg-want-pill').length;
+  const badge = getComputedStyle(document.querySelector('.cg-layer .cg-slot.is-picked .cg-picked')).display !== 'none';
   document.querySelector('.cg-layer .cg-ask-foot .btn-accent').click();
   await new Promise(r => setTimeout(r, 400));
   const add = document.querySelector('.cg-mine-head .btn-accent');
   return { picked, mine: document.querySelectorAll('.cg-mine .cg-listing').length, wants: document.querySelectorAll('.cg-mine .cg-want').length,
-    full: add.disabled, label: add.textContent.trim() };
+    full: add.disabled, label: add.textContent.trim(), same, sum, badge };
 });
 ok('想換的最多選 3 種', mk.picked === 3, String(mk.picked));
+ok('選卡不會整個重開(不閃):浮層、格子都還是同一個', mk.same, JSON.stringify(mk));
+ok('選到的卡有「✓ 已選擇」,下面列出已選的卡', mk.badge && mk.sum === 3, JSON.stringify(mk));
 ok('放進交換區,寫出想換的卡', mk.mine === 1 && mk.wants === 3, JSON.stringify(mk));
 ok('一次只能放一張', mk.full && mk.label === '一次只能放一張', mk.label);
 

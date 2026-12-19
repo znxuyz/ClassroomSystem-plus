@@ -3,7 +3,7 @@
    ────────────────────────────────────────────
    學生模擬裡用示範伺服器(CardDemo)跑:
    1. 遊戲大廳裡有卡牌收藏;開了之後點進去是抽卡頁,看得到卡包、保底、價錢。
-   2. 十連抽:跳出十張背面朝上的卡,全部翻開後有一張史詩以上,點數扣掉。
+   2. 十連抽:播開包演出(卡包下沉 → 光束 → 一張一張揭曉),可以跳過;總覽十張、有史詩以上、點數扣掉。
    3. 點數不夠時按鈕是灰的,寫「還差 N 點」。
    4. 圖鑑:31 格(30 + 隱藏),沒有的卡是暗的,隱藏卡沒抽到是問號。
    5. 看卡:傳說轉一點點就換成第二型態;按鈕也能切換;Esc 關掉。
@@ -65,35 +65,47 @@ const d = await frame().evaluate(async () => {
   return {
     title: (document.querySelector('.cg-title') || {}).textContent,
     packs: document.querySelectorAll('.cg-pack').length,
-    pity: document.querySelectorAll('.cg-pity-row').length,
+    pity: document.querySelectorAll('.cg-rates-pop .cg-pity-row').length,
     btns: [...document.querySelectorAll('.cg-draw-btn')].map(b => b.textContent.replace(/\s+/g, ' ').trim()),
     bal: (document.querySelector('.cg-balance strong') || {}).textContent
   };
 });
 ok('點進去是抽卡頁', d.title === '守護獸卡牌收藏', d.title);
-ok('看得到開著的卡包與三條保底', d.packs === 3 && d.pity === 3, JSON.stringify(d));
+ok('看得到開著的卡包;三條保底收在左下角', d.packs === 3 && d.pity === 3, JSON.stringify(d));
 ok('單抽 5 點、十連 45 點', d.btns[0].includes('5 點') && d.btns[1].includes('45 點'), d.btns.join(' | '));
 ok('顯示可用積分', d.bal === '120', d.bal);
 
 const r = await frame().evaluate(async () => {
   document.querySelectorAll('.cg-draw-btn')[1].click();
   await new Promise(r => setTimeout(r, 300));
-  const n = document.querySelectorAll('.cg-layer .cg-flip').length;
-  const closed = document.querySelectorAll('.cg-layer .cg-flip:not(.is-open)').length;
-  document.getElementById('cgFlipAll').click();
-  await new Promise(r => setTimeout(r, 1500));
-  const open = document.querySelectorAll('.cg-layer .cg-flip.is-open').length;
-  const tiers = [...document.querySelectorAll('.cg-layer .cg-flip')].map(b => [...b.classList].find(c => c.startsWith('t-')));
+  const show = !!document.querySelector('.cg-layer .cg-show');
+  const sunk = !!document.querySelector('.cg-layer .cg-show-pack.is-sink');
+  /* 卡包撕開、光束跑完之後就是一張一張揭曉 */
+  await new Promise(r => setTimeout(r, 4200));
+  const revealing = CardGame.show && CardGame.show.step === 'reveal' && !document.querySelector('.cg-layer .cg-reveal').hidden;
+  const first = (document.querySelector('.cg-layer .cg-rv-name') || {}).textContent;
+  document.querySelector('.cg-layer .cg-reveal').click();      // 點一下:剪影就馬上亮、亮著就下一張
+  document.querySelector('.cg-layer .cg-reveal').click();
+  document.querySelector('.cg-layer .cg-skip').click();          // 跳過動畫
+  await new Promise(r => setTimeout(r, 200));
+  const n = document.querySelectorAll('.cg-layer .cg-res').length;
+  const tiers = [...document.querySelectorAll('.cg-layer .cg-res')].map(b => [...b.classList].find(c => c.startsWith('t-')));
   const news = document.querySelectorAll('.cg-layer .cg-new').length;
+  const stopped = !CardGame.show.raf && !CardGame.show.timers.length;
+  document.querySelector('.cg-layer .cg-res').click();           // 點一張拿起來看
+  const viewer = !!document.querySelector('.cg-layer .cg-sub .cg-viewer');
+  CardGame.closeViewer();
   document.querySelector('.cg-result-foot .btn-accent').click();
   await new Promise(r => setTimeout(r, 200));
-  return { n, closed, open, tiers, news, layer: !!document.querySelector('.cg-layer'),
+  return { show, sunk, revealing, first, n, tiers, news, stopped, viewer, layer: !!document.querySelector('.cg-layer'),
     bal: document.querySelector('.cg-balance strong').textContent };
 });
-ok('十連抽:跳出十張背面朝上的卡', r.n === 10 && r.closed === 10, JSON.stringify(r));
-ok('全部翻開', r.open === 10);
-ok('十連一定有史詩以上', r.tiers.some(t => ['t-SR', 't-SSR', 't-UR'].includes(t)), r.tiers.join(','));
+ok('十連抽:播開包演出,卡包先下沉', r.show && r.sunk, JSON.stringify(r));
+ok('光束之後一張一張揭曉', r.revealing && !!r.first, r.first);
+ok('跳過動畫:直接到十張總覽,動畫停掉', r.n === 10 && r.stopped);
+ok('十連一定有史詩以上', r.tiers.some(t => ['t-SR', 't-SSR', 't-UR', 't-H'].includes(t)), r.tiers.join(','));
 ok('第一次抽到的卡標 NEW', r.news >= 1, String(r.news));
+ok('總覽點一張可以拿起來看', r.viewer);
 ok('收進卡冊後浮層關掉、點數扣 45', !r.layer && r.bal === '75', r.bal);
 
 const poor = await frame().evaluate(async () => {
