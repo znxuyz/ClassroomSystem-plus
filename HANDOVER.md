@@ -8,6 +8,7 @@
 - 老師的話:「整個 github 專案都給你維護 你都直接推入更新就好」
   —— 直接 commit 並 push 到 `main`,不必每次問。
 - 改畫面之前先讀 `ui-design` skill;改完照它最後的清單跑測試。
+- **改遊戲之前先讀 `docs/遊戲設計/<遊戲>.md`,改完在同一個 commit 更新它**;新遊戲畫面照 `docs/遊戲設計/遊戲畫面規範.md`(使用者 2026-12-19 指示,規則在 `CLAUDE.md`)。
 - 測試:`bash tests/run.sh`(49 套,約十幾分鐘)+ `bash tools/check-css-vars.sh`。**不要只跑單一套就說沒問題。**
 
 ## 1. 這是什麼
@@ -19,7 +20,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261219b`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261219c`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -58,6 +59,7 @@
   抽卡演出在 `showResult` → `beam` → `showCard` → `endShow`:卡包下沉撕口 → canvas 光束(每升一階停 `SHOW_STAGE` 480ms、頓 80ms、衝擊環)→
   逐張揭曉(史詩以上先剪影)→ 總覽 `.cg-res`(點一張走 `view3d(..., { back: true })`)。光色在 CSS 的 `--cg-glow-*`。
   交換「想換哪幾張」對話框只開一次,`toggleWant` 原地切換(以前整個重開會閃)。
+- **卡牌收藏的聲音(3.12.2)**:`js/arcade/09d-cards-audio.js`(`CardAudio`),和地下城共用 SoundKit 的 `arc_audio` 開關;右上角喇叭鈕 `#cgSoundBtn`。聲音對照表在 `docs/遊戲設計/卡牌收藏.md` 6.6,測試 `tests/00h-cards-audio.mjs`。
 - 看卡的 WebGL 光效:`js/arcade/09c-cards-holo.js`(包住 `CardGame.view3d`),測試 `tests/58-cards-holo.mjs`。
   沒有 WebGL2 就退回 09-cards.js 的 CSS 傾斜;`tests/54` 刻意關掉光效驗 CSS 版。正面一律霓光終端、卡背一律電路晶片(使用者決定)。
 

@@ -240,6 +240,9 @@ ok('學生交得出自己的作品',
 s = await req('PATCH', '/classes/C1/blockWork/KID1_UID', 'kid0',
               doc({ uid: 'KID1_UID', studentId: 's1', work: {} }));
 ok('學生改不了同學的作品', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/classes/C1/blockWork/KID0_UID', 'kid0',
+              doc({ uid: 'KID0_UID', studentId: 's1', work: {} }));
+ok('**學生不能在自己的作品裡填同學的學號**(不然老師判分會記到同學名下)', s === DENY, 'HTTP ' + s);
 await seed('/classes/C1/blockWork/KID1_UID', { uid: 'KID1_UID', studentId: 's1', work: {} });
 s = await req('GET', '/classes/C1/blockWork/KID1_UID', 'kid0');
 ok('學生看不到同學的程式(不然會互相抄)', s === DENY, 'HTTP ' + s);
@@ -268,7 +271,7 @@ ok('學生碰不到舊學期封存', s === DENY, 'HTTP ' + s);
    而這一段用了整數相除和 string() 轉型,兩個都是我沒把握的語法,
    所以非得用真的規則引擎跑過不可。 */
 await seed('/classes/C1/territory/config',
-  { status: 'running', answerSeconds: 0, memberGroup: { s0: 0 } });
+  { status: 'running', answerSeconds: 0, memberGroup: { s0: 0, s1: 1 } });
 await seed('/classes/C1/territory/answers',
   { key: { q1: { a: 2, p: 1 }, q4: { a: 2, p: 4 }, q5: { a: 2, p: 5 } } });
 
@@ -289,12 +292,36 @@ async function writeEvent(id, data) {
   return r.status;
 }
 
+/* 點開題目(tattempts)也要用伺服器時間寫,和 writeEvent 一樣用 commit。 */
+async function writeAttempt(who, id, data) {
+  const r = await fetch(`${BASE.replace('/documents', '')}/documents:commit`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + AS[who], 'Content-Type': 'application/json' },
+    body: JSON.stringify({ writes: [{
+      update: { name: `projects/${PROJ}/databases/(default)/documents/classes/C1/tattempts/${id}`,
+                fields: doc(data).fields },
+      updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+      currentDocument: { exists: false }
+    }] })
+  });
+  return r.status;
+}
+const att1 = { uid: 'KID1_UID', questionId: 'q1', hexKey: '0,0', seq: 1, prev: '', streak: 0 };
+s = await writeAttempt('kid1', 'KID1_UID_1', Object.assign({}, att1, { studentId: 's0', groupIdx: 0 }));
+ok('**點開題目時填同學的學號 → 擋下來**(不然會被算進別組)', s === DENY, 'HTTP ' + s);
+s = await writeAttempt('kid1', 'KID1_UID_1', Object.assign({}, att1, { studentId: 's1', groupIdx: 1 }));
+ok('點開題目:用自己的學號寫得進去', s === ALLOW, 'HTTP ' + s);
+
 // 先種一筆「點開題目」的紀錄,事件要指向它
 await seed('/classes/C1/tattempts/KID0_UID_1',
   { uid: 'KID0_UID', questionId: 'q4', hexKey: '0,0', seq: 1, streak: 0 });
 
 const base4 = { questionId: 'q4', attemptId: 'KID0_UID_1' };
 
+s = await writeEvent('KID0_UID_q4', Object.assign({}, base4, {
+  uid: 'KID0_UID', studentId: 's1', studentName: '小華', groupIdx: 1,
+  hexKey: '0,0', answer: 2, points: 4, round: 1 }));
+ok('**作答事件填同學的學號 → 擋下來**(不然分數會算到別組)', s === DENY, 'HTTP ' + s);
 s = await writeEvent('KID0_UID_q4', Object.assign({}, base4, {
   uid: 'KID0_UID', studentId: 's0', studentName: '小明', groupIdx: 0,
   hexKey: '0,0', answer: 2, points: 4, round: 1 }));
