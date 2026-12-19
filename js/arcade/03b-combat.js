@@ -505,6 +505,9 @@ const ArcCombat = {
     this.interrupt(G, e);
     if (G.run) G.run.breaks = (G.run.breaks || 0) + 1;
     ArcUI.dmgNum(e.x, e.z, '擊破!', true, elem, 'break');
+    /* 流派覺醒「符文共鳴」:盧恩每擊破一隻怪回能量 */
+    const rb = this.school(G) === 'rune' ? G.stat('T_rune_Break') : 0;
+    if (rb) G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + rb);
     G.emit('onBreak', e, elem);
     G.shock(e.x, e.z, e.r * 2.6, ARC_HIT_COLOR[elem] || 0xffffff);
     const near = (r, fn) => G.enemies.slice().forEach(o => {
@@ -600,6 +603,10 @@ const ArcCombat = {
     /* 固定:被定住的時候持續傷害不會倒數 */
     const held = e._fixUntil > G.time;
     const merc = due && !!G.ownedRelic('arMercFlask');
+    /* 流派覺醒「賢者之石」:煉金時,怪身上每多一種持續傷害,持續傷害再 +10% */
+    const stone = due && this.school(G) === 'alchemy' ? G.stat('T_alch_Stone') : 0;
+    const kinds = stone ? Object.keys(e.dot).filter(tp => e.dot[tp].n > 0).length : 0;
+    const dk = 1 + stone * Math.max(0, kinds - 1);
     for (const tp of Object.keys(e.dot)) {
       const d = e.dot[tp];
       if (!held) d.t -= dt;
@@ -607,7 +614,7 @@ const ArcCombat = {
       if (due && d.acc >= 1) {
         const x = Math.floor(d.acc);
         d.acc -= x;
-        G.damage(e, x, { elem: ARC_DOT[tp].elem, src: 'dot', noCrit: true, _dot: true });
+        G.damage(e, x * dk, { elem: ARC_DOT[tp].elem, src: 'dot', noCrit: true, _dot: true });
         if (e.hp <= 0) return;
         /* 汞瓶:每跳一次 5% 多疊 1 層 */
         if (merc && d.n < ARC_DOT_CAP && G.rand() < 0.05) { d.n++; G.relicFired('arMercFlask'); }
@@ -788,7 +795,12 @@ const ArcCombat = {
     /* 月兔:替身在場時連擊倒數停住;巽:旋風期間卦象倒數停住 */
     if (sc === 'ganzhi' && G._gzUntil != null && G.time < (G._gzPause || 0)) G._gzUntil += dt;
     if (sc === 'ganzhi' && G._gzChain > 0 && G._gzUntil != null && G.time > G._gzUntil) {
-      G._gzChain = 0; G._gzLast = null; G._gzUntil = null;
+      /* 流派覺醒「五行歸元」:時間到只掉一半段數,下一招接什麼五行都能繼續 */
+      const keep = G.stat('T_ganzhi_Keep') ? Math.floor(G._gzChain * (1 - G.stat('T_ganzhi_Keep'))) : 0;
+      if (keep > 0) {
+        G._gzChain = keep; G._gzLast = null; G._gzUntil = G.time + 4 + G.stat('T_ganzhi_Window'); G._gzKeep = true;
+        ArcUI.dmgNum(G.p.x, G.p.z, '五行歸元 連擊 ' + keep, false, 'holy', 'info');
+      } else { G._gzChain = 0; G._gzLast = null; G._gzUntil = null; }
       ArcUI.refreshHand();
     } else if (sc === 'ganzhi' && G._gzLast && G._gzUntil != null && G.time > G._gzUntil) {
       G._gzLast = null; G._gzUntil = null;
@@ -891,6 +903,22 @@ const ArcCombat = {
         if (t.hex[kk] < 3) { t.hex[kk]++; this.hexed.add(t); G.bolt(x, z, t.x, t.z, 0xe8e8f0); }
       }
     }
+    /* 流派覺醒「八卦連環」:成卦時,3 格內的怪各記一陰一陽(湊滿也會接著成卦) */
+    if (full && G.stat('T_iching_Chain')) {
+      G.enemies.slice().forEach(o => {
+        if (o === e || o.hp <= 0 || o.spawn > 0 || Math.hypot(o.x - x, o.z - z) > 3 + o.r) return;
+        if (!o.hex || G.time >= o.hex.until) o.hex = { yang: 0, yin: 0, until: G.time + ARC_HEX_TIME + G.stat('T_iching_Time') };
+        const oh = o.hex;
+        if (oh.yang < 3) oh.yang++;
+        if (oh.yin < 3) oh.yin++;
+        this.hexed.add(o);
+        G.bolt(x, z, o.x, o.z, 0xe8e8f0);
+        if (oh.yang >= 3 && oh.yin >= 3 && !oh.boom) {
+          oh.boom = true;
+          G.later.push({ t: 0.35, fn: () => { if (o.hex === oh) this.explodeHex(G, o); } });
+        }
+      });
+    }
     if (e.hp > 0) {
       if (mode === 'ice') G.status(e, 'slow', 3, 0.5);
       const fr = (mode === 'ice' && h.yin >= 3 ? 1 : 0) + (yinUp ? 1 : 0);
@@ -982,6 +1010,8 @@ const ArcCombat = {
     if (h >= 100) {
       /* 木星:巨大化期間放完超新星熱度不歸零 */
       if (G.time < this.heatKeep) ArcUI.dmgNum(G.p.x, G.p.z, '熱度保持', false, 'fire', 'info');
+      /* 流派覺醒「恆星不滅」:熱度從 40 開始,不用等 3 秒 */
+      else if (G.stat('T_astro_Star')) this.heat = G.stat('T_astro_Star');
       else { this.heat = 0; this.heatLock = G.time + 3; }
       /* 太陽耀斑核心:超新星傷害 +30%、範圍 +1 */
       const flare = !!G.ownedRelic('sunFlare');
@@ -1098,7 +1128,7 @@ const ArcCombat = {
     /* 天賦「餘溫」(占星):每間戰鬥房開頭熱度 20 */
     if (this.opt && this.opt.school === 'astro' && this.stat('T_astro_Warm')) ArcCombat.heat = this.stat('T_astro_Warm');
     this._cx = null;
-    this._gzChain = 0; this._gzLast = null; this._gzUntil = null;
+    this._gzChain = 0; this._gzLast = null; this._gzUntil = null; this._gzKeep = false;
     return startWave.apply(this, arguments);
   };
 })();
