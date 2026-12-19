@@ -337,12 +337,12 @@ const CardGame = {
   PACK_SHOW: ['027', '030', '028', '030', '029', '030'],
   packHtml(code) {
     const at = (this._showAt || 0) % this.PACK_SHOW.length;
-    return `<div class="cg-foil">
-      <div class="cg-foil-top"><i class="cg-sheen"></i></div>
-      <div class="cg-foil-body">
-        ${this.PACK_SHOW.map((no, i) => `<div class="cg-foil-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
+    return `<div class="cg-pk">
+      <div class="cg-pk-top"><i class="cg-sheen"></i></div>
+      <div class="cg-pk-body">
+        ${this.PACK_SHOW.map((no, i) => `<div class="cg-pk-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
         <i class="cg-sheen"></i>
-        <div class="cg-foil-label"><span>${escapeHtml(code)}</span><strong>${escapeHtml(this.packName(code))}</strong></div>
+        <div class="cg-pk-label"><span>${escapeHtml(code)}</span><strong>${escapeHtml(this.packName(code))}</strong></div>
       </div>
     </div>`;
   },
@@ -434,10 +434,10 @@ const CardGame = {
     }
     if (!this._showTimer) {
       this._showTimer = setInterval(() => {
-        const foils = document.querySelectorAll('.cg-foil');
+        const foils = document.querySelectorAll('.cg-pk');
         if (!foils.length) { clearInterval(this._showTimer); this._showTimer = null; return; }
         this._showAt = ((this._showAt || 0) + 1) % this.PACK_SHOW.length;
-        foils.forEach(f => f.querySelectorAll('.cg-foil-art').forEach((a, i) => a.classList.toggle('is-on', i === this._showAt)));
+        foils.forEach(f => f.querySelectorAll('.cg-pk-art').forEach((a, i) => a.classList.toggle('is-on', i === this._showAt)));
       }, 2600);
     }
   },
@@ -562,7 +562,7 @@ const CardGame = {
     this.show = { L, cards, best, order, at: 0, step: 'pack', timers: [], raf: 0, lit: true };
     this.hydrate(L);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.endShow(); return; }
-    const wrap = L.querySelector('.cg-show-pack'), foil = wrap.querySelector('.cg-foil');
+    const wrap = L.querySelector('.cg-show-pack'), foil = wrap.querySelector('.cg-pk');
     const later = (ms, f) => this.show.timers.push(setTimeout(f, ms));
     requestAnimationFrame(() => { wrap.classList.add('is-sink'); foil.classList.add('is-shake'); });   // 下沉 + 蓄力
     later(300, () => foil.classList.add('is-edge'));                                                 // 白金切線
