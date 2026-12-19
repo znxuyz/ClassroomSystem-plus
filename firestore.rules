@@ -266,6 +266,12 @@ service cloud.firestore {
         function cfg() {
           return get(/databases/$(database)/documents/classes/$(classId)/territory/config).data;
         }
+        /* 這個 studentId 是不是我:用名冊索引(以 Google 帳號 email 為鍵,只有老師寫得了)。
+           不查的話,學生可以在文件裡填同學的學號,把分數或作品記到別人名下。 */
+        function myStudentId() {
+          return get(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower()))
+                   .data.classes[classId].studentId;
+        }
         function isClassTeacher() {
           return signedIn()
             && get(/databases/$(database)/documents/classes/$(classId)).data.teacherUid == request.auth.uid;
@@ -338,6 +344,9 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid
           && attemptId == request.auth.uid + '_' + string(request.resource.data.seq)
           && request.resource.data.at == request.time
+          // 學號必須是自己的,組別才不會被算到別組
+          && request.auth.token.email != null
+          && request.resource.data.studentId == myStudentId()
           && request.resource.data.groupIdx == cfg().memberGroup[request.resource.data.studentId]
           && cfg().status == 'running'
           /* 這條鏈**一律要檢查**。
@@ -463,9 +472,17 @@ service cloud.firestore {
           return signedIn()
             && get(/databases/$(database)/documents/classes/$(classId)).data.teacherUid == request.auth.uid;
         }
+        /* 這個 studentId 是不是我:用名冊索引(以 Google 帳號 email 為鍵,只有老師寫得了)。
+           不查的話,學生可以在文件裡填同學的學號,把分數或作品記到別人名下。 */
+        function myStudentId() {
+          return get(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower()))
+                   .data.classes[classId].studentId;
+        }
         allow create, update: if signedIn()
                               && request.auth.uid == uid
-                              && request.resource.data.uid == uid;
+                              && request.resource.data.uid == uid
+                              && request.auth.token.email != null
+                              && request.resource.data.studentId == myStudentId();
         allow read: if isClassTeacher() || (signedIn() && request.auth.uid == uid);
         allow delete: if isClassTeacher();
       }
@@ -617,6 +634,12 @@ service cloud.firestore {
         function cfg() {
           return get(/databases/$(database)/documents/classes/$(classId)/territory/config).data;
         }
+        /* 這個 studentId 是不是我:用名冊索引(以 Google 帳號 email 為鍵,只有老師寫得了)。
+           不查的話,學生可以在文件裡填同學的學號,把分數或作品記到別人名下。 */
+        function myStudentId() {
+          return get(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower()))
+                   .data.classes[classId].studentId;
+        }
         function answerKey() {
           return get(/databases/$(database)/documents/classes/$(classId)/territory/answers).data.key;
         }
@@ -699,7 +722,9 @@ service cloud.firestore {
                      && skillUse().ref == request.resource.data.attemptId
                    )
              )
-          // 組別以老師的分組為準
+          // 學號必須是自己的(不能把分數記到別組同學名下);組別以老師的分組為準
+          && request.auth.token.email != null
+          && request.resource.data.studentId == myStudentId()
           && request.resource.data.groupIdx == cfg().memberGroup[request.resource.data.studentId]
           // 時間戳一律用伺服器的,先後才不受學生裝置時鐘影響
           && request.resource.data.at == request.time

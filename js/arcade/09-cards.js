@@ -321,6 +321,7 @@ const CardGame = {
         <div class="cg-balance" title="可以用來抽卡的積分">
           <span>可用積分</span><strong>${bal == null ? '—' : bal}</strong>
         </div>
+        ${typeof CardAudio !== 'undefined' ? CardAudio.btnHtml() : ''}
         ${this.st && this.st.demo ? '<span class="cg-demo" title="學生模擬:在這台電腦上抽,不扣點、不存檔">示範</span>' : ''}
       </div>
     </header>`;
