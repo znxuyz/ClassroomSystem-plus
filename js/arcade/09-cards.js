@@ -267,24 +267,40 @@ const CardGame = {
   html() {
     if (!this.st && !this.err) {
       this.load();
-      return `<section class="cg-app">${this.head()}<div class="cg-loading">正在打開卡冊……</div></section>`;
+      return this.shell(this.head(), '<div class="cg-loading">正在打開卡冊……</div>');
     }
     if (this.err) {
-      return `<section class="cg-app">${this.head()}
-        <div class="student-empty is-page">
+      return this.shell(this.head(), `
+        <div class="cg-panel"><div class="student-empty is-page">
           <div class="student-empty-icon">🃏</div>
           <div class="student-empty-title">${escapeHtml(this.err.message || '卡牌伺服器暫時連不上')}</div>
           <div class="student-empty-hint">等一下再試一次;一直不行的話請告訴老師。</div>
           <button class="btn btn-accent" onclick="CardGame.load(true)">再試一次</button>
-        </div></section>`;
+        </div></div>`);
     }
     const cfg = this.st.cfg || {};
     if (!cfg.open) {
-      return `<section class="cg-app">${this.head()}${StudentApp.pageEmpty('🃏', '卡牌收藏正在維護中', '老師打開之後就能抽卡。')}</section>`;
+      return this.shell(this.head(), `<div class="cg-panel">${StudentApp.pageEmpty('🃏', '卡牌收藏正在維護中', '老師打開之後就能抽卡。')}</div>`);
     }
-    return `<section class="cg-app">
-      ${this.head()}
-      ${this.view === 'book' ? this.bookHtml() : this.view === 'shop' ? this.shopHtml() : this.drawHtml()}
+    const body = this.view === 'book' ? `<div class="cg-panel">${this.bookHtml()}</div>`
+      : this.view === 'shop' ? `<div class="cg-panel">${this.shopHtml()}</div>` : this.drawHtml();
+    return this.shell(this.head(), body, this.view === 'draw' ? this.ratesHtml() : '');
+  },
+
+  /* 全螢幕的典藏展示間:深色舞台、上方聚光燈、底下圓形絲絨台、慢慢飄的金箔 */
+  shell(head, body, corner) {
+    if (!this._dust) {
+      this._dust = Array.from({ length: 24 }, (_, i) => {
+        const r = k => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;   // 每次都一樣的亂數,重畫不會跳
+        return `<i style="--x:${(r(1) * 100).toFixed(1)}%;--y:${(60 + r(2) * 40).toFixed(1)}%;--s:${(1 + r(3) * 2.5).toFixed(1)}px;`
+          + `--t:${(9 + r(4) * 10).toFixed(1)}s;--d:${(-r(5) * 15).toFixed(1)}s;--dx:${((r(6) - 0.5) * 120).toFixed(0)}px"></i>`;
+      }).join('');
+    }
+    return `<section class="cg-app is-${this.view}">
+      <div class="cg-bg" aria-hidden="true"><i class="cg-cone"></i><i class="cg-floor"></i><span class="cg-dust">${this._dust}</span></div>
+      ${head}
+      <div class="cg-main">${body}</div>
+      ${corner || ''}
     </section>`;
   },
 
@@ -293,13 +309,17 @@ const CardGame = {
     const tab = (k, label) => `<button class="cg-tab ${this.view === k ? 'is-on' : ''}" role="tab"
       aria-selected="${this.view === k}" onclick="CardGame.setView('${k}')">${label}</button>`;
     return `<header class="cg-head">
-      <button class="btn btn-ghost cg-leave" onclick="CardGame.leave()" aria-label="回到遊戲大廳">‹ 遊戲大廳</button>
-      <h2 class="cg-title">守護獸卡牌收藏</h2>
-      <div class="cg-tabs" role="tablist">${tab('draw', '抽卡')}${tab('book', '圖鑑')}${tab('shop', '商店')}</div>
-      <div class="cg-balance" title="可以用來抽卡的積分">
-        <span>可用積分</span><strong>${bal == null ? '—' : bal}</strong>
+      <div class="cg-head-l">
+        <button class="cg-chip cg-leave" onclick="CardGame.leave()" aria-label="回到遊戲大廳">‹ 遊戲大廳</button>
+        <h2 class="cg-title">守護獸卡牌收藏</h2>
       </div>
-      ${this.st && this.st.demo ? '<span class="cg-demo" title="學生模擬:在這台電腦上抽,不扣點、不存檔">示範</span>' : ''}
+      <div class="cg-head-r">
+        <div class="cg-tabs" role="tablist">${tab('draw', '抽卡')}${tab('book', '圖鑑')}${tab('shop', '商店')}</div>
+        <div class="cg-balance" title="可以用來抽卡的積分">
+          <span>可用積分</span><strong>${bal == null ? '—' : bal}</strong>
+        </div>
+        ${this.st && this.st.demo ? '<span class="cg-demo" title="學生模擬:在這台電腦上抽,不扣點、不存檔">示範</span>' : ''}
+      </div>
     </header>`;
   },
 
@@ -308,24 +328,64 @@ const CardGame = {
 
   /* ----- 抽卡頁 ----- */
   daysLeft(t) { return Math.max(0, Math.ceil((t - Date.now()) / 86400000)); },
+  curPack() {
+    const packs = (this.st && this.st.packs) || [];
+    return packs.find(p => p.code === this.pack) || packs[0] || null;
+  },
+
+  /* 一包燙金鋁箔卡包。正面是滿版卡圖:傳說與神話輪流亮(PACK_SHOW) */
+  PACK_SHOW: ['027', '030', '028', '030', '029', '030'],
+  packHtml(code) {
+    const at = (this._showAt || 0) % this.PACK_SHOW.length;
+    return `<div class="cg-foil">
+      <div class="cg-foil-top"><i class="cg-sheen"></i></div>
+      <div class="cg-foil-body">
+        ${this.PACK_SHOW.map((no, i) => `<div class="cg-foil-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
+        <i class="cg-sheen"></i>
+        <div class="cg-foil-label"><span>${escapeHtml(code)}</span><strong>${escapeHtml(this.packName(code))}</strong></div>
+      </div>
+    </div>`;
+  },
 
   drawHtml() {
     const st = this.st, packs = st.packs || [];
     if (!packs.length) {
-      return StudentApp.pageEmpty('🃏', '現在沒有開放的卡包', '每個月 1 號會開一個新卡包,每包開放三個月。');
+      return `<div class="cg-panel">${StudentApp.pageEmpty('🃏', '現在沒有開放的卡包', '每個月 1 號會開一個新卡包,每包開放三個月。')}</div>`;
     }
-    const cur = packs.find(p => p.code === this.pack) || packs[0];
+    const cur = this.curPack();
     const own = this.owned();
     const got = code => CardCodes.all().filter(n => n !== 'X' && own[`${code}-${n}`]).length;
     const pity = Object.assign({ c10: 0, c50: 0, c120: 0 }, (st.pity || {})[cur.code]);
     const cfg = st.cfg;
     const btn = (n, cost) => {
       const short = cost - st.balance;
-      return `<button class="btn ${n === 10 ? 'btn-accent' : 'btn-ghost'} cg-draw-btn" ${short > 0 || this.busy ? 'disabled' : ''}
+      return `<button class="cg-draw-btn ${n === 10 ? 'is-main' : ''}" ${short > 0 || this.busy ? 'disabled' : ''}
         onclick="CardGame.draw(${n})">
         <strong>${n === 1 ? '單抽' : '十連抽'}</strong>
         <small>${short > 0 ? `還差 ${short} 點` : `${cost} 點`}</small></button>`;
     };
+    return `
+      <div class="cg-draw">
+        <div class="cg-packs" role="radiogroup" aria-label="選卡包">
+          ${packs.map(p => `
+            <button class="cg-pack ${p.code === cur.code ? 'is-on' : ''}" role="radio" aria-checked="${p.code === cur.code}"
+                    onclick="CardGame.pickPack('${p.code}')">
+              <span class="cg-pack-code">${p.code}${p.isNew ? '<em>本月新包</em>' : ''}</span>
+              <strong>${escapeHtml(this.packName(p.code))}</strong>
+              <small>已收集 ${got(p.code)} / 30 · 還剩 ${this.daysLeft(p.closesAt)} 天</small>
+            </button>`).join('')}
+        </div>
+        <div class="cg-pack-wrap" id="cgPackWrap">${this.packHtml(cur.code)}</div>
+        <span class="cg-pity-badge">再 ${10 - Math.min(9, pity.c10)} 抽一定有史詩以上</span>
+        <div class="cg-draw-btns">${btn(1, cfg.single)}${btn(10, cfg.ten)}</div>
+      </div>`;
+  },
+
+  /* 左下角:機率與保底(收起來,不佔畫面中間) */
+  ratesHtml() {
+    const cur = this.curPack();
+    if (!cur) return '';
+    const pity = Object.assign({ c10: 0, c50: 0, c120: 0 }, ((this.st && this.st.pity) || {})[cur.code]);
     const bar = (label, left, total) => `
       <div class="cg-pity-row">
         <span>${label}</span>
@@ -333,35 +393,54 @@ const CardGame = {
           <i style="width:${Math.round((total - left) / total * 100)}%"></i></div>
         <small>再 ${left} 抽一定有</small>
       </div>`;
-    return `
-      <div class="cg-packs" role="radiogroup" aria-label="選卡包">
-        ${packs.map(p => `
-          <button class="cg-pack ${p.code === cur.code ? 'is-on' : ''}" role="radio" aria-checked="${p.code === cur.code}"
-                  onclick="CardGame.pickPack('${p.code}')">
-            <span class="cg-pack-code">${p.code}${p.isNew ? '<em>本月新包</em>' : ''}</span>
-            <strong>${escapeHtml(this.packName(p.code))}</strong>
-            <small>已收集 ${got(p.code)} / 30 · 還剩 ${this.daysLeft(p.closesAt)} 天</small>
-          </button>`).join('')}
+    return `<div class="cg-corner">
+      <button class="cg-chip cg-info-btn" aria-expanded="${!!this.ratesOpen}" aria-controls="cgRates" onclick="CardGame.toggleRates()">ⓘ 機率與保底</button>
+      <div class="cg-rates-pop" id="cgRates" ${this.ratesOpen ? '' : 'hidden'}>
+        <h3>${escapeHtml(this.packName(cur.code))}</h3>
+        <p class="cg-rates">普通 51.8% · 稀有 30% · 史詩 12% · 傳說 5% · 神話 1% · 還有一張隱藏卡</p>
+        <div class="cg-pity">
+          ${bar('史詩以上', 10 - Math.min(9, pity.c10), 10)}
+          ${bar('傳說以上', 51 - Math.min(50, pity.c50), 51)}
+          ${bar('神話', 121 - Math.min(120, pity.c120), 121)}
+        </div>
+        <p class="cg-note">抽到的卡會放進圖鑑。重複的卡之後可以在卡牌商店賣掉或交換。</p>
       </div>
-      <div class="cg-stage">
-        <div class="cg-stage-art">
-          ${this.cardHtml(cur.code, '030', { big: true })}
-        </div>
-        <div class="cg-stage-side">
-          <h3>${escapeHtml(this.packName(cur.code))}</h3>
-          <p class="cg-rates">普通 51.8% · 稀有 30% · 史詩 12% · 傳說 5% · 神話 1% · 還有一張隱藏卡</p>
-          <div class="cg-pity">
-            ${bar('史詩以上', 10 - Math.min(9, pity.c10), 10)}
-            ${bar('傳說以上', 51 - Math.min(50, pity.c50), 51)}
-            ${bar('神話', 121 - Math.min(120, pity.c120), 121)}
-          </div>
-          <div class="cg-draw-btns">${btn(1, cfg.single)}${btn(10, cfg.ten)}</div>
-          <p class="cg-note">抽到的卡會放進圖鑑。重複的卡之後可以在卡牌商店賣掉或交換。</p>
-        </div>
-      </div>`;
+    </div>`;
+  },
+  toggleRates() {
+    this.ratesOpen = !this.ratesOpen;
+    const pop = document.getElementById('cgRates'), b = document.querySelector('.cg-info-btn');
+    if (pop) pop.hidden = !this.ratesOpen;
+    if (b) b.setAttribute('aria-expanded', this.ratesOpen);
   },
 
   pickPack(code) { this.pack = code; this.redraw(); },
+
+  /* 卡包跟著滑鼠／手指微微傾斜;正面的卡圖每 2.6 秒換一張 */
+  bindPack(root) {
+    const wrap = root && root.querySelector('#cgPackWrap');
+    if (wrap && !wrap._tilt) {
+      wrap._tilt = true;
+      const area = root.querySelector('.cg-draw') || wrap;
+      area.addEventListener('pointermove', e => {
+        const r = wrap.getBoundingClientRect();
+        const x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width * 1.5)));
+        const y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (r.height * 1.5)));
+        wrap.style.setProperty('--rx', (-y * 10).toFixed(1) + 'deg');
+        wrap.style.setProperty('--ry', (x * 14).toFixed(1) + 'deg');
+        wrap.style.setProperty('--mx', x.toFixed(2));
+      });
+      area.addEventListener('pointerleave', () => { ['--rx', '--ry'].forEach(k => wrap.style.setProperty(k, '0deg')); wrap.style.setProperty('--mx', 0); });
+    }
+    if (!this._showTimer) {
+      this._showTimer = setInterval(() => {
+        const foils = document.querySelectorAll('.cg-foil');
+        if (!foils.length) { clearInterval(this._showTimer); this._showTimer = null; return; }
+        this._showAt = ((this._showAt || 0) + 1) % this.PACK_SHOW.length;
+        foils.forEach(f => f.querySelectorAll('.cg-foil-art').forEach((a, i) => a.classList.toggle('is-on', i === this._showAt)));
+      }, 2600);
+    }
+  },
 
   async draw(n) {
     if (this.busy || !this.st) return;
@@ -424,6 +503,7 @@ const CardGame = {
   /* 畫面放上去之後才去拿圖,拿到就換上去(不重畫整頁) */
   hydrate(root) {
     if (!root) return;
+    this.bindPack(root);
     root.querySelectorAll('.cg-card[data-art]').forEach(el => {
       const key = el.dataset.art;
       if (!key || el.querySelector('img')) return;
@@ -437,51 +517,224 @@ const CardGame = {
     });
   },
 
-  /* ----- 抽卡結果:先背面朝上,一張一張翻(或全部翻開) ----- */
+  /* ----- 抽卡演出:四段 -----
+     1 卡包下沉、封口亮白金切線、撕開(0.6 秒)
+     2 包口光束垂直衝上深空 + 放射速度線(畫在同一張全螢幕 canvas)。
+       光束先是基礎色(這次只有普通 → 銀白,其他 → 翠藍),之後每升一階:
+       頓 80ms、炸一圈衝擊環、換下一個顏色,每一個顏色都停一樣久(SHOW_STAGE)
+     3 逐張揭曉(低等級先、最好的留到最後;點畫面或按空白鍵下一張)。
+       史詩以上:純黑剪影 + 逆光光暈 + 稀有度光柱 0.35 秒 → 微震 + 斜向閃光 → 卡面
+     4 結算總覽:傳說以上一直有流光掃過,點一張可以拿起來看
+     結果早就由伺服器決定了,這裡只是把它演出來;跳過、關掉都會停掉 requestAnimationFrame。 */
+  SHOW_STAGE: 480,
+  rankOf(tier) { return CARD_TIER_ORDER.indexOf(tier); },
+
   showResult(res) {
     this.result = res;
-    const best = res.cards.reduce((a, c) => Math.max(a, CARD_TIER_ORDER.indexOf(c.tier)), 0);
+    const cards = res.cards;
+    const best = cards.reduce((a, c) => Math.max(a, this.rankOf(c.tier)), 0);
+    const order = cards.map((c, i) => i).sort((a, b) => this.rankOf(cards[a].tier) - this.rankOf(cards[b].tier) || a - b);
     this.openLayer(`
-      <div class="cg-modal cg-result" role="dialog" aria-modal="true" aria-label="抽卡結果" data-best="${CARD_TIER_ORDER[best]}">
-        <h3>${res.cards.length === 1 ? '單抽' : '十連抽'} · ${escapeHtml(this.packName(res.pack))}</h3>
-        <div class="cg-result-grid n-${res.cards.length}">
-          ${res.cards.map((c, i) => {
-            const x = CardCodes.split(c.code);
-            return `<button class="cg-flip t-${c.tier}" data-i="${i}" onclick="CardGame.flipOne(this)"
-                     aria-label="翻開第 ${i + 1} 張">
-              <span class="cg-flip-in">
-                <span class="cg-back" aria-hidden="true"><b>守</b></span>
-                <span class="cg-front">${this.cardHtml(x.pack, x.no)}
-                  ${c.isNew ? '<em class="cg-new">NEW</em>' : ''}</span>
-              </span></button>`;
-          }).join('')}
-        </div>
-        <div class="cg-result-foot">
-          <button class="btn btn-ghost" onclick="CardGame.flipAll()" id="cgFlipAll">全部翻開</button>
-          <button class="btn btn-accent" onclick="CardGame.closeLayer()">收進卡冊</button>
+      <div class="cg-show" role="dialog" aria-modal="true" aria-label="抽卡結果" data-best="${CARD_TIER_ORDER[best]}">
+        <button class="cg-chip cg-skip" onclick="CardGame.endShow()">跳過動畫 ›</button>
+        <div class="cg-show-pack cg-pack-wrap">${this.packHtml(res.pack)}</div>
+        <canvas class="cg-sky" aria-hidden="true"></canvas>
+        <div class="cg-flash" aria-hidden="true"></div>
+        <div class="cg-reveal" hidden onclick="CardGame.nextCard()"></div>
+        <div class="cg-summary" hidden>
+          <h3>${cards.length === 1 ? '單抽' : '十連抽'} · ${escapeHtml(this.packName(res.pack))}</h3>
+          <div class="cg-result-grid n-${cards.length}">
+            ${cards.map((c, i) => {
+              const x = CardCodes.split(c.code);
+              return `<button class="cg-res t-${c.tier} ${this.rankOf(c.tier) >= 3 ? 'is-shine' : ''}" data-i="${i}" style="--i:${i}"
+                  onclick="CardGame.viewResult(${i})" aria-label="拿起來看 ${escapeHtml(this.cardName(x.pack, x.no))}">
+                ${this.cardHtml(x.pack, x.no)}${c.isNew ? '<em class="cg-new">NEW</em>' : ''}</button>`;
+            }).join('')}
+          </div>
+          <div class="cg-result-foot">
+            <button class="btn btn-ghost" id="cgAgain" onclick="CardGame.again()">再抽一次</button>
+            <button class="btn btn-accent" onclick="CardGame.closeLayer()">收進卡冊</button>
+          </div>
+          <p class="cg-note">點一張可以拿起來看</p>
         </div>
       </div>`);
-    const first = this.layer.querySelector('.cg-flip');
-    if (first) first.focus();
+    const L = this.layer;
+    this.show = { L, cards, best, order, at: 0, step: 'pack', timers: [], raf: 0, lit: true };
+    this.hydrate(L);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.endShow(); return; }
+    const wrap = L.querySelector('.cg-show-pack'), foil = wrap.querySelector('.cg-foil');
+    const later = (ms, f) => this.show.timers.push(setTimeout(f, ms));
+    requestAnimationFrame(() => { wrap.classList.add('is-sink'); foil.classList.add('is-shake'); });   // 下沉 + 蓄力
+    later(300, () => foil.classList.add('is-edge'));                                                 // 白金切線
+    later(420, () => { foil.classList.remove('is-shake'); foil.classList.add('is-torn'); this.burst(wrap); });
+    later(600, () => this.beam(wrap));
+    L.querySelector('.cg-skip').focus();
   },
-
-  flipOne(btn) {
-    if (btn.classList.contains('is-open')) {       // 翻開的再按一下 = 拿起來看
-      const c = this.result && this.result.cards[Number(btn.dataset.i)];
-      if (c) this.view3d(c.code, { back: true });
-      return;
+  stopShow() {
+    const s = this.show;
+    if (!s) return;
+    s.timers.forEach(clearTimeout); s.timers = [];
+    if (s.raf) cancelAnimationFrame(s.raf);
+    s.raf = 0;
+  },
+  burst(wrap) {
+    const r = wrap.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height * 0.1;
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement('i');
+      b.className = 'cg-spark';
+      const a = -Math.PI * (0.15 + 0.7 * Math.random()), d = 60 + Math.random() * 120;
+      b.style.cssText = `left:${x0}px;top:${y0}px;--sx:${(Math.cos(a) * d).toFixed(0)}px;--sy:${(Math.sin(a) * d).toFixed(0)}px`;
+      this.show.L.appendChild(b);
+      setTimeout(() => b.remove(), 850);
     }
-    btn.classList.add('is-open');
-    btn.setAttribute('aria-label', '看這張卡');
-    this.hydrate(btn);
   },
-  flipAll() {
-    if (!this.layer) return;
-    this.layer.querySelectorAll('.cg-flip:not(.is-open)').forEach((b, i) => {
-      setTimeout(() => this.flipOne(b), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : i * 90);
-    });
-    const b = document.getElementById('cgFlipAll');
-    if (b) b.disabled = true;
+  /* 光束的顏色從 CSS 拿(--cg-glow-*),神話與隱藏是赤金虹光:在紅與金之間流動 */
+  glow(tier) { return getComputedStyle(this.show.L).getPropertyValue('--cg-glow-' + tier.toLowerCase()).trim(); },
+  beam(wrap) {
+    const s = this.show;
+    s.step = 'beam';
+    const cv = s.L.querySelector('.cg-sky'), dpr = Math.min(2, devicePixelRatio || 1);
+    const W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = wrap.getBoundingClientRect(), x = r.left + r.width / 2, y0 = r.top + r.height * 0.08;
+    wrap.classList.add('is-out');                                   // 反作用力:卡包沉出畫面
+    const top = Math.min(s.best, 4);                                // 隱藏卡的光束跟神話一樣
+    const base = s.best === 0 ? 0 : 1;
+    const chain = []; for (let k = base; k <= Math.max(base, top); k++) chain.push(k);
+    const cols = chain.map(k => this.glow(CARD_TIER_ORDER[k]));
+    const STAGE = this.SHOW_STAGE, DUR = STAGE * chain.length;
+    const colorOf = (i, now) => CARD_TIER_ORDER[chain[i]] === 'UR'
+      ? `hsl(${(10 + 30 * (0.5 + 0.5 * Math.sin(now / 120))).toFixed(0)},100%,62%)` : cols[i];
+    const lines = Array.from({ length: 64 }, () => ({ a: Math.random() * Math.PI * 2, d: Math.random(), v: 0.6 + Math.random() * 1.4 }));
+    const rings = [];
+    let vt = 0, last = performance.now(), fired = 0, hold = 0;
+    const tick = now => {
+      let dt = Math.min(40, now - last); last = now;
+      if (fired < chain.length - 1 && vt >= STAGE * (fired + 1)) {   // 升一階:頓 80ms + 衝擊環 + 微震
+        fired++; hold = 80; rings.push({ r: 10, a: 1 }); this.quake();
+      }
+      if (hold > 0) { hold -= dt; dt = 0; }
+      vt += dt;
+      const p = Math.min(1, vt / DUR), idx = Math.min(chain.length - 1, Math.floor(vt / STAGE)), col = colorOf(idx, now);
+      const head = y0 - (y0 + 80) * (1 - (1 - p) ** 3);
+      g.clearRect(0, 0, W, H);
+      g.lineCap = 'round';
+      lines.forEach(L => {
+        L.d += L.v * dt / 600; if (L.d > 1) L.d -= 1;
+        const r0 = 40 + L.d * Math.max(W, H) * 0.7, r1 = r0 + 30 + L.d * 140;
+        g.strokeStyle = col; g.globalAlpha = 0.12 + 0.45 * L.d; g.lineWidth = 1 + L.d * 2;
+        g.beginPath(); g.moveTo(x + Math.cos(L.a) * r0, head + Math.sin(L.a) * r0); g.lineTo(x + Math.cos(L.a) * r1, head + Math.sin(L.a) * r1); g.stroke();
+      });
+      const grad = g.createLinearGradient(0, head, 0, y0);
+      grad.addColorStop(0, col); grad.addColorStop(1, 'transparent');
+      g.globalAlpha = 1; g.shadowColor = col; g.shadowBlur = 40;
+      g.strokeStyle = grad; g.lineWidth = 26; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, head); g.stroke();
+      g.shadowBlur = 16; g.strokeStyle = 'white'; g.lineWidth = 6;
+      g.beginPath(); g.moveTo(x, Math.min(y0, head + (y0 - head) * 0.7)); g.lineTo(x, head); g.stroke();
+      g.fillStyle = 'white'; g.beginPath(); g.arc(x, head, 12, 0, 7); g.fill();
+      g.shadowBlur = 0;
+      rings.forEach(R => {
+        const k = (dt || 16) / 16;
+        R.r += 18 * k; R.a -= 0.025 * k;
+        if (R.a <= 0) return;
+        g.globalAlpha = R.a; g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.arc(x, head, R.r, 0, 7); g.stroke();
+      });
+      g.globalAlpha = 1;
+      s.L.style.setProperty('--cg-glow', col);
+      if (p < 1) { s.raf = requestAnimationFrame(tick); return; }
+      s.raf = 0;
+      g.clearRect(0, 0, W, H);
+      this.land();
+    };
+    s.raf = requestAnimationFrame(tick);
+  },
+  quake() {
+    const L = this.layer;
+    if (!L) return;
+    L.classList.remove('is-quake'); void L.offsetWidth; L.classList.add('is-quake');
+  },
+  flash(L) {
+    const f = L.querySelector('.cg-flash');
+    f.classList.remove('is-on'); void f.offsetWidth; f.classList.add('is-on');
+  },
+  land() {
+    const s = this.show;
+    s.L.style.setProperty('--cg-glow', this.glow(CARD_TIER_ORDER[s.best]));
+    this.flash(s.L);
+    s.timers.push(setTimeout(() => { s.at = 0; this.showCard(); }, 240));
+  },
+  showCard() {
+    const s = this.show;
+    s.step = 'reveal';
+    const c = s.cards[s.order[s.at]], x = CardCodes.split(c.code), hi = this.rankOf(c.tier) >= 2;
+    const rv = s.L.querySelector('.cg-reveal');
+    rv.hidden = false;
+    rv.className = `cg-reveal t-${c.tier}${hi ? ' is-hi is-dark' : ''}`;
+    rv.style.setProperty('--cg-glow', this.glow(c.tier));
+    rv.innerHTML = `<div class="cg-rays" aria-hidden="true"></div>
+      <div class="cg-rv-card">
+        ${hi ? '<i class="cg-pillar" aria-hidden="true"></i><i class="cg-halo" aria-hidden="true"></i>' : ''}
+        ${c.isNew ? '' : '<i class="cg-stack is-2" aria-hidden="true"></i><i class="cg-stack" aria-hidden="true"></i>'}
+        ${this.cardHtml(x.pack, x.no, { big: true })}
+      </div>
+      <div class="cg-rv-info">
+        <span class="cg-rv-badge">${CARD_TIERS[c.tier].name}</span>
+        <span class="cg-rv-stars" aria-label="${CARD_TIERS[c.tier].stars || 5} 顆星">${'★'.repeat(CARD_TIERS[c.tier].stars || 5)}</span>
+        <strong class="cg-rv-name">${escapeHtml(this.cardName(x.pack, x.no))}</strong>
+        ${c.isNew ? '<span class="cg-rv-new">NEW 第一次拿到</span>' : `<span class="cg-rv-dup">重複 · 現在有 ${this.count(c.code)} 張</span>`}
+      </div>
+      <p class="cg-rv-hint">${s.cards.length > 1 ? `${s.at + 1} / ${s.cards.length} · ` : ''}點一下或按空白鍵繼續</p>`;
+    this.hydrate(rv);
+    s.lit = !hi;
+    if (hi) s.timers.push(setTimeout(() => this.light(), 350));
+  },
+  light() {
+    const s = this.show;
+    if (!s || s.lit) return;
+    s.lit = true;
+    const rv = s.L.querySelector('.cg-reveal'), c = s.cards[s.order[s.at]];
+    rv.classList.remove('is-dark');
+    this.quake();
+    const sl = document.createElement('i'); sl.className = 'cg-slash'; sl.setAttribute('aria-hidden', 'true');
+    rv.appendChild(sl); setTimeout(() => sl.remove(), 400);
+    if (this.rankOf(c.tier) >= 3) {
+      const ring = document.createElement('i'); ring.className = 'cg-ring-fx'; ring.setAttribute('aria-hidden', 'true');
+      rv.querySelector('.cg-rv-card').appendChild(ring); setTimeout(() => ring.remove(), 720);
+    }
+  },
+  nextCard() {
+    const s = this.show;
+    if (!s || s.step !== 'reveal') return;
+    if (!s.lit) { this.stopShow(); this.light(); return; }     // 剪影的時候點 = 馬上揭曉
+    s.at++;
+    if (s.at < s.cards.length) this.showCard(); else this.endShow();
+  },
+  /* 跳過或演完:結算總覽 */
+  endShow() {
+    const s = this.show;
+    if (!s || s.step === 'summary') return;
+    this.stopShow();
+    s.step = 'summary';
+    const L = s.L;
+    const p = L.querySelector('.cg-show-pack'); if (p) p.remove();
+    const cv = L.querySelector('.cg-sky'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+    L.style.setProperty('--cg-glow', this.glow(CARD_TIER_ORDER[s.best]));
+    L.querySelector('.cg-reveal').hidden = true;
+    L.querySelector('.cg-skip').hidden = true;
+    L.querySelector('.cg-summary').hidden = false;
+    const ok = L.querySelector('.cg-result-foot .btn-accent');
+    if (ok) ok.focus();
+  },
+  viewResult(i) {
+    const c = this.result && this.result.cards[i];
+    if (c) this.view3d(c.code, { back: true });
+  },
+  again() {
+    const n = this.result ? this.result.cards.length : 1;
+    this.closeLayer();
+    this.draw(n);
   },
 
   /* ----- 圖鑑 ----- */
@@ -621,7 +874,7 @@ const CardGame = {
   closeViewer() {
     const sub = this.layer && this.layer.querySelector('.cg-sub');
     this.viewing = null;
-    if (sub) { sub.remove(); const b = this.layer.querySelector('.cg-flip.is-open'); if (b) b.focus(); return; }
+    if (sub) { sub.remove(); const b = this.layer.querySelector('.cg-res'); if (b) b.focus(); return; }
     this.closeLayer();
   },
 
@@ -637,12 +890,23 @@ const CardGame = {
     if (!this._esc) {
       this._esc = e => {
         if (e.key !== 'Escape' || !this.layer) return;
-        if (this.viewing) this.closeViewer(); else this.closeLayer();
+        if (this.viewing) this.closeViewer();
+        else if (this.show && this.show.step !== 'summary') this.endShow();
+        else this.closeLayer();
       };
       document.addEventListener('keydown', this._esc);
+      /* 抽卡演出:空白鍵或 Enter 看下一張 */
+      document.addEventListener('keydown', e => {
+        const s = this.show;
+        if (!s || !this.layer || this.viewing || s.step !== 'reveal' || (e.key !== ' ' && e.key !== 'Enter')) return;
+        e.preventDefault();
+        this.nextCard();
+      });
     }
   },
   closeLayer(quiet) {
+    this.stopShow();
+    this.show = null;
     if (this.layer) { this.layer.remove(); this.layer = null; }
     this.viewing = null;
     if (!quiet) {
