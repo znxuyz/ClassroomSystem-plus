@@ -421,7 +421,7 @@ const ArcUI = {
   openModal(kind, html, wide) {
     const m = this.$('arcModal');
     m.hidden = false;
-    m.className = 'arc-modal' + (wide ? ' is-wide' : '');
+    m.className = 'arc-modal' + (wide ? ' is-wide' : '') + (kind === 'relic' ? ' is-relic-pick' : '');
     m.innerHTML = `<div class="arc-panel">${html}</div>`;
     this._modal = kind;
     ArcGame.sel = [];
@@ -479,7 +479,7 @@ const ArcUI = {
         <button class="arc-btn arc-held-btn" onclick="ArcUI.relicHeld()">🎒 我的遺物 ${ArcGame.relics.length} 件</button>
       </div>
       ${ArcGame.canRelicReroll && ArcGame.canRelicReroll() ? `<div class="arc-panel-foot"><button class="arc-btn" onclick="ArcUI.relicReroll()">🔄 再看看(天賦:這一層還能換 ${ArcGame.canRelicReroll()} 次)</button></div>` : ''}
-      <div class="arc-choice-row">
+      <div class="arc-choice-row arc-relic-row">
         ${offers.map(o => `<button class="arc-choice ${this.relicRar(o)}" onclick="ArcUI._relicDone('${o.id}')">${this.relicCard(o)}</button>`).join('')}
       </div>`, true);
     /* 鍵盤焦點照舊落在第一件遺物,不是「我的遺物」按鈕 */

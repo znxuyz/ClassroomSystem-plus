@@ -1270,6 +1270,17 @@ body.arc-open { overflow: hidden; }
 /* 選遺物視窗的標題列:標題旁邊是「我的遺物」 */
 .arc-relic-head { display: flex; align-items: center; justify-content: center; gap: 8px 14px; flex-wrap: wrap; margin-bottom: 14px; }
 .arc-relic-head .arc-panel-title { margin-bottom: 0; }
+/* 選遺物(3.11.1):電腦上一排最多四張,多的往下一排(每排四張)。
+   每張至少 150px,螢幕放不下四張時才自動變三張、兩張;視窗放寬到 1040px,四張排一排也不會擠 */
+.arc-modal.is-relic-pick .arc-panel { width: min(1040px, 100%); }
+.arc-relic-row { gap: 12px; grid-template-columns: repeat(auto-fit, minmax(max(150px, (100% - 36px) / 4), 1fr)); }
+.arc-relic-row .arc-choice { min-width: 0; }
+/* 手機:卡片和圖示縮小,一排兩張,不會一張一張排很長 */
+@media (max-width: 560px) {
+  .arc-relic-row { gap: 8px; grid-template-columns: repeat(auto-fit, minmax(max(128px, (100% - 24px) / 4), 1fr)); }
+  .arc-relic-row .arc-choice { padding: 12px 8px; }
+  .arc-relic-row .arc-relic-big.is-lg { width: 76px; height: 76px; font-size: 38px; }
+}
 .arc-held-btn { flex: none; }
 /* 持有遺物清單:一件一列,左邊大圖示、右邊名字與效果 */
 .arc-held-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; text-align: left; }

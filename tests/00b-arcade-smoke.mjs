@@ -251,6 +251,10 @@ const res = await run(`(async () => {
     ArcUI._relicOffers = ARC_RELICS.slice(0, 3).map(d => ({ id: d.id, lv: 1 }));
     ArcUI.relicPick();
     if ((seen.match(/arc-choice is-rar rar-/g) || []).length !== 3) R.face.miss.push('選遺物畫面沒有稀有度外觀');
+    /* 3.11.1:第四件遺物不能掉到下一排 —— 選遺物要用一排四張的格子 */
+    ArcUI._relicOffers = ARC_RELICS.slice(0, 4).map(d => ({ id: d.id, lv: 1 }));
+    ArcUI.relicPick();
+    if (!/arc-choice-row arc-relic-row/.test(seen)) R.face.miss.push('選遺物畫面沒有用一排四張的格子');
     ArcUI._relicOffers = null; ArcUI.openModal = om;
   } catch (e) { R.face.miss.push('例外:' + e.message); note('卡面與遺物卡', e); }
 
