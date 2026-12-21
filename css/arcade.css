@@ -1903,6 +1903,9 @@ body.arc-open { overflow: hidden; }
 .arc-board-row.p1 .arc-board-place, .arc-board-row.p2 .arc-board-place, .arc-board-row.p3 .arc-board-place { color: var(--arc-gold); font-weight: 700; }
 .arc-board-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .arc-board-name small { margin-left: 4px; font-size: 11px; color: var(--arc-gold); }
+/* 全校排行榜:名字前面的班級(3.14.0) */
+.arc-board-name small.arc-board-cls { margin: 0 6px 0 0; padding: 1px 6px; border: 1px solid var(--arc-line);
+  border-radius: 999px; color: var(--arc-muted); font-size: 11px; vertical-align: 1px; }
 .arc-board-v { font-size: 16px; font-variant-numeric: tabular-nums; }
 .arc-board-v small { margin-left: 2px; font-size: 11px; font-weight: 400; color: var(--arc-muted); }
 .arc-board-gap { text-align: center; color: var(--arc-muted); line-height: 1; }
