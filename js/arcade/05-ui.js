@@ -722,6 +722,7 @@ const ArcUI = {
   togglePause() {
     const G = ArcGame;
     if (this._modal === 'relic-held') { this.relicPick(); return; }  /* Esc = 回去選遺物 */
+    if (this._modal === 'result') { ArcSettle.skip(); return; }      /* Esc = 跳過結算動畫 */
     if (this._modal && !['pause', 'settings', 'recipes', 'settle', 'controls'].includes(this._modal)) return;
     if (this._modal === 'settings' || this._modal === 'settle') { this.pauseMenu(); return; }
     if (this._modal === 'controls') { this.settings(); return; }
@@ -905,33 +906,9 @@ const ArcUI = {
   /* ---------- 結算 ----------
      通關:遺物換成星塵,前往下一層;失敗(第二次倒下 / 離開並結算):照打完的房間數給部分星塵,
      這一層從頭開始,回大廳可以換流派(3.14.0) */
+  /* 結算:3.18.0 起是路線動畫 + 數據牆 + 評價章(js/arcade/05d-settle.js) */
   floorResult(run, res, back) {
-    const mm = Math.floor((run.secs || 0) / 60), ss = String((run.secs || 0) % 60).padStart(2, '0');
-    const ok = run.cleared;
-    const g = ArcGame.opt.guardian ? '<small>(守護神獸 ×1.2)</small>' : '';
-    this.openModal('result', `
-      <div class="arc-panel-title">${ok ? `第 ${run.floor} 層通關!` : run.quit ? `第 ${run.floor} 層 · 已結算` : '守護神獸力竭了 · 結算'}</div>
-      <div class="arc-panel-sub">${ok
-        ? '這一層的遺物化成了星塵。下一層重新收集,也可以換流派。'
-        : back ? '別擔心,會從這一層的<strong>存檔點(第 5 間打完)</strong>重新開始。'
-        : `下次會從第 ${run.floor} 層的<strong>第 1 間</strong>重新開始。回到大廳就能換流派。`}</div>
-      <div class="arc-stats">
-        <div><strong>${run.floor}</strong><span>樓層</span></div>
-        <div><strong>${ok ? 10 : run.wavesDone || 0}</strong><span>打完的房間</span></div>
-        <div><strong>${run.kills}</strong><span>擊敗</span></div>
-        <div><strong>${run.relics || 0}</strong><span>遺物</span></div>
-        <div><strong>${mm}:${ss}</strong><span>時間</span></div>
-      </div>
-      <div class="arc-dust">✦ 獲得 <strong>${res.dust}</strong> 星塵${g}
-        ${ok && res.relicDust ? `<small>(其中遺物換來 ${res.relicDust})</small>` : ''}</div>
-      ${res.ticket ? '<div class="arc-ach is-new"><span>🎟️</span><b>得到一張流派解鎖券!</b><small>回大廳就能開啟新的流派</small></div>' : ''}
-      ${res.got.length ? `<div class="arc-ach-got">${res.got.map(a =>
-        `<div class="arc-ach is-new"><span>${a.icon}</span><b>解鎖成就:${escapeHtml(a.name)}</b><small>+${a.dust} 星塵 · 到左邊的「成就」看全部</small></div>`).join('')}</div>` : ''}
-      <div class="arc-panel-foot">
-        <button class="arc-btn" onclick="ArcLobby.exit()">回遊戲大廳</button>
-        ${ok ? `<button class="arc-btn is-main" onclick="ArcGame.nextFloor()">前往第 ${run.floor + 1} 層</button>`
-             : `<button class="arc-btn is-main" onclick="ArcLobby.again()">重新開始第 ${run.floor} 層</button>`}
-      </div>`);
+    return ArcSettle.show(run, res, back);
   },
 
   /* ---------- 開場動畫 ----------

@@ -290,5 +290,5 @@ const ArcAudio = (() => {
 
   install();
 
-  return { setOn, toggle, setVol, test, tabHtml, pauseBtnHtml, on, unlock, _music: () => want, _install: install };
+  return { setOn, toggle, setVol, test, tabHtml, pauseBtnHtml, on, unlock, sfx, _music: () => want, _install: install };
 })();
