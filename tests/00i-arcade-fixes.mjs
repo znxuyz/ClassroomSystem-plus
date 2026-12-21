@@ -5,7 +5,7 @@
      · 暫停「離開並結算」:結算後存檔清掉(這一層從頭開始、可以換流派),一間都沒打完不給星塵
      · 方向鍵用 e.code:注音輸入法開著時放開(e.key = 'Process')也放得掉;柱子靠牆不會把人推出牆外
      · 兌換結算了、明細還沒寫上來:照樣算已經開啟 / 已扣點,改名卡馬上算進剩幾張
-     · 全校排行榜:老師端整理的別班列(遮名)和同班的列排在一起
+     · 全校排行榜:老師端整理的別班列(3.14.1 起放全名)和同班的列排在一起
 
      node tests/00i-arcade-fixes.mjs */
 import { report } from './lib.mjs';
@@ -200,7 +200,7 @@ const res = await run(`(async () => {
 
   /* ── 全校排行榜 ── */
   try {
-    out.mask = [ArcBoardPub.mask('王小明'), ArcBoardPub.mask('陳一'), ArcBoardPub.mask('歐陽小華'), ArcBoardPub.mask('')];
+    out.mask = [ArcBoardPub.shown(' 王小明 '), ArcBoardPub.shown('歐陽小華'), ArcBoardPub.shown('')];
     const rows = ArcBoardPub.rowsOf({ id: 'C2', className: '602' },
       [{ studentId: 'x1', total: 9, clean: 2, sch: { rune: { f: 5, h: 120 } } }, { studentId: 'ghost', total: 3 }, { studentId: 'x2', total: 0, clean: 0, sch: {} }],
       { className: '602', students: [{ id: 'x1', name: '林大同' }, { id: 'x2', name: '吳小美' }] });
@@ -246,10 +246,10 @@ ok('放開 Shift 會清掉方向鍵', r.shiftClears === true);
 ok('結算了、明細還沒寫上來:遊戲算已開啟、點數照樣扣掉', r.ownedWhileStale === true && r.costWhileStale === 50, JSON.stringify({ o: r.ownedWhileStale, c: r.costWhileStale }));
 ok('改名卡結算了就先算進剩幾張(視窗馬上跳)', r.renameWhileStale === 1, r.renameWhileStale);
 ok('明細寫上來之後不重複算', r.ownedAfter === true && r.costAfter === 0 && r.renameAfter === 1, JSON.stringify({ o: r.ownedAfter, c: r.costAfter, n: r.renameAfter }));
-ok('別班名字遮掉中間', JSON.stringify(r.mask) === JSON.stringify(['王○明', '陳○', '歐○○華', '']), JSON.stringify(r.mask));
-ok('老師端整理:只放名冊上的人、沒有成績的不放、不帶 uid', r.rows.length === 1 && r.rows[0].n === '林○同' && r.rows[0].cn === '602'
+ok('別班名字顯示全名(3.14.1)', JSON.stringify(r.mask) === JSON.stringify(['王小明', '歐陽小華', '']), JSON.stringify(r.mask));
+ok('老師端整理:只放名冊上的人、沒有成績的不放、不帶 uid', r.rows.length === 1 && r.rows[0].n === '林大同' && r.rows[0].cn === '602'
   && !('uid' in r.rows[0]) && r.rows[0].sch.rune.f === 5, JSON.stringify(r.rows));
-ok('排行榜把別班和同班排在一起,前面有班級', JSON.stringify(r.board[0]) === JSON.stringify(['林○同', '602', 9])
+ok('排行榜把別班和同班排在一起,前面有班級', JSON.stringify(r.board[0]) === JSON.stringify(['林大同', '602', 9])
   && r.board.some(x => x[0] === '小華' && x[1] === '601'), JSON.stringify(r.board));
 ok('排行榜畫面有班級小標籤', r.boardHtml === true);
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 3).join(' | '));

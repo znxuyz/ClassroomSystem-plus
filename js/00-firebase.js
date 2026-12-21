@@ -639,7 +639,7 @@ const Cloud = {
   },
 
   /* 地下城的全校排行榜(3.14.0):老師端把所有班的 arcadeBoard 合起來,寫進每一班的 arcadeStats/board。
-     別班的名字只放「遮一個字」的樣子(ArcBoardPub.mask),同班的名字學生端用自己班的名冊對回來 */
+     別班放全名(3.14.1,使用者 12/21 決定),同班的名字學生端用自己班的名冊對回來 */
   async saveArcadeSchoolBoard(classId, rows) {
     await this.db.collection('classes').doc(classId).collection('arcadeStats').doc('board')
       .set({ at: Date.now(), rows });

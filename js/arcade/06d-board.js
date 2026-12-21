@@ -5,7 +5,7 @@
    · 全校各班一起排(3.14.0,使用者 12/21:「所有班級互通,學生比較有動力」):
        同班:classes/{班}/arcadeBoard/{uid}(即時,30 秒重讀),名字用這一班的公開名冊對回來;
        別班:classes/{班}/arcadeStats/board(老師端 ArcBoardPub 每 15 分鐘整理,js/feature-arc-stats.js),
-       只有班級名稱 + 遮掉中間的名字(王○明)。
+       班級名稱 + 全名(3.14.1,使用者 12/21 決定;3.14.0 時遮一個字)。
    · 學生模擬、單機:沒有全班的資料,只列自己。
    視窗沿用圖鑑的外框(.arc-home-modal / .arc-home-prep.is-dex),redraw() 的換法一樣。
 ============================================ */
@@ -143,7 +143,7 @@ Object.assign(ArcLobby, {
       : this._boardLoading && !this._boardRows ? '正在讀取…'
       : this._boardFailed ? '排行榜暫時讀不到,等一下再打開看看。'
       : !this._schoolBoard ? '全校各班一起排;別班的成績老師開著系統時每 15 分鐘整理一次,現在還沒整理好,先列同班。'
-      : '全校各班一起排。別班同學只顯示班級和遮住一個字的名字;同班的成績即時更新,別班每 15 分鐘更新一次。';
+      : '全校各班一起排。同班的成績即時更新,別班每 15 分鐘更新一次。';
     return `<div class="arc-home-modal" data-kind="board" onclick="if (event.target === this) ArcLobby.closeBoard()">
       <section class="arc-home-prep is-dex is-board" role="dialog" aria-modal="true" aria-label="排行榜">
         <div class="arc-home-prep-head">
