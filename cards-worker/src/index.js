@@ -14,6 +14,7 @@
      卡牌商店（src/market.js）：POST /v1/buyback、/v1/sale、/v1/sale/cancel、/v1/sale/buy、
        /v1/trade、/v1/trade/cancel、/v1/trade/accept；GET /v1/market?kind=sale|trade
      GET  /v1/pack/Y1-01?classId=…     卡包的卡名（隱藏卡的名字要先擁有才給）
+     地下城全校排行榜（src/arcade.js）：POST /v1/arcade/board 送自己的成績、GET /v1/arcade/board?classId=… 看全校
      GET  /v1/art/Y1-01/027[b]?classId=…&v=…   卡圖（第二型態與隱藏卡要先擁有）
 
    卡圖與卡包資料放在 R2（binding ART）：
@@ -27,6 +28,7 @@ import { pullMany, cryptoRng } from './gacha.js';
 import { HttpError, int, checkClassId, login, whoInClass, firestoreSide, cardCfg, ledgerSide, balanceOf,
   packsNow, rememberName } from './core.js';
 import * as market from './market.js';
+import { postBoard, getBoard } from './arcade.js';
 
 function cors(req, env) {
   const origin = req.headers.get('origin');
@@ -278,6 +280,8 @@ export default {
       else if (req.method === 'POST' && path === '/v1/teacher/revoke') out = await market.teacherRevoke(req, env);
       else if (req.method === 'GET' && path === '/v1/market') out = await market.browse(req, env, ctx);
       else if (req.method === 'POST' && Object.hasOwn(MARKET, path)) out = await MARKET[path](req, env, ctx);
+      else if (req.method === 'GET' && path === '/v1/arcade/board') out = await getBoard(req, env);
+      else if (req.method === 'POST' && path === '/v1/arcade/board') out = await postBoard(req, env);
       else if (req.method === 'GET' && (m = /^\/v1\/art\/(Y[1-2]-(?:0[1-9]|1[0-2]))\/(\d{3}|X)(b?)$/.exec(path)))
         return await art(req, env, ctx, m, h);
       else if (req.method === 'GET' && (m = /^\/v1\/pack\/(Y[1-2]-(?:0[1-9]|1[0-2]))$/.exec(path)))

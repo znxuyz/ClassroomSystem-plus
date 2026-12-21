@@ -448,18 +448,6 @@ s = await req('DELETE', '/classes/C1/arcadeStats/pub', 'kid0');
 ok('學生刪不了流派數據合計', s === DENY, 'HTTP ' + s);
 ok('導師刪得了流派數據合計', await req('DELETE', '/classes/C1/arcadeStats/pub', 'teacher') === ALLOW);
 
-// ── 全校排行榜(3.14.0):導師寫 board(只有 at、rows),同班讀得到,學生寫不進 ──
-const sboard = (extra = {}) => doc(Object.assign({ at: 1, rows: [{ c: 'C1', cn: '601', s: 's0', n: '王○明', total: 3, clean: 2, sch: {} }] }, extra));
-s = await req('PATCH', '/classes/C1/arcadeStats/board', 'teacher', sboard());
-ok('導師寫得進全校排行榜', s === ALLOW, 'HTTP ' + s);
-s = await req('PATCH', '/classes/C1/arcadeStats/board', 'kid0', sboard());
-ok('**學生寫不進全校排行榜**', s === DENY, 'HTTP ' + s);
-s = await req('PATCH', '/classes/C1/arcadeStats/board', 'teacher', sboard({ emails: ['x@y'] }));
-ok('全校排行榜不能多放別的欄位', s === DENY, 'HTTP ' + s);
-s = await req('GET', '/classes/C1/arcadeStats/board', 'kid1');
-ok('同班同學讀得到全校排行榜', s === ALLOW, 'HTTP ' + s);
-s = await req('GET', '/classes/C1/arcadeStats/board', 'stranger');
-ok('**外人讀不到全校排行榜**', s === DENY, 'HTTP ' + s);
 
 stop();
 cleanLog();

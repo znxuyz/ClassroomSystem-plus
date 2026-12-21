@@ -200,7 +200,6 @@ const Session = {
     BlockWork.start();           // 積木冒險:收作品、判一次、發分
     CardSync.start();            // 卡牌收藏:把伺服器上的加扣點入帳
     if (typeof ArcStatsPub !== 'undefined') ArcStatsPub.start();   // 地下城流派數據:學生大廳看的全校合計
-    if (typeof ArcBoardPub !== 'undefined') ArcBoardPub.start();   // 地下城排行榜:全校各班合在一起
     BlockTasks.reset();
     BlockTasks.publish().catch(e => console.warn('[積木] 題目發布失敗:', e.message));
     watchPetChoices();

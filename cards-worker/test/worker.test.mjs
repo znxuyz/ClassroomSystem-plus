@@ -620,3 +620,41 @@ test('撤銷：卡與點數退回去、不能撤兩次、卡不在對方手上�
   assert.equal((await ownedRow(CK, 's1', 'Y1-01-023')).count, 0);
   assert.equal((await ownedRow(CK2, 's9', 'Y1-01-023')).count, 1);
 });
+
+/* ---------- 地下城全校排行榜(網站 3.16.0) ---------- */
+test('全校排行榜:各班都看得到,名字和班級由伺服器從名冊查', async () => {
+  resetFs();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  const far = await token('far-uid', 'far@school.tw');
+  let r = await call('POST', '/v1/arcade/board', kid,
+    { classId: 'c601', total: 12, clean: 30, sch: { rune: { f: 12, h: 500 }, fake: { f: 9 } }, name: '冒名的人' });
+  assert.equal(r.status, 200);
+  r = await call('POST', '/v1/arcade/board', far, { classId: 'c602', total: 3, clean: 1, sch: { tarot: { f: 3, h: 80 } } });
+  assert.equal(r.status, 200);
+  r = await call('GET', '/v1/arcade/board?classId=c602', far);
+  assert.equal(r.status, 200);
+  const ming = r.body.rows.find(x => x.k === 'c601:s1');
+  assert.equal(ming.n, '小明');            // 送來的「冒名的人」不算
+  assert.equal(ming.cn, '601');
+  assert.equal(ming.me, false);
+  assert.deepEqual(ming.sch, { rune: { f: 12, h: 500 } });   // 不認得的流派丟掉
+  assert.equal(r.body.rows.find(x => x.k === 'c602:s9').me, true);
+  assert.ok(!JSON.stringify(r.body).includes(PROJECT));     // 不外流 Firebase 專案名
+  /* 再送一次是更新,不是多一列 */
+  await call('POST', '/v1/arcade/board', kid, { classId: 'c601', total: 13, clean: 31, sch: {} });
+  r = await call('GET', '/v1/arcade/board?classId=c601', kid);
+  assert.equal(r.body.rows.filter(x => x.k === 'c601:s1').length, 1);
+  assert.equal(r.body.rows.find(x => x.k === 'c601:s1').total, 13);
+});
+
+test('全校排行榜:不在名單上、沒登入、數字不合理都擋', async () => {
+  resetFs();
+  let r = await call('GET', '/v1/arcade/board?classId=c601', await token('x', 'stranger@school.tw'));
+  assert.equal(r.status, 403);
+  r = await call('POST', '/v1/arcade/board', null, { classId: 'c601', total: 1 });
+  assert.equal(r.status, 401);
+  r = await call('POST', '/v1/arcade/board', await token('kid-uid', 'kid@school.tw'), { classId: 'c601', total: 999999 });
+  assert.equal(r.status, 400);
+  r = await call('POST', '/v1/arcade/board', await token('kid-uid', 'kid@school.tw'), { classId: 'c602', total: 1 });
+  assert.equal(r.status, 403);            // 寫不進別班
+});

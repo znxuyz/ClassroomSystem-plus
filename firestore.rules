@@ -173,7 +173,6 @@ service cloud.firestore {
          寫的時候學號必須是名冊索引裡自己的那一個,不能掛同學的名字上榜。
          存檔本體(arcade/)還是只有本人和導師讀得到。 */
       // 地下城流派數據的全校合計(只有合計的數字):導師寫,同班學生讀
-      // board(3.14.0):全校排行榜,導師把自己所有班的 arcadeBoard 合起來寫進來(班級名稱 + 學生名字,沒有信箱或 uid)
       match /arcadeStats/{doc} {
         function isClassTeacher() {
           return signedIn()
@@ -187,12 +186,9 @@ service cloud.firestore {
         }
         allow read: if isClassTeacher() || inThisClass();
         allow create, update: if isClassTeacher()
-                              && ((doc == 'pub'
-                                   && request.resource.data.keys().hasOnly(['ep', 'at', 'total', 'minN', 's'])
-                                   && request.resource.data.s is map)
-                                  || (doc == 'board'
-                                   && request.resource.data.keys().hasOnly(['at', 'rows'])
-                                   && request.resource.data.rows is list));
+                              && doc == 'pub'
+                              && request.resource.data.keys().hasOnly(['ep', 'at', 'total', 'minN', 's'])
+                              && request.resource.data.s is map;
         allow delete: if isClassTeacher();
       }
 

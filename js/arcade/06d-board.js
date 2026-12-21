@@ -2,10 +2,10 @@
    遊戲大廳 → 排行榜(圖鑑鈕上面那一顆,12/18)
    四個榜:流派通過層數(分流派)、總通過層數、無傷通過波數、單次最高傷害(分流派)。
    · 單次最高傷害一定分流派排 —— 塔羅一下打很多段,放在一起比其他派永遠上不了榜。
-   · 全校各班一起排(3.14.0,使用者 12/21:「所有班級互通,學生比較有動力」):
-       同班:classes/{班}/arcadeBoard/{uid}(即時,30 秒重讀),名字用這一班的公開名冊對回來;
-       別班:classes/{班}/arcadeStats/board(老師端 ArcBoardPub 每 15 分鐘整理,js/feature-arc-stats.js),
-       班級名稱 + 全名(3.14.1,使用者 12/21 決定;3.14.0 時遮一個字)。
+   · 全校各班一起排(3.14.0 起;3.16.0 改由卡牌收藏的伺服器整理,使用者 12/21:「不要老師開著才更新」):
+       主要來源:伺服器 GET /v1/arcade/board(cards-worker/src/arcade.js),全校每一列 { k 班級:學號, n 名字, cn 班級, … },
+       名字和班級是伺服器從名冊查的,學生冒用不了。自己的成績用 ArcBoardApi.send 送上去(存檔時、打開排行榜時)。
+       補位:同班的 classes/{班}/arcadeBoard/{uid}(還沒送過伺服器的同學也看得到);伺服器連不上時就只剩同班。
    · 學生模擬、單機:沒有全班的資料,只列自己。
    視窗沿用圖鑑的外框(.arc-home-modal / .arc-home-prep.is-dex),redraw() 的換法一樣。
 ============================================ */
@@ -13,7 +13,7 @@ Object.assign(ArcLobby, {
   board: null,            // 排行榜開著的話是哪一頁:school / total / clean / hit
   boardSchool: null,      // 流派通過層數、單次最高傷害看哪一派
   _boardRows: null,
-  _schoolBoard: null,     // 別班的列(arcadeStats/board)
+  _serverBoard: null,     // 伺服器的全校名單(null = 沒讀到,只列同班)
   _boardAt: 0,
   _boardKey: null,
   _boardLoading: false,
@@ -57,12 +57,14 @@ Object.assign(ArcLobby, {
     if (!force && this._boardKey === cid && Date.now() - this._boardAt < 30000) return;
     this._boardLoading = true; this._boardFailed = false;
     try {
-      const [rows, sb] = await Promise.all([
-        Cloud.listArcadeBoard(cid),
-        Cloud.loadArcadeSchoolBoard ? Cloud.loadArcadeSchoolBoard(cid).catch(() => null) : null
-      ]);
-      this._boardRows = rows;
-      this._schoolBoard = sb;
+      const server = ArcBoardApi.on() ? (async () => {
+        await ArcBoardApi.send(ArcStats.boardOf(ArcMeta.data), cid).catch(() => {});   // 自己先上榜
+        return ArcBoardApi.list(cid);
+      })().catch(e => { console.warn('[遊戲大廳] 全校排行榜讀不到,先列同班', e.code || e.message); return null; }) : null;
+      const [rows, sv] = await Promise.all([Cloud.listArcadeBoard(cid).catch(() => null), server]);
+      if (!rows && !sv) throw new Error('排行榜讀不到');
+      this._boardRows = rows || [];
+      this._serverBoard = sv && Array.isArray(sv.rows) ? sv.rows : null;
       this._boardKey = cid; this._boardAt = Date.now();
     } catch (e) {
       console.warn('[遊戲大廳] 排行榜讀不到', e.code || e.message);
@@ -78,30 +80,41 @@ Object.assign(ArcLobby, {
     return out;
   },
 
+  /* 每一列的 studentId 一律是「班級id:學號」,全校才不會撞號 */
   boardList() {
     const me = StudentApp.classInfo && StudentApp.classInfo.studentId;
     const mine = ArcStats.boardOf(ArcMeta.data);
-    const cid = this.boardClass(), cloud = !!cid;
-    let rows = cloud ? (this._boardRows || []).filter(r => r && r.studentId !== me) : [];
-    /* 自己那一列用這台電腦上最新的數字(雲端那一份可能還沒寫上去) */
-    if (mine) rows = rows.concat([Object.assign({ studentId: me || '_me' }, mine)]);
-    const names = cloud ? this.boardNames() : null;
-    if (names && me && !names[me]) names[me] = (StudentApp.student && StudentApp.student.name) || '我';
-    /* 別班:老師端整理好的那一份,學號前面加班級代號才不會和同班撞號 */
-    const cls = {};
-    const sb = cloud && this._schoolBoard && Array.isArray(this._schoolBoard.rows) ? this._schoolBoard.rows : [];
-    sb.forEach(r => {
-      if (!r || !r.c) return;
-      if (r.c === cid) { cls._mine = r.cn || cls._mine; return; }
-      const key = r.c + ':' + r.s;
+    const cid = this.boardClass();
+    if (!cid) {
+      const list = ArcStats.rank(mine ? [Object.assign({ studentId: '_me' }, mine)] : [], this.board === 'school' ? 'floor' : this.board,
+        this.curBoardSchool(), { _me: '我' });
+      return { list, me: '_me' };
+    }
+    const myKey = cid + ':' + (me || '_me');
+    const myCls = (StudentApp.classInfo && StudentApp.classInfo.className) || '';
+    const rows = [], names = {}, cls = {};
+    const add = (key, r, n, c) => {
+      if (key === myKey || names[key] != null) return;
       rows.push({ studentId: key, total: r.total || 0, clean: r.clean || 0, sch: r.sch || {} });
-      names[key] = r.n || '○';
-      cls[key] = r.cn || '';
+      names[key] = n; cls[key] = c;
+    };
+    /* 伺服器的全校名單 */
+    (this._serverBoard || []).forEach(r => { if (r && r.k && !r.me) add(r.k, r, r.n || '同學', r.cn || ''); });
+    /* 同班還沒送過伺服器的同學(名字用同班名冊) */
+    const roster = this.boardNames();
+    (this._boardRows || []).forEach(r => {
+      if (r && r.studentId && roster[r.studentId]) add(cid + ':' + r.studentId, r, roster[r.studentId], myCls);
     });
+    /* 自己那一列用這台電腦上最新的數字 */
+    if (mine) {
+      rows.push(Object.assign({ studentId: myKey }, mine));
+      names[myKey] = (StudentApp.student && StudentApp.student.name) || roster[me] || '我';
+      cls[myKey] = myCls;
+    }
     const k = this.board, sch = this.curBoardSchool();
-    const list = ArcStats.rank(rows, k === 'school' ? 'floor' : k, sch, names || { [me || '_me']: '我' });
-    list.forEach(r => { r.cls = cls[r.studentId] != null ? cls[r.studentId] : (sb.length ? cls._mine || '' : ''); });
-    return { list, me: me || '_me' };
+    const list = ArcStats.rank(rows, k === 'school' ? 'floor' : k, sch, names);
+    list.forEach(r => { r.cls = this._serverBoard ? cls[r.studentId] || '' : ''; });
+    return { list, me: myKey };
   },
 
   boardKeyStr() { return 'board-' + this.board + (this.board === 'school' || this.board === 'hit' ? '-' + this.curBoardSchool() : ''); },
@@ -142,8 +155,8 @@ Object.assign(ArcLobby, {
     const note = !cloud ? '這裡沒有全班的資料,只看得到你自己的。'
       : this._boardLoading && !this._boardRows ? '正在讀取…'
       : this._boardFailed ? '排行榜暫時讀不到,等一下再打開看看。'
-      : !this._schoolBoard ? '全校各班一起排;別班的成績老師開著系統時每 15 分鐘整理一次,現在還沒整理好,先列同班。'
-      : '全校各班一起排。同班的成績即時更新,別班每 15 分鐘更新一次。';
+      : !this._serverBoard ? '全校排行榜暫時連不上,先列同班同學。'
+      : '全校各班一起排,打完一層、打開排行榜都會更新。';
     return `<div class="arc-home-modal" data-kind="board" onclick="if (event.target === this) ArcLobby.closeBoard()">
       <section class="arc-home-prep is-dex is-board" role="dialog" aria-modal="true" aria-label="排行榜">
         <div class="arc-home-prep-head">
@@ -163,3 +176,23 @@ Object.assign(ArcLobby, {
     </div>`;
   }
 });
+
+/* ---------- 跟卡牌收藏的伺服器講話(全校排行榜,3.16.0) ----------
+   用 CardApi(09-cards.js)的登入與網址;伺服器還沒部署(CARDS_API 空的)、學生模擬時不送。
+   同樣的成績不重送(記在這台裝置上,換班、換帳號分開記)。 */
+const ArcBoardApi = {
+  LS: 'arcBoardSent',
+  on() { return typeof CardApi !== 'undefined' && !!CardApi.base() && !StudentApp.preview && typeof fetch === 'function'; },
+  key(cid) { return this.LS + ':' + cid + ':' + (((typeof Cloud !== 'undefined' && Cloud.uid) || '')); },
+  async send(b, cid) {
+    if (!this.on() || !b || !cid) return false;
+    const sig = JSON.stringify(b);
+    let last = null;
+    try { last = localStorage.getItem(this.key(cid)); } catch (e) { /* 私密瀏覽 */ }
+    if (last === sig) return false;
+    await CardApi.req('/v1/arcade/board', Object.assign({ classId: cid }, b));
+    try { localStorage.setItem(this.key(cid), sig); } catch (e) { /* 存不了下次再送一次也沒關係 */ }
+    return true;
+  },
+  list(cid) { return CardApi.req('/v1/arcade/board?classId=' + encodeURIComponent(cid)); }
+};
