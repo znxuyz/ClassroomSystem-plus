@@ -152,6 +152,9 @@ const ArcMeta = {
     if (!classId || !uid || !sid || typeof Cloud === 'undefined' || !Cloud.saveArcadeBoard
         || typeof ArcStats === 'undefined') return;
     const b = ArcStats.boardOf(this.data);
+    /* 全校排行榜(3.16.0):同一份成績也送到卡牌收藏的伺服器,沒變就不送(ArcBoardApi 自己記) */
+    if (typeof ArcBoardApi !== 'undefined') ArcBoardApi.send(b, classId)
+      .catch(e => console.warn('[遊戲大廳] 全校排行榜送不上去:', e.code || e.message));
     const sig = JSON.stringify(b);
     if (!b || sig === this._boardSig) return;
     this._boardSig = sig;

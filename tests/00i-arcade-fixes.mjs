@@ -5,7 +5,7 @@
      · 暫停「離開並結算」:結算後存檔清掉(這一層從頭開始、可以換流派),一間都沒打完不給星塵
      · 方向鍵用 e.code:注音輸入法開著時放開(e.key = 'Process')也放得掉;柱子靠牆不會把人推出牆外
      · 兌換結算了、明細還沒寫上來:照樣算已經開啟 / 已扣點,改名卡馬上算進剩幾張
-     · 全校排行榜:老師端整理的別班列(3.14.1 起放全名)和同班的列排在一起
+     · 全校排行榜(3.16.0):伺服器的全校名單、同班還沒上傳的同學合在一起;成績不重送
 
      node tests/00i-arcade-fixes.mjs */
 import { report } from './lib.mjs';
@@ -198,25 +198,43 @@ const res = await run(`(async () => {
     out.renameAfter = A.student.renameLeft;
   } catch (e) { note('兌換', e); }
 
-  /* ── 全校排行榜 ── */
+  /* ── 全校排行榜(3.16.0 起由卡牌收藏的伺服器整理) ── */
   try {
-    out.mask = [ArcBoardPub.shown(' 王小明 '), ArcBoardPub.shown('歐陽小華'), ArcBoardPub.shown('')];
-    const rows = ArcBoardPub.rowsOf({ id: 'C2', className: '602' },
-      [{ studentId: 'x1', total: 9, clean: 2, sch: { rune: { f: 5, h: 120 } } }, { studentId: 'ghost', total: 3 }, { studentId: 'x2', total: 0, clean: 0, sch: {} }],
-      { className: '602', students: [{ id: 'x1', name: '林大同' }, { id: 'x2', name: '吳小美' }] });
-    out.rows = rows;
     const L = ArcLobby;
     const A = StudentApp;
-    A.allStudents = [{ id: 's1', name: '小明' }, { id: 's2', name: '小華' }];
+    A.allStudents = [{ id: 's1', name: '小明' }, { id: 's2', name: '小華' }, { id: 's3', name: '小強' }];
+    A.classInfo = { classId: 'C1', studentId: 's1', className: '601' };
     const bc = L.boardClass;
     L.boardClass = () => 'C1';
-    L._boardRows = [{ studentId: 's2', total: 4, clean: 1, sch: {} }];
-    L._schoolBoard = { at: 1, rows: rows.concat([{ c: 'C1', cn: '601', s: 's2', n: '小○', total: 4, clean: 1, sch: {} }]) };
+    /* 伺服器:別班一位、同班小華、自己(me) */
+    L._serverBoard = [
+      { k: 'C2:x1', n: '林大同', cn: '602', total: 9, clean: 2, sch: {} },
+      { k: 'C1:s2', n: '小華', cn: '601', total: 4, clean: 1, sch: {} },
+      { k: 'C1:s1', me: true, n: '小明', cn: '601', total: 1, clean: 0, sch: {} }
+    ];
+    /* 同班 Firestore:小華(重複,不能出現兩次)、小強(還沒送過伺服器) */
+    L._boardRows = [{ studentId: 's2', total: 4, clean: 1, sch: {} }, { studentId: 's3', total: 6, clean: 0, sch: {} }];
     L.board = 'total';
-    const { list } = L.boardList();
+    const { list, me } = L.boardList();
     out.board = list.map(r => [r.name, r.cls, r.v]);
+    out.boardMe = me;
     out.boardHtml = L.boardHtml().includes('arc-board-cls');
-    L.boardClass = bc; L.board = null; L._schoolBoard = null; L._boardRows = null;
+    /* 伺服器連不上:只剩同班,沒有班級標籤 */
+    L._serverBoard = null;
+    out.boardFallback = L.boardList().list.map(r => [r.name, r.cls, r.v]);
+    L.boardClass = bc; L.board = null; L._boardRows = null;
+    /* 送成績:一樣的不重送 */
+    const sent = [];
+    const req0 = CardApi.req, pv = A.preview;
+    A.preview = false;
+    CardApi.req = async (path, body) => { sent.push([path, body && body.total]); return { ok: true }; };
+    try { localStorage.clear(); } catch (e) { /* 假環境 */ }
+    const b1 = { total: 3, clean: 1, sch: {} };
+    out.send1 = await ArcBoardApi.send(b1, 'C1');
+    out.send2 = await ArcBoardApi.send(b1, 'C1');
+    out.send3 = await ArcBoardApi.send({ total: 4, clean: 1, sch: {} }, 'C1');
+    out.sent = sent;
+    CardApi.req = req0; A.preview = pv;
   } catch (e) { note('排行榜', e); }
   return JSON.stringify(out);
 })()`);
@@ -246,12 +264,11 @@ ok('放開 Shift 會清掉方向鍵', r.shiftClears === true);
 ok('結算了、明細還沒寫上來:遊戲算已開啟、點數照樣扣掉', r.ownedWhileStale === true && r.costWhileStale === 50, JSON.stringify({ o: r.ownedWhileStale, c: r.costWhileStale }));
 ok('改名卡結算了就先算進剩幾張(視窗馬上跳)', r.renameWhileStale === 1, r.renameWhileStale);
 ok('明細寫上來之後不重複算', r.ownedAfter === true && r.costAfter === 0 && r.renameAfter === 1, JSON.stringify({ o: r.ownedAfter, c: r.costAfter, n: r.renameAfter }));
-ok('別班名字顯示全名(3.14.1)', JSON.stringify(r.mask) === JSON.stringify(['王小明', '歐陽小華', '']), JSON.stringify(r.mask));
-ok('老師端整理:只放名冊上的人、沒有成績的不放、不帶 uid', r.rows.length === 1 && r.rows[0].n === '林大同' && r.rows[0].cn === '602'
-  && !('uid' in r.rows[0]) && r.rows[0].sch.rune.f === 5, JSON.stringify(r.rows));
-ok('排行榜把別班和同班排在一起,前面有班級', JSON.stringify(r.board[0]) === JSON.stringify(['林大同', '602', 9])
-  && r.board.some(x => x[0] === '小華' && x[1] === '601'), JSON.stringify(r.board));
+ok('全校排行榜:伺服器的別班、同班和還沒上傳的同學合在一起,不重複', JSON.stringify(r.board) === JSON.stringify([['林大同', '602', 9], ['小強', '601', 6], ['小華', '601', 4], ['小明', '601', 0]].filter(x => x[2] > 0)) , JSON.stringify(r.board));
+ok('全校排行榜:自己那一列標得出來', r.boardMe === 'C1:s1', r.boardMe);
 ok('排行榜畫面有班級小標籤', r.boardHtml === true);
+ok('伺服器連不上時只列同班', JSON.stringify(r.boardFallback) === JSON.stringify([['小強', '', 6], ['小華', '', 4]]), JSON.stringify(r.boardFallback));
+ok('成績送到伺服器:一樣的不重送,變了才送', r.send1 === true && r.send2 === false && r.send3 === true && r.sent.length === 2, JSON.stringify(r.sent));
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 3).join(' | '));
 ok('沒有 console.warn', warns.length === 0, warns.slice(0, 3).join(' | '));
 

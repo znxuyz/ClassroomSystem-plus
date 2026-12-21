@@ -139,3 +139,9 @@ test('卡號落在等級的範圍裡', () => {
     assert.ok(c, r.code); assert.equal(c.tier, r.tier);
   }
 });
+
+import { cleanScore } from '../src/arcade.js';
+test('排行榜成績:只留認得的欄位、負數算 0', () => {
+  const s = cleanScore({ total: 5.7, clean: -3, sch: { rune: { f: 2, h: 10 }, astro: { f: 0, h: 0 }, x: { f: 1 } }, extra: 1 });
+  assert.deepEqual(s, { total: 5, clean: 0, sch: { rune: { f: 2, h: 10 } } });
+});
