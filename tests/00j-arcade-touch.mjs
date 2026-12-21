@@ -5,6 +5,7 @@
      node tests/00j-arcade-touch.mjs */
 import { report } from './lib.mjs';
 import { bootArcade } from './arcade-vm.mjs';
+import { readFileSync } from 'node:fs';
 
 const lines = [];
 const ok = (n, c, e) => lines.push((c ? '✓ ' : '✗ ') + n + (e ? ' — ' + e : ''));
@@ -133,6 +134,8 @@ ok('第一次出發的說明一頁一個動作(4 頁)', r.pages === 4, `${r.page
 ok('手機平板的說明頁講搖桿與大圓鈕', r.helpTouch === true);
 ok('搖桿、扇形、大圓鈕都畫得出小圖', r.pics === '', r.pics);
 ok('沒有例外', !r.err.length, r.err.join(' | '));
+const css = readFileSync(new URL('../css/arcade.css', import.meta.url), 'utf8');
+ok('備戰的分頁列不會被長內容擠掉(flex: none)', /\.arc-home-tabs \{[^}]*flex: none/.test(css) && /\.arc-home-prep-head \{[^}]*flex: none/.test(css));
 ok('沒有 console.error', !errs.length, errs.slice(0, 3).join(' | '));
 
 process.exit(report('手機平板模式與操作說明', lines, []) ? 0 : 1);

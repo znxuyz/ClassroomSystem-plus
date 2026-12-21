@@ -389,7 +389,7 @@
 }
 .arc-home-prep::before { left: 28px; }
 .arc-home-prep::after { right: 28px; }
-.arc-home-prep-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.arc-home-prep-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex: none; }
 .arc-home-banner {
   font-family: var(--font-display); font-size: 26px; letter-spacing: 0.3em;
   color: var(--arc-gold); text-shadow: 0 0 18px rgba(255, 208, 96, 0.45);
@@ -414,8 +414,10 @@
 .arc-home-x:hover { background: rgba(255, 255, 255, 0.12); transform: rotate(90deg); }
 .arc-home-x:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); }
 
-/* 分頁:底下一條線,選中的那一頁亮起來 */
-.arc-home-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--arc-line); }
+/* 分頁:底下一條線,選中的那一頁亮起來。
+   flex: none(3.16.1):手機上分頁列是橫捲的(overflow-x),flex 子項的最小高度就變成 0;
+   內容很長的那一頁(操作)會把分頁列擠到 0 高,看起來像不見了。 */
+.arc-home-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--arc-line); flex: none; }
 .arc-home-tabs button {
   position: relative;
   display: flex; align-items: center; gap: 8px;
