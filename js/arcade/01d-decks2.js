@@ -285,7 +285,7 @@ ARC_RELICS.push(
   { id: 'gzKunScale',  code: '天干地_FIX_7',  pool: 'ganzhi', rarity: 2, icon: '🐋', name: '北冥鯤鱗',
     text: '水屬性技能命中的怪潮濕 3 秒(火、雷傷害 +30%)' },
   { id: 'gzBell',      code: '天干地_FIX_8',  pool: 'ganzhi', rarity: 2, icon: '🔔', name: '生肖銅鈴',
-    text: '照五行相生順序出牌時,20% 立刻補一張牌' },
+    text: '照五行相生順序出牌時,20% 敲響銅鈴:周圍 2.5 格 15 點並暈眩 0.5 秒' },
   { id: 'gzBrush',     code: '天干地_FIX_9',  pool: 'ganzhi', rarity: 3, icon: '🖌️', name: '天干硃筆',
     text: '連擊每到 5 的倍數,下一張牌傷害 +45%' },
   { id: 'gzRedCord',   code: '天干地_FIX_10', pool: 'ganzhi', rarity: 3, icon: '🧧', name: '六合紅繩',

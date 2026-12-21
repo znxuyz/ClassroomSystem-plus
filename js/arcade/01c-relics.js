@@ -15,7 +15,7 @@ const ARC_RELIC_SMOD = {
   'GEN_UP_1': {Move_Speed: [0.2, 0.4, 0.7], Base_Attack_Multiplier: [0.05, 0.1, 0.16]},
   'GEN_UP_2': {Crit_Rate: [0.02, 0.04, 0.06], Crit_Damage: [0.1, 0.2, 0.3]},
   'GEN_UP_3': {Base_Attack_Multiplier: [0.05, 0.1, 0.18]},
-  'GEN_UP_4': {Hand_Capacity: [0.0, 1.0, 1.0], Draw_Delay: [-0.0, -0.05, -0.1]},
+  'GEN_UP_4': {Hand_Capacity: [0.0, 1.0, 1.0], Energy_Max: [0.0, 5.0, 10.0]},
   'GEN_UP_5': {Max_HP: [5.0, 10.0, 15.0]},
   'GEN_UP_6': {Base_Attack_Multiplier: [0.05, 0.1, 0.15]},
   'GEN_UP_7': {Crit_Rate: [0.01, 0.02, 0.03]},
@@ -25,7 +25,7 @@ const ARC_RELIC_SMOD = {
   'GEN_UP_11': {Move_Speed: [0.3, 0.6, 1.0]},
   'GEN_UP_12': {Crit_Damage: [0.1, 0.2, 0.3]},
   'GEN_UP_13': {Room_Shield: [2.0, 4.0, 6.0]},
-  'GEN_UP_14': {Draw_Delay: [-0.0, -0.0, -0.05]},
+  'GEN_UP_14': {Room_Shield: [0.0, 0.0, 3.0]},
   'GEN_UP_15': {Energy_Max: [5.0, 10.0, 15.0]},
   'GEN_UP_16': {Elemental_Resistance: [0.03, 0.06, 0.1]},
   'GEN_UP_17': {Armor: [1.0, 2.0, 3.0]},
@@ -107,11 +107,11 @@ ARC_RELICS.push(
   { id: 'foldPage',    code: 'GEN_FIX_28', pool: 'gen', rarity: 2, icon: '📄', name: '空間折頁',
     text: '每房間第一次位移時,在起點留下裂隙;碰到它可以傳回去一次' },
   { id: 'fateShard',   code: 'GEN_FIX_30', pool: 'gen', rarity: 4, icon: '🔮', name: '命運碎片',
-    text: '抽牌時 15% 機率複製那張牌到空位' },
+    text: '每次出招 15% 機率觸發命運:這一招傷害 ×2' },
 
   /* ═══ 通用・可升級(補) ═══ */
-  { id: 'bottomless',  code: 'GEN_UP_4',  pool: 'gen', up: true, icon: '👝', name: '無底的抽牌布袋',
-    lv: { need: [5, 4, 3] }, text: l => `每用掉 ${l.need} 張牌,下一次補牌立刻補上,並看一張候選牌挑比較好的` },
+  { id: 'bottomless',  code: 'GEN_UP_4',  pool: 'gen', up: true, icon: '👝', name: '無底的布袋',
+    lv: { need: [5, 4, 3], e: [6, 8, 10] }, text: l => `每用掉 ${l.need} 張牌,布袋吐出 ${l.e} 點能量` },
   { id: 'nibelung',    code: 'GEN_UP_7',  pool: 'gen', up: true, icon: '💍', name: '尼伯龍根的指環',
     lv: { n: [1, 2, 3], dmg: [8, 10, 12] }, text: l => `撿到金幣後,下次施法追加 ${l.n} 枚金幣彈各 ${l.dmg} 點` },
   { id: 'lokiMask',    code: 'GEN_UP_9',  pool: 'gen', up: true, icon: '🎭', name: '洛基的欺詐假面',
@@ -165,7 +165,7 @@ ARC_RELICS.push(
 
   /* ═══ 塔羅・固定(補) ═══ */
   { id: 'blankCard',   code: '大阿爾_FIX_1',  pool: 'tarot', rarity: 2, icon: '🃏', name: '愚者的空白牌',
-    text: '每個房間第一次用三張牌時,返還其中一張到手牌' },
+    text: '每個房間第一次放大招,返還 15 能量' },
   { id: 'moonVeil',    code: '大阿爾_FIX_3',  pool: 'tarot', rarity: 1, icon: '🌙', name: '女祭司的月相面紗',
     text: '每 10 秒預知最近敵人的位置並得 1 護盾' },
   { id: 'empressCup',  code: '大阿爾_FIX_4',  pool: 'tarot', rarity: 2, icon: '🏆', name: '女皇的豐饒聖杯',
@@ -195,7 +195,7 @@ ARC_RELICS.push(
 
   /* ═══ 塔羅・可升級(補) ═══ */
   { id: 'wheelHub',    code: '大阿爾_UP_2',  pool: 'tarot', up: true, icon: '🎡', name: '命運之輪的軸心',
-    lv: { need: [3, 3, 2] }, text: l => `每用掉 ${l.need} 張塔羅牌,下一張補進來的牌換成能湊組合的牌` },
+    lv: { need: [3, 3, 2] }, text: l => `每用掉 ${l.need} 張塔羅牌,下一招的段數擲兩次取高的` },
   { id: 'magicHat',    code: '大阿爾_UP_3',  pool: 'tarot', up: true, icon: '🎩', name: '魔術師的發光高帽',
     lv: { n: [5, 6, 8], dmg: [8, 10, 12] }, text: l => `魔術師的彈命中後分裂成 ${l.n} 顆,各 ${l.dmg} 點元素傷害` },
   { id: 'chronosGlass',code: '大阿爾_UP_4',  pool: 'tarot', up: true, peak: 4, icon: '⌛', name: '時間之神的沙漏',

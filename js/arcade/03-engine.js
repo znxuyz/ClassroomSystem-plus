@@ -594,7 +594,7 @@ const ArcGame = {
     return o.id;
   },
 
-  /* 棄牌堆洗進牌庫的「底部」—— 預知看到的那幾張(牌庫頂)才不會被打亂 */
+  /* 棄牌堆洗進牌庫的「底部」,牌庫裡還沒抽到的順序不變 */
   refillDeck() {
     this.deck = this.shuffle(this.discard).concat(this.deck);
     this.discard = [];
@@ -606,14 +606,7 @@ const ArcGame = {
     }
   },
 
-  /* 預知:接下來會抽到的 n 張(牌庫頂 = 陣列尾端) */
-  peek(n) {
-    if (n <= 0) return [];
-    if (this.deck.length < n && this.discard.length) this.refillDeck();
-    return this.deck.slice(-n).reverse();
-  },
-
-  /* 整手換新(命運之輪、隱密之輪、天機的重洗) */
+  /* 整手換新(天機的重洗) */
   newHand() {
     this.hand.forEach(h => { if (h.id) this.discard.push(h.id); h.id = this.drawCard(); h.t = 0; });
     this.sel = [];
@@ -640,11 +633,7 @@ const ArcGame = {
     this.relics.forEach(R => { if (R.mod && R.mod[k]) v += R.mod[k] * rk; });
     (this.p ? this.p.buffs : []).forEach(b => { if (b.mod && b.mod[k]) v += b.mod[k]; });
     if (k === 'Hand_Capacity') return Math.min(7, v);
-    if (k === 'Draw_Delay') {
-      if (this.p && this.p.buffs.some(b => b.id === 'genesis')) return 0.05;
-      if (this.p && this.p.buffs.some(b => b.id === 'berserk')) v *= 0.5;
-      return Math.max(0.15, v);
-    }
+    if (k === 'Draw_Delay') return Math.max(0.15, v);
     return v;
   },
 

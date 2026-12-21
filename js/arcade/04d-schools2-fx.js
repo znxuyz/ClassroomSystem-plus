@@ -765,8 +765,12 @@ Object.assign(ArcRelicFx, {
   gzKunScale: {
     onHit(G, R, e, i) { if (i.src !== 'relic' && gzWx(i.card) === 'water' && e.hp > 0) G.status(e, 'wet', 3, 0.3); }
   },
+  /* 12/21:原本 20% 立刻補一張牌,改成敲鈴震一圈 */
   gzBell: {
-    onCast(G, R, c) { if (c.flow && G.rand() < 0.2) G.later.push({ t: 0.05, fn: () => G.drawNow(1) }); }
+    onCast(G, R, c) {
+      if (!c.flow || G.rand() >= 0.2) return;
+      G.aoe(G.p.x, G.p.z, 2.5, 15, { elem: 'phys', src: 'relic', color: GZ_C.metal, onHit: e => { if (!e.boss) G.status(e, 'stun', 0.5); } });
+    }
   },
   gzBrush: {
     preCast(G, R) {

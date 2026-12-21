@@ -55,14 +55,14 @@ const ARC_TREE = (() => {
     ['Crit_Damage', 0.04], ['Crit_Rate', 0.008], ['Crit_Damage', 0.04], ['Crit_Rate', 0.008], ['Crit_Damage', 0.04]];
   const ARC = [
     [['startEnergy', 2], ['Move_Speed', 0.05], ['startEnergy', 2]],
-    [['Draw_Delay', -0.01], ['CC_Duration_Multiplier', 0.02], ['Terrain_Duration_Multiplier', 0.02]],
-    [['Energy_Max', 3], ['startEnergy', 2], ['Draw_Delay', -0.01]],
+    [['Auto_Aim_Radius', 0.1], ['CC_Duration_Multiplier', 0.02], ['Terrain_Duration_Multiplier', 0.02]],
+    [['Energy_Max', 3], ['startEnergy', 2], ['Auto_Aim_Radius', 0.1]],
     [['CC_Duration_Multiplier', 0.02], ['Move_Speed', 0.05], ['Terrain_Duration_Multiplier', 0.02]],
-    [['startEnergy', 2], ['Energy_Max', 3], ['Draw_Delay', -0.01]],
+    [['startEnergy', 2], ['Energy_Max', 3], ['Auto_Aim_Radius', 0.1]],
     [['Terrain_Duration_Multiplier', 0.02], ['CC_Duration_Multiplier', 0.02], ['startEnergy', 2]],
-    [['Energy_Max', 3], ['Move_Speed', 0.05], ['Draw_Delay', -0.01]],
+    [['Energy_Max', 3], ['Move_Speed', 0.05], ['Auto_Aim_Radius', 0.1]],
     [['startEnergy', 2], ['CC_Duration_Multiplier', 0.02], ['Terrain_Duration_Multiplier', 0.02]],
-    [['Energy_Max', 3], ['Draw_Delay', -0.01], ['startEnergy', 2]],
+    [['Energy_Max', 3], ['Auto_Aim_Radius', 0.1], ['startEnergy', 2]],
     [['CC_Duration_Multiplier', 0.02], ['Terrain_Duration_Multiplier', 0.02], ['Energy_Max', 3]]
   ];
   /* 大天賦:[名字, 效果, 屬性, 系列] */

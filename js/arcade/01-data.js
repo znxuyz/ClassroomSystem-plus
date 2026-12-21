@@ -35,7 +35,6 @@ const ARC_STATS = {
   CC_Duration_Multiplier: 1.0,
   Terrain_Duration_Multiplier: 1.0,
   /* 以下兩項不在表一裡,是「天機」(中國神話系列加成)用的 */
-  Foresight: 0,                  // 預知:看得到接下來幾張牌
   Free_Reroll: 0                 // 每層可以免費整手重洗幾次
 };
 /* 能量:命中 +2、擊殺 +5;三張大招要 50 */
@@ -111,7 +110,7 @@ const ARC_RUNES = [
   { id: 'mannaz',  glyph: 'ᛗ', name: 'Mannaz',  zh: '人類',   cat: 'bond',   elem: 'none',  fx: 'decoy',     hp: 30, dur: 3,
     text: '召喚分身吸引怪物(30 血,3 秒)' },
   { id: 'eihwaz',  glyph: 'ᛇ', name: 'Eihwaz',  zh: '紅豆杉', cat: 'spirit', elem: 'dark',  fx: 'sacrifice',
-    text: '消耗 5% 目前生命,立刻補 1 張牌' },
+    text: '消耗 5% 目前生命,周圍 2.5 格 18 點暗傷,得 10 能量' },
   { id: 'ehwaz',   glyph: 'ᛖ', name: 'Ehwaz',   zh: '馬',     cat: 'spirit', elem: 'none',  fx: 'blink',     dist: 4,
     text: '向前瞬移 4 格' },
   { id: 'berkano', glyph: 'ᛒ', name: 'Berkano', zh: '樺樹',   cat: 'spirit', elem: 'holy',  fx: 'heal',      heal: 10,
@@ -147,7 +146,7 @@ const ARC_RUNE_COMBOS = [
   { id: 'ragnarok',   name: '諸神黃昏‧曜日斬', cards: ['kenaz', 'tiwaz', 'sowilo'], fx: 'ragnarok', ult: true,
     text: '蓄力 0.4 秒後劈下 220 點火焰巨斬,必定爆擊' },
   { id: 'berserk',    name: '戰神狂暴怒火',     cards: ['uruz', 'algiz', 'tiwaz'],  fx: 'berserk', ult: true,
-    text: '6 秒:攻擊 +50%、移速 +30%、補牌快一倍、霸體' },
+    text: '6 秒:攻擊 +70%、移速 +30%、霸體' },
   { id: 'windTrail',  name: '風之軌跡',         cards: ['ansuz', 'raidho'],         fx: 'windTrail',
     text: '4 秒移速 +40%,每 0.5 秒推開周圍怪物' },
   { id: 'stormSym',   name: '連鎖風暴交響曲',   cards: ['ansuz', 'raidho', 'mannaz'], fx: 'stormSym', ult: true,
@@ -157,7 +156,7 @@ const ARC_RUNE_COMBOS = [
   { id: 'joyGift',    name: '歡愉的饋贈',       cards: ['gebo', 'wunjo'],           fx: 'joyGift',
     text: '前方捲起旋風,把怪吸到中間,接著 10 點並發呆 2 秒' },
   { id: 'dawnCycle',  name: '破曉輪迴',         cards: ['eihwaz', 'dagaz'],         fx: 'dawnCycle',
-    text: '消耗 5% 生命:立刻補 2 張牌、解除異常、得 15 護盾' },
+    text: '消耗 5% 生命:周圍 3 格 30 點聖傷、解除異常、得 15 護盾與 20 能量' },
   { id: 'whiteHorse', name: '白馬躍遷',         cards: ['ehwaz', 'berkano'],        fx: 'whiteHorse',
     text: '白馬躍向前方 4 格、回 15 血,落地震暈周圍 1 秒(14 點)' },
   { id: 'nirvana',    name: '世界樹之涅槃',     cards: ['eihwaz', 'berkano', 'dagaz'], fx: 'nirvana', ult: true,

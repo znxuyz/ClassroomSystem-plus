@@ -23,7 +23,7 @@ const PET_SERIES = [
    mod 的鍵對到 ARC_STATS(js/arcade/01-data.js)。 */
 const PET_SERIES_GAME = {
   taiwan:  { game: '秘儀地城', name: '山林韌性', text: '生命上限 +15',       mod: { Max_HP: 15 } },
-  china:   { game: '秘儀地城', name: '天機',     text: '預知接下來 2 張牌,每層可免費重洗手牌 1 次', mod: { Foresight: 2, Free_Reroll: 1 } },
+  china:   { game: '秘儀地城', name: '天機',     text: '大招只要 45 能量,每層可免費重洗手牌 1 次', mod: { T_UltCost: 5, Free_Reroll: 1 } },
   greek:   { game: '秘儀地城', name: '英雄之力', text: '所有傷害 +8%',       mod: { Base_Attack_Multiplier: 0.08 } },
   western: { game: '秘儀地城', name: '古老魔法', text: '爆擊率 +6%',         mod: { Crit_Rate: 0.06 } },
   cthulhu: { game: '秘儀地城', name: '不可名狀', text: '控制效果時間 +25%', mod: { CC_Duration_Multiplier: 0.25 } },

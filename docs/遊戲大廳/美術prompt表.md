@@ -1591,7 +1591,7 @@ a folded paper page with a glowing purple tear opening in the middle, surrounded
 a jagged shard of violet crystal reflecting a tiny card inside, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text
 ```
 
-**`relic-bottomless.png`** 無底的抽牌布袋(可升級 I/II/III)
+**`relic-bottomless.png`** 無底的布袋(可升級 I/II/III)
 
 ```
 a small drawstring cloth pouch with playing cards spilling out endlessly, surrounded by swirling golden sparkles and tiny four-point stars, bright inner glow, strong magical effects, magic effects drawn as bold cel-shaded shapes with dark outlines hugging the item, close-up fantasy game relic icon, the item is large and fills about 80% of the frame, centered, chunky simple shape readable at small size, thick dark outline, vivid saturated colors, soft cel shading, slight top-left light, the item and its effects contain no green or lime colors, no frame, no border, no text, solid flat pure green #00FF00 background, perfectly uniform, no glow or shadow spilling onto the background --niji 8 --ar 1:1 --no gradient, vignette, plate, badge, frame, text

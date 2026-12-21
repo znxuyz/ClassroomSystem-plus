@@ -155,7 +155,7 @@ const ArcCombat = {
   /* 12/15 改牌用的狀態 */
   tarotMinUp: 0,       // 女祭司:接下來幾次最低段數 +1
   tarotMaxUntil: 0,    // 力量:這個時間以前段數上限 +2
-  tarotAdv: false,     // 命運之輪:下一張擲兩次取高
+  tarotAdv: 0,         // 命運之輪:接下來幾張擲兩次取高
   tarotAll: false,     // 愚者:下一張不是最少段就是最多段
   hexPause: 0,         // 巽:這個時間以前卦象不倒數
   kunWall: null,       // 坤:土牆的位置(卦象爆炸時跟著爆)
@@ -175,7 +175,7 @@ const ArcCombat = {
     this.tarotBreak = false;
     this.tarotMinUp = 0;
     this.tarotMaxUntil = 0;
-    this.tarotAdv = false;
+    this.tarotAdv = 0;
     this.tarotAll = false;
     this.hexPause = 0;
     this.kunWall = null;
@@ -377,9 +377,12 @@ const ArcCombat = {
     let n = roll(), pity = false;
     /* 命運之輪:擲兩次取高;愚者:不是最少就是最多 */
     const drop = id => { if (G.p && G.p.buffs) { G.p.buffs = G.p.buffs.filter(x => x.id !== id); ArcUI.refresh && ArcUI.refresh(); } };
-    if (this.tarotAdv) { this.tarotAdv = false; n = Math.max(n, roll()); tag = '(命運)'; drop('wheelSeg'); }
+    if (this.tarotAdv > 0) { this.tarotAdv--; n = Math.max(n, roll()); tag = '(命運)'; if (!this.tarotAdv) drop('wheelSeg'); }
     if (this.tarotAll) { this.tarotAll = false; n = G.rand() < 0.5 ? mn : mx; tag = '(愚者)'; drop('foolSeg'); }
-    if (this.tarotBreak) { n = mx; this.tarotBreak = false; this.tarotLow = 0; pity = 'break'; }
+    /* 愚者創世物語(12/21):6 秒內每張都最多段,不吃掉擊破保底 */
+    const genesis = G.p && G.p.buffs && G.p.buffs.some(b => b.id === 'genesis');
+    if (genesis) { n = mx; tag += '(創世)'; this.tarotLow = 0; }
+    else if (this.tarotBreak) { n = mx; this.tarotBreak = false; this.tarotLow = 0; pity = 'break'; }
     else if (this.tarotLow >= this.tarotNeed(G)) { n = mx; this.tarotLow = 0; pity = true; }
     else if (n === mn) this.tarotLow++;
     else this.tarotLow = 0;

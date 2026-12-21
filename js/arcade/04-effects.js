@@ -192,10 +192,13 @@ const ArcFx = {
   decoy(G) { G.decoy(30, 3); },
 
   /* ═══ 靈性循環 ═══ */
+  /* 紅豆杉(12/21 使用者:不要補牌類效果):扣血換一圈暗傷和能量 */
   sacrifice(G) {
     G.p.hp = Math.max(1, G.p.hp - Math.ceil(G.p.hp * 0.05));
     G.puff(G.p.x, G.p.z, 0xc04040, 1.2);
-    G.drawNow(1);
+    G.aoe(G.p.x, G.p.z, 2.5, 18, { elem: 'dark', card: 'eihwaz', color: ARC_ELEM_COLOR.dark });
+    G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 10);
+    ArcUI.refresh();
   },
   blink(G, c) {
     const from = { x: G.p.x, z: G.p.z };
@@ -295,7 +298,7 @@ const ArcFx = {
     G.shake = 0.45;
   },
   berserk(G) {
-    G.buff('berserk', 6, { atk: 0.5, speed: 0.3, icon: '⚔' });
+    G.buff('berserk', 6, { atk: 0.7, speed: 0.3, icon: '⚔' });
     G.shock(G.p.x, G.p.z, 2.5, 0xff5030);
   },
   windTrail(G) {
@@ -356,8 +359,8 @@ const ArcFx = {
     G.p.hp = Math.max(1, G.p.hp - Math.ceil(G.p.hp * 0.05));
     G.p.slow.t = 0;
     G.addShield(15);
-    G.drawNow(2);
-    G.shock(G.p.x, G.p.z, 2.2, ARC_ELEM_COLOR.holy);
+    G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 20);
+    G.aoe(G.p.x, G.p.z, 3, 30, { elem: 'holy', card: 'dawnCycle', color: ARC_ELEM_COLOR.holy });
     ArcUI.refresh();
   },
   nirvana(G) {

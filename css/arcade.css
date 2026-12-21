@@ -1149,20 +1149,10 @@ body.arc-open { overflow: hidden; }
 .arc-card.is-empty { cursor: default; opacity: 0.55; box-shadow: none; overflow: hidden; }
 .arc-card.is-empty:hover { transform: none; border-color: var(--arc-line); }
 .arc-card-refill { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(127, 224, 240, 0.25); }
-/* 天機(中國神話):預知的下兩張 + 重洗 */
+/* 天機:重洗鈕 */
 .arc-peek {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   min-width: 56px; padding: 0 2px;
-}
-.arc-peek-label { font-size: 10px; color: var(--arc-muted); }
-.arc-peek-card {
-  width: 40px; height: 32px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: var(--r-tile);
-  border: 1px solid var(--cat);
-  background: rgba(20, 16, 34, 0.85);
-  color: var(--arc-gold);
-  font-family: serif; font-size: 16px;
 }
 .arc-peek-btn {
   min-height: 28px; padding: 0 8px;

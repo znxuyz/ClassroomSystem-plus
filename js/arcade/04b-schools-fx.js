@@ -141,11 +141,10 @@ Object.assign(ArcFx, {
     G.buff('hermit', 2, { icon: 'IX' });
     G.puff(G.p.x, G.p.z, 0x8070c0, 2);
   },
-  /* 命運之輪(12/15):換一手新牌,下一張牌段數擲兩次取高 */
+  /* 命運之輪(12/21):接下來 2 張牌段數擲兩次取高(原本會換一手新牌,使用者說學生不看牌,拿掉) */
   tWheel(G) {
-    G.later.push({ t: 0, fn: () => G.newHand() });
-    ArcCombat.tarotAdv = true;
-    G.buff('wheelSeg', 20, { icon: 'X', end: () => { ArcCombat.tarotAdv = false; } });
+    ArcCombat.tarotAdv = 2;
+    G.buff('wheelSeg', 20, { icon: 'X', end: () => { ArcCombat.tarotAdv = 0; } });
     G.shock(G.p.x, G.p.z, 1.6, 0xffd060);
   },
   /* 力量(12/15):4 秒內出的牌段數上限 +2 */
@@ -254,8 +253,8 @@ Object.assign(ArcFx, {
     }
   },
   tcGenesis(G) {
+    /* 12/21:6 秒內每張牌都擲最多段(03b-combat.js tarotRoll 看 genesis);原本是打出的牌立刻補回 */
     G.buff('genesis', 6, { speed: 0.2, icon: '✶' });
-    G.drawNow();
     G.shock(G.p.x, G.p.z, 3, 0xf2c85a);
   },
   tcIron(G, c) {
@@ -265,7 +264,7 @@ Object.assign(ArcFx, {
   },
   tcHidden(G) {
     G.p.stealth = 2;
-    G.buff('hidden', 2, { icon: 'IX', end: () => G.newHand() });
+    G.buff('hidden', 2, { icon: 'IX', end: () => { ArcCombat.tarotBreak = true; ArcUI.dmgNum(G.p.x, G.p.z, '下一招最多段', false, 'holy', 'info'); } });
     G.puff(G.p.x, G.p.z, 0x8070c0, 2);
   },
   tcKarma(G) {
@@ -352,7 +351,7 @@ Object.assign(ArcFx, {
     });
   },
   tcReverse(G) {
-    G.later.push({ t: 0, fn: () => G.newHand() });
+    ArcCombat.tarotBreak = true;
     G.p.stealth = 2;
     G.buff('reverseHide', 2, { icon: 'IX' });
     G.aoe(G.p.x, G.p.z, 3.4, 60, { elem: 'holy', card: 'tReverse', color: 0xffd060 });

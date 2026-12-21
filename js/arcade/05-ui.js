@@ -260,18 +260,14 @@ const ArcUI = {
       <span class="arc-card-cat" style="--cat:${this.catColor(cat)}" title="${escapeHtml(cat.name)}">${r.zh}</span>`;
   },
 
-  /* 天機:預知的那幾張 + 重洗按鈕 */
+  /* 天機:重洗按鈕(12/21 拿掉了「預知下一張」) */
   peekHtml() {
-    const G = ArcGame, n = G.stat('Foresight'), rr = G.stat('Free_Reroll');
-    if (!n && !rr) return '';
+    const G = ArcGame, rr = G.stat('Free_Reroll');
+    if (!rr) return '';
     const left = Math.max(0, rr - (G.rerolls || 0));
     const kb = !this.isTouch();
-    return `<div class="arc-peek" aria-label="預知">
-      ${n ? `<span class="arc-peek-label">下一張</span>${G.peek(n).map(id => {
-        const r = G.card(id);
-        return `<span class="arc-peek-card" style="--cat:${this.catColor(G.S.cats[r.cat])}" title="${escapeHtml(r.zh + ':' + r.text)}">${r.glyph}</span>`;
-      }).join('')}` : ''}
-      ${rr ? `<button class="arc-peek-btn" ${left ? '' : 'disabled'} onclick="ArcGame.reroll()">重洗 ${left}${kb ? ' <kbd>R</kbd>' : ''}</button>` : ''}
+    return `<div class="arc-peek" aria-label="重洗">
+      <button class="arc-peek-btn" ${left ? '' : 'disabled'} onclick="ArcGame.reroll()">重洗 ${left}${kb ? ' <kbd>R</kbd>' : ''}</button>
     </div>`;
   },
 

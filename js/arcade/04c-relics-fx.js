@@ -3,7 +3,7 @@
 
    用到的掛勾(03-engine.js 的 emit):
      tick / onRoom / preCast / onCast / onHit / onKill / onHurt / onLethal
-     onDraw(o) 抽牌時可改 o.id   onDash({x,z,ang,dist}) 衝撞與瞬移
+     onDraw(o) 抽牌時可改 o.id(目前沒有遺物用)   onDash({x,z,ang,dist}) 衝撞與瞬移
      onPickup(kind, k)           onZone(z) / onZoneEnd(z) 流派地形生成與結束
      onCC(e, kind, t)            onShoot(b) 技能射出的子彈
      onAoe(hit, o)               onKnock(e, ang, power)
@@ -42,11 +42,6 @@ function arcPoisonTick(G, dt) {
     if (!p || p.until < G.time) return;
     if ((p.tt -= dt) <= 0) { p.tt = 1; G.damage(e, p.dps, { elem: 'true', src: 'relic', noCrit: true }); }
   });
-}
-/* 手上的牌能不能和這張湊成組合(命運之輪軸心、無底布袋) */
-function arcComboFit(G, id) {
-  const school = G.opt.school || 'rune';
-  return G.hand.some(h => h.id && h.id !== id && arcFindCombo(school, [h.id, id]));
 }
 const arcIsYang = id => { const c = (ARC_DECKS.iching.cards || []).find(x => x.id === id); return c && c.zh === '陽爻'; };
 const arcIsYin = id => { const c = (ARC_DECKS.iching.cards || []).find(x => x.id === id); return c && c.zh === '陰爻'; };
@@ -229,33 +224,28 @@ Object.assign(ArcRelicFx, {
       }
     }
   },
+  /* 12/21 使用者:學生不看下一張牌,拿掉複製牌;改成出招 15% 傷害 ×2 */
   fateShard: {
-    onDraw(G, R, o) {
+    preCast(G, R) {
       if (G.rand() >= 0.15) return;
-      const h = G.hand.find(x => !x.id);
-      if (!h) return;
-      h.id = o.id; h.t = 0;
-      ArcUI.toast('命運碎片:多複製了一張');
+      G.addBoost({ dmg: 2 });
+      G.puff(G.p.x, G.p.z, 0xc9a2f0, 1.4);
+      ArcUI.dmgNum(G.p.x, G.p.z, '命運:傷害 ×2', false, 'holy', 'info');
     }
   },
 
   /* ═══ 通用・可升級 ═══ */
+  /* 12/21:原本立刻補牌、挑候選牌,改成吐能量 */
   bottomless: {
     init(G, R) { R.st.n = 0; },
     onCast(G, R, c) {
       R.st.n += c.cards.length;
-      if (R.st.n >= R.L.need) { R.st.n -= R.L.need; R.st.ready = true; }
-    },
-    tick(G, R) {
-      if (!R.st.ready) return;
-      const h = G.hand.find(x => !x.id);
-      if (!h) return;
-      R.st.ready = false;
-      const a = G.drawCard(), b = G.drawCard();
-      const keepB = !arcComboFit(G, a) && arcComboFit(G, b);
-      h.id = keepB ? b : a; h.t = 0;
-      G.deck.unshift(keepB ? a : b);
-      ArcUI.refreshHand();
+      while (R.st.n >= R.L.need) {
+        R.st.n -= R.L.need;
+        G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + R.L.e);
+        G.puff(G.p.x, G.p.z, 0x7fe0f0, 1.2);
+        ArcUI.refresh();
+      }
     }
   },
   nibelung: {
@@ -480,16 +470,15 @@ Object.assign(ArcRelicFx, {
   },
 
   /* ═══ 塔羅・固定 ═══ */
+  /* 12/21:原本返還一張牌到手牌,改成返還能量 */
   blankCard: {
     onRoom(G, R) { R.st.used = false; },
     onCast(G, R, c) {
       if (R.st.used || c.cards.length < 3) return;
       R.st.used = true;
-      const h = G.hand.find(x => !x.id);
-      if (!h) return;
-      h.id = G.pick(c.cards); h.t = 0;
-      ArcUI.refreshHand();
-      ArcUI.toast('愚者的空白牌:返還一張');
+      G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 15);
+      G.puff(G.p.x, G.p.z, 0xf2c85a, 1.2);
+      ArcUI.refresh();
     }
   },
   moonVeil: {
@@ -622,18 +611,14 @@ Object.assign(ArcRelicFx, {
   },
 
   /* ═══ 塔羅・可升級 ═══ */
+  /* 12/21:原本把補進來的牌換成能湊組合的,改成下一招段數擲兩次取高(03b-combat.js tarotAdv) */
   wheelHub: {
     onCast(G, R, c) {
       R.st.n = (R.st.n || 0) + c.cards.length;
-      if (R.st.n >= R.L.need) { R.st.n -= R.L.need; R.st.ready = true; }
-    },
-    onDraw(G, R, o) {
-      if (!R.st.ready || arcComboFit(G, o.id)) return;
-      const pick = G.S.cards.map(c => c.id).find(id => arcComboFit(G, id));
-      if (!pick) return;
-      R.st.ready = false;
-      G.deck.unshift(o.id);
-      o.id = pick;
+      if (R.st.n < R.L.need) return;
+      R.st.n -= R.L.need;
+      if (ArcCombat.tarotAdv < 1) ArcCombat.tarotAdv = 1;
+      ArcUI.dmgNum(G.p.x, G.p.z, '軸心:下一招擲兩次', false, 'holy', 'info');
     }
   },
   magicHat: {
