@@ -60,6 +60,8 @@ const r0 = JSON.parse(await run(`(async () => {
     ArcUI.refreshHand();
     const h = String(els.arcHand.innerHTML || '');
     out.fanN = (h.match(/--px:/g) || []).length;
+    out.tapDown = (h.match(/onpointerdown="ArcUI.tapCard/g) || []).length; out.tapClick = /onclick="ArcGame.toggleSel/.test(h);
+    const s0 = G.sel.length; ArcUI.tapCard({ preventDefault() {}, stopPropagation() {} }, 0); out.tapSel = G.sel.length - s0; G.sel = [];
     out.hand = G.hand.length;
     out.fans = [3, 4, 5, 6, 7].map(n => ArcUI.fanLayout(n)); out.k = ArcUI.FAN_K;
     out.keys = String(els.arcKeys.textContent || '');
@@ -147,6 +149,7 @@ const fanBad = [];
 ok('扇形:四分之一圈、牌不重疊、不碰大圓鈕、不會佔太大(3~7 張)', r.fans.length === 5 && !fanBad.length, fanBad.join('; '));
 ok('手機平板的按鍵說明講搖桿與大圓鈕', r.keys.includes('搖桿') && r.keys.includes('大圓鈕'), r.keys);
 ok('大圓鈕寫放招', r.castLbl === '放招', r.castLbl);
+ok('手機平板點牌用 pointerdown(按著搖桿也點得到),不用 click', r.tapDown === r.hand && !r.tapClick && r.tapSel === 1, `${r.tapDown}/${r.hand} click=${r.tapClick} sel=${r.tapSel}`);
 ok('鍵盤動作的手牌沒有扇形位置', r.kbFan === 0, `${r.kbFan}`);
 ok('遊戲設定有操作方式與操作說明,沒有滑鼠戰術', !r.setHas.length && !r.setMouse, r.setHas.join(','));
 ok('遊戲設定 → 操作說明打得開、圖都在', r.ctlModal === 'controls' && !r.ctlHas.length, r.ctlModal + ' ' + r.ctlHas.join(','));
@@ -164,6 +167,7 @@ ok('視窗開著時搖桿、手牌、大圓鈕、招式名稱都收起來', /\.h
 ok('視窗在觸控按鈕上面(z-index)', /\.arc-modal \{\s*position: absolute; inset: 0; z-index: 20/.test(css));
 ok('觸控按鈕大小從短邊算、有上下限', /--tu: min\(1vw, 1vh\)/.test(css) && /--tc-s: clamp\(64px, calc\(var\(--tu\) \* 19\), 120px\)/.test(css) && /--tc-joy: clamp\(/.test(css) && /--tc-cw: clamp\(/.test(css));
 ok('扇形位置用牌寬當單位,整片大小 --fw', /left: calc\(var\(--px\) \* var\(--tc-cw\)\)/.test(css) && /--tc-fw: calc\(var\(--fw/.test(css));
+ok('大廳的主要按鈕在下緣,不擋守護神獸', /\.arc-home-head \.arc-home-go \{ margin-top: auto/.test(css));
 ok('大廳與戰鬥抬頭顯示也從短邊縮放', /\.arc-home, \.arc-root \{\s*--tu: min\(1vw, 1vh\)/.test(css) && /--dock-w: clamp\(/.test(css) && /\.arc-icon-btn \{ width: clamp\(/.test(css));
 ok('沒有 console.error', !errs.length, errs.slice(0, 3).join(' | '));
 

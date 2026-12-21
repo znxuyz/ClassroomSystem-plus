@@ -2268,3 +2268,12 @@ body.arc-open { overflow: hidden; }
 .arc-icon-btn { width: clamp(40px, calc(var(--tu) * 9), 56px); height: clamp(40px, calc(var(--tu) * 9), 56px); font-size: clamp(17px, calc(var(--tu) * 3.8), 26px); }
 .arc-relic { width: clamp(28px, calc(var(--tu) * 6.5), 42px); height: clamp(28px, calc(var(--tu) * 6.5), 42px); }
 .arc-root:not(.is-touch) .arc-minimap { width: clamp(104px, calc(var(--tu) * 22), 160px); }
+
+/* 大廳:主要按鈕放到畫面下緣正中間,不擋住站在中間的守護神獸(3.16.3,使用者截圖回報)。
+   標題區拉成從上到下一整條,按鈕用 margin-top: auto 推到底;整條不吃點擊,只有按鈕吃。 */
+.arc-home-head { bottom: calc(var(--hm) + env(safe-area-inset-bottom)); pointer-events: none; }
+.arc-home-head .arc-home-go { margin-top: auto; margin-bottom: 0; pointer-events: auto; }
+@media (max-width: 760px) {
+  /* 直拿:左下是 dock,按鈕靠右下 */
+  .arc-home-head .arc-home-go { align-self: flex-end; }
+}

@@ -306,6 +306,13 @@ const ArcUI = {
     return `--px:${p.x.toFixed(3)};--py:${p.y.toFixed(3)};--rot:${p.rot.toFixed(1)}deg`;
   },
 
+  /* 手機平板點牌:按下去那一刻就選(不等放開),多指同時按也算 */
+  tapCard(e, i) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (ArcGame.paused || this.modalOpen()) return;
+    ArcGame.toggleSel(i);
+  },
+
   refreshHand() {
     const G = ArcGame;
     if (!this.root) return;
@@ -317,8 +324,11 @@ const ArcUI = {
       const fp = touch ? ` style="${this.fanPos(i, n)}"` : '';
       if (!h.id) return `<div class="arc-card is-empty" data-i="${i}"${fp}><i class="arc-card-refill"></i></div>`;
       const r = G.card(h.id);
+      /* 手機平板用 pointerdown 選牌(3.16.3):iPhone 另一根手指按著搖桿時不會送 click,
+         而且 click 要等手指放開才來,中間手牌一補牌(整排重畫)就丟了。鍵盤動作照舊用 click。 */
+      const tap = touch ? `onpointerdown="ArcUI.tapCard(event, ${i})"` : `onclick="ArcGame.toggleSel(${i})"`;
       return `<button class="arc-card ${this.cardArt(h.id) ? 'has-art' : ''} ${G.sel.includes(i) ? 'is-sel' : ''} ${fit && fit.has(i) ? 'is-fit' : ''}" data-i="${i}"${fp}
-                onclick="ArcGame.toggleSel(${i})" title="${escapeHtml(G.S.cats[r.cat].name + ':' + r.text)}">
+                ${tap} title="${escapeHtml(G.S.cats[r.cat].name + ':' + r.text)}">
           ${kb ? `<kbd>${i + 1}</kbd>` : ''}${this.cardHtml(h.id)}
         </button>`;
     }).join('') + this.peekHtml();
