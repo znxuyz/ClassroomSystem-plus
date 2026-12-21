@@ -59,15 +59,15 @@ const r0 = JSON.parse(await run(`(async () => {
     if (!ArcUI.root) ArcUI.root = __fake("arcRoot");
     ArcUI.refreshHand();
     const h = String(els.arcHand.innerHTML || '');
-    out.fanN = (h.match(/--fx:/g) || []).length;
+    out.fanN = (h.match(/--px:/g) || []).length;
     out.hand = G.hand.length;
-    out.first = ArcUI.fanPos(0, 5); out.last = ArcUI.fanPos(4, 5);
+    out.fans = [3, 4, 5, 6, 7].map(n => ArcUI.fanLayout(n)); out.k = ArcUI.FAN_K;
     out.keys = String(els.arcKeys.textContent || '');
     out.castLbl = String(els.arcBigCastLbl.textContent || '');
     /* 鍵盤動作:沒有扇形位置,手牌照舊排一排 */
     G.opt.control = 'keyboard';
     ArcUI.refreshHand();
-    out.kbFan = (String(els.arcHand.innerHTML || '').match(/--fx:/g) || []).length;
+    out.kbFan = (String(els.arcHand.innerHTML || '').match(/--px:/g) || []).length;
     G.opt.control = 'touch';
   } catch (e) { note('遊戲', e); }
 
@@ -106,7 +106,7 @@ const r0 = JSON.parse(await run(`(async () => {
   } catch (e) { note('大廳', e); }
   return JSON.stringify(out);
 })()`));
-const r = Object.assign({ keys: "", setHas: [], ctlHas: [], tabHas: [], first: "", last: "", castLbl: "", pics: "?" }, r0);
+const r = Object.assign({ keys: "", setHas: [], ctlHas: [], tabHas: [], fans: [], castLbl: "", pics: "?" }, r0);
 if (r.err.length) console.log(r.err);
 
 ok('操作方式只剩鍵盤動作、手機平板', r.ids === 'keyboard,touch', r.ids);
@@ -120,7 +120,31 @@ ok('搖桿推不到兩成不動', r.dead < 0.01, `${r.dead}`);
 ok('按住放招鈕拖曳 → 朝拖的方向', Math.abs(r.aimDrag - 1.234) < 1e-9, `${r.aimDrag}`);
 ok('點一下 → 自動對準最近的怪', Math.abs(r.aimAuto) < 0.01, `${r.aimAuto}`);
 ok('手機平板:每張手牌都在扇形上', r.fanN === r.hand && r.hand >= 5, `${r.fanN}/${r.hand}`);
-ok('扇形:第一張在大圓鈕左邊、最後一張在上面', /--fx:-0\.99/.test(r.first) && /--fy:-0\.99/.test(r.last), r.first + ' | ' + r.last);
+/* 扇形:任兩張牌(牌寬 1、牌高 FAN_K 的長方形,轉了角度)都不重疊,也不碰到大圓鈕(半徑 0.9 牌寬);都在左上四分之一圈 */
+const rect = (p, k) => {
+  const a = p.rot * Math.PI / 180, c = Math.cos(a), s2 = Math.sin(a);
+  return [[-0.5, -k / 2], [0.5, -k / 2], [0.5, k / 2], [-0.5, k / 2]].map(([x, y]) => [p.x + x * c - y * s2, p.y + x * s2 + y * c]);
+};
+const hit = (A, B) => {
+  for (const P of [A, B]) for (let i = 0; i < 4; i++) {
+    const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % 4], nx = y2 - y1, ny = x1 - x2;
+    const pa = A.map(([x, y]) => x * nx + y * ny), pb = B.map(([x, y]) => x * nx + y * ny);
+    if (Math.max(...pa) <= Math.min(...pb) || Math.max(...pb) <= Math.min(...pa)) return false;
+  }
+  return true;
+};
+const fanBad = [];
+(r.fans || []).forEach((f, idx) => {
+  const n = idx + 3, R = f.pos.map(p => rect(p, r.k));
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) if (hit(R[i], R[j])) fanBad.push(`${n} 張:第 ${i + 1}、${j + 1} 張疊到`);
+    if (R[i].some(([x, y]) => Math.hypot(x, y) < 0.9)) fanBad.push(`${n} 張:第 ${i + 1} 張碰到大圓鈕`);
+    const deg = Math.atan2(-f.pos[i].y, f.pos[i].x) * 180 / Math.PI;
+    if (deg < 84 || deg > 176) fanBad.push(`${n} 張:第 ${i + 1} 張在 ${deg.toFixed(0)}°`);
+  }
+  if (f.fw > 4.2) fanBad.push(`${n} 張佔太大 ${f.fw.toFixed(2)}`);
+});
+ok('扇形:四分之一圈、牌不重疊、不碰大圓鈕、不會佔太大(3~7 張)', r.fans.length === 5 && !fanBad.length, fanBad.join('; '));
 ok('手機平板的按鍵說明講搖桿與大圓鈕', r.keys.includes('搖桿') && r.keys.includes('大圓鈕'), r.keys);
 ok('大圓鈕寫放招', r.castLbl === '放招', r.castLbl);
 ok('鍵盤動作的手牌沒有扇形位置', r.kbFan === 0, `${r.kbFan}`);
@@ -136,6 +160,11 @@ ok('搖桿、扇形、大圓鈕都畫得出小圖', r.pics === '', r.pics);
 ok('沒有例外', !r.err.length, r.err.join(' | '));
 const css = readFileSync(new URL('../css/arcade.css', import.meta.url), 'utf8');
 ok('備戰的分頁列不會被長內容擠掉(flex: none)', /\.arc-home-tabs \{[^}]*flex: none/.test(css) && /\.arc-home-prep-head \{[^}]*flex: none/.test(css));
+ok('視窗開著時搖桿、手牌、大圓鈕、招式名稱都收起來', /\.has-modal \.arc-joy[\s\S]{0,200}\.has-modal \.arc-bigcast[\s\S]{0,200}\.has-modal \.arc-hand[\s\S]{0,200}\.has-modal \.arc-recipe \{ display: none/.test(css));
+ok('視窗在觸控按鈕上面(z-index)', /\.arc-modal \{\s*position: absolute; inset: 0; z-index: 20/.test(css));
+ok('觸控按鈕大小從短邊算、有上下限', /--tu: min\(1vw, 1vh\)/.test(css) && /--tc-s: clamp\(64px, calc\(var\(--tu\) \* 19\), 120px\)/.test(css) && /--tc-joy: clamp\(/.test(css) && /--tc-cw: clamp\(/.test(css));
+ok('扇形位置用牌寬當單位,整片大小 --fw', /left: calc\(var\(--px\) \* var\(--tc-cw\)\)/.test(css) && /--tc-fw: calc\(var\(--fw/.test(css));
+ok('大廳與戰鬥抬頭顯示也從短邊縮放', /\.arc-home, \.arc-root \{\s*--tu: min\(1vw, 1vh\)/.test(css) && /--dock-w: clamp\(/.test(css) && /\.arc-icon-btn \{ width: clamp\(/.test(css));
 ok('沒有 console.error', !errs.length, errs.slice(0, 3).join(' | '));
 
 process.exit(report('手機平板模式與操作說明', lines, []) ? 0 : 1);

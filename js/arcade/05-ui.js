@@ -275,11 +275,35 @@ const ArcUI = {
     </div>`;
   },
 
-  /* 手機平板:第 i 張牌在扇形上的位置。0 號在大圓鈕左邊,越後面越往上(176° → 92°),
-     牌多於 5 張時扇形半徑放大一點,免得疊太多 */
+  /* 手機平板:手牌圍著大圓鈕排成四分之一圈(175° → 85°),牌不重疊、每張都整張點得到(3.16.2)。
+     牌是放射狀擺的(像手上拿的一把牌),相鄰兩張在內緣至少隔 0.14 牌寬。
+     單位是「牌寬」(CSS --tc-cw);牌高 = 1.25 牌寬(和 CSS 的 --tc-ch 一致)。
+     4 張以內一圈;5 張以上分內外兩圈(內圈少、外圈多),比一圈拉得很大更省空間。
+     回傳每張的 x/y/轉角,以及整片從大圓鈕中心往外佔多遠(fw,招式名稱條與預知牌靠它讓位)。 */
+  FAN_K: 1.25,
+  fanLayout(n) {
+    this._fan = this._fan || {};
+    if (this._fan[n]) return this._fan[n];
+    const k = this.FAN_K, g = 0.14;
+    const r0 = 0.9 + k / 2 + g;   // 0.9 = 大圓鈕半徑 / 牌寬(CSS 19tu ÷ 10.5tu ≈ 1.8 的一半)
+    const rows = n <= 4 ? [n] : [Math.floor(n / 2), n - Math.floor(n / 2)];
+    const pos = [];
+    let R = 0;
+    rows.forEach((m, ri) => {
+      const step = m > 1 ? (Math.PI / 2) / (m - 1) : 0;
+      let r = ri === 0 ? r0 : R + k + g;
+      if (m > 1) r = Math.max(r, k / 2 + (1 + g) / step);
+      for (let j = 0; j < m; j++) {
+        const deg = m > 1 ? 175 - j * (90 / (m - 1)) : 130, a = deg * Math.PI / 180;
+        pos.push({ x: r * Math.cos(a), y: -r * Math.sin(a), rot: 90 - deg });
+      }
+      R = r;
+    });
+    return (this._fan[n] = { pos, fw: R + k / 2 });
+  },
   fanPos(i, n) {
-    const deg = n > 1 ? 176 - i * (84 / (n - 1)) : 134, a = deg * Math.PI / 180;
-    return `--fx:${Math.cos(a).toFixed(3)};--fy:${(-Math.sin(a)).toFixed(3)};--rot:${((90 - deg) * 0.5).toFixed(1)}deg;--fk:${(1 + Math.max(0, n - 5) * 0.12).toFixed(2)}`;
+    const p = this.fanLayout(n).pos[i] || { x: 0, y: 0, rot: 0 };
+    return `--px:${p.x.toFixed(3)};--py:${p.y.toFixed(3)};--rot:${p.rot.toFixed(1)}deg`;
   },
 
   refreshHand() {
@@ -287,6 +311,7 @@ const ArcUI = {
     if (!this.root) return;
     const touch = this.isTouch(), kb = !touch, n = G.hand.length;
     this.root.classList.toggle('is-touch', touch);
+    if (touch && this.root.style && this.root.style.setProperty) this.root.style.setProperty('--fw', this.fanLayout(n).fw.toFixed(3));
     const fit = this.hintOn() ? this.comboFits() : null;
     this.$('arcHand').innerHTML = G.hand.map((h, i) => {
       const fp = touch ? ` style="${this.fanPos(i, n)}"` : '';
@@ -503,6 +528,7 @@ const ArcUI = {
     m.className = 'arc-modal' + (wide ? ' is-wide' : '') + (kind === 'relic' ? ' is-relic-pick' : '');
     m.innerHTML = `<div class="arc-panel">${html}</div>`;
     this._modal = kind;
+    this.touchIdle(true);
     ArcGame.sel = [];
     ArcGame.keys = {};
     this.refreshHand();
@@ -514,6 +540,20 @@ const ArcUI = {
     const m = this.$('arcModal');
     if (m) { m.hidden = true; m.innerHTML = ''; }
     this._modal = null;
+    this.touchIdle(false);
+  },
+
+  /* 視窗開著:手機平板的搖桿、手牌、大圓鈕收起來(CSS .has-modal),推到一半的搖桿與瞄準放掉 */
+  touchIdle(on) {
+    if (this.root) this.root.classList.toggle('has-modal', !!on);
+    if (!on) return;
+    ArcGame.joy = null;
+    ArcGame._touchAim = null;
+    const k = this.$('arcJoyKnob');
+    if (k) k.style.transform = '';
+    const j = this.$('arcJoy'), b = this.$('arcBigCast');
+    if (j) j.classList.remove('is-on');
+    if (b) b.classList.remove('is-down', 'is-aim');
   },
 
   relicCard(o, extra) {
