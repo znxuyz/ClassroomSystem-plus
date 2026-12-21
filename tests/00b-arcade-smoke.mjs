@@ -100,7 +100,7 @@ const res = await run(`(async () => {
   try { await G.start(__fake('host'), opt); } catch (e) { note('開場', e); return R; }
   step(2, '開場');
 
-  /* 2b. 暫停只有三項;其他都在「遊戲設定」;Esc 一層一層退回去 */
+  /* 2b. 暫停四項(3.14.0 加「離開並結算」);其他都在「遊戲設定」;Esc 一層一層退回去 */
   R.menu = [];
   try {
     const bad = m => R.menu.push(m);
@@ -110,9 +110,9 @@ const res = await run(`(async () => {
     ArcUI.togglePause();
     const ph = seen.pause || '';
     if (ArcUI._modal !== 'pause' || !G.paused) bad('Esc 沒有打開暫停');
-    ['繼續遊戲', '遊戲設定', '先離開'].forEach(t => { if (!ph.includes(t)) bad('暫停少了「' + t + '」'); });
+    ['繼續遊戲', '遊戲設定', '先離開', '離開並結算'].forEach(t => { if (!ph.includes(t)) bad('暫停少了「' + t + '」'); });
     ['組合表', '換成', '聲音', '出牌提示'].forEach(t => { if (ph.includes(t)) bad('暫停上不該有「' + t + '」'); });
-    if ((ph.match(/class="arc-btn/g) || []).length !== 3) bad('暫停不是三顆按鈕');
+    if ((ph.match(/class="arc-btn/g) || []).length !== 4) bad('暫停不是四顆按鈕(3.14.0 多了離開並結算)');
     ArcUI.settings();
     const sh = seen.settings || '';
     ['操作方式', '出牌提示', '組合表', '聲音'].concat(ARC_CONTROLS.map(c => c.name)).forEach(t => { if (!sh.includes(t)) bad('設定少了「' + t + '」'); });

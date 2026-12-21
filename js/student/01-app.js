@@ -89,13 +89,16 @@ const StudentApp = {
         });
         this.myPurchases = list;
         if (settled) {
+          /* 先用申請單把畫面補上(改名次數、已開啟的遊戲,見 settledUnseen),
+             再隔幾秒讀幾次明細,直到老師那一端的存檔寫上來 */
+          this.mergeMe();
           this.refreshMine();
-          clearTimeout(this._buyReread);
-          this._buyReread = setTimeout(() => this.refreshMine(), 2500);
+          this.rereadMine(0);
         }
         /* 兌換頁要更新狀態;房間裡也要(剛換到的家具要出現在擺設清單);
            遊戲大廳與成就看的是「開了沒」 */
         if (!this.activeQuiz && /^shop|^pet$|^arcade$|^achieve$/.test(this.tab)) this.render();
+        else if (this._askRename) this.askRenameIfDue();     // 改名卡在別的分頁也要馬上問
       });
   },
 
@@ -167,7 +170,23 @@ const StudentApp = {
   mergeMe() {
     if (!this.rosterEntry) { this.student = null; return; }
     this.student = { ...(this.myPrivate || {}), ...this.rosterEntry };
+    /* 改名卡結算了、明細還沒寫上來:先算進剩幾張,視窗才能馬上跳(3.14.0) */
+    if (typeof this.settledUnseen === 'function' && typeof RENAME_CARD_ID !== 'undefined') {
+      const extra = this.settledUnseen().filter(p => p.itemId === RENAME_CARD_ID).length;
+      if (extra) this.student.renameLeft = (this.student.renameLeft || 0) + extra;
+    }
     this.noteRenameCards();
+  },
+
+  /* 結算之後補讀明細:老師那一端存檔要等 3 秒,讀到跟上為止(最多四次) */
+  rereadMine(n) {
+    const waits = [2500, 2500, 3000, 5000];
+    clearTimeout(this._buyReread);
+    if (n >= waits.length) return;
+    this._buyReread = setTimeout(async () => {
+      await this.refreshMine();
+      if (this.settledUnseen && this.settledUnseen().length) this.rereadMine(n + 1);
+    }, waits[n]);
   },
 
   /* ============================================

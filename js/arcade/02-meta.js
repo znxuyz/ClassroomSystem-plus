@@ -260,8 +260,16 @@ const ArcMeta = {
 
   /* ---------- 一層結束 ----------
      通關:通關獎勵 + 遺物換星塵(固定遺物 稀有度 × 4、可升級遺物 等級 × 5),塔往下一層;
-     力竭:每打完一間 3 星塵 + 樓層數,存檔退回存檔點(第 5 間打完;沒有就整層重來)。
+     失敗結算(3.14.0:同一段倒下第二次、或自己按「離開並結算」):
+       每打完一間 3 星塵 + 樓層數(自己離開而一間都沒打完的不給樓層數,免得進來就走刷星塵);
+       存檔清掉,這一層從頭開始,回大廳可以換流派。o.back 給了才退回那份存檔(舊的呼叫法)。
      guardian:這位學生已經是守護神獸 → 星塵 ×1.2 */
+  /* 失敗結算的星塵(還沒乘守護神獸 ×1.2) */
+  failDust(wavesDone, floor, quit) {
+    const n = wavesDone || 0;
+    return n * 3 + (quit && !n ? 0 : (floor || 0));
+  },
+
   settleFloor(run, guardian, o) {
     const d = this.data, t = d.tower;
     let dust, relicDust = 0, ticket = false;
@@ -278,7 +286,7 @@ const ArcMeta = {
       t.save = null;
       t.cp = null;
     } else {
-      dust = (run.wavesDone || 0) * 3 + run.floor;
+      dust = this.failDust(run.wavesDone, run.floor, o && o.quit);
       const back = o && o.back;
       t.save = back || null;
       t.cp = back || null;

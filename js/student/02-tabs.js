@@ -502,9 +502,26 @@ Object.assign(StudentApp, {
         || itemId === RENAME_CARD_ID;
   },
 
-  /* 送出了、還沒結算的申請 */
+  /* 「還在路上」的申請:送出了還沒結算的,加上老師已經結算、自己的明細還沒寫上來的(settledUnseen) */
   pendingBuys() {
-    return (this.myPurchases || []).filter(p => p.status === 'pending');
+    return (this.myPurchases || []).filter(p => p.status === 'pending').concat(this.settledUnseen());
+  },
+
+  /* ============================================
+     老師結算了、自己的明細(mine/{學號})還沒跟上的兌換(3.14.0)
+     ────────────────────────────────────────────
+     老師那一端是「先把申請單改成已結算,再存檔」,而存檔會等 3 秒(CLOUD_SAVE_DELAY)才寫。
+     學生這邊一看到申請單結算,就不算「在路上」了,可是背包、可用積分、改名次數還是舊的 ——
+     畫面會退回「還沒開啟 / 用 X 點開啟」,孩子以為沒買到又按一次(遊戲大廳要按第二次、
+     改名卡不跳視窗都是這個)。所以明細的時間戳(at,老師寫的)早於結算時間的,照樣算在路上。
+     兩分鐘還沒跟上就不算了,免得兩台電腦時鐘差太多一直卡著。
+  ============================================ */
+  settledUnseen() {
+    const mine = this.myPrivate;
+    if (!this.useRoster || !mine) return [];
+    const at = Number(mine.at) || 0, now = Date.now();
+    return (this.myPurchases || []).filter(p => (p.status === 'paid' || p.status === 'delivered')
+      && p.settledAt > at && now - p.settledAt < 120000);
   },
 
   /* 房間用的「我」:背包 + 還在路上的家具與風格 */
@@ -518,7 +535,7 @@ Object.assign(StudentApp, {
      不扣的話,同一份點數可以連按好幾件,結算時後面幾件才被退回來。 */
   pendingCost(cur) {
     return this.pendingBuys().filter(p => (p.currency === 'star') === (cur === 'star'))
-      .reduce((a, p) => a + (Number(p.requestedPrice) || 0), 0);
+      .reduce((a, p) => a + (Number(p.settledPrice != null ? p.settledPrice : p.requestedPrice) || 0), 0);
   },
 
   renderShopTab() {

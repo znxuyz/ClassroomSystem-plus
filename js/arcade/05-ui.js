@@ -622,14 +622,14 @@ const ArcUI = {
   },
 
   /* ---------- 暫停 ----------
-     暫停只放三件事:繼續遊戲、遊戲設定、先離開。
+     暫停放四件事:繼續遊戲、遊戲設定、先離開(下次接著打)、離開並結算(3.14.0)。
      操作方式、組合表、聲音、出牌提示都收在「遊戲設定」裡。
      Esc:組合表(從設定打開的)→ 設定 → 暫停 → 回到戰鬥 */
   togglePause() {
     const G = ArcGame;
     if (this._modal === 'relic-held') { this.relicPick(); return; }  /* Esc = 回去選遺物 */
-    if (this._modal && !['pause', 'settings', 'recipes'].includes(this._modal)) return;
-    if (this._modal === 'settings') { this.pauseMenu(); return; }
+    if (this._modal && !['pause', 'settings', 'recipes', 'settle'].includes(this._modal)) return;
+    if (this._modal === 'settings' || this._modal === 'settle') { this.pauseMenu(); return; }
     if (this._modal === 'recipes' && this._recipesFrom === 'settings') { this.settings(); return; }
     if (this._modal) { this.closeModal(); G.paused = false; return; }
     this.pauseMenu();
@@ -642,8 +642,55 @@ const ArcUI = {
       <div class="arc-event-choices">
         <button class="arc-btn is-main" onclick="ArcUI.resume()">繼續遊戲</button>
         <button class="arc-btn" onclick="ArcUI.settings()">遊戲設定</button>
-        <button class="arc-btn is-danger" onclick="ArcUI.quit()">先離開(下次從這一間接著打)</button>
+        <button class="arc-btn" onclick="ArcUI.quit()">先離開(下次從這一間接著打)</button>
+        <button class="arc-btn is-danger" onclick="ArcUI.askSettle()">離開並結算(這一層重新開始,可以換流派)</button>
       </div>`);
+  },
+
+  /* 現在結算拿得到多少星塵(和 ArcMeta.settleFloor 同一條算式) */
+  settleDust(quit) {
+    const G = ArcGame, done = G.mz ? G.mz.done.size : 0;
+    const d = ArcMeta.failDust ? ArcMeta.failDust(done, G.floor, quit) : 0;
+    return { done, dust: Math.round(d * (G.opt.guardian ? ARC_GUARDIAN_BONUS : 1)) };
+  },
+
+  /* 離開並結算:先確認一次(按錯就回不去了) */
+  askSettle() {
+    ArcGame.paused = true;
+    const v = this.settleDust(true);
+    this.openModal('settle', `
+      <div class="arc-panel-title">離開並結算?</div>
+      <div class="arc-panel-sub">這一層會結束,下次<strong>從第 1 間重新開始</strong>;回到大廳就能換流派。<br>
+        已經打完 ${v.done} 間,結算可以拿到 <strong>✦ ${v.dust}</strong> 星塵。</div>
+      <div class="arc-panel-foot">
+        <button class="arc-btn" onclick="ArcUI.pauseMenu()">返回</button>
+        <button class="arc-btn is-danger" onclick="ArcUI.settleNow()">確定結算</button>
+      </div>`);
+  },
+
+  settleNow() {
+    this.closeModal();
+    ArcGame.paused = false;
+    ArcGame.settleFail({ quit: true });
+  },
+
+  /* 第一次倒下(這一段):再站起來,或乾脆結算 */
+  fallen(seg, done) {
+    const v = this.settleDust(true);
+    const where = seg === 'b'
+      ? '會回到這一層的<strong>存檔點(第 5 間打完)</strong>,從第 6 間接著打。'
+      : '會回到這一層的<strong>起點</strong>,從第 1 間重新打。';
+    const range = seg === 'b' ? '第 6~10 間' : '第 1~5 間';
+    this.openModal('fallen', `
+      <div class="arc-panel-title">守護神獸倒下了</div>
+      <div class="arc-panel-sub">${where}<br>${range}<strong>再倒下一次就會直接結算</strong>。</div>
+      <div class="arc-panel-foot">
+        <button class="arc-btn" onclick="ArcUI.closeModal(); ArcGame.settleFail({ quit: true })">離開並結算(✦ ${v.dust})</button>
+        <button class="arc-btn is-main" id="arcRespawnBtn" onclick="ArcGame.respawn()">再站起來</button>
+      </div>`);
+    /* 預設焦點放在「再站起來」:按 Enter / 空白鍵不會一不小心就結算掉 */
+    const b = document.getElementById('arcRespawnBtn');
+    if (b) b.focus({ preventScroll: true });
   },
 
   resume() {
@@ -746,16 +793,18 @@ const ArcUI = {
   },
 
   /* ---------- 結算 ----------
-     通關:遺物換成星塵,前往下一層;力竭:照打完的房間數給部分星塵,從存檔點重來 */
+     通關:遺物換成星塵,前往下一層;失敗(第二次倒下 / 離開並結算):照打完的房間數給部分星塵,
+     這一層從頭開始,回大廳可以換流派(3.14.0) */
   floorResult(run, res, back) {
     const mm = Math.floor((run.secs || 0) / 60), ss = String((run.secs || 0) % 60).padStart(2, '0');
     const ok = run.cleared;
     const g = ArcGame.opt.guardian ? '<small>(守護神獸 ×1.2)</small>' : '';
     this.openModal('result', `
-      <div class="arc-panel-title">${ok ? `第 ${run.floor} 層通關!` : '守護神獸力竭了'}</div>
+      <div class="arc-panel-title">${ok ? `第 ${run.floor} 層通關!` : run.quit ? `第 ${run.floor} 層 · 已結算` : '守護神獸力竭了 · 結算'}</div>
       <div class="arc-panel-sub">${ok
         ? '這一層的遺物化成了星塵。下一層重新收集,也可以換流派。'
-        : back ? '別擔心,會從這一層的<strong>存檔點(第 5 間打完)</strong>重新開始。' : '會從這一層的<strong>起點</strong>重新開始(打完第 5 間才有存檔點)。'}</div>
+        : back ? '別擔心,會從這一層的<strong>存檔點(第 5 間打完)</strong>重新開始。'
+        : `下次會從第 ${run.floor} 層的<strong>第 1 間</strong>重新開始。回到大廳就能換流派。`}</div>
       <div class="arc-stats">
         <div><strong>${run.floor}</strong><span>樓層</span></div>
         <div><strong>${ok ? 10 : run.wavesDone || 0}</strong><span>打完的房間</span></div>
@@ -771,7 +820,7 @@ const ArcUI = {
       <div class="arc-panel-foot">
         <button class="arc-btn" onclick="ArcLobby.exit()">回遊戲大廳</button>
         ${ok ? `<button class="arc-btn is-main" onclick="ArcGame.nextFloor()">前往第 ${run.floor + 1} 層</button>`
-             : '<button class="arc-btn is-main" onclick="ArcGame.retry()">重新挑戰</button>'}
+             : `<button class="arc-btn is-main" onclick="ArcLobby.again()">重新開始第 ${run.floor} 層</button>`}
       </div>`);
   },
 

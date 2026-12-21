@@ -383,7 +383,9 @@ const ArcGame = {
      · 每間戰鬥房打完選一件遺物、出口打開;商店、事件、營火是迷宮的分支房。
      · this.wave = 現在是第幾間戰鬥房(1~10),this.sub = 這一間的第幾波。
      · 每進一間戰鬥房、每打完一間都自動存檔(ArcMeta.data.tower.save),下課關掉下次接著打。
-     · 第 5 間打完是存檔點(tower.cp):死掉回到那裡,還沒到就整層重來。
+     · 第 5 間打完是存檔點(tower.cp)。重生規則(3.14.0,使用者 12/21 決定,見 fell):
+       第 1~5 間倒下第一次回起點重打、第二次結算;第 6~10 間倒下第一次回存檔點、第二次結算。
+       結算(含暫停選單的「離開並結算」)之後這一層從頭開始,回大廳可以換流派。
      · 遺物、金幣只在這一層有效;通關時依遺物等級換成星塵(ArcMeta.settleFloor)。
      · 流派只有在一層的最開頭才能換。 */
   WAVES: 10,   // 一層 10 間戰鬥房
@@ -476,6 +478,7 @@ const ArcGame = {
     this.relics = [];
     this.p = this.freshPlayer();
     this.cp = null;
+    this.falls = { a: 0, b: 0 };   // 這一層倒下過幾次:a = 第 1~5 間、b = 第 6~10 間(見 fell)
     this.rerolls = 0;
     this.talFlags = {};      // 天賦「不屈」「再看看」這一層用過了沒
     this.p.gold += this.stat('T_StartGold');
@@ -508,6 +511,7 @@ const ArcGame = {
     return {
       floor: this.floor, wave: this.wave, school: this.opt.school, rerolls: this.rerolls || 0,
       talFlags: Object.assign({}, this.talFlags || {}),
+      falls: Object.assign({ a: 0, b: 0 }, this.falls || {}),
       maze: this.maze ? this.mazeState() : null,
       hpBonus: (this.base.Max_HP || 0) - ((this.opt.stats || {}).Max_HP || 0),
       hp: Math.max(1, Math.ceil(p.hp)), shield: Math.ceil(p.shield), energy: Math.floor(p.energy),
@@ -545,6 +549,7 @@ const ArcGame = {
                             gold: sv.gold || 0, extraAtk: sv.extraAtk || 0 });
     this.rerolls = sv.rerolls || 0;
     this.talFlags = Object.assign({}, sv.talFlags || {});
+    this.falls = Object.assign({ a: 0, b: 0 }, sv.falls || {});
     this.loadMaze(sv);
     this.wave = sv.wave || 1;
     this.floorHurt = !!this.run.hurt;
@@ -829,15 +834,6 @@ const ArcGame = {
     this.beginFloor(this.floor + 1);
   },
 
-  /* 死掉之後重來:有存檔點(第 5 間打完)就從那裡,沒有就整層重來 */
-  retry() {
-    this._settled = false;
-    ArcUI.closeModal();
-    this.pHolder.visible = true;
-    if (this.cp && this.cp.floor === this.floor) { this.opt.cp = this.cp; this.restore(this.cp); }
-    else this.beginFloor(this.floor);
-  },
-
   /* ---------- 天賦樹的玩法效果(T_ 屬性,01g-talent-tree.js) ---------- */
   /* 以盾為矛、獵首、乘勝追擊、背水:加在一起變成一個倍率 */
   talDmgK(e) {
@@ -1050,14 +1046,26 @@ const ArcGame = {
       if (k === 'escape') { e.preventDefault(); ArcUI.togglePause(); return; }
       if (this.paused || ArcUI.modalOpen()) return;
       this.keys[k] = true;
+      const mk = this.moveKey(e);
+      if (mk) this.keys[mk] = true;
       if (/^[1-7]$/.test(k)) { this.toggleSel(Number(k) - 1); e.preventDefault(); }
       else if (k === ' ' || k === 'enter') { this.cast(); e.preventDefault(); }
       else if (k === 'x' || k === 'q') { this.sel = []; ArcUI.refreshHand(); }
       else if (k === 'r' && this.stat('Free_Reroll')) this.reroll();
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
     };
-    this._ku = e => { this.keys[e.key.toLowerCase()] = false; };
+    /* 放開:用 e.code 認方向鍵(3.14.0)。注音輸入法開著、或按著 Shift 時,
+       放開那一下的 e.key 可能是 'Process' 或大寫,舊寫法放不掉 → 角色一直往牆走,
+       按反方向只會互相抵消,看起來就是「卡在邊界動不了」。 */
+    this._ku = e => {
+      const k = (e.key || '').toLowerCase();
+      this.keys[k] = false;
+      const mk = this.moveKey(e);
+      if (mk) this.keys[mk] = false;
+      if (k === 'process' || k === 'unidentified' || k === 'shift') this.clearMoveKeys();
+    };
     this._blur = () => { this.keys = {}; };
+    this._vis = () => { if (document.hidden) this.keys = {}; };
     this._md = e => {
       if (this.paused || ArcUI.modalOpen()) return;
       if (e.button === 2) { e.preventDefault(); if (this.opt.control === 'mouse') this.cast(); return; }
@@ -1075,6 +1083,7 @@ const ArcGame = {
     window.addEventListener('keydown', this._kd);
     window.addEventListener('keyup', this._ku);
     window.addEventListener('blur', this._blur);
+    document.addEventListener('visibilitychange', this._vis);
     window.addEventListener('resize', this._rs);
     window.addEventListener('mouseup', this._mu);
     el.addEventListener('mousedown', this._md);
@@ -1086,6 +1095,7 @@ const ArcGame = {
     window.removeEventListener('keydown', this._kd);
     window.removeEventListener('keyup', this._ku);
     window.removeEventListener('blur', this._blur);
+    if (this._vis) document.removeEventListener('visibilitychange', this._vis);
     window.removeEventListener('resize', this._rs);
     window.removeEventListener('mouseup', this._mu);
     if (this.renderer) {
@@ -1096,6 +1106,12 @@ const ArcGame = {
     }
     this.keys = {};
   },
+
+  /* 方向鍵看實體按鍵位置(e.code),不看打出來的字:輸入法、大小寫都不影響 */
+  MOVE_CODES: { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd',
+                ArrowUp: 'arrowup', ArrowDown: 'arrowdown', ArrowLeft: 'arrowleft', ArrowRight: 'arrowright' },
+  moveKey(e) { return (e && e.code && this.MOVE_CODES[e.code]) || null; },
+  clearMoveKeys() { Object.values(this.MOVE_CODES).forEach(k => { this.keys[k] = false; }); },
 
   groundAt(cx, cy) {
     const T = THREE, r = this.renderer.domElement.getBoundingClientRect();
@@ -1397,13 +1413,23 @@ const ArcGame = {
 
   /* 圓形在場地裡移動:撞牆、撞柱子就沿著滑過去 */
   moveCircle(o, dx, dz) {
+    if (!isFinite(o.x) || !isFinite(o.z)) { o.x = 0; o.z = 0; }   // 壞掉的座標拉回中間,不要整局卡死
     o.x += dx; o.z += dz;
-    o.x = Math.max(-this.W + o.r, Math.min(this.W - o.r, o.x));
-    o.z = Math.max(-this.H + o.r, Math.min(this.H - o.r, o.z));
+    const clamp = () => {
+      o.x = Math.max(-this.W + o.r, Math.min(this.W - o.r, o.x));
+      o.z = Math.max(-this.H + o.r, Math.min(this.H - o.r, o.z));
+    };
+    clamp();
+    /* 被推出柱子之後再夾一次牆:以前先夾牆再推柱子,靠牆的柱子會把人推到牆外,
+       下一格又被夾回柱子裡,來回拉扯就卡住。剛好站在柱子正中間(讀檔回到有擺設的房間)也要推得出來。 */
     (this.pillars || []).forEach(pl => {
-      const ddx = o.x - pl.x, ddz = o.z - pl.z, d = Math.hypot(ddx, ddz), min = pl.r + o.r;
-      if (d < min && d > 1e-4) { o.x = pl.x + ddx / d * min; o.z = pl.z + ddz / d * min; }
+      let ddx = o.x - pl.x, ddz = o.z - pl.z, d = Math.hypot(ddx, ddz);
+      const min = pl.r + o.r;
+      if (d >= min) return;
+      if (d <= 1e-4) { ddx = 0; ddz = 1; d = 1; }
+      o.x = pl.x + ddx / d * min; o.z = pl.z + ddz / d * min;
     });
+    clamp();
   },
 
   blocked(x, z, r) {
@@ -1719,19 +1745,29 @@ const ArcGame = {
     if (e.cd > 0 || blind) return;
     const S = this.scale(this.floor).dmg;
     const shotKind = { knight: 'blade', treant: 'thorn', warden: 'chaos' }[e.type] || 'orb';
+    /* 判定半徑跟著子彈本體的大小(光暈不算):彎刃、混沌環比小怪的子彈大,用 0.22 會「看起來打到了卻沒事」 */
+    const shotR = { blade: 0.3, thorn: 0.2, chaos: 0.3 }[shotKind] || 0.22;
     const shot = (a, speed, dmg, color, extra) => this.enemyShot(e.x, e.z, a, speed, dmg * S * dmgK, color,
-      Object.assign({ kind: shotKind, boss: true }, extra));
+      Object.assign({ kind: shotKind, boss: true, r: shotR }, extra));
     const ring = (n, speed, dmg, color, off) => { for (let i = 0; i < n; i++) shot((off || 0) + i / n * Math.PI * 2, speed, dmg, color); };
     const type = e.type, k = e.step++ % 3;
     if (type === 'knight') {
       if (k === 0) {                         // 預告一條線,然後衝過去
-        const a = aTo;
-        const mark = this.lineMark(e.x, e.z, a, 10, 1.6, 0xff5a6a, 0.8);
+        /* 預告線 = 真正會被撞到的範圍(3.14.0):寬 = 騎士身體 + 0.2 的兩倍,
+           長 = 這一次真的衝得到的距離(撞牆、撞柱子就停)+ 身體前緣。主角身體碰到這條線就會被撞。 */
+        const a = aTo, hb = this.knightHalf(e);
+        const len = this.dashReach(e, a, this.KNIGHT_DASH);
+        const mark = this.lineMark(e.x, e.z, a, len + hb, hb * 2, 0xff5a6a, 0.8);
+        e.lineMark = mark;
         e.act = { t: 0.8, run: () => {}, end: () => {
-          this.removeMesh(mark);
+          this.removeMesh(mark); e.lineMark = null;
+          let left = len;
           e.act = { t: 0.5, run: dt2 => {
-            this.moveCircle(e, Math.sin(a) * 17 * dt2, Math.cos(a) * 17 * dt2);
-            if (Math.hypot(this.p.x - e.x, this.p.z - e.z) < e.r + this.p.r + 0.2) this.hurt(e.dmg * dmgK, { from: e });
+            const step = Math.min(left, 17 * dt2);
+            left -= step;
+            if (step > 0) { e.x += Math.sin(a) * step; e.z += Math.cos(a) * step; }
+            if (Math.hypot(this.p.x - e.x, this.p.z - e.z) < hb + this.p.r) this.hurt(e.dmg * dmgK, { from: e });
+            if (left <= 0 && e.act) e.act.t = 0;
           } };
         } };
         e.cd = 1.6;
@@ -1760,11 +1796,11 @@ const ArcGame = {
       } else {                               // 樹根:主角腳下預告,然後竄出
         for (let i = 0; i < 4; i++) {
           const x = this.p.x + (this.rand() * 2 - 1) * 2.2, z = this.p.z + (this.rand() * 2 - 1) * 2.2;
-          const m = this.ringMark(x, z, 1.3, 0xff5a6a, 1.0);
+          const m = this.ringMark(x, z, this.ROOT_R, 0xff5a6a, 1.0);
           this.later.push({ t: 1.0, fn: () => {
             this.removeMesh(m);
-            this.spikeFx(x, z, 0x6a8a3a);
-            if (Math.hypot(this.p.x - x, this.p.z - z) < 1.3 + this.p.r) this.hurt(e.dmg * 1.1 * dmgK, { from: { x, z } });
+            this.rootFx(x, z, this.ROOT_R, 0x6a8a3a);
+            if (Math.hypot(this.p.x - x, this.p.z - z) < this.ROOT_R + this.p.r) this.hurt(e.dmg * 1.1 * dmgK, { from: { x, z } });
           } });
         }
         e.cd = 2.2;
@@ -1783,11 +1819,13 @@ const ArcGame = {
       } else if (k === 1) {
         if (P2) {                            // 旋轉雷射:先畫預告線,再掃過去
           const a0 = aTo - 1.2;
-          const marks = [0, Math.PI].map(o => this.lineMark(e.x, e.z, a0 + o, 18, 0.9, 0xff5a6a, 0.9));
+          /* 預告線、光束、判定三者同寬同長(3.14.0):半寬 LASER_HALF,長度蓋過整間房 */
+          const LEN = this.laserLen(), HW = this.LASER_HALF;
+          const marks = [0, Math.PI].map(o => this.lineMark(e.x, e.z, a0 + o, LEN, HW * 2, 0xff5a6a, 0.9));
           e.act = { t: 0.9, run: () => {}, end: () => {
             marks.forEach(m => this.removeMesh(m));
             let a = a0;
-            const beams = [0, Math.PI].map(o => this.beamMesh(e.x, e.z, a + o));
+            const beams = [0, Math.PI].map(o => this.beamMesh(e.x, e.z, a + o, LEN, HW * 2));
             e.act = { t: 2.2, run: dt2 => {
               a += dt2 * 1.15;
               beams.forEach((b, i) => { b.rotation.y = a + i * Math.PI; b.position.set(e.x, 0.6, e.z); });
@@ -1795,7 +1833,7 @@ const ArcGame = {
                 const px = this.p.x - e.x, pz = this.p.z - e.z;
                 const along = px * Math.sin(ba) + pz * Math.cos(ba);
                 const across = Math.abs(px * Math.cos(ba) - pz * Math.sin(ba));
-                if (along > 0 && across < 0.55 + this.p.r) this.hurt(e.dmg * 0.9 * dmgK, { from: e });
+                if (along > 0 && along < LEN + this.p.r && across < HW + this.p.r) this.hurt(e.dmg * 0.9 * dmgK, { from: e });
               });
             }, end: () => beams.forEach(b => this.removeMesh(b)) };
           } };
@@ -1810,6 +1848,32 @@ const ArcGame = {
         e.cd = 1.8;
       }
     }
+  },
+
+  /* ---------- Boss 招式的範圍(預告、特效、判定共用同一組數字,3.14.0) ---------- */
+  KNIGHT_DASH: 8.5,       // 霧影騎士衝 0.5 秒 × 17 m/s
+  ROOT_R: 1.3,            // 深淵樹妖的樹根半徑
+  LASER_HALF: 0.55,       // 混沌守門者雷射的半寬
+  knightHalf(e) { return e.r + 0.2; },
+  laserLen() { return Math.hypot(this.W * 2, this.H * 2); },
+  /* 從 e 朝 ang 最多衝 max 公尺,撞到牆或柱子前停下來的距離 */
+  dashReach(e, ang, max) {
+    const sx = Math.sin(ang), sz = Math.cos(ang);
+    let d = 0;
+    for (let t = 0.25; t <= max + 1e-6; t += 0.25) {
+      if (this.blocked(e.x + sx * t, e.z + sz * t, e.r)) break;
+      d = t;
+    }
+    return d;
+  },
+  /* 樹根竄出:一圈地刺鋪滿整個預告圈,再補一道和判定一樣大的衝擊環 */
+  rootFx(x, z, r, color) {
+    this.spikeFx(x, z, color);
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2 + 0.3;
+      this.spikeFx(x + Math.sin(a) * r * 0.62, z + Math.cos(a) * r * 0.62, color);
+    }
+    this.shock(x, z, r, color);
   },
 
   knock(e, ang, power) {
@@ -2046,17 +2110,65 @@ const ArcGame = {
     this.later.push({ t: 1.4, fn: () => this.fell() });
   },
 
-  /* 力竭:照打完的房間數給部分星塵,存檔退回存檔點 */
+  /* ---------- 倒下與結算(3.14.0,使用者 12/21 決定) ----------
+     有沒有存檔點決定是哪一段:還沒有 = 第 1~5 間(a),有了 = 第 6~10 間(b)。
+     · 那一段第一次倒下:ArcUI.fallen 問「再站起來 / 離開並結算」,不結算、不給星塵。
+         a → 整層從起點重打(同一個流派);b → 回到存檔點(第 5 間打完的樣子)。
+     · 那一段第二次倒下:直接結算(settleFail),這一層從頭開始。
+     倒下的次數存在快照裡(falls),關掉分頁再開不會重算。以前每次倒下都能無限「重新挑戰」,會一直卡在同一間。 */
+  fallSeg() { return this.cp && this.cp.floor === this.floor ? 'b' : 'a'; },
+
   fell() {
     if (this._settled) return;
+    this.falls = Object.assign({ a: 0, b: 0 }, this.falls || {});
+    const seg = this.fallSeg();
+    if (!this.falls[seg]) {
+      this.falls[seg] = 1;
+      this._fallSeg = seg;
+      ArcUI.fallen(seg, this.mz ? this.mz.done.size : 0);
+      return;
+    }
+    this.settleFail({ forced: true });
+  },
+
+  /* 第一次倒下之後再站起來 */
+  respawn() {
+    if (this._settled || this.phase !== 'dead') return;
+    const seg = this._fallSeg || this.fallSeg();
+    const falls = Object.assign({ a: 0, b: 0 }, this.falls || {});
+    ArcUI.closeModal();
+    this.paused = false;
+    this.pHolder.visible = true;
+    if (seg === 'b' && this.cp && this.cp.floor === this.floor) {
+      this.opt.cp = this.cp;
+      this.restore(this.cp);
+      ArcUI.banner('回到存檔點', '第 6~10 間再倒下一次就會結算');
+    } else {
+      this.opt.picked = true;           // 同一個流派重打,不再問一次
+      this.beginFloor(this.floor);
+      ArcUI.banner(`第 ${this.floor} 層 · 回到起點`, '第 1~5 間再倒下一次就會結算');
+    }
+    this.falls = falls;
+    this.saveTower();
+    ArcUI.refresh();
+    ArcUI.refreshHand();
+  },
+
+  /* 這一層以失敗結算:照打完的房間數給部分星塵,存檔清掉(這一層從頭開始,可以換流派)。
+     o.forced:第二次倒下;o.quit:自己按「離開並結算」 */
+  settleFail(o) {
+    if (this._settled || this.phase === 'done') return;
+    o = o || {};
     this._settled = true;
+    if (this.phase !== 'dead') this.phase = 'done';
+    this.paused = false;
     const r = this.run;
     r.cleared = false;
+    r.quit = !!o.quit;
     r.wavesDone = this.mz ? this.mz.done.size : Math.max(0, this.wave - 1);
     r.secs = Math.round((Date.now() - r.t0) / 1000);
-    const back = this.cp && this.cp.floor === this.floor ? this.cp : null;
-    const res = this.opt.onFloorEnd ? this.opt.onFloorEnd(r, { back }) : { dust: 0, got: [] };
-    ArcUI.floorResult(r, res, back);
+    const res = this.opt.onFloorEnd ? this.opt.onFloorEnd(r, { back: null, quit: r.quit }) : { dust: 0, got: [] };
+    ArcUI.floorResult(r, res, null);
   },
 
   /* 中途離開:存這一間的開頭(生命照現在的),下次從這一間接著打 */
@@ -2717,10 +2829,11 @@ const ArcGame = {
     return g;
   },
 
-  beamMesh(x, z, ang) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 20),
+  beamMesh(x, z, ang, len, w) {
+    len = len || 20; w = w || 0.7;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, len),
       new THREE.MeshBasicMaterial({ color: 0xff70c0, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.geometry.translate(0, 0, 10);
+    m.geometry.translate(0, 0, len / 2);
     m.position.set(x, 0.6, z);
     m.rotation.y = ang;
     this.scene.add(m);
