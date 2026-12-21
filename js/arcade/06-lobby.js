@@ -566,7 +566,7 @@ const ArcLobby = {
 
   /* ---------- 看懂戰鬥畫面 / 其他按鍵 / 提示(圖為主,字一行)----------
      戰鬥畫面是一張示意圖(640×360),位置照 05-ui.js 的 mount 與 css/arcade.css 的 .is-touch:
-     左上血與能量、右上組合表與暫停、下方手牌(鍵盤)或右下扇形手牌與大圓鈕、左下搖桿(手機平板)。 */
+     左上血與能量、右上組合表與暫停、下方手牌(鍵盤)或右下一排手牌與右下角大圓鈕、左下搖桿(手機平板)。 */
   ctrlGuideHtml(id) {
     const touch = this.ctrlDef(id).id === 'touch';
     const pin = (n, x, y) => `<g transform="translate(${x} ${y})"><circle r="13" class="pin"/><text y="5" text-anchor="middle" class="pin-t">${n}</text></g>`;
@@ -584,15 +584,12 @@ const ArcLobby = {
     if (touch) {
       scr += `<g transform="translate(564 62) scale(.6)"><rect width="104" height="96" rx="12" class="hud"/><rect x="40" y="38" width="24" height="18" rx="3" class="room"/></g>
         <circle cx="80" cy="282" r="54" class="joy"/><circle cx="96" cy="276" r="22" class="knob"/>
-        <rect x="200" y="318" width="190" height="26" rx="13" class="hud"/><text x="214" y="336" class="txt">選好的招式名</text>`;
-      for (let i = 0; i < 5; i++) {
-        const deg = 176 - i * 21, a = deg * Math.PI / 180, R = i === 2 ? 102 : 92;
-        scr += card(560 + R * Math.cos(a), 296 - R * Math.sin(a), 30, 42, i === 2, (90 - deg) * 0.5);
-      }
-      scr += `<circle cx="560" cy="296" r="40" class="cast"/><text x="560" y="303" text-anchor="middle" class="cast-t">放招</text>
-        ${pin(1, 186, 44)}${pin(2, 186, 66)}${pin(3, 532, 62)}${pin(4, 618, 62)}${pin(5, 552, 84)}${pin(6, 30, 228)}${pin(7, 474, 336)}`;
+        <rect x="330" y="260" width="160" height="24" rx="12" class="hud"/><text x="344" y="277" class="txt">選好的招式名</text>`;
+      for (let i = 0; i < 5; i++) scr += card(296 + i * 46, 316, 40, 52, i === 2, 0);
+      scr += `<circle cx="590" cy="310" r="36" class="cast"/><text x="590" y="317" text-anchor="middle" class="cast-t">放招</text>
+        ${pin(1, 186, 44)}${pin(2, 186, 66)}${pin(3, 532, 62)}${pin(4, 618, 62)}${pin(5, 552, 84)}${pin(6, 30, 228)}${pin(7, 262, 300)}`;
       pins = [['生命', '紅色條,打光了要重來'], ['能量', '紫色條,過白線就能放大招'], ['組合表', '查哪幾張牌能湊在一起'],
-        ['暫停', '繼續、設定、離開都在這裡'], ['小地圖', '白框是你現在的房間'], ['搖桿', '往哪推就往哪走'], ['扇形手牌和放招鈕', '點牌選取,點中間大鈕放招']];
+        ['暫停', '繼續、設定、離開都在這裡'], ['小地圖', '白框是你現在的房間'], ['搖桿', '往哪推就往哪走'], ['手牌和放招鈕', '點右下那一排牌選取,點右下角大圓鈕放招']];
     } else {
       scr += `<rect x="150" y="236" width="300" height="28" rx="14" class="hud"/><text x="166" y="255" class="txt">選好的招式名</text>
         <rect x="356" y="240" width="88" height="20" rx="10" class="cast"/><text x="400" y="254" text-anchor="middle" class="cast-s">發動 空白鍵</text>`;
@@ -730,7 +727,7 @@ const ArcLobby = {
     this.launch();
   },
 
-  /* 一步的小圖(120×64):鍵帽、搖桿、扇形手牌或放招大圓鈕。顏色跟著那一步(currentColor) */
+  /* 一步的小圖(120×64):鍵帽、搖桿、一排手牌或放招大圓鈕。顏色跟著那一步(currentColor) */
   ctrlPic(p) {
     const cap = (x, y, w, t) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="5" class="cap"/>
       <text x="${x + w / 2}" y="${y + 18}" text-anchor="middle">${escapeHtml(t)}</text>`;
@@ -744,13 +741,9 @@ const ArcLobby = {
       else g = p.keys.map((k, i) => cap(17 + i * 30, 19, 26, k)).join('');
     } else if (p.kind === 'joy') {
       g = `<circle cx="34" cy="32" r="26" class="ln"/><circle cx="46" cy="32" r="12" class="lit"/><path d="M72 32h36m-7-6 7 6-7 6" class="ln"/>`;
-    } else if (p.kind === 'fan') {
-      for (let i = 0; i < 5; i++) {
-        const deg = 176 - i * 21, a = deg * Math.PI / 180, R = i === 2 ? 50 : 44;
-        g += `<rect x="-7" y="-10" width="14" height="20" rx="2" class="${i === 2 ? 'lit' : 'cap'}"
-          transform="translate(${(98 + R * Math.cos(a)).toFixed(1)} ${(58 - R * Math.sin(a)).toFixed(1)}) rotate(${((90 - deg) * 0.5).toFixed(1)})"/>`;
-      }
-      g += `<circle cx="98" cy="58" r="16" class="cap"/>`;
+    } else if (p.kind === 'row') {
+      for (let i = 0; i < 5; i++) g += `<rect x="${4 + i * 17}" y="30" width="14" height="20" rx="2" class="${i === 2 ? 'lit' : 'cap'}"/>`;
+      g += `<circle cx="104" cy="40" r="13" class="cap"/>`;
     } else if (p.kind === 'btn') {
       g = `<circle cx="60" cy="32" r="30" class="ln"/><circle cx="60" cy="32" r="22" class="lit"/>
         <text x="60" y="37" text-anchor="middle" class="on-lit">放招</text>`;

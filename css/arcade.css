@@ -2123,24 +2123,25 @@ body.arc-open { overflow: hidden; }
 
 /* ---------- 手機平板模式(3.15.0):左下搖桿、右下扇形手牌、中間放招大圓鈕 ----------
    只有 .arc-root.is-touch(ArcUI.refreshHand 依 ArcGame.opt.control 切)時看得到。
-   手牌的位置由 ArcUI.fanPos 給每張牌 --fx/--fy(方向)、--rot(轉角);半徑 --tc-fr 看牌數 --fn。 */
+   手牌在右下角大圓鈕的左邊排成一排(3.16.4,使用者從預覽選的);--fn 是手牌張數(refreshHand 設)。 */
 .arc-joy, .arc-bigcast { display: none; }
 /* 尺寸(3.16.2):照手機遊戲面板的做法,一律從「短邊」算(--tu = 短邊的 1%,手機橫拿與平板都是高度),
    每一樣再夾上下限:手機不會小到按不到(大圓鈕 ≥ 64px、牌寬 ≥ 42px),平板不會大到擋住戰場。
    四個角落各自貼齊,邊距也跟著短邊走,再加上瀏海與圓角的安全區。
-   手牌圍著大圓鈕排成四分之一圈、不重疊(位置在 ArcUI.fanLayout 算,單位是牌寬);--fw 是整片佔多遠。 */
+   手牌一排:牌寬從短邊算,但一排太長擺不下時(牌多、直拿)會縮到剛好擺得下。 */
 .arc-root.is-touch {
   touch-action: none; -webkit-touch-callout: none;
   --tu: min(1vw, 1vh);
   --tc-m: clamp(10px, calc(var(--tu) * 4.5), 32px);
   --tc-s: clamp(64px, calc(var(--tu) * 19), 120px);
   --tc-joy: clamp(104px, calc(var(--tu) * 28), 190px);
-  --tc-cw: clamp(44px, calc(var(--tu) * 10.5), 70px);
-  --tc-ch: calc(var(--tc-cw) * 1.25);   /* 1.25 和 ArcUI.FAN_K 一致 */
+  --tc-cw: min(clamp(48px, calc(var(--tu) * 12), 76px),
+               calc((100vw - var(--tc-l) - var(--tc-joy) - var(--tc-r) - var(--tc-s) * 1.2 - 24px) / (var(--fn, 5) * 1.12)));
+  --tc-ch: calc(var(--tc-cw) * 1.3);
+  --tc-gap: calc(var(--tc-cw) * 0.12);
   --tc-l: calc(var(--tc-m) + env(safe-area-inset-left));
   --tc-r: calc(var(--tc-m) + env(safe-area-inset-right));
   --tc-b: calc(var(--tc-m) + env(safe-area-inset-bottom));
-  --tc-fw: calc(var(--fw, 3.7) * var(--tc-cw));
 }
 .arc-root.is-touch .arc-joy { display: block; position: absolute; left: 0; bottom: 0; width: 45%; height: 60%; z-index: 2; touch-action: none; }
 .arc-joy-base {
@@ -2172,11 +2173,11 @@ body.arc-open { overflow: hidden; }
 .arc-bigcast.is-off { filter: grayscale(0.8) brightness(0.7); }
 .arc-bigcast:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); }
 .arc-root.is-touch .arc-hand-wrap { position: static; transform: none; width: auto; }
-/* 招式名稱條:夾在搖桿和扇形中間,不會疊到兩邊 */
+/* 招式名稱條:在那一排牌的上面,左邊不碰搖桿 */
 .arc-root.is-touch .arc-recipe {
-  position: absolute; z-index: 2; bottom: var(--tc-b);
+  position: absolute; z-index: 2; bottom: calc(var(--tc-b) + var(--tc-ch) * 1.15 + 8px);
   left: calc(var(--tc-l) + var(--tc-joy) + 12px);
-  right: calc(var(--tc-r) + var(--tc-s) / 2 + var(--tc-fw) + 8px);
+  right: calc(var(--tc-r) + var(--tc-s) * 1.2);
   width: fit-content; max-width: none; margin-inline: auto;
   min-height: 0; padding: calc(var(--tu) * 1) calc(var(--tu) * 3);
   font-size: clamp(12px, calc(var(--tu) * 3.4), 16px);
@@ -2184,35 +2185,39 @@ body.arc-open { overflow: hidden; }
 }
 .arc-root.is-touch .arc-recipe-hint, .arc-root.is-touch .arc-recipe-name { font-size: inherit; overflow: hidden; text-overflow: ellipsis; padding-right: 0; }
 .arc-root.is-touch .arc-recipe-text, .arc-root.is-touch .arc-cast-btn, .arc-root.is-touch .arc-keys { display: none; }
+/* 手牌:右下角大圓鈕左邊一排,牌正正的、不重疊、一張一格 */
 .arc-root.is-touch .arc-hand {
-  position: absolute; display: block; width: 0; height: 0; z-index: 3;
-  right: calc(var(--tc-r) + var(--tc-s) / 2); bottom: calc(var(--tc-b) + var(--tc-s) / 2);
+  position: absolute; z-index: 3;
+  display: flex; align-items: flex-end; gap: var(--tc-gap);
+  right: calc(var(--tc-r) + var(--tc-s) * 1.2); bottom: var(--tc-b);
 }
 .arc-root.is-touch .arc-card {
-  position: absolute; width: var(--tc-cw); height: var(--tc-ch); padding: 0;
-  left: calc(var(--px) * var(--tc-cw));
-  top: calc(var(--py) * var(--tc-cw));
-  margin: calc(var(--tc-ch) / -2) 0 0 calc(var(--tc-cw) / -2);
-  rotate: var(--rot);
+  flex: none; width: var(--tc-cw); height: var(--tc-ch); padding: 0;
   touch-action: manipulation;
 }
-/* 牌不重疊、不移動:選中的只靠金框與光看得出來(移出去會碰到外圈的牌) */
-.arc-root.is-touch .arc-card,
-.arc-root.is-touch .arc-card:hover,
-.arc-root.is-touch .arc-card.is-fit,
-.arc-root.is-touch .arc-card.is-sel { transform: none; }
-.arc-root.is-touch .arc-card.is-sel { border-width: 3px; box-shadow: 0 0 0 3px var(--arc-gold), 0 0 18px rgba(255, 208, 96, 0.75); }
+.arc-root.is-touch .arc-card:hover { transform: none; }
+.arc-root.is-touch .arc-card.is-fit { transform: translateY(-6%); }
+.arc-root.is-touch .arc-card.is-sel { transform: translateY(-15%); border-width: 3px; box-shadow: 0 0 0 3px var(--arc-gold), 0 0 18px rgba(255, 208, 96, 0.75); }
 .arc-root.is-touch .arc-card kbd { display: none; }
 .arc-root.is-touch .arc-card-glyph { font-size: calc(var(--tc-cw) * 0.45); }
 .arc-root.is-touch .arc-card-cat { font-size: max(9px, calc(var(--tc-cw) * 0.17)); }
 .arc-root.is-touch .arc-card-mech { font-size: max(8px, calc(var(--tc-cw) * 0.15)); margin-bottom: calc(var(--tc-ch) * 0.12); }
 .arc-root.is-touch .arc-card.has-art { padding-bottom: calc(var(--tc-ch) * 0.2); }
-.arc-root.is-touch .arc-peek { position: absolute; right: calc(var(--tc-fw) + 8px); bottom: calc(var(--tc-fw) * 0.45); }
+.arc-root.is-touch .arc-peek { position: absolute; right: 0; bottom: calc(100% + var(--tc-ch) * 0.15 + 8px); }
 .arc-root.is-touch .arc-minimap {
   top: calc(var(--tc-m) + 52px + env(safe-area-inset-top)); bottom: auto; right: var(--tc-r);
   width: clamp(84px, calc(var(--tu) * 18), 130px);
 }
 .arc-root.is-touch .arc-minimap svg { max-height: none; }
+/* 直拿:一排牌放在搖桿與大圓鈕上面,左右撐滿,牌寬縮到擺得下 */
+@media (orientation: portrait) {
+  .arc-root.is-touch {
+    --tc-cw: min(clamp(48px, calc(var(--tu) * 12), 76px), calc((100vw - var(--tc-l) - var(--tc-r)) / (var(--fn, 5) * 1.12)));
+  }
+  .arc-root.is-touch .arc-hand { left: var(--tc-l); right: var(--tc-r); justify-content: center; bottom: calc(var(--tc-b) + max(var(--tc-joy), var(--tc-s)) + 10px); }
+  .arc-root.is-touch .arc-recipe { left: var(--tc-l); right: var(--tc-r); bottom: calc(var(--tc-b) + max(var(--tc-joy), var(--tc-s)) + var(--tc-ch) * 1.15 + 18px); }
+  .arc-root.is-touch .arc-joy { height: calc(var(--tc-b) + var(--tc-joy) + 8px); }
+}
 /* 圖層(3.16.2):暫停、選遺物、商店、結算…任何視窗開著時,搖桿、手牌、大圓鈕、招式名稱條都收起來,
    不會蓋住視窗裡的按鈕和字(ArcUI.openModal / closeModal 切 .has-modal) */
 .arc-root.is-touch.has-modal .arc-joy,

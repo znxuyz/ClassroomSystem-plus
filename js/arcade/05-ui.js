@@ -80,7 +80,7 @@ const ArcUI = {
      左下搖桿:左下那一塊任何地方按下去都能推,方向從底盤中心算,設 ArcGame.joy({x,y},-1~1)。
      右下大圓鈕:點一下 = ArcGame.cast()(自動打最近的怪);按住往外拖超過 14px 就自己瞄準,
      放開才出手,拖的方向設在 ArcGame._touchAim(施放範圍提示會跟著轉)。
-     手牌在大圓鈕四周排成扇形(refreshHand 算每張的角度)。只有 .is-touch 時看得到。 */
+     手牌在大圓鈕左邊排成一排(3.16.4 起;CSS .is-touch .arc-hand)。只有 .is-touch 時看得到。 */
   isTouch() { return !!(ArcGame.opt && ArcGame.opt.control === 'touch'); },
 
   wireTouch(r) {
@@ -275,37 +275,6 @@ const ArcUI = {
     </div>`;
   },
 
-  /* 手機平板:手牌圍著大圓鈕排成四分之一圈(175° → 85°),牌不重疊、每張都整張點得到(3.16.2)。
-     牌是放射狀擺的(像手上拿的一把牌),相鄰兩張在內緣至少隔 0.14 牌寬。
-     單位是「牌寬」(CSS --tc-cw);牌高 = 1.25 牌寬(和 CSS 的 --tc-ch 一致)。
-     4 張以內一圈;5 張以上分內外兩圈(內圈少、外圈多),比一圈拉得很大更省空間。
-     回傳每張的 x/y/轉角,以及整片從大圓鈕中心往外佔多遠(fw,招式名稱條與預知牌靠它讓位)。 */
-  FAN_K: 1.25,
-  fanLayout(n) {
-    this._fan = this._fan || {};
-    if (this._fan[n]) return this._fan[n];
-    const k = this.FAN_K, g = 0.14;
-    const r0 = 0.9 + k / 2 + g;   // 0.9 = 大圓鈕半徑 / 牌寬(CSS 19tu ÷ 10.5tu ≈ 1.8 的一半)
-    const rows = n <= 4 ? [n] : [Math.floor(n / 2), n - Math.floor(n / 2)];
-    const pos = [];
-    let R = 0;
-    rows.forEach((m, ri) => {
-      const step = m > 1 ? (Math.PI / 2) / (m - 1) : 0;
-      let r = ri === 0 ? r0 : R + k + g;
-      if (m > 1) r = Math.max(r, k / 2 + (1 + g) / step);
-      for (let j = 0; j < m; j++) {
-        const deg = m > 1 ? 175 - j * (90 / (m - 1)) : 130, a = deg * Math.PI / 180;
-        pos.push({ x: r * Math.cos(a), y: -r * Math.sin(a), rot: 90 - deg });
-      }
-      R = r;
-    });
-    return (this._fan[n] = { pos, fw: R + k / 2 });
-  },
-  fanPos(i, n) {
-    const p = this.fanLayout(n).pos[i] || { x: 0, y: 0, rot: 0 };
-    return `--px:${p.x.toFixed(3)};--py:${p.y.toFixed(3)};--rot:${p.rot.toFixed(1)}deg`;
-  },
-
   /* 手機平板點牌:按下去那一刻就選(不等放開),多指同時按也算 */
   tapCard(e, i) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -318,16 +287,16 @@ const ArcUI = {
     if (!this.root) return;
     const touch = this.isTouch(), kb = !touch, n = G.hand.length;
     this.root.classList.toggle('is-touch', touch);
-    if (touch && this.root.style && this.root.style.setProperty) this.root.style.setProperty('--fw', this.fanLayout(n).fw.toFixed(3));
+    /* 手機平板:手牌在大圓鈕左邊排一排(3.16.4,使用者選的),牌寬要看張數才知道擺不擺得下(CSS --fn) */
+    if (touch && this.root.style && this.root.style.setProperty) this.root.style.setProperty('--fn', n);
     const fit = this.hintOn() ? this.comboFits() : null;
     this.$('arcHand').innerHTML = G.hand.map((h, i) => {
-      const fp = touch ? ` style="${this.fanPos(i, n)}"` : '';
-      if (!h.id) return `<div class="arc-card is-empty" data-i="${i}"${fp}><i class="arc-card-refill"></i></div>`;
+      if (!h.id) return `<div class="arc-card is-empty" data-i="${i}"><i class="arc-card-refill"></i></div>`;
       const r = G.card(h.id);
       /* 手機平板用 pointerdown 選牌(3.16.3):iPhone 另一根手指按著搖桿時不會送 click,
          而且 click 要等手指放開才來,中間手牌一補牌(整排重畫)就丟了。鍵盤動作照舊用 click。 */
       const tap = touch ? `onpointerdown="ArcUI.tapCard(event, ${i})"` : `onclick="ArcGame.toggleSel(${i})"`;
-      return `<button class="arc-card ${this.cardArt(h.id) ? 'has-art' : ''} ${G.sel.includes(i) ? 'is-sel' : ''} ${fit && fit.has(i) ? 'is-fit' : ''}" data-i="${i}"${fp}
+      return `<button class="arc-card ${this.cardArt(h.id) ? 'has-art' : ''} ${G.sel.includes(i) ? 'is-sel' : ''} ${fit && fit.has(i) ? 'is-fit' : ''}" data-i="${i}"
                 ${tap} title="${escapeHtml(G.S.cats[r.cat].name + ':' + r.text)}">
           ${kb ? `<kbd>${i + 1}</kbd>` : ''}${this.cardHtml(h.id)}
         </button>`;

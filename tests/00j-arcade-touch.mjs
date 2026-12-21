@@ -1,4 +1,4 @@
-/* 3.15.0 操作方式:鍵盤動作 + 手機平板(左下搖桿、右下扇形手牌、中間放招大圓鈕),
+/* 3.15.0 操作方式:鍵盤動作 + 手機平板(左下搖桿、右下一排手牌、右下角放招大圓鈕;3.16.4 起一排,原本是扇形),
    以及圖示化的操作說明(第一次出發一頁一個動作、備戰「操作」頁、遊戲設定 → 操作說明)。
    不開瀏覽器,用 tests/arcade-vm.mjs。
 
@@ -55,21 +55,20 @@ const r0 = JSON.parse(await run(`(async () => {
     out.aimDrag = G.aim();
     G._touchAim = null;
     out.aimAuto = G.aim();
-    /* 扇形手牌:每張牌都有位置,0 號在左邊、最後一張在上面 */
+    /* 手機平板的手牌:每張都用 pointerdown 選 */
     if (!ArcUI.root) ArcUI.root = __fake("arcRoot");
     ArcUI.refreshHand();
     const h = String(els.arcHand.innerHTML || '');
-    out.fanN = (h.match(/--px:/g) || []).length;
+    out.fanN = (h.match(/ data-i="/g) || []).length;
     out.tapDown = (h.match(/onpointerdown="ArcUI.tapCard/g) || []).length; out.tapClick = /onclick="ArcGame.toggleSel/.test(h);
     const s0 = G.sel.length; ArcUI.tapCard({ preventDefault() {}, stopPropagation() {} }, 0); out.tapSel = G.sel.length - s0; G.sel = [];
     out.hand = G.hand.length;
-    out.fans = [3, 4, 5, 6, 7].map(n => ArcUI.fanLayout(n)); out.k = ArcUI.FAN_K;
     out.keys = String(els.arcKeys.textContent || '');
     out.castLbl = String(els.arcBigCastLbl.textContent || '');
-    /* 鍵盤動作:沒有扇形位置,手牌照舊排一排 */
+    /* 鍵盤動作:照舊用 click */
     G.opt.control = 'keyboard';
     ArcUI.refreshHand();
-    out.kbFan = (String(els.arcHand.innerHTML || '').match(/--px:/g) || []).length;
+    out.kbFan = (String(els.arcHand.innerHTML || '').match(/onpointerdown=/g) || []).length;
     G.opt.control = 'touch';
   } catch (e) { note('遊戲', e); }
 
@@ -83,7 +82,7 @@ const r0 = JSON.parse(await run(`(async () => {
     out.setMouse = /滑鼠戰術/.test(seen.settings || '');
     ArcUI.showControls();
     out.ctlModal = ArcUI._modal;
-    out.ctlHas = ['看懂戰鬥畫面', '搖桿', '扇形手牌', '其他按鍵'].filter(t => !(seen.controls || '').includes(t));
+    out.ctlHas = ['看懂戰鬥畫面', '搖桿', '手牌和放招鈕', '其他按鍵'].filter(t => !(seen.controls || '').includes(t));
     ArcUI.togglePause();
     out.ctlEsc = ArcUI._modal;
     ArcUI.closeModal(); G.paused = false;
@@ -102,13 +101,13 @@ const r0 = JSON.parse(await run(`(async () => {
     ArcMeta.setCtrl('touch');
     const help = ArcLobby.ctrlHelpHtml();
     out.pages = (help.match(/class="arc-ctrl-page is-/g) || []).length;
-    out.helpTouch = help.includes('推左下的搖桿') && help.includes('點中間的大圓鈕');
+    out.helpTouch = help.includes('推左下的搖桿') && help.includes('點右下角的大圓鈕') && help.includes('點右下那一排牌');
     ArcMeta.setCtrl('keyboard');
-    out.pics = ['joy', 'fan', 'btn'].map(k => /<svg[^>]*>.+<\\/svg>/s.test(ArcLobby.ctrlPic({ kind: k })) ? '' : k).join('');
+    out.pics = ['joy', 'row', 'btn'].map(k => /<svg[^>]*>.+<\\/svg>/s.test(ArcLobby.ctrlPic({ kind: k })) ? '' : k).join('');
   } catch (e) { note('大廳', e); }
   return JSON.stringify(out);
 })()`));
-const r = Object.assign({ keys: "", setHas: [], ctlHas: [], tabHas: [], fans: [], castLbl: "", pics: "?" }, r0);
+const r = Object.assign({ keys: "", setHas: [], ctlHas: [], tabHas: [], castLbl: "", pics: "?" }, r0);
 if (r.err.length) console.log(r.err);
 
 ok('操作方式只剩鍵盤動作、手機平板', r.ids === 'keyboard,touch', r.ids);
@@ -121,36 +120,11 @@ ok('搖桿往上推 → 往畫面上方走(-z)', r.up < -1, `z=${r.up}`);
 ok('搖桿推不到兩成不動', r.dead < 0.01, `${r.dead}`);
 ok('按住放招鈕拖曳 → 朝拖的方向', Math.abs(r.aimDrag - 1.234) < 1e-9, `${r.aimDrag}`);
 ok('點一下 → 自動對準最近的怪', Math.abs(r.aimAuto) < 0.01, `${r.aimAuto}`);
-ok('手機平板:每張手牌都在扇形上', r.fanN === r.hand && r.hand >= 5, `${r.fanN}/${r.hand}`);
-/* 扇形:任兩張牌(牌寬 1、牌高 FAN_K 的長方形,轉了角度)都不重疊,也不碰到大圓鈕(半徑 0.9 牌寬);都在左上四分之一圈 */
-const rect = (p, k) => {
-  const a = p.rot * Math.PI / 180, c = Math.cos(a), s2 = Math.sin(a);
-  return [[-0.5, -k / 2], [0.5, -k / 2], [0.5, k / 2], [-0.5, k / 2]].map(([x, y]) => [p.x + x * c - y * s2, p.y + x * s2 + y * c]);
-};
-const hit = (A, B) => {
-  for (const P of [A, B]) for (let i = 0; i < 4; i++) {
-    const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % 4], nx = y2 - y1, ny = x1 - x2;
-    const pa = A.map(([x, y]) => x * nx + y * ny), pb = B.map(([x, y]) => x * nx + y * ny);
-    if (Math.max(...pa) <= Math.min(...pb) || Math.max(...pb) <= Math.min(...pa)) return false;
-  }
-  return true;
-};
-const fanBad = [];
-(r.fans || []).forEach((f, idx) => {
-  const n = idx + 3, R = f.pos.map(p => rect(p, r.k));
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) if (hit(R[i], R[j])) fanBad.push(`${n} 張:第 ${i + 1}、${j + 1} 張疊到`);
-    if (R[i].some(([x, y]) => Math.hypot(x, y) < 0.9)) fanBad.push(`${n} 張:第 ${i + 1} 張碰到大圓鈕`);
-    const deg = Math.atan2(-f.pos[i].y, f.pos[i].x) * 180 / Math.PI;
-    if (deg < 84 || deg > 176) fanBad.push(`${n} 張:第 ${i + 1} 張在 ${deg.toFixed(0)}°`);
-  }
-  if (f.fw > 4.2) fanBad.push(`${n} 張佔太大 ${f.fw.toFixed(2)}`);
-});
-ok('扇形:四分之一圈、牌不重疊、不碰大圓鈕、不會佔太大(3~7 張)', r.fans.length === 5 && !fanBad.length, fanBad.join('; '));
+ok('手機平板:每張手牌都畫出來', r.fanN === r.hand && r.hand >= 5, `${r.fanN}/${r.hand}`);
 ok('手機平板的按鍵說明講搖桿與大圓鈕', r.keys.includes('搖桿') && r.keys.includes('大圓鈕'), r.keys);
 ok('大圓鈕寫放招', r.castLbl === '放招', r.castLbl);
 ok('手機平板點牌用 pointerdown(按著搖桿也點得到),不用 click', r.tapDown === r.hand && !r.tapClick && r.tapSel === 1, `${r.tapDown}/${r.hand} click=${r.tapClick} sel=${r.tapSel}`);
-ok('鍵盤動作的手牌沒有扇形位置', r.kbFan === 0, `${r.kbFan}`);
+ok('鍵盤動作的手牌照舊用 click', r.kbFan === 0, `${r.kbFan}`);
 ok('遊戲設定有操作方式與操作說明,沒有滑鼠戰術', !r.setHas.length && !r.setMouse, r.setHas.join(','));
 ok('遊戲設定 → 操作說明打得開、圖都在', r.ctlModal === 'controls' && !r.ctlHas.length, r.ctlModal + ' ' + r.ctlHas.join(','));
 ok('操作說明按 Esc 回到設定', r.ctlEsc === 'settings', r.ctlEsc);
@@ -159,14 +133,16 @@ ok('戰鬥畫面說明:鍵盤 6 號、手機平板 7 號', r.kbPins === 6 && r.t
 ok('手機平板的說明不提 Esc,鍵盤的有', r.kbEsc && !r.tpEsc);
 ok('第一次出發的說明一頁一個動作(4 頁)', r.pages === 4, `${r.pages}`);
 ok('手機平板的說明頁講搖桿與大圓鈕', r.helpTouch === true);
-ok('搖桿、扇形、大圓鈕都畫得出小圖', r.pics === '', r.pics);
+ok('搖桿、一排手牌、大圓鈕都畫得出小圖', r.pics === '', r.pics);
 ok('沒有例外', !r.err.length, r.err.join(' | '));
 const css = readFileSync(new URL('../css/arcade.css', import.meta.url), 'utf8');
 ok('備戰的分頁列不會被長內容擠掉(flex: none)', /\.arc-home-tabs \{[^}]*flex: none/.test(css) && /\.arc-home-prep-head \{[^}]*flex: none/.test(css));
 ok('視窗開著時搖桿、手牌、大圓鈕、招式名稱都收起來', /\.has-modal \.arc-joy[\s\S]{0,200}\.has-modal \.arc-bigcast[\s\S]{0,200}\.has-modal \.arc-hand[\s\S]{0,200}\.has-modal \.arc-recipe \{ display: none/.test(css));
 ok('視窗在觸控按鈕上面(z-index)', /\.arc-modal \{\s*position: absolute; inset: 0; z-index: 20/.test(css));
-ok('觸控按鈕大小從短邊算、有上下限', /--tu: min\(1vw, 1vh\)/.test(css) && /--tc-s: clamp\(64px, calc\(var\(--tu\) \* 19\), 120px\)/.test(css) && /--tc-joy: clamp\(/.test(css) && /--tc-cw: clamp\(/.test(css));
-ok('扇形位置用牌寬當單位,整片大小 --fw', /left: calc\(var\(--px\) \* var\(--tc-cw\)\)/.test(css) && /--tc-fw: calc\(var\(--fw/.test(css));
+ok('觸控按鈕大小從短邊算、有上下限', /--tu: min\(1vw, 1vh\)/.test(css) && /--tc-s: clamp\(64px, calc\(var\(--tu\) \* 19\), 120px\)/.test(css) && /--tc-joy: clamp\(/.test(css) && /--tc-cw: min\(clamp\(/.test(css));
+ok('手牌是右下一排:flex、不轉角度、在大圓鈕左邊', /\.arc-root\.is-touch \.arc-hand \{[^}]*display: flex[^}]*right: calc\(var\(--tc-r\) \+ var\(--tc-s\) \* 1\.2\)/.test(css) && !/rotate: var\(--rot\)/.test(css));
+ok('牌寬至少 48px、一排擺不下會縮(看張數 --fn)', /--tc-cw: min\(clamp\(48px/.test(css) && /var\(--fn, 5\) \* 1\.12/.test(css));
+ok('直拿時一排牌放在搖桿上面', /@media \(orientation: portrait\)[\s\S]{0,600}\.arc-hand \{ left: var\(--tc-l\)/.test(css));
 ok('大廳的主要按鈕在下緣,不擋守護神獸', /\.arc-home-head \.arc-home-go \{ margin-top: auto/.test(css));
 ok('大廳與戰鬥抬頭顯示也從短邊縮放', /\.arc-home, \.arc-root \{\s*--tu: min\(1vw, 1vh\)/.test(css) && /--dock-w: clamp\(/.test(css) && /\.arc-icon-btn \{ width: clamp\(/.test(css));
 ok('沒有 console.error', !errs.length, errs.slice(0, 3).join(' | '));
