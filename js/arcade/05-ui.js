@@ -55,11 +55,13 @@ const ArcUI = {
       <div class="arc-ultcut" id="arcUltCut" aria-hidden="true"></div>
       <div class="arc-castname" id="arcCast"></div>
       <div class="arc-toast" id="arcToast"></div>
+      <div class="arc-joy" id="arcJoy" aria-hidden="true"><div class="arc-joy-base"><i class="arc-joy-knob" id="arcJoyKnob"></i></div></div>
       <div class="arc-hand-wrap">
         <div class="arc-recipe" id="arcRecipe"></div>
         <div class="arc-hand" id="arcHand"></div>
         <div class="arc-keys" id="arcKeys"></div>
       </div>
+      <button class="arc-bigcast" id="arcBigCast" aria-label="放招"><span id="arcBigCastLbl">放招</span></button>
       <div class="arc-minimap" id="arcMap" aria-label="小地圖"></div>
       <div class="arc-fade" id="arcFade" aria-hidden="true"></div>
       <div class="arc-modal" id="arcModal" hidden></div>`;
@@ -70,7 +72,67 @@ const ArcUI = {
     this.nums = [];
     this._relicHtml = null;
     this._relicPing = {};
+    this.wireTouch(r);
     return r.querySelector('#arcStage');
+  },
+
+  /* ---------- 手機平板模式(3.15.0) ----------
+     左下搖桿:左下那一塊任何地方按下去都能推,方向從底盤中心算,設 ArcGame.joy({x,y},-1~1)。
+     右下大圓鈕:點一下 = ArcGame.cast()(自動打最近的怪);按住往外拖超過 14px 就自己瞄準,
+     放開才出手,拖的方向設在 ArcGame._touchAim(施放範圍提示會跟著轉)。
+     手牌在大圓鈕四周排成扇形(refreshHand 算每張的角度)。只有 .is-touch 時看得到。 */
+  isTouch() { return !!(ArcGame.opt && ArcGame.opt.control === 'touch'); },
+
+  wireTouch(r) {
+    const G = ArcGame, busy = () => G.paused || this.modalOpen();
+    const joy = r.querySelector('#arcJoy'), base = joy.querySelector('.arc-joy-base'), knob = r.querySelector('#arcJoyKnob');
+    let jid = null;
+    const jMove = e => {
+      const b = base.getBoundingClientRect(), max = b.width / 2 || 1;
+      let dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
+      const d = Math.hypot(dx, dy);
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      G.joy = { x: dx / max, y: dy / max };
+    };
+    const jEnd = e => {
+      if (e.pointerId !== jid) return;
+      jid = null; G.joy = null; knob.style.transform = ''; joy.classList.remove('is-on');
+    };
+    joy.addEventListener('pointerdown', e => {
+      if (busy()) return;
+      e.preventDefault(); jid = e.pointerId;
+      try { joy.setPointerCapture(jid); } catch (_) { /* 舊瀏覽器 */ }
+      joy.classList.add('is-on'); jMove(e);
+    });
+    joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jMove(e); });
+    joy.addEventListener('pointerup', jEnd);
+    joy.addEventListener('pointercancel', jEnd);
+
+    const btn = r.querySelector('#arcBigCast');
+    let cid = null, c0 = null;
+    const cReset = () => { cid = null; G._touchAim = null; btn.classList.remove('is-down', 'is-aim'); };
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (busy()) return;
+      cid = e.pointerId; c0 = { x: e.clientX, y: e.clientY };
+      try { btn.setPointerCapture(cid); } catch (_) { /* 舊瀏覽器 */ }
+      btn.classList.add('is-down');
+    });
+    btn.addEventListener('pointermove', e => {
+      if (e.pointerId !== cid) return;
+      const dx = e.clientX - c0.x, dy = e.clientY - c0.y;
+      if (Math.hypot(dx, dy) > 14) { G._touchAim = Math.atan2(dx, dy); btn.classList.add('is-aim'); }
+    });
+    btn.addEventListener('pointerup', e => {
+      if (e.pointerId !== cid) return;
+      if (!G.sel.length) this.toast('先點右下的牌');
+      else G.cast();
+      cReset();
+    });
+    btn.addEventListener('pointercancel', e => { if (e.pointerId === cid) cReset(); });
+    /* 滑鼠點或鍵盤 Enter(沒有 pointer 事件的情況)也能放 */
+    btn.addEventListener('click', e => { if (e.detail === 0) G.cast(); });
   },
 
   unmount() {
@@ -203,7 +265,7 @@ const ArcUI = {
     const G = ArcGame, n = G.stat('Foresight'), rr = G.stat('Free_Reroll');
     if (!n && !rr) return '';
     const left = Math.max(0, rr - (G.rerolls || 0));
-    const kb = G.opt.control !== 'mouse';
+    const kb = !this.isTouch();
     return `<div class="arc-peek" aria-label="預知">
       ${n ? `<span class="arc-peek-label">下一張</span>${G.peek(n).map(id => {
         const r = G.card(id);
@@ -213,15 +275,24 @@ const ArcUI = {
     </div>`;
   },
 
+  /* 手機平板:第 i 張牌在扇形上的位置。0 號在大圓鈕左邊,越後面越往上(176° → 92°),
+     牌多於 5 張時扇形半徑放大一點,免得疊太多 */
+  fanPos(i, n) {
+    const deg = n > 1 ? 176 - i * (84 / (n - 1)) : 134, a = deg * Math.PI / 180;
+    return `--fx:${Math.cos(a).toFixed(3)};--fy:${(-Math.sin(a)).toFixed(3)};--rot:${((90 - deg) * 0.5).toFixed(1)}deg;--fk:${(1 + Math.max(0, n - 5) * 0.12).toFixed(2)}`;
+  },
+
   refreshHand() {
     const G = ArcGame;
     if (!this.root) return;
-    const kb = G.opt.control !== 'mouse';
+    const touch = this.isTouch(), kb = !touch, n = G.hand.length;
+    this.root.classList.toggle('is-touch', touch);
     const fit = this.hintOn() ? this.comboFits() : null;
     this.$('arcHand').innerHTML = G.hand.map((h, i) => {
-      if (!h.id) return `<div class="arc-card is-empty" data-i="${i}"><i class="arc-card-refill"></i></div>`;
+      const fp = touch ? ` style="${this.fanPos(i, n)}"` : '';
+      if (!h.id) return `<div class="arc-card is-empty" data-i="${i}"${fp}><i class="arc-card-refill"></i></div>`;
       const r = G.card(h.id);
-      return `<button class="arc-card ${this.cardArt(h.id) ? 'has-art' : ''} ${G.sel.includes(i) ? 'is-sel' : ''} ${fit && fit.has(i) ? 'is-fit' : ''}" data-i="${i}"
+      return `<button class="arc-card ${this.cardArt(h.id) ? 'has-art' : ''} ${G.sel.includes(i) ? 'is-sel' : ''} ${fit && fit.has(i) ? 'is-fit' : ''}" data-i="${i}"${fp}
                 onclick="ArcGame.toggleSel(${i})" title="${escapeHtml(G.S.cats[r.cat].name + ':' + r.text)}">
           ${kb ? `<kbd>${i + 1}</kbd>` : ''}${this.cardHtml(h.id)}
         </button>`;
@@ -229,18 +300,26 @@ const ArcUI = {
     const rc = G.recipe();
     const box = this.$('arcRecipe');
     if (!G.sel.length) {
-      box.innerHTML = `<span class="arc-recipe-hint">${kb ? '按數字鍵選牌,選 2~3 張可以組合' : '點牌選取,選 2~3 張可以組合'}(Esc 暫停 → 遊戲設定可看組合表)</span>`;
+      box.innerHTML = touch ? '<span class="arc-recipe-hint">點右下的牌,選 2~3 張可以組合</span>'
+        : '<span class="arc-recipe-hint">按數字鍵或用滑鼠點牌,選 2~3 張可以組合(Esc 暫停 → 遊戲設定可看組合表)</span>';
     } else {
       const name = rc.def ? (rc.kind === 'single' ? `${rc.def.glyph} ${rc.def.zh}` : rc.def.name) : '';
       box.innerHTML = `
         <span class="arc-recipe-name ${rc.kind === 'combo' && rc.def && rc.def.ult ? 'is-ult' : ''}">${escapeHtml(name || '—')}</span>
         <span class="arc-recipe-text">${escapeHtml(rc.ok ? rc.def.text : rc.why)}</span>
         <button class="arc-cast-btn" ${rc.ok ? '' : 'disabled'} onclick="ArcGame.cast()">
-          ${rc.kind === 'combo' && rc.def && rc.def.ult ? '大招!' : '發動'} <kbd>${kb ? '空白鍵' : '右鍵'}</kbd></button>`;
+          ${rc.kind === 'combo' && rc.def && rc.def.ult ? '大招!' : '發動'} <kbd>空白鍵</kbd></button>`;
+    }
+    const isUlt = !!(rc.kind === 'combo' && rc.def && rc.def.ult);
+    const big = this.$('arcBigCast');
+    if (big) {
+      big.classList.toggle('is-ult', isUlt);
+      big.classList.toggle('is-off', !!G.sel.length && !rc.ok);
+      this.$('arcBigCastLbl').textContent = isUlt ? '大招!' : '放招';
     }
     this.$('arcKeys').textContent = kb
-      ? `WASD 移動 · 1~5 選牌 · 空白鍵發動 · X 取消${G.stat('Free_Reroll') ? ' · R 重洗' : ''} · Esc 暫停(自動瞄準最近的怪)`
-      : '左鍵點地面移動 · 點牌選取 · 右鍵發動 · Esc 暫停(朝面向的方向施放)';
+      ? `WASD 移動 · 數字鍵或滑鼠選牌 · 空白鍵發動 · X 取消${G.stat('Free_Reroll') ? ' · R 重洗' : ''} · Esc 暫停(自動瞄準最近的怪)`
+      : '左下搖桿走路 · 點牌選取 · 點大圓鈕放招(按住拖曳自己瞄準)';
   },
 
   /* ---------- 出牌提示 ----------
@@ -628,8 +707,9 @@ const ArcUI = {
   togglePause() {
     const G = ArcGame;
     if (this._modal === 'relic-held') { this.relicPick(); return; }  /* Esc = 回去選遺物 */
-    if (this._modal && !['pause', 'settings', 'recipes', 'settle'].includes(this._modal)) return;
+    if (this._modal && !['pause', 'settings', 'recipes', 'settle', 'controls'].includes(this._modal)) return;
     if (this._modal === 'settings' || this._modal === 'settle') { this.pauseMenu(); return; }
+    if (this._modal === 'controls') { this.settings(); return; }
     if (this._modal === 'recipes' && this._recipesFrom === 'settings') { this.settings(); return; }
     if (this._modal) { this.closeModal(); G.paused = false; return; }
     this.pauseMenu();
@@ -714,6 +794,10 @@ const ArcUI = {
             onclick="ArcUI.switchControl('${c.id}')">${escapeHtml(c.name)}</button>`).join('')}</span>
         </div>
         <div class="arc-set-row">
+          <span class="arc-set-label">操作說明<small>看圖:走路、選牌、放招、畫面上每個東西是什麼</small></span>
+          <span class="arc-set-ctl"><button class="arc-seg" onclick="ArcUI.showControls()">打開</button></span>
+        </div>
+        <div class="arc-set-row">
           <span class="arc-set-label">出牌提示<small>選一張牌時,能一起組合的牌會微微發亮</small></span>
           <span class="arc-set-ctl">${tog(hint, 'ArcUI.toggleHint()', '出牌提示')}</span>
         </div>
@@ -733,14 +817,25 @@ const ArcUI = {
       <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI.pauseMenu()">返回</button></div>`);
   },
 
-  /* 在設定裡換操作方式:留在設定畫面,看得到換成哪一種 */
+  /* 遊戲設定 → 操作說明:和備戰「操作」頁同一份圖(ArcLobby.ctrlGuideHtml),Esc 回設定 */
+  showControls() {
+    if (this._modal !== 'settings' || typeof ArcLobby === 'undefined') return;
+    ArcGame.paused = true;
+    this.openModal('controls', `
+      <div class="arc-panel-title">操作說明</div>
+      <div class="arc-ctrl">${ArcLobby.ctrlGuideHtml(ArcGame.opt.control)}</div>
+      <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI.settings()">回到設定</button></div>`, true);
+  },
+
+  /* 在設定裡換操作方式:留在設定畫面,看得到換成哪一種。記在這台裝置上(ArcMeta.setCtrl) */
   switchControl(k) {
     const G = ArcGame;
     const c = ARC_CONTROLS.find(x => x.id === k) || ARC_CONTROLS.find(x => x.id !== G.opt.control);
     G.opt.control = c.id;
-    ArcMeta.data.control = G.opt.control;
-    ArcMeta.save();
+    ArcMeta.setCtrl(c.id);
     G.p.moveTarget = null;
+    G.joy = null;
+    G._touchAim = null;
     this.refreshHand();
     if (this._modal === 'settings') { this.settings(); return; }
     this.closeModal();

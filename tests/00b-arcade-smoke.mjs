@@ -170,7 +170,7 @@ const res = await run(`(async () => {
   R.aim = { n: 0, miss: [] };
   try {
     const hand0 = G.hand, school0 = G.opt.school, S0 = G.S, sel0 = G.sel, face0 = G.p.face, ctl0 = G.opt.control;
-    G.opt.control = 'mouse';
+    G.opt.control = 'face';   // 朝面向施法(測試用),範圍要跟著 face 轉
     const shown = () => ArcAim._cur && ArcAim._cache[ArcAim._cur] && ArcAim._cache[ArcAim._cur].visible;
     for (const s of schools) {
       const D = arcDeck(s);

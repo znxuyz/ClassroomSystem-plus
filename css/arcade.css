@@ -2044,3 +2044,144 @@ body.arc-open { overflow: hidden; }
   .arc-sstat-bar { grid-template-columns: minmax(0, 7em) 1fr auto; }
 }
 @media (max-width: 380px) { .arc-sstat-grid { grid-template-columns: 1fr; } }
+
+/* ---------- 操作說明(3.15.0):第一次出發一頁一個動作、備戰「操作」頁的畫面說明 ----------
+   一律用 --arc-* 變數;戰鬥畫面示意圖的位置照 05-ui.js 的 mount 與下面的 .is-touch。 */
+.arc-ctrl-pic .on-lit { fill: var(--arc-bg); font: 900 15px var(--font-display); }
+.arc-ctrl-pic .sm { font: 500 10px var(--font-body); }
+.arc-ctrl-help-mode { display: flex; gap: 8px; flex-wrap: wrap; }
+.arc-ctrl-help-mode .arc-home-chip[aria-pressed="true"] { border-color: var(--arc-accent); color: var(--arc-ink); background: rgba(127, 224, 240, 0.14); }
+.arc-ctrl-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--r-card); }
+.arc-ctrl-pages::-webkit-scrollbar { display: none; }
+.arc-ctrl-pages:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); }
+.arc-ctrl-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+.arc-ctrl-page.is-move { color: var(--arc-accent); }
+.arc-ctrl-page.is-pick { color: var(--arc-gold); }
+.arc-ctrl-page.is-cast { color: var(--arc-ult); }
+.arc-ctrl-page.is-combo { color: var(--arc-energy); }
+.arc-ctrl-page-pic.arc-ctrl-pic { flex: none; height: auto; aspect-ratio: 120 / 64; padding: var(--pad-sm); border-radius: var(--r-card); border: 1px solid var(--arc-line);
+  background: radial-gradient(80% 90% at 50% 70%, rgba(80, 60, 140, 0.45), rgba(20, 16, 34, 0.6)); }
+.arc-ctrl-page-txt { display: flex; flex-direction: column; gap: 6px; color: var(--arc-ink); }
+.arc-ctrl-page-txt small { font-size: 13px; color: var(--arc-muted); }
+.arc-ctrl-page-txt strong { font-family: var(--font-display); font-size: clamp(26px, 5vw, 38px); line-height: 1.1; }
+.arc-ctrl-page-txt span { font-size: 16px; line-height: 1.6; }
+.arc-ctrl-dots { display: flex; gap: 6px; margin-right: auto; }
+.arc-ctrl-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--arc-line); transition: width var(--dur); }
+.arc-ctrl-dots i.on { width: 22px; border-radius: 4px; background: var(--arc-accent); }
+.arc-ctrl-help-foot .arc-home-chip[disabled] { opacity: 0.35; cursor: default; }
+.arc-ctrl-guide { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.arc-ctrl-h { margin: 6px 0 0; font-family: var(--font-display); font-size: 18px; color: var(--arc-ink); }
+.arc-ctrl-screen { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.arc-ctrl-screen svg { width: 100%; height: auto; display: block; border-radius: var(--r-tile); border: 1px solid var(--arc-line); }
+.arc-ctrl-guide svg .bg { fill: #1a1430; }
+.arc-ctrl-guide svg .floor { fill: rgba(120, 90, 200, 0.14); stroke: rgba(190, 170, 255, 0.18); }
+.arc-ctrl-guide svg .shd { fill: rgba(0, 0, 0, 0.4); }
+.arc-ctrl-guide svg .hero { fill: #bdf3fb; }
+.arc-ctrl-guide svg .mon { fill: #8a4fd1; }
+.arc-ctrl-guide svg .txt { fill: var(--arc-ink); font: 500 13px var(--font-body); }
+.arc-ctrl-guide svg .txt-s { fill: var(--arc-muted); font: 500 12px var(--font-body); }
+.arc-ctrl-guide svg .bar { fill: rgba(0, 0, 0, 0.5); }
+.arc-ctrl-guide svg .hp { fill: var(--arc-hp); }
+.arc-ctrl-guide svg .en { fill: var(--arc-energy); }
+.arc-ctrl-guide svg .mark { fill: #fff; }
+.arc-ctrl-guide svg .hud { fill: rgba(0, 0, 0, 0.45); stroke: var(--arc-line); }
+.arc-ctrl-guide svg .ink { fill: none; stroke: var(--arc-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.arc-ctrl-guide svg .room { fill: none; stroke: #fff; stroke-width: 2; }
+.arc-ctrl-guide svg .joy { fill: rgba(255, 255, 255, 0.06); stroke: rgba(190, 170, 255, 0.45); stroke-width: 2; }
+.arc-ctrl-guide svg .knob { fill: var(--arc-accent); }
+.arc-ctrl-guide svg .card { fill: rgba(48, 38, 80, 0.95); stroke: var(--arc-line); stroke-width: 1.5; }
+.arc-ctrl-guide svg .card.is-sel { stroke: var(--arc-gold); stroke-width: 2.5; }
+.arc-ctrl-guide svg .card.is-fit { stroke: #fff3c4; stroke-width: 3; filter: drop-shadow(0 0 5px rgba(255, 222, 120, 0.9)); }
+.arc-ctrl-guide svg .cast { fill: var(--arc-accent); stroke: rgba(255, 255, 255, 0.5); stroke-width: 2; }
+.arc-ctrl-guide svg .cast-t { fill: var(--arc-bg); font: 900 18px var(--font-display); }
+.arc-ctrl-guide svg .cast-s { fill: var(--arc-bg); font: 700 11px var(--font-body); }
+.arc-ctrl-guide svg .pin { fill: var(--arc-accent); stroke: var(--arc-bg); stroke-width: 2; }
+.arc-ctrl-guide svg .pin-t { fill: var(--arc-bg); font: 700 14px var(--font-body); }
+.arc-ctrl-guide svg .cap { fill: rgba(255, 255, 255, 0.08); stroke: rgba(200, 185, 255, 0.6); stroke-width: 1.5; }
+.arc-ctrl-guide svg .cap-t { fill: var(--arc-ink); font: 700 14px var(--font-body); }
+.arc-ctrl-guide svg .cur { fill: var(--arc-ink); stroke: var(--arc-bg); stroke-width: 1.2; stroke-linejoin: round; }
+.arc-ctrl-guide svg .tap { fill: rgba(127, 224, 240, 0.7); }
+.arc-ctrl-guide svg .tap-r { fill: none; stroke: var(--arc-accent); stroke-width: 2; }
+.arc-ctrl-guide svg .fan { fill: rgba(220, 220, 235, 0.16); stroke: rgba(230, 230, 245, 0.45); stroke-dasharray: 4 4; }
+.arc-ctrl-guide svg .aim { fill: none; stroke: var(--arc-accent); stroke-width: 2; stroke-dasharray: 4 4; }
+.arc-ctrl-pins { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.arc-ctrl-pins li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 10px; border-radius: var(--r-tile); background: rgba(255, 255, 255, 0.04); }
+.arc-ctrl-pins i { width: 26px; height: 26px; border-radius: 50%; background: var(--arc-accent); color: var(--arc-bg); font-style: normal; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.arc-ctrl-pins b { display: block; font-size: 14px; }
+.arc-ctrl-pins small { display: block; font-size: 12px; color: var(--arc-muted); line-height: 1.4; }
+.arc-ctrl-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.arc-ctrl-tile { display: grid; justify-items: center; gap: 4px; padding: 10px; text-align: center; border-radius: var(--r-tile); border: 1px solid var(--arc-line); background: rgba(255, 255, 255, 0.04); }
+.arc-ctrl-tile svg { width: 100%; max-width: 120px; height: 64px; }
+.arc-ctrl-tile b { font-size: 14px; }
+.arc-ctrl-tile small { font-size: 12px; color: var(--arc-muted); line-height: 1.4; }
+@media (max-width: 760px) {
+  .arc-ctrl-page { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .arc-ctrl-screen { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- 手機平板模式(3.15.0):左下搖桿、右下扇形手牌、中間放招大圓鈕 ----------
+   只有 .arc-root.is-touch(ArcUI.refreshHand 依 ArcGame.opt.control 切)時看得到。
+   手牌的位置由 ArcUI.fanPos 給每張牌 --fx/--fy(方向)、--rot(轉角)、--fk(牌多時半徑放大)。 */
+.arc-joy, .arc-bigcast { display: none; }
+.arc-root.is-touch {
+  touch-action: none; -webkit-touch-callout: none;
+  --tc-s: clamp(84px, 24vh, 124px);
+  --tc-r: calc(18px + env(safe-area-inset-right));
+  --tc-b: calc(18px + env(safe-area-inset-bottom));
+  --tc-cw: clamp(50px, 13vh, 70px);
+  --tc-ch: clamp(68px, 17.5vh, 94px);
+}
+.arc-root.is-touch .arc-joy { display: block; position: absolute; left: 0; bottom: 0; width: 44%; height: 52%; z-index: 2; touch-action: none; }
+.arc-joy-base {
+  position: absolute; left: calc(24px + env(safe-area-inset-left)); bottom: calc(22px + env(safe-area-inset-bottom));
+  width: clamp(110px, 32vh, 160px); height: clamp(110px, 32vh, 160px); border-radius: 50%;
+  background: radial-gradient(circle, rgba(127, 224, 240, 0.06), rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0.12));
+  border: 2px solid var(--arc-line);
+}
+.arc-joy.is-on .arc-joy-base { border-color: var(--arc-accent); }
+.arc-joy-knob {
+  position: absolute; left: 29%; top: 29%; width: 42%; height: 42%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d8fbff, var(--arc-accent) 55%, #3c97a8);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); pointer-events: none;
+}
+.arc-root.is-touch .arc-bigcast {
+  display: grid; place-items: center;
+  position: absolute; right: var(--tc-r); bottom: var(--tc-b); z-index: 3;
+  width: var(--tc-s); height: var(--tc-s); padding: 0; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  background: radial-gradient(circle at 40% 35%, #c9f6ff, var(--arc-accent) 55%, #2b7f92);
+  color: #10202a; font: 900 clamp(18px, 4.6vh, 26px) var(--font-display);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  touch-action: none; cursor: pointer;
+  transition: transform var(--dur-fast), filter var(--dur-fast);
+}
+.arc-bigcast.is-down { transform: scale(0.94); }
+.arc-bigcast.is-aim { border-color: #fff; box-shadow: 0 0 0 4px rgba(127, 224, 240, 0.5), 0 6px 20px rgba(0, 0, 0, 0.5); }
+.arc-bigcast.is-ult { background: radial-gradient(circle at 40% 35%, #ffe1b8, var(--arc-ult) 55%, #b9531a); }
+.arc-bigcast.is-off { filter: grayscale(0.8) brightness(0.7); }
+.arc-bigcast:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); }
+.arc-root.is-touch .arc-hand-wrap { position: static; transform: none; width: auto; }
+.arc-root.is-touch .arc-recipe { position: absolute; left: 44%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: 36vw; z-index: 2; }
+.arc-root.is-touch .arc-recipe-text, .arc-root.is-touch .arc-cast-btn, .arc-root.is-touch .arc-keys { display: none; }
+.arc-root.is-touch .arc-hand {
+  position: absolute; display: block; width: 0; height: 0; z-index: 3;
+  right: calc(var(--tc-r) + var(--tc-s) / 2); bottom: calc(var(--tc-b) + var(--tc-s) / 2);
+}
+.arc-root.is-touch .arc-card {
+  position: absolute; width: var(--tc-cw); height: var(--tc-ch); padding: 0;
+  left: calc(var(--fx) * var(--tc-s) * 1.18 * var(--fk));
+  top: calc(var(--fy) * var(--tc-s) * 1.18 * var(--fk));
+  margin: calc(var(--tc-ch) / -2) 0 0 calc(var(--tc-cw) / -2);
+  rotate: var(--rot);
+  touch-action: manipulation;
+}
+.arc-root.is-touch .arc-card:hover { transform: none; }
+.arc-root.is-touch .arc-card.is-fit { transform: translate(calc(var(--fx) * 7px), calc(var(--fy) * 7px)); }
+.arc-root.is-touch .arc-card.is-sel { transform: translate(calc(var(--fx) * 16px), calc(var(--fy) * 16px)); }
+.arc-root.is-touch .arc-card kbd { display: none; }
+.arc-root.is-touch .arc-card-glyph { font-size: clamp(20px, 5.5vh, 30px); }
+.arc-root.is-touch .arc-card-cat { font-size: 10px; }
+.arc-root.is-touch .arc-card.has-art { padding-bottom: 16px; }
+.arc-root.is-touch .arc-peek { position: absolute; right: calc(var(--tc-s) * 1.75); bottom: calc(var(--tc-s) * 1.05); }
+.arc-root.is-touch .arc-minimap { top: calc(64px + env(safe-area-inset-top)); bottom: auto; right: 14px; width: 104px; }
+.arc-root.is-touch .arc-minimap svg { max-height: 86px; }

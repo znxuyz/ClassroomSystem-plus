@@ -519,16 +519,18 @@ const ArcLobby = {
   },
 
   /* ---------- 備戰 → 操作:一種一張卡,三步(走路 / 選牌 / 放招)各配一張小圖 ----------
-     給小學生看的:不用讀說明,看圖就知道要按哪裡。點整張卡就換,馬上存起來。 */
+     給小學生看的:不用讀說明,看圖就知道要按哪裡。點整張卡就換,馬上存起來。
+     3.15.0:只剩鍵盤動作與手機平板兩種;卡片下面加「看懂戰鬥畫面」「其他按鍵」「看到這些代表什麼」
+     (ctrlGuideHtml,遊戲中 暫停 → 遊戲設定 → 操作說明 也是這一份)。用哪一種記在這台裝置(ArcMeta.ctrl)。 */
   ctrlDef(id) {
-    const k = id || ArcMeta.data.control;
+    const k = id || ArcMeta.ctrl();
     return ARC_CONTROLS.find(c => c.id === k) || ARC_CONTROLS[0];
   },
 
   /* 裝置本身的小圖示(卡片標題旁) */
   CTRL_DEVICE: {
     keyboard: 'M3 7h18v10H3zM6 10h1M9 10h1M12 10h1M15 10h1M18 10h0M8 14h8',
-    mouse: 'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 3v6M6 9h12'
+    touch: 'M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM18 12h.01'
   },
 
   controlTab() {
@@ -541,7 +543,8 @@ const ArcLobby = {
           ${this.ctrlCardInner(c, on ? '使用中' : '換成這個')}
         </button>`;
       }).join('')}</div>
-      <p class="arc-home-sub">遊戲中按 Esc 暫停 → 遊戲設定,也可以換操作方式。</p>
+      ${this.ctrlGuideHtml(cur)}
+      <p class="arc-home-sub">遊戲中按右上的暫停 → 遊戲設定,也可以換操作方式、再看這一頁。這個選擇只記在這台電腦或平板上。</p>
     </div>`;
   },
 
@@ -561,30 +564,150 @@ const ArcLobby = {
           <span class="arc-ctrl-aim">${escapeHtml(c.aim)}</span>`;
   },
 
+  /* ---------- 看懂戰鬥畫面 / 其他按鍵 / 提示(圖為主,字一行)----------
+     戰鬥畫面是一張示意圖(640×360),位置照 05-ui.js 的 mount 與 css/arcade.css 的 .is-touch:
+     左上血與能量、右上組合表與暫停、下方手牌(鍵盤)或右下扇形手牌與大圓鈕、左下搖桿(手機平板)。 */
+  ctrlGuideHtml(id) {
+    const touch = this.ctrlDef(id).id === 'touch';
+    const pin = (n, x, y) => `<g transform="translate(${x} ${y})"><circle r="13" class="pin"/><text y="5" text-anchor="middle" class="pin-t">${n}</text></g>`;
+    const btn = (x, y, d) => `<g transform="translate(${x} ${y})"><rect width="38" height="38" rx="10" class="hud"/><path d="${d}" class="ink"/></g>`;
+    const BOOK = 'M11 12h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2h-8zM27 12h-6v13h6z', PAUSE = 'M15 12v14M23 12v14';
+    const mon = (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="14" ry="4.5" cy="2" class="shd"/><path class="mon" d="M-14 0q0-26 14-26t14 26q-4-4-7 0q-3-4-7 0q-3-4-7 0q-3-4-7 0z"/></g>`;
+    const card = (x, y, w, h, sel, rot) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5" class="card ${sel ? 'is-sel' : ''}" transform="translate(${x} ${y})${rot ? ` rotate(${rot})` : ''}"/>`;
+    let scr = `<rect width="640" height="360" class="bg"/><ellipse cx="320" cy="190" rx="250" ry="90" class="floor"/>
+      <g transform="translate(300 200)"><ellipse rx="16" ry="5" cy="2" class="shd"/><circle cy="-16" r="15" class="hero"/></g>${mon(420, 170)}${mon(460, 214)}${mon(190, 160)}
+      <text x="18" y="28" class="txt">第 3 層 · 第 4/10 間</text>
+      <rect x="18" y="38" width="150" height="12" rx="6" class="bar"/><rect x="18" y="38" width="108" height="12" rx="6" class="hp"/>
+      <rect x="18" y="56" width="150" height="10" rx="5" class="bar"/><rect x="18" y="56" width="96" height="10" rx="5" class="en"/><rect x="92" y="52" width="2" height="18" class="mark"/>
+      ${btn(540, 14, BOOK)}${btn(586, 14, PAUSE)}`;
+    let pins;
+    if (touch) {
+      scr += `<g transform="translate(564 62) scale(.6)"><rect width="104" height="96" rx="12" class="hud"/><rect x="40" y="38" width="24" height="18" rx="3" class="room"/></g>
+        <circle cx="80" cy="282" r="54" class="joy"/><circle cx="96" cy="276" r="22" class="knob"/>
+        <rect x="200" y="318" width="190" height="26" rx="13" class="hud"/><text x="214" y="336" class="txt">選好的招式名</text>`;
+      for (let i = 0; i < 5; i++) {
+        const deg = 176 - i * 21, a = deg * Math.PI / 180, R = i === 2 ? 102 : 92;
+        scr += card(560 + R * Math.cos(a), 296 - R * Math.sin(a), 30, 42, i === 2, (90 - deg) * 0.5);
+      }
+      scr += `<circle cx="560" cy="296" r="40" class="cast"/><text x="560" y="303" text-anchor="middle" class="cast-t">放招</text>
+        ${pin(1, 186, 44)}${pin(2, 186, 66)}${pin(3, 532, 62)}${pin(4, 618, 62)}${pin(5, 552, 84)}${pin(6, 30, 228)}${pin(7, 474, 336)}`;
+      pins = [['生命', '紅色條,打光了要重來'], ['能量', '紫色條,過白線就能放大招'], ['組合表', '查哪幾張牌能湊在一起'],
+        ['暫停', '繼續、設定、離開都在這裡'], ['小地圖', '白框是你現在的房間'], ['搖桿', '往哪推就往哪走'], ['扇形手牌和放招鈕', '點牌選取,點中間大鈕放招']];
+    } else {
+      scr += `<rect x="150" y="236" width="300" height="28" rx="14" class="hud"/><text x="166" y="255" class="txt">選好的招式名</text>
+        <rect x="356" y="240" width="88" height="20" rx="10" class="cast"/><text x="400" y="254" text-anchor="middle" class="cast-s">發動 空白鍵</text>`;
+      for (let i = 0; i < 5; i++) scr += card(227 + i * 46, (i === 0 || i === 2 ? 298 : 308), 38, 56, i === 0 || i === 2, 0)
+        + `<text x="${227 + i * 46}" y="${i === 0 || i === 2 ? 264 : 274}" text-anchor="middle" class="txt-s">${i + 1}</text>`;
+      scr += `<g transform="translate(520 250)"><rect width="104" height="96" rx="12" class="hud"/><rect x="40" y="38" width="24" height="18" rx="3" class="room"/></g>
+        ${pin(1, 186, 44)}${pin(2, 186, 66)}${pin(3, 532, 62)}${pin(4, 618, 62)}${pin(5, 138, 296)}${pin(6, 508, 252)}`;
+      pins = [['生命', '紅色條,打光了要重來'], ['能量', '紫色條,過白線就能放大招'], ['組合表', '查哪幾張牌能湊在一起'],
+        ['暫停', '按 Esc 或點這顆;繼續、設定、離開都在這裡'], ['手牌和發動', '數字鍵或滑鼠選牌,按空白鍵或點發動'], ['小地圖', '白框是你現在的房間']];
+    }
+    const tile = (pic, h, t) => `<div class="arc-ctrl-tile"><svg viewBox="0 0 120 64" aria-hidden="true">${pic}</svg><b>${h}</b><small>${t}</small></div>`;
+    const kcap = (x, y, w, t) => `<rect x="${x}" y="${y}" width="${w}" height="30" rx="6" class="cap"/><text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" class="cap-t">${t}</text>`;
+    const tapCard = `<rect x="46" y="8" width="28" height="42" rx="5" class="card is-sel"/>` + (touch
+      ? '<circle cx="66" cy="40" r="9" class="tap"/><circle cx="66" cy="40" r="15" class="tap-r"/>'
+      : '<path d="M62 28l0 18 5-4.6 3.4 7.4 3-1.4-3.4-7.2H74.5z" class="cur"/>');
+    const keys = touch ? [
+      tile(tapCard, '取消選牌', '再點一次選中的牌'),
+      tile(btn(41, 13, PAUSE), '暫停', '右上這顆'),
+      tile(btn(41, 13, BOOK), '組合表', '右上的書本'),
+      tile('<rect x="22" y="18" width="76" height="28" rx="14" class="hud"/><text x="60" y="37" text-anchor="middle" class="cap-t">重洗 2</text>', '重洗手牌', '學到重洗天賦才有')
+    ] : [
+      tile(kcap(10, 17, 34, 'X') + '<text x="59" y="37" text-anchor="middle" class="txt-s">或</text>' + kcap(76, 17, 34, 'Q'), '取消選牌', '全部放下;也可以再點一次那張牌'),
+      tile(kcap(14, 17, 46, 'Esc') + btn(70, 13, PAUSE).replace('translate(70 13)', 'translate(70 13) scale(.95)'), '暫停', '想休息、換設定、離開'),
+      tile(btn(41, 13, BOOK), '組合表', '右上的書本'),
+      tile(kcap(43, 17, 34, 'R'), '重洗手牌', '學到重洗天賦才有')
+    ];
+    const hints = [
+      tile('<rect x="10" y="12" width="28" height="40" rx="5" class="card"/><rect x="46" y="6" width="28" height="40" rx="5" class="card is-sel"/><rect x="82" y="10" width="28" height="40" rx="5" class="card is-fit"/>',
+        '發光的牌', '能和選好的牌湊組合'),
+      tile('<path d="M24 50L104 18A90 90 0 0 1 106 54Z" class="fan"/><circle cx="24" cy="44" r="10" class="hero"/>',
+        '地上的灰色範圍', touch ? '按住放招鈕拖曳時,招式會打到這裡' : '選好牌時,招式會打到這裡'),
+      tile('<circle cx="22" cy="44" r="10" class="hero"/><path d="M34 40L92 26" class="aim"/><g transform="translate(102 46) scale(.75)"><path class="mon" d="M-14 0q0-26 14-26t14 26q-4-4-7 0q-3-4-7 0q-3-4-7 0q-3-4-7 0z"/></g>',
+        '對準', touch ? '點一下自動打最近的怪,按住往外拖自己瞄準' : '自動對準最近的怪')
+    ];
+    return `<div class="arc-ctrl-guide">
+      <h4 class="arc-ctrl-h">看懂戰鬥畫面</h4>
+      <div class="arc-ctrl-screen">
+        <svg viewBox="0 0 640 360" role="img" aria-label="戰鬥畫面示意圖,標了 1 到 ${pins.length} 號">${scr}</svg>
+        <ol class="arc-ctrl-pins">${pins.map(([h, t], i) => `<li><i>${i + 1}</i><span><b>${h}</b><small>${t}</small></span></li>`).join('')}</ol>
+      </div>
+      <h4 class="arc-ctrl-h">其他按鍵</h4>
+      <div class="arc-ctrl-tiles">${keys.join('')}</div>
+      <h4 class="arc-ctrl-h">看到這些代表什麼</h4>
+      <div class="arc-ctrl-tiles">${hints.join('')}</div>
+    </div>`;
+  },
+
   /* ---------- 第一次按「出發」:先跳操作說明,按確認才開始 ----------
-     每個學生只跳一次(ArcMeta.data.seenControls)。視窗裡可以直接換操作方式;
+     每個學生只跳一次(ArcMeta.data.seenControls)。3.15.0 改成一頁一個動作:走路 → 選牌 → 放招 → 組合技,
+     左右滑或按「下一步」,最後一頁才是「確認,開始冒險」。上面可以直接換操作方式。
      按 ✕、Esc 或點外面 = 先不出發,下次按出發還會再跳。 */
   ctrlHelp: false,
 
   ctrlHelpHtml() {
     const c = this.ctrlDef();
-    const others = ARC_CONTROLS.filter(x => x.id !== c.id);
+    const big = p => this.ctrlPic(p).replace('width="120" height="64"', 'width="100%" height="100%"');
+    const combo = `<svg viewBox="0 0 120 64" width="100%" height="100%" aria-hidden="true">
+      <rect x="6" y="6" width="12" height="17" rx="2" class="cap"/><text x="26" y="19" class="sm">單招</text>
+      <rect x="6" y="26" width="12" height="17" rx="2" class="cap"/><rect x="20" y="26" width="12" height="17" rx="2" class="cap"/><text x="40" y="39" class="sm">組合技</text>
+      <rect x="6" y="46" width="12" height="17" rx="2" class="lit"/><rect x="20" y="46" width="12" height="17" rx="2" class="lit"/><rect x="34" y="46" width="12" height="17" rx="2" class="lit"/><text x="54" y="59" class="sm">大招</text>
+      <rect x="82" y="40" width="34" height="6" rx="3" class="ln"/><rect x="82" y="40" width="26" height="6" rx="3" class="lit"/><text x="82" y="34" class="sm">能量</text></svg>`;
+    const pages = c.steps.map(st => ({ role: st.role, act: st.act, pic: big(st.pic), text: st.text }))
+      .concat([{ role: 'combo', act: '組合技', pic: combo, text: '選 2~3 張一起放。3 張是大招,要能量過白線。會發光的牌能湊在一起。' }]);
     return `<div class="arc-home-modal" data-kind="help" onclick="if (event.target === this) ArcLobby.closeCtrlHelp()">
       <section class="arc-home-prep arc-ctrl-help" role="dialog" aria-modal="true" aria-label="操作說明">
         <div class="arc-home-prep-head">
           <strong class="arc-home-banner">怎麼玩</strong>
           <button class="arc-home-x" onclick="ArcLobby.closeCtrlHelp()" aria-label="關閉" title="關閉(Esc)">✕</button>
         </div>
-        <p class="arc-ctrl-lead">三步:<strong>走路 → 選牌 → 放招</strong>。選 2~3 張牌一起放就是組合技。</p>
-        <div class="arc-ctrl-card is-on is-static">${this.ctrlCardInner(c, '你的操作')}</div>
-        <div class="arc-ctrl-help-foot">
-          ${others.length ? `<span class="arc-ctrl-help-alt">想換成${others.map(x =>
-            `<button class="arc-home-chip" onclick="ArcLobby.setControl('${x.id}')">${escapeHtml(x.name)}</button>`).join('')}</span>` : ''}
-          <button class="arc-codex-go" onclick="ArcLobby.confirmCtrlHelp()">確認,開始冒險</button>
+        <div class="arc-ctrl-help-mode" role="group" aria-label="操作方式">${ARC_CONTROLS.map(x =>
+          `<button class="arc-home-chip" aria-pressed="${x.id === c.id}" onclick="ArcLobby.setControl('${x.id}')">${escapeHtml(x.name)}</button>`).join('')}</div>
+        <div class="arc-ctrl-pages" id="arcCtrlPages" tabindex="0" aria-label="說明頁,可以左右滑"
+          onscroll="ArcLobby.ctrlPaged()" onkeydown="if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); ArcLobby.ctrlStep(event.key === 'ArrowRight' ? 1 : -1); }">
+          ${pages.map((pg, i) => `<div class="arc-ctrl-page is-${pg.role}">
+            <div class="arc-ctrl-page-pic arc-ctrl-pic">${pg.pic}</div>
+            <div class="arc-ctrl-page-txt"><small>第 ${i + 1} 步 / ${pages.length}</small><strong>${escapeHtml(pg.act)}</strong><span>${escapeHtml(pg.text)}</span></div>
+          </div>`).join('')}
         </div>
-        <p class="arc-home-sub">之後在「備戰 → 操作」可以再看、再換;遊戲中按 Esc 暫停。</p>
+        <div class="arc-ctrl-help-foot">
+          <span class="arc-ctrl-dots" id="arcCtrlDots">${pages.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</span>
+          <button class="arc-home-chip" id="arcCtrlPrev" onclick="ArcLobby.ctrlStep(-1)" disabled>上一步</button>
+          <button class="arc-codex-go" id="arcCtrlNext" onclick="ArcLobby.ctrlStep(1)">下一步</button>
+        </div>
+        <p class="arc-home-sub">${escapeHtml(c.aim)}。之後在「備戰 → 操作」可以再看、再換。</p>
       </section>
     </div>`;
+  },
+
+  /* 說明頁:現在在第幾頁(看捲動位置),最後一頁的按鈕變成「確認,開始冒險」 */
+  ctrlPageNow() {
+    const el = document.getElementById('arcCtrlPages');
+    if (!el || !el.clientWidth) return 0;
+    return Math.round(el.scrollLeft / el.clientWidth);
+  },
+  ctrlPaged() {
+    const el = document.getElementById('arcCtrlPages');
+    if (!el) return;
+    const n = el.children.length, i = Math.max(0, Math.min(n - 1, this.ctrlPageNow()));
+    document.querySelectorAll('#arcCtrlDots i').forEach((d, k) => d.classList.toggle('on', k === i));
+    const prev = document.getElementById('arcCtrlPrev'), next = document.getElementById('arcCtrlNext');
+    if (prev) prev.disabled = i === 0;
+    if (next) next.textContent = i === n - 1 ? '確認,開始冒險' : '下一步';
+  },
+  ctrlStep(d) {
+    const el = document.getElementById('arcCtrlPages');
+    if (!el) return;
+    const n = el.children.length, i = this.ctrlPageNow();
+    if (d > 0 && i >= n - 1) { this.confirmCtrlHelp(); return; }
+    const to = Math.max(0, Math.min(n - 1, i + d));
+    el.scrollTo({ left: to * el.clientWidth, behavior: 'smooth' });
+    /* 有些瀏覽器平滑捲動時不發 scroll 事件:先把按鈕與圓點改好 */
+    document.querySelectorAll('#arcCtrlDots i').forEach((dot, k) => dot.classList.toggle('on', k === to));
+    const prev = document.getElementById('arcCtrlPrev'), next = document.getElementById('arcCtrlNext');
+    if (prev) prev.disabled = to === 0;
+    if (next) next.textContent = to === n - 1 ? '確認,開始冒險' : '下一步';
   },
 
   openCtrlHelp() {
@@ -594,8 +717,8 @@ const ArcLobby = {
     this.sstats = null;
     this.ctrlHelp = true;
     this.redraw();
-    const b = document.querySelector('.arc-ctrl-help .arc-codex-go');
-    if (b) b.focus();      // Enter / 空白鍵直接確認
+    const b = document.getElementById('arcCtrlNext');
+    if (b) b.focus();      // Enter / 空白鍵 = 下一步
   },
   closeCtrlHelp() { this.ctrlHelp = false; this.redraw(); },
   confirmCtrlHelp() {
@@ -607,7 +730,7 @@ const ArcLobby = {
     this.launch();
   },
 
-  /* 一步的小圖(120×64):鍵帽,或一隻滑鼠 + 要點的東西。顏色跟著那一步(currentColor) */
+  /* 一步的小圖(120×64):鍵帽、搖桿、扇形手牌或放招大圓鈕。顏色跟著那一步(currentColor) */
   ctrlPic(p) {
     const cap = (x, y, w, t) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="5" class="cap"/>
       <text x="${x + w / 2}" y="${y + 18}" text-anchor="middle">${escapeHtml(t)}</text>`;
@@ -616,20 +739,21 @@ const ArcLobby = {
     if (p.kind === 'keys') {
       if (p.wasd) g = cap(47, 4, 26, 'W') + cap(17, 34, 26, 'A') + cap(47, 34, 26, 'S') + cap(77, 34, 26, 'D');
       else if (p.wide) g = cap(12, 19, 96, p.keys[0]);
+      else if (p.click) g = p.keys.map((k, i) => cap(6 + i * 30, 19, 26, k)).join('')
+        + `<rect x="80" y="22" width="18" height="26" rx="3" class="lit"/>${cursor(92, 34)}`;
       else g = p.keys.map((k, i) => cap(17 + i * 30, 19, 26, k)).join('');
-    } else {
-      const lit = p.btn === 'left' ? 'M28 26H10v-4A18 18 0 0 1 28 4z' : 'M28 26h18v-4A18 18 0 0 0 28 4z';
-      g = `<rect x="10" y="4" width="36" height="56" rx="18" class="cap"/>
-        <path d="${lit}" class="lit"/>
-        <path d="M28 4v22M10 26h36" class="ln"/>`;
-      if (p.target === 'ground') {
-        g += `<ellipse cx="88" cy="46" rx="24" ry="9" class="ln"/><ellipse cx="88" cy="46" rx="10" ry="3.6" class="ln"/>${cursor(88, 44)}`;
-      } else if (p.target === 'card') {
-        g += `<rect x="60" y="30" width="16" height="24" rx="3" class="ln"/><rect x="100" y="30" width="16" height="24" rx="3" class="ln"/>
-          <rect x="80" y="22" width="16" height="24" rx="3" class="cap"/>${cursor(90, 30)}`;
-      } else {
-        g += `<path d="M88 14l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" class="lit"/>`;
+    } else if (p.kind === 'joy') {
+      g = `<circle cx="34" cy="32" r="26" class="ln"/><circle cx="46" cy="32" r="12" class="lit"/><path d="M72 32h36m-7-6 7 6-7 6" class="ln"/>`;
+    } else if (p.kind === 'fan') {
+      for (let i = 0; i < 5; i++) {
+        const deg = 176 - i * 21, a = deg * Math.PI / 180, R = i === 2 ? 50 : 44;
+        g += `<rect x="-7" y="-10" width="14" height="20" rx="2" class="${i === 2 ? 'lit' : 'cap'}"
+          transform="translate(${(98 + R * Math.cos(a)).toFixed(1)} ${(58 - R * Math.sin(a)).toFixed(1)}) rotate(${((90 - deg) * 0.5).toFixed(1)})"/>`;
       }
+      g += `<circle cx="98" cy="58" r="16" class="cap"/>`;
+    } else if (p.kind === 'btn') {
+      g = `<circle cx="60" cy="32" r="30" class="ln"/><circle cx="60" cy="32" r="22" class="lit"/>
+        <text x="60" y="37" text-anchor="middle" class="on-lit">放招</text>`;
     }
     return `<svg viewBox="0 0 120 64" width="120" height="64" aria-hidden="true">${g}</svg>`;
   },
@@ -882,9 +1006,7 @@ const ArcLobby = {
   },
 
   setControl(k) {
-    if (!ARC_CONTROLS.some(c => c.id === k) || ArcMeta.data.control === k) return;
-    ArcMeta.data.control = k;
-    ArcMeta.save();
+    if (ArcMeta.ctrl() === k || !ArcMeta.setCtrl(k)) return;
     this.redraw();
   },
   buyTalent(id) { if (ArcMeta.buyTal(id)) { toast('✦ 天賦點亮了'); this.redraw(); } },
@@ -924,7 +1046,7 @@ const ArcLobby = {
     try {
       await ArcGame.start(stage, {
         petSrc: info.guardSrc, petName: info.petName, guardian: info.guardian,
-        control: m.control || 'keyboard',
+        control: ArcMeta.ctrl(),
         school: this.curSchool(), picked: !sv,   // 新的一層:大廳左下角已經選好了
         schools: owned, floor: t.floor, save: sv, cp: sv ? t.cp : null,
         stats: ArcMeta.startStats((StudentApp.student || {}).pet),

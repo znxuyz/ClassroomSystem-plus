@@ -359,20 +359,22 @@ const ARC_GUARDIAN_BONUS = 1.2;
 /* 操作方式:備戰的「操作」頁一張卡一種,暫停 → 遊戲設定也從這裡列。
    steps 是三件事(走路 / 選牌 / 放招),每一件配一張畫出來的小圖(ArcLobby.ctrlPic),
    給還不熟鍵盤滑鼠的小學生一眼看懂該按哪裡。
-   kind 決定圖的樣子:keys = 畫鍵帽,mouse = 畫滑鼠並把要按的那一邊亮起來。 */
+   kind 決定圖的樣子:keys = 鍵帽(click:旁邊加一個點牌的游標)、joy = 搖桿、fan = 扇形手牌、btn = 放招大圓鈕。
+   3.15.0:滑鼠戰術拿掉(鍵盤動作本來就能用滑鼠點牌、點發動),換成手機平板(左下搖桿、右下扇形手牌、中間放招鈕)。
+   用哪一種記在這台裝置上(ArcMeta.ctrl()),手機平板第一次打開自動選手機平板。 */
 const ARC_CONTROLS = [
-  { id: 'keyboard', name: '鍵盤動作', short: 'WASD 移動、數字鍵選牌、空白鍵發動',
-    aim: '放招會自動對準最近的怪',
+  { id: 'keyboard', name: '鍵盤動作', short: 'WASD 移動、數字鍵或滑鼠選牌、空白鍵發動',
+    aim: '放招自動對準最近的怪;滑鼠也能點牌、點發動',
     steps: [
       { role: 'move', act: '走路', pic: { kind: 'keys', keys: ['W', 'A', 'S', 'D'], wasd: true }, text: '按住 W A S D' },
-      { role: 'pick', act: '選牌', pic: { kind: 'keys', keys: ['1', '2', '3'] }, text: '按數字鍵 1~7' },
+      { role: 'pick', act: '選牌', pic: { kind: 'keys', keys: ['1', '2'], click: true }, text: '數字鍵,或滑鼠點牌' },
       { role: 'cast', act: '放招', pic: { kind: 'keys', keys: ['空白鍵'], wide: true }, text: '按空白鍵' }
     ] },
-  { id: 'mouse', name: '滑鼠戰術', short: '左鍵點地面移動、點牌選取、右鍵發動',
-    aim: '放招朝滑鼠指的方向',
+  { id: 'touch', name: '手機平板', short: '左下搖桿移動、點扇形手牌、點中間大圓鈕放招',
+    aim: '點大鈕自動打最近的怪;按住往外拖可以自己瞄準',
     steps: [
-      { role: 'move', act: '走路', pic: { kind: 'mouse', btn: 'left', target: 'ground' }, text: '左鍵點地面' },
-      { role: 'pick', act: '選牌', pic: { kind: 'mouse', btn: 'left', target: 'card' }, text: '左鍵點下面的牌' },
-      { role: 'cast', act: '放招', pic: { kind: 'mouse', btn: 'right' }, text: '按右鍵' }
+      { role: 'move', act: '走路', pic: { kind: 'joy' }, text: '推左下的搖桿' },
+      { role: 'pick', act: '選牌', pic: { kind: 'fan' }, text: '點右下扇形裡的牌' },
+      { role: 'cast', act: '放招', pic: { kind: 'btn' }, text: '點中間的大圓鈕' }
     ] }
 ];

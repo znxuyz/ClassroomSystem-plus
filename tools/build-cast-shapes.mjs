@@ -30,7 +30,7 @@ export async function buildCastShapes() {
     const schools = ARC_SCHOOLS.map(s => s.id);
     ArcMeta.data = ArcMeta.blank(); ArcMeta.data.schools = schools.slice(); ArcMeta._key = { classId: null, uid: 'guest' };
     ArcMeta.save = () => {};
-    await G.start(__fake('host'), { stats: ArcMeta.startStats(), school: 'rune', schools, picked: true, floor: 1, control: 'mouse',
+    await G.start(__fake('host'), { stats: ArcMeta.startStats(), school: 'rune', schools, picked: true, floor: 1, control: 'face',
       onSave: () => {}, onFloorEnd: () => ({ dust: 0, got: [] }) });
 
     const r1 = v => Math.round(v * 10) / 10;

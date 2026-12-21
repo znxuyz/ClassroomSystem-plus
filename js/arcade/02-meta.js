@@ -10,6 +10,11 @@
    照樣玩得起來,只是換一台電腦就不在了。
 ============================================ */
 
+/* 這台裝置是不是只能用手指(手機、平板):沒有可以停在東西上面的游標 */
+function arcTouchOnly() {
+  try { return !!window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches === true; } catch (e) { return false; }
+}
+
 const ArcMeta = {
   data: null,
   _key: null,
@@ -96,7 +101,27 @@ const ArcMeta = {
     }
     /* 流派數據與排行榜的數字(08c-stats.js) */
     if (typeof ArcStats !== 'undefined') ArcStats.ensure(d);
+    /* 3.15.0:滑鼠戰術拿掉了(鍵盤動作照樣能用滑鼠點牌、點發動) */
+    if (d.control === 'mouse') d.control = 'keyboard';
     return d;
+  },
+
+  /* ---------- 操作方式 ----------
+     記在「這台裝置」上(localStorage),不跟雲端存檔走:同一個學生在電腦用鍵盤、
+     在平板用手機平板模式,換裝置不會卡在不能用的那一種。這台沒選過就看裝置:
+     只能用手指的(手機、平板)= 手機平板,其他 = 鍵盤動作。data.control 只留著給老師看最近選了什麼。 */
+  CTRL_KEY: 'arc_control',
+  ctrl() {
+    let k = null;
+    try { k = localStorage.getItem(this.CTRL_KEY); } catch (e) { /* 私密瀏覽 */ }
+    if (ARC_CONTROLS.some(c => c.id === k)) return k;
+    return arcTouchOnly() ? 'touch' : 'keyboard';
+  },
+  setCtrl(k) {
+    if (!ARC_CONTROLS.some(c => c.id === k)) return false;
+    try { localStorage.setItem(this.CTRL_KEY, k); } catch (e) { /* 存不了就只算這一次 */ }
+    if (this.data && this.data.control !== k) { this.data.control = k; this.save(); }
+    return true;
   },
 
   /* 只寫這台電腦(打到一半每幾秒記一次生命,關掉分頁也不會回血) */

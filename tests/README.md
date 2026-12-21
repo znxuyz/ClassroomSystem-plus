@@ -5,7 +5,7 @@ bash tests/run.sh          # 全部
 bash tests/run.sh 02       # 只跑 02 那一套
 ```
 
-需要 playwright 與 chromium(`00-static.mjs`、`00b-arcade-smoke.mjs`、`00c-arcade-iching.mjs`、`00d-arcade-relic-ping.mjs`、`00e-signin-popup.mjs`、`00f-arcade-orbit.mjs`、`00g-arcade-talents.mjs`、`00h-cards-audio.mjs`、`00i-arcade-fixes.mjs` 九套不用,只要 node):
+需要 playwright 與 chromium(`00-static.mjs`、`00b-arcade-smoke.mjs`、`00c-arcade-iching.mjs`、`00d-arcade-relic-ping.mjs`、`00e-signin-popup.mjs`、`00f-arcade-orbit.mjs`、`00g-arcade-talents.mjs`、`00h-cards-audio.mjs`、`00i-arcade-fixes.mjs`、`00j-arcade-touch.mjs` 十套不用,只要 node):
 
 ```bash
 npm i -g playwright && npx playwright install chromium

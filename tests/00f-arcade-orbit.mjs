@@ -23,7 +23,7 @@ const r = JSON.parse(await run(`(async () => {
   const G = ArcGame, out = {};
   ArcMeta.data = ArcMeta.blank(); ArcMeta.data.schools = ARC_SCHOOLS.map(s => s.id); ArcMeta._key = { classId: null, uid: 'guest' };
   ArcMeta.save = () => {};
-  await G.start(__fake('host'), { stats: ArcMeta.startStats(), school: 'rune', schools: ARC_SCHOOLS.map(s => s.id), picked: true, floor: 1, control: 'mouse',
+  await G.start(__fake('host'), { stats: ArcMeta.startStats(), school: 'rune', schools: ARC_SCHOOLS.map(s => s.id), picked: true, floor: 1, control: 'face',
     onSave: () => {}, onFloorEnd: () => ({ dust: 0, got: [] }) });
   G.W = 30; G.H = 30; G.pillars = [];
   const clear = () => { G.enemies.slice().forEach(e => G.removeMesh(e)); G.enemies.length = 0; G.orbit.forEach(o => G.removeMesh(o)); G.orbit.length = 0; };

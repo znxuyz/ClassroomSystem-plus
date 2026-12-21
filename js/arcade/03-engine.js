@@ -1064,20 +1064,10 @@ const ArcGame = {
       if (mk) this.keys[mk] = false;
       if (k === 'process' || k === 'unidentified' || k === 'shift') this.clearMoveKeys();
     };
-    this._blur = () => { this.keys = {}; };
-    this._vis = () => { if (document.hidden) this.keys = {}; };
-    this._md = e => {
-      if (this.paused || ArcUI.modalOpen()) return;
-      if (e.button === 2) { e.preventDefault(); if (this.opt.control === 'mouse') this.cast(); return; }
-      if (e.button !== 0 || this.opt.control !== 'mouse') return;
-      this._mouseDown = true;
-      this.setMoveTarget(e);
-    };
-    this._mm = e => {
-      this._mouse = { x: e.clientX, y: e.clientY };
-      if (this._mouseDown && this.opt.control === 'mouse') this.setMoveTarget(e);
-    };
-    this._mu = () => { this._mouseDown = false; };
+    this._blur = () => { this.keys = {}; this.joy = null; };
+    this._vis = () => { if (document.hidden) { this.keys = {}; this.joy = null; } };
+    /* 3.15.0 起沒有滑鼠戰術:滑鼠只用來點牌、點發動(那些是 HTML 按鈕)。
+       手機平板的搖桿與放招鈕在 ArcUI(05-ui.js),這裡只讀 this.joy / this._touchAim。 */
     this._ctx = e => e.preventDefault();
     this._rs = () => this.resize();
     window.addEventListener('keydown', this._kd);
@@ -1085,9 +1075,6 @@ const ArcGame = {
     window.addEventListener('blur', this._blur);
     document.addEventListener('visibilitychange', this._vis);
     window.addEventListener('resize', this._rs);
-    window.addEventListener('mouseup', this._mu);
-    el.addEventListener('mousedown', this._md);
-    el.addEventListener('mousemove', this._mm);
     el.addEventListener('contextmenu', this._ctx);
   },
 
@@ -1097,14 +1084,10 @@ const ArcGame = {
     window.removeEventListener('blur', this._blur);
     if (this._vis) document.removeEventListener('visibilitychange', this._vis);
     window.removeEventListener('resize', this._rs);
-    window.removeEventListener('mouseup', this._mu);
-    if (this.renderer) {
-      const el = this.renderer.domElement;
-      el.removeEventListener('mousedown', this._md);
-      el.removeEventListener('mousemove', this._mm);
-      el.removeEventListener('contextmenu', this._ctx);
-    }
+    if (this.renderer) this.renderer.domElement.removeEventListener('contextmenu', this._ctx);
     this.keys = {};
+    this.joy = null;
+    this._touchAim = null;
   },
 
   /* 方向鍵看實體按鍵位置(e.code),不看打出來的字:輸入法、大小寫都不影響 */
@@ -1121,18 +1104,6 @@ const ArcGame = {
     const t = -ray.ray.origin.y / ray.ray.direction.y;
     if (!(t > 0)) return null;
     return { x: ray.ray.origin.x + ray.ray.direction.x * t, z: ray.ray.origin.z + ray.ray.direction.z * t };
-  },
-
-  setMoveTarget(e) {
-    const g = this.groundAt(e.clientX, e.clientY);
-    if (!g) return;
-    this.p.moveTarget = { x: Math.max(-this.W + 0.6, Math.min(this.W - 0.6, g.x)),
-                          z: Math.max(-this.H + 0.6, Math.min(this.H - 0.6, g.z)) };
-    if (!this._clickMark || this._clickMarkT < this.time - 0.15) {
-      this.ringMark(this.p.moveTarget.x, this.p.moveTarget.z, 0.45, 0x9be8ff, 0.35);
-      this._clickMarkT = this.time;
-      this._clickMark = true;
-    }
   },
 
   resize() {
@@ -1171,10 +1142,12 @@ const ArcGame = {
   card(id) { return this.S.cards.find(r => r.id === id); },
 
   /* 施法的方向:
-     鍵盤模式 → 自動吸附 Auto_Aim_Radius 內最近的怪(八方向打不到斜角的問題)
-     滑鼠模式 → 角色面朝的方向(停著的時候面向滑鼠) */
+     手機平板按住放招鈕往外拖 → 拖的方向(ArcUI 設的 _touchAim)
+     鍵盤動作、手機平板點一下 → 自動吸附 Auto_Aim_Radius 內最近的怪(八方向打不到斜角的問題),沒有就面向
+     其他值(只有測試用的 'face')→ 角色面朝的方向 */
   aim() {
-    if (this.opt.control !== 'mouse') {
+    if (this._touchAim != null) return this._touchAim;
+    if (this.opt.control !== 'face') {
       const t = this.nearest(this.p.x, this.p.z, this.stat('Auto_Aim_Radius'));
       if (t) return Math.atan2(t.x - this.p.x, t.z - this.p.z);
     }
@@ -1367,25 +1340,20 @@ const ArcGame = {
     if (p.dash) { this.updateDash(dt); return; }
     if (p.buffs.some(b => b.root)) { p.moving = false; p.moveTarget = null; return; }
     let dx = 0, dz = 0;
-    if (this.opt.control === 'mouse') {
-      if (p.moveTarget) {
-        dx = p.moveTarget.x - p.x; dz = p.moveTarget.z - p.z;
-        const d = Math.hypot(dx, dz);
-        if (d < 0.15) { p.moveTarget = null; dx = dz = 0; }
-      }
-    } else {
-      const k = this.keys;
-      if (k.w || k.arrowup) dz -= 1;
-      if (k.s || k.arrowdown) dz += 1;
-      if (k.a || k.arrowleft) dx -= 1;
-      if (k.d || k.arrowright) dx += 1;
-    }
+    const k = this.keys;
+    if (k.w || k.arrowup) dz -= 1;
+    if (k.s || k.arrowdown) dz += 1;
+    if (k.a || k.arrowleft) dx -= 1;
+    if (k.d || k.arrowright) dx += 1;
+    /* 手機平板的搖桿(ArcUI 設):畫面往上 = -z、往右 = +x(鏡頭從 +z 那邊斜看下來);推不到兩成當作沒推 */
+    const j = this.joy;
+    if (j && Math.hypot(j.x, j.y) > 0.2) { dx += j.x; dz += j.y; }
     const len = Math.hypot(dx, dz);
     p.moving = len > 0.01;
     if (p.moving) {
       let sp = this.stat('Move_Speed') * (1 + this.speedBuff());
       if (p.slow.t > 0) sp *= 1 - p.slow.p;
-      const step = Math.min(sp * dt, this.opt.control === 'mouse' ? len : 99);
+      const step = sp * dt;
       this.moveCircle(p, dx / len * step, dz / len * step);
       p.face = this.turnTo(p.face, Math.atan2(dx, dz), dt * 14);
       p.still = 0;
@@ -1393,11 +1361,6 @@ const ArcGame = {
     } else {
       p.still += dt;
       p.movedFor = 0;
-      /* 滑鼠模式停著的時候面向滑鼠,這樣「朝面向施法」才有辦法瞄準 */
-      if (this.opt.control === 'mouse' && this._mouse) {
-        const g = this.groundAt(this._mouse.x, this._mouse.y);
-        if (g) p.face = this.turnTo(p.face, Math.atan2(g.x - p.x, g.z - p.z), dt * 12);
-      }
     }
   },
 
