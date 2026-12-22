@@ -256,18 +256,14 @@ const Cloud = {
     if (list.length === 0) return;
 
     const del = firebase.firestore.FieldValue.delete();
-    // 一次批次上限 500 筆,班級規模不會超過,但還是切一下比較保險
-    for (let i = 0; i < list.length; i += 400) {
-      const batch = this.db.batch();
-      list.slice(i, i + 400).forEach(email => {
-        const ref = this.db.collection('rosterIndex').doc(this.emailKey(email));
-        // update 才支援用點號指定巢狀欄位;文件不存在時會拋錯,所以個別容錯
-        batch.update(ref, { [`classes.${classId}`]: del, byClass: classId });   // byClass:見 firestore.rules 名冊索引
-      });
-      await batch.commit().catch(e => {
-        console.warn('[Cloud] 清理名冊索引時有部分失敗:', e.message);
-      });
-    }
+    /* 一筆一筆寫,各自容錯。update 才支援用點號指定巢狀欄位,但文件不存在時會拋錯 ——
+       以前放在同一個批次裡,只要一個信箱還沒有索引,整批都不算,全班都沒清掉 */
+    let failed = 0;
+    await Promise.all(list.map(email =>
+      this.db.collection('rosterIndex').doc(this.emailKey(email))
+        .update({ [`classes.${classId}`]: del, byClass: classId })   // byClass:見 firestore.rules 名冊索引
+        .catch(() => { failed++; })));
+    if (failed) console.warn(`[Cloud] 清理名冊索引時有 ${failed} 筆沒清到(多半是那個信箱本來就沒有索引)`);
   },
 
   /* 六碼班級代碼,排除容易看錯的 0/O/1/I */
