@@ -499,6 +499,7 @@ const PetRoom = {
     'bear-guardian': { h: 1.15, fx: 'waterGuardian' },
     'cat-guardian': { h: 0.9, fx: 'forestGuardian' },
     'deer-guardian': { h: 1.1, fx: 'leafGuardian' },
+    'leopard-guardian': { h: 0.9, fx: 'iceGuardian' },
     'macaque-guardian': { h: 1.05, fx: 'scrollGuardian' },
     /* 魚沒有骨架:swim 用程式讓身體到尾巴左右擺(頭在 +z);float 浮在離地多高;
        face 停下來時不正對學生、斜一點(弧度),正對的話只看得到一顆頭 */

@@ -621,6 +621,18 @@ const m11 = await f().evaluate(async () => {
 });
 ok('台灣獼猴守護神獸是 3D 的(Meshy 雙足骨架,有 walk、run、特效)', m11.model && m11.key === 'macaque-guardian' && m11.fx &&
    /walk/.test(m11.acts) && /run/.test(m11.acts), JSON.stringify(m11));
+const m12 = await f().evaluate(async () => {
+  // 台灣雲豹:Meshy 四足骨架,有 walk、run;原檔每面獨立法線,打包時重算平滑法線再簡化
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  PetRoom.setPetImage('assets/pets/leopard-guardian.png');
+  for (let i = 0; i < 60 && !PetRoom.petModel; i++) await wait(100);
+  const out = { model: !!PetRoom.petModel, key: PetRoom._modelKey, fx: !!PetRoom.petFx,
+                acts: Object.keys(PetRoom.petActs || {}).sort().join(',') };
+  PetRoom.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('台灣雲豹守護神獸是 3D 的(Meshy 四足骨架,有 walk、run、特效)', m12.model && m12.key === 'leopard-guardian' && m12.fx &&
+   /walk/.test(m12.acts) && /run/.test(m12.acts), JSON.stringify(m12));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];
