@@ -30,28 +30,28 @@ const ArcRoomDecor = {
       patch: '120,96,190', patchA: 0.10, crack: 'rgba(8,6,18,0.75)', glow: '170,140,255',
       shaft: 0x4a4466, cap: 0x6c6490, mote: 0xb8a8ff, moteMode: 'drift', fogCol: 0x6a5aa8,
       props: ['crystal', 'stump', 'urn', 'candles', 'rubble'], crystal: 0x9b7cff,
-      wall: 0x575172, wallDark: 0x2a2638, wallCap: 0x6e6890,
+      wall: 0x4e486a, wallDark: 0x26222f, wallCap: 0x655f84,
       sky: 0xbfc8ff, ground: 0x2a1f30, sun: 0xfff0dd, torch: 0xffb070, rug: ['58,30,92', '200,160,80'] },
     { id: 'frost', name: '霜之地窖',
       bg: 0x0a1218, fog: 0x0f1d26, tint: 'rgba(6,18,28,0.40)', light: '210,240,255', dark: '2,8,14',
       patch: '220,240,255', patchA: 0.16, crack: 'rgba(4,14,24,0.7)', glow: '140,220,255',
       shaft: 0x3e5866, cap: 0x8fb4c4, mote: 0xe8f6ff, moteMode: 'snow', fogCol: 0x9fc8e0,
       props: ['ice', 'snow', 'ice', 'stump', 'rubble'], crystal: 0x9fe6ff,
-      wall: 0x4e6672, wallDark: 0x22313a, wallCap: 0xc4dce6,
+      wall: 0x46606c, wallDark: 0x1e2c34, wallCap: 0xb4ccd6,
       sky: 0xcfe6ff, ground: 0x1c2a34, sun: 0xeaf4ff, torch: 0x9fdcff, rug: null },
     { id: 'lava', name: '熔火深層',
       bg: 0x120a08, fog: 0x1e100a, tint: 'rgba(24,10,4,0.46)', light: '255,190,140', dark: '10,4,2',
       patch: '20,10,6', patchA: 0.30, crack: 'rgba(10,4,2,0.8)', glow: '255,120,40',
       shaft: 0x4a3a34, cap: 0x6a5048, mote: 0xffa050, moteMode: 'ember', fogCol: 0x8a3a1a,
       props: ['brazier', 'obsidian', 'obsidian', 'stump', 'rubble'], crystal: 0xff7a30,
-      wall: 0x4c403a, wallDark: 0x1e1816, wallCap: 0x5e4c44,
+      wall: 0x4a3d36, wallDark: 0x1c1614, wallCap: 0x5c4b42,
       sky: 0xffd8c0, ground: 0x3a1a10, sun: 0xffe0c0, torch: 0xffa050, rug: null },
     { id: 'shadow', name: '血影深淵',
       bg: 0x110810, fog: 0x1c0c16, tint: 'rgba(24,6,14,0.48)', light: '255,170,200', dark: '8,2,6',
       patch: '30,6,16', patchA: 0.28, crack: 'rgba(14,2,8,0.8)', glow: '255,60,120',
       shaft: 0x46303c, cap: 0x6a4456, mote: 0xff7aa8, moteMode: 'ash', fogCol: 0x5a1a34,
       props: ['shard', 'obelisk', 'shard', 'urn', 'rubble'], crystal: 0xff4a8a,
-      wall: 0x4e3644, wallDark: 0x221420, wallCap: 0x64445a,
+      wall: 0x4c3442, wallDark: 0x20121a, wallCap: 0x5e4254,
       sky: 0xf0c8e0, ground: 0x30121e, sun: 0xffe4ee, torch: 0xff5a88, rug: ['96,16,36', '30,10,16'] }
   ],
 
@@ -838,9 +838,10 @@ const ArcRoomDecor = {
     const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.85, flatShading: true }, extra || {}));
     const grit = this.grit(G);
     const gstd = (c, e) => std(c, Object.assign(grit ? { map: grit } : {}, e || {}));
-    const shaftM = gstd(0xffffff), capM = gstd(0xffffff), darkM = std(new T.Color(th.shaft).multiplyScalar(0.55));
+    const shaftM = gstd(0xffffff), capM = gstd(0xffffff), darkM = std(new T.Color(th.shaft).convertSRGBToLinear().multiplyScalar(0.6));
     const base = [], shaft = [], cap = [], band = [], top = [];
-    const col = () => new T.Color(th.shaft).multiplyScalar(0.72 + R() * 0.22);
+    /* 顏色換成線性(跟牆一樣,地區表裡寫的是畫面上看到的顏色) */
+    const col = () => new T.Color(th.shaft).convertSRGBToLinear().multiplyScalar(0.85 + R() * 0.3);
     ps.forEach(p => {
       /* 看得到的粗細跟碰撞一樣(半徑 p.r),學生才知道哪裡過不去 */
       const D = p.r * 2, broken = R() < 0.3;
@@ -849,8 +850,8 @@ const ArcRoomDecor = {
       base.push({ x: p.x, y: 0.44, z: p.z, sx: D * 1.12, sy: 0.18, sz: D * 1.12, ry: Math.PI / 8 });
       shaft.push({ x: p.x, y: 0.5 + hgt / 2, z: p.z, sx: D * 0.95, sy: hgt, sz: D * 0.95, ry: R() * 6, c: col() });
       if (!broken) {
-        cap.push({ x: p.x, y: 0.5 + hgt + 0.1, z: p.z, sx: D * 1.08, sy: 0.2, sz: D * 1.08, ry: Math.PI / 8, c: new T.Color(th.shaft).lerp(new T.Color(th.cap), 0.2).multiplyScalar(0.62) });
-        cap.push({ x: p.x, y: 0.5 + hgt + 0.3, z: p.z, sx: D * 1.2, sy: 0.22, sz: D * 1.2, ry: Math.PI / 8, c: new T.Color(th.shaft).lerp(new T.Color(th.cap), 0.2).multiplyScalar(0.52) });
+        cap.push({ x: p.x, y: 0.5 + hgt + 0.1, z: p.z, sx: D * 1.08, sy: 0.2, sz: D * 1.08, ry: Math.PI / 8, c: new T.Color(th.shaft).lerp(new T.Color(th.cap), 0.3).convertSRGBToLinear() });
+        cap.push({ x: p.x, y: 0.5 + hgt + 0.3, z: p.z, sx: D * 1.2, sy: 0.22, sz: D * 1.2, ry: Math.PI / 8, c: new T.Color(th.shaft).lerp(new T.Color(th.cap), 0.3).convertSRGBToLinear().multiplyScalar(0.85) });
       } else {
         /* 斷口:幾塊碎石疊在上面,斷下來的一截倒在旁邊(只是樣子,不擋路) */
         top.push({ x: p.x + 0.1, y: 0.5 + hgt + 0.05, z: p.z, sx: D * 0.32, sy: 0.3, sz: D * 0.3, rx: (R() - 0.5) * 0.6, rz: (R() - 0.5) * 0.6 });
@@ -876,7 +877,7 @@ const ArcRoomDecor = {
     const P = { crystal: [], stone: [], dark: [], snow: [], iron: [], flame: [], glowPts: [] };
     const hexRgb = n => [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
     const crystalRgb = hexRgb(th.crystal);
-    const col = (hex, j) => new T.Color(hex).multiplyScalar(1 - (j || 0.2) / 2 + R() * (j || 0.2));
+    const col = (hex, j) => new T.Color(hex).convertSRGBToLinear().multiplyScalar(1 - (j || 0.2) / 2 + R() * (j || 0.2));
     list.forEach(it => {
       const { x, z } = it, s = it.big ? 1.6 : 1;
       switch (it.kind) {
@@ -964,7 +965,7 @@ const ArcRoomDecor = {
     /* 同一種材質、不同形狀:照形狀分組 */
     const byGeo = (arr, def) => { const m = {}; arr.forEach(it => { const k = it.geo || def; (m[k] = m[k] || []).push(it); }); return m; };
     const emit = (arr, def, mat, shadow) => Object.entries(byGeo(arr, def)).forEach(([gk, items]) => {
-      const m = ArcRoomArt.inst(art, geos[gk], mat, items.map(it => it.c ? it : Object.assign(it, { c: new T.Color(th.id === 'lava' ? 0xffffff : th.shaft).multiplyScalar(0.7 + R() * 0.2) })), shadow);
+      const m = ArcRoomArt.inst(art, geos[gk], mat, items.map(it => it.c ? it : Object.assign(it, { c: new T.Color(th.id === 'lava' ? 0xffffff : th.shaft).convertSRGBToLinear().multiplyScalar(0.8 + R() * 0.3) })), shadow);
       if (m) { m.frustumCulled = false; m.userData.arc = 'prop'; grp.add(m); }
     });
     /* 擺設的影子已經烘在地板上;只有高畫質才另外算即時影子 */
@@ -998,7 +999,8 @@ const ArcRoomDecor = {
     const add = (geo, mat, x, y, z, o) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (o) { if (o.rx) m.rotation.x = o.rx; if (o.ry) m.rotation.y = o.ry; if (o.rz) m.rotation.z = o.rz; if (o.s) m.scale.set(...o.s); }
       m.castShadow = tier === 'high'; m.receiveShadow = true; g.add(m); return m; };
     const glowSp = (y, sc, c, o) => { const sp = new T.Sprite(G.glowMat(c, used ? 0.2 : o)); sp.scale.setScalar(sc); sp.position.y = y; g.add(sp); return sp; };
-    const stone = std(th.wall), dark = std(th.wallDark), wood = std(0x5a3c28, { roughness: 1 }), woodD = std(0x3e2a1c, { roughness: 1 });
+    const lin = h => new T.Color(h).convertSRGBToLinear();
+    const stone = std(lin(th.wall)), dark = std(lin(th.wallDark)), wood = std(lin(0x6a4a32), { roughness: 1 }), woodD = std(lin(0x4a3424), { roughness: 1 });
     const hexRgb = n => [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
     G._specialLights = [];
     if (kind === 'camp') {

@@ -10,11 +10,13 @@ const ArcRoomArt = {
     const mix = (a, c, k) => new T.Color(a).lerp(new T.Color(c), k);
     /* ctx.grit:石頭紋理(03e-room-decor.js,中、高畫質才有) */
     const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.88, flatShading: true }, ctx.grit ? { map: ctx.grit } : {}, extra || {}));
+    /* 地區的石色是「畫面上看到的顏色」(sRGB),材質要的是線性的,先換過去;不然畫出來會淡一大截 */
+    const lin = hex => new T.Color(hex).convertSRGBToLinear();
     return {
-      dark: std(th ? new T.Color(th.wallDark) : mix(b.wall, 0x000000, 0.25)),
+      dark: std(th ? lin(th.wallDark) : mix(b.wall, 0x000000, 0.25)),
       stone: std(0xffffff),                          // 牆磚:顏色放在每一塊磚自己身上
-      stoneCol: th ? new T.Color(th.wall) : mix(b.wall, b.line, 0.38),
-      light: std(th ? new T.Color(th.wallCap) : mix(b.wall, b.line, 0.62)),
+      stoneCol: th ? lin(th.wall) : mix(b.wall, b.line, 0.38),
+      light: std(th ? lin(th.wallCap) : mix(b.wall, b.line, 0.62)),
       iron: std(0x2a2630, { roughness: 0.45, metalness: 0.7 }),
       glow: new T.MeshBasicMaterial({ color: b.glow }),
       glowAdd: (color, opacity) => new T.MeshBasicMaterial({ color, transparent: true, opacity: opacity == null ? 0.8 : opacity,
