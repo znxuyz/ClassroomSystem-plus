@@ -1,0 +1,902 @@
+[
+ {
+  "code": "Y1-10",
+  "month": "第 1 年 10 月",
+  "name": "幽光鬼屋",
+  "style": "Q 版幽光",
+  "model": "Niji 8",
+  "dual": "晝夜",
+  "hiddenNote": "壁虎的古名叫「守宮」，因為牠們總是待在屋子裡、趴在牆上，像在替一家人守著家。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y1-10-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "幽靈小貓",
+    "zh": "半透明、會發光的小貓",
+    "prompt": "a translucent glowing mint-green ghost kitten floating above a worn velvet armchair, purring with its eyes half closed, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y1-10-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "抽屜幽靈鼠",
+    "zh": "從舊抽屜裡探出頭",
+    "prompt": "a tiny glowing ghost mouse peeking out of a half-open drawer of an old wooden dresser, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y1-10-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "燭光蛾",
+    "zh": "繞著蠟燭飛的蛾",
+    "prompt": "a fuzzy moth circling a short candle on a dusty shelf, its wings lit warm amber by the flame, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y1-10-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蛛網跳蛛",
+    "zh": "坐在沾著露水的蜘蛛網上",
+    "prompt": "a round fuzzy jumping spider with big shiny eyes sitting in a dewy cobweb lit by moonlight, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y1-10-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "吊燈蝙蝠",
+    "zh": "倒掛在舊吊燈上打哈欠",
+    "prompt": "a fluffy baby bat hanging upside down from a dusty iron chandelier, yawning sleepily, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y1-10-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "幽靈金魚",
+    "zh": "在走廊的空氣裡游泳",
+    "prompt": "a ghostly glowing goldfish swimming through the air of a dark hallway, faint ripples trailing behind it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y1-10-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "搖椅幽靈犬",
+    "zh": "在空搖椅旁邊搖尾巴",
+    "prompt": "a translucent ghost puppy wagging its tail beside an empty rocking chair that is gently rocking by itself, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y1-10-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "樓梯倉鴞",
+    "zh": "從斷掉的欄杆縫偷看",
+    "prompt": "a barn owl peeking through the gaps of a broken stair railing with a curious tilted head, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y1-10-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "鏡中小狐",
+    "zh": "鏡子裡的倒影在發光",
+    "prompt": "a small fox staring at an old oval mirror where its own reflection glows a soft ghostly green, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y1-10-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "幽光蝸牛",
+    "zh": "殼像一盞小幽燈",
+    "prompt": "a snail with a glowing translucent ghostly shell slowly climbing up faded old wallpaper, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y1-10-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "鋼琴蟋蟀",
+    "zh": "在舊鋼琴上彈一個音",
+    "prompt": "a cricket standing on the yellowed keys of an old piano, pressing one key with its leg, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y1-10-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "窗台烏鴉",
+    "zh": "站在裂掉的窗台上",
+    "prompt": "a crow perched on a cracked window sill with the full moon glowing behind it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y1-10-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "閣樓的家",
+    "zh": "一窩幽靈老鼠住在閣樓",
+    "prompt": "a family of faintly glowing ghost mice living in a cozy dusty attic among old trunks and folded blankets, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y1-10-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "走廊巡夜",
+    "zh": "叼著蠟燭巡邏的幽靈貓",
+    "prompt": "a ghost cat floating down a long dark hallway carrying a small lit candle in its mouth, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y1-10-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "沙發底下",
+    "zh": "舊沙發下面亮著兩雙眼睛",
+    "prompt": "two pairs of glowing eyes of young raccoons peeking out from under an old velvet sofa in a dark parlor, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y1-10-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "書房幽靈兔",
+    "zh": "在高高的書架間飄",
+    "prompt": "a ghost rabbit drifting between towering dusty bookshelves, a trail of faint sparkles behind it, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y1-10-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "雨夜窗邊",
+    "zh": "幽靈小狗看著窗外下雨",
+    "prompt": "a ghost puppy sitting on a window seat watching rain stream down the glass on a stormy night, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y1-10-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "地窖螢光蕈",
+    "zh": "蟾蜍坐在發光的蘑菇中間",
+    "prompt": "a toad sitting among softly glowing mushrooms in an old stone cellar, a single shaft of moonlight falling in, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y1-10-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "舞廳魚群",
+    "zh": "幽靈魚游過月光下的舞廳",
+    "prompt": "a school of ghost fish swimming through an empty moonlit ballroom, their glow reflected on the polished floor, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y1-10-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "古井青蛙",
+    "zh": "井口飄出幽光",
+    "prompt": "a frog sitting on the edge of an old stone well in an overgrown garden, ghostly mist rising out of the well, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y1-10-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "蝙蝠圓舞曲",
+    "zh": "一群蝙蝠繞著吊燈轉",
+    "prompt": "a flock of small bats swirling in a circle around a crooked chandelier in a grand empty hall, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y1-10-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "屋頂幽狼",
+    "zh": "在屋頂上對月長嚎",
+    "prompt": "a translucent ghost wolf glowing mint green, howling on the steep roof of an old mansion under a huge full moon, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y1-10-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "幽影山貓",
+    "zh": "在月光下伸懶腰的大山貓",
+    "prompt": "a giant ghostly lynx stretching across the moonlit rooftops, its body fading into wisps of glowing mist, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y1-10-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "夜空幽靈鯨",
+    "zh": "在老宅上空游過",
+    "prompt": "a huge translucent ghost whale swimming slowly through the night sky above an old mansion, stars visible through its body, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y1-10-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "幽羽渡鴉",
+    "zh": "羽毛拖著幽光",
+    "prompt": "a great raven spreading its wings on a broken weathervane, its trailing feathers dissolving into glowing violet wisps, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y1-10-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "鐘樓大蝙蝠",
+    "zh": "在鐘樓前張開翅膀",
+    "prompt": "a giant bat spreading its wide wings in front of an old clock tower at midnight, moonlight glowing through its wing membranes, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y1-10-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "午夜十二點",
+    "zh": "鐘一響，大家都出來了",
+    "prompt": "an old mansion standing quiet and dark on a hill at night, the clock tower hands almost at midnight, one window faintly lit, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same old mansion, same camera angle, same framing, the clock striking midnight, glowing ghost animals pouring out of every window and swirling joyfully around the towers, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y1-10-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "停電了",
+    "zh": "蠟燭一熄，房間裡全是幽靈",
+    "prompt": "a small puppy and a kitten huddled together in a dark parlor holding up one tiny candle, nervous eyes looking around, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same parlor, same camera angle, same framing, the room glowing with dozens of friendly ghost animals dancing around them, the puppy and kitten surprised and delighted, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y1-10-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "閣樓捉迷藏",
+    "zh": "幽靈貓跳出來嚇小狗",
+    "prompt": "a ghost cat hiding behind an old trunk in the attic while a puppy searches with its nose to the floor, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same attic, same camera angle, same framing, the ghost cat popping out from behind the trunk with a burst of glow, the puppy jumping in surprise, dust flying, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y1-10-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "古宅巨龜",
+    "zh": "白天：背著一座老宅的巨龜｜夜晚：每扇窗都亮起幽光",
+    "prompt": "a colossal ancient tortoise asleep in a quiet meadow, an entire old mansion built on its shell, bright afternoon sunlight, birds resting on the roof, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same colossal tortoise at night, same pose and framing, every window of the mansion glowing mint green and amber, ghost animals swirling around the towers under a huge full moon, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y1-10-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "守宮",
+    "zh": "一直守著這個家的小壁虎",
+    "prompt": "a small gecko clinging to the wall beside a warm lamp in an old house at night, watching over a sleeping family of cats, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same wall and lamp, same framing, the little gecko revealed in its true form as a radiant golden guardian spirit, soft rings of protective light spreading through the whole house, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cute spooky night illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft glowing translucent shading, palette of midnight purple, ghostly mint green, candle amber and moonlight blue, gentle mysterious atmosphere, more cozy than scary, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y1-11",
+  "month": "第 1 年 11 月",
+  "name": "魔法學院使魔",
+  "style": "帥氣魔法",
+  "model": "Niji 8",
+  "dual": "成長",
+  "hiddenNote": "中世紀抄書的人常在書頁的邊邊畫小動物：兔子、蝸牛、貓。這些畫叫做「頁邊塗鴉」，有些到現在還在博物館裡。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y1-11-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "墨水章魚",
+    "zh": "住在墨水瓶裡",
+    "prompt": "a small octopus living inside a glass inkwell, its inky tentacles curling over the rim and dripping glowing violet ink, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y1-11-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "書蟲",
+    "zh": "從舊書封面鑽出來",
+    "prompt": "a plump caterpillar peeking through a round hole in an old leather book cover, crumbs of paper around it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y1-11-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "魔藥蛙",
+    "zh": "泡在冒泡的藥瓶裡",
+    "prompt": "a frog sitting inside a round potion flask, glowing green bubbles rising around it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y1-11-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "羽毛筆雀",
+    "zh": "尾巴是一根羽毛筆",
+    "prompt": "a tiny sparrow whose tail is a single long quill feather, its tip dipped in glowing golden ink, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y1-11-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "星盤倉鼠",
+    "zh": "在銅製星盤裡跑",
+    "prompt": "a hamster running inside a brass armillary sphere, its rings spinning and sparkling, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y1-11-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "水晶球蝸牛",
+    "zh": "殼是一顆水晶球",
+    "prompt": "a snail carrying a small glowing crystal ball as its shell, swirling mist inside, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y1-11-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "書頁蝙蝠",
+    "zh": "翅膀是兩張空白書頁",
+    "prompt": "a small bat whose wings are two blank parchment pages, fluttering between candles, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y1-11-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "鑰匙雪貂",
+    "zh": "抱著比自己大的鑰匙",
+    "prompt": "a ferret hugging an ornate brass key bigger than itself, eyes gleaming with mischief, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y1-11-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蠟封瓢蟲",
+    "zh": "殼像一顆紅色蠟封",
+    "prompt": "a ladybug whose shell looks like a glossy red wax seal pressed with a simple star shape, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y1-11-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "書堆虎斑貓",
+    "zh": "睡在一疊魔法書上",
+    "prompt": "a tabby cat curled up asleep on a tall stack of old spellbooks, tiny golden sparkles floating around it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y1-11-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "藥草兔",
+    "zh": "聞著吊在樑上的藥草",
+    "prompt": "a rabbit standing on its hind legs to sniff bundles of dried herbs hanging from a wooden beam, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y1-11-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "水晶睡鼠",
+    "zh": "靠著水晶睡覺",
+    "prompt": "a dormouse sleeping curled on a velvet cushion beside a softly glowing violet crystal, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y1-11-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "圖書館夜讀",
+    "zh": "貓頭鷹在燭光下看書",
+    "prompt": "a tawny owl reading a large open book by candlelight among towering shelves, a few books floating gently in the air, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y1-11-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "魔藥課",
+    "zh": "青蛙和蠑螈圍著大鍋",
+    "prompt": "frogs and newts gathered around a bubbling cauldron, colored smoke curling up in spirals, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y1-11-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "魔法溫室",
+    "zh": "刺蝟在會發光的植物中間",
+    "prompt": "a hedgehog wandering through a magical greenhouse full of strange glowing plants and curling vines, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y1-11-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "觀星塔",
+    "zh": "渡鴉守著望遠鏡",
+    "prompt": "a raven perched on a tower balcony beside a brass telescope, stars swirling in the night sky, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y1-11-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "走失的書",
+    "zh": "貓追著飛走的書",
+    "prompt": "a flock of blank books flapping like birds down a long stone hallway, a cat leaping after them, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y1-11-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "煉金工作檯",
+    "zh": "浣熊在調色粉",
+    "prompt": "a raccoon carefully mixing glowing colored powders on an alchemy workbench crowded with glass tubes and flasks, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y1-11-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "窗台午睡",
+    "zh": "雪貂和貓靠在一起睡",
+    "prompt": "a ferret and a cat napping together on a cushioned window seat in a stone tower, warm sunset light, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y1-11-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "鏡湖鷺",
+    "zh": "湖面映著另一片星空",
+    "prompt": "a heron standing in a still lake that reflects a completely different starry sky from the one above, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y1-11-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "鐘樓鴿群",
+    "zh": "鴿子繞著飄浮的燈籠",
+    "prompt": "a flock of pigeons circling an old clock tower among floating glowing lanterns at dusk, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y1-11-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "秘法渡鴉",
+    "zh": "翅膀拖著紫色光",
+    "prompt": "a raven spreading its wings inside floating rings of glowing geometric light, violet arcane trails streaming from its feathers, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y1-11-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "金眼山貓",
+    "zh": "身邊飄著水晶",
+    "prompt": "a lynx with piercing golden eyes standing in a dark library, glowing crystals orbiting around it, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y1-11-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "書頁巨鯨",
+    "zh": "在圖書館的空中游",
+    "prompt": "a huge whale made of thousands of blank pages swimming through the air of a vast library, pages fluttering off its fins, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y1-11-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "時光老龜",
+    "zh": "殼上有發光的沙漏",
+    "prompt": "a giant ancient tortoise with clockwork gears and a glowing hourglass embedded in its shell, time sparkles drifting around it, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y1-11-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "群星貓頭鷹",
+    "zh": "翅膀之間是星座",
+    "prompt": "a great owl spreading its wings, constellations of light shining between its feathers in a dark observatory, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y1-11-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "圖書館暴走",
+    "zh": "所有的書一起飛起來",
+    "prompt": "a quiet library at night, a cat dozing on a reading table, rows of books resting on the shelves, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same library, same camera angle, same framing, every book bursting off the shelves and flying in a giant swirling whirlwind, the cat wide awake in the middle, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y1-11-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "魔藥爆炸",
+    "zh": "最後一滴加下去",
+    "prompt": "two frogs on a stool carefully adding one glowing drop into a large bubbling cauldron in a stone classroom, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same classroom, same camera angle, same framing, the cauldron erupting in a huge burst of rainbow smoke and sparkles, the frogs tumbling backward, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y1-11-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "流星召喚",
+    "zh": "庭院裡的光圈召來流星",
+    "prompt": "a raven, a ferret and a cat sitting around a faintly glowing circle drawn on a moonlit courtyard, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same courtyard, same camera angle, same framing, the circle erupting into a tall pillar of light, shooting stars pouring down from the sky into it, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y1-11-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "墨龍",
+    "zh": "小時候：睡在書頁上的小墨龍｜長大：墨與星光組成的巨龍",
+    "prompt": "a tiny ink dragon hatchling curled asleep on the blank pages of a huge open book, its body made of swirling glossy ink, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same ink dragon fully grown into a colossal majestic dragon, same framing, its body of flowing ink and starlight rising out of the book and filling the whole library, golden light streaming from its wings, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y1-11-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "頁邊的小兔",
+    "zh": "從書頁邊邊跳出來的小兔",
+    "prompt": "a tiny rabbit drawn in faded brown ink stepping out from the margin of a blank old parchment page, candlelight nearby, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same parchment page, same framing, the little ink rabbit revealed in its true form as a radiant golden spirit rabbit, glowing ink swirling up from the page around it, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, enchanted fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing magical light, palette of deep indigo, emerald green, warm candle gold and arcane violet, floating magic sparkles, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y1-12",
+  "month": "第 1 年 12 月",
+  "name": "冰雪聖誕",
+  "style": "Q 版冬日",
+  "model": "Niji 8",
+  "dual": "晝夜",
+  "hiddenNote": "每一片雪花都有六個角，但聽說從來沒有人找到兩片長得一模一樣的。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y1-12-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "圍巾企鵝",
+    "zh": "圍著紅圍巾肚子滑雪",
+    "prompt": "a penguin chick wrapped in a knitted red scarf sliding happily on its belly across the snow, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y1-12-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "北極小狐",
+    "zh": "用尾巴蓋住鼻子",
+    "prompt": "an arctic fox kit curled up in the snow with its fluffy tail wrapped over its nose, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y1-12-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "冬青知更鳥",
+    "zh": "站在結紅果的冬青上",
+    "prompt": "a round robin sitting on a holly branch heavy with red berries, snowflakes on its head, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y1-12-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "鈴鐺雪兔",
+    "zh": "脖子上掛著小鈴鐺",
+    "prompt": "a white snow hare wearing a tiny golden bell on a red ribbon, ears perked up, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y1-12-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "毛線松鼠",
+    "zh": "被紅毛線纏住",
+    "prompt": "a squirrel happily tangled in a ball of red knitting yarn, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y1-12-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "可可小海豹",
+    "zh": "聞著一杯熱可可",
+    "prompt": "a seal pup sniffing a steaming mug of hot cocoa sitting on the ice, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y1-12-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "襪子小貓",
+    "zh": "睡在掛著的聖誕襪裡",
+    "prompt": "a kitten sleeping inside a knitted stocking hanging by a warm fireplace, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y1-12-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雪球刺蝟",
+    "zh": "推著比自己大的雪球",
+    "prompt": "a hedgehog pushing a snowball bigger than itself through soft fresh snow, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y1-12-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "松果貓頭鷹",
+    "zh": "躲在松果中間",
+    "prompt": "a tiny owl tucked in among pine cones on a snowy pine branch, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y1-12-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "緞帶小鼬",
+    "zh": "被紅色蝴蝶結纏住",
+    "prompt": "a little weasel tangled in a long red satin ribbon, a big bow on its back, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y1-12-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雪地小麋鹿",
+    "zh": "鼻子上停著雪花",
+    "prompt": "a baby moose calf standing in the snow with a single snowflake resting on the tip of its brown nose, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y1-12-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "窗邊小羊",
+    "zh": "在燭光窗邊取暖",
+    "prompt": "a fluffy lamb resting beside a candle on a frosted window sill, its wool glowing warm, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y1-12-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "裝飾聖誕樹",
+    "zh": "小動物一起布置松樹",
+    "prompt": "squirrels and small birds decorating a snowy pine tree in the forest with red berries, pine cones and little glowing ornaments, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y1-12-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "雪坡滑雪橇",
+    "zh": "水獺坐雪橇滑下山",
+    "prompt": "a group of otters sliding down a snowy hill on a small wooden sled, snow spraying behind them, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y1-12-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "壁爐前",
+    "zh": "狗和貓在壁爐前睡著",
+    "prompt": "a dog and a cat napping together in front of a crackling fireplace, a pine wreath above the mantel, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y1-12-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "送禮的狐狸",
+    "zh": "叼著小布包穿過森林",
+    "prompt": "a red fox carrying a small cloth-wrapped bundle in its mouth through a snowy forest at blue hour, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y1-12-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "冰湖溜冰",
+    "zh": "企鵝在結冰的湖上溜冰",
+    "prompt": "a line of penguins skating across a frozen lake, little trails curving behind them, pine trees around the shore, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y1-12-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "暴風雪中",
+    "zh": "北極熊寶寶抱著媽媽",
+    "prompt": "a polar bear cub snuggled against its mother in a gentle snowstorm, both covered in snowflakes, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y1-12-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "窗外的訪客",
+    "zh": "鹿從結霜的窗戶往裡看",
+    "prompt": "a deer peeking curiously through a frosted window into a warm glowing room, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y1-12-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "冬至湯圓",
+    "zh": "兔子們圍著一碗湯圓",
+    "prompt": "a family of rabbits gathered around a big steaming bowl of pink and white glutinous rice balls on a snowy winter solstice night, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y1-12-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "雪松林",
+    "zh": "山貓走過藍色的雪林",
+    "prompt": "a lynx walking quietly through a snow-covered pine forest at blue hour, its big paws leaving deep prints, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y1-12-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "冰晶麋鹿",
+    "zh": "鹿角上掛滿冰柱",
+    "prompt": "a great caribou with wide antlers hung with glowing icicles, standing on a snowy ridge under a pale winter sky, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y1-12-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "冰霜白狼",
+    "zh": "在暴風雪裡前進",
+    "prompt": "a white wolf striding through a blizzard, frost crystals forming along its fur, eyes glowing ice blue, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y1-12-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "雪豹",
+    "zh": "在雪崖上跳躍",
+    "prompt": "a snow leopard leaping between snowy cliffs, its long thick tail streaming behind it, powder snow bursting, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y1-12-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "冰冠企鵝王",
+    "zh": "頭上是冰晶的皇冠",
+    "prompt": "an emperor penguin standing tall with a crown of glittering ice crystals, a frozen sea glowing behind it, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y1-12-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "燈火北極熊",
+    "zh": "在雪夜裡守著燈",
+    "prompt": "a giant polar bear standing guard in a snowstorm beside a glowing lantern on a post, warm light on its white fur, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y1-12-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "第一場雪",
+    "zh": "今年的第一片雪落下來",
+    "prompt": "forest animals sitting quietly in a bare winter forest looking up at a heavy grey sky, the ground still brown, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same forest, same camera angle, same framing, the first snow falling thick and soft, the animals leaping and playing as everything turns white, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y1-12-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "平安夜",
+    "zh": "整座森林的燈一起亮",
+    "prompt": "a cozy village of little animal burrows and tree-hollow homes in the snowy forest at night, all dark, one tall pine tree in the middle, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same snowy village, same camera angle, same framing, every window and burrow lighting up warm gold at once, a great glowing star shining on top of the tall pine, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y1-12-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "雪球大戰",
+    "zh": "狐狸隊對兔子隊",
+    "prompt": "foxes and rabbits each building a snow fort on opposite sides of a snowy clearing, piles of snowballs ready, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same snowy clearing, same camera angle, same framing, the snowball fight in full swing, snowballs flying everywhere and snow bursting off the forts, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y1-12-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "雪原巨鹿",
+    "zh": "白天：鹿角上長著雪松林｜夜晚：整副鹿角亮起燈火",
+    "prompt": "a colossal white stag standing in a snowy valley in bright daylight, an entire snowy pine forest growing on its enormous antlers, birds nesting among the trees, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same colossal stag at night, same pose and framing, thousands of warm golden lights glowing among the pine trees on its antlers like a giant holiday tree, stars shining above the snowy valley, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y1-12-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "第一片雪",
+    "zh": "接住今年第一片雪的小白鼬",
+    "prompt": "a tiny white ermine standing up on a snowy branch with its paws out, catching a single delicate snowflake, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same snowy branch, same framing, the little ermine revealed in its true form as a radiant silver and gold snow spirit, a giant glowing six-pointed snowflake of light opening behind it, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy winter holiday illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, soft fluffy shading, palette of snow white, pine green, berry red and warm candle gold, gentle falling snow, warm cozy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ }
+]
