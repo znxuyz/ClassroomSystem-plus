@@ -44,11 +44,20 @@ const ArcLobbyScene = {
     if (!this._onResize) {
       this._onResize = () => this.resize();
       window.addEventListener('resize', this._onResize);
+      /* 3.18.2 轉向:iOS 轉向時大小晚一點才定,ArcViewport 會多量幾次 */
+      if (typeof ArcViewport !== 'undefined') ArcViewport.on(this._onResize);
     }
+    /* 大廳的框本身也盯著(換了 el 就換一個盯) */
+    try {
+      if (this._ro) this._ro.disconnect();
+      this._ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(this._onResize) : null;
+      if (this._ro) this._ro.observe(el);
+    } catch (e) { this._ro = null; }
     this.start();
   },
 
   stop() {
+    if (this._ro) { try { this._ro.disconnect(); } catch (e) { /* 沒關係 */ } this._ro = null; }
     cancelAnimationFrame(this._raf);
     this._raf = 0;
     const r = ArcGame.renderer;
@@ -60,6 +69,10 @@ const ArcLobbyScene = {
     if (!this.el || !this.camera) return;
     const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight);
     ArcGame.renderer.setSize(w, h, false);
+    /* 3.18.1 以前戰鬥會把畫布寬高寫死在 style 上,大廳用同一個畫布:清掉,讓 CSS 的 100% 管框的大小。
+       不清的話玩過一次再回大廳轉向,畫布會停在轉之前的大小(3.18.2) */
+    const cs = ArcGame.renderer.domElement.style;
+    if (cs) { cs.width = ''; cs.height = ''; }
     this.camera.aspect = w / h;
     /* 直的畫面(手機)鏡頭拉遠一點,不然只看得到井口 */
     this.camera.fov = w / h < 1 ? 62 : 50;

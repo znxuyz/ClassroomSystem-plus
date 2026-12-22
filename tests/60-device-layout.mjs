@@ -10,13 +10,16 @@
      3. 列在 blocks 裡的各區塊彼此不重疊(祖先/子孫之間不算)
      4. inside:某些東西一定要在某個框裡(例如遺物要在遺物區裡,不能掉到數據上)
      5. fit:某些框要整個放得下、不用捲(視窗高度 ≥ minH 的載具才要求)
+     6. 轉向(ROTATIONS,3.18.2):手機與 iPad 在每個畫面打開後轉成橫的、再轉回直的,
+        每次都照 1~5 再檢查一次,另外 3D 畫布要填滿畫面、比例沒被拉長
 
    每一種尺寸、每一個畫面存一張截圖到 SHOTS_DIR(預設 tests/_shots/,沒進 git)。
    GitHub Actions(.github/workflows/device-layout.yml)每次推上去都會跑這一套,
    截圖推到 layout-shots 分支,有任何一項沒過就整個流程變紅。
 
      node tests/60-device-layout.mjs            全部
-     node tests/60-device-layout.mjs ipad       只跑名字含 ipad 的尺寸
+     node tests/60-device-layout.mjs ipad       只跑名字含 ipad 的尺寸(含 iPad 轉向)
+     node tests/60-device-layout.mjs rotate     只跑轉向(手機、iPad 玩到一半直 ↔ 橫)
 
    需要 playwright + chromium(和其他瀏覽器測試一樣)。遊戲的圖不在這個 repo,
    測試的小伺服器遇到 assets/ 找不到的圖會去 CDN 拿(連不到就照退路顯示 emoji)。
@@ -35,6 +38,15 @@ export const DEVICES = [
   { id: 'laptop',             name: '筆電 / Chromebook(1366×768 扣掉瀏覽器)', w: 1366, h: 640 },
   { id: 'laptop-small',       name: '小筆電(1280×720 扣掉瀏覽器)',     w: 1280, h: 600 },
   { id: 'desktop',            name: '桌機(1920×1080 扣掉瀏覽器)',      w: 1920, h: 950 }
+];
+
+/* 轉向(3.18.2,使用者 12/22 回報:手機玩到一半不小心轉了方向,畫面整個跑掉):
+   從 a(直拿)開始,每個畫面打開後轉成 b(橫拿)檢查一次、再轉回 a 檢查一次;
+   最後從戰鬥回大廳再轉一次(3D 畫布大廳和戰鬥共用,以前回大廳轉向畫布會停在舊的大小)。
+   除了上面五項,轉完還要:3D 畫布填滿畫面、解析度的比例跟框一樣(沒被拉長壓扁)、--vh1 跟著新的高度。 */
+export const ROTATIONS = [
+  { id: 'phone-rotate', name: '手機轉向(iPhone Safari)', a: { w: 390, h: 664 }, b: { w: 844, h: 340 }, mobile: true },
+  { id: 'ipad-rotate',  name: 'iPad 轉向(Safari 分頁列+網址列)', a: { w: 820, h: 1040 }, b: { w: 1180, h: 680 }, mobile: false }
 ];
 
 /* 每一個畫面:怎麼打開、根元素、要檢查什麼 */
@@ -123,6 +135,20 @@ window.__layoutCheck = function (cfg) {
       if (r.bottom > H + 1 || r.right > W + 1) out.push('超出視窗:' + f.sel);
     });
   });
+  return out;
+};
+/* 轉向後:3D 畫布要填滿畫面、比例不能被拉長;--vh1 要跟著新的高度 */
+window.__canvasCheck = function (sel) {
+  const out = [], W = innerWidth, H = innerHeight;
+  const c = document.querySelector(sel);
+  if (!c) return sel ? ['找不到 3D 畫布 ' + sel] : [];
+  const r = c.getBoundingClientRect();
+  if (Math.abs(r.width - W) > 2 || Math.abs(r.height - H) > 2)
+    out.push('3D 畫布沒跟著轉:框 ' + Math.round(r.width) + '×' + Math.round(r.height) + ',畫面 ' + W + '×' + H);
+  if (c.width && c.height && r.width && r.height && Math.abs((c.width / c.height) / (r.width / r.height) - 1) > 0.04)
+    out.push('3D 畫布被拉長或壓扁:解析度 ' + c.width + '×' + c.height + ',框 ' + Math.round(r.width) + '×' + Math.round(r.height));
+  const vh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh1'));
+  if (!(Math.abs(vh * 100 - H) <= 2)) out.push('--vh1 沒跟著轉:' + vh + 'px × 100 ≠ 畫面高 ' + H);
   return out;
 };`;
 
@@ -247,6 +273,50 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   }
   await ctx.close();
 }
+/* ---------- 轉向:玩到一半轉成橫的、再轉回來 ---------- */
+const CANVAS = { lobby: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', settle: '.arc-canvas', home: '.arc-home-canvas' };
+const HOME = { id: 'home', name: '打完回大廳', root: '.arc-home', must: SCREENS[0].must, blocks: SCREENS[0].blocks };
+OPEN.home = async page => {
+  await page.evaluate(() => { ArcUI.closeModal(); ArcLobby.exit(); });
+  await page.waitForTimeout(1500);
+};
+const settle = page => page.evaluate(() => Promise.race([
+  Promise.all(document.getAnimations().filter(an => an.effect && an.effect.getComputedTiming().iterations !== Infinity).map(an => an.finished.catch(() => {}))),
+  new Promise(r => setTimeout(r, 4000))]));
+for (const rot of ROTATIONS.filter(d => !only || d.id.includes(only))) {
+  const ctx = await browser.newContext({ viewport: { width: rot.a.w, height: rot.a.h }, hasTouch: true, isMobile: rot.mobile, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${rot.id}: ${e.message}`); });
+  try {
+    await boot(page, base);
+    for (const sc of [...SCREENS, HOME]) {
+      try {
+        await page.setViewportSize({ width: rot.a.w, height: rot.a.h });
+        await OPEN[sc.id](page);
+        await settle(page);
+        for (const [tag, sz] of [['轉成橫的', rot.b], ['轉回直的', rot.a]]) {
+          await page.setViewportSize({ width: sz.w, height: sz.h });
+          /* iOS 轉向時大小晚一點才定:ArcViewport 會在 800ms 內多量幾次,等它量完再檢查 */
+          await page.waitForTimeout(1000);
+          await settle(page);
+          const bad = [...await page.evaluate(cfg => window.__layoutCheck(cfg), sc),
+                       ...await page.evaluate(sel => window.__canvasCheck(sel), CANVAS[sc.id])];
+          const file = `${rot.id}--${sc.id}--${sz === rot.b ? 'turned' : 'back'}.png`;
+          await page.screenshot({ path: `${shots}/${file}` });
+          lines.push(`${bad.length ? '✗' : '✓'} ${rot.name} · ${sc.name} · ${tag} ${sz.w}×${sz.h}${bad.length ? ' — ' + bad.slice(0, 6).join(';') + (bad.length > 6 ? `…(共 ${bad.length} 項)` : '') : ''}`);
+          summary.push({ device: rot.id, w: sz.w, h: sz.h, screen: sc.id, rotate: tag, ok: !bad.length, problems: bad });
+        }
+      } catch (e) {
+        lines.push(`✗ ${rot.name} · ${sc.name} — 打不開:${e.message.split('\n')[0]}`);
+        summary.push({ device: rot.id, screen: sc.id, ok: false, problems: ['打不開:' + e.message.split('\n')[0]] });
+      }
+    }
+  } catch (e) {
+    lines.push(`✗ ${rot.name} — 進不了遊戲:${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+}
+
 writeFileSync(`${shots}/summary.json`, JSON.stringify(summary, null, 1));
 await browser.close();
 srv.close();

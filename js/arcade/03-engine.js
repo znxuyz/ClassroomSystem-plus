@@ -1064,6 +1064,14 @@ const ArcGame = {
     window.addEventListener('blur', this._blur);
     document.addEventListener('visibilitychange', this._vis);
     window.addEventListener('resize', this._rs);
+    /* 3.18.2 轉向:iOS 轉向時大小晚一點才定,ArcViewport 會多量幾次;畫布的框本身用 ResizeObserver 盯著 */
+    if (typeof ArcViewport !== 'undefined') this._vpOff = ArcViewport.on(this._rs);
+    try {
+      if (typeof ResizeObserver !== 'undefined' && this.host) {
+        this._ro = new ResizeObserver(this._rs);
+        this._ro.observe(this.host);
+      }
+    } catch (e) { this._ro = null; }
     el.addEventListener('contextmenu', this._ctx);
   },
 
@@ -1073,6 +1081,8 @@ const ArcGame = {
     window.removeEventListener('blur', this._blur);
     if (this._vis) document.removeEventListener('visibilitychange', this._vis);
     window.removeEventListener('resize', this._rs);
+    if (this._vpOff) { this._vpOff(); this._vpOff = null; }
+    if (this._ro) { try { this._ro.disconnect(); } catch (e) { /* 沒關係 */ } this._ro = null; }
     if (this.renderer) this.renderer.domElement.removeEventListener('contextmenu', this._ctx);
     this.keys = {};
     this.joy = null;
@@ -1098,7 +1108,13 @@ const ArcGame = {
   resize() {
     if (!this.renderer || !this.host) return;
     const w = this.host.clientWidth || window.innerWidth, h = this.host.clientHeight || window.innerHeight;
-    this.renderer.setSize(w, h);
+    if (!w || !h) return;
+    /* 只改畫布的解析度,不把寬高寫死在 style 上:框的大小交給 CSS(.arc-canvas 100%),
+       轉向的那一瞬間畫布就跟著框走,不會停在轉之前的寬高(3.18.2)。
+       renderer 跟大廳共用,大廳那邊也是這樣做。 */
+    this.renderer.setSize(w, h, false);
+    const cs = this.renderer.domElement.style;
+    if (cs) { cs.width = ''; cs.height = ''; }
     this.camera.aspect = w / h;
     /* 窄螢幕把鏡頭拉高一點,左右兩邊才看得到 */
     this._camK = Math.max(1, 1.55 / Math.max(0.6, w / h));

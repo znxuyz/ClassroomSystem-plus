@@ -139,12 +139,14 @@ const css = readFileSync(new URL('../css/arcade.css', import.meta.url), 'utf8');
 ok('備戰的分頁列不會被長內容擠掉(flex: none)', /\.arc-home-tabs \{[^}]*flex: none/.test(css) && /\.arc-home-prep-head \{[^}]*flex: none/.test(css));
 ok('視窗開著時搖桿、手牌、大圓鈕、招式名稱都收起來', /\.has-modal \.arc-joy[\s\S]{0,200}\.has-modal \.arc-bigcast[\s\S]{0,200}\.has-modal \.arc-hand[\s\S]{0,200}\.has-modal \.arc-recipe \{ display: none/.test(css));
 ok('視窗在觸控按鈕上面(z-index)', /\.arc-modal \{\s*position: absolute; inset: 0; z-index: 20/.test(css));
-ok('觸控按鈕大小從短邊算、有上下限', /--tu: min\(1vw, 1vh\)/.test(css) && /--tc-s: clamp\(64px, calc\(var\(--tu\) \* 19\), 120px\)/.test(css) && /--tc-joy: clamp\(/.test(css) && /--tc-cw: min\(clamp\(/.test(css));
+ok('觸控按鈕大小從短邊算、有上下限', /--tu: min\(var\(--vw1\), var\(--vh1\)\)/.test(css) && /--tc-s: clamp\(64px, calc\(var\(--tu\) \* 19\), 120px\)/.test(css) && /--tc-joy: clamp\(/.test(css) && /--tc-cw: min\(clamp\(/.test(css));
 ok('手牌是右下一排:flex、不轉角度、在大圓鈕左邊', /\.arc-root\.is-touch \.arc-hand \{[^}]*display: flex[^}]*right: calc\(var\(--tc-r\) \+ var\(--tc-s\) \* 1\.2\)/.test(css) && !/rotate: var\(--rot\)/.test(css));
 ok('牌寬至少 48px、一排擺不下會縮(看張數 --fn)', /--tc-cw: min\(clamp\(48px/.test(css) && /var\(--fn, 5\) \* 1\.12/.test(css));
 ok('直拿時一排牌放在搖桿上面', /@media \(orientation: portrait\)[\s\S]{0,600}\.arc-hand \{ left: var\(--tc-l\)/.test(css));
 ok('大廳的主要按鈕在下緣,不擋守護神獸', /\.arc-home-head \.arc-home-go \{ margin-top: auto/.test(css));
-ok('大廳與戰鬥抬頭顯示也從短邊縮放', /\.arc-home, \.arc-root \{\s*--tu: min\(1vw, 1vh\)/.test(css) && /--dock-w: clamp\(/.test(css) && /\.arc-icon-btn \{ width: clamp\(/.test(css));
+/* 3.18.2 轉向:1% 的寬高由 ArcViewport 量(iOS 的 vh 比畫面高),沒有 JS 時退回 dvh / vh */
+ok('畫面 1% 寬高由 ArcViewport 量、退路 dvh / vh', /:root \{ --vw1: 1vw; --vh1: 1vh; \}/.test(css) && /--vh1: 1dvh/.test(css) && !/min\(1vw, 1vh\)/.test(css));
+ok('大廳與戰鬥抬頭顯示也從短邊縮放', /\.arc-home, \.arc-root \{\s*--tu: min\(var\(--vw1\), var\(--vh1\)\)/.test(css) && /--dock-w: clamp\(/.test(css) && /\.arc-icon-btn \{ width: clamp\(/.test(css));
 ok('沒有 console.error', !errs.length, errs.slice(0, 3).join(' | '));
 
 process.exit(report('手機平板模式與操作說明', lines, []) ? 0 : 1);

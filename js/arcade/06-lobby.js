@@ -687,7 +687,10 @@ const ArcLobby = {
   ctrlPaged() {
     const el = document.getElementById('arcCtrlPages');
     if (!el) return;
+    /* 3.18.2 轉向:轉完向頁寬變了,捲動位置還是舊的,算出來的頁數是錯的 —— 這段時間不算,轉回原來那一頁 */
+    if (typeof ArcViewport !== 'undefined' && ArcViewport.settling()) { this.ctrlKeepPage(); return; }
     const n = el.children.length, i = Math.max(0, Math.min(n - 1, this.ctrlPageNow()));
+    this._ctrlPage = i;
     document.querySelectorAll('#arcCtrlDots i').forEach((d, k) => d.classList.toggle('on', k === i));
     const prev = document.getElementById('arcCtrlPrev'), next = document.getElementById('arcCtrlNext');
     if (prev) prev.disabled = i === 0;
@@ -699,6 +702,7 @@ const ArcLobby = {
     const n = el.children.length, i = this.ctrlPageNow();
     if (d > 0 && i >= n - 1) { this.confirmCtrlHelp(); return; }
     const to = Math.max(0, Math.min(n - 1, i + d));
+    this._ctrlPage = to;
     el.scrollTo({ left: to * el.clientWidth, behavior: 'smooth' });
     /* 有些瀏覽器平滑捲動時不發 scroll 事件:先把按鈕與圓點改好 */
     document.querySelectorAll('#arcCtrlDots i').forEach((dot, k) => dot.classList.toggle('on', k === to));
@@ -707,7 +711,17 @@ const ArcLobby = {
     if (next) next.textContent = to === n - 1 ? '確認,開始冒險' : '下一步';
   },
 
+  /* 說明頁停在第幾頁就留在第幾頁(轉向後頁寬變了,照新的頁寬捲回去) */
+  ctrlKeepPage() {
+    const el = document.getElementById('arcCtrlPages');
+    if (!el || !el.clientWidth) return;
+    const i = this._ctrlPage || 0, want = i * el.clientWidth;
+    if (Math.abs(el.scrollLeft - want) > 1) el.scrollTo({ left: want, behavior: 'auto' });
+  },
+
   openCtrlHelp() {
+    this._ctrlPage = 0;
+    if (typeof ArcViewport !== 'undefined' && !this._ctrlVp) this._ctrlVp = ArcViewport.on(() => this.ctrlKeepPage());
     this.prep = null;
     this.codex = null;
     this.board = null;

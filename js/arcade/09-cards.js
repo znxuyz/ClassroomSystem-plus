@@ -606,11 +606,21 @@ const CardGame = {
     const s = this.show;
     s.step = 'beam';
     const cv = s.L.querySelector('.cg-sky'), dpr = Math.min(2, devicePixelRatio || 1);
-    const W = cv.clientWidth, H = cv.clientHeight;
+    let W = cv.clientWidth, H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     const g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const r = wrap.getBoundingClientRect(), x = r.left + r.width / 2, y0 = r.top + r.height * 0.08;
+    const r = wrap.getBoundingClientRect();
+    let x = r.left + r.width / 2, y0 = r.top + r.height * 0.08;
+    /* 3.18.2 轉向:演出中轉了方向,畫布跟著換大小,光束照比例搬到新的位置 */
+    const refit = () => {
+      const w2 = cv.clientWidth, h2 = cv.clientHeight;
+      if (!w2 || !h2 || (w2 === W && h2 === H)) return;
+      if (W && H) { x = x / W * w2; y0 = y0 / H * h2; }
+      W = w2; H = h2;
+      cv.width = W * dpr; cv.height = H * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
     wrap.classList.add('is-out');                                   // 反作用力:卡包沉出畫面
     const top = Math.min(s.best, 4);                                // 隱藏卡的光束跟神話一樣
     const base = s.best === 0 ? 0 : 1;
@@ -623,6 +633,7 @@ const CardGame = {
     const rings = [];
     let vt = 0, last = performance.now(), fired = 0, hold = 0;
     const tick = now => {
+      refit();
       let dt = Math.min(40, now - last); last = now;
       if (fired < chain.length - 1 && vt >= STAGE * (fired + 1)) {   // 升一階:頓 80ms + 衝擊環 + 微震
         fired++; hold = 80; rings.push({ r: 10, a: 1 }); this.quake();
