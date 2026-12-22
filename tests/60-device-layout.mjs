@@ -41,10 +41,12 @@ export const DEVICES = [
 const SCREENS = [
   { id: 'lobby', name: '地下城大廳', root: '.arc-home',
     must: ['.arc-home-go', '.arc-home-rail-btn', '.arc-home-dock-btn'],
-    blocks: ['.arc-home-head', '.arc-home-go', '.arc-home-dock-btn', '.arc-home-rail-btn'] },
+    /* .arc-home-head 的框比字大(撐滿上半部),比對裡面的字 */
+    blocks: ['.arc-home-kicker', '.arc-home-floor', '.arc-home-stats', '.arc-home-go', '.arc-home-dock-btn', '.arc-home-rail-btn'] },
   { id: 'fight', name: '戰鬥', root: '#arcRoot',
     must: ['.arc-hud-tr .arc-icon-btn'],
-    blocks: ['.arc-hud-tl', '.arc-hud-tr', '.arc-minimap', '.arc-hand-wrap', '.arc-joy'] },
+    /* .arc-joy 是看不見的觸控區(左下 45%),比對看得見的底盤 */
+    blocks: ['.arc-hud-tl', '.arc-hud-tr', '.arc-minimap', '.arc-hand', '.arc-joy-base'] },
   { id: 'relic', name: '選遺物', root: '#arcModal',
     must: ['#arcModal .arc-choice'],
     blocks: ['#arcModal .arc-choice'] },
@@ -55,7 +57,8 @@ const SCREENS = [
   { id: 'settle', name: '結算', root: '#arcModal',
     must: ['.arc-st-foot .arc-btn'],
     blocks: ['.arc-st-head', '.arc-st-roomlbl', '.arc-st-track', '.arc-st-under', '.arc-st-cols', '.arc-st-stat', '.arc-st-bar', '.arc-st-grade', '.arc-st-gl', '.arc-st-parts', '.arc-st-chip'],
-    inside: [['.arc-st-relic', '.arc-st-under'], ['.arc-st-tag', '.arc-st-track'], ['.arc-st-stat span', '.arc-st-stat']],
+    /* 遺物:左右可以到路線的邊(第 10 間在最右邊),上下不能超出遺物區 */
+    inside: [['.arc-st-relic', '.arc-st-route', 'x'], ['.arc-st-relic', '.arc-st-under', 'y'], ['.arc-st-tag', '.arc-st-track'], ['.arc-st-stat span', '.arc-st-stat']],
     fit: [{ sel: '.arc-panel.arc-settle', minH: 600 }] }
 ];
 
@@ -101,11 +104,12 @@ window.__layoutCheck = function (cfg) {
     if (ix > 2 && iy > 2) out.push('重疊:' + name(a) + ' 和 ' + name(b) + '(' + Math.round(ix) + '×' + Math.round(iy) + ')');
   }
   /* 4. 一定要在框裡 */
-  (cfg.inside || []).forEach(([sel, boxSel]) => all(sel).forEach(el => {
+  (cfg.inside || []).forEach(([sel, boxSel, axis]) => all(sel).forEach(el => {
     const box = el.closest(boxSel) || document.querySelector(boxSel);
     if (!box) return;
     const r = R(el), b = R(box);
-    if (r.left < b.left - 2 || r.right > b.right + 2 || r.top < b.top - 2 || r.bottom > b.bottom + 2)
+    const offX = r.left < b.left - 2 || r.right > b.right + 2, offY = r.top < b.top - 2 || r.bottom > b.bottom + 2;
+    if (axis === 'x' ? offX : axis === 'y' ? offY : (offX || offY))
       out.push('跑出框外:' + name(el) + ' 不在 ' + boxSel + ' 裡');
   }));
   /* 5. 放得下、不用捲 */
