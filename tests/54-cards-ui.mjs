@@ -139,6 +139,41 @@ ok('第一次抽到的卡標 NEW', r.news >= 1, String(r.news));
 ok('總覽點一張可以拿起來看', r.viewer);
 ok('收進卡冊後浮層關掉、點數扣 45', !r.layer && r.bal === '75', r.bal);
 
+/* 3.19.1 開包演出不能卡住:演到一半點畫面直接揭曉;畫布拿不到(iPad 記憶體不夠時 getContext 會給 null)
+   光束跳過、跳過動畫也跳得出去;保險計時 6 秒內一定進揭曉 */
+const stuck = await frame().evaluate(async () => {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const out = {};
+  document.querySelectorAll('.cg-draw-btn')[0].click();          // 單抽 5 點
+  await wait(900);
+  out.before = CardGame.show && CardGame.show.step;
+  document.querySelector('.cg-layer .cg-show').click();          // 光束演到一半點畫面
+  await wait(400);
+  out.tapped = CardGame.show && CardGame.show.step;
+  CardGame.closeLayer();
+  const gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function () { return null; };
+  document.querySelectorAll('.cg-draw-btn')[0].click();
+  await wait(1300);
+  out.noCanvas = CardGame.show && CardGame.show.step;
+  document.querySelector('.cg-layer .cg-skip').click();          // 沒有畫布也跳得出去
+  await wait(100);
+  out.skipNoCanvas = CardGame.show && CardGame.show.step === 'summary' && !document.querySelector('.cg-layer .cg-summary').hidden;
+  HTMLCanvasElement.prototype.getContext = gc;
+  CardGame.closeLayer();
+  const raf = window.requestAnimationFrame;
+  window.requestAnimationFrame = () => 0;                         // 分頁切走時 rAF 不會跑
+  document.querySelectorAll('.cg-draw-btn')[0].click();
+  await wait(6500);
+  out.watchdog = CardGame.show && CardGame.show.step;
+  window.requestAnimationFrame = raf;
+  CardGame.closeLayer();
+  return out;
+});
+ok('開包演出到一半點畫面:直接進揭曉', stuck.before !== 'reveal' && stuck.tapped === 'reveal', JSON.stringify(stuck));
+ok('畫布拿不到也不會卡住:直接揭曉、跳過動畫跳得出去', stuck.noCanvas === 'reveal' && stuck.skipNoCanvas, JSON.stringify(stuck));
+ok('光束停住(rAF 不跑)時,保險計時 6 秒內進揭曉', stuck.watchdog === 'reveal', JSON.stringify(stuck));
+
 const poor = await frame().evaluate(async () => {
   CardDemo.spent = 118;   // 剩 2 點
   await CardGame.load(true);
