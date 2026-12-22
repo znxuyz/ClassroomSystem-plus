@@ -494,12 +494,14 @@ const PetRoom = {
      模型是 GLB 用 base64 包在 assets/pets3d/<key>.js 裡,用到才載 ——
      一隻約 1MB,沒用到的學生不必下載。GLTFLoader 也是用到才載。
      模型載好之前先不顯示(不閃 2D 圖);載失敗才退回 2D 立牌。 */
-  /* h:在房間裡的高度(公尺);swim、float:見下面的魚;fx:特效組合(js/feature-petroom-fx.js 的 PetFx.PRESETS) */
+  /* h:在房間裡的高度(公尺);swim、float:見下面的魚;fx:特效組合(js/feature-petroom-fx.js 的 PetFx.PRESETS);
+     yaw:模型原本的頭不是朝 +z 時,先轉多少(弧度)把頭轉到 +z */
   MODELS: {
     'bear-guardian': { h: 1.15, fx: 'waterGuardian' },
     'cat-guardian': { h: 0.9, fx: 'forestGuardian' },
     'deer-guardian': { h: 1.1, fx: 'leafGuardian' },
-    'leopard-guardian': { h: 0.9, fx: 'iceGuardian' },
+    /* 台灣雲豹:Meshy 給的模型頭朝 +x(其他四足都朝 +z),yaw 先轉 -90° 讓頭朝前,不然走路會橫著走 */
+    'leopard-guardian': { h: 0.9, fx: 'iceGuardian', yaw: -Math.PI / 2 },
     'macaque-guardian': { h: 1.05, fx: 'scrollGuardian' },
     /* 魚沒有骨架:swim 用程式讓身體到尾巴左右擺(頭在 +z);float 浮在離地多高;
        face 停下來時不正對學生、斜一點(弧度),正對的話只看得到一顆頭 */
@@ -582,6 +584,7 @@ const PetRoom = {
     const k = spec.h / Math.max(1e-4, box.max.y - box.min.y);
     o.scale.setScalar(k);
     o.position.y = -box.min.y * k;            // 腳底貼地
+    if (spec.yaw) o.rotation.y = spec.yaw;    // 頭沒朝 +z 的模型先轉正
     o.traverse(m => {
       if (!m.isMesh) return;
       m.userData.petPart = true;

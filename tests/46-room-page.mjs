@@ -627,12 +627,14 @@ const m12 = await f().evaluate(async () => {
   PetRoom.setPetImage('assets/pets/leopard-guardian.png');
   for (let i = 0; i < 60 && !PetRoom.petModel; i++) await wait(100);
   const out = { model: !!PetRoom.petModel, key: PetRoom._modelKey, fx: !!PetRoom.petFx,
-                acts: Object.keys(PetRoom.petActs || {}).sort().join(',') };
+                acts: Object.keys(PetRoom.petActs || {}).sort().join(','),
+                yaw: PetRoom.petModel ? +PetRoom.petModel.children[0].rotation.y.toFixed(3) : null };
   PetRoom.setPetImage(PetEngine.getImageSrc(StudentApp.student));
   return out;
 });
 ok('台灣雲豹守護神獸是 3D 的(Meshy 四足骨架,有 walk、run、特效)', m12.model && m12.key === 'leopard-guardian' && m12.fx &&
    /walk/.test(m12.acts) && /run/.test(m12.acts), JSON.stringify(m12));
+ok('雲豹的模型頭朝 +x,要先轉 -90° 才不會橫著走', m12.yaw === -1.571, JSON.stringify(m12));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];
