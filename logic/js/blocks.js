@@ -1,7 +1,7 @@
 // 官方 scratch-blocks 的設定、工具箱，以及「積木 ⇄ 語法樹」互轉
 import * as B from '../vendor/scratch-blocks/main.js';
-import { SPEC, CATS, MENUS, REPLACED, opOf, isInput, isBody } from './spec.js?v=20261222i';
-import { h } from './dom.js?v=20261222i';
+import { SPEC, CATS, MENUS, REPLACED, opOf, isInput, isBody } from './spec.js?v=20261222j';
+import { h } from './dom.js?v=20261222j';
 export { B };
 
 B.ScratchMsgs.setLocale('zh-tw');

@@ -47,7 +47,15 @@ const r = JSON.parse(await run(`(async () => {
     G.p.invuln = 0; G.p.iframe = 0; G.p.shield = 0;
     const hp0 = G.p.hp;
     G.hurt(10, {});
-    out.taken = st().taken; out.hpLost = Math.round(hp0 - G.p.hp);
+    out.taken = st().taken; out.hpLost = Math.round(hp0 - G.p.hp); out.stHpLost = st().hpLost;
+    /* 3.20.0:護盾擋掉的不算扣血 */
+    G.p.iframe = 0; G.p.shield = 50; const lost0 = st().hpLost, hpS = G.p.hp;
+    G.hurt(10, {}); out.shieldHit = [st().hpLost - lost0, Math.round(hpS - G.p.hp)]; G.p.shield = 0;
+    /* 輕傷房間:這一間扣的血 ≤ 最大生命 15% 才算 */
+    const light0 = st().light;
+    st().roomLost = 1; G.waveCleared(); out.light1 = st().light - light0;
+    st().roomLost = 999; G.waveCleared(); out.light2 = st().light - light0;
+    G.phase = 'fight';
     const hp1 = G.p.hp; G.heal(5); out.heal = [st().heal, Math.round(G.p.hp - hp1)];
     const sh0 = G.p.shield; G.addShield(8); out.shield = [st().shield, Math.round(G.p.shield - sh0)];
 
@@ -98,7 +106,7 @@ const r = JSON.parse(await run(`(async () => {
     }).join(',');
     out.btn = /前往第 4 層/.test(h) && /回遊戲大廳/.test(h);
     out.skip = /arc-st-skip/.test(h) && /ArcSettle\\.skip\\(\\)/.test(h);
-    out.grade = /arc-st-grade g-[SABC]/.test(h);
+    out.grade = /arc-st-grade g-(SSS|SS|S|A|B|C|D)"/.test(h);
     out.label = /打到第<b>0<\\/b>間/.test(h);
 
     /* 舊存檔:沒有 picks → 用身上的遺物排成一列 */
@@ -117,11 +125,12 @@ const r = JSON.parse(await run(`(async () => {
 
   /* 評價 */
   const g = o => ArcRunStats.grade(o);
-  out.gS = g({ rooms: 10, cleared: true, clean: 10, dmg: 50000, taken: 300 });
-  out.gC = g({ rooms: 6, cleared: false, clean: 4, dmg: 21460, taken: 512 });
-  out.gA = g({ rooms: 10, cleared: true, clean: 7, dmg: 28930, taken: 260 });
-  out.gNoHurt = g({ rooms: 3, cleared: false, clean: 3, dmg: 900, taken: 0 });
-  out.gZero = g({ rooms: 0, cleared: false, clean: 0, dmg: 0, taken: 0 });
+  /* 3.20.0 六項(和預覽頁同四場) */
+  out.gTop = g({ rooms: 10, cleared: true, floor: 30, secs: 620, maxHp: 150, hpLost: 90, light: 10, falls: 0, casts: 300, combos: 120, ults: 8, elite: 26, bossFloor: true, boss: 38 });
+  out.gHer = g({ rooms: 10, cleared: true, floor: 22, secs: 760, maxHp: 130, hpLost: 190, light: 6, falls: 0, casts: 356, combos: 115, ults: 55, elite: 22, bossFloor: false });
+  out.gMid = g({ rooms: 10, cleared: true, floor: 5, secs: 820, maxHp: 110, hpLost: 380, light: 4, falls: 0, casts: 220, combos: 40, ults: 3, elite: 9, bossFloor: true, boss: 110 });
+  out.gFail = g({ rooms: 6, cleared: false, floor: 7, secs: 610, maxHp: 110, hpLost: 330, light: 1, falls: 1, casts: 150, combos: 25, ults: 1, elite: 5, bossFloor: false });
+  out.gBossLost = g({ rooms: 9, cleared: false, floor: 10, secs: 600, maxHp: 120, hpLost: 300, light: 3, falls: 1, casts: 200, combos: 50, ults: 2, elite: 10, bossFloor: true, boss: 0 });
   return JSON.stringify(out);
 })()`));
 
@@ -146,10 +155,14 @@ ok('按鈕、跳過、評價章、房間數字都在', r.btn && r.skip && r.grad
 ok('舊存檔沒有 picks:遺物排成一列', r.oldSave);
 ok('力竭:走到第 6 間、按鈕是重新開始這一層', r.fail === 'false,6,true', r.fail);
 ok('Esc 跳過結算動畫,視窗留著', r.escSkip);
-ok('評價 S:全通關、10 間無傷、受傷很少 = 100 分', r.gS.g === 'S' && r.gS.pts === 100, JSON.stringify(r.gS));
-ok('評價 C:第 6 間倒下 = 43 分', r.gC.g === 'C' && r.gC.pts === 43, `${r.gC.g} ${r.gC.pts}`);
-ok('評價 A:通關但受傷較多 = 88 分', r.gA.g === 'A' && r.gA.pts === 88, `${r.gA.g} ${r.gA.pts}`);
-ok('沒受傷「受傷少」拿滿;什麼都沒打是 0 分 C', r.gNoHurt.parts[3].v === 20 && r.gZero.pts === 0 && r.gZero.g === 'C', `${r.gNoHurt.parts[3].v} ${r.gZero.pts}`);
+ok('評價六項各 20、滿分 120', r.gTop.parts.length === 6 && r.gTop.max === 120 && r.gTop.parts.every(p => p.max === 20));
+ok('高手(第 30 層、幾乎沒扣血、Boss 38 秒)= 120 分 SSS', r.gTop.g === 'SSS' && r.gTop.pts === 120, `${r.gTop.g} ${r.gTop.pts}`);
+ok('使用者 12/22 那一層(估計值)= 105 分 SS(舊評分 73 分 B)', r.gHer.g === 'SS' && r.gHer.pts === 105, `${r.gHer.g} ${r.gHer.pts} ${JSON.stringify(r.gHer.parts.map(p => p.v))}`);
+ok('普通(第 5 層、扣血多)= 63 分 B', r.gMid.g === 'B' && r.gMid.pts === 63, `${r.gMid.g} ${r.gMid.pts}`);
+ok('力竭在第 6 間、倒過一次 = 31 分 D', r.gFail.g === 'D' && r.gFail.pts === 31, `${r.gFail.g} ${r.gFail.pts}`);
+ok('Boss 層沒打倒 Boss:殲滅只有精英分', r.gBossLost.parts[5].v === 5, JSON.stringify(r.gBossLost.parts[5]));
+ok('扣血只算生命:護盾擋掉的不算', r.stHpLost === r.hpLost && r.shieldHit && r.shieldHit[0] === r.shieldHit[1], `${r.stHpLost}/${r.hpLost} ${JSON.stringify(r.shieldHit)}`);
+ok('輕傷房間:扣血 ≤ 15% 算、太多不算', r.light1 === 1 && r.light2 === 1, `${r.light1} ${r.light2}`);
 ok('沒有 console.error / warn', errs.length === 0 && warns.length === 0, errs.concat(warns).slice(0, 3).join(' | '));
 
 process.exit(report('地下城結算動畫', lines, []) ? 0 : 1);

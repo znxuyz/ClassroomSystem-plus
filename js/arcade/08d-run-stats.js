@@ -18,6 +18,7 @@ const ArcRunStats = (() => {
     dmg: 0, taken: 0, heal: 0, shield: 0,          // 造成傷害、承受(扣血 + 扣盾)、回復生命、得到護盾
     casts: 0, cards: 0, combos: 0, best: 0, bestKey: '', gold: 0,
     play: 0,                                       // 真的在玩的秒數(遊戲時間;關掉分頁、暫停不算)
+    hpLost: 0, light: 0, roomLost: 0, maxHp: 0,    // 3.20.0:真的扣到的血(護盾擋掉的不算)、輕傷房間數、這一間扣了多少、最大生命
     picks: []                                      // [{ id, lv, room }]:room 0 = 出發前,1~10 = 那一間打完拿的
   });
 
@@ -89,8 +90,23 @@ const ArcRunStats = (() => {
 
     wrap('hurt', function (a, before) {
       const S = st();
-      if (S && before != null) S.taken += Math.max(0, Math.round(before - hs(this.p)));
-    }, function () { return hs(this.p); });
+      if (!S || !before) return;
+      S.taken += Math.max(0, Math.round(before.hs - hs(this.p)));
+      /* 真的扣到的血:只看生命(護盾擋掉的不算);倒下時生命是 0 以下,用 0 算 */
+      const lost = Math.max(0, before.hp - Math.max(0, this.p.hp));
+      S.hpLost += lost; S.roomLost += lost;
+    }, function () { return this.p ? { hs: hs(this.p), hp: Math.max(0, this.p.hp) } : null; });
+
+    /* 輕傷房間:一間打完時,這一間扣的血不到最大生命的 15% 就算 */
+    wrap('startWave', function () { const S = st(); if (S) S.roomLost = 0; });
+    wrap('waveCleared', function () {
+      const S = st();
+      if (!S || !this.p) return;
+      const max = this.stat('Max_HP') || 100;
+      S.maxHp = Math.max(S.maxHp || 0, Math.round(max));
+      if (S.roomLost <= max * LIGHT_ROOM) S.light++;
+      S.roomLost = 0;
+    });
 
     wrap('heal', function (a, before) {
       const S = st();
@@ -136,22 +152,38 @@ const ArcRunStats = (() => {
     });
   }
 
-  /* ---------- 評價(滿分 100)----------
-     打完的房間每間 5 分(50)、通關 10 分、無傷房間每間 2 分(最多 20)、
-     受傷少:造成傷害 ÷ 承受傷害,160 倍以上拿滿 20 分(沒受傷也是滿分)。
-     S ≥ 90、A ≥ 75、B ≥ 55,其餘 C。使用者 12/21 選的 A+C 版。 */
-  const GRADES = [[90, 'S'], [75, 'A'], [55, 'B'], [0, 'C']];
+  /* ---------- 評價(3.20.0,使用者 12/22 選的「六項、最高 SSS」;滿分 120)----------
+     舊的(3.18.0)四項滿分 100:受傷少用「造成 ÷ 承受」要 160 倍,承受連護盾擋掉的都算、越深越難;
+     無傷房間要一下都沒被打到。使用者打得很好只拿 B,所以改成下面六項,各 20 分:
+       推進     每打完一間 2 分(通關 = 20)
+       少扣血   真的扣到的血(護盾擋掉不算)≤ 1 條最大生命滿分,每多 1 條 −5;每倒下一次 −5
+       輕傷房間 一間扣血 ≤ 最大生命 15% 就算,每間 2 分
+       速度     每間平均秒數 ÷ 標準(60 + 1.2 × 層):≤ 0.7 滿分,≥ 1.6 是 0,中間線性
+       招式     組合技佔出牌 35% 以上 10 分(照比例)+ 大招每次 2 分(最多 10)
+       殲滅     精英每 2 隻 1 分(最多 10)+ Boss 擊敗時間 40 秒內 10、150 秒以上 0;
+                沒有 Boss 的層,通關(清完精英大波)就是 10
+     SSS ≥ 110、SS ≥ 100、S ≥ 90、A ≥ 75、B ≥ 60、C ≥ 40,其餘 D。 */
+  const LIGHT_ROOM = 0.15;
+  const GRADES = [[110, 'SSS'], [100, 'SS'], [90, 'S'], [75, 'A'], [60, 'B'], [40, 'C'], [0, 'D']];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const par = floor => 60 + 1.2 * Math.max(1, floor || 1);
   function grade(o) {
-    const rooms = Math.max(0, Math.min(10, o.rooms || 0));
-    const ratio = o.taken > 0 ? o.dmg / o.taken : (o.dmg > 0 ? 999 : 0);
+    const rooms = clamp(o.rooms || 0, 0, 10);
+    const maxHp = Math.max(1, o.maxHp || 100);
+    const bars = (o.hpLost || 0) / maxHp;
+    const perRoom = rooms ? (o.secs || 0) / rooms : 0;
     const parts = [
-      { k: 'rooms', name: '打完的房間', v: rooms * 5, max: 50 },
-      { k: 'clear', name: '通關', v: o.cleared ? 10 : 0, max: 10 },
-      { k: 'clean', name: '無傷房間', v: Math.min(20, (o.clean || 0) * 2), max: 20 },
-      { k: 'ratio', name: '受傷少', v: Math.round(Math.min(20, ratio / 8)), max: 20 }
+      { k: 'push', name: '推進', v: o.cleared ? 20 : rooms * 2 },
+      { k: 'hp', name: '少扣血', v: clamp(Math.round(20 - Math.max(0, bars - 1) * 5 - (o.falls || 0) * 5), 0, 20) },
+      { k: 'light', name: '輕傷房間', v: clamp((o.light || 0) * 2, 0, 20) },
+      { k: 'speed', name: '速度', v: rooms && perRoom > 0 ? clamp(Math.round((1.6 - perRoom / par(o.floor)) / 0.9 * 20), 0, 20) : 0 },
+      { k: 'skill', name: '招式', v: clamp(Math.round(Math.min(1, (o.combos || 0) / Math.max(1, o.casts || 0) / 0.35) * 10), 0, 10) + clamp((o.ults || 0) * 2, 0, 10) },
+      { k: 'slay', name: '殲滅', v: clamp(Math.floor((o.elite || 0) / 2), 0, 10) +
+          (o.bossFloor ? (o.boss > 0 ? clamp(Math.round((150 - o.boss) / 110 * 10), 0, 10) : 0) : (o.cleared ? 10 : 0)) }
     ];
+    parts.forEach(p => { p.max = 20; });
     const pts = parts.reduce((a, x) => a + x.v, 0);
-    return { pts, g: GRADES.find(x => pts >= x[0])[1], parts };
+    return { pts, max: 120, g: GRADES.find(x => pts >= x[0])[1], parts };
   }
 
   if (typeof ArcGame !== 'undefined') install(ArcGame);

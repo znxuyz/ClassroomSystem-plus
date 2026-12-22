@@ -5,7 +5,7 @@
        守護神獸從起點一間一間走到這一次打到的房間;經過的房間亮起來,
        在那一間拿的遺物從路線掉到它下面(出發前拿的掉在起點下面)。
    下左:造成 / 承受 / 回復+護盾三條長條,和一面數據牆(擊敗、平均傷害、最高一擊…)。
-   下右:評價章(S/A/B/C,ArcRunStats.grade)、分數怎麼來的、Boss 擊敗時間、解鎖券與成就。
+   下右:評價章(D~SSS,3.20.0 六項滿分 120,ArcRunStats.grade)與每一項的分數。數據牆下面:Boss 擊敗時間、解鎖券與成就。
    數字來自 ArcRunStats(08d-run-stats.js)記的 run.st。
 
    演出照遊戲畫面規範 6.2:能跳過(「跳過」鈕、點畫面、Esc),跳過或關掉時停掉所有計時;
@@ -56,14 +56,23 @@ const ArcSettle = {
     let picks = (st.picks || []).map(p => Object.assign({}, p, { def: ARC_RELICS.find(d => d.id === p.id) })).filter(p => p.def);
     const strip = !picks.length && (G.relics || []).length > 0;
     if (strip) picks = G.relics.map(R => ({ id: R.def.id, lv: R.lv, room: 0, def: R.def }));
-    const g = ArcRunStats.grade({ rooms: reached, cleared: ok, clean: run.cleanWaves || 0, dmg: st.dmg, taken: st.taken });
+    const secs = st.play > 0 ? Math.round(st.play) : (run.secs || 0);
+    const falls = G.falls ? (G.falls.a || 0) + (G.falls.b || 0) : 0;
+    /* 3.20.0 以前的存檔沒有 hpLost / light:扣血用承受傷害代替、輕傷房間用無傷房間代替 */
+    const old = !(st.hpLost > 0 || st.light > 0 || st.maxHp > 0);
+    const g = ArcRunStats.grade({
+      rooms: reached, cleared: ok, floor: run.floor, secs, falls,
+      maxHp: st.maxHp || (G.stat ? G.stat('Max_HP') : 100), hpLost: old ? st.taken : st.hpLost,
+      light: old ? (run.cleanWaves || 0) : st.light,
+      casts: st.casts, combos: st.combos, ults: run.ults || 0, elite: st.elite,
+      bossFloor: !!bossType, boss: st.boss });
     return {
       ok, quit: !!run.quit, floor: run.floor, reached, kind, bossType, school, st, picks, strip, grade: g,
       bossName: bossType && ARC_BOSSES[bossType] ? ARC_BOSSES[bossType].name : '',
       avg: st.cards ? Math.round(st.dmg / st.cards) : 0,
       bestName: ArcRunStats.hitName(st.bestKey, school),
       /* 時間用真的在玩的秒數(st.play);舊存檔沒有才用開始到現在(會把關掉分頁的時間也算進去) */
-      ults: run.ults || 0, secs: st.play > 0 ? Math.round(st.play) : (run.secs || 0), res: res || { dust: 0, got: [] }
+      ults: run.ults || 0, secs, res: res || { dust: 0, got: [] }
     };
   },
 
@@ -149,7 +158,7 @@ const ArcSettle = {
         </div>
         <div class="arc-st-box arc-st-side">
           <div class="arc-st-grade g-${g.g}">${g.g}</div>
-          <div class="arc-st-gl">這一層的評價 · <b>0</b> 分</div>
+          <div class="arc-st-gl">這一層的評價 · <b>0</b> / ${g.max || 100} 分</div>
           <div class="arc-st-parts">${g.parts.map(p => `<div><span>${p.name}</span><span><b>${p.v}</b> / ${p.max}</span></div>`).join('')}</div>
         </div>
       </div>
@@ -266,7 +275,7 @@ const ArcSettle = {
     $('.arc-st-side').classList.add('is-on');
     await this.count($('.arc-st-gl b'), m.grade.pts, 500, tok, n => String(Math.round(n)));
     $('.arc-st-grade').classList.add('is-on');
-    if (!this._fast) this.sfx(m.grade.g === 'S' ? 'ultBoom' : 'relicPick');
+    if (!this._fast) this.sfx(/^S/.test(m.grade.g) ? 'ultBoom' : 'relicPick');
     await this.wait(400, tok);
     await this.count($('.arc-st-dust b'), +$('.arc-st-dust b').dataset.v, 700, tok);
     this.end(p);

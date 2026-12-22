@@ -2453,10 +2453,29 @@ body.arc-open { overflow: hidden; }
   --gc: var(--arc-muted);
   --gglow: rgba(184, 176, 208, 0.3);
 }
+/* 3.20.0:D 到 SSS。SS 金色加亮、SSS 彩虹框(和幻彩遺物同一組顏色);三個字母的字縮小一點放得進圓裡 */
+.arc-st-grade.g-D {
+  --gc: #8a8296;
+  --gglow: rgba(138, 130, 150, 0.25);
+}
+.arc-st-grade.g-SS {
+  --gc: #ffe08a;
+  --gglow: rgba(255, 208, 96, 0.7);
+}
+.arc-st-grade.g-SSS {
+  --gc: #fff;
+  --gglow: rgba(255, 150, 240, 0.65);
+  border-color: transparent;
+  background: linear-gradient(var(--arc-panel-solid), var(--arc-panel-solid)) padding-box,
+              linear-gradient(135deg, #ff7ad9, #ffd36e 25%, #8ff0a4 50%, #7fd8ff 75%, #b48cff) border-box;
+  text-shadow: 0 0 12px rgba(255, 156, 240, 0.9);
+}
+.arc-st-grade.g-SS { font-size: clamp(30px, calc(var(--tu) * 5.6), 54px); letter-spacing: -0.04em; }
+.arc-st-grade.g-SSS { font-size: clamp(22px, calc(var(--tu) * 4.2), 40px); letter-spacing: -0.06em; }
 .arc-st-grade.is-on { animation: arc-st-stamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) forwards; }
 .arc-st-gl { font-size: 13px; color: var(--arc-muted); }
 .arc-st-gl b { color: var(--arc-ink); font-family: var(--font-display); font-size: 16px; }
-.arc-st-parts { width: 100%; display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--arc-muted); }
+.arc-st-parts { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; font-size: 12px; color: var(--arc-muted); }
 .arc-st-parts div { display: flex; justify-content: space-between; }
 .arc-st-parts b { color: var(--arc-ink); }
 /* Boss 時間、解鎖券、成就:放在數據牆下面排成一排(放在評價欄會把整個面板撐高) */
