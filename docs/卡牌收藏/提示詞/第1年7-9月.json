@@ -1,0 +1,902 @@
+[
+ {
+  "code": "Y1-07",
+  "month": "第 1 年 7 月",
+  "name": "夏日海洋樂園",
+  "style": "Q 版夏日海洋",
+  "model": "Niji 8",
+  "dual": "晝夜",
+  "hiddenNote": "海龜不管游到多遠的海，長大以後都會回到自己出生的那片沙灘生蛋。沒有人教過牠們路怎麼走。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y1-07-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "泳圈海豹",
+    "zh": "套著泳圈曬太陽",
+    "prompt": "a round baby harbor seal floating in a striped swim ring on calm turquoise water, sunbathing with its eyes happily closed, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y1-07-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "椰殼寄居蟹",
+    "zh": "把半顆椰子當成家",
+    "prompt": "a little hermit crab using half a coconut shell as its home, peeking out shyly on warm white sand, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y1-07-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "刨冰海獺",
+    "zh": "肚子上放著一碗芒果冰",
+    "prompt": "a sea otter floating on its back with a small bowl of mango shaved ice resting on its belly, licking its lips, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y1-07-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "珊瑚箱魨",
+    "zh": "躲在粉紅珊瑚裡",
+    "prompt": "a small round yellow boxfish with tiny dark spots nestled among soft pink coral, looking out with big curious eyes, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y1-07-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "沙堡小蟹",
+    "zh": "站在自己蓋的沙堡上",
+    "prompt": "a little red crab standing proudly on top of a sand castle it built, a strand of seaweed stuck on top like a flag, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y1-07-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "浮潛小海龜",
+    "zh": "在陽光下的淺海游泳",
+    "prompt": "a baby green sea turtle gliding over a sunny shallow reef, wavy sunbeams dancing on its shell, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y1-07-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "海草海馬",
+    "zh": "尾巴捲著海草",
+    "prompt": "a tiny seahorse curling its tail around a strand of sea grass, a trail of little bubbles rising above it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y1-07-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "陽傘水母",
+    "zh": "像一把小海灘傘",
+    "prompt": "a small jellyfish whose bell is striped like a little beach umbrella, drifting in clear shallow water, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y1-07-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "水花海豚",
+    "zh": "跳出浪花的小海豚",
+    "prompt": "a baby dolphin leaping out of a small wave in a bright splash, sun sparkles all around, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y1-07-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "貝殼帽章魚",
+    "zh": "頭上戴著一枚貝殼",
+    "prompt": "a little red octopus wearing a scallop shell on its head like a hat, waving several arms in greeting, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y1-07-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "浮標鷗寶寶",
+    "zh": "坐在浮標上吹風",
+    "prompt": "a round fluffy seagull chick sitting on a bobbing buoy, the sea breeze ruffling its feathers, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y1-07-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "彩裙海蛞蝓",
+    "zh": "背上像穿了彩色裙子",
+    "prompt": "a colorful sea slug with frilly purple and orange gills crawling slowly across a sunlit rock, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y1-07-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "潮池探險",
+    "zh": "退潮後的小潮池",
+    "prompt": "a small crab and a shrimp exploring a sunny tide pool at low tide, anemones and pebbles around them, the ocean sparkling behind, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y1-07-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "瓶中信海獺",
+    "zh": "在沙灘上撿到一封信",
+    "prompt": "a sea otter on a sunny beach discovering a glass bottle with a rolled-up letter inside, holding it up to the light, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y1-07-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "燈塔海鷗",
+    "zh": "在燈塔欄杆上偷看野餐籃",
+    "prompt": "a cheeky seagull perched on the railing of a white lighthouse, eyeing a picnic basket on the rocks below, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y1-07-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "珊瑚花園",
+    "zh": "鸚哥魚在啃珊瑚",
+    "prompt": "a parrotfish nibbling on colorful coral in a sunny reef garden, small bright fish swimming around it, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y1-07-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "衝浪海獅",
+    "zh": "踩著衝浪板的小海獅",
+    "prompt": "a sea lion pup riding a small wave on a surfboard, flippers spread wide for balance, spray flying, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y1-07-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "小海龜出發",
+    "zh": "剛孵出來的小海龜衝向大海",
+    "prompt": "baby sea turtles hatching from the sand and scrambling toward the waves at golden sunset, tiny tracks behind them, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y1-07-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "溫柔鯨鯊",
+    "zh": "帶著小魚一起游",
+    "prompt": "a gentle spotted whale shark swimming through bright blue water with a crowd of tiny fish riding alongside it, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y1-07-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "白沙魟魚",
+    "zh": "在白沙上滑翔",
+    "prompt": "a spotted eagle ray gliding low over white sand, its soft shadow following below it in the clear water, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y1-07-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "紅樹林招潮蟹",
+    "zh": "舉著一隻大鉗子打招呼",
+    "prompt": "a fiddler crab waving its one big claw beside a mudskipper perched on a mangrove root, warm afternoon light, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y1-07-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "月光水母王",
+    "zh": "全身發出藍光的大水母",
+    "prompt": "a large moon jellyfish with a glowing translucent bell and long sparkling tentacles, light pulsing through the deep blue water, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y1-07-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "珊瑚海龍",
+    "zh": "鰭像海草一樣飄",
+    "prompt": "a regal leafy sea dragon with flowing leaf-shaped fins in coral pink and gold, drifting through shafts of sunlight, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y1-07-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "浪頭虎鯨",
+    "zh": "衝出巨浪的虎鯨",
+    "prompt": "a powerful orca breaching high out of a curling wave, water streaming off its black and white body in the sunlight, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y1-07-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "螺旋鸚鵡螺",
+    "zh": "殼發著金光往上浮",
+    "prompt": "a nautilus with a glowing golden spiral shell rising slowly through deep blue water, light rippling around it, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y1-07-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "藍天鬼蝠魟",
+    "zh": "在珊瑚礁上空飛行",
+    "prompt": "a giant manta ray soaring over a vivid coral reef, sunbeams streaming down through the water around its wings, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y1-07-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "大浪派對",
+    "zh": "大家一起等大浪來",
+    "prompt": "a seal, an otter and a dolphin waiting together at the edge of a sunny beach as a big turquoise wave rises in the distance, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same beach, same camera angle, same framing, the seal, the otter and the dolphin riding the giant wave together in a huge sparkling splash, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y1-07-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "珊瑚產卵夜",
+    "zh": "一年一次的珊瑚雪",
+    "prompt": "a calm coral reef at dusk, fish resting among the corals, the water still and dim blue, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same coral reef, same camera angle, same framing, the corals spawning all at once, millions of tiny glowing pink eggs rising through the water like upside-down snow, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y1-07-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "沙丁魚風暴",
+    "zh": "海豚衝進沙丁魚群",
+    "prompt": "a loose school of silver sardines near a reef while a dolphin watches calmly from the side, bright sunlight above, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same reef, same camera angle, same framing, the sardines swirling into a giant silver tornado, dolphins diving straight through the middle of it, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y1-07-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "珊瑚之心",
+    "zh": "白天：背著珊瑚礁的巨大海龜｜夜晚：整座珊瑚礁發出螢光",
+    "prompt": "a colossal sea turtle carrying an entire living coral reef on its shell, swimming through bright noon water full of sunbeams and colorful fish, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same colossal sea turtle at night, same pose and framing, the whole coral reef on its shell glowing with bioluminescent blue and pink light, glowing plankton swirling around it in the dark water, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y1-07-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "回家的小海龜",
+    "zh": "游了很遠又回到出生的沙灘",
+    "prompt": "a small sea turtle resting at the waterline of a quiet moonlit beach, looking up the sand toward where it hatched long ago, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same moonlit beach, same framing, the small turtle revealed in its true form as a radiant golden sea turtle spirit, a glowing trail of light stretching from the sea to its home sand, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful summer illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of turquoise, coral pink, sunny yellow and sand beige, sparkling sunlight on clear water, fresh airy atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y1-08",
+  "month": "第 1 年 8 月",
+  "name": "星際寵物",
+  "style": "帥氣星空",
+  "model": "Niji 8",
+  "dual": "覺醒",
+  "hiddenNote": "1977 年飛上太空的旅行者號帶著一張金唱片，裡面錄了地球的雨聲、鳥叫和心跳。它現在還在往更遠的地方飛。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y1-08-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "星塵貓",
+    "zh": "毛上滿是星點",
+    "prompt": "a sleek cat whose dark fur is speckled like a starry sky, sitting calmly on a small floating asteroid, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y1-08-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "隕石犰狳",
+    "zh": "捲起來像一顆隕石",
+    "prompt": "an armadillo curled into a ball that looks like a meteorite, faint glowing cracks running across its armor, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y1-08-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "光環狐獴",
+    "zh": "身邊繞著一圈行星環",
+    "prompt": "a meerkat standing alert on a grey moon rock, a thin glowing ring circling around it like a planet ring, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y1-08-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "太空水熊蟲",
+    "zh": "在太空裡也活得好好的",
+    "prompt": "a chubby tardigrade floating peacefully in space, tiny lights twinkling along its plump segmented body, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y1-08-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "太陽能蝙蝠",
+    "zh": "翅膀是太陽能板",
+    "prompt": "a small bat whose wings are thin shimmering solar panel membranes, hanging from a satellite antenna above the earth, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y1-08-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "彗星鼬",
+    "zh": "拖著彗星尾巴",
+    "prompt": "a slender weasel streaking across space with a long glowing comet tail flowing behind it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y1-08-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "月岩蜥",
+    "zh": "在月球上曬地球光",
+    "prompt": "a lizard sunbathing on grey moon rock, the blue earth glowing large in the black sky behind it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y1-08-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "星雲水母",
+    "zh": "在紫色星雲裡漂",
+    "prompt": "a jellyfish drifting through a violet nebula, its long tentacles trailing faint starlight, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y1-08-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "星光刺蝟",
+    "zh": "每根刺的尖端都是星星",
+    "prompt": "a hedgehog whose spines are tipped with tiny glowing stars, curled up on a crater rim, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y1-08-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "失重松鼠",
+    "zh": "在太空站裡抓漂浮的橡實",
+    "prompt": "a squirrel floating weightless beside a round space station window, reaching for an acorn drifting just out of reach, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y1-08-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "天線兔",
+    "zh": "耳朵在收太空訊號",
+    "prompt": "a rabbit whose tall ears are shaped like radio antennas, listening intently to faint signals from deep space, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y1-08-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "晶殼甲蟲",
+    "zh": "殼會折射星光",
+    "prompt": "a beetle with a clear crystal shell refracting starlight into small rainbows on a dark moon surface, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y1-08-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "火星沙狐",
+    "zh": "站在紅色沙丘上",
+    "prompt": "a fennec fox standing on a red mars dune at dusk, two small moons rising in the dusty pink sky, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y1-08-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "冰衛星海豹",
+    "zh": "頭上是巨大的土星",
+    "prompt": "a seal resting on the ice of a frozen moon, a giant ringed planet filling the sky above it, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y1-08-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "小行星牧羊犬",
+    "zh": "把小行星趕回軌道",
+    "prompt": "a border collie leaping between small floating asteroids, herding them back into a neat line, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y1-08-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "月球溫室",
+    "zh": "蝸牛在月球溫室裡散步",
+    "prompt": "a snail and a caterpillar exploring a lush greenhouse dome on the moon, the starry sky beyond the glass, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y1-08-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "觀測站貓頭鷹",
+    "zh": "守著天文台的望遠鏡",
+    "prompt": "an owl perched beside a large telescope dome on a mountaintop, the milky way arching across the night sky, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y1-08-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "外星草原的鹿",
+    "zh": "在兩個太陽下吃草",
+    "prompt": "a herd of deer grazing on a blue alien meadow under two setting suns, long double shadows across the grass, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y1-08-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "太空郵差鴿",
+    "zh": "在太空站之間送包裹",
+    "prompt": "a pigeon with a tiny jet pack delivering a small capsule between two distant space stations, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y1-08-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "隕石坑溫泉",
+    "zh": "水豚泡在冒煙的坑洞裡",
+    "prompt": "a group of capybaras relaxing in a steaming crater pool on an alien moon, a pink planet hanging in the sky, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y1-08-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "軌道上的貓",
+    "zh": "趴在太空站外面看地球",
+    "prompt": "a cat lying on the outer hull of a space station, calmly watching the sunrise sweep across the earth below, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y1-08-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "超新星獅",
+    "zh": "鬃毛像爆開的超新星",
+    "prompt": "a lion whose mane blazes outward like an exploding supernova, rings of light and gas expanding behind it, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y1-08-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "銀河鯨",
+    "zh": "在銀河裡游",
+    "prompt": "a vast whale swimming through the milky way, stars streaming past its body like water, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y1-08-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "脈衝星豹",
+    "zh": "身上的斑紋一閃一閃",
+    "prompt": "a panther leaping between asteroids, its stripes pulsing with rhythmic beams of cyan light, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y1-08-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "彗星獵鷹",
+    "zh": "拖著彗星尾巴俯衝",
+    "prompt": "a falcon diving through space with a blazing comet tail behind it, ice crystals sparkling in its wake, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y1-08-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "黑洞守望狼",
+    "zh": "站在黑洞前面不退一步",
+    "prompt": "a wolf standing firm before a swirling black hole, the glowing accretion disk bending light all around it, its fur pulled by the gravity, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y1-08-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "發射倒數",
+    "zh": "大家在發射台等火箭升空",
+    "prompt": "a fox, an owl and a cat watching a tall rocket on its launch tower at night, floodlights glowing, steam drifting at its base, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same launch site, same camera angle, same framing, the rocket lifting off in a blinding column of fire and smoke, the fox, the owl and the cat bracing against the roaring wind, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y1-08-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "流星雨之夜",
+    "zh": "整片天空下起流星雨",
+    "prompt": "a herd of deer resting on a quiet alien hilltop under a calm starry sky, a single meteor streaking overhead, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same alien hilltop, same camera angle, same framing, a full meteor storm filling the whole sky with hundreds of bright streaks, the deer leaping up in wonder, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y1-08-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "月面日食",
+    "zh": "太陽被行星遮住的那一刻",
+    "prompt": "a group of rabbits and foxes sitting on the grey surface of the moon watching the sun slide behind a dark planet, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same moon surface, same camera angle, same framing, total eclipse: a brilliant diamond ring of light flashing around the planet, the animals lit by its silver glow, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y1-08-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "星核巨狼",
+    "zh": "平時：繞著小行星沉睡的巨狼｜覺醒：毛裡亮起整片銀河",
+    "prompt": "a colossal wolf asleep and curled around a small barren planet, its fur dull grey like dust, faint starlight on its closed eyes, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same colossal wolf fully awakened, same pose and framing, its fur blazing with entire spiral galaxies and nebulae, eyes burning like twin stars, cosmic wind streaming around it, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y1-08-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "金唱片蝸牛",
+    "zh": "一直往宇宙深處飛的金唱片",
+    "prompt": "a small snail whose shell is an old golden record, drifting alone through deep dark space with distant stars around it, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same deep space, same framing, the little snail revealed in its true form as a radiant golden spirit, rings of glowing sound waves spreading out across the stars, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cinematic space fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, glowing rim light, palette of deep space navy, nebula violet, starlight cyan and solar gold, sparkling stars and soft nebula glow, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y1-09",
+  "month": "第 1 年 9 月",
+  "name": "月光森林",
+  "style": "月夜森林",
+  "model": "Niji 8",
+  "dual": "成長",
+  "hiddenNote": "傳說月亮上有一棵砍不倒的桂花樹。每年中秋前後，風會把一點點桂花香吹到人間。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y1-09-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "搗藥兔",
+    "zh": "在月光下搗藥的白兔",
+    "prompt": "a white rabbit pounding herbs in a small stone mortar under a huge full moon, its ears glowing silver, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y1-09-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "提燈螢火蟲",
+    "zh": "屁股像一盞小燈籠",
+    "prompt": "a firefly resting on a fern leaf, its glowing tail shaped like a tiny paper lantern, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y1-09-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "樹洞貓頭鷹",
+    "zh": "從樹洞裡探出頭",
+    "prompt": "a fluffy owlet peeking out of a round tree hollow with wide sleepy eyes, moonlight on the bark, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y1-09-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "月餅刺蝟",
+    "zh": "推著一顆月餅",
+    "prompt": "a hedgehog pushing a small round mooncake through soft moss, a few fallen leaves stuck on its spines, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y1-09-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "大赤鼯鼠",
+    "zh": "從月亮前面滑過去",
+    "prompt": "a red giant flying squirrel gliding between tall trees, its silhouette crossing in front of the full moon, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y1-09-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "夜鷺",
+    "zh": "站在池邊等魚",
+    "prompt": "a night heron standing still at the edge of a moonlit pond, its red eye shining, ripples around its feet, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y1-09-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蘑菇蝸牛",
+    "zh": "爬上會發光的蘑菇",
+    "prompt": "a small snail climbing a cluster of softly glowing blue mushrooms on a mossy log, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y1-09-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "白鼻心",
+    "zh": "爬上樹偷吃果子",
+    "prompt": "a masked palm civet climbing a branch to nibble a ripe fruit, its white face stripe bright in the moonlight, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y1-09-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "抱梨狐蝠",
+    "zh": "抱著一顆發光的梨",
+    "prompt": "a fruit bat hanging upside down from a branch, hugging a softly glowing pear with its wings, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y1-09-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "長尾水青蛾",
+    "zh": "淡綠色的翅膀",
+    "prompt": "a luna moth with pale green wings and long sweeping tails resting on a branch, moonlight shining through its wings, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y1-09-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "露珠樹蛙",
+    "zh": "露珠裡映著月亮",
+    "prompt": "a small green tree frog on a leaf beside a dewdrop that holds a tiny reflection of the full moon, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y1-09-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "夜行穿山甲",
+    "zh": "沿著月光小路散步",
+    "prompt": "a pangolin walking slowly along a silver moonlit forest path, its scales gleaming, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y1-09-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "中秋賞月",
+    "zh": "兔子們坐在山坡上看月亮",
+    "prompt": "a family of rabbits sitting together on a grassy hilltop watching an enormous golden full moon rise over the forest, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y1-09-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "螢火小溪",
+    "zh": "狐狸看著螢火蟲飛過溪面",
+    "prompt": "a red fox sitting on a mossy rock watching fireflies drift over a quiet forest stream, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y1-09-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "荷葉合唱團",
+    "zh": "青蛙在荷葉上唱歌",
+    "prompt": "a row of frogs singing on lily pads in a moonlit pond, ripples spreading, lotus flowers closed for the night, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y1-09-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "老樹的家",
+    "zh": "一家子貓頭鷹住在大樹裡",
+    "prompt": "a family of owls looking out from several hollows in one giant ancient tree under the moon, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y1-09-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "月光湖的鹿",
+    "zh": "在銀色湖邊喝水",
+    "prompt": "a deer drinking from a silver moonlit lake, the reflection of the moon breaking into ripples around its muzzle, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y1-09-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "跟著螢火蟲的小熊",
+    "zh": "迷路的黑熊寶寶",
+    "prompt": "a formosan black bear cub with a white crescent on its chest following a trail of fireflies deeper into the forest, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y1-09-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "桂花雨",
+    "zh": "樹下落滿桂花",
+    "prompt": "a masked palm civet sitting under an osmanthus tree as tiny golden blossoms fall around it like rain, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y1-09-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "霧裡的雲豹",
+    "zh": "趴在樹枝上看月亮",
+    "prompt": "a clouded leopard lying along a high branch in silver moonlit mist, its cloud-shaped spots softly lit, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y1-09-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "提燈獾",
+    "zh": "提著螢火蟲燈籠走夜路",
+    "prompt": "a badger carrying a small glass jar full of fireflies like a lantern along a dark forest trail, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y1-09-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "月輪白鹿",
+    "zh": "鹿角上掛著月光",
+    "prompt": "a white stag standing on a ridge, its wide antlers glowing with moonlight as if holding the moon between them, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y1-09-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "銀月狼",
+    "zh": "對著巨大的月亮長嚎",
+    "prompt": "a silver wolf howling on a cliff before a giant full moon, its fur shimmering with moonlight, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y1-09-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "螢火巨蛾",
+    "zh": "翅膀上是滿滿的螢火",
+    "prompt": "a giant moth spreading wings patterned with hundreds of tiny firefly lights above the dark treetops, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y1-09-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "夜梟王",
+    "zh": "眼睛像兩個月亮",
+    "prompt": "a great horned owl spreading its huge wings on a high branch, its round eyes glowing like two small moons, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y1-09-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "雲豹之王",
+    "zh": "在月下的懸崖間跳躍",
+    "prompt": "a powerful clouded leopard leaping across a moonlit gap between two cliffs, mist swirling far below, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y1-09-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "螢火蟲之夜",
+    "zh": "整座山谷亮起螢火",
+    "prompt": "a quiet valley stream at night with only a few fireflies, a fox, a deer and an owl resting along the bank, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same valley stream, same camera angle, same framing, thousands of fireflies rising at once and filling the whole valley with soft golden light, the animals looking up in wonder, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y1-09-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "月亮升起",
+    "zh": "兔子們在月亮前面跳起來",
+    "prompt": "a group of rabbits waiting on a dark hilltop at dusk, the edge of the moon just starting to appear behind them, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same hilltop, same camera angle, same framing, a gigantic full moon risen behind the hill, the rabbits leaping high in silhouette against its glowing face, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y1-09-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "流星許願",
+    "zh": "狐狸和貓頭鷹看到流星",
+    "prompt": "a fox and an owl sitting together on a branch under a calm starry sky, the forest dark and still below, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same branch, same camera angle, same framing, a bright shower of shooting stars streaking across the whole sky, the fox and the owl lit by the glow, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y1-09-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "月兔神",
+    "zh": "小時候：睡在月牙形的葉窩裡｜長大：躍過月亮的月兔神",
+    "prompt": "a tiny moon rabbit kit asleep in a crescent-shaped nest of silver leaves high in a moonlit tree, soft light glowing from its fur, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same moon rabbit fully grown into a majestic giant moon spirit, same framing, leaping across the face of an enormous full moon, silver light and osmanthus blossoms streaming from its fur, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y1-09-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "桂花小雀",
+    "zh": "從月亮上的桂花樹飄下來的小鳥",
+    "prompt": "a small round sparrow made of tiny golden osmanthus blossoms, asleep on a branch under the full moon, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same branch under the full moon, same framing, the little sparrow revealed in its true form as a radiant golden bird, swirls of glowing fragrance spiraling up toward the moon, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, moonlit forest fantasy illustration, original design, anatomy based on real animals, clean lineart, soft luminous painterly shading, silver moonlight and glowing fireflies, palette of midnight blue, moon silver, firefly yellow-green and soft lavender, calm magical night atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ }
+]
