@@ -2312,7 +2312,7 @@ body.arc-open { overflow: hidden; }
 
 /* 路線(容器:裡面的遺物看路線多寬來縮) */
 .arc-st-route { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: 2px; }
-.arc-st-roomlbl { text-align: center; font-size: clamp(12px, calc(var(--tu) * 1.9), 14px); color: var(--arc-muted); }
+.arc-st-roomlbl { align-self: center; text-align: center; font-size: clamp(12px, calc(var(--tu) * 1.9), 14px); color: var(--arc-muted); }
 .arc-st-roomlbl b { font-family: var(--font-display); font-size: 1.5em; color: var(--arc-ink); margin: 0 3px; }
 .arc-st-track { position: relative; height: clamp(92px, calc(var(--tu) * 15), 132px); margin: 0 clamp(14px, calc(var(--tu) * 3), 34px); }
 .arc-st-rail { position: absolute; left: 0; right: 0; top: 66%; height: clamp(4px, calc(var(--tu) * 0.8), 7px); border-radius: 4px; background: rgba(255, 255, 255, 0.14); }
