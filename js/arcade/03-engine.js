@@ -974,7 +974,15 @@ const ArcGame = {
         if (!h || !h[hook]) continue;
         /* 12/18 遺物觸發提示:呼叫前後比一下看得到的狀態,有變就算這件遺物發動了 */
         const s0 = this.relicSig(hook, a), m0 = this.relicModKey(R);
-        h[hook](this, R, a, b, c);
+        /* 3.18.3:記下「現在是哪一件遺物在做事」(_relicNow,只給特效用),
+           這一下排進 later 的延遲動作也記著,晚一點打出來的子彈、爆炸也認得出是遺物的 */
+        const prevR = this._relicNow, n0 = this.later.length;
+        this._relicNow = R;
+        try { h[hook](this, R, a, b, c); }
+        finally {
+          this._relicNow = prevR;
+          for (let k = n0; k < this.later.length; k++) if (this.later[k] && !this.later[k].relic) this.later[k].relic = R;
+        }
         if (this.relicSig(hook, a) !== s0) this.relicFired(R.def.id);
         else {
           /* 只改屬性的被動(站在地形裡加速、加護甲):開始生效那一下閃圖示 */
@@ -1293,11 +1301,17 @@ const ArcGame = {
       l.t -= dt;
       if (l.t <= 0) {
         this.later.splice(i, 1);
-        if (l.cx == null && !l.ccx) l.fn();
-        else {
-          const n0 = this.later.length;
-          this.vcx(l.cx, l.fn, l);
-          for (let k = n0; k < this.later.length; k++) if (this.later[k].cx == null) this.later[k].cx = l.cx;
+        const prevR = this._relicNow, n0 = this.later.length;
+        if (l.relic) this._relicNow = l.relic;
+        try {
+          if (l.cx == null && !l.ccx) l.fn();
+          else {
+            this.vcx(l.cx, l.fn, l);
+            for (let k = n0; k < this.later.length; k++) if (this.later[k].cx == null) this.later[k].cx = l.cx;
+          }
+        } finally {
+          this._relicNow = prevR;
+          if (l.relic) for (let k = n0; k < this.later.length; k++) if (this.later[k] && !this.later[k].relic) this.later[k].relic = l.relic;
         }
       }
     }
@@ -1704,7 +1718,7 @@ const ArcGame = {
     if (e.act) {
       e.act.t -= dt;
       e.act.run(dt);
-      if (e.act.t <= 0) { const end = e.act.end; e.act = null; if (end) end(); }
+      if (e.act && e.act.t <= 0) { const end = e.act.end; e.act = null; if (end) end(); }
       return;
     }
     /* 沒在出招:慢慢靠近,保持一點距離 */
@@ -2157,6 +2171,13 @@ const ArcGame = {
     b.vx = Math.sin(b.ang) * b.speed; b.vz = Math.cos(b.ang) * b.speed;
     if (b.cx == null && b.src === 'card' && typeof ArcVfx !== 'undefined') b.cx = ArcVfx._cur;
     if (b.ccx == null && b.src === 'card') b.ccx = this.liveCast();
+    /* 3.18.3 遺物打出來的子彈:記下是哪一件、什麼稀有度(只給特效用,判定半徑照舊 b.r) */
+    if (b.src === 'relic' || this._relicNow) {
+      const R = this._relicNow;
+      b.relicId = b.relicId || (R && R.def.id);
+      b.relicTier = b.relicTier || (R ? arcRelicTier(R.def, R.lv) : 3);
+      b.size = Math.max(b.size || 0.8, 0.85);
+    }
     const g = new THREE.Group();
     const glow = new THREE.Sprite(this.glowMat(b.color, 0.95));
     glow.scale.setScalar(b.size * 1.6);
