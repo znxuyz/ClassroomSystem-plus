@@ -419,7 +419,7 @@ Object.assign(ArcFx, {
     const cx = G._cx;
     ArcCombat.hexPause = G.time + 3;
     G.buff('xun', 3, { icon: '☴', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.7) });
-    /* 3.19.1:小旋風不再黏在身上,改成繞著你 1.8 格外轉;掃到的怪記一陰並推開 */
+    /* 3.19.2:小旋風不再黏在身上,改成繞著你 1.8 格外轉;掃到的怪記一陰並推開 */
     let ang = G.rand() * Math.PI * 2;
     G.zone({ x: G.p.x + Math.sin(ang) * 1.8, z: G.p.z + Math.cos(ang) * 1.8, r: 1.2, life: 3, tick: 0.25, color: ARC_ELEM_COLOR.wind, spin: 4, xunSwirl: true, hint: ['o', 1.8, 1.4],
       anim: (z, dt) => { ang += 3.2 * dt; z.x = G.p.x + Math.sin(ang) * 1.8; z.z = G.p.z + Math.cos(ang) * 1.8; z.mesh.position.set(z.x, 0.05, z.z); },
@@ -548,7 +548,7 @@ Object.assign(ArcFx, {
   },
   icJing(G) {
     G.buff('jing', 4, { icon: '䷯', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.9) });
-    /* 3.19.1:改成每秒從身邊推出一圈水波(0.8 → 3.4 格),水波經過的怪 6 點並推開 */
+    /* 3.19.2:改成每秒從身邊推出一圈水波(0.8 → 3.4 格),水波經過的怪 6 點並推開 */
     const wave = { r: 0.8, hit: new Set() };
     G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 0.8, life: 4, tick: 0.05, color: ARC_ELEM_COLOR.water, spin: 4, jingWave: true, hint: ['o', 2.1, 1.6],
       anim: (z, dt) => {

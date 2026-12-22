@@ -394,7 +394,7 @@
     /* 青銅巨人:兩個大齒輪在身邊咬合轉動,一圈青銅色的護盾 */
     acBronze(G) {
       gear(G.p.x, G.p.z, { r: 1.6, life: 5, spin: 1.5, color: 0xd08a50, follow: true, alpha: 0.7 });
-      /* 3.19.1:兩個齒輪跟著繞身的青銅齒輪(bronzeGear)走 */
+      /* 3.19.2:兩個齒輪跟著繞身的青銅齒輪(bronzeGear)走 */
       G.orbit.filter(o => o.group === 'bronzeGear').slice(-2).forEach((g, i) =>
         gear(g.x, g.z, { r: 0.9, life: 5, spin: i ? 3 : -3, color: AMBER, track: () => (g.dead || g.life <= 0 ? null : g), alpha: 0.85 }));
       V.dome(G.p.x, G.p.z, { r: 1.4, color: 0xd08a50, life: 1.2, op: 0.6, follow: true });

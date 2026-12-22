@@ -7,7 +7,7 @@
      · 由內往外再收回(out)、交錯呼吸(breathe)、雙層反轉(dual)的半徑在範圍內
      · Boss 不會被推開
      · 太陽、兩儀、土星、木土大合相、金局劍陣、黃金日輪真的用上各自的轉法
-     · 3.19.1:彈跳(愚者陀螺)、蛇行(巨蟒鱗片)、擋路(黃金磚)、8 字(化學婚禮)、
+     · 3.19.2:彈跳(愚者陀螺)、蛇行(巨蟒鱗片)、擋路(黃金磚)、8 字(化學婚禮)、
        巽・風的旋風繞身轉、水風井的水波往外擴、青銅巨人的兩個齒輪
 
      node tests/00f-arcade-orbit.mjs */
@@ -78,7 +78,7 @@ const r = JSON.parse(await run(`(async () => {
   out.bossKnock = !!B.knock;
   B.boss = false; clear();
 
-  /* 4b. 被環繞物推開的那一下停住腳步,不會邊被推邊往前走(3.19.1) */
+  /* 4b. 被環繞物推開的那一下停住腳步,不會邊被推邊往前走(3.19.2) */
   const W = mk(0, 1.7);
   let aiCalls = 0; const ai0 = G.enemyAI; G.enemyAI = () => { aiCalls++; };
   G.orbitAdd({ group: 't-stun', rad: 1.7, speed: 0, ang: 0, life: 0.05, knock: 1.2, dmg: 1 });
@@ -86,7 +86,7 @@ const r = JSON.parse(await run(`(async () => {
   out.stun = { aiCalls, d: dist(W), knocked: !!W.knock };
   G.enemyAI = ai0; clear();
 
-  /* 4c. 3.19.1 新轉法:彈跳、蛇行、盾牆、8 字 */
+  /* 4c. 3.19.2 新轉法:彈跳、蛇行、盾牆、8 字 */
   {
     const a = mk(0, 3), b = mk(2.5, 2.5), c = mk(-2.5, 2.5);
     const hitB = new Set();

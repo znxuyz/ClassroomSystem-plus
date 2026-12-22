@@ -598,7 +598,7 @@ Object.assign(ArcFx, {
   },
   acBronze(G) {
     G.buff('bronze', 5, { mod: { Armor: 5 }, icon: '♀' });
-    /* 3.19.1:兩個青銅齒輪在 1.9 格外對轉,碰到的怪 10 點並推開(原本是黏在身上 1.2 格的光圈) */
+    /* 3.19.2:兩個青銅齒輪在 1.9 格外對轉,碰到的怪 10 點並推開(原本是黏在身上 1.2 格的光圈) */
     for (let k = 0; k < 2; k++) {
       G.orbitAdd({ group: 'bronzeGear', rad: 1.9, speed: 2.2, life: 5, color: 0xd08a50, size: 1.4, hitR: 0.75, knock: 1.2,
         onTouch: e => G.damage(e, 10, { elem: 'phys', src: 'card', card: 'alBronze' }) });
@@ -691,7 +691,7 @@ Object.assign(ArcFx, {
   },
   acWedding(G) {
     G.heal(20);
-    /* 3.19.1:日王月后沿 8 字形交錯飛,碰到的怪推開(不另外算傷害) */
+    /* 3.19.2:日王月后沿 8 字形交錯飛,碰到的怪推開(不另外算傷害) */
     const pair = { group: 'alWedding', life: 6, rad: 1.5, speed: 2.4, size: 1, path: 'eight', knock: 1.2, hitR: 0.55, onTouch: () => {} };
     const sun = G.orbitAdd(Object.assign({ color: 0xffb040 }, pair));
     const moon = G.orbitAdd(Object.assign({ color: 0xd8e8ff }, pair));

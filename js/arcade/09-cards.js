@@ -547,7 +547,8 @@ const CardGame = {
     const best = cards.reduce((a, c) => Math.max(a, this.rankOf(c.tier)), 0);
     const order = cards.map((c, i) => i).sort((a, b) => this.rankOf(cards[a].tier) - this.rankOf(cards[b].tier) || a - b);
     this.openLayer(`
-      <div class="cg-show" role="dialog" aria-modal="true" aria-label="抽卡結果" data-best="${CARD_TIER_ORDER[best]}">
+      <div class="cg-show" role="dialog" aria-modal="true" aria-label="抽卡結果" data-best="${CARD_TIER_ORDER[best]}"
+           onclick="CardGame.tapShow(event)">
         <button class="cg-chip cg-skip" onclick="CardGame.endShow()">跳過動畫 ›</button>
         <div class="cg-show-pack cg-pack-wrap">${this.packHtml(res.pack)}</div>
         <canvas class="cg-sky" aria-hidden="true"></canvas>
@@ -580,7 +581,17 @@ const CardGame = {
     later(300, () => foil.classList.add('is-edge'));                                                 // 白金切線
     later(420, () => { foil.classList.remove('is-shake'); foil.classList.add('is-torn'); this.burst(wrap); });
     later(600, () => this.beam(wrap));
+    /* 保險:光束最長約 2.2 秒。不管為什麼卡在卡包或光束(畫布拿不到、分頁切走 rAF 停了…),
+       最晚 6 秒自己進揭曉,不會停在一個沒有出口的畫面 */
+    later(6000, () => this.land());
     L.querySelector('.cg-skip').focus();
+  },
+  /* 卡包或光束演到一半點畫面 = 直接進揭曉(跳過動畫鈕自己會處理,揭曉時點畫面是下一張) */
+  tapShow(e) {
+    const s = this.show;
+    if (!s || (s.step !== 'pack' && s.step !== 'beam')) return;
+    if (e && e.target && e.target.closest && e.target.closest('.cg-skip')) return;
+    this.land();
   },
   stopShow() {
     const s = this.show;
@@ -604,11 +615,17 @@ const CardGame = {
   glow(tier) { return getComputedStyle(this.show.L).getPropertyValue('--cg-glow-' + tier.toLowerCase()).trim(); },
   beam(wrap) {
     const s = this.show;
+    if (!s || s.step !== 'pack') return;
     s.step = 'beam';
-    const cv = s.L.querySelector('.cg-sky'), dpr = Math.min(2, devicePixelRatio || 1);
+    try { this.beamRun(s, wrap); } catch (e) { this.land(); }   // 畫不出來就直接揭曉,不能停在這裡
+  },
+  beamRun(s, wrap) {
+    /* 平板的畫面很大,畫布解析度最多 1.5 倍就夠清楚,省下來的效能讓光束不卡 */
+    const cv = s.L.querySelector('.cg-sky'), dpr = Math.min(1.5, devicePixelRatio || 1);
     let W = cv.clientWidth, H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     const g = cv.getContext('2d');
+    if (!g) { this.land(); return; }       // 記憶體不夠時 iPad 會給 null
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const r = wrap.getBoundingClientRect();
     let x = r.left + r.width / 2, y0 = r.top + r.height * 0.08;
@@ -631,8 +648,10 @@ const CardGame = {
       ? `hsl(${(10 + 30 * (0.5 + 0.5 * Math.sin(now / 120))).toFixed(0)},100%,62%)` : cols[i];
     const lines = Array.from({ length: 64 }, () => ({ a: Math.random() * Math.PI * 2, d: Math.random(), v: 0.6 + Math.random() * 1.4 }));
     const rings = [];
-    let vt = 0, last = performance.now(), fired = 0, hold = 0;
-    const tick = now => {
+    let vt = 0, last = performance.now(), fired = 0, hold = 0, shown = -1;
+    const tick = now => { try { frame(now); } catch (e) { s.raf = 0; this.land(); } };
+    const frame = now => {
+      if (this.show !== s || s.step !== 'beam') return;
       refit();
       let dt = Math.min(40, now - last); last = now;
       if (fired < chain.length - 1 && vt >= STAGE * (fired + 1)) {   // 升一階:頓 80ms + 衝擊環 + 微震
@@ -665,10 +684,9 @@ const CardGame = {
         g.globalAlpha = R.a; g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.arc(x, head, R.r, 0, 7); g.stroke();
       });
       g.globalAlpha = 1;
-      s.L.style.setProperty('--cg-glow', col);
+      if (idx !== shown) { shown = idx; s.L.style.setProperty('--cg-glow', cols[idx] || this.glow(CARD_TIER_ORDER[chain[idx]])); }
       if (p < 1) { s.raf = requestAnimationFrame(tick); return; }
       s.raf = 0;
-      g.clearRect(0, 0, W, H);
       this.land();
     };
     s.raf = requestAnimationFrame(tick);
@@ -682,11 +700,19 @@ const CardGame = {
     const f = L.querySelector('.cg-flash');
     f.classList.remove('is-on'); void f.offsetWidth; f.classList.add('is-on');
   },
+  /* 光束演完(或被點掉、保險計時到了)→ 閃白 → 第一張。只會跑一次 */
   land() {
     const s = this.show;
+    if (!s || (s.step !== 'pack' && s.step !== 'beam')) return;
+    s.step = 'land';
+    this.stopShow();
+    const pack = s.L.querySelector('.cg-show-pack');
+    if (pack) pack.classList.add('is-out');
+    const cv = s.L.querySelector('.cg-sky'), g = cv && cv.getContext && cv.getContext('2d');
+    if (g) g.clearRect(0, 0, cv.width, cv.height);
     s.L.style.setProperty('--cg-glow', this.glow(CARD_TIER_ORDER[s.best]));
     this.flash(s.L);
-    s.timers.push(setTimeout(() => { s.at = 0; this.showCard(); }, 240));
+    s.timers.push(setTimeout(() => { if (this.show === s && s.step === 'land') { s.at = 0; this.showCard(); } }, 240));
   },
   showCard() {
     const s = this.show;
@@ -742,7 +768,9 @@ const CardGame = {
     s.step = 'summary';
     const L = s.L;
     const p = L.querySelector('.cg-show-pack'); if (p) p.remove();
-    const cv = L.querySelector('.cg-sky'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+    /* 畫布拿不到(getContext 回 null)時,以前這一行丟錯,跳過動畫也跳不出去 */
+    const cv = L.querySelector('.cg-sky'), g = cv && cv.getContext && cv.getContext('2d');
+    if (g) g.clearRect(0, 0, cv.width, cv.height);
     L.style.setProperty('--cg-glow', this.glow(CARD_TIER_ORDER[s.best]));
     L.querySelector('.cg-reveal').hidden = true;
     L.querySelector('.cg-skip').hidden = true;

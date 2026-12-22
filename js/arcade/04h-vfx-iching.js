@@ -742,7 +742,7 @@
       puff: (x, z) => { V.zapBase(x, 0.2, z, x + (Math.random() - 0.5) * 1.6, 0.9, z + (Math.random() - 0.5) * 1.6, THUNDER, { w: 0.12, branches: 0 }); V.mark(x, z, { map: 'scorch', r: 0.5, color: 0x101018, alpha: 0.5, normal: true, life: 1.4 }); },
       hit: (e) => { chip(e, { color: THUNDER, cell: 'spark', n: 8, speed: 7, blend: false }); V.hitstop(0.05, 0.8); }
     },
-    /* 3.19.1:小旋風繞著主角轉,風牆跟著旋風走 */
+    /* 3.19.2:小旋風繞著主角轉,風牆跟著旋風走 */
     iXun: { zone: { circle: false, init: (z) => V.wall(z.x, z.z, { r0: 0.3, r1: z.r, h: 1.8, color: WIND, hot: 0xffffff, life: z.life, twist: 4, spin: 9, scroll: 2, op: 0.45, track: () => z, fin: 0.2, fade: 0.15 }) } },
     iGen: { zone: { circle: false, init: (z) => { V.spires(z.x, z.z, { n: 6, r: z.r * 0.9, ring: true, kind: 'rock', color: 0x8a7a5a, h: 0.6, w: 0.5, lean: 0.2, hold: z.life - 0.3, dust: false }); V.mark(z.x, z.z, { map: 'cracks', r: z.r, color: 0x2a1c0c, alpha: 0.45, normal: true, life: z.life }); } } },
     iDui: { zone: { circle: false }, hit: inkHit(POISON, 'bubble', { n: 4, speed: 2, grav: 1 }) },
@@ -818,7 +818,7 @@
       zap: (x1, y1, z1, x2, y2, z2, color, o) => V.zapBase(x1, y1, z1, x2, y2, z2, THUNDER, Object.assign({ w: 0.12 }, o)),
       hit: (e) => { chip(e, { color: FIRE, cell: 'flame', n: 6, grav: 2 }); V.hitstop(0.05, 0.8); }
     },
-    /* 3.19.1:每秒一圈水波往外擴 */
+    /* 3.19.2:每秒一圈水波往外擴 */
     icJing: { zone: { circle: false, init: (z) => { for (let k = 0; k < Math.ceil(z.life); k++) V.later(k, () => V.decal(z.x, z.z, { tex: 'ring', r0: 0.8, r: 3.4, color: WATER, alpha: 0.9, life: 1, ease: 'lin', follow: true })); } }, hit: inkHit(WATER, 'drop', { n: 5 }) },
     icDaxu: {
       zone: { circle: false },
