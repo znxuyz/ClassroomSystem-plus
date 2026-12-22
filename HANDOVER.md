@@ -20,7 +20,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把所有 `?v=` 一起換新:`bash tools/bump-version.sh 新版號`(會換 `index.html` 和 `logic/`;目前 `20261223b`)。
+- 改了 js/css 要把所有 `?v=` 一起換新:`bash tools/bump-version.sh 新版號`(會換 `index.html` 和 `logic/`;目前 `20261223c`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -47,7 +47,7 @@
   `ClassroomManagementSystem2.0` 是老師演講分享用的,不要動。見 `docs/倉庫分家.md`。
   網站用的圖與 3D 都走 `ART_BASE`(`js/01-constants.js`),來源是 guardian-art 的 `site/`;本機用 `tools/link-art.sh`。
 - **原圖與 3D 原檔一律放 `znxuyz/guardian-art`**(`originals/`、`models/`),2026-12-17 已把 `art/` 整個搬過去並從這裡刪掉(`.gitignore` 擋著)。
-  舊的 git 紀錄裡還有 `art/`;要清掉得改寫 main 的歷史,**先問使用者**。網站在用的 `assets/` 還是公開的(要改從 R2 讀才能搬)。
+  舊的 git 紀錄裡還有 `art/`;要清掉得改寫 main 的歷史,**先問使用者**。網站在用的圖也已搬到 guardian-art 的 `site/`,這裡的 `assets/` 只剩免費小檔(規則寫在 `CLAUDE.md` 最上面)。
 - 卡牌商店(收購/販售/交換/拍賣):伺服器 `cards-worker/src/market.js`(共用的登入與錢包在 `src/core.js`),
   學生端 `js/arcade/09b-cards-shop.js`,測試 `tests/55-cards-shop.mjs`、`tests/56-cards-auction.mjs`。
   一筆交易的檢查都放在同一批寫入裡(`asserts` 表),不要拆成先查再寫。
