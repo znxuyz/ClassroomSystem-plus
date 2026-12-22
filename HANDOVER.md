@@ -20,7 +20,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261221j`)。
+- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261222a`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
