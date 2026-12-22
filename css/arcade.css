@@ -299,7 +299,7 @@
 .arc-home .arc-lobby-series { margin: 12px 0 0; font-size: 13px; color: var(--arc-ink); }
 
 /* 左邊那條選單:平常收起來,左上角一顆小鈕展開 */
-.arc-home .side-rail { display: none; top: calc(16px + 44px + 8px + env(safe-area-inset-top)); max-height: calc(100vh - 92px); }
+.arc-home .side-rail { display: none; top: calc(16px + 44px + 8px + env(safe-area-inset-top)); max-height: calc(100vh - 92px); max-height: calc(100dvh - 92px); }
 .arc-home.is-rail .side-rail { display: flex; animation: arc-rail-in var(--dur) var(--ease-out); }
 @keyframes arc-rail-in { from { opacity: 0; transform: translateY(-8px); } }
 .arc-home-rail-btn {
@@ -2284,8 +2284,10 @@ body.arc-open { overflow: hidden; }
    · 寬 ≤760 或高 ≤500 佔滿全螢幕(含安全區)
 ============================================ */
 .arc-modal.is-settle { --tu: min(1vw, 1vh); }
+/* is-wide 會把視窗限在 900,結算要比它寬:選擇器要比 .arc-modal.is-wide .arc-panel 更具體 */
+.arc-modal.is-settle .arc-panel.arc-settle { width: min(1100px, 100%); }
 .arc-panel.arc-settle {
-  position: relative; width: min(1100px, 100%); text-align: left;
+  position: relative; text-align: left;
   padding: clamp(12px, calc(var(--tu) * 2.4), 24px);
   padding-bottom: 0;
   display: flex; flex-direction: column; gap: clamp(6px, calc(var(--tu) * 1.5), 14px);
@@ -2308,7 +2310,7 @@ body.arc-open { overflow: hidden; }
 .arc-st-dust small { font-size: 12px; color: var(--arc-muted); }
 
 /* 路線(容器:裡面的遺物看路線多寬來縮) */
-.arc-st-route { container-type: inline-size; display: flex; flex-direction: column; gap: 2px; }
+.arc-st-route { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: 2px; }
 .arc-st-roomlbl { text-align: center; font-size: clamp(12px, calc(var(--tu) * 1.9), 14px); color: var(--arc-muted); }
 .arc-st-roomlbl b { font-family: var(--font-display); font-size: 1.5em; color: var(--arc-ink); margin: 0 3px; }
 .arc-st-track { position: relative; height: clamp(92px, calc(var(--tu) * 18), 160px); margin: 0 clamp(14px, calc(var(--tu) * 3), 34px); }
@@ -2320,6 +2322,8 @@ body.arc-open { overflow: hidden; }
 .arc-st-node.is-pop .arc-st-dot { animation: arc-st-pop 0.4s; }
 .arc-st-num { position: absolute; top: calc(100% + 4px); font-size: clamp(11px, calc(var(--tu) * 1.7), 13px); font-weight: 700; color: var(--arc-muted); }
 .arc-st-node.is-lit .arc-st-num { color: var(--arc-ink); }
+/* 最後一間的點上面疊著 Boss 圖,節點的框是圖的大小:數字要從點(中心)往下算,不然會掉到遺物上 */
+.arc-st-node.is-end .arc-st-num { top: calc(50% + 12px); }
 .arc-st-node.is-home svg { width: clamp(24px, calc(var(--tu) * 4.4), 38px); height: auto; color: #fff; }
 .arc-st-tag { position: absolute; bottom: calc(100% + 3px); display: flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1.2; color: var(--arc-gold); white-space: nowrap; }
 .arc-st-tag svg { width: 14px; height: 14px; }
@@ -2420,8 +2424,15 @@ body.arc-open { overflow: hidden; }
   .arc-st-sub { display: none; }
 }
 @media (max-height: 700px) {
+  .arc-modal.is-settle { padding: 8px; }
   .arc-panel.arc-settle { --tu: min(0.9vw, 0.74vh); gap: 6px; }
   .arc-st-parts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  /* 「打到第幾間」收到路線左上角(角色最後停在右邊,那裡是空的),省一行 */
+  .arc-st-roomlbl { position: absolute; top: 0; left: clamp(14px, calc(var(--tu) * 3), 34px); z-index: 1; text-align: left; }
+  .arc-st-track { height: clamp(80px, calc(var(--tu) * 18), 160px); }
+  .arc-st-chip { padding: 4px 10px; }
+  .arc-st-chip small { display: none; }
+  .arc-st-chip > svg, .arc-st-chip > .arc-ico { width: 22px; height: 22px; }
 }
 @media (max-width: 760px), (max-height: 500px) {
   .arc-modal.is-settle { padding: 0; }
@@ -2452,4 +2463,26 @@ body.arc-open { overflow: hidden; }
 @keyframes arc-st-stamp { to { opacity: 1; transform: scale(1) rotate(-8deg); } }
 @media (prefers-reduced-motion: reduce) {
   .arc-settle *, .arc-settle *::before { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* ============================================
+   載具規則(3.18.1,遊戲畫面規範 11.1):選遺物
+   · 手機直拿(寬 ≤560):一件一列,圖示在左、字在右 —— 兩欄的卡太窄,名字斷成好幾行,第三張要捲很遠
+   · 視窗矮(高 ≤500,手機橫拿):卡片、圖示、字都縮一級,三張一排整張看得到
+============================================ */
+@media (max-width: 560px) {
+  .arc-relic-row { grid-template-columns: minmax(0, 1fr); }
+  .arc-relic-row .arc-choice { display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; text-align: left; padding: 10px 12px; }
+  .arc-relic-row .arc-choice > .arc-relic-big.is-lg { grid-row: 1 / span 3; width: 60px; height: 60px; font-size: 30px; }
+  .arc-relic-row .arc-choice > :not(.arc-relic-big) { grid-column: 2; }
+  .arc-relic-head .arc-panel-title { font-size: 20px; }
+}
+@media (max-height: 500px) {
+  .arc-modal { padding: 6px calc(6px + env(safe-area-inset-right)) 6px calc(6px + env(safe-area-inset-left)); }
+  .arc-modal .arc-panel { padding: 12px 14px; }
+  .arc-modal .arc-panel-title { font-size: 20px; margin-bottom: 4px; }
+  .arc-relic-head { margin-bottom: 8px; }
+  .arc-relic-row .arc-choice { padding: 8px 10px; gap: 2px; }
+  .arc-relic-row .arc-relic-big.is-lg { width: 52px; height: 52px; font-size: 26px; }
+  .arc-relic-row .arc-relic-text { font-size: 12px; line-height: 1.45; }
 }
