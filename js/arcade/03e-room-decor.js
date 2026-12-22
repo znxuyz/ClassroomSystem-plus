@@ -220,16 +220,30 @@ const ArcRoomDecor = {
     /* 只畫靠牆 7 公尺那一圈(中間本來就幾乎透明,整面畫會多算一整個畫面) */
     const band = new T.Shape([new T.Vector2(-W, -H), new T.Vector2(W, -H), new T.Vector2(W, H), new T.Vector2(-W, H)]);
     band.holes.push(new T.Path([new T.Vector2(-W + 7, -H + 7), new T.Vector2(-W + 7, H - 7), new T.Vector2(W - 7, H - 7), new T.Vector2(W - 7, -H + 7)]));
+    /* 雜訊先做成一張可以重複貼的小圖,shader 只查兩次圖(原本每點算 8 次 sin,平板高畫質地霧佔一成) */
+    if (!this._fogTex) {
+      const N = 128, C = 16, g = [], R = ArcMaze.rng(97);
+      for (let i = 0; i < C * C; i++) g.push(R());
+      const cv = document.createElement('canvas'); cv.width = cv.height = N;
+      const cx = cv.getContext('2d'), im = cx.createImageData(N, N);
+      const at = (x, y) => g[((y + C) % C) * C + (x + C) % C], sm = f => f * f * (3 - 2 * f);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const fx = x / N * C, fy = y / N * C, ix = Math.floor(fx), iy = Math.floor(fy), u = sm(fx - ix), w = sm(fy - iy);
+        const v = (at(ix, iy) * (1 - u) + at(ix + 1, iy) * u) * (1 - w) + (at(ix, iy + 1) * (1 - u) + at(ix + 1, iy + 1) * u) * w;
+        const k = (y * N + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = v * 255; im.data[k + 3] = 255;
+      }
+      cx.putImageData(im, 0, 0);
+      const tx = this._fogTex = new T.CanvasTexture(cv);
+      tx.wrapS = tx.wrapT = T.RepeatWrapping;
+    }
     const fog = new T.Mesh(new T.ShapeGeometry(band), new T.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uC: { value: new T.Color(th.fogCol) }, uBox: { value: new T.Vector2(W, H) } },
+      uniforms: { uT: { value: 0 }, uC: { value: new T.Color(th.fogCol) }, uBox: { value: new T.Vector2(W, H) }, uN: { value: this._fogTex } },
       vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: [
-        'uniform float uT; uniform vec3 uC; uniform vec2 uBox; varying vec2 vP;',
-        'float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
-        'float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
-        '  return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }',
+        'uniform float uT; uniform vec3 uC; uniform vec2 uBox; uniform sampler2D uN; varying vec2 vP;',
         'void main(){',
-        '  vec2 q = vP * 0.16; float v = n(q + vec2(uT * 0.05, uT * 0.02)) * 0.6 + n(q * 2.3 - vec2(uT * 0.04, 0.0)) * 0.4;',
+        '  vec2 q = vP * 0.01;',
+        '  float v = texture2D(uN, q + vec2(uT * 0.003, uT * 0.0012)).r * 0.6 + texture2D(uN, q * 2.3 - vec2(uT * 0.0025, 0.0)).r * 0.4;',
         '  vec2 e = uBox - abs(vP); float edge = 1.0 - smoothstep(0.0, 7.0, min(e.x, e.y));',
         '  float a = edge * 0.32 * smoothstep(0.25, 0.85, v);',
         '  gl_FragColor = vec4(uC, a);',
