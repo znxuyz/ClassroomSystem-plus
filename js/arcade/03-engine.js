@@ -2173,11 +2173,18 @@ const ArcGame = {
     ArcUI.floorResult(r, res, null);
   },
 
-  /* 中途離開:存這一間的開頭(生命照現在的),下次從這一間接著打 */
+  /* 中途離開:存這一間的開頭(生命照現在的),下次從這一間接著打。
+     還沒打完的戰鬥房一定會重打,所以金幣、能量、遺物計數、擊殺數都回到進這一間時的樣子 ——
+     以前存的是離開那一刻,打到一半離開再進來可以一直刷金幣(使用者 12/22 決定改成存開頭)。
+     這一間已經打完、或在商店 / 事件 / 營火房,就照現在的樣子存。 */
   leave() {
     if (this.phase === 'dead' || this.phase === 'done') return;
-    const snap = this.snapshot();
-    snap.hp = Math.max(1, Math.min(snap.hp, Math.ceil(this.p.hp)));
+    const start = this._snap, m = this.mz;
+    const midRoom = start && start.floor === this.floor && m && !m.done.has(m.cur)
+      && start.maze && start.maze.cur === m.cur;
+    const snap = midRoom ? JSON.parse(JSON.stringify(start)) : this.snapshot();
+    snap.hp = Math.max(1, Math.ceil(this.p.hp));
+    snap.falls = Object.assign({ a: 0, b: 0 }, this.falls || {});
     if (this.opt.onSave) this.opt.onSave({ save: snap, cp: this.cp, leave: true });
   },
 
