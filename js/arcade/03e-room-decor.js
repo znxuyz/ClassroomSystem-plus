@@ -1,5 +1,5 @@
 /* ============================================
-   地下城 · 房間的場景(3.20.0 場地外觀)
+   地下城 · 房間的場景(3.21.0 場地外觀)
    ────────────────────────────────────────────
    只管「長什麼樣子」:地板、柱子、牆邊擺設、地區的氣氛(粒子、地霧)。
    碰撞、門、柱子擺在哪裡還是 03c-maze.js 決定;這裡一律用房間自己的種子,
@@ -13,10 +13,11 @@
    · 不加真的燈(中途加燈整個場景要重編 shader),光暈都是烘在地板上或用光點貼圖。
 
    畫質三檔 ArcRoomDecor.tier(G):
-     low  省電:地板畫布 1024、沒有發光層、沒有擺設、沒有粒子、沒有地霧
-     mid  平板預設:地板畫布 1536、發光層 512、擺設(影子烘在地上)、粒子 70 顆
-     high 電腦預設:地板畫布 2048、發光層 1024、擺設多一點(有即時影子)、粒子 160 顆、地霧
+     low  省電:地板畫布 1024、發光烘在地板、沒有擺設、沒有粒子、沒有地霧
+     mid  平板預設:地板畫布 1536、發光烘在地板、擺設(影子烘在地上)、粒子 70 顆
+     high 電腦預設:地板畫布 2048、發光層 1024(會呼吸)、擺設多一點(有即時影子)、粒子 160 顆、地霧
    之後學生可以自己選(localStorage 'arc-gfx' = low / mid / high,沒設就照上面的預設)。
+   三檔都有「主角身邊亮、遠處暗」,算在地板自己的 shader 裡(floorMat),不多畫一層。
 
    四個地區(每 10 層換一個,跟 ArcGame.BANDS 同一個順序):
      霧之迴廊(1~10)、霜之地窖(11~20)、熔火深層(21~30)、血影深淵(31~40),之後循環。
@@ -28,25 +29,29 @@ const ArcRoomDecor = {
       patch: '120,96,190', patchA: 0.10, crack: 'rgba(8,6,18,0.75)', glow: '170,140,255',
       shaft: 0x4a4466, cap: 0x6c6490, mote: 0xb8a8ff, moteMode: 'drift', fogCol: 0x6a5aa8,
       props: ['crystal', 'stump', 'urn', 'candles', 'rubble'], crystal: 0x9b7cff,
-      wall: 0x575172, wallDark: 0x2a2638, wallCap: 0x6e6890 },
+      wall: 0x575172, wallDark: 0x2a2638, wallCap: 0x6e6890,
+      sky: 0xbfc8ff, ground: 0x2a1f30, sun: 0xfff0dd, torch: 0xffb070, rug: ['58,30,92', '200,160,80'] },
     { id: 'frost', name: '霜之地窖',
       bg: 0x0a1218, fog: 0x0f1d26, tint: 'rgba(6,18,28,0.40)', light: '210,240,255', dark: '2,8,14',
       patch: '220,240,255', patchA: 0.16, crack: 'rgba(4,14,24,0.7)', glow: '140,220,255',
       shaft: 0x3e5866, cap: 0x8fb4c4, mote: 0xe8f6ff, moteMode: 'snow', fogCol: 0x9fc8e0,
       props: ['ice', 'snow', 'ice', 'stump', 'rubble'], crystal: 0x9fe6ff,
-      wall: 0x4e6672, wallDark: 0x22313a, wallCap: 0xc4dce6 },
+      wall: 0x4e6672, wallDark: 0x22313a, wallCap: 0xc4dce6,
+      sky: 0xcfe6ff, ground: 0x1c2a34, sun: 0xeaf4ff, torch: 0x9fdcff, rug: null },
     { id: 'lava', name: '熔火深層',
       bg: 0x120a08, fog: 0x1e100a, tint: 'rgba(24,10,4,0.46)', light: '255,190,140', dark: '10,4,2',
       patch: '20,10,6', patchA: 0.30, crack: 'rgba(10,4,2,0.8)', glow: '255,120,40',
       shaft: 0x4a3a34, cap: 0x6a5048, mote: 0xffa050, moteMode: 'ember', fogCol: 0x8a3a1a,
       props: ['brazier', 'obsidian', 'obsidian', 'stump', 'rubble'], crystal: 0xff7a30,
-      wall: 0x4c403a, wallDark: 0x1e1816, wallCap: 0x5e4c44 },
+      wall: 0x4c403a, wallDark: 0x1e1816, wallCap: 0x5e4c44,
+      sky: 0xffd8c0, ground: 0x3a1a10, sun: 0xffe0c0, torch: 0xffa050, rug: null },
     { id: 'shadow', name: '血影深淵',
       bg: 0x110810, fog: 0x1c0c16, tint: 'rgba(24,6,14,0.48)', light: '255,170,200', dark: '8,2,6',
       patch: '30,6,16', patchA: 0.28, crack: 'rgba(14,2,8,0.8)', glow: '255,60,120',
       shaft: 0x46303c, cap: 0x6a4456, mote: 0xff7aa8, moteMode: 'ash', fogCol: 0x5a1a34,
       props: ['shard', 'obelisk', 'shard', 'urn', 'rubble'], crystal: 0xff4a8a,
-      wall: 0x4e3644, wallDark: 0x221420, wallCap: 0x64445a }
+      wall: 0x4e3644, wallDark: 0x221420, wallCap: 0x64445a,
+      sky: 0xf0c8e0, ground: 0x30121e, sun: 0xffe4ee, torch: 0xff5a88, rug: ['96,16,36', '30,10,16'] }
   ],
 
   tier(G) {
@@ -75,7 +80,13 @@ const ArcRoomDecor = {
     if (G._floorTex) G._floorTex.dispose();
     if (G._glowTex) G._glowTex.dispose();
     G.pillars = []; G._doorGlow = []; G._decorLights = []; G._decorShadows = [];
-    if (s) { s.background = new T.Color(th.bg); if (s.fog) s.fog.color = new T.Color(th.bg); }
+    if (s) {
+      s.background = new T.Color(th.bg);
+      if (s.fog) s.fog.color = new T.Color(th.bg);
+      /* 光的顏色跟著地區(只改顏色,不加減燈,所以不會重編 shader) */
+      s.children.forEach(o => { if (o.isHemisphereLight) { o.color.setHex(th.sky); o.groundColor.setHex(th.ground); } });
+      if (G.sun) G.sun.color.setHex(th.sun);
+    }
     /* 地板畫布 */
     const c = document.createElement('canvas');
     const PX = { low: 1024, mid: 1536, high: 2048 }[tier];
@@ -84,47 +95,49 @@ const ArcRoomDecor = {
     tex.encoding = T.sRGBEncoding;
     tex.anisotropy = tier === 'low' ? 1 : 4;
     G._floorC = c; G._floorTex = tex;
-    /* 發光層:只有會亮的東西,半透明疊在地板上(中、高畫質) */
+    /* 發光層:只有會亮的東西,在地板 shader 裡加上去、會呼吸(只有高畫質;低、中直接烘在地板) */
     G._glowC = null; G._glowTex = null;
     G._floorAnim = [];
-    if (tier !== 'low') {
+    if (tier === 'high') {
       const gc = document.createElement('canvas');
-      gc.width = tier === 'high' ? 1024 : 512; gc.height = Math.round(gc.width * G.H / G.W);
+      gc.width = 1024; gc.height = Math.round(gc.width * G.H / G.W);
       const gt = new T.CanvasTexture(gc);
       G._glowC = gc; G._glowTex = gt;
     }
     return { canvas: c, tex };
   },
 
+  /* 地板的材質:在地板自己的 shader 裡多做兩件事,不多畫一層(平板最怕整個畫面多疊一層):
+     · 發光層(中、高畫質):岩漿縫、符文陣、水晶與火盆的光,當自發光加上去,會慢慢呼吸
+     · 火光的範圍(三檔都有):主角身邊亮、遠一點的地板暗下去。只暗地板,怪物、子彈、牆不受影響,反而更顯眼 */
+  floorMat(G, tex) {
+    const T = THREE, tier = G.gfx || this.tier(G);
+    const m = new T.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+    const u = G._floorU = { uP: { value: new T.Vector2(0, 0) }, uA: { value: tier === 'high' ? 0.5 : tier === 'mid' ? 0.45 : 0.38 },
+      uGlow: { value: G._glowTex }, uG: { value: 1 } };
+    const glow = !!G._glowTex;
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = 'varying vec2 vArcW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvArcW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = 'varying vec2 vArcW; uniform vec2 uP; uniform float uA;' + (glow ? ' uniform sampler2D uGlow; uniform float uG;' : '') + '\n' + sh.fragmentShader
+        .replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;',
+          'float arcD = length((vArcW - uP) * vec2(1.0, 1.25));\n' +
+          'vec3 outgoingLight = (totalDiffuse + totalSpecular) * (1.0 - uA * smoothstep(7.0, 17.0, arcD)) + totalEmissiveRadiance;' +
+          (glow ? '\nvec4 arcG = texture2D(uGlow, vUv); outgoingLight += arcG.rgb * arcG.a * uG;' : ''));
+    };
+    m.customProgramCacheKey = () => 'arcFloor' + (glow ? 'G' : '');
+    G._floorAnim.push(t => {
+      const p = G.p;
+      if (p) u.uP.value.set(p.x, p.z);
+      u.uG.value = 0.75 + Math.sin(t * 1.6) * 0.12 + Math.sin(t * 4.3) * 0.04;
+    });
+    return m;
+  },
+
   /* 一層的氣氛:粒子、地霧(加在 G.world 裡,換層會清掉) */
   atmos(G) {
     const T = THREE, th = G.theme, tier = G.gfx, W = G.W, H = G.H;
-    /* 地板上面一層(中、高畫質,一個四邊形、一次繪製):
-       · 發光層:岩漿縫、符文陣、水晶的光,會慢慢呼吸
-       · 火光的範圍:主角身邊亮、遠一點的地板暗下去(只暗地板,怪物、子彈、牆不受影響,反而更顯眼)
-       兩件事合在同一次繪製:輸出 = 發光 + 原本的地板 ×(1 − 暗) */
-    if (G._glowTex) {
-      const fx = new T.Mesh(new T.PlaneGeometry(W * 2, H * 2), new T.ShaderMaterial({
-        uniforms: { uMap: { value: G._glowTex }, uP: { value: new T.Vector2(0, 0) }, uA: { value: tier === 'high' ? 0.5 : 0.42 }, uG: { value: 1 } },
-        vertexShader: 'varying vec2 vP; varying vec2 vUv; void main(){ vUv = uv; vP = vec2(position.x, -position.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: [
-          'uniform sampler2D uMap; uniform vec2 uP; uniform float uA; uniform float uG; varying vec2 vP; varying vec2 vUv;',
-          'void main(){',
-          '  vec4 t = texture2D(uMap, vUv);',
-          '  float d = length((vP - uP) * vec2(1.0, 1.25));',
-          '  gl_FragColor = vec4(t.rgb * t.a * uG, uA * smoothstep(7.0, 17.0, d));',
-          '}'].join('\n'),
-        transparent: true, depthWrite: false,
-        blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation
-      }));
-      fx.rotation.x = -Math.PI / 2; fx.position.y = 0.008; fx.renderOrder = 0;
-      G.world.add(fx);
-      G._floorAnim.push(t => {
-        const p = G.p, u = fx.material.uniforms;
-        if (p) u.uP.value.set(p.x, p.z);
-        u.uG.value = 0.9 + Math.sin(t * 1.6) * 0.15 + Math.sin(t * 4.3) * 0.05;
-      });
-    }
     if (tier === 'low') return;
     /* 粒子:位置全部在 GPU 算(每格畫面不用改任何資料) */
     const n = tier === 'high' ? 160 : 70;
@@ -232,6 +245,7 @@ const ArcRoomDecor = {
     for (let i = 0; i < 16; i++) blob(rr(-W, W), rr(-H, H), rr(3, 9), i % 3 ? th.dark : th.light, i % 3 ? rr(0.18, 0.32) : rr(0.04, 0.08));
     /* 2b. 房間的格局:門口到中間的走道、中間一塊圓形廣場(每間房不一樣,看得出是設計過的房間) */
     if (room) this.layout(G, g, room, R, rr, X, Z, k, th);
+    if (room) this.furnish(G, g, room, R, rr, X, Z, k, th);
     /* 3. 地區花紋 */
     this.patches(g, th, R, rr, X, Z, k, W, H, blob);
     /* 4. 裂縫 */
@@ -288,29 +302,24 @@ const ArcRoomDecor = {
       const x0 = dx * W, z0 = dz * H, x1 = dx * plaza * 0.8, z1 = dz * plaza * 0.8;
       const rx = Math.min(x0, x1) - (dx ? 0 : half), rz = Math.min(z0, z1) - (dz ? 0 : half);
       const rw = Math.abs(x1 - x0) + (dx ? 0 : half * 2), rh = Math.abs(z1 - z0) + (dz ? 0 : half * 2);
-      g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(X(rx), Z(rz), rw * k, rh * k);
-      g.fillStyle = `rgba(${th.light},0.07)`; g.fillRect(X(rx), Z(rz), rw * k, rh * k);
-      /* 石板縫:沿著走道方向,錯縫 */
-      g.strokeStyle = 'rgba(0,0,0,0.38)'; g.lineWidth = Math.max(1, 0.05 * k);
-      const L = dx ? rw : rh, step = 1.1;
-      for (let u = 0, row = 0; u < L; u += step, row++) {
-        g.beginPath();
-        if (dx) { g.moveTo(X(rx + u), Z(rz)); g.lineTo(X(rx + u), Z(rz + rh)); }
-        else { g.moveTo(X(rx), Z(rz + u)); g.lineTo(X(rx + rw), Z(rz + u)); }
-        g.stroke();
-        const off = row % 2 ? half * 0.5 : half * 1.5;
-        g.beginPath();
-        if (dx) { g.moveTo(X(rx + u), Z(rz + off)); g.lineTo(X(Math.min(rx + rw, rx + u + step)), Z(rz + off)); }
-        else { g.moveTo(X(rx + off), Z(rz + u)); g.lineTo(X(rx + off), Z(Math.min(rz + rh, rz + u + step))); }
-        g.stroke();
+      /* 一塊一塊的大石板(兩排、錯縫),每塊深淺不同、上緣一點亮、下緣一點影 */
+      const along = dx ? rw : rh, across = dx ? rh : rw;
+      const slab = (u0, v0, lu, lv) => {
+        const x = dx ? rx + u0 : rx + v0, z = dx ? rz + v0 : rz + u0, w = dx ? lu : lv, h = dx ? lv : lu;
+        const gap = 0.07;
+        g.fillStyle = 'rgba(0,0,0,0.30)'; g.fillRect(X(x), Z(z), w * k, h * k);
+        g.fillStyle = `rgba(${th.light},${0.05 + R() * 0.06})`; g.fillRect(X(x + gap), Z(z + gap), (w - gap * 2) * k, (h - gap * 2) * k);
+        g.fillStyle = `rgba(${th.light},0.06)`; g.fillRect(X(x + gap), Z(z + gap), (w - gap * 2) * k, 0.06 * k);
+        g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(X(x + gap), Z(z + h - gap - 0.08), (w - gap * 2) * k, 0.08 * k);
+      };
+      for (let row = 0; row < 2; row++) {
+        let u = row ? -0.6 : 0;
+        while (u < along) {
+          const L = Math.min(rr(1.0, 1.6), along - Math.max(0, u));
+          slab(Math.max(0, u), row * across / 2, L - (u < 0 ? -u : 0), across / 2);
+          u += L;
+        }
       }
-      /* 兩邊的邊線 */
-      g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 0.12 * k;
-      g.beginPath();
-      if (dx) { g.moveTo(X(rx), Z(rz)); g.lineTo(X(rx + rw), Z(rz)); g.moveTo(X(rx), Z(rz + rh)); g.lineTo(X(rx + rw), Z(rz + rh)); }
-      else { g.moveTo(X(rx), Z(rz)); g.lineTo(X(rx), Z(rz + rh)); g.moveTo(X(rx + rw), Z(rz)); g.lineTo(X(rx + rw), Z(rz + rh)); }
-      g.stroke();
-      g.strokeStyle = `rgba(${th.light},0.08)`; g.lineWidth = 0.05 * k; g.stroke();
     });
     /* 廣場:一圈一圈的弧形石塊(圓形、八角或方形) */
     g.translate(X(0), Z(0));
@@ -345,6 +354,62 @@ const ArcRoomDecor = {
     g.restore();
   },
 
+  /* 地上的東西:地毯(霧之迴廊、血影深淵)、鐵格柵(底下透光,發光層另外畫) */
+  furnish(G, g, room, R, rr, X, Z, k, th) {
+    const W = G.W, H = G.H, dirs = Object.keys(room.links);
+    G._grates = [];
+    /* 地毯:鋪在其中一條走道上,有花邊和流蘇 */
+    if (th.rug && dirs.length && R() < 0.75) {
+      const dir = dirs[Math.floor(R() * dirs.length)], [dx, dz] = ArcMaze.DIRS[dir];
+      /* 從中央廣場的邊緣鋪到離牆 2 公尺(不蓋到中間的符文陣) */
+      const kind = room.kind, R1 = kind === 'boss' ? 7.5 : kind === 'start' ? 4.6 : 5.4;
+      const from = R1 + 2.2, to = (dx ? W : H) - 2.0, len = Math.max(3, to - from), wid = 2.6;
+      const mid = (from + to) / 2;
+      const x = dx ? dx * mid : 0, z = dx ? 0 : dz * mid;
+      const w = dx ? len : wid, h = dx ? wid : len;
+      const [main, trim] = th.rug;
+      g.save();
+      g.translate(X(x), Z(z));
+      g.rotate((R() - 0.5) * 0.04);
+      const rx = -w / 2 * k, rz = -h / 2 * k;
+      g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(rx + 0.08 * k, rz + 0.1 * k, w * k, h * k);
+      g.fillStyle = `rgba(${main},0.82)`; g.fillRect(rx, rz, w * k, h * k);
+      g.strokeStyle = `rgba(${trim},0.75)`; g.lineWidth = 0.12 * k; g.strokeRect(rx + 0.25 * k, rz + 0.25 * k, (w - 0.5) * k, (h - 0.5) * k);
+      g.lineWidth = 0.04 * k; g.strokeRect(rx + 0.45 * k, rz + 0.45 * k, (w - 0.9) * k, (h - 0.9) * k);
+      /* 中間一排菱形花紋 */
+      const L = Math.max(w, h), n = Math.floor(L / 1.6);
+      g.fillStyle = `rgba(${trim},0.45)`;
+      for (let i = 0; i < n; i++) {
+        const u = -L / 2 + (i + 0.5) * (L / n), px = (dx ? u : 0) * k, pz = (dx ? 0 : u) * k, d = 0.32 * k;
+        g.beginPath(); g.moveTo(px, pz - d); g.lineTo(px + d, pz); g.lineTo(px, pz + d); g.lineTo(px - d, pz); g.closePath(); g.fill();
+      }
+      /* 磨損與皺褶 */
+      for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(0,0,0,${rr(0.05, 0.15)})`; g.beginPath(); g.ellipse(rr(-w / 2, w / 2) * k, rr(-h / 2, h / 2) * k, rr(0.3, 0.9) * k, rr(0.1, 0.3) * k, R() * 3, 0, 6.3); g.fill(); }
+      /* 兩端的流蘇 */
+      g.strokeStyle = `rgba(${trim},0.6)`; g.lineWidth = Math.max(1, 0.03 * k);
+      const ends = dx ? [[-w / 2, -1], [w / 2, 1]] : [[-h / 2, -1], [h / 2, 1]];
+      ends.forEach(([e, sgn]) => { for (let v = -((dx ? h : w) / 2) + 0.1; v < (dx ? h : w) / 2; v += 0.12) {
+        g.beginPath(); if (dx) { g.moveTo(e * k, v * k); g.lineTo((e + sgn * 0.22) * k, v * k); } else { g.moveTo(v * k, e * k); g.lineTo(v * k, (e + sgn * 0.22) * k); } g.stroke(); } });
+      g.restore();
+    }
+    /* 鐵格柵:1~2 個,放在空地(避開中間廣場與走道),底下透出地區的光 */
+    const n = 1 + (R() < 0.5 ? 1 : 0);
+    for (let i = 0, tries = 0; i < n && tries < 30; tries++) {
+      const x = rr(-W + 5, W - 5), z = rr(-H + 4, H - 4);
+      if (Math.hypot(x, z) < 10 || Math.abs(x) < 3 || Math.abs(z) < 3) continue;
+      if ((G.pillars || []).some(p => Math.hypot(p.x - x, p.z - z) < p.r + 2)) continue;
+      const w = 1.6, h = 1.6;
+      g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(X(x - w / 2 - 0.12), Z(z - h / 2 - 0.12), (w + 0.24) * k, (h + 0.24) * k);
+      g.fillStyle = `rgba(${th.dark},0.95)`; g.fillRect(X(x - w / 2), Z(z - h / 2), w * k, h * k);
+      g.fillStyle = 'rgba(70,64,72,0.9)';
+      for (let b = 0; b <= 6; b++) g.fillRect(X(x - w / 2 + b * (w / 6)) - 0.05 * k, Z(z - h / 2), 0.1 * k, h * k);
+      g.fillRect(X(x - w / 2), Z(z - 0.05), w * k, 0.1 * k);
+      g.strokeStyle = 'rgba(120,112,124,0.5)'; g.lineWidth = Math.max(1, 0.05 * k); g.strokeRect(X(x - w / 2), Z(z - h / 2), w * k, h * k);
+      G._grates.push({ x, z, w, h });
+      i++;
+    }
+  },
+
   /* 地區花紋:苔、霜、焦痕、黑泥 */
   patches(g, th, R, rr, X, Z, k, W, H, blob) {
     const id = th.id;
@@ -353,12 +418,6 @@ const ArcRoomDecor = {
         const x = rr(-W, W), z = rr(-H, H), r = rr(1.5, 4);
         blob(x, z, r, th.patch, th.patchA);
         for (let j = 0; j < 30; j++) { const a = R() * 6.28, d = R() * r; g.fillStyle = `rgba(${th.patch},${rr(0.08, 0.22)})`; g.fillRect(X(x + Math.cos(a) * d), Z(z + Math.sin(a) * d), 0.08 * k, 0.08 * k); }
-      }
-      /* 積水:深色、邊上一圈反光 */
-      for (let i = 0; i < 3; i++) {
-        const x = rr(-W + 4, W - 4), z = rr(-H + 3, H - 3), rx = rr(0.8, 2.2) * k, rz = rx * rr(0.5, 0.8);
-        g.fillStyle = 'rgba(4,3,12,0.45)'; g.beginPath(); g.ellipse(X(x), Z(z), rx, rz, R() * 3, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = 'rgba(190,170,255,0.14)'; g.lineWidth = 0.06 * k; g.stroke();
       }
     } else if (id === 'frost') {
       for (let i = 0; i < 11; i++) {
@@ -562,6 +621,17 @@ const ArcRoomDecor = {
       gr.addColorStop(0, `rgba(${l.rgb},${l.a * 0.8})`); gr.addColorStop(1, `rgba(${l.rgb},0)`);
       g.fillStyle = gr; g.beginPath(); g.arc(X(l.x), Z(l.z), l.r * 0.6 * k, 0, Math.PI * 2); g.fill();
     });
+    /* 鐵格柵底下透出來的光(從格條之間) */
+    (G._grates || []).forEach(gr => {
+      const x0 = X(gr.x - gr.w / 2), z0 = Z(gr.z - gr.h / 2), bw = gr.w / 6;
+      for (let b = 0; b < 6; b++) {
+        g.fillStyle = `rgba(${th.glow},${lowBake ? 0.25 : 0.5})`;
+        g.fillRect(x0 + (b * bw + 0.06) * k, z0 + 0.05 * k, (bw - 0.12) * k, (gr.h - 0.1) * k);
+      }
+      const grd = g.createRadialGradient(X(gr.x), Z(gr.z), 0, X(gr.x), Z(gr.z), 2.2 * k);
+      grd.addColorStop(0, `rgba(${th.glow},0.22)`); grd.addColorStop(1, `rgba(${th.glow},0)`);
+      g.fillStyle = grd; g.beginPath(); g.arc(X(gr.x), Z(gr.z), 2.2 * k, 0, 6.3); g.fill();
+    });
     /* 中間符文陣的光(只有戰鬥房、起點、Boss) */
     const kind = room ? room.kind : 'fight';
     if (!lowBake && ['fight', 'boss', 'start'].includes(kind)) {
@@ -582,7 +652,7 @@ const ArcRoomDecor = {
     const R = this.rng((G.maze.seed | 0) + room.id * 15485863 + 99);
     const rr = (a, b) => a + R() * (b - a);
     const hexRgb = n => [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
-    G._decorShadows = []; G._decorLights = [];
+    G._decorShadows = []; G._decorLights = ['shop', 'event', 'camp'].includes(room.kind) ? (G._specialLights || []).slice() : [];
     /* 門口的光(位置與顏色):用 03c 算好的門 */
     G._doorGlow = (G._doors || []).map(d => ({ x: d.x, z: d.z, rgb: hexRgb(d.color) }));
     const doors = Object.keys(room.links).map(d => { const [dx, dz] = ArcMaze.DIRS[d]; return { x: dx * W, z: dz * H }; });
@@ -607,7 +677,51 @@ const ArcRoomDecor = {
       const r = kind === 'rubble' ? 0.5 : kind === 'candles' ? 0.35 : 0.7;
       if (ok(x, z, r)) list.push({ x, z, r, kind });
     }
+    /* 牆頂的火把(每 9 公尺一支,避開門口);Boss 房四個角落另外放大火盆 */
+    const torches = [];
+    const sides = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    sides.forEach(([sx, sz]) => {
+      const L = sx ? H : W;
+      for (let u = -L + 4.5; u <= L - 4.5; u += 9) {
+        const x = sx ? sx * (W + 0.3) : u, z = sz ? sz * (H + 0.3) : u;
+        if (doors.some(d => Math.hypot(d.x - x, d.z - z) < 5)) continue;
+        torches.push({ x, z, sx, sz });
+      }
+    });
+    const hexRgb2 = n => [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    torches.forEach(t => G._decorLights.push({ x: t.x - t.sx * 1.0, z: t.z - t.sz * 1.0, r: 3.0, rgb: hexRgb2(th.torch), a: 0.11 }));
+    if (room.kind === 'boss') [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
+      const x = a * (W - 2.2), z = b * (H - 2.2);
+      list.push({ x, z, r: 0.8, kind: 'brazier', big: true });
+    });
+    this.torches(G, grp, art, th, torches);
     this.props(G, grp, art, th, tier, list, R);
+  },
+
+  torches(G, grp, art, th, list) {
+    if (!list.length) return;
+    const T = THREE;
+    const base = [], flame = [], pts = [];
+    list.forEach(t => {
+      base.push({ x: t.x, y: 1.5, z: t.z, sx: 0.32, sy: 0.3, sz: 0.32 });
+      flame.push({ x: t.x, y: 1.88, z: t.z, sx: 0.24, sy: 0.5, sz: 0.24 });
+      pts.push(t.x, 1.95, t.z);
+    });
+    const bowl = new T.CylinderGeometry(0.6, 0.35, 1, 7);
+    const ironM = new T.MeshStandardMaterial({ color: 0x2a2428, roughness: 0.45, metalness: 0.7, flatShading: true });
+    const flameM = new T.MeshBasicMaterial({ color: th.torch, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
+    [ArcRoomArt.inst(art, bowl, ironM, base, false), ArcRoomArt.inst(art, new T.ConeGeometry(0.5, 1, 6), flameM, flame, false)].forEach(m => {
+      if (m) { m.frustumCulled = false; m.userData.arc = 'prop'; grp.add(m); }
+    });
+    art.anim.push(t => { flameM.opacity = 0.72 + Math.sin(t * 12) * 0.1 + Math.sin(t * 31) * 0.05; });
+    if (art.glowTex) {
+      const pg = new T.BufferGeometry();
+      pg.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+      const pm = new T.PointsMaterial({ map: art.glowTex, color: th.torch, size: 1.6, transparent: true, opacity: 0.8, depthWrite: false, blending: T.AdditiveBlending });
+      const p = new T.Points(pg, pm); p.frustumCulled = false;
+      grp.add(p);
+      art.anim.push(t => { pm.opacity = 0.7 + Math.sin(t * 9) * 0.08 + Math.sin(t * 21) * 0.05; });
+    }
   },
 
   /* 柱子:底座 + 有稜的柱身 + 柱頭 + 一圈光(以前就有,看得出是擋路的東西)。有的斷掉、斷口有碎石 */
@@ -626,8 +740,8 @@ const ArcRoomDecor = {
       base.push({ x: p.x, y: 0.44, z: p.z, sx: D * 1.12, sy: 0.18, sz: D * 1.12, ry: Math.PI / 8 });
       shaft.push({ x: p.x, y: 0.5 + hgt / 2, z: p.z, sx: D * 0.95, sy: hgt, sz: D * 0.95, ry: R() * 6, c: col() });
       if (!broken) {
-        cap.push({ x: p.x, y: 0.5 + hgt + 0.1, z: p.z, sx: D * 1.08, sy: 0.2, sz: D * 1.08, ry: Math.PI / 8, c: new T.Color(th.shaft).lerp(new T.Color(th.cap), 0.35).multiplyScalar(0.8) });
-        cap.push({ x: p.x, y: 0.5 + hgt + 0.3, z: p.z, sx: D * 1.2, sy: 0.22, sz: D * 1.2, ry: Math.PI / 8, c: new T.Color(th.shaft).lerp(new T.Color(th.cap), 0.35).multiplyScalar(0.68) });
+        cap.push({ x: p.x, y: 0.5 + hgt + 0.1, z: p.z, sx: D * 1.08, sy: 0.2, sz: D * 1.08, ry: Math.PI / 8, c: new T.Color(th.shaft).lerp(new T.Color(th.cap), 0.2).multiplyScalar(0.62) });
+        cap.push({ x: p.x, y: 0.5 + hgt + 0.3, z: p.z, sx: D * 1.2, sy: 0.22, sz: D * 1.2, ry: Math.PI / 8, c: new T.Color(th.shaft).lerp(new T.Color(th.cap), 0.2).multiplyScalar(0.52) });
       } else {
         /* 斷口:幾塊碎石疊在上面,斷下來的一截倒在旁邊(只是樣子,不擋路) */
         top.push({ x: p.x + 0.1, y: 0.5 + hgt + 0.05, z: p.z, sx: D * 0.32, sy: 0.3, sz: D * 0.3, rx: (R() - 0.5) * 0.6, rz: (R() - 0.5) * 0.6 });
@@ -643,7 +757,7 @@ const ArcRoomDecor = {
      ArcRoomArt.inst(art, shaftG, shaftM, shaft, true),
      ArcRoomArt.inst(art, oct, capM, cap, true),
      ArcRoomArt.inst(art, rock, darkM, top, true),
-     ArcRoomArt.inst(art, ringG, art.mats.glowAdd(G.band.glow, 0.6), band, false)].forEach(m => { if (m) { m.frustumCulled = false; grp.add(m); } });
+     ArcRoomArt.inst(art, ringG, art.mats.glowAdd(G.band.glow, 0.6), band, false)].forEach(m => { if (m) { m.frustumCulled = false; m.userData.arc = 'pillar'; grp.add(m); } });
   },
 
   /* 牆邊擺設:每一種形狀一個 InstancedMesh */
@@ -742,7 +856,7 @@ const ArcRoomDecor = {
     const byGeo = (arr, def) => { const m = {}; arr.forEach(it => { const k = it.geo || def; (m[k] = m[k] || []).push(it); }); return m; };
     const emit = (arr, def, mat, shadow) => Object.entries(byGeo(arr, def)).forEach(([gk, items]) => {
       const m = ArcRoomArt.inst(art, geos[gk], mat, items.map(it => it.c ? it : Object.assign(it, { c: new T.Color(th.id === 'lava' ? 0xffffff : th.shaft).multiplyScalar(0.7 + R() * 0.2) })), shadow);
-      if (m) { m.frustumCulled = false; grp.add(m); }
+      if (m) { m.frustumCulled = false; m.userData.arc = 'prop'; grp.add(m); }
     });
     /* 擺設的影子已經烘在地板上;只有高畫質才另外算即時影子 */
     const sh = tier === 'high';
@@ -765,5 +879,93 @@ const ArcRoomDecor = {
       grp.add(new T.Points(pg, pm));
       art.anim.push(t => { pm.opacity = 0.75 + Math.sin(t * 11) * 0.08 + Math.sin(t * 23) * 0.06; });
     }
+  }
+,
+
+  /* ---------- 商店、事件、營火中間的擺設(碰撞還是 03c 的那一根隱形柱子) ---------- */
+  special(G, g, kind, used, col, art) {
+    const T = THREE, th = G.theme || this.theme(G), tier = G.gfx || this.tier(G);
+    const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.85, flatShading: true }, extra || {}));
+    const add = (geo, mat, x, y, z, o) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (o) { if (o.rx) m.rotation.x = o.rx; if (o.ry) m.rotation.y = o.ry; if (o.rz) m.rotation.z = o.rz; if (o.s) m.scale.set(...o.s); }
+      m.castShadow = tier !== 'low'; m.receiveShadow = true; g.add(m); return m; };
+    const glowSp = (y, sc, c, o) => { const sp = new T.Sprite(G.glowMat(c, used ? 0.2 : o)); sp.scale.setScalar(sc); sp.position.y = y; g.add(sp); return sp; };
+    const stone = std(th.wall), dark = std(th.wallDark), wood = std(0x5a3c28, { roughness: 1 }), woodD = std(0x3e2a1c, { roughness: 1 });
+    const hexRgb = n => [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    G._specialLights = [];
+    if (kind === 'camp') {
+      /* 營火:一圈石頭、交叉的木柴、三層火焰、往上飄的火星 */
+      for (let i = 0; i < 9; i++) {
+        const a = i / 9 * Math.PI * 2;
+        add(new T.DodecahedronGeometry(0.2 + (i % 3) * 0.04, 0), dark, Math.cos(a) * 0.85, 0.14, Math.sin(a) * 0.85, { ry: a, s: [1.2, 0.8, 1] });
+      }
+      for (let i = 0; i < 4; i++) {
+        const lg = add(new T.CylinderGeometry(0.1, 0.12, 1.3, 6), i % 2 ? wood : woodD, 0, 0.2 + (i > 1 ? 0.12 : 0), 0, { rz: Math.PI / 2, ry: i / 4 * Math.PI + 0.3 });
+        lg.rotation.order = 'YZX';
+      }
+      if (!used) {
+        const fl = [[0.42, 1.0, 0xff6a20, 0.75], [0.3, 1.3, 0xffa040, 0.8], [0.16, 0.9, 0xfff0a0, 0.9]].map(([r, h, c, o]) => {
+          const m = new T.Mesh(new T.ConeGeometry(r, h, 7, 1, true), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+          m.position.y = 0.3 + h / 2; g.add(m); return m;
+        });
+        art.anim.push(t => fl.forEach((m, i) => { m.scale.set(1 + Math.sin(t * 11 + i) * 0.08, 1 + Math.sin(t * 7.3 + i * 2) * 0.14, 1 + Math.cos(t * 9 + i) * 0.08); m.rotation.y = t * (i + 1) * 0.7; }));
+        const gl = glowSp(0.9, 3.2, 0xff9a3a, 0.75);
+        art.anim.push(t => { gl.material.opacity = 0.62 + Math.sin(t * 13) * 0.08 + Math.sin(t * 29) * 0.05; });
+        if (tier !== 'low') {   // 火星
+          const n = tier === 'high' ? 40 : 20, arr = new Float32Array(n * 3), sd = [];
+          for (let i = 0; i < n; i++) sd.push([Math.random() * 6.28, 0.05 + Math.random() * 0.35, 0.5 + Math.random(), Math.random() * 3]);
+          const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(arr, 3));
+          const pts = new T.Points(pg, new T.PointsMaterial({ map: art.glowTex, color: 0xffa040, size: 0.22, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+          pts.frustumCulled = false; g.add(pts);
+          art.anim.push(t => { sd.forEach(([a, r, sp, o], i) => { const y = (t * sp + o) % 3; arr[i * 3] = Math.cos(a + t) * r * (1 + y * 0.3); arr[i * 3 + 1] = 0.5 + y; arr[i * 3 + 2] = Math.sin(a + t) * r * (1 + y * 0.3); }); pg.attributes.position.needsUpdate = true; });
+        }
+        G._specialLights.push({ x: 0, z: 0, r: 7, rgb: '255,150,60', a: 0.3 });
+      } else {
+        add(new T.CylinderGeometry(0.5, 0.6, 0.06, 10), std(0x222222), 0, 0.05, 0);   // 燒完的灰
+      }
+    } else if (kind === 'shop') {
+      /* 商人攤位:長桌 + 桌巾、兩根柱子撐一片布篷、旁邊箱子、吊燈;桌上三顆商品 */
+      add(new T.BoxGeometry(3.0, 0.12, 1.2), wood, 0, 0.86, 0);
+      [[-1.3, -0.45], [1.3, -0.45], [-1.3, 0.45], [1.3, 0.45]].forEach(([x, z]) => add(new T.BoxGeometry(0.12, 0.8, 0.12), woodD, x, 0.4, z));
+      add(new T.BoxGeometry(3.04, 0.42, 0.04), std(col, { roughness: 1 }), 0, 0.66, 0.62);   // 桌巾
+      [-1.45, 1.45].forEach(x => add(new T.BoxGeometry(0.12, 2.6, 0.12), woodD, x, 1.3, -0.65));
+      const cloth = add(new T.BoxGeometry(3.3, 0.05, 1.6), std(0x8a3a3a, { roughness: 1 }), 0, 2.45, -0.1, { rx: -0.28 });
+      cloth.castShadow = false;
+      for (let i = 0; i < 6; i++) add(new T.BoxGeometry(0.5, 0.18, 0.05), std(i % 2 ? 0xd8b060 : 0x8a3a3a, { roughness: 1 }), -1.375 + i * 0.55, 2.2, 0.68, { rx: -0.2 });
+      add(new T.BoxGeometry(0.6, 0.6, 0.6), wood, -1.0, 0.3, -1.1, { ry: 0.3 });
+      add(new T.BoxGeometry(0.45, 0.45, 0.45), woodD, -0.4, 0.23, -1.25, { ry: -0.2 });
+      add(new T.CylinderGeometry(0.28, 0.32, 0.7, 8), woodD, 1.0, 0.35, -1.15);
+      const items = [0xffd060, 0x8fe8ff, 0xff8aa0].map((c, i) => {
+        const m = add(new T.OctahedronGeometry(0.2, 0), new T.MeshStandardMaterial({ color: c, emissive: used ? 0 : c, emissiveIntensity: 0.5, flatShading: true }), -0.9 + i * 0.9, 1.15, 0);
+        return m;
+      });
+      art.anim.push(t => items.forEach((m, i) => { m.rotation.y = t * 1.2 + i; m.position.y = 1.15 + Math.sin(t * 2 + i) * 0.05; }));
+      /* 吊燈 */
+      add(new T.BoxGeometry(0.02, 0.4, 0.02), std(0x222222), 1.1, 2.1, 0.5);
+      add(new T.BoxGeometry(0.2, 0.26, 0.2), std(0x2a2428, { metalness: 0.6 }), 1.1, 1.8, 0.5);
+      const lamp = glowSp(1.8, 1.4, 0xffc070, 0.85);
+      lamp.position.set(1.1, 1.8, 0.5);
+      G._specialLights.push({ x: 0, z: 0.5, r: 5, rgb: '255,200,120', a: 0.2 });
+    } else if (kind === 'event') {
+      /* 事件石碑:三層台座、刻字的方尖碑、繞著飛的符文石 */
+      add(new T.CylinderGeometry(1.25, 1.35, 0.2, 8), dark, 0, 0.1, 0);
+      add(new T.CylinderGeometry(1.0, 1.05, 0.18, 8), stone, 0, 0.29, 0);
+      add(new T.CylinderGeometry(0.32, 0.5, 2.8, 4), stone, 0, 1.78, 0, { ry: Math.PI / 4 });
+      add(new T.ConeGeometry(0.33, 0.45, 4), stone, 0, 3.4, 0, { ry: Math.PI / 4 });
+      const runeM = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: used ? 0.2 : 0.85 });
+      for (let i = 0; i < 4; i++) {   // 碑上四面各一條發光刻痕
+        const a = i / 4 * Math.PI * 2;
+        const r = new T.Mesh(new T.PlaneGeometry(0.12, 1.6), runeM); r.position.set(Math.sin(a) * 0.42, 1.8, Math.cos(a) * 0.42); r.rotation.y = a; g.add(r);
+      }
+      const orb = new T.Group(); orb.position.y = 1.6; g.add(orb);
+      for (let i = 0; i < 5; i++) {
+        const a = i / 5 * Math.PI * 2;
+        const m = new T.Mesh(new T.BoxGeometry(0.18, 0.28, 0.08), new T.MeshStandardMaterial({ color: 0x1c1826, emissive: col, emissiveIntensity: used ? 0.1 : 0.9, flatShading: true }));
+        m.position.set(Math.cos(a) * 1.1, Math.sin(i * 1.7) * 0.3, Math.sin(a) * 1.1); orb.add(m);
+      }
+      art.anim.push(t => { orb.rotation.y = t * 0.6; orb.children.forEach((m, i) => { m.position.y = Math.sin(t * 1.5 + i * 1.7) * 0.3; m.rotation.y = -t; }); });
+      glowSp(3.2, 2.2, col, 0.6);
+      G._specialLights.push({ x: 0, z: 0, r: 4.5, rgb: hexRgb(col), a: used ? 0.06 : 0.16 });
+    } else return false;
+    return true;
   }
 };

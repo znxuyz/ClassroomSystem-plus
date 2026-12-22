@@ -200,8 +200,7 @@ const ArcGame = {
     if (img && !(img.complete && img.naturalWidth)) {
       img.addEventListener('load', () => { if (this._floorTex === tex) ArcRoomDecor.paint(this, this.room, img); }, { once: true });
     }
-    const floor = new T.Mesh(new T.PlaneGeometry(this.W * 2, this.H * 2),
-      new T.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+    const floor = new T.Mesh(new T.PlaneGeometry(this.W * 2, this.H * 2), ArcRoomDecor.floorMat(this, tex));
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     this.world.add(floor);

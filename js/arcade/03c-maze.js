@@ -340,6 +340,8 @@ Object.assign(ArcGame, {
     const glow = (y, s, o) => { const sp = new T.Sprite(this.glowMat(col, used ? 0.25 : (o || 0.8))); sp.scale.setScalar(s); sp.position.y = y; g.add(sp); return sp; };
     if (kind === 'portal') {
       ArcRoomArt.portal(this._art, g, col);
+    } else if (ArcRoomDecor.special(this, g, kind, used, col, this._art)) {
+      /* 商店攤位、事件石碑、營火的樣子在 03e-room-decor.js */
     } else if (kind === 'shop') {
       const table = new T.Mesh(new T.BoxGeometry(3.2, 0.9, 1.4), stone);
       table.position.y = 0.45; table.castShadow = true;
