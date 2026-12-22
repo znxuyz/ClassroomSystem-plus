@@ -229,6 +229,10 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
     for (const sc of SCREENS) {
       try {
         await OPEN[sc.id](page);
+        /* 等跑完一次的 CSS 動畫(點亮的彈跳、蓋章…)停下來再量:量到動畫中間的大小不算數 */
+        await page.evaluate(() => Promise.race([
+          Promise.all(document.getAnimations().filter(an => an.effect && an.effect.getComputedTiming().iterations !== Infinity).map(an => an.finished.catch(() => {}))),
+          new Promise(r => setTimeout(r, 4000))]));
         const bad = await page.evaluate(cfg => window.__layoutCheck(cfg), sc);
         await page.screenshot({ path: `${shots}/${dev.id}--${sc.id}.png` });
         lines.push(`${bad.length ? '✗' : '✓'} ${dev.name} ${dev.w}×${dev.h} · ${sc.name}${bad.length ? ' — ' + bad.slice(0, 6).join(';') + (bad.length > 6 ? `…(共 ${bad.length} 項)` : '') : ''}`);
