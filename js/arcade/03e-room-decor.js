@@ -908,14 +908,16 @@ const ArcRoomDecor = {
         case 'candles': {
           for (let i = 0; i < 3; i++) {
             const a = R() * 6.28, d = 0.15 + R() * 0.2, h = 0.2 + R() * 0.3, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d;
-            P.snow.push({ x: cx, y: h / 2, z: cz, sx: 0.07, sy: h, sz: 0.07, c: new T.Color(0xe8dcc8) });
+            P.snow.push({ x: cx, y: h / 2, z: cz, sx: 0.07, sy: h, sz: 0.07, c: new T.Color(0xe8dcc8).convertSRGBToLinear() });
             P.glowPts.push([cx, h + 0.08, cz]);
           }
           G._decorLights.push({ x, z, r: 2.0, rgb: '255,190,120', a: 0.14 });
           break;
         }
         case 'snow': {
-          P.snow.push({ x, y: 0.0, z, sx: 1.4 * s, sy: 0.22, sz: 1.0 * s, ry: R() * 3, c: new T.Color(0xb8cad6).multiplyScalar(0.8 + R() * 0.12), geo: 'mound' });
+          P.snow.push({ x, y: 0.0, z, sx: 1.4 * s, sy: 0.22, sz: 1.0 * s, ry: R() * 3, c: new T.Color(0x93a9b8).convertSRGBToLinear().multiplyScalar(0.85 + R() * 0.15), geo: 'mound' });
+          for (let i = 0; i < 3; i++) { const a = R() * 6.28, d = 0.6 * s + R() * 0.3, r = 0.1 + R() * 0.14;   // 雪堆邊幾顆冰塊,不然只是一坨白
+            P.crystal.push({ x: x + Math.cos(a) * d, y: r * 0.5, z: z + Math.sin(a) * d, sx: r, sy: r * 1.6, sz: r, ry: R() * 3, rx: R() * 0.5, c: col(th.crystal, 0.4) }); }
           break;
         }
         case 'brazier': {
@@ -960,7 +962,7 @@ const ArcRoomDecor = {
     const crystalM = new T.MeshStandardMaterial({ color: 0xffffff, emissive: th.crystal, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.1, flatShading: true,
       transparent: th.id === 'frost', opacity: th.id === 'frost' ? 0.88 : 1 });
     const stoneM = std(0xffffff), darkM = std(th.id === 'lava' ? 0x1e1716 : 0xffffff, { roughness: th.id === 'lava' ? 0.35 : 0.9 }),
-      snowM = std(0xffffff, { roughness: 1 }), ironM = std(0x2a2428, { roughness: 0.45, metalness: 0.7 });
+      snowM = std(0xffffff, { roughness: 1, flatShading: true, map: art.grit || null }), ironM = std(0x2a2428, { roughness: 0.45, metalness: 0.7 });
     const flameM = new T.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
     /* 同一種材質、不同形狀:照形狀分組 */
     const byGeo = (arr, def) => { const m = {}; arr.forEach(it => { const k = it.geo || def; (m[k] = m[k] || []).push(it); }); return m; };
