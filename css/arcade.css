@@ -859,6 +859,7 @@
   --arc-ult: #ff9a3a;
   --arc-accent: #7fe0f0;
   --arc-bg: #0d0b16;
+  --arc-panel-solid: #120e1e;   /* 和 --arc-panel 同色但不透明:黏住的按鈕列底色(捲動時下面的字不會透上來) */
 }
 body.arc-open { overflow: hidden; }
 .arc-root {
@@ -2471,7 +2472,10 @@ body.arc-open { overflow: hidden; }
   margin: 0 calc(-1 * var(--st-pad));
   padding: 10px var(--st-pad) var(--st-pad);
   padding-bottom: calc(var(--st-pad) + env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, rgba(18, 14, 30, 0), rgba(18, 14, 30, 0.96) 30%);
+  /* 3.19.2:不透明底 + 上緣一條線。原本是漸層(上面透明),手機橫拿捲到一半時按鈕像是疊在「遺物換來星塵」那一列上 */
+  background: var(--arc-panel-solid);
+  border-top: 1px solid var(--arc-line);
+  box-shadow: 0 -10px 18px rgba(0, 0, 0, 0.45);
 }
 .arc-st-foot .arc-btn { min-height: 48px; }
 

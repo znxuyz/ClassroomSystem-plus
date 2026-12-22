@@ -32,6 +32,8 @@ export const DEVICES = [
   { id: 'phone-portrait',     name: '手機直拿(iPhone Safari)',        w: 390,  h: 664,  touch: true },
   { id: 'phone-small',        name: '小手機直拿(Android 360)',         w: 360,  h: 640,  touch: true },
   { id: 'phone-landscape',    name: '手機橫拿(iPhone Safari)',        w: 844,  h: 340,  touch: true },
+  /* 3.19.3:使用者的 iPhone 橫拿,扣掉兩側安全區與 App 內瀏覽器,寬度不到 760 —— 結算變一欄、要捲 */
+  { id: 'phone-landscape-narrow', name: '手機橫拿(App 內瀏覽器)',  w: 740,  h: 360,  touch: true },
   { id: 'ipad-landscape',     name: 'iPad 橫拿(Safari 分頁列+網址列)', w: 1180, h: 680,  touch: true },
   { id: 'ipad-mini-landscape', name: 'iPad mini 橫拿(Safari)',        w: 1133, h: 606,  touch: true },
   { id: 'ipad-portrait',      name: 'iPad 直拿(Safari 分頁列+網址列)', w: 820,  h: 1040, touch: true },
@@ -73,7 +75,9 @@ const SCREENS = [
     /* 遺物:左右可以到路線的邊(第 10 間在最右邊),上下不能超出遺物區 */
     inside: [['.arc-st-relic', '.arc-st-route', 'x'], ['.arc-st-relic', '.arc-st-under', 'y'], ['.arc-st-tag', '.arc-st-track'], ['.arc-st-stat span', '.arc-st-stat']],
     /* 手機直拿是一欄,一定要捲(按鈕黏在底部);其他高度 ≥ 600 的載具要一眼看完 */
-    fit: [{ sel: '.arc-panel.arc-settle', minH: 600, minW: 761 }] }
+    fit: [{ sel: '.arc-panel.arc-settle', minH: 600, minW: 761 }],
+    /* 3.19.2:捲到一半時,黏在底部的按鈕列要整條不透明、蓋得住下面的字(使用者在手機橫拿看到按鈕疊在字上) */
+    sticky: { scroller: '.arc-panel.arc-settle', bar: '.arc-st-foot' } }
 ];
 
 /* ---------- 在頁面裡跑的檢查 ---------- */
@@ -126,6 +130,24 @@ window.__layoutCheck = function (cfg) {
     if (axis === 'x' ? offX : axis === 'y' ? offY : (offX || offY))
       out.push('跑出框外:' + name(el) + ' 不在 ' + boxSel + ' 裡');
   }));
+  /* 6. 黏住的按鈕列:捲到一半時底色不透明,而且在最上層 */
+  if (cfg.sticky) {
+    const sc = document.querySelector(cfg.sticky.scroller), bar = document.querySelector(cfg.sticky.bar);
+    if (sc && bar && sc.scrollHeight > sc.clientHeight + 2) {
+      sc.scrollTop = Math.round((sc.scrollHeight - sc.clientHeight) / 2);
+      const bg = getComputedStyle(bar).backgroundColor, m = bg.match(/rgba?\(([^)]+)\)/);
+      const alpha = m ? (m[1].split(',')[3] === undefined ? 1 : +m[1].split(',')[3]) : 0;
+      if (alpha < 0.98) out.push('黏住的按鈕列底色會透:' + bg);
+      const r = R(bar);
+      if (r.bottom > H + 1) out.push('捲到一半時按鈕列超出視窗');
+      [0.1, 0.3, 0.5, 0.7, 0.9].forEach(fx => {
+        const x = r.left + r.width * fx, y = r.top + 3;
+        const hit = document.elementFromPoint(x, y);
+        if (hit && !bar.contains(hit)) out.push('捲到一半時按鈕列被蓋住:' + name(hit));
+      });
+      sc.scrollTop = 0;
+    }
+  }
   /* 5. 放得下、不用捲 */
   (cfg.fit || []).forEach(f => {
     if (H < (f.minH || 0) || W < (f.minW || 0)) return;
