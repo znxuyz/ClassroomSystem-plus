@@ -2322,17 +2322,17 @@ body.arc-open { overflow: hidden; }
 .arc-st-node.is-pop .arc-st-dot { animation: arc-st-pop 0.4s; }
 .arc-st-num { position: absolute; top: calc(100% + 4px); font-size: clamp(11px, calc(var(--tu) * 1.7), 13px); font-weight: 700; color: var(--arc-muted); }
 .arc-st-node.is-lit .arc-st-num { color: var(--arc-ink); }
-/* 最後一間的點上面疊著 Boss 圖,節點的框是圖的大小:數字要從點(中心)往下算,不然會掉到遺物上 */
+/* 最後一間:Boss 圖整張放在點的上面(不蓋住點);節點的框是圖的大小,數字要從點(中心)往下算,不然會掉到遺物上 */
 .arc-st-node.is-end .arc-st-num { top: calc(50% + 12px); }
 .arc-st-node.is-home svg { width: clamp(24px, calc(var(--tu) * 4.4), 38px); height: auto; color: #fff; }
 .arc-st-tag { position: absolute; bottom: calc(100% + 3px); display: flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1.2; color: var(--arc-gold); white-space: nowrap; }
 .arc-st-tag svg { width: 14px; height: 14px; }
-.arc-st-node.is-end .arc-ico, .arc-st-elite { width: clamp(40px, calc(var(--tu) * 7.4), 66px); height: auto; transform: translateY(-40%); filter: grayscale(0.6) brightness(0.7) drop-shadow(0 3px 6px #000); transition: filter 0.3s, transform 0.3s; }
+.arc-st-node.is-end .arc-ico, .arc-st-elite { width: clamp(40px, calc(var(--tu) * 7.4), 66px); height: auto; transform: translateY(calc(-50% - 12px)); filter: grayscale(0.6) brightness(0.7) drop-shadow(0 3px 6px #000); transition: filter 0.3s, transform 0.3s; }
 .arc-st-elite { display: grid; place-items: center; aspect-ratio: 1; color: #ff9cf0; }
 .arc-st-elite svg { width: 70%; height: 70%; }
 .arc-st-node.is-end .arc-st-dot { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .arc-st-node.is-end.is-lit .arc-ico, .arc-st-node.is-end.is-lit .arc-st-elite { filter: drop-shadow(0 0 12px rgba(255, 120, 200, 0.7)) drop-shadow(0 3px 6px #000); }
-.arc-st-node.is-end.is-beat .arc-ico, .arc-st-node.is-end.is-beat .arc-st-elite { filter: grayscale(1) brightness(0.55); transform: translateY(-32%) rotate(-12deg); }
+.arc-st-node.is-end.is-beat .arc-ico, .arc-st-node.is-end.is-beat .arc-st-elite { filter: grayscale(1) brightness(0.55); transform: translateY(calc(-46% - 12px)) rotate(-12deg); }
 .arc-st-walker { position: absolute; top: 66%; z-index: 2; width: clamp(48px, calc(var(--tu) * 9), 88px); transform: translate(-50%, -100%); pointer-events: none; }
 .arc-st-walker img { display: block; width: 100%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7)); }
 .arc-st-walker.is-hop img { animation: arc-st-hop 0.28s ease-out; }
