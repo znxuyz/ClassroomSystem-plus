@@ -653,7 +653,7 @@ const CardGame = {
     const frame = now => {
       if (this.show !== s || s.step !== 'beam') return;
       refit();
-      let dt = Math.min(40, now - last); last = now;
+      let dt = Math.max(0, Math.min(40, now - last)); last = now;   // 第一幀的 now 可能比 last 早,負的會讓光束出錯
       if (fired < chain.length - 1 && vt >= STAGE * (fired + 1)) {   // 升一階:頓 80ms + 衝擊環 + 微震
         fired++; hold = 80; rings.push({ r: 10, a: 1 }); this.quake();
       }

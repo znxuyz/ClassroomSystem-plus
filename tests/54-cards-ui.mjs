@@ -151,6 +151,14 @@ const stuck = await frame().evaluate(async () => {
   await wait(400);
   out.tapped = CardGame.show && CardGame.show.step;
   CardGame.closeLayer();
+  /* 3.21.1 第一幀的時間可能比 performance.now() 早:光束要照演,不能出錯跳過 */
+  const pn = performance.now;
+  performance.now = () => pn.call(performance) + 60;
+  document.querySelectorAll('.cg-draw-btn')[0].click();
+  await wait(900);
+  out.earlyFrame = CardGame.show && CardGame.show.step;
+  performance.now = pn;
+  CardGame.closeLayer();
   const gc = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function () { return null; };
   document.querySelectorAll('.cg-draw-btn')[0].click();
@@ -171,6 +179,7 @@ const stuck = await frame().evaluate(async () => {
   return out;
 });
 ok('開包演出到一半點畫面:直接進揭曉', stuck.before !== 'reveal' && stuck.tapped === 'reveal', JSON.stringify(stuck));
+ok('第一幀時間比較早時,光束照樣演(不會直接跳到揭曉)', stuck.earlyFrame === 'beam', JSON.stringify(stuck));
 ok('畫布拿不到也不會卡住:直接揭曉、跳過動畫跳得出去', stuck.noCanvas === 'reveal' && stuck.skipNoCanvas, JSON.stringify(stuck));
 ok('光束停住(rAF 不跑)時,保險計時 6 秒內進揭曉', stuck.watchdog === 'reveal', JSON.stringify(stuck));
 
