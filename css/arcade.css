@@ -2293,6 +2293,7 @@ body.arc-open { overflow: hidden; }
   display: flex; flex-direction: column; gap: clamp(6px, calc(var(--tu) * 1.5), 14px);
   --rs: clamp(30px, calc(var(--tu) * 6.2), 54px);
   --st-pad: clamp(12px, calc(var(--tu) * 2.4), 24px);
+  --st-dot: clamp(12px, calc(var(--tu) * 2.4), 20px);
 }
 .arc-panel.arc-settle > * { flex-shrink: 0; }
 .arc-st-skip { position: absolute; top: 12px; right: 12px; z-index: 3; min-height: 44px; }
@@ -2317,22 +2318,22 @@ body.arc-open { overflow: hidden; }
 .arc-st-rail { position: absolute; left: 0; right: 0; top: 66%; height: clamp(4px, calc(var(--tu) * 0.8), 7px); border-radius: 4px; background: rgba(255, 255, 255, 0.14); }
 .arc-st-rail i { position: absolute; inset: 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--arc-accent), var(--arc-energy)); box-shadow: 0 0 12px rgba(127, 224, 240, 0.6); }
 .arc-st-node { position: absolute; top: 66%; transform: translate(-50%, -50%); display: grid; place-items: center; }
-.arc-st-dot { width: clamp(12px, calc(var(--tu) * 2.4), 20px); height: clamp(12px, calc(var(--tu) * 2.4), 20px); border-radius: 50%; background: #2a2340; border: 2px solid rgba(255, 255, 255, 0.35); transition: background var(--dur), box-shadow var(--dur); }
+.arc-st-dot { width: var(--st-dot); height: var(--st-dot); border-radius: 50%; background: #2a2340; border: 2px solid rgba(255, 255, 255, 0.35); transition: background var(--dur), box-shadow var(--dur); }
 .arc-st-node.is-lit .arc-st-dot { background: var(--arc-accent); border-color: #fff; box-shadow: 0 0 0 4px rgba(127, 224, 240, 0.25), 0 0 16px var(--arc-accent); }
 .arc-st-node.is-pop .arc-st-dot { animation: arc-st-pop 0.4s; }
 .arc-st-num { position: absolute; top: calc(100% + 4px); font-size: clamp(11px, calc(var(--tu) * 1.7), 13px); font-weight: 700; color: var(--arc-muted); }
 .arc-st-node.is-lit .arc-st-num { color: var(--arc-ink); }
 /* 最後一間:Boss 圖整張放在點的上面(不蓋住點);節點的框是圖的大小,數字要從點(中心)往下算,不然會掉到遺物上 */
-.arc-st-node.is-end .arc-st-num { top: calc(50% + 12px); }
+.arc-st-node.is-end .arc-st-num { top: calc(50% + var(--st-dot) / 2 + 4px); }
 .arc-st-node.is-home svg { width: clamp(24px, calc(var(--tu) * 4.4), 38px); height: auto; color: #fff; }
 .arc-st-tag { position: absolute; bottom: calc(100% + 3px); display: flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1.2; color: var(--arc-gold); white-space: nowrap; }
 .arc-st-tag svg { width: 14px; height: 14px; }
-.arc-st-node.is-end .arc-ico, .arc-st-elite { width: clamp(40px, calc(var(--tu) * 7.4), 66px); height: auto; transform: translateY(calc(-50% - 12px)); filter: grayscale(0.6) brightness(0.7) drop-shadow(0 3px 6px #000); transition: filter 0.3s, transform 0.3s; }
+.arc-st-node.is-end .arc-ico, .arc-st-elite { width: clamp(40px, calc(var(--tu) * 7.4), 66px); height: auto; transform: translateY(calc(-50% - var(--st-dot) / 2 - 4px)); filter: grayscale(0.6) brightness(0.7) drop-shadow(0 3px 6px #000); transition: filter 0.3s, transform 0.3s; }
 .arc-st-elite { display: grid; place-items: center; aspect-ratio: 1; color: #ff9cf0; }
 .arc-st-elite svg { width: 70%; height: 70%; }
 .arc-st-node.is-end .arc-st-dot { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .arc-st-node.is-end.is-lit .arc-ico, .arc-st-node.is-end.is-lit .arc-st-elite { filter: drop-shadow(0 0 12px rgba(255, 120, 200, 0.7)) drop-shadow(0 3px 6px #000); }
-.arc-st-node.is-end.is-beat .arc-ico, .arc-st-node.is-end.is-beat .arc-st-elite { filter: grayscale(1) brightness(0.55); transform: translateY(calc(-46% - 12px)) rotate(-12deg); }
+.arc-st-node.is-end.is-beat .arc-ico, .arc-st-node.is-end.is-beat .arc-st-elite { filter: grayscale(1) brightness(0.55); transform: translateY(calc(-46% - var(--st-dot) / 2 - 4px)) rotate(-12deg); }
 .arc-st-walker { position: absolute; top: 66%; z-index: 2; width: clamp(48px, calc(var(--tu) * 9), 88px); transform: translate(-50%, -100%); pointer-events: none; }
 .arc-st-walker img { display: block; width: 100%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7)); }
 .arc-st-walker.is-hop img { animation: arc-st-hop 0.28s ease-out; }
@@ -2381,6 +2382,7 @@ body.arc-open { overflow: hidden; }
   font-family: var(--font-display); font-weight: 900; font-size: clamp(38px, calc(var(--tu) * 7.2), 70px); line-height: 1; color: var(--gc);
   border: 4px solid currentColor; box-shadow: 0 0 30px var(--gglow), inset 0 0 20px var(--gglow);
   opacity: 0; transform: scale(2.4) rotate(-18deg);
+  margin-block: 8px;   /* 蓋章轉 -8 度,外框會變大一點,留位置不碰到下面的字 */
 }
 .arc-st-grade.g-S {
   --gc: var(--arc-gold);
