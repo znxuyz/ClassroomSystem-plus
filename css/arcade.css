@@ -2313,7 +2313,7 @@ body.arc-open { overflow: hidden; }
 .arc-st-route { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: 2px; }
 .arc-st-roomlbl { text-align: center; font-size: clamp(12px, calc(var(--tu) * 1.9), 14px); color: var(--arc-muted); }
 .arc-st-roomlbl b { font-family: var(--font-display); font-size: 1.5em; color: var(--arc-ink); margin: 0 3px; }
-.arc-st-track { position: relative; height: clamp(92px, calc(var(--tu) * 18), 160px); margin: 0 clamp(14px, calc(var(--tu) * 3), 34px); }
+.arc-st-track { position: relative; height: clamp(92px, calc(var(--tu) * 15), 132px); margin: 0 clamp(14px, calc(var(--tu) * 3), 34px); }
 .arc-st-rail { position: absolute; left: 0; right: 0; top: 66%; height: clamp(4px, calc(var(--tu) * 0.8), 7px); border-radius: 4px; background: rgba(255, 255, 255, 0.14); }
 .arc-st-rail i { position: absolute; inset: 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--arc-accent), var(--arc-energy)); box-shadow: 0 0 12px rgba(127, 224, 240, 0.6); }
 .arc-st-node { position: absolute; top: 66%; transform: translate(-50%, -50%); display: grid; place-items: center; }
@@ -2404,7 +2404,10 @@ body.arc-open { overflow: hidden; }
 .arc-st-parts { width: 100%; display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--arc-muted); }
 .arc-st-parts div { display: flex; justify-content: space-between; }
 .arc-st-parts b { color: var(--arc-ink); }
-.arc-st-chip { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--r-tile); background: rgba(255, 208, 96, 0.08); border: 1px solid rgba(255, 208, 96, 0.35); text-align: left; }
+/* Boss 時間、解鎖券、成就:放在數據牆下面排成一排(放在評價欄會把整個面板撐高) */
+.arc-st-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(8px, calc(var(--tu) * 1.6), 14px); transition: opacity var(--dur); }
+.arc-settle:not(.is-done) .arc-st-chips { opacity: 0; }
+.arc-st-chip { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--r-tile); background: rgba(255, 208, 96, 0.08); border: 1px solid rgba(255, 208, 96, 0.35); text-align: left; }
 .arc-st-chip > svg, .arc-st-chip > .arc-ico { flex: none; width: 28px; height: 28px; color: var(--arc-gold); object-fit: contain; }
 .arc-st-chip b { display: block; font-size: 14px; }
 .arc-st-chip small { display: block; font-size: 12px; color: var(--arc-muted); }
