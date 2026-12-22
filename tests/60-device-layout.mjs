@@ -1,0 +1,243 @@
+/* ============================================
+   載具畫面檢查(遊戲畫面規範第 11.1 節;3.18.1,使用者 12/22 要求)
+   ────────────────────────────────────────────
+   3.18.0 的結算畫面在 iPad Safari 橫拿(上面有分頁列和網址列,能用的高度只剩 680 左右)
+   跑版:遺物蓋到數據、「存檔點」疊到房間數字、按鈕被切掉。在老師的電腦上看不出來。
+   所以每一個遊戲畫面都要在下面這張「載具清單」的每一種尺寸各開一次,檢查:
+
+     1. 沒有水平捲軸(頁面寬度 ≤ 視窗寬度)
+     2. 「一定要按得到」的按鈕整顆在視窗裡,而且按下去的位置真的是那顆按鈕(沒被別的東西蓋住)
+     3. 列在 blocks 裡的各區塊彼此不重疊(祖先/子孫之間不算)
+     4. inside:某些東西一定要在某個框裡(例如遺物要在遺物區裡,不能掉到數據上)
+     5. fit:某些框要整個放得下、不用捲(視窗高度 ≥ minH 的載具才要求)
+
+   每一種尺寸、每一個畫面存一張截圖到 SHOTS_DIR(預設 tests/_shots/,沒進 git)。
+   GitHub Actions(.github/workflows/device-layout.yml)每次推上去都會跑這一套,
+   截圖推到 layout-shots 分支,有任何一項沒過就整個流程變紅。
+
+     node tests/60-device-layout.mjs            全部
+     node tests/60-device-layout.mjs ipad       只跑名字含 ipad 的尺寸
+
+   需要 playwright + chromium(和其他瀏覽器測試一樣)。遊戲的圖不在這個 repo,
+   測試的小伺服器遇到 assets/ 找不到的圖會去 CDN 拿(連不到就照退路顯示 emoji)。
+============================================ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { loadPlaywright, stubCloudSrc, fixtureSrc, report } from './lib.mjs';
+
+/* 載具清單:寬 × 高是「瀏覽器真的給網頁用的大小」,已經扣掉網址列、分頁列、狀態列 */
+export const DEVICES = [
+  { id: 'phone-portrait',     name: '手機直拿(iPhone Safari)',        w: 390,  h: 664,  touch: true },
+  { id: 'phone-small',        name: '小手機直拿(Android 360)',         w: 360,  h: 640,  touch: true },
+  { id: 'phone-landscape',    name: '手機橫拿(iPhone Safari)',        w: 844,  h: 340,  touch: true },
+  { id: 'ipad-landscape',     name: 'iPad 橫拿(Safari 分頁列+網址列)', w: 1180, h: 680,  touch: true },
+  { id: 'ipad-mini-landscape', name: 'iPad mini 橫拿(Safari)',        w: 1133, h: 606,  touch: true },
+  { id: 'ipad-portrait',      name: 'iPad 直拿(Safari 分頁列+網址列)', w: 820,  h: 1040, touch: true },
+  { id: 'laptop',             name: '筆電 / Chromebook(1366×768 扣掉瀏覽器)', w: 1366, h: 640 },
+  { id: 'laptop-small',       name: '小筆電(1280×720 扣掉瀏覽器)',     w: 1280, h: 600 },
+  { id: 'desktop',            name: '桌機(1920×1080 扣掉瀏覽器)',      w: 1920, h: 950 }
+];
+
+/* 每一個畫面:怎麼打開、根元素、要檢查什麼 */
+const SCREENS = [
+  { id: 'lobby', name: '地下城大廳', root: '.arc-home',
+    must: ['.arc-home-go', '.arc-home-rail-btn', '.arc-home-dock-btn'],
+    blocks: ['.arc-home-head', '.arc-home-go', '.arc-home-dock-btn', '.arc-home-rail-btn'] },
+  { id: 'fight', name: '戰鬥', root: '#arcRoot',
+    must: ['.arc-hud-tr .arc-icon-btn'],
+    blocks: ['.arc-hud-tl', '.arc-hud-tr', '.arc-minimap', '.arc-hand-wrap', '.arc-joy'] },
+  { id: 'relic', name: '選遺物', root: '#arcModal',
+    must: ['#arcModal .arc-choice'],
+    blocks: ['#arcModal .arc-choice'] },
+  { id: 'pause', name: '暫停', root: '#arcModal',
+    must: ['#arcModal .arc-btn'],
+    blocks: ['#arcModal .arc-btn'],
+    fit: [{ sel: '#arcModal .arc-panel', minH: 360 }] },
+  { id: 'settle', name: '結算', root: '#arcModal',
+    must: ['.arc-st-foot .arc-btn'],
+    blocks: ['.arc-st-head', '.arc-st-roomlbl', '.arc-st-track', '.arc-st-under', '.arc-st-cols', '.arc-st-stat', '.arc-st-bar', '.arc-st-grade', '.arc-st-gl', '.arc-st-parts', '.arc-st-chip'],
+    inside: [['.arc-st-relic', '.arc-st-under'], ['.arc-st-tag', '.arc-st-track'], ['.arc-st-stat span', '.arc-st-stat']],
+    fit: [{ sel: '.arc-panel.arc-settle', minH: 600 }] }
+];
+
+/* ---------- 在頁面裡跑的檢查 ---------- */
+const checkSrc = `
+window.__layoutCheck = function (cfg) {
+  const W = innerWidth, H = innerHeight, out = [];
+  const vis = el => {
+    if (!el || !el.getClientRects().length) return false;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  };
+  const all = sel => [...document.querySelectorAll(sel)].filter(vis);
+  const name = el => (el.id ? '#' + el.id : '') + '.' + [...el.classList].slice(0, 2).join('.') +
+    (el.textContent ? '「' + el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12) + '」' : '');
+  const R = el => el.getBoundingClientRect();
+  if (document.documentElement.scrollWidth > W + 1) out.push('有水平捲軸:頁面寬 ' + document.documentElement.scrollWidth + ' > 視窗 ' + W);
+  /* 2. 一定要按得到的按鈕 */
+  (cfg.must || []).forEach(sel => {
+    const els = all(sel);
+    if (!els.length) out.push('找不到 ' + sel);
+    els.forEach(el => {
+      const r = R(el);
+      if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1)
+        out.push('按鈕超出視窗:' + name(el) + ' (' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(',') + ')');
+      else {
+        const x = Math.min(W - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(H - 1, Math.max(0, r.top + r.height / 2));
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || !(hit === el || el.contains(hit))) out.push('按鈕被蓋住:' + name(el) + ' 上面是 ' + (hit ? name(hit) : '空'));
+      }
+    });
+  });
+  /* 3. 區塊互不重疊 */
+  const items = [];
+  (cfg.blocks || []).forEach((sel, gi) => all(sel).forEach(el => items.push({ el, gi })));
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const a = items[i].el, b = items[j].el;
+    if (a.contains(b) || b.contains(a)) continue;
+    const p = R(a), q = R(b);
+    const ix = Math.min(p.right, q.right) - Math.max(p.left, q.left), iy = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+    if (ix > 2 && iy > 2) out.push('重疊:' + name(a) + ' 和 ' + name(b) + '(' + Math.round(ix) + '×' + Math.round(iy) + ')');
+  }
+  /* 4. 一定要在框裡 */
+  (cfg.inside || []).forEach(([sel, boxSel]) => all(sel).forEach(el => {
+    const box = el.closest(boxSel) || document.querySelector(boxSel);
+    if (!box) return;
+    const r = R(el), b = R(box);
+    if (r.left < b.left - 2 || r.right > b.right + 2 || r.top < b.top - 2 || r.bottom > b.bottom + 2)
+      out.push('跑出框外:' + name(el) + ' 不在 ' + boxSel + ' 裡');
+  }));
+  /* 5. 放得下、不用捲 */
+  (cfg.fit || []).forEach(f => {
+    if (H < f.minH) return;
+    all(f.sel).forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 2) out.push('放不下要捲動:' + f.sel + '(內容 ' + el.scrollHeight + ' > ' + el.clientHeight + ')');
+      const r = R(el);
+      if (r.bottom > H + 1 || r.right > W + 1) out.push('超出視窗:' + f.sel);
+    });
+  });
+  return out;
+};`;
+
+/* ---------- 小伺服器:repo 的檔案;assets/ 沒有的圖去 CDN 拿 ---------- */
+async function serve() {
+  const { createServer } = await import('node:http');
+  const { readFile } = await import('node:fs/promises');
+  const { extname, join, normalize } = await import('node:path');
+  const root = new URL('..', import.meta.url).pathname;
+  const CDN = 'https://guardian-art.znxuyz103111.workers.dev/';
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+                  '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json' };
+  const cache = new Map();
+  const srv = createServer(async (req, res) => {
+    const path = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^(\.\.[\/\\])+/, '');
+    const type = types[extname(path)] || 'application/octet-stream';
+    try {
+      const body = await readFile(join(root, path === '/' ? 'index.html' : path));
+      res.writeHead(200, { 'content-type': type }); res.end(body); return;
+    } catch (e) { /* 往下 */ }
+    if (path.startsWith('/assets/') && /\.(webp|png|jpg)$/.test(path)) {
+      try {
+        let body = cache.get(path);
+        if (!body) {
+          const r = await fetch(CDN + path.slice('/assets/'.length), { signal: AbortSignal.timeout(6000) });
+          if (!r.ok) throw new Error(r.status);
+          body = Buffer.from(await r.arrayBuffer()); cache.set(path, body);
+        }
+        res.writeHead(200, { 'content-type': type }); res.end(body); return;
+      } catch (e) { /* 連不到就 404,畫面照退路 */ }
+    }
+    res.writeHead(404); res.end();
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  return srv;
+}
+
+/* ---------- 打開各個畫面 ---------- */
+async function boot(page, base) {
+  await page.goto(base + '/index.html#preview');
+  await page.waitForFunction(() => typeof StudentPreviewFrame !== 'undefined' && typeof serializeState === 'function');
+  await page.evaluate(stubCloudSrc + fixtureSrc + checkSrc);
+  await page.evaluate(async () => {
+    window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
+    state.arcade = { enabled: true, price: 0, prices: {}, off: {} };
+    StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'arcade' });
+    await ArcLobby.load();
+    const m = ArcMeta.data;
+    m.schools = ['rune', 'tarot']; m.seenIntro = true; m.seenControls = true;
+    m.tower.floor = 21; m.cleared = 20;
+    ArcMeta.save = () => {};
+    StudentApp.arcadeGame = 'dungeon';
+    StudentApp.render();
+  });
+  await page.waitForTimeout(1500);
+}
+
+const OPEN = {
+  lobby: async () => {},
+  fight: async page => {
+    await page.evaluate(async () => { await ArcLobby.launch(); });
+    await page.waitForTimeout(2500);
+    await page.evaluate(() => { ArcGame.paused = true; });
+  },
+  relic: async page => {
+    await page.evaluate(() => { ArcUI.relicChoice(ArcGame.relicOffer(3), () => {}); });
+    await page.waitForTimeout(500);
+  },
+  pause: async page => {
+    await page.evaluate(() => { ArcUI.closeModal(); ArcUI.pauseMenu(); });
+    await page.waitForTimeout(500);
+  },
+  settle: async page => {
+    /* 照 iPad 回報那一層的樣子:十間都有遺物、第 5 間兩件、Boss 層、數字很大、最高一擊的名字很長 */
+    await page.evaluate(() => {
+      ArcUI.closeModal();
+      const G = ArcGame, rel = ARC_RELICS.filter(d => !d.up).slice(0, 12);
+      const run = Object.assign(G.blankRun(20, 'astro'), { cleared: true, wavesDone: 10, ults: 45, cleanWaves: 2, secs: 42194 });
+      run.st = Object.assign(ArcRunStats.blank(), { mob: 199, elite: 22, boss: 96, dmg: 40811, taken: 488, heal: 0, shield: 1404,
+        casts: 228, cards: 374, combos: 101, best: 263, bestKey: 'u:aSunReturn', gold: 413, play: 1394 });
+      run.st.picks = [1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10].map((room, i) => ({ id: rel[i].id, lv: 0, room }));
+      ArcSettle.show(run, { dust: 218, relicDust: 94, got: [], ticket: true });
+      ArcSettle.skip();
+    });
+    await page.waitForTimeout(1200);
+  }
+};
+
+/* ---------- 跑 ---------- */
+const only = process.argv[2] || '';
+const shots = process.env.SHOTS_DIR || new URL('./_shots/', import.meta.url).pathname;
+mkdirSync(shots, { recursive: true });
+const chromium = await loadPlaywright();
+const srv = await serve();
+const base = `http://127.0.0.1:${srv.address().port}`;
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const lines = [], errors = [], summary = [];
+for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
+  const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, hasTouch: !!dev.touch, isMobile: !!dev.touch && dev.w < 900, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${dev.id}: ${e.message}`); });
+  try {
+    await boot(page, base);
+    for (const sc of SCREENS) {
+      try {
+        await OPEN[sc.id](page);
+        const bad = await page.evaluate(cfg => window.__layoutCheck(cfg), sc);
+        await page.screenshot({ path: `${shots}/${dev.id}--${sc.id}.png` });
+        lines.push(`${bad.length ? '✗' : '✓'} ${dev.name} ${dev.w}×${dev.h} · ${sc.name}${bad.length ? ' — ' + bad.slice(0, 6).join(';') + (bad.length > 6 ? `…(共 ${bad.length} 項)` : '') : ''}`);
+        summary.push({ device: dev.id, w: dev.w, h: dev.h, screen: sc.id, ok: !bad.length, problems: bad });
+      } catch (e) {
+        lines.push(`✗ ${dev.name} · ${sc.name} — 打不開:${e.message.split('\n')[0]}`);
+        summary.push({ device: dev.id, screen: sc.id, ok: false, problems: ['打不開:' + e.message.split('\n')[0]] });
+      }
+    }
+  } catch (e) {
+    lines.push(`✗ ${dev.name} — 進不了遊戲:${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+}
+writeFileSync(`${shots}/summary.json`, JSON.stringify(summary, null, 1));
+await browser.close();
+srv.close();
+process.exit(report('載具畫面檢查(遊戲畫面規範 11.1)', lines, errors) ? 0 : 1);

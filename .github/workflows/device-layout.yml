@@ -1,0 +1,57 @@
+# 載具畫面檢查(遊戲畫面規範 11.1)
+# ──────────────────────────────────────────────
+# 每次推上去,用手機直/橫、iPad 橫/直(含 Safari 網址列與分頁列)、筆電、桌機的大小
+# 把地下城的大廳、戰鬥、選遺物、暫停、結算各開一次(tests/60-device-layout.mjs):
+# 有水平捲軸、按鈕超出視窗或被蓋住、區塊重疊、該放得下的框要捲動,這個流程就會變紅並寄信。
+# 截圖推到 layout-shots 分支(每次蓋掉,不留歷史),在 GitHub 上點開就看得到。
+#
+# 注意:網站是 GitHub Pages 直接從 main 發布的,這個檢查擋不住已經推上去的版本 ——
+# 所以上線前要先在自己的電腦跑 node tests/60-device-layout.mjs(或推到分支等它變綠再合併)。
+
+name: 載具畫面檢查
+
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'tests/60-device-layout.mjs'
+      - 'tests/lib.mjs'
+      - '.github/workflows/device-layout.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: device-layout-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝 playwright 與 chromium
+        run: |
+          npm i --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: 各尺寸開一次
+        run: node tests/60-device-layout.mjs
+        env:
+          SHOTS_DIR: ${{ github.workspace }}/shots
+      - name: 截圖推到 layout-shots 分支
+        if: always()
+        run: |
+          cd shots || exit 0
+          printf '# 載具畫面截圖\n\n來源 %s(%s)\n\n每張的檢查結果在 summary.json。\n' "${GITHUB_SHA}" "${GITHUB_REF_NAME}" > README.md
+          git init -q
+          git checkout -q -b layout-shots
+          git add -A
+          git -c user.name="layout-check" -c user.email="actions@github.com" commit -qm "截圖 ${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" layout-shots
