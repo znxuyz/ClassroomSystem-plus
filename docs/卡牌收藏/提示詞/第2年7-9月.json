@@ -1,0 +1,902 @@
+[
+ {
+  "code": "Y2-07",
+  "month": "第 2 年 7 月",
+  "name": "極限運動",
+  "style": "帥氣運動",
+  "model": "Niji 8",
+  "dual": "成長",
+  "hiddenNote": "樹懶在樹上慢吞吞，下了水卻很會游泳，還可以閉氣四十分鐘。最慢的動物，可能藏著最厲害的本事。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y2-07-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "滑板鬥牛犬",
+    "zh": "踩著滑板衝下坡",
+    "prompt": "a bulldog riding a plain skateboard down a sloped street, ears flapping in the wind, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y2-07-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "跑酷山羊",
+    "zh": "在屋頂之間跳躍",
+    "prompt": "a goat leaping between rooftops in mid-air, hooves tucked, the street far below, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y2-07-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "衝浪水獺",
+    "zh": "踩著小衝浪板",
+    "prompt": "an otter riding a small surfboard on a curling wave, paws spread for balance, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y2-07-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "單車小鼠",
+    "zh": "騎小單車跳過路緣",
+    "prompt": "a mouse riding a tiny bmx bike and hopping over a curb, dust kicking up, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y2-07-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "攀岩壁虎",
+    "zh": "貼在垂直的岩壁上",
+    "prompt": "a gecko clinging to a sheer cliff face high above the sea, looking up at the next hold, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y2-07-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "跳水鸕鶿",
+    "zh": "從高處俯衝入水",
+    "prompt": "a cormorant plunging headfirst into clear water, a crown of splash around it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y2-07-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "籃框浣熊",
+    "zh": "掛在籃框上",
+    "prompt": "a raccoon hanging from a basketball hoop rim with one paw, the ball dropping through the net below, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y2-07-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "盤球小狗",
+    "zh": "帶著足球往前衝",
+    "prompt": "a small terrier dribbling a soccer ball across a grassy field, tongue out with joy, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y2-07-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雪板狐狸",
+    "zh": "在粉雪裡滑下山",
+    "prompt": "a red fox snowboarding down a slope of fresh powder snow, a spray of snow behind it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y2-07-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "滑翔鼯鼠",
+    "zh": "張開皮膜飛過山谷",
+    "prompt": "a flying squirrel gliding over a deep valley with its skin flaps spread wide, wind in its fur, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y2-07-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "沙丘滑板蜥",
+    "zh": "從沙丘上滑下來",
+    "prompt": "a lizard sandboarding down a tall golden dune, sand streaming off the board, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y2-07-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "彈跳袋鼠",
+    "zh": "在彈跳床上翻跟斗",
+    "prompt": "a kangaroo doing a backflip high above a trampoline, a clear blue sky behind, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y2-07-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "滑板公園",
+    "zh": "夕陽下的碗池",
+    "prompt": "dogs and raccoons skating around a concrete skatepark bowl at sunset, one carving the rim, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y2-07-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "划向大浪",
+    "zh": "水獺們一起划出去",
+    "prompt": "a group of otters paddling their surfboards out toward big rolling waves in the early morning light, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y2-07-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "攀岩接力",
+    "zh": "壁虎和山羊爬上懸崖",
+    "prompt": "geckos and mountain goats climbing side by side up a steep sunlit cliff, ropes hanging between them, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y2-07-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "越野單車",
+    "zh": "狐狸騎車衝下林道",
+    "prompt": "a fox riding a mountain bike down a dusty forest trail, leaves flying off the tires, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y2-07-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "街頭籃球",
+    "zh": "浣熊夜裡在球場比賽",
+    "prompt": "raccoons playing basketball on a fenced city court at night under bright floodlights, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y2-07-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "雪地飛躍",
+    "zh": "狐狸從跳台上飛起來",
+    "prompt": "a snowboarding fox flying high off a snow jump with mountain peaks behind it, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y2-07-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "激流泛舟",
+    "zh": "河狸坐著橡皮艇衝下急流",
+    "prompt": "a team of beavers in an inflatable raft crashing through white water rapids, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y2-07-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "懸崖滑翔",
+    "zh": "一群鼯鼠跳下懸崖",
+    "prompt": "a group of flying squirrels leaping off a cliff edge one after another and gliding over a misty valley, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y2-07-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "高台跳水",
+    "zh": "青蛙從岩石上跳進潟湖",
+    "prompt": "frogs diving from a tall rock into a turquoise lagoon, splashes rising below, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y2-07-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "極速叉角羚",
+    "zh": "跑得比風還快",
+    "prompt": "a pronghorn sprinting across the open prairie at incredible speed, streaks of light trailing behind it, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y2-07-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "巨浪海獅",
+    "zh": "在巨浪的管浪裡衝浪",
+    "prompt": "a sea lion surfing inside the hollow barrel of a giant glassy wave, sunlight shining through the water, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y2-07-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "峽谷飛越狼",
+    "zh": "踩著雪板飛過峽谷",
+    "prompt": "a wolf on a snowboard soaring across a deep icy canyon, snow streaming off its tail, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y2-07-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "峽谷滑翔王",
+    "zh": "在峽谷之間高速滑翔",
+    "prompt": "a giant flying squirrel gliding at high speed between towering canyon walls, wind roaring past, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y2-07-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "灌籃袋鼠",
+    "zh": "高高跳起來灌籃",
+    "prompt": "a kangaroo leaping impossibly high to slam a basketball through the hoop, the backboard shaking, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y2-07-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "決賽一跳",
+    "zh": "從超大的滑板跳台飛出去",
+    "prompt": "a bulldog standing on its skateboard at the top of a giant ramp, a crowd of animals watching from below, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same ramp, same camera angle, same framing, the bulldog flying high above the ramp in a huge trick, the animal crowd cheering wildly, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y2-07-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "巨浪之日",
+    "zh": "划進最大的那一道浪",
+    "prompt": "a sea lion paddling toward a towering wave on a bright windy day, spray blowing off the crest, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same ocean, same camera angle, same framing, the sea lion riding deep inside the giant wave's barrel, spray exploding out behind it, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y2-07-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "雪山速降",
+    "zh": "大家同時衝下雪山",
+    "prompt": "a fox, a wolf and a goat standing on a snowy summit with their boards, clouds below, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same summit slope, same camera angle, same framing, all three racing down the mountain at full speed in huge clouds of powder snow, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y2-07-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "冠軍獵豹",
+    "zh": "小時候：學跑步一直跌倒的小獵豹｜長大：全速衝刺的冠軍",
+    "prompt": "a clumsy cheetah cub tumbling over in tall golden grass while learning to run, a small cloud of dust around it, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same cheetah grown into a powerful champion, same framing, sprinting at full speed across the sunset savanna, a blazing trail of light and dust streaming behind it, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y2-07-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "樹懶",
+    "zh": "最慢的動物，其實很會游泳",
+    "prompt": "a sloth hanging slowly from a branch over a calm jungle river, eyes half closed, a leaf in its mouth, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same jungle river, same framing, the sloth revealed in its true form as a radiant golden river spirit, swimming swiftly through the water in a streak of light, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, high-energy action sports illustration, original design, anatomy based on real animals, real animal bodies with no clothing, dynamic motion blur, dramatic camera angles, clean confident lineart, rich painterly shading, palette of electric lime, hot orange, deep teal and concrete grey, bright sunlight with lens flare, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y2-08",
+  "month": "第 2 年 8 月",
+  "name": "霓虹夜市",
+  "style": "Q 版夜市",
+  "model": "Niji 8",
+  "dual": "晝夜",
+  "hiddenNote": "台灣很多夜市是從廟口開始的：來拜拜的人多了，賣吃的小攤就一攤一攤聚過來。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y2-08-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "珍珠熊",
+    "zh": "身上的斑點是珍珠",
+    "prompt": "a little black bear whose fur is dotted with chewy tapioca pearls like spots, sipping milk tea from a plain glass, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "002",
+    "code": "Y2-08-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "小籠包貓",
+    "zh": "捲起來像一顆小籠包",
+    "prompt": "a round white cat curled up asleep in a bamboo steamer, the fur on top folded like the pleats of a soup dumpling, steam rising, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "003",
+    "code": "Y2-08-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "地瓜球河豚",
+    "zh": "鼓起來像一顆地瓜球",
+    "prompt": "a round golden-brown pufferfish puffed up like a fried sweet potato ball, a sprinkle of sesame on its back, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "004",
+    "code": "Y2-08-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "糖葫蘆毛毛蟲",
+    "zh": "身體是一串糖葫蘆",
+    "prompt": "a caterpillar whose round body segments are shiny candied hawthorn berries on a bamboo stick, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "005",
+    "code": "Y2-08-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "車輪餅烏龜",
+    "zh": "殼是一顆車輪餅",
+    "prompt": "a turtle whose shell is a round golden wheel cake, sweet red bean filling peeking out of the edge, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "006",
+    "code": "Y2-08-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "剉冰企鵝",
+    "zh": "坐在一座剉冰山上",
+    "prompt": "a penguin sitting happily on top of a mountain of shaved ice piled with mango and condensed milk, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "007",
+    "code": "Y2-08-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "豆花兔",
+    "zh": "泡在一碗豆花裡",
+    "prompt": "a rabbit relaxing in a bowl of soft tofu pudding with peanuts and syrup, ears poking out, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "008",
+    "code": "Y2-08-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "烤香腸臘腸狗",
+    "zh": "長長的身體像一根烤香腸",
+    "prompt": "a dachshund whose long glossy body looks like a grilled sausage, lying on a little grill with sizzle smoke, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "009",
+    "code": "Y2-08-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "臭豆腐刺蝟",
+    "zh": "背上像炸得酥酥的豆腐",
+    "prompt": "a hedgehog whose back looks like crispy fried tofu cubes topped with pickled cabbage, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "010",
+    "code": "Y2-08-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "胡椒餅犰狳",
+    "zh": "捲起來像剛出爐的胡椒餅",
+    "prompt": "an armadillo curled up like a crispy sesame pepper bun fresh from a clay oven, steam curling up, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "011",
+    "code": "Y2-08-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蚵仔煎蟹",
+    "zh": "殼上鋪著蚵仔煎",
+    "prompt": "a crab whose shell is topped with a glossy oyster omelette and pink sweet sauce, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "012",
+    "code": "Y2-08-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "刈包倉鼠",
+    "zh": "把刈包當棉被",
+    "prompt": "a hamster tucked inside a soft steamed gua bao bun like a blanket, peanut powder sprinkled on top, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "013",
+    "code": "Y2-08-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "撈金魚",
+    "zh": "小貓盯著水裡的金魚",
+    "prompt": "kittens crouched around a shallow goldfish scooping tub, holding paper scoops and staring intently, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "014",
+    "code": "Y2-08-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "套圈圈",
+    "zh": "浣熊瞄準獎品丟圈圈",
+    "prompt": "a raccoon carefully tossing a ring at a row of small wooden toys in a ring toss game stall, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "015",
+    "code": "Y2-08-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "彈珠檯",
+    "zh": "老鼠們圍著老彈珠檯",
+    "prompt": "mice gathered around an old wooden pinball board game, one pulling the plunger, marbles bouncing, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "016",
+    "code": "Y2-08-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "烤玉米攤",
+    "zh": "松鼠在烤玉米",
+    "prompt": "squirrels grilling ears of corn brushed with sauce over glowing charcoal, smoke drifting into the lights, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "017",
+    "code": "Y2-08-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "排隊的攤子",
+    "zh": "大家排成長長一列",
+    "prompt": "a long line of animals waiting in front of a busy steaming food stall under strings of glowing bulbs, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "018",
+    "code": "Y2-08-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "夜市巷子",
+    "zh": "小動物擠滿霓虹巷子",
+    "prompt": "a crowd of small animals walking through a narrow night market alley glowing with neon and lanterns, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "019",
+    "code": "Y2-08-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "射氣球",
+    "zh": "狐狸射中最後一顆氣球",
+    "prompt": "a fox popping the last balloon on a balloon dart game wall, colorful balloon pieces flying, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "020",
+    "code": "Y2-08-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "吃到撐",
+    "zh": "浣熊躺在空盤子旁邊",
+    "prompt": "a very full raccoon lying on its back beside a pile of empty plates and skewers, patting its round belly, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "021",
+    "code": "Y2-08-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "收攤之後",
+    "zh": "貓睡在疊起來的椅子上",
+    "prompt": "a cat sleeping on a stack of folded plastic stools after the night market closes, one last lantern still glowing, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "022",
+    "code": "Y2-08-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "鹽酥雞龍",
+    "zh": "鱗片是炸得酥脆的鹽酥雞",
+    "prompt": "a dragon whose scales are crispy golden popcorn chicken pieces with fried basil leaves, flying over the market lights, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "023",
+    "code": "Y2-08-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "霓虹錦鯉",
+    "zh": "在夜市上空游",
+    "prompt": "a koi glowing with neon pink and teal light swimming through the air above the crowded night market, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "024",
+    "code": "Y2-08-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "糖衣鳳凰",
+    "zh": "羽毛像一層亮晶晶的糖衣",
+    "prompt": "a phoenix whose feathers are shining glassy sugar coating like candied fruit, glittering under the lanterns, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "025",
+    "code": "Y2-08-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "燈籠獅",
+    "zh": "鬃毛是一圈發光的燈籠",
+    "prompt": "a lion whose mane is a ring of glowing red paper lanterns, standing proudly at the market entrance, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "026",
+    "code": "Y2-08-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "珍珠巨鯨",
+    "zh": "身體是一大杯珍珠奶茶",
+    "prompt": "a giant whale made of creamy milk tea with tapioca pearls floating inside, swimming above the market, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag"
+   },
+   {
+    "no": "027",
+    "code": "Y2-08-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "夜市開張",
+    "zh": "天一黑，所有攤子一起亮",
+    "prompt": "an empty street at dusk with all the food stalls still closed and dark, a few animals waiting, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "promptB": "the same street, same camera angle, same framing, every stall lighting up at once with neon and lanterns, steam rising, crowds of animals pouring in, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y2-08-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "大胃王比賽",
+    "zh": "一聲開始，大家開吃",
+    "prompt": "a row of animals seated at a long table piled with night market food, waiting for the signal, napkins ready, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "promptB": "the same table, same camera angle, same framing, the eating contest in full chaos, food flying, the animals gobbling as fast as they can, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y2-08-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "撈金魚大成功",
+    "zh": "紙網破掉的那一刻",
+    "prompt": "a kitten holding a paper scoop just above the water of a goldfish tub, a big goldfish right under it, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "promptB": "the same goldfish tub, same camera angle, same framing, the paper scoop tearing as the goldfish leaps out, water splashing everywhere and the kitten falling backward, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y2-08-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "夜市巨龍",
+    "zh": "白天：背著收起來的攤子睡覺｜夜晚：背上的攤子全部亮起來",
+    "prompt": "a colossal sleepy dragon lying along a quiet empty street in bright daylight, closed food stalls with rolled-down shutters on its back, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "promptB": "the same colossal dragon at night, same pose and framing, every stall on its back lit up with neon and lanterns, steam rising, glowing lights running along its spine, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y2-08-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "廟口老貓",
+    "zh": "在第一攤旁邊睡覺的老貓",
+    "prompt": "an old cat sleeping on the stone steps in front of a temple beside a single small lantern-lit food stall at dusk, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "promptB": "the same temple steps, same framing, the old cat revealed in its true form as a radiant golden guardian cat, a trail of glowing lanterns lighting up along the street behind it, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, cozy neon night market illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy food shading, warm steam and glowing string lights, palette of neon pink, warm lantern orange, teal and deep night purple, lively festive atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, signboard, menu, price tag",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y2-09",
+  "month": "第 2 年 9 月",
+  "name": "古代遺跡守衛",
+  "style": "帥氣遺跡",
+  "model": "Niji 8",
+  "dual": "覺醒",
+  "hiddenNote": "古代宮殿的屋脊上常常蹲著一排小獸，叫做「脊獸」。聽說牠們是用來守護房子、擋住火災的。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y2-09-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "石獅仔",
+    "zh": "台階上長青苔的小石獅",
+    "prompt": "a small carved stone lion cub sitting on a ruined temple step, moss growing in its curly mane, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "002",
+    "code": "Y2-09-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "寶箱蟹",
+    "zh": "住在舊寶箱裡的螃蟹",
+    "prompt": "a crab living inside an old bronze treasure chest, peeking out from under the lid with its claws, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "003",
+    "code": "Y2-09-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "石柱蜥",
+    "zh": "趴在古老的石柱上",
+    "prompt": "a lizard basking on top of a broken ancient pillar in a beam of sunlight, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "004",
+    "code": "Y2-09-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "機關甲蟲",
+    "zh": "殼是青銅齒輪",
+    "prompt": "a beetle whose shell is made of interlocking bronze gears, clicking along a stone floor, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "005",
+    "code": "Y2-09-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "苔蘚石龜",
+    "zh": "石頭刻成的小烏龜",
+    "prompt": "a small carved stone tortoise covered in soft moss, with a tiny fern growing from its back, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "006",
+    "code": "Y2-09-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "火把蛾",
+    "zh": "繞著走廊的火把飛",
+    "prompt": "a moth fluttering around a burning torch in a dark ancient corridor, sparks drifting, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "007",
+    "code": "Y2-09-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "陶馬",
+    "zh": "裂縫裡透出光的小陶馬",
+    "prompt": "a small terracotta horse figure with fine cracks glowing with warm light, standing on a dusty shelf, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "008",
+    "code": "Y2-09-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "銅鏡貓",
+    "zh": "盯著古老的銅鏡",
+    "prompt": "a cat staring at an ancient round bronze mirror, its reflection faintly glowing, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "009",
+    "code": "Y2-09-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "石雕蝙蝠",
+    "zh": "停在斷掉的拱門上",
+    "prompt": "a bat carved from grey stone perched on top of a broken arch, its stone wings folded, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "010",
+    "code": "Y2-09-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "青銅小蛇",
+    "zh": "盤在祭台上的青銅蛇",
+    "prompt": "a small snake made of oxidized teal bronze coiled on an old stone altar, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "011",
+    "code": "Y2-09-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "沙漠蠍",
+    "zh": "在半埋的遺跡上",
+    "prompt": "a scorpion crawling over a half-buried ruin in the desert sand at sunset, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "012",
+    "code": "Y2-09-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "壁畫壁虎",
+    "zh": "爬過褪色的動物壁畫",
+    "prompt": "a gecko crawling across a faded ancient mural painted with animal figures, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "013",
+    "code": "Y2-09-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "陷阱走廊",
+    "zh": "狐狸小心跨過機關石板",
+    "prompt": "a fox tiptoeing down a dim stone corridor, carefully stepping between pressure plates, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "014",
+    "code": "Y2-09-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "隱藏的門",
+    "zh": "浣熊推開石門",
+    "prompt": "raccoons pushing open a heavy hidden stone door, golden light spilling out through the gap, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "015",
+    "code": "Y2-09-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "叢林神殿",
+    "zh": "猴子和鳥在長滿藤蔓的台階上",
+    "prompt": "monkeys and parrots on the overgrown steps of a jungle temple, roots wrapping the stones, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "016",
+    "code": "Y2-09-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "沙漠遺跡",
+    "zh": "駱駝在半埋的石像旁休息",
+    "prompt": "a camel resting beside a giant half-buried stone animal statue in the desert at sunset, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "017",
+    "code": "Y2-09-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "海底神殿",
+    "zh": "海龜游過沉在海底的神殿",
+    "prompt": "sea turtles swimming through the columns of a sunken temple, light rippling down through the water, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "018",
+    "code": "Y2-09-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "石頭星盤",
+    "zh": "貓頭鷹站在古老的星盤上",
+    "prompt": "an owl perched on a huge ancient stone star dial under the night sky, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "019",
+    "code": "Y2-09-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "石牆迷宮",
+    "zh": "老鼠在迷宮裡找路",
+    "prompt": "mice exploring a maze of crumbling stone walls covered in vines, one standing on a wall to look around, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "020",
+    "code": "Y2-09-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "寶藏室",
+    "zh": "浣熊發現一整間寶藏",
+    "prompt": "raccoons gazing in amazement at a treasure room full of glittering gold and jewels, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "021",
+    "code": "Y2-09-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "古橋",
+    "zh": "山羊走過峽谷上的古橋",
+    "prompt": "mountain goats crossing an old stone and rope bridge over a deep misty gorge, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "022",
+    "code": "Y2-09-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "石獅守衛",
+    "zh": "眼睛亮起來的大石獅",
+    "prompt": "a large carved stone guardian lion awakening at a temple gate, its eyes glowing gold and dust falling from its mane, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "023",
+    "code": "Y2-09-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "青銅巨龜",
+    "zh": "背著一塊空白石碑",
+    "prompt": "a giant bronze tortoise carrying a tall blank stone tablet on its back, green patina and glowing seams, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "024",
+    "code": "Y2-09-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "陶俑戰馬",
+    "zh": "從土裡掙脫出來",
+    "prompt": "a full-size terracotta warhorse breaking free from the earth, clay shards flying and light pouring from its cracks, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "025",
+    "code": "Y2-09-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "神殿美洲豹",
+    "zh": "石雕美洲豹活過來",
+    "prompt": "a stone jaguar statue coming to life on a jungle temple, moss falling from its back as it leaps, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "026",
+    "code": "Y2-09-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "黃金聖甲蟲",
+    "zh": "推著一顆發光的太陽",
+    "prompt": "a giant golden scarab beetle rolling a glowing sun-like orb across a desert temple floor, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs"
+   },
+   {
+    "no": "027",
+    "code": "Y2-09-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "機關啟動",
+    "zh": "踩到石板的那一刻",
+    "prompt": "a fox stepping onto a stone pressure plate in a quiet circular chamber lined with animal statues, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "promptB": "the same chamber, same camera angle, same framing, the whole room rotating with grinding stone, every statue's eyes lighting up gold, dust pouring from the ceiling, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y2-09-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "守衛甦醒",
+    "zh": "石像一起走下台座",
+    "prompt": "a courtyard of weathered animal statues standing on pedestals under the moonlight, overgrown with vines, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "promptB": "the same courtyard, same camera angle, same framing, the statues stepping down from their pedestals together, stone cracking and glowing as they come to life, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y2-09-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "寶藏之門",
+    "zh": "巨門緩緩打開",
+    "prompt": "two raccoon explorers standing before a giant sealed stone door carved with animal shapes, holding a torch, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "promptB": "the same door, same camera angle, same framing, the great door swinging open with a blast of golden light and wind, the raccoons shielding their eyes, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y2-09-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "青銅神鷹",
+    "zh": "平時：神殿頂上生鏽的鷹像｜覺醒：展開金光翅膀",
+    "prompt": "a colossal oxidized bronze eagle statue perched on top of an ancient temple, wings folded, covered in vines and rust, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "promptB": "the same colossal eagle fully awakened, same pose and framing, the patina cracking away to reveal blazing gold beneath, huge wings spreading wide, light bursting across the ruins, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y2-09-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "脊獸",
+    "zh": "蹲在屋脊上守護房子的小獸",
+    "prompt": "a small glazed ceramic beast sitting at the end of a row on the curved ridge of an old palace roof, at dawn, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "promptB": "the same palace roof, same framing, the little ridge beast revealed in its true form as a radiant golden guardian, a shimmering protective glow spreading over the whole palace, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, ancient ruins adventure illustration, original design, anatomy based on real animals, weathered carved stone and bronze, moss and vines, clean confident lineart, rich painterly shading, dramatic shafts of light through dust, palette of sandstone ochre, moss green, oxidized bronze teal and torch gold, mysterious epic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, inscription, hieroglyphs, glyphs",
+    "dualKind": "真身"
+   }
+  ]
+ }
+]
