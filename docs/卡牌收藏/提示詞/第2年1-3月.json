@@ -1,0 +1,902 @@
+[
+ {
+  "code": "Y2-01",
+  "month": "第 2 年 1 月",
+  "name": "蛋蛋孵化所",
+  "style": "Q 版孵化",
+  "model": "Niji 8",
+  "dual": "成長",
+  "hiddenNote": "鴨嘴獸是哺乳動物，卻會生蛋。第一隻鴨嘴獸標本送到英國的時候，科學家還以為是有人把鴨嘴縫在別的動物身上惡作劇。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y2-01-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "破殼小雞",
+    "zh": "剛從蛋裡出來，毛還沒乾",
+    "prompt": "a fluffy yellow chick that has just hatched, sitting beside its cracked eggshell on soft straw, blinking at the light, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y2-01-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "小鴨",
+    "zh": "尾巴還黏著一點蛋殼",
+    "prompt": "a duckling stepping out of a cracked egg onto straw, a tiny piece of shell still stuck to its tail feathers, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y2-01-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "小鱷魚",
+    "zh": "鼻子先從蛋裡探出來",
+    "prompt": "a baby crocodile poking its little snout out of a cracked white egg in warm riverbank sand, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y2-01-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "企鵝寶寶",
+    "zh": "站在爸爸的腳上",
+    "prompt": "a fluffy grey penguin chick standing on its parent's feet, bits of eggshell around it on the ice, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y2-01-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "小蛇",
+    "zh": "捲在軟軟的蛋殼旁邊",
+    "prompt": "a tiny snake coiled beside its soft leathery egg in a nest of dry leaves, flicking its tongue, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y2-01-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "小變色龍",
+    "zh": "一出生就會變色",
+    "prompt": "a chameleon hatchling clinging to a twig next to its egg, its skin turning the same color as the leaf, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y2-01-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "小鴕鳥",
+    "zh": "從超大的蛋裡出來",
+    "prompt": "an ostrich chick climbing out of a huge cream-colored egg, its long legs wobbling, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y2-01-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "章魚寶寶",
+    "zh": "從一串透明的卵裡游出來",
+    "prompt": "tiny octopus hatchlings drifting out of a cluster of translucent eggs hanging in a rocky underwater nook, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y2-01-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "小蝸牛",
+    "zh": "從珍珠一樣的蛋裡爬出來",
+    "prompt": "a tiny snail hatchling crawling out of pearl-like eggs in dark moist soil, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y2-01-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蝌蚪",
+    "zh": "從果凍一樣的卵裡扭出來",
+    "prompt": "little tadpoles wiggling out of clear jelly eggs among pond weeds, sunlight in the water, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y2-01-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蜂鳥寶寶",
+    "zh": "窩裡的蛋只有豆子那麼大",
+    "prompt": "two hummingbird chicks in a tiny cup-shaped nest beside eggs no bigger than jelly beans, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y2-01-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "三角龍寶寶",
+    "zh": "頭上的角才剛冒出來",
+    "prompt": "a small beige and brown triceratops hatchling with tiny horn nubs, sitting in a fossil-like eggshell among ferns, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y2-01-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "保溫燈下",
+    "zh": "一排蛋在等著孵化",
+    "prompt": "a row of eggs warming under a heat lamp in a cozy barn, a curious cat watching them closely, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y2-01-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "這是誰的蛋",
+    "zh": "母雞的窩裡多了一顆大蛋",
+    "prompt": "a puzzled hen sitting on her nest where one egg is much bigger than the others and speckled blue, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y2-01-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "大胃口的杜鵑寶寶",
+    "zh": "比養牠的小鳥還大",
+    "prompt": "a big hungry cuckoo chick filling a small nest while its tiny warbler foster parent feeds it, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y2-01-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "暴風雪裡的企鵝爸爸",
+    "zh": "把蛋放在腳上保暖",
+    "prompt": "an emperor penguin father standing in a blizzard, keeping an egg warm on his feet under a fold of belly feathers, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y2-01-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "排隊的小鴨",
+    "zh": "跟著媽媽去池塘",
+    "prompt": "a mother duck leading a line of newly hatched ducklings along a grassy path toward a pond, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y2-01-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "化石蛋",
+    "zh": "石頭裡的蛋裂開了一條縫",
+    "prompt": "a fox digging at a rocky hillside and uncovering a fossil egg with a tiny glowing crack across it, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y2-01-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "蛋殼船",
+    "zh": "青蛙坐在半顆蛋殼裡划船",
+    "prompt": "a frog floating across a lily pond in half an eggshell like a little boat, paddling with a leaf, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y2-01-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "第一次飛",
+    "zh": "站在鳥巢邊拍翅膀",
+    "prompt": "a fledgling robin standing on the edge of its nest flapping its little wings, ready to try its first flight, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y2-01-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "草原上的小鴕鳥",
+    "zh": "跟著爸爸跑",
+    "prompt": "a group of ostrich chicks running across the savanna behind their tall parent, dust rising in golden light, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y2-01-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "熔岩蛋",
+    "zh": "從火山的蛋裡孵出黑曜石龜",
+    "prompt": "a baby tortoise with a shiny black obsidian shell hatching from an egg glowing with cracks of lava, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y2-01-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "冰晶蛋",
+    "zh": "冰做的蛋孵出閃亮的企鵝",
+    "prompt": "a crystal ice egg cracking open on a glacier, a baby penguin with frosty glittering down stepping out, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y2-01-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "星空蛋",
+    "zh": "蛋殼上是一片星空",
+    "prompt": "an egg patterned like the night sky cracking open, a tiny dragon made of starlight uncurling from inside, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y2-01-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "黃金蛋",
+    "zh": "金鵝寶寶發著光",
+    "prompt": "a shining golden egg hatching a gosling with glowing golden down, light pouring out of the cracks, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y2-01-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "雷雲蛋",
+    "zh": "烏雲一樣的蛋冒出電光",
+    "prompt": "a storm-cloud egg crackling with lightning, a fierce little thunderbird chick bursting out with sparks on its wings, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y2-01-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "一起破殼",
+    "zh": "五顆奇怪的蛋同時孵化",
+    "prompt": "a nest of five strange eggs of different colors and patterns resting in soft moss, tiny cracks just beginning to appear, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same mossy nest, same camera angle, same framing, all five eggs hatching at once in a burst of light, five completely different baby animals popping out, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y2-01-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "森林裡的巨蛋",
+    "zh": "大家圍著一顆巨蛋",
+    "prompt": "a huge egg standing in a forest clearing while rabbits, foxes and birds gather around it in curiosity, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same forest clearing, same camera angle, same framing, the giant egg cracking open with beams of light, a huge fluffy baby bird stretching its wings as the animals jump back, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y2-01-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "鱷魚媽媽",
+    "zh": "把寶寶含在嘴裡送到河邊",
+    "prompt": "a mother crocodile resting beside her sandy nest on a riverbank at dawn, the eggs buried under the sand, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same riverbank, same camera angle, same framing, baby crocodiles chirping out of the sand while the mother gently carries several of them in her open jaws toward the water, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y2-01-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "五彩鳳凰",
+    "zh": "小時候：金枝窩裡的小鳳凰｜長大：五色羽毛的鳳凰",
+    "prompt": "a tiny phoenix chick with soft glowing ember-colored down sitting in a broken eggshell inside a nest of golden twigs, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same phoenix fully grown into a majestic fenghuang, same framing, spreading long tail feathers of five colors, red, yellow, green, white and black, radiant light filling the sky, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y2-01-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "鴨嘴獸寶寶",
+    "zh": "會生蛋的哺乳動物",
+    "prompt": "a tiny baby platypus curled beside its leathery egg in a cozy riverbank burrow, soft light filtering in, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same burrow, same framing, the little platypus revealed in its true form as a radiant golden river spirit, shimmering water light swirling around it, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bright cheerful illustration, original design, anatomy based on real animals, small round proportions with a big head and short limbs, soft rounded shapes, clean smooth outlines, glossy soft shading, palette of warm cream, soft peach, sky blue and fresh leaf green, gentle warm sunlight, joyful surprised atmosphere, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y2-02",
+  "month": "第 2 年 2 月",
+  "name": "怪奇混搭獸",
+  "style": "帥氣混搭",
+  "model": "Niji 8",
+  "dual": "覺醒",
+  "hiddenNote": "明朝鄭和的船隊從非洲帶回一隻長頸鹿，京城裡的人都說那是傳說中的麒麟。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y2-02-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "色鉛筆刺蝟",
+    "zh": "背上的刺是彩色鉛筆",
+    "prompt": "a hedgehog whose spines are sharpened colored pencils in every color, leaving colorful scribble marks as it walks, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y2-02-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "迴紋針蛇",
+    "zh": "身體彎得像迴紋針",
+    "prompt": "a silver snake bent into the shape of a paperclip, shiny and bendy, holding a scrap of paper, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y2-02-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "剪刀蟹",
+    "zh": "兩隻鉗子是剪刀",
+    "prompt": "a crab whose two claws are shiny scissor blades, snipping a paper strip into confetti, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y2-02-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "釘書機鱷",
+    "zh": "嘴巴是一台釘書機",
+    "prompt": "a small crocodile whose jaws work like a stapler, proudly stapling two leaves together, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y2-02-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "葡萄毛毛蟲",
+    "zh": "身體是一串葡萄",
+    "prompt": "a caterpillar whose round body segments are plump purple grapes, a little vine leaf on its head, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y2-02-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "西瓜龜",
+    "zh": "殼是半顆西瓜",
+    "prompt": "a turtle whose shell is a striped green watermelon, a slice cut out showing red flesh and seeds, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y2-02-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "草莓瓢蟲",
+    "zh": "殼是一顆草莓",
+    "prompt": "a ladybug whose shell is a glossy red strawberry dotted with tiny seeds, leafy cap on its head, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y2-02-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "香蕉鸚鵡",
+    "zh": "羽毛像剝開的香蕉皮",
+    "prompt": "a parrot whose bright yellow feathers peel open like banana skin, perched on a fruit crate, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y2-02-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "電風扇蜻蜓",
+    "zh": "翅膀像風扇一樣轉",
+    "prompt": "a dragonfly whose four wings spin like the blades of a small electric fan, blowing a breeze, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y2-02-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "吸塵器食蟻獸",
+    "zh": "長鼻子是吸塵器管",
+    "prompt": "an anteater whose long snout is a vacuum cleaner hose, sucking up crumbs from the floor, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y2-02-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "檯燈鮟鱇",
+    "zh": "頭上的燈是一盞檯燈",
+    "prompt": "an anglerfish whose glowing lure is a small desk lamp, lighting up the dark water, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y2-02-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "捲尺變色龍",
+    "zh": "尾巴是一卷捲尺",
+    "prompt": "a chameleon whose curled tail is a yellow tape measure, stretching it out to measure a branch, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y2-02-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "文具店的夜晚",
+    "zh": "文具混搭獸在桌上跑",
+    "prompt": "a group of stationery hybrid animals running across a messy desk at night under a desk lamp, pencil hedgehog in the lead, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y2-02-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "水果攤",
+    "zh": "水果混搭獸擠在木箱裡",
+    "prompt": "fruit hybrid animals, a watermelon turtle, a strawberry ladybug and a grape caterpillar, crowded happily in a wooden market crate, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y2-02-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "削鉛筆時間",
+    "zh": "刺蝟把刺放進削鉛筆機",
+    "prompt": "a pencil hedgehog carefully sharpening one of its pencil spines in a big desk sharpener, shavings piling up, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y2-02-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "柳橙獅子",
+    "zh": "鬃毛是一圈柳橙切片",
+    "prompt": "a lion cub whose mane is a ring of juicy orange slices, sitting proudly in a kitchen fruit bowl, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y2-02-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "冰箱北極熊",
+    "zh": "背上打開是一台冰箱",
+    "prompt": "a polar bear whose back opens like a refrigerator door, cold mist pouring out and a chilled watermelon inside, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y2-02-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "電鍋烏龜",
+    "zh": "殼是一台冒蒸氣的電鍋",
+    "prompt": "a turtle whose shell is a plain white rice cooker with a lid, steam puffing from the top, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y2-02-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "螺絲起子啄木鳥",
+    "zh": "嘴巴是螺絲起子",
+    "prompt": "a woodpecker whose beak is a screwdriver, tightening a screw on a birdhouse, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y2-02-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "雨傘蝙蝠",
+    "zh": "翅膀是一把傘",
+    "prompt": "a bat whose wings open like a colorful umbrella, hanging upside down in the rain, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y2-02-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "洗衣章魚",
+    "zh": "用觸手晾襪子",
+    "prompt": "an octopus hanging socks on a clothesline with each of its tentacles, a laundry basket below, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y2-02-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "鋼筆鷹",
+    "zh": "羽毛像鋼筆筆尖",
+    "prompt": "an eagle whose feathers are shaped like gleaming fountain pen nibs, diving with a trail of flowing blue ink, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y2-02-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "電鑽獨角鯨",
+    "zh": "長牙是一把電鑽",
+    "prompt": "a narwhal whose long tusk is a spinning drill bit, breaking up through the sea ice in a spray of shards, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y2-02-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "榴槤穿山甲",
+    "zh": "鱗片是榴槤的刺",
+    "prompt": "a fierce pangolin whose armor scales are spiky durian husk, curled half open and ready to roll, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y2-02-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "磁鐵犀牛",
+    "zh": "角是一個馬蹄形磁鐵",
+    "prompt": "a rhino whose horn is a huge red horseshoe magnet, pulling a storm of nuts and bolts toward it, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y2-02-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "鳳梨龍",
+    "zh": "鱗片是鳳梨皮",
+    "prompt": "a dragon whose scales are golden pineapple skin and whose spiky crest is a pineapple leaf crown, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y2-02-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "抽屜大遊行",
+    "zh": "半夜抽屜打開了",
+    "prompt": "a closed desk drawer at night with a faint glow leaking out of the gap, a desk lamp switched off, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same desk, same camera angle, same framing, the drawer bursting open and a parade of stationery hybrid animals marching out across the desk in a stream of light, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y2-02-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "果汁大浪",
+    "zh": "水果混搭獸跳進果汁海",
+    "prompt": "fruit hybrid animals lined up along the edge of a kitchen counter, looking down at a giant glass bowl of juice, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same kitchen counter, same camera angle, same framing, all the fruit hybrids leaping into the bowl in a huge colorful splash of juice, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y2-02-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "家電醒來了",
+    "zh": "停電又來電的那一刻",
+    "prompt": "a quiet dark kitchen where appliance hybrid animals are asleep, the fridge bear, the rice cooker turtle and the fan dragonfly, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same kitchen, same camera angle, same framing, the power surging back on, every appliance hybrid springing awake with sparks and glowing lights, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y2-02-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "萬物奇美拉",
+    "zh": "平時：倉庫裡堆成獅子形狀的舊東西｜覺醒：組成會飛的巨獸",
+    "prompt": "a colossal dormant beast built from stacked old lamps, books, umbrellas and furniture in the shape of a lion, covered in dust in a dim warehouse, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same colossal beast fully awakened, same pose and framing, its parts glowing and rearranging into a majestic winged chimera, umbrella wings spread wide, lamp eyes blazing, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y2-02-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "麒麟長頸鹿",
+    "zh": "被當成麒麟的長頸鹿",
+    "prompt": "a young giraffe standing on the deck of a large old wooden sailing ship at sea, looking curiously at the horizon, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same ship deck, same framing, the giraffe revealed in its true form as a radiant golden qilin, swirling auspicious clouds and light around its hooves, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, bold imaginative illustration, original design, anatomy based on real animals, inventive hybrid designs that keep real animal anatomy and expressions, clean confident lineart, rich painterly shading, crisp lighting, palette of cobalt blue, tangerine orange, lime green and warm white, playful but cool, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y2-03",
+  "month": "第 2 年 3 月",
+  "name": "變異花園",
+  "style": "帥氣植物",
+  "model": "Niji 8",
+  "dual": "成長",
+  "hiddenNote": "孟德爾在修道院的花園裡種了好幾年的豌豆，才發現生物會把自己的樣子傳給下一代。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y2-03-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "多肉蝸牛",
+    "zh": "殼是一朵多肉植物",
+    "prompt": "a snail whose shell is a plump green succulent rosette, crawling across a terracotta pot, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y2-03-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "苔蘚小龜",
+    "zh": "殼上長滿青苔和小蕨",
+    "prompt": "a small turtle with soft moss and tiny ferns growing all over its shell, resting by a stream, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y2-03-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "含羞草刺蝟",
+    "zh": "一碰刺就合起來",
+    "prompt": "a hedgehog whose spines are mimosa leaves, folding shut as a butterfly lands on them, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y2-03-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "豆芽毛毛蟲",
+    "zh": "身上冒出豆芽",
+    "prompt": "a plump caterpillar with little bean sprouts curling up along its back, munching a leaf, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y2-03-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蓮花蛙",
+    "zh": "坐在蓮花中間",
+    "prompt": "a frog sitting in the very center of a pink lotus flower on a calm pond, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y2-03-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "竹節蟲",
+    "zh": "身體像一節一節的竹子",
+    "prompt": "a stick insect whose body looks exactly like green bamboo segments, hiding on a bamboo stalk, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y2-03-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蘭花螳螂",
+    "zh": "長得像一朵蘭花",
+    "prompt": "an orchid mantis with pink and white petal-shaped legs perched on an orchid, almost invisible among the flowers, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y2-03-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "枯葉蝶",
+    "zh": "合起翅膀就像一片枯葉",
+    "prompt": "a dead leaf butterfly with closed wings that look exactly like a dry brown leaf, wings opening to reveal bright orange and blue, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y2-03-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "仙人掌松鼠",
+    "zh": "尾巴是一株仙人掌",
+    "prompt": "a desert squirrel whose bushy tail is a small flowering cactus, standing on a sandy rock, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y2-03-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "蘑菇兔",
+    "zh": "耳朵上長出小蘑菇",
+    "prompt": "a rabbit with tiny red-capped mushrooms growing on the tips of its ears, sitting in a mossy hollow, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y2-03-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "藤蔓變色龍",
+    "zh": "尾巴是一條藤蔓",
+    "prompt": "a chameleon whose curled tail is a leafy vine, wrapping around a garden trellis, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y2-03-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "玫瑰鸚鵡",
+    "zh": "羽毛是玫瑰花瓣",
+    "prompt": "a parrot whose feathers are layered rose petals in pink and red, perched on a rose bush, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y2-03-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "黃金變異：多肉蝸牛",
+    "zh": "殼變成閃亮的黃金",
+    "prompt": "a succulent snail whose rosette shell has mutated into shining solid gold, sparkling on a dark green leaf, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y2-03-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "彩虹變異：蓮花蛙",
+    "zh": "整朵蓮花變成彩虹色",
+    "prompt": "a lotus frog sitting in a lotus whose petals have mutated into shimmering rainbow colors, rainbow reflections on the pond, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y2-03-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "冰霜變異：蘭花螳螂",
+    "zh": "花瓣結滿冰晶",
+    "prompt": "an orchid mantis whose petal legs have mutated into frosted ice crystals, glittering on a frozen orchid, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y2-03-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "月光變異：含羞草刺蝟",
+    "zh": "刺在夜裡發光",
+    "prompt": "a mimosa hedgehog whose leaf spines have mutated to glow silver blue at night under a full moon, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y2-03-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "巨大變異：蘑菇兔",
+    "zh": "耳朵上的蘑菇長成大傘",
+    "prompt": "a mushroom rabbit whose ear mushrooms have mutated into huge umbrella-sized caps, sheltering smaller animals from the rain, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y2-03-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "溫室的夜晚",
+    "zh": "植物動物在溫室裡睡著",
+    "prompt": "plant animals asleep among the pots of a glass greenhouse at night, fireflies drifting between the leaves, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y2-03-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "澆水時間",
+    "zh": "大家在灑水壺下面跳",
+    "prompt": "plant animals dancing happily under the spray of a big watering can, droplets sparkling in the sun, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y2-03-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "種子發芽",
+    "zh": "鼴鼠從新芽旁邊探出頭",
+    "prompt": "a mole peeking out of the soil beside a row of freshly sprouting seedlings in a spring garden bed, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y2-03-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "授粉的蜜蜂",
+    "zh": "蜜蜂停在蝸牛的花上",
+    "prompt": "fuzzy bees gathering pollen from the flowers growing on a large snail's back, golden pollen floating in the air, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y2-03-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "古樹巨龜",
+    "zh": "背上長著一整棵大樹",
+    "prompt": "a giant ancient tortoise carrying a full flowering tree on its shell, roots wrapped around its body, petals falling, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y2-03-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "荊棘狼",
+    "zh": "毛是荊棘和玫瑰",
+    "prompt": "a wolf whose fur is woven from dark thorny briars dotted with blooming red roses, eyes glowing green, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y2-03-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "睡蓮巨鯉",
+    "zh": "背上浮著發光的睡蓮",
+    "prompt": "a huge koi with glowing water lilies blooming along its back, swimming through a pond lit by its own light, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y2-03-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "月花夜鴞",
+    "zh": "羽毛是發光的月見草",
+    "prompt": "an owl whose feathers are made of glowing moonflowers that open at night, spreading its wings over the garden, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y2-03-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "彩虹變異鳳蝶",
+    "zh": "翅膀變成流動的彩虹",
+    "prompt": "a giant swallowtail butterfly whose wings have mutated into flowing shimmering rainbow light, glowing pollen falling from them, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y2-03-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "變異之夜",
+    "zh": "滿月讓整座花園變異",
+    "prompt": "a quiet garden of plant animals under a rising full moon, everything still green and normal, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same garden, same camera angle, same framing, moonlight washing over everything and the plants mutating at once into gold, rainbow, frost and glowing colors, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y2-03-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "暴風雨過後",
+    "zh": "太陽出來，植物一口氣長高",
+    "prompt": "a garden soaked after a heavy storm, plant animals huddled under big leaves, dark clouds still overhead, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same garden, same camera angle, same framing, the sun breaking through and a huge rainbow appearing as every plant shoots up taller, the animals cheering, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y2-03-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "大豐收",
+    "zh": "大家一起滾一顆超大草莓",
+    "prompt": "rabbits and mice gathered at the edge of a garden bed looking up at one enormous mutated strawberry, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same garden bed, same camera angle, same framing, the rabbits and mice all pushing together and rolling the giant strawberry away, leaves and petals flying, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y2-03-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "花園巨象",
+    "zh": "小時候：種子殼裡的小象｜長大：背著一整座花園的巨象",
+    "prompt": "a tiny baby elephant curled up asleep inside a large cracked seed pod on the soil, a single sprout above it, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same elephant grown into a colossal majestic giant, same framing, an entire blooming garden with trees, flowers and waterfalls growing on its back, glowing pollen swirling around it, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y2-03-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "豌豆莢毛毛蟲",
+    "zh": "睡在豌豆莢裡的小毛毛蟲",
+    "prompt": "a small green caterpillar sleeping curled in an open pea pod beside a row of round peas, morning dew on the pod, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same pea pod, same framing, the little caterpillar revealed in its true form as a radiant golden butterfly spirit, glowing seeds of light rising around it, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, lush botanical fantasy illustration, original design, anatomy based on real animals, plant and animal features woven together naturally, clean lineart, detailed painterly shading, dewy morning light, palette of fresh leaf green, petal pink, sunflower gold and soft violet, glowing pollen in the air, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ }
+]
