@@ -184,72 +184,21 @@ const ArcGame = {
   },
 
   buildFloor() {
-    const T = THREE, S = this.shared();
+    const T = THREE;
     this.loadMonsters();
     this.disposeTree(this.world);
     this.world.clear();
     const band = this.BANDS[Math.floor((this.floor - 1) / 10) % this.BANDS.length];
     this.band = band;
-    /* 地板:石磚 + 中間一圈符文陣,用 canvas 畫 */
-    /* 房間是以前的四倍大:畫布也放大一倍,每公尺的細緻度不變(省電畫質維持 1024) */
-    const c = document.createElement('canvas');
-    const PX = this.low ? 1024 : 2048;
-    c.width = PX; c.height = Math.round(PX * this.H / this.W);
-    const g = c.getContext('2d');
-    const hex = n => '#' + n.toString(16).padStart(6, '0');
-    /* 地板材質:assets/arcade/floors/floor-<1~4>.webp(每 10 層換一組),壓暗讓怪物看得清楚;
-       圖還沒載好時先畫程式的石磚,載好再重畫一次 */
+    /* 地板是一張畫布,每進一間房重畫(牆邊陰影、門口的光、裂縫、地區花紋都烘在裡面);
+       畫法與畫質三檔在 03e-room-decor.js。材質圖 assets/arcade/floors/floor-<1~4>.webp 每 10 層換一組,
+       圖還沒載好先畫程式石磚,載好再重畫一次 */
     const bandNo = Math.floor((this.floor - 1) / 10) % this.BANDS.length + 1;
-    const img = this.floorImg(bandNo);
-    const paint = () => {
-    g.globalAlpha = 1;
-    if (img && img.complete && img.naturalWidth && typeof DOMMatrix !== 'undefined') {
-      const s = 340 * (c.width / 1024) * (13 / this.W) / img.naturalWidth;
-      const pat = g.createPattern(img, 'repeat');
-      pat.setTransform(new DOMMatrix([s, 0, 0, s, 0, 0]));
-      g.fillStyle = pat;
-      g.fillRect(0, 0, c.width, c.height);
-      g.fillStyle = 'rgba(8, 6, 14, 0.5)';
-      g.fillRect(0, 0, c.width, c.height);
-    } else {
-    g.fillStyle = hex(band.floor);
-    g.fillRect(0, 0, c.width, c.height);
-    const tile = Math.round(64 * (c.width / 1024) * (13 / this.W));
-    for (let y = 0; y < c.height; y += tile) {
-      for (let x = (y / tile) % 2 ? -tile / 2 : 0; x < c.width; x += tile) {
-        const v = 0.85 + ((x * 7 + y * 13) % 17) / 60;
-        g.fillStyle = `rgba(0,0,0,${(1 - v) * 0.9})`;
-        g.fillRect(x + 2, y + 2, tile - 4, tile - 4);
-        g.strokeStyle = 'rgba(0,0,0,.35)';
-        g.strokeRect(x + 1, y + 1, tile - 2, tile - 2);
-      }
-    }
-    }
-    g.strokeStyle = hex(band.line);
-    g.globalAlpha = 0.5;
-    /* 中間的符文陣:跟以前一樣是直徑約 7 公尺(畫布每公尺的像素數 k) */
-    const k = c.width / (this.W * 2) / (1024 / 26);
-    g.lineWidth = 4 * k;
-    const cx = c.width / 2, cy = c.height / 2;
-    [150, 190].forEach(rr => { g.beginPath(); g.arc(cx, cy, rr * k, 0, Math.PI * 2); g.stroke(); });
-    g.font = Math.round(28 * k) + 'px serif';
-    g.fillStyle = hex(band.line);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    const ring = arcDeck(this.opt.school).cards;
-    ring.forEach((r, i) => {
-      const a = i / ring.length * Math.PI * 2;
-      g.font = Math.round((r.glyph.replace('\uFE0E', '').length > 2 ? 16 : 28) * k) + 'px serif';
-      g.fillText(r.glyph, cx + Math.cos(a) * 170 * k, cy + Math.sin(a) * 170 * k);
-    });
-    g.globalAlpha = 1;
-    };
-    paint();
-    const tex = new T.CanvasTexture(c);
-    tex.encoding = T.sRGBEncoding;
-    tex.anisotropy = 4;
+    const img = this._floorImg = this.floorImg(bandNo);
+    const { tex } = ArcRoomDecor.floor(this, band);
+    ArcRoomDecor.paint(this, null, img);
     if (img && !(img.complete && img.naturalWidth)) {
-      img.addEventListener('load', () => { paint(); tex.needsUpdate = true; }, { once: true });
+      img.addEventListener('load', () => { if (this._floorTex === tex) ArcRoomDecor.paint(this, this.room, img); }, { once: true });
     }
     const floor = new T.Mesh(new T.PlaneGeometry(this.W * 2, this.H * 2),
       new T.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
@@ -264,22 +213,11 @@ const ArcGame = {
     /* 牆、門、柱子每一間房不一樣:進房間時才蓋(03c-maze.js 的 buildRoom) */
     this.roomGrp = null;
     this.pillars = [];
-    /* 浮在空中的光點(一點氣氛,省電畫質不畫) */
-    if (!this.low) {
-      const pts = new T.BufferGeometry();
-      const arr = new Float32Array(160 * 3);
-      for (let i = 0; i < 160; i++) {
-        arr[i * 3] = (this.rand() * 2 - 1) * this.W;
-        arr[i * 3 + 1] = 0.5 + this.rand() * 4;
-        arr[i * 3 + 2] = (this.rand() * 2 - 1) * this.H;
-      }
-      pts.setAttribute('position', new T.BufferAttribute(arr, 3));
-      const motes = new T.Points(pts, new T.PointsMaterial({ color: band.glow, size: 0.12, transparent: true,
-        opacity: 0.6, depthWrite: false, blending: T.AdditiveBlending }));
-      motes.userData.motes = true;
-      this.world.add(motes);
-      this.motes = motes;
-    }
+    this.motes = null;
+    /* 以前浮空光點用掉 480 個亂數;照樣用掉,出怪、遺物的亂數順序才跟以前一樣(測試與重播靠它) */
+    if (!this.low) for (let i = 0; i < 480; i++) this.rand();
+    /* 地區的氣氛:發光層、粒子、地霧(看畫質) */
+    ArcRoomDecor.atmos(this);
   },
 
   /* ---------- 主角:學生的守護神獸 ---------- */
@@ -3272,6 +3210,7 @@ const ArcGame = {
     }
     if (this.motes) this.motes.rotation.y += 0.0008;
     if (this._roomAnim) for (const f of this._roomAnim) f(this.time);   // 牆上水晶、門的火盆、傳送門漩渦
+    if (this._floorAnim) for (const f of this._floorAnim) f(this.time); // 地區粒子、地霧、發光層呼吸
     this.renderer.render(this.scene, this.camera);
     ArcUI.project(this.camera, this.renderer.domElement);
   }

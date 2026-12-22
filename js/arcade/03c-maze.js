@@ -267,9 +267,9 @@ Object.assign(ArcGame, {
     this._roomAnim = null;
     const band = this.band || this.BANDS[0];
     const W = this.W, H = this.H, D = this.DOOR, open = this.doorsOpen();
-    const glowMat = new T.MeshBasicMaterial({ color: band.glow });
     /* 牆、門、傳送門的樣子在 03d-room-art.js;這裡只決定擺在哪裡 */
-    const art = this._art = { T, band, low: this.low, glowMat: (c, o) => this.glowMat(c, o), glowTex: this.shared().glowTex, anim: [] };
+    this._doors = [];
+    const art = this._art = { T, band, theme: this.theme, low: this.low, glowMat: (c, o) => this.glowMat(c, o), glowTex: this.shared().glowTex, anim: [] };
     art.mats = ArcRoomArt.mats(art);
     this._roomAnim = art.anim;
     const segs = [];
@@ -289,12 +289,12 @@ Object.assign(ArcGame, {
     ['n', 's', 'w', 'e'].forEach(side);
     const cx = W + 0.3, cz = H + 0.3;
     ArcRoomArt.walls(art, grp, segs, [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ x: a * cx, z: b * cz })), this.roomRand(room));
-    /* 柱子:同一間每次一樣(房間自己的種子),避開門口、正中間 */
+    /* 柱子:同一間每次一樣(房間自己的種子),避開門口、正中間。
+       這裡只決定擺哪裡(碰撞);長相在 03e-room-decor.js */
     const R = this.roomRand(room);
     this.pillars = [];
     const kind = room.kind;
     const n = kind === 'fight' ? 4 + Math.floor(R() * 5) : kind === 'boss' ? 4 : kind === 'start' ? 2 : 2 + Math.floor(R() * 2);
-    const pMat = new T.MeshStandardMaterial({ color: band.wall, roughness: 0.8, flatShading: true });
     const doors = Object.keys(room.links).map(d => { const [dx, dz] = ArcMaze.DIRS[d]; return { x: dx * W, z: dz * H }; });
     for (let i = 0; i < n * 10 && this.pillars.length < n; i++) {
       const x = (R() * 2 - 1) * (W - 4), z = (R() * 2 - 1) * (H - 3.5);
@@ -302,18 +302,12 @@ Object.assign(ArcGame, {
       if (doors.some(d => Math.hypot(d.x - x, d.z - z) < 8)) continue;
       if (this.pillars.some(p => Math.hypot(p.x - x, p.z - z) < 5)) continue;
       const big = R() < 0.3;
-      const p = { x, z, r: big ? 1.15 : 0.75 };
-      this.pillars.push(p);
-      const m = new T.Mesh(new T.CylinderGeometry(big ? 1.1 : 0.7, big ? 1.25 : 0.85, 2.4, 7), pMat);
-      m.position.set(x, 1.2, z);
-      m.castShadow = true; m.receiveShadow = true;
-      grp.add(m);
-      const rg = new T.Mesh(new T.TorusGeometry(big ? 1.18 : 0.78, 0.05, 6, 24), glowMat);
-      rg.rotation.x = Math.PI / 2;
-      rg.position.set(x, 1.6, z);
-      grp.add(rg);
+      this.pillars.push({ x, z, r: big ? 1.15 : 0.75 });
     }
     this.buildProp(grp, room);
+    /* 柱子、牆邊擺設的模型,然後重畫這一間的地板(影子、門口的光都烘進去) */
+    ArcRoomDecor.room(this, grp, room, art);
+    ArcRoomDecor.paint(this, room, this._floorImg);
   },
 
   /* 門:石柱、拱門、拱心寶石、門檻箭頭;關著的時候放下鐵柵欄(樣子在 03d-room-art.js) */
@@ -329,6 +323,9 @@ Object.assign(ArcGame, {
     const color = !isOpen ? 0xff4a5a : known && to.kind !== 'fight' && to.kind !== 'start' ? hexOf(ArcMaze.COLOR[to.kind]) : 0xffd060;
     const inward = dir === 'n' || dir === 'w' ? 1 : -1;   // 群組自己的 z 方向上,房間在哪一邊
     ArcRoomArt.door(this._art, g, { D, color, isOpen, inward, lowArch: dir === 's' });
+    /* 門口透進來的光,地板畫布要用(03e-room-decor.js) */
+    const lim = k => Math.sign(k) * (Math.abs(k) - 0.6);
+    this._doors.push(horiz ? { x: 0, z: lim(pos), color } : { x: lim(pos), z: 0, color });
     grp.add(g);
   },
 
@@ -373,7 +370,7 @@ Object.assign(ArcGame, {
       glow(1, 3);
     }
     grp.add(g);
-    if (kind !== 'portal') this.pillars.push({ x: 0, z: 0, r: kind === 'shop' ? 1.5 : 0.8 });
+    if (kind !== 'portal') this.pillars.push({ x: 0, z: 0, r: kind === 'shop' ? 1.5 : 0.8, prop: true });
   },
 
   /* 小地圖要的資料:看過的房間 + 看過的房間旁邊還沒去過的(只畫外框) */

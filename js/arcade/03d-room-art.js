@@ -6,14 +6,14 @@
 const ArcRoomArt = {
   /* 同一間房共用的材質:顏色跟著這一層的色調走 */
   mats(ctx) {
-    const T = ctx.T, b = ctx.band;
+    const T = ctx.T, b = ctx.band, th = ctx.theme;   // th:地區(03e-room-decor.js),有的話牆用地區的石頭顏色
     const mix = (a, c, k) => new T.Color(a).lerp(new T.Color(c), k);
     const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.88, flatShading: true }, extra || {}));
     return {
-      dark: std(mix(b.wall, 0x000000, 0.25)),
+      dark: std(th ? new T.Color(th.wallDark) : mix(b.wall, 0x000000, 0.25)),
       stone: std(0xffffff),                          // 牆磚:顏色放在每一塊磚自己身上
-      stoneCol: mix(b.wall, b.line, 0.38),
-      light: std(mix(b.wall, b.line, 0.62)),
+      stoneCol: th ? new T.Color(th.wall) : mix(b.wall, b.line, 0.38),
+      light: std(th ? new T.Color(th.wallCap) : mix(b.wall, b.line, 0.62)),
       iron: std(0x2a2630, { roughness: 0.45, metalness: 0.7 }),
       glow: new T.MeshBasicMaterial({ color: b.glow }),
       glowAdd: (color, opacity) => new T.MeshBasicMaterial({ color, transparent: true, opacity: opacity == null ? 0.8 : opacity,
