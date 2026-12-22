@@ -63,12 +63,50 @@ const ArcRoomDecor = {
     return touch ? 'mid' : 'high';
   },
 
+  /* 這一層的地區。同一個地區的十層也不完全一樣:擺設的比例、地板的深淺每層換一點 */
   theme(G) {
-    const i = Math.floor(((G.floor || 1) - 1) / 10) % this.THEMES.length;
-    return this.THEMES[i];
+    const f = G.floor || 1, i = Math.floor((f - 1) / 10) % this.THEMES.length, base = this.THEMES[i];
+    const R = this.rng(f * 7349 + 11);
+    const props = base.props.slice();
+    for (let j = props.length - 1; j > 0; j--) { const k = Math.floor(R() * (j + 1)); [props[j], props[k]] = [props[k], props[j]]; }
+    props.push(props[0]);   // 這一層最常見的那一種多一份
+    const m = base.tint.match(/rgba\((\d+),(\d+),(\d+),([\d.]+)\)/);
+    const a = m ? Math.max(0.3, Math.min(0.6, +m[4] + (R() - 0.5) * 0.12)) : 0.45;
+    const tint = m ? `rgba(${m[1]},${m[2]},${m[3]},${a.toFixed(2)})` : base.tint;
+    return Object.assign({}, base, { props, tint, floorNo: f });
   },
 
   rng(seed) { return ArcMaze.rng(seed | 0); },
+
+  /* 石頭紋理(灰階,乘在牆、柱子的顏色上):256×256 畫一次,整局共用。省電畫質不用 */
+  grit(G) {
+    if ((G.gfx || this.tier(G)) === 'low' || typeof document === 'undefined') return null;
+    if (this._grit) return this._grit;
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    const R = this.rng(4242);
+    g.fillStyle = '#e8e8e8'; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1400; i++) {
+      const v = Math.floor(150 + R() * 105), r = 1 + R() * 6;
+      g.fillStyle = `rgba(${v},${v},${v},${0.18 + R() * 0.25})`;
+      g.beginPath(); g.arc(R() * 256, R() * 256, r, 0, 6.3); g.fill();
+    }
+    g.strokeStyle = 'rgba(70,70,70,0.35)'; g.lineWidth = 1;
+    for (let i = 0; i < 18; i++) {   // 細裂紋
+      let x = R() * 256, y = R() * 256, a = R() * 6.3;
+      g.beginPath(); g.moveTo(x, y);
+      for (let j = 0; j < 6; j++) { a += (R() - 0.5) * 1.2; x += Math.cos(a) * 9; y += Math.sin(a) * 9; g.lineTo(x, y); }
+      g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.encoding = THREE.sRGBEncoding;
+    t.userData.shared = true;
+    this._grit = t;
+    return t;
+  },
 
   /* ---------- 一層開始:地板畫布、發光層、氣氛 ---------- */
   floor(G, band) {
@@ -789,7 +827,9 @@ const ArcRoomDecor = {
     const T = THREE, ps = (G.pillars || []).filter(p => !p.prop);
     if (!ps.length) return;
     const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.85, flatShading: true }, extra || {}));
-    const shaftM = std(0xffffff), capM = std(0xffffff), darkM = std(new T.Color(th.shaft).multiplyScalar(0.55));
+    const grit = this.grit(G);
+    const gstd = (c, e) => std(c, Object.assign(grit ? { map: grit } : {}, e || {}));
+    const shaftM = gstd(0xffffff), capM = gstd(0xffffff), darkM = std(new T.Color(th.shaft).multiplyScalar(0.55));
     const base = [], shaft = [], cap = [], band = [], top = [];
     const col = () => new T.Color(th.shaft).multiplyScalar(0.72 + R() * 0.22);
     ps.forEach(p => {

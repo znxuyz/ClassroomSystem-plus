@@ -8,7 +8,8 @@ const ArcRoomArt = {
   mats(ctx) {
     const T = ctx.T, b = ctx.band, th = ctx.theme;   // th:地區(03e-room-decor.js),有的話牆用地區的石頭顏色
     const mix = (a, c, k) => new T.Color(a).lerp(new T.Color(c), k);
-    const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.88, flatShading: true }, extra || {}));
+    /* ctx.grit:石頭紋理(03e-room-decor.js,中、高畫質才有) */
+    const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.88, flatShading: true }, ctx.grit ? { map: ctx.grit } : {}, extra || {}));
     return {
       dark: std(th ? new T.Color(th.wallDark) : mix(b.wall, 0x000000, 0.25)),
       stone: std(0xffffff),                          // 牆磚:顏色放在每一塊磚自己身上
