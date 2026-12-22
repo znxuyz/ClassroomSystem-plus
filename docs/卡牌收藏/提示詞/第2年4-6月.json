@@ -1,0 +1,902 @@
+[
+ {
+  "code": "Y2-04",
+  "month": "第 2 年 4 月",
+  "name": "雷雨天氣精靈",
+  "style": "帥氣天氣",
+  "model": "Niji 8",
+  "dual": "覺醒",
+  "hiddenNote": "台灣的西北雨來得快、去得也快。老人家說「西北雨，落袂過田岸」：雨可以只下在田埂的這一邊，另一邊還出著太陽。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y2-04-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雨滴蝸牛",
+    "zh": "殼是一顆透明雨滴",
+    "prompt": "a snail whose shell is a big clear raindrop reflecting the grey sky, crawling along a wet leaf, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y2-04-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雨雲河豚",
+    "zh": "鼓起來像一朵小烏雲",
+    "prompt": "a pufferfish puffed up like a small dark raincloud floating in the air, drizzling rain beneath it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y2-04-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "閃電冠蜥",
+    "zh": "頭冠像一道閃電",
+    "prompt": "a blue-white lizard with a zigzag crest shaped like a lightning bolt, faint sparks crackling on a wet rock, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y2-04-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "接雨樹蛙",
+    "zh": "伸舌頭接雨滴",
+    "prompt": "a tree frog on a branch catching falling raindrops on its tongue, rain streaking past, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y2-04-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "晨霧小鹿",
+    "zh": "半個身體藏在霧裡",
+    "prompt": "a fawn half hidden in thick morning fog, its spots sparkling like tiny dewdrops, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y2-04-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雨後蜂鳥",
+    "zh": "羽毛閃著淡淡的彩虹",
+    "prompt": "a hummingbird hovering after the rain, its feathers shimmering with a faint rainbow sheen, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y2-04-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "冰雹刺蝟",
+    "zh": "刺是一顆顆冰雹",
+    "prompt": "a hedgehog whose spines are clear round hailstones, curled up on frosty grass, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y2-04-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "乘風燕",
+    "zh": "在強風裡滑翔",
+    "prompt": "a swallow riding a strong gust of wind with its wings swept back, leaves swirling around it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y2-04-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雷鳴蛙",
+    "zh": "喉囊鼓起來像打雷",
+    "prompt": "a frog inflating its throat sac into a big glowing bubble, booming like thunder on a rainy night, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y2-04-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "水坑小鴨",
+    "zh": "在水坑裡踩水",
+    "prompt": "a duckling splashing in a puddle that reflects dark storm clouds and a flash of lightning, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y2-04-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雨中白鷺",
+    "zh": "站在下雨的稻田裡",
+    "prompt": "a white egret standing in a rain-swept rice paddy, raindrops dimpling the water around its legs, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y2-04-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "靜電貓",
+    "zh": "毛全部炸開還冒火花",
+    "prompt": "a cat whose fur is puffed out in every direction, crackling with tiny static sparks, looking very surprised, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y2-04-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "西北雨",
+    "zh": "午後的雷陣雨突然落下",
+    "prompt": "small animals running across a rice field as a sudden afternoon shower sweeps in, sunlight still shining on one side, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y2-04-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "颱風前夕",
+    "zh": "橘色的天空下海鷗都停在堤防",
+    "prompt": "seagulls lined up on a harbor seawall under a strange glowing orange sky before a typhoon arrives, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y2-04-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "雨後彩虹",
+    "zh": "大家在山坡上看彩虹",
+    "prompt": "rabbits and birds sitting on a wet green hill watching a bright rainbow arch over a winding river, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y2-04-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "屋簷下躲雨",
+    "zh": "一排麻雀擠在屋簷下",
+    "prompt": "a row of sparrows huddled together under old tiled eaves, rain pouring off the roof edge like a curtain, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y2-04-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "閃電的一瞬",
+    "zh": "貓頭鷹被閃電照亮",
+    "prompt": "an owl on a bare branch suddenly lit bright white by a flash of lightning, rain frozen in midair, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y2-04-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "梅雨季的蝸牛",
+    "zh": "一整排蝸牛爬上石牆",
+    "prompt": "a parade of snails climbing a mossy wet stone wall during the plum rain season, drizzle all around, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y2-04-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "冰雹天",
+    "zh": "兔子躲在大蘑菇下",
+    "prompt": "rabbits sheltering under a big mushroom while hailstones bounce all around them, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y2-04-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "雲海上的山羊",
+    "zh": "站在雷雲上面的山頂",
+    "prompt": "a mountain goat standing on a high peak above a sea of storm clouds, lightning flashing below it, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y2-04-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "雨水溜滑梯",
+    "zh": "水獺順著溪水滑下去",
+    "prompt": "an otter sliding down a rain-swollen stream between mossy rocks, water spraying everywhere, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y2-04-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "雷霆狼",
+    "zh": "鬃毛是一道道閃電",
+    "prompt": "a powerful wolf whose mane is made of crackling blue lightning bolts, howling into a storm, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y2-04-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "颱風巨鷹",
+    "zh": "翅膀捲起颱風",
+    "prompt": "a giant sea eagle spiraling through the sky, its wings stirring up the swirling arms of a typhoon, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y2-04-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "虹光白鶴",
+    "zh": "翅膀拖著彩虹",
+    "prompt": "a white crane flying through clearing rain, ribbons of rainbow light trailing from its wingtips, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y2-04-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "冰雹犀",
+    "zh": "全身披著冰雹做的盔甲",
+    "prompt": "a rhino armored in thick plates of hail ice, charging through a hailstorm with ice shards flying, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y2-04-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "暴風電鰻",
+    "zh": "在暴風雨的海裡放電",
+    "prompt": "a long electric eel coiling through a stormy sea, bright lightning bursting from its body into the waves, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y2-04-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "雷暴來了",
+    "zh": "整片草原被閃電包圍",
+    "prompt": "a herd of zebras and antelopes on a wide grassy plain watching a towering dark storm cloud approach, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same plain, same camera angle, same framing, lightning striking all around, the herd racing across the grass through sheets of rain, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y2-04-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "雨停的瞬間",
+    "zh": "雲裂開，雙彩虹出現",
+    "prompt": "heavy rain pouring over a quiet mountain lake, animals sheltering under the trees along the shore, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same mountain lake, same camera angle, same framing, the rain stopping, sunbeams breaking through and a double rainbow appearing, the animals stepping out into the light, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y2-04-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "颱風眼",
+    "zh": "風雨中心突然安靜下來",
+    "prompt": "a lighthouse battered by a typhoon at night, seabirds sheltering against its walls, rain flying sideways, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same lighthouse, same camera angle, same framing, the eye of the typhoon passing overhead, the wind suddenly calm and a ring of stars visible inside a wall of swirling clouds, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y2-04-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "雷霆神龍",
+    "zh": "平時：睡在烏雲裡的巨龍｜覺醒：每片鱗都炸出閃電",
+    "prompt": "a colossal dragon asleep inside a dark heavy storm cloud, only faint glows moving under its scales, the land quiet below, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same colossal dragon fully awakened, same pose and framing, lightning bursting from every scale, sheets of rain and wind streaming from its body across the sky, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y2-04-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "田埂上的小青蛙",
+    "zh": "雨只下在田埂的一邊",
+    "prompt": "a small green frog sitting on a narrow rice field ridge, heavy rain falling on one side of it and bright sunshine on the other side, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same field ridge, same framing, the little frog revealed in its true form as a radiant golden rain spirit, a glowing arc of rain and sunlight curving over the fields, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dramatic weather fantasy illustration, original design, anatomy based on real animals, clean confident lineart, rich painterly shading, dynamic sky and weather effects, palette of storm grey, electric blue, rain silver and soft rainbow highlights, crackling light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y2-05",
+  "month": "第 2 年 5 月",
+  "name": "寶石巨獸",
+  "style": "帥氣寶石",
+  "model": "Niji 8",
+  "dual": "覺醒",
+  "hiddenNote": "大部分的寶石，都是在地底很深的地方，被高溫和高壓壓了幾百萬年才長出來的。一開始，它們看起來都只是普通的石頭。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y2-05-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "紫晶刺蝟",
+    "zh": "刺是紫水晶",
+    "prompt": "a hedgehog whose spines are clusters of purple amethyst crystals, glittering in a dim cave, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "002",
+    "code": "Y2-05-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "翡翠蜥",
+    "zh": "鱗片是翡翠",
+    "prompt": "a small lizard with smooth translucent jade scales, resting on a dark stone ledge, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "003",
+    "code": "Y2-05-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "石英蝸牛",
+    "zh": "殼是一根透明水晶柱",
+    "prompt": "a snail whose shell is a clear pointed quartz crystal, catching a beam of light, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "004",
+    "code": "Y2-05-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "紅寶石甲蟲",
+    "zh": "殼是一顆紅寶石",
+    "prompt": "a beetle with a faceted ruby shell glowing deep red on a grey rock, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "005",
+    "code": "Y2-05-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "黃水晶松鼠",
+    "zh": "尾巴尖端是黃水晶",
+    "prompt": "a squirrel whose bushy tail ends in golden citrine crystal tips, holding a shiny pebble, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "006",
+    "code": "Y2-05-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "藍寶石盲魚",
+    "zh": "在地底湖裡發光",
+    "prompt": "a small cave fish with sapphire blue scales swimming in a still underground pool, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "007",
+    "code": "Y2-05-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "雲母蝙蝠",
+    "zh": "翅膀像閃亮的雲母片",
+    "prompt": "a bat whose wings shimmer like thin layered mica sheets, hanging in a crystal cave, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "008",
+    "code": "Y2-05-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "珍珠寄居蟹",
+    "zh": "住在珍珠色的殼裡",
+    "prompt": "a hermit crab living in a shell lined with shimmering mother-of-pearl, peeking out on wet sand, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "009",
+    "code": "Y2-05-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "煤炭小鼴",
+    "zh": "鼻子上沾著一顆小鑽石",
+    "prompt": "a mole covered in black coal dust with a tiny sparkling diamond stuck to the tip of its nose, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "010",
+    "code": "Y2-05-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "黑曜石蛙",
+    "zh": "皮膚像黑曜石一樣亮",
+    "prompt": "a frog with glossy black obsidian skin sitting on a volcanic rock, reflecting faint red light, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "011",
+    "code": "Y2-05-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "晶洞穿山甲",
+    "zh": "鱗片是剖開的晶洞",
+    "prompt": "a pangolin whose scales are sliced geodes, each one showing sparkling crystals inside, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "012",
+    "code": "Y2-05-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "琥珀蜻蜓",
+    "zh": "翅膀是透明琥珀",
+    "prompt": "a dragonfly with clear golden amber wings resting on a dry reed, sunlight glowing through them, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "013",
+    "code": "Y2-05-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "晶洞裡的家",
+    "zh": "老鼠一家住在巨大晶洞裡",
+    "prompt": "a family of mice living inside a giant split-open geode, crystal walls glowing around their little nest, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "014",
+    "code": "Y2-05-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "礦車大冒險",
+    "zh": "浣熊坐礦車衝下坡",
+    "prompt": "two raccoons riding a rattling mine cart full of glowing crystals down a winding underground track, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "015",
+    "code": "Y2-05-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "地底湖",
+    "zh": "鹿在發光的水晶湖邊喝水",
+    "prompt": "a deer drinking from an underground lake surrounded by glowing crystal clusters, reflections shimmering, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "016",
+    "code": "Y2-05-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "挖隧道的鼴鼠",
+    "zh": "提著燈挖出一整面水晶",
+    "prompt": "moles holding small lanterns digging a tunnel that opens into a wall of sparkling crystals, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "017",
+    "code": "Y2-05-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "喜鵲的收藏",
+    "zh": "鳥巢裡全是亮晶晶的寶石",
+    "prompt": "a magpie proudly arranging shiny gems and crystals in its nest high in a tree, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "018",
+    "code": "Y2-05-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "鐘乳石蝙蝠群",
+    "zh": "蝙蝠在閃亮的鐘乳石間飛",
+    "prompt": "a flock of bats flying among glittering crystal stalactites in a vast cave, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "019",
+    "code": "Y2-05-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "水晶溫泉",
+    "zh": "獼猴泡在水晶圍起來的溫泉",
+    "prompt": "macaques relaxing in a steaming hot spring surrounded by tall crystal clusters, snow falling outside the cave, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "020",
+    "code": "Y2-05-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "寶石隕石",
+    "zh": "狐狸找到一顆會發光的隕石",
+    "prompt": "a fox sniffing at a small glowing gem meteorite in a forest crater at night, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "021",
+    "code": "Y2-05-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "琥珀裡的祕密",
+    "zh": "松鼠看著琥珀裡的小蟲",
+    "prompt": "a curious squirrel holding up a piece of amber to the light, a tiny ancient insect trapped inside, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "022",
+    "code": "Y2-05-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "紫晶巨熊",
+    "zh": "背上長滿紫水晶",
+    "prompt": "a huge bear with towering amethyst crystal clusters growing from its back, standing in a glowing purple cave, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "023",
+    "code": "Y2-05-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "翡翠巨鱷",
+    "zh": "全身是翡翠盔甲",
+    "prompt": "a giant crocodile armored in thick polished jade plates, rising from a dark underground river, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "024",
+    "code": "Y2-05-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "藍寶石犀",
+    "zh": "角是一整顆藍寶石",
+    "prompt": "a mighty rhino with a huge faceted sapphire horn, charging through a cave as crystals shatter around it, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "025",
+    "code": "Y2-05-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "紅玉巨蠍",
+    "zh": "殼是紅寶石",
+    "prompt": "a giant scorpion with a gleaming ruby carapace and tail, raised in a dark crystal cavern, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "026",
+    "code": "Y2-05-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "鑽石雪豹",
+    "zh": "斑點是鑽石",
+    "prompt": "a snow leopard whose spots are sparkling diamonds, leaping across an icy crystal ridge, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy"
+   },
+   {
+    "no": "027",
+    "code": "Y2-05-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "晶洞打開",
+    "zh": "巨大的石球裂開了",
+    "prompt": "a giant round grey boulder in a cave while small animals tap on it curiously, a thin crack glowing, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same cave, same camera angle, same framing, the boulder splitting open into a giant geode, a blaze of colorful crystal light pouring out over the startled animals, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y2-05-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "地心之光",
+    "zh": "整座礦坑的水晶一起亮起來",
+    "prompt": "a deep dark mine tunnel lit only by a few small lanterns, moles and raccoons resting on the tracks, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same mine tunnel, same camera angle, same framing, every crystal in the walls awakening at once in brilliant purple, green, blue and red light, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y2-05-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "礦脈崩落",
+    "zh": "牆壁崩開，寶石滿天飛",
+    "prompt": "a mine cart resting on its track beside a rough rock wall, two raccoons peeking into it, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same mine, same camera angle, same framing, the wall bursting open in a flood of tumbling gems and crystals, the raccoons hanging on to the cart as it speeds away, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y2-05-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "晶核巨龍",
+    "zh": "平時：灰色石頭一樣沉睡的巨龍｜覺醒：石殼碎開，露出寶石身體",
+    "prompt": "a colossal dragon of dull grey stone asleep deep inside a mountain cavern, looking almost like part of the rock, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same colossal dragon fully awakened, same pose and framing, its stone shell crumbling away to reveal a brilliant body of amethyst, emerald, sapphire and ruby, blazing light refracting across the cavern, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y2-05-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "礦坑小鼴",
+    "zh": "捧著一顆普通的小石頭",
+    "prompt": "a tiny mole in a dark tunnel carefully holding a plain dull grey pebble, as if it were a treasure, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "promptB": "the same dark tunnel, same framing, the pebble cracking open into a radiant gem and the little mole revealed in its true form as a golden crystal spirit, light spreading through the earth, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, epic crystal fantasy illustration, original design, anatomy based on real animals, gemstone and crystal formations growing naturally from rock-like hide, clean confident lineart, rich painterly shading with sharp refractions and sparkles, palette of amethyst purple, emerald green, sapphire blue and ruby red on dark stone, glowing cave light, high contrast, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy",
+    "dualKind": "真身"
+   }
+  ]
+ },
+ {
+  "code": "Y2-06",
+  "month": "第 2 年 6 月",
+  "name": "功夫動物",
+  "style": "水墨功夫",
+  "model": "Niji 8",
+  "dual": "成長",
+  "hiddenNote": "東漢的名醫華佗看著老虎、鹿、熊、猿猴和鳥的動作，編了一套健身操，叫做「五禽戲」。",
+  "cards": [
+   {
+    "no": "001",
+    "code": "Y2-06-001",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "亮翅白鶴",
+    "zh": "單腳站著張開翅膀",
+    "prompt": "a white crane standing perfectly balanced on one leg with its wings spread wide on a misty rock, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "002",
+    "code": "Y2-06-002",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "竹葉螳螂",
+    "zh": "舉起前腳準備出擊",
+    "prompt": "a praying mantis on a bamboo leaf raising its forelegs in a sharp striking pose, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "003",
+    "code": "Y2-06-003",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "石縫靈蛇",
+    "zh": "盤起來隨時準備出擊",
+    "prompt": "a black and white banded snake coiled among stones, head raised and poised to strike, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "004",
+    "code": "Y2-06-004",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "竹林獼猴",
+    "zh": "在竹子之間跳來跳去",
+    "prompt": "a macaque leaping between bamboo stalks, one hand reaching for the next stalk, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "005",
+    "code": "Y2-06-005",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "撲擊虎仔",
+    "zh": "在草叢裡撲過去",
+    "prompt": "a tiger cub pouncing through tall grass with its paws stretched out, ink splashing, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "006",
+    "code": "Y2-06-006",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "伏石小豹",
+    "zh": "趴在石頭上蓄力",
+    "prompt": "a young leopard crouched low on a rock, muscles tense and ready to spring, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "007",
+    "code": "Y2-06-007",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "鷹爪",
+    "zh": "張開爪子俯衝",
+    "prompt": "a hawk diving with its talons spread wide, wind lines streaking behind it, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "008",
+    "code": "Y2-06-008",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "站立小熊",
+    "zh": "站起來揮出一掌",
+    "prompt": "a bear cub standing up on its hind legs and swatting a paw through the air at a falling leaf, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "009",
+    "code": "Y2-06-009",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "躍溪鹿",
+    "zh": "一躍跳過小溪",
+    "prompt": "a deer leaping over a narrow stream in one graceful bound, water droplets flying, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "010",
+    "code": "Y2-06-010",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "橫行蟹",
+    "zh": "舉著雙鉗橫著走",
+    "prompt": "a crab sidestepping across a stone with both claws raised high, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "011",
+    "code": "Y2-06-011",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "荷葉蟾蜍",
+    "zh": "鼓起身體站在荷葉上",
+    "prompt": "a toad puffing up its body in a wide stance on a lotus leaf, ripples spreading, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "012",
+    "code": "Y2-06-012",
+    "tier": "N",
+    "tierName": "普通",
+    "name": "飛躍公雞",
+    "zh": "跳起來亮出腳爪",
+    "prompt": "a rooster leaping into the air with its spurs out and wings flared, simple uncluttered background, gentle soft lighting, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "013",
+    "code": "Y2-06-013",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "竹林晨練",
+    "zh": "白鶴和鹿在晨霧裡",
+    "prompt": "cranes and deer moving gracefully through a misty bamboo forest at dawn, ink mist drifting between the stalks, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "014",
+    "code": "Y2-06-014",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "木人樁",
+    "zh": "獼猴繞著木樁翻轉",
+    "prompt": "a macaque swinging and flipping around a wooden training post in a quiet temple courtyard, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "015",
+    "code": "Y2-06-015",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "瀑布下",
+    "zh": "虎仔坐在瀑布下面",
+    "prompt": "a tiger cub sitting calmly beneath a roaring waterfall, water crashing on its back, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "016",
+    "code": "Y2-06-016",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "梅花樁",
+    "zh": "山羊在高高的木樁上跳",
+    "prompt": "mountain goats leaping across a field of tall wooden posts above the mist, plum blossoms nearby, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "017",
+    "code": "Y2-06-017",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "斬落葉",
+    "zh": "螳螂在秋風裡揮動前腳",
+    "prompt": "a mantis slashing at falling autumn leaves in the wind, leaves split in midair, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "018",
+    "code": "Y2-06-018",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "屋頂追逐",
+    "zh": "兩隻貓在廟的屋頂上追",
+    "prompt": "two cats chasing each other across curved temple roof tiles under a full moon, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "019",
+    "code": "Y2-06-019",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "晨鐘",
+    "zh": "白鶴站在大銅鐘旁邊",
+    "prompt": "a crane standing beside a great bronze bell in a temple courtyard as the morning mist lifts, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "020",
+    "code": "Y2-06-020",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "千級石階",
+    "zh": "小熊爬上山裡的長石階",
+    "prompt": "a bear cub climbing a long flight of stone steps up a misty mountain, pine trees on both sides, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "021",
+    "code": "Y2-06-021",
+    "tier": "R",
+    "tierName": "稀有",
+    "name": "對峙",
+    "zh": "蛇和獴在庭院裡對看",
+    "prompt": "a snake and a mongoose facing each other in a stone courtyard, both perfectly still, small storytelling scene, soft atmospheric depth, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "022",
+    "code": "Y2-06-022",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "猛虎下山",
+    "zh": "從山上一躍而下",
+    "prompt": "a powerful tiger leaping down a mountain slope, explosive ink splashes trailing from its stripes, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "023",
+    "code": "Y2-06-023",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "白鶴凌空",
+    "zh": "翅膀像一筆大大的墨",
+    "prompt": "a crane soaring upward, its wings drawn as huge sweeping brushstrokes across the sky, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "024",
+    "code": "Y2-06-024",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "翻山靈猴",
+    "zh": "在懸崖之間翻跟斗",
+    "prompt": "a monkey somersaulting across a gap between two cliffs, a long arc of ink following its path, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "025",
+    "code": "Y2-06-025",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "金錢豹",
+    "zh": "彈跳起來撲向前方",
+    "prompt": "a leopard springing forward with its claws out, its rosette spots blazing in vermilion ink, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "026",
+    "code": "Y2-06-026",
+    "tier": "SR",
+    "tierName": "史詩",
+    "name": "鷹擊長空",
+    "zh": "從雲裡俯衝下來",
+    "prompt": "an eagle diving out of the clouds at tremendous speed, wings folded, air tearing around it, dramatic lighting, glowing magical particles and energy, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal"
+   },
+   {
+    "no": "027",
+    "code": "Y2-06-027",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "雨中擂台",
+    "zh": "白鶴與老虎對決",
+    "prompt": "a crane and a tiger facing each other on a wet stone platform in the rain, both perfectly still and focused, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "promptB": "the same stone platform, same camera angle, same framing, the crane and the tiger clashing in midair, a huge burst of ink and rain splashing outward, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "dualKind": "動作"
+   },
+   {
+    "no": "028",
+    "code": "Y2-06-028",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "落花一擊",
+    "zh": "螳螂一出手，梅花全散開",
+    "prompt": "a mantis waiting motionless on a branch of plum blossoms, petals hanging still in the cold air, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "promptB": "the same plum branch, same camera angle, same framing, the mantis striking in a blur, an explosion of petals scattering through the air, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "dualKind": "動作"
+   },
+   {
+    "no": "029",
+    "code": "Y2-06-029",
+    "tier": "SSR",
+    "tierName": "傳說",
+    "name": "群山之巔",
+    "zh": "大家同時從山頂躍起",
+    "prompt": "a tiger, a crane, a monkey, a bear and a deer each standing on a separate mountain peak at dawn, sea of mist below, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "promptB": "the same peaks, same camera angle, same framing, all five animals leaping into the air at the same moment, ink trails sweeping across the sunrise, epic grand composition, radiant god rays, intricate fine detail, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "dualKind": "動作"
+   },
+   {
+    "no": "030",
+    "code": "Y2-06-030",
+    "tier": "UR",
+    "tierName": "神話",
+    "name": "白虎",
+    "zh": "小時候：在雪竹林裡練撲擊的小白虎｜長大：守護西方的白虎神獸",
+    "prompt": "a tiny white tiger cub practicing a pounce in a snowy bamboo grove, snowflakes on its whiskers, front-facing hero composition, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "promptB": "the same white tiger grown into a majestic guardian beast, same framing, standing over the snowy bamboo with a storm of wind and ink swirling around it, eyes glowing, legendary masterpiece, breathtaking radiant light, extremely intricate detail, awe-inspiring presence, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "dualKind": "變身"
+   },
+   {
+    "no": "?",
+    "code": "Y2-06-X",
+    "tier": "H",
+    "tierName": "隱藏",
+    "name": "五禽",
+    "zh": "學著五種動物動作的小鹿",
+    "prompt": "a small fawn at dawn copying the pose of a crane standing on one leg, wobbling, in a quiet mountain meadow, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "promptB": "the same meadow, same framing, the little fawn revealed in its true form as a radiant golden deer spirit, glowing ink shapes of a tiger, a bear, a monkey and a bird circling around it, mysterious secret atmosphere, rare and precious feeling, extremely intricate detail, quiet magic, vertical illustration, full-bleed artwork, one clear subject placed in the middle of the frame and fully visible, not cropped, the top 15% and the bottom 25% of the image kept calm, simple and slightly darker, dynamic ink wash illustration, original design, anatomy based on real animals, natural animal poses and movements, no clothing, expressive sumi ink brushstrokes with splashes, rice paper texture, sharp motion lines, palette of black ink, warm parchment, vermilion red accents and jade green, powerful energetic mood, masterpiece quality --niji 8 --ar 2:3 --no text, letters, words, numbers, calligraphy, signature, watermark, logo, brand, label, packaging, box, sticker, border, frame, card frame, people, human, humanoid, girl, boy, seal stamp, red seal",
+    "dualKind": "真身"
+   }
+  ]
+ }
+]
