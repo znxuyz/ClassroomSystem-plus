@@ -269,7 +269,7 @@ Object.assign(ArcGame, {
     const W = this.W, H = this.H, D = this.DOOR, open = this.doorsOpen();
     /* 牆、門、傳送門的樣子在 03d-room-art.js;這裡只決定擺在哪裡 */
     this._doors = [];
-    const art = this._art = { T, band, theme: this.theme, grit: ArcRoomDecor.grit(this), low: this.low, glowMat: (c, o) => this.glowMat(c, o), glowTex: this.shared().glowTex, anim: [] };
+    const art = this._art = { T, band, theme: this.theme, grit: ArcRoomDecor.grit(this), noCast: this.gfx === 'mid', low: this.low, glowMat: (c, o) => this.glowMat(c, o), glowTex: this.shared().glowTex, anim: [] };
     art.mats = ArcRoomArt.mats(art);
     this._roomAnim = art.anim;
     const segs = [];

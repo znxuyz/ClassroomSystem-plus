@@ -14,7 +14,8 @@
 
    畫質三檔 ArcRoomDecor.tier(G):
      low  省電:地板畫布 1024、發光烘在地板、沒有擺設、沒有粒子、沒有地霧
-     mid  平板預設:地板畫布 1536、發光烘在地板、擺設(影子烘在地上)、粒子 70 顆
+     mid  平板預設:地板畫布 1536、發光烘在地板、擺設(影子烘在地上)、粒子 70 顆、
+          解析度上限 1.25、影子貼圖 1024、牆和柱子不算即時影子(ArcGame.start、03c 的 noCast)
      high 電腦預設:地板畫布 2048、發光層 1024(會呼吸)、擺設多一點(有即時影子)、粒子 160 顆、地霧
    之後學生可以自己選(localStorage 'arc-gfx' = low / mid / high,沒設就照上面的預設)。
    三檔都有「主角身邊亮、遠處暗」,算在地板自己的 shader 裡(floorMat),不多畫一層。
@@ -304,10 +305,10 @@ const ArcRoomDecor = {
     /* 6. 柱子與擺設腳下的影子 */
     (G.pillars || []).forEach(p => {
       if (p.prop) return;
-      blob(p.x + 0.5, p.z + 0.6, p.r * 2.4, '0,0,0', 0.55);
+      blob(p.x + 0.5, p.z - 0.6, p.r * 2.4, '0,0,0', 0.55);   // 往右上(太陽在左下方)
       blob(p.x, p.z, p.r * 1.5, '0,0,0', 0.45);
     });
-    (G._decorShadows || []).forEach(p => blob(p.x + 0.2, p.z + 0.25, p.r, '0,0,0', p.a || 0.45));
+    (G._decorShadows || []).forEach(p => blob(p.x + 0.2, p.z - 0.25, p.r, '0,0,0', p.a || 0.45));
     /* 7. 牆邊的石框與陰影(房間看起來有邊、有深度) */
     this.border(g, c, k, th, R);
     /* 8. 門口透出來的光(顏色 = 門通往哪裡;關著是紅的) */
@@ -345,7 +346,7 @@ const ArcRoomDecor = {
       /* 中間一大片棋盤:3 公尺一格,深淺交錯,外面一圈石框 */
       const cw = 3, nx = 8, nz = 5, x0 = -nx * cw / 2, z0 = -nz * cw / 2;
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-        g.fillStyle = (i + j) % 2 ? `rgba(${th.light},0.09)` : 'rgba(0,0,0,0.28)';
+        g.fillStyle = (i + j) % 2 ? `rgba(${th.light},0.07)` : 'rgba(0,0,0,0.22)';
         g.fillRect(X(x0 + i * cw), Z(z0 + j * cw), cw * k, cw * k);
       }
       g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 0.18 * k; g.strokeRect(X(x0), Z(z0), nx * cw * k, nz * cw * k);
@@ -990,7 +991,7 @@ const ArcRoomDecor = {
     const T = THREE, th = G.theme || this.theme(G), tier = G.gfx || this.tier(G);
     const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.85, flatShading: true }, extra || {}));
     const add = (geo, mat, x, y, z, o) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (o) { if (o.rx) m.rotation.x = o.rx; if (o.ry) m.rotation.y = o.ry; if (o.rz) m.rotation.z = o.rz; if (o.s) m.scale.set(...o.s); }
-      m.castShadow = tier !== 'low'; m.receiveShadow = true; g.add(m); return m; };
+      m.castShadow = tier === 'high'; m.receiveShadow = true; g.add(m); return m; };
     const glowSp = (y, sc, c, o) => { const sp = new T.Sprite(G.glowMat(c, used ? 0.2 : o)); sp.scale.setScalar(sc); sp.position.y = y; g.add(sp); return sp; };
     const stone = std(th.wall), dark = std(th.wallDark), wood = std(0x5a3c28, { roughness: 1 }), woodD = std(0x3e2a1c, { roughness: 1 });
     const hexRgb = n => [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');

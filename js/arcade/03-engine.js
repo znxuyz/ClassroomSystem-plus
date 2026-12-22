@@ -35,10 +35,14 @@ const ArcGame = {
     this.low = !!(PetRoom.savedLow && PetRoom.savedLow());
     this.ensureRenderer();
     this.renderer.shadowMap.enabled = !this.low;
-    this.renderer.setPixelRatio(this.low ? 1 : Math.min(1.5, window.devicePixelRatio || 1));
+    /* 畫質三檔(03e-room-decor.js):中畫質(平板預設)解析度上限 1.25,高 1.5,低 1 */
+    this.gfx = ArcRoomDecor.tier(this);
+    this.renderer.setPixelRatio(this.low ? 1 : Math.min(this.gfx === 'mid' ? 1.25 : 1.5, window.devicePixelRatio || 1));
     host.appendChild(this.renderer.domElement);
     this.renderer.domElement.className = 'arc-canvas';
     this.buildScene();
+    /* 中畫質:影子貼圖 1024(高 2048);牆和柱子的影子已經烘在地板上,不另外算 */
+    if (this.gfx === 'mid' && this.sun) this.sun.shadow.mapSize.set(1024, 1024);
     this.newRun();
     this.wire();
     this.resize();

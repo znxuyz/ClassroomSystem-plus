@@ -38,7 +38,7 @@ const ArcRoomArt = {
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    m.castShadow = !!shadow; m.receiveShadow = true;
+    m.castShadow = !!shadow && !ctx.noCast; m.receiveShadow = true;   // noCast:中畫質不算牆和柱子的即時影子(已烘在地板)
     return m;
   },
 
