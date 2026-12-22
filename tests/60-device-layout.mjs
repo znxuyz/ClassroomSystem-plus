@@ -56,10 +56,12 @@ const SCREENS = [
     fit: [{ sel: '#arcModal .arc-panel', minH: 360 }] },
   { id: 'settle', name: '結算', root: '#arcModal',
     must: ['.arc-st-foot .arc-btn'],
-    blocks: ['.arc-st-head', '.arc-st-roomlbl', '.arc-st-track', '.arc-st-under', '.arc-st-cols', '.arc-st-stat', '.arc-st-bar', '.arc-st-grade', '.arc-st-gl', '.arc-st-parts', '.arc-st-chip'],
+    /* 路線的框比畫出來的東西大(上面是空的,「打到第幾間」矮螢幕時放在那裡),比對路線上看得見的東西 */
+    blocks: ['.arc-st-head', '.arc-st-roomlbl', '.arc-st-dot', '.arc-st-node.is-home svg', '.arc-st-tag', '.arc-st-num', '.arc-st-node.is-end .arc-ico', '.arc-st-elite', '.arc-st-under', '.arc-st-cols', '.arc-st-stat', '.arc-st-bar', '.arc-st-grade', '.arc-st-gl', '.arc-st-parts', '.arc-st-chip'],
     /* 遺物:左右可以到路線的邊(第 10 間在最右邊),上下不能超出遺物區 */
     inside: [['.arc-st-relic', '.arc-st-route', 'x'], ['.arc-st-relic', '.arc-st-under', 'y'], ['.arc-st-tag', '.arc-st-track'], ['.arc-st-stat span', '.arc-st-stat']],
-    fit: [{ sel: '.arc-panel.arc-settle', minH: 600 }] }
+    /* 手機直拿是一欄,一定要捲(按鈕黏在底部);其他高度 ≥ 600 的載具要一眼看完 */
+    fit: [{ sel: '.arc-panel.arc-settle', minH: 600, minW: 761 }] }
 ];
 
 /* ---------- 在頁面裡跑的檢查 ---------- */
@@ -114,7 +116,7 @@ window.__layoutCheck = function (cfg) {
   }));
   /* 5. 放得下、不用捲 */
   (cfg.fit || []).forEach(f => {
-    if (H < f.minH) return;
+    if (H < (f.minH || 0) || W < (f.minW || 0)) return;
     all(f.sel).forEach(el => {
       if (el.scrollHeight > el.clientHeight + 2) out.push('放不下要捲動:' + f.sel + '(內容 ' + el.scrollHeight + ' > ' + el.clientHeight + ')');
       const r = R(el);

@@ -145,12 +145,12 @@ const ArcSettle = {
             ${stat('ults', 'star', 'var(--arc-ult)', '大招', m.ults)}
             ${stat('gold', 'coin', 'var(--arc-gold)', '撿到金幣', S.gold)}
           </div>
+          ${chips ? `<div class="arc-st-chips">${chips}</div>` : ''}
         </div>
         <div class="arc-st-box arc-st-side">
           <div class="arc-st-grade g-${g.g}">${g.g}</div>
           <div class="arc-st-gl">這一層的評價 · <b>0</b> 分</div>
           <div class="arc-st-parts">${g.parts.map(p => `<div><span>${p.name}</span><span><b>${p.v}</b> / ${p.max}</span></div>`).join('')}</div>
-          ${chips}
         </div>
       </div>
       <div class="arc-panel-foot arc-st-foot">
