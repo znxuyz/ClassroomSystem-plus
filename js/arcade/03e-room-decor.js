@@ -216,7 +216,10 @@ const ArcRoomDecor = {
     G._floorAnim.push(t => { mat.uniforms.uT.value = t; });
     if (tier !== 'high') return;
     /* 地霧:靠牆濃、中間淡(打怪的地方看得清楚),慢慢流動 */
-    const fog = new T.Mesh(new T.PlaneGeometry(W * 2, H * 2, 1, 1), new T.ShaderMaterial({
+    /* 只畫靠牆 7 公尺那一圈(中間本來就幾乎透明,整面畫會多算一整個畫面) */
+    const band = new T.Shape([new T.Vector2(-W, -H), new T.Vector2(W, -H), new T.Vector2(W, H), new T.Vector2(-W, H)]);
+    band.holes.push(new T.Path([new T.Vector2(-W + 7, -H + 7), new T.Vector2(-W + 7, H - 7), new T.Vector2(W - 7, H - 7), new T.Vector2(W - 7, -H + 7)]));
+    const fog = new T.Mesh(new T.ShapeGeometry(band), new T.ShaderMaterial({
       uniforms: { uT: { value: 0 }, uC: { value: new T.Color(th.fogCol) }, uBox: { value: new T.Vector2(W, H) } },
       vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: [
@@ -227,7 +230,7 @@ const ArcRoomDecor = {
         'void main(){',
         '  vec2 q = vP * 0.16; float v = n(q + vec2(uT * 0.05, uT * 0.02)) * 0.6 + n(q * 2.3 - vec2(uT * 0.04, 0.0)) * 0.4;',
         '  vec2 e = uBox - abs(vP); float edge = 1.0 - smoothstep(0.0, 7.0, min(e.x, e.y));',
-        '  float a = (0.05 + edge * 0.30) * smoothstep(0.25, 0.85, v);',
+        '  float a = edge * 0.32 * smoothstep(0.25, 0.85, v);',
         '  gl_FragColor = vec4(uC, a);',
         '}'].join('\n'),
       transparent: true, depthWrite: false
