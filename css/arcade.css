@@ -2479,7 +2479,7 @@ body.arc-open { overflow: hidden; }
 }
 @media (max-height: 500px) {
   .arc-modal { padding: 6px calc(6px + env(safe-area-inset-right)) 6px calc(6px + env(safe-area-inset-left)); }
-  .arc-modal .arc-panel { padding: 12px 14px; }
+  .arc-modal .arc-panel:not(.arc-settle) { padding: 12px 14px; }
   .arc-modal .arc-panel-title { font-size: 20px; margin-bottom: 4px; }
   .arc-relic-head { margin-bottom: 8px; }
   .arc-relic-row .arc-choice { padding: 8px 10px; gap: 2px; }
