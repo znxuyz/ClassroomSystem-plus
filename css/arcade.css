@@ -2333,7 +2333,7 @@ body.arc-open { overflow: hidden; }
 .arc-st-elite svg { width: 70%; height: 70%; }
 .arc-st-node.is-end .arc-st-dot { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .arc-st-node.is-end.is-lit .arc-ico, .arc-st-node.is-end.is-lit .arc-st-elite { filter: drop-shadow(0 0 12px rgba(255, 120, 200, 0.7)) drop-shadow(0 3px 6px #000); }
-.arc-st-node.is-end.is-beat .arc-ico, .arc-st-node.is-end.is-beat .arc-st-elite { filter: grayscale(1) brightness(0.55); transform: translateY(calc(-46% - var(--st-dot) / 2 - 4px)) rotate(-12deg); }
+.arc-st-node.is-end.is-beat .arc-ico, .arc-st-node.is-end.is-beat .arc-st-elite { filter: grayscale(1) brightness(0.55); transform: translateY(calc(-50% - var(--st-dot) / 2 - 10px)) rotate(-12deg); }   /* 轉了角度外框變大,再往上一點 */
 .arc-st-walker { position: absolute; top: 66%; z-index: 2; width: clamp(48px, calc(var(--tu) * 9), 88px); transform: translate(-50%, -100%); pointer-events: none; }
 .arc-st-walker img { display: block; width: 100%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7)); }
 .arc-st-walker.is-hop img { animation: arc-st-hop 0.28s ease-out; }
