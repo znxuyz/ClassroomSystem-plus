@@ -17,6 +17,7 @@ const ArcRunStats = (() => {
     mob: 0, elite: 0, boss: 0, bossT0: 0,          // 擊敗小怪 / 精英;Boss 從出場到倒下幾秒
     dmg: 0, taken: 0, heal: 0, shield: 0,          // 造成傷害、承受(扣血 + 扣盾)、回復生命、得到護盾
     casts: 0, cards: 0, combos: 0, best: 0, bestKey: '', gold: 0,
+    play: 0,                                       // 真的在玩的秒數(遊戲時間;關掉分頁、暫停不算)
     picks: []                                      // [{ id, lv, room }]:room 0 = 出發前,1~10 = 那一間打完拿的
   });
 
@@ -76,10 +77,12 @@ const ArcRunStats = (() => {
       if (this.run.kills > pre.k) { if (e.elite) S.elite++; else S.mob++; }
     }, function (e) { return this.enemies.includes(e) ? { k: this.run.kills } : null; });
 
-    /* 每一幀:Boss 出場就開始算時間;撿到的金幣 */
+    /* 每一幀:Boss 出場就開始算時間;撿到的金幣;玩了幾秒 */
     wrap('update', function (a, gold0) {
       const S = st();
       if (!S) return;
+      const dt = +a[0];
+      if (dt > 0 && dt < 1 && this.phase !== 'done' && this.phase !== 'dead') S.play += dt;
       if (this.boss && !S.bossT0) S.bossT0 = this.time || 0.001;
       if (this.p && gold0 != null && this.p.gold > gold0) S.gold += this.p.gold - gold0;
     }, function () { return this.p ? this.p.gold : null; });

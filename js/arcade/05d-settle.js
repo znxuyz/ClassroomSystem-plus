@@ -38,7 +38,11 @@ const ArcSettle = {
   /* 第 i 個點(0 = 起點,10 = 第 10 間)在路線上的位置 % */
   nx(i) { return 2 + i * 9.6; },
   fmt(n) { return Math.round(n || 0).toLocaleString('en-US'); },
-  mmss(s) { s = Math.round(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; },
+  mmss(s) {
+    s = Math.round(s || 0);
+    const h = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
+  },
 
   /* 準備畫面要的資料(純函式,測試也用) */
   model(run, res) {
@@ -58,7 +62,8 @@ const ArcSettle = {
       bossName: bossType && ARC_BOSSES[bossType] ? ARC_BOSSES[bossType].name : '',
       avg: st.cards ? Math.round(st.dmg / st.cards) : 0,
       bestName: ArcRunStats.hitName(st.bestKey, school),
-      ults: run.ults || 0, secs: run.secs || 0, res: res || { dust: 0, got: [] }
+      /* 時間用真的在玩的秒數(st.play);舊存檔沒有才用開始到現在(會把關掉分頁的時間也算進去) */
+      ults: run.ults || 0, secs: st.play > 0 ? Math.round(st.play) : (run.secs || 0), res: res || { dust: 0, got: [] }
     };
   },
 
@@ -90,8 +95,9 @@ const ArcSettle = {
         style="${m.strip ? '' : `left:${this.nx(p.room)}%;--row:${n - 1}`}" title="${escapeHtml(name)}(${ARC_RARITY[tier]})">${U.relicIcon(p.def)}</span>`;
     }).join('');
     const rows = Math.max(1, ...Object.values(stackN));
-    const stat = (k, ic, c, label, v, big) =>
-      `<div class="arc-st-stat${big ? ' is-big' : ''}" data-k="${k}" data-v="${v}" style="--c:${c}"><span class="arc-st-ic">${I(ic)}</span><div><b>0</b><span>${label}</span></div></div>`;
+    /* 標籤一行放不下就省略(… ),完整的字在 title 裡 */
+    const stat = (k, ic, c, label, v, big, tip) =>
+      `<div class="arc-st-stat${big ? ' is-big' : ''}" data-k="${k}" data-v="${v}" style="--c:${c}"><span class="arc-st-ic">${I(ic)}</span><div><b>0</b><span title="${escapeHtml(tip || '')}">${label}</span></div></div>`;
     const bar = (k, label, v, c, w) =>
       `<div class="arc-st-bar" data-k="${k}" data-v="${v}" data-w="${w}"><span>${label}<b>0</b></span><i><em style="--c:${c}"></em></i></div>`;
     const mx = Math.max(1, S.dmg);
@@ -111,6 +117,7 @@ const ArcSettle = {
         <div><div class="arc-st-title">${title}</div><div class="arc-st-sub">${sub}</div></div>
         <div class="arc-st-dust">${I('star')}<b data-v="${res.dust || 0}">0</b><small>星塵${ArcGame.opt && ArcGame.opt.guardian ? '(守護神獸 ×1.2)' : ''}</small></div>
       </div>
+      <div class="arc-st-route">
       <div class="arc-st-roomlbl">${m.ok ? '打到第' : '打完'}<b>0</b>間 / 10 · 用了 ${this.mmss(m.secs)}</div>
       <div class="arc-st-track">
         <div class="arc-st-rail"><i></i></div>
@@ -118,6 +125,7 @@ const ArcSettle = {
         <div class="arc-st-walker" style="left:${this.nx(0)}%">${petSrc ? `<img src="${escapeHtml(petSrc)}" alt="守護神獸" onerror="this.remove()">` : ''}</div>
       </div>
       <div class="arc-st-under ${m.strip ? 'is-strip' : ''}" style="--rows:${m.strip ? 1 : rows}">${relics || '<span class="arc-st-none">這一層沒有拿到遺物</span>'}</div>
+      </div>
       <div class="arc-st-cols">
         <div class="arc-st-box">
           <div class="arc-st-bars">
@@ -129,7 +137,7 @@ const ArcSettle = {
             ${stat('mob', 'skull', 'var(--arc-muted)', '擊敗小怪', S.mob, 1)}
             ${stat('elite', 'crown', '#ff9cf0', '擊敗精英', S.elite, 1)}
             ${stat('avg', 'card', 'var(--arc-energy)', '每張牌平均傷害', m.avg, 1)}
-            ${stat('best', 'bolt', 'var(--arc-ult)', m.bestName ? `最高一擊 · ${escapeHtml(m.bestName)}` : '最高一擊', S.best, 1)}
+            ${stat('best', 'bolt', 'var(--arc-ult)', m.bestName ? `最高一擊 · ${escapeHtml(m.bestName)}` : '最高一擊', S.best, 1, m.bestName)}
           </div>
           <div class="arc-st-grid">
             ${stat('casts', 'card', 'var(--arc-muted)', '出牌次數', S.casts)}
