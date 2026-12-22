@@ -14,6 +14,8 @@ const walk = d => readdirSync(root + d, { withFileTypes: true })
   .flatMap(e => e.isDirectory() ? walk(d + e.name + '/')
                                 : (e.name.endsWith('.js') ? [d + e.name] : []));
 const files = walk('js/');
+/* 邏輯挑戰(logic/)是獨立的一頁,點進去才載入,不在 index.html 裡;下面另外查 */
+const logicFiles = walk('logic/js/');
 const missing = files.filter(f => !html.includes('src="' + f));
 ok('每個 js 檔都有被 index.html 載入', missing.length === 0, missing.join(', '));
 
@@ -28,9 +30,13 @@ ok('不同 js 檔沒有重複的頂層 const/let/class', dupDecl.length === 0, d
 /* ── 2. 快取版號要一致 ──
    漏掉一個的話,老師的瀏覽器會拿舊的那一支配新的其他支,
    症狀是「某個函式不存在」,而且只在部分裝置上發生,很難查。 */
-const vers = [...html.matchAll(/\?v=([0-9a-z]+)/g)].map(m => m[1]);
+const vers = [...(html + read('logic/index.html') + logicFiles.filter(f => !f.endsWith('bank.js')).map(read).join('\n')).matchAll(/\?v=([0-9a-z]+)/g)].map(m => m[1]);
 ok('所有 ?v= 快取版號都一樣', new Set(vers).size === 1,
    [...new Set(vers)].join(', '));
+
+const bare = logicFiles.flatMap(f => [...read(f).matchAll(/(?:from |import\()'(\.\/[^']+)'/g)]
+  .filter(m => !m[1].includes('?v=')).map(m => f + ' → ' + m[1]));
+ok('logic/ 裡互相 import 都帶版號(tools/bump-version.sh 會一起換)', bare.length === 0, bare.join(', '));
 
 /* ── 3. CSS 變數都有定義 ──
    踩過兩次:新的 css 用了一組根本不存在的變數名,畫面看起來「沒套到樣式」

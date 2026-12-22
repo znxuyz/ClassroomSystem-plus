@@ -1,0 +1,43 @@
+/* 色票照學園 aurora 主題;學園本身只有亮色,電腦是深色模式也一樣 */
+:root{color-scheme:light!important;--blue:#2f4bd8;--blue-2:#4f6bf0;--navy:#0a1020;--paper:#fff;--warm:#eef1f6;--line:#dde3ec;--ink:#0b1220;--soft:#47536b;--muted:#5f6977;--gold:#b78b2a;--gold-ink:#7f5d1c;--ok:#0f7a60;--ok-bg:#e3f3ee;--bad:#b1301f;--bad-bg:#fbeae7;--serif:'Noto Serif TC',serif;--sh:0 1px 2px rgba(11,18,32,.05),0 4px 10px -3px rgba(11,18,32,.08)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;color:var(--ink);background:radial-gradient(1100px 520px at 12% -8%,rgba(47,75,216,.09),transparent 60%) fixed,radial-gradient(900px 480px at 92% 4%,rgba(18,179,166,.08),transparent 62%) fixed,var(--warm);font:16px/1.6 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.3}
+a{color:var(--blue)}
+button,.btn{font:inherit;font-weight:700;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:background .12s,border-color .12s}
+button:hover,.btn:hover{background:#f5f7fd;border-color:var(--blue-2)}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}.primary:hover{background:#2239b0}
+:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(79,107,240,.55)}
+textarea,input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:inherit;resize:vertical}
+pre{margin:0;font:15px/1.5 ui-monospace,Consolas,'Noto Sans TC',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.wait{padding:20vh 16px;text-align:center;color:var(--soft)}
+#app{flex:1;min-height:0;overflow:auto;position:relative}
+
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.end{justify-content:flex-end}
+dialog{background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(3,10,18,.72)}
+
+/* 一般確認框 */
+.dlg{border:0;border-radius:12px;padding:22px;width:min(26rem,92vw)}.dlg h2{font-size:20px}.dlg form{display:grid;gap:14px}
+/* 積木的對話框:照官方 Scratch 3 的版面和顏色 */
+.sc-box{padding:0;border:4px solid rgba(255,255,255,.25);border-radius:8px;background:#fff;background-clip:padding-box;color:#575e75;width:min(368px,96vw);max-height:96dvh;overflow:auto;font:400 16px/1.4 "Helvetica Neue",Helvetica,Arial,"Noto Sans TC",sans-serif}.sc-box::backdrop{background:rgba(133,92,214,.75)}
+.sc-head{position:relative;display:grid;place-items:center;min-height:48px;padding:0 52px;background:#855cd6;color:#fff}.sc-head h2{margin:0;font:700 16px/1.3 inherit;font-family:inherit;font-size:16px;letter-spacing:.4px;color:#fff}
+.sc-box .sc-x{position:absolute;right:2px;top:2px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none}.sc-x::before{content:"";position:absolute;inset:8px;border-radius:50%;background:rgba(0,0,0,.15)}.sc-x:hover::before{background:rgba(0,0,0,.3)}.sc-x::after{content:"";position:absolute;inset:15px;background:linear-gradient(#fff,#fff) center/100% 3px no-repeat,linear-gradient(#fff,#fff) center/3px 100% no-repeat;transform:rotate(45deg)}
+.sc-body{display:block;margin:0;padding:24px 36px}.sc-label{margin:0 0 12px;font-weight:500;color:#575e75;overflow-wrap:anywhere}
+.sc-box .sc-input{display:block;width:100%;height:48px;padding:0 16px;border:1px solid rgba(0,0,0,.15);border-radius:4px;background:#fff;color:#575e75;font:inherit}.sc-box .sc-input:focus{outline:0;border-color:#855cd6;box-shadow:0 0 0 4px rgba(133,92,214,.35)}
+.sc-scope{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-top:12px;font-size:14px}.sc-scope label,.sc-check{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.sc-box input[type=radio],.sc-box input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:#855cd6}
+.sc-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.sc-box .sc-btns button{min-height:44px;padding:0 20px;border:1px solid rgba(0,0,0,.15);border-radius:4px;background:#fff;color:#575e75;font:700 14px/1 inherit;font-family:inherit;font-size:14px;box-shadow:none}.sc-box .sc-btns .sc-ok{background:#855cd6;border-color:#855cd6;color:#fff}
+.proc-dlg{width:min(700px,96vw)}.proc-dlg .sc-body{padding:0 0 20px}.proc-area{height:min(230px,34dvh);position:relative;background:#e9f1fc;line-height:normal}.proc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px 32px 8px}
+.sc-box .proc-card{display:flex;flex-direction:column;align-items:center;gap:2px;height:auto;padding:14px 6px;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:#575e75;line-height:1.35;font-family:inherit;box-shadow:none;white-space:normal}.sc-box .proc-card:hover{border-color:#855cd6;background:#fff}.proc-card svg{display:block;max-width:100%}.proc-card b{font-size:14px}.proc-card small{font-size:13px;font-weight:400}
+.sc-check{justify-content:center;font-size:14px}.proc-dlg .sc-btns{padding:0 32px;margin-top:8px}
+@media(max-width:560px){.proc-cards{padding:12px 12px 4px;gap:8px}.sc-body{padding:20px}.proc-dlg .sc-btns{padding:0 12px}}
+@media(max-height:560px){.proc-area{height:110px}.proc-cards{padding-top:8px;padding-bottom:0}.sc-box .proc-card{padding:4px}.proc-card svg{height:36px}}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 18px;border-radius:8px;font-size:14px;max-width:92vw;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;z-index:200}#toast.on{opacity:1;visibility:visible}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+

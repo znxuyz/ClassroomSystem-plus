@@ -21,6 +21,7 @@ const BlockWork = {
     this.unsub = Cloud.watchBlockWork(state.classId, list => {
       this.all = list;
       this.settle();
+      LogicWork.settle();            // 邏輯挑戰的答對紀錄在同一份文件裡(js/feature-logic.js)
       if (typeof BlockWall !== 'undefined' && BlockWall.on) BlockWall.render();
       else if (document.querySelector('#blocksView.view.active')) BlockTasks.render();
       this.updateBadge();

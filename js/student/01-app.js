@@ -497,6 +497,7 @@ const StudentApp = {
           ${this.tab === 'homework' ? this.renderHomeworkTab() : ''}
           ${this.tab === 'war'  ? this.renderWarTab()  : ''}
           ${this.tab === 'blocks' ? this.renderBlocksTab() : ''}
+          ${this.tab === 'logic' ? this.renderLogicTab() : ''}
           ${this.tab === 'arcade' ? this.renderArcadeTab() : ''}
           ${this.tab === 'achieve' ? this.renderAchieveTab() : ''}
           ${this.tab === 'help' ? renderHelpFull('student', this.classRules) : ''}

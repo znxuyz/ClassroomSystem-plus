@@ -24,7 +24,8 @@ Object.assign(StudentApp, {
     { key: 'challenge', name: '學習挑戰', items: [
       { key: 'quiz',   name: '測驗' },
       { key: 'war',    name: '蜂巢戰紀' },
-      { key: 'blocks', name: '積木冒險' }
+      { key: 'blocks', name: '積木冒險' },
+      { key: 'logic',  name: '邏輯挑戰' }
     ] },
     { key: 'homework', name: '作業' },
     { key: 'arcade', name: '遊戲大廳' },

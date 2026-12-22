@@ -130,7 +130,7 @@ await page.evaluate(() => StudentPreview.setTab('war'));
 await page.waitForTimeout(600);
 const b = await read();
 ok('人在學習挑戰裡面時,下拉是展開的(看得到自己在哪一項)',
-   b.sub.length === 3, b.sub.join(' / '));
+   b.sub.length === 4, b.sub.join(' / '));
 ok('而且標出現在在哪一項', b.on.includes('蜂巢戰紀'), b.on.trim());
 ok('**沒有另外一條橫的** —— 兩條會疊在一起', b.oldSub === 0,
    b.oldSub + ' 條');

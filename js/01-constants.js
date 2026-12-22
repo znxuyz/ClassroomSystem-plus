@@ -295,7 +295,7 @@ const ARCADE_DEFAULTS = { enabled: false, price: 100, prices: {} };
    學生端選單照樣看得到,點進去是一張維護中的圖,不會整個消失 ——
    孩子看到功能不見會以為自己被擋掉了。
    預設全部開著,已經在跑的班不會因為更新就少了東西。
-     war / blocks / shop / room
+     war / blocks / logic / shop / room
    遊戲大廳本身用 arcade.enabled、每個遊戲用 arcade.off,
    技能果實每個領域用 skills.off —— 開關跟著它管的資料放,學生端本來就讀得到。
    見 js/feature-toggles.js */

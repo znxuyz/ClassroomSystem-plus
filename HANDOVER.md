@@ -20,7 +20,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把 `index.html` 裡所有 `?v=` 一起換新(目前 `20261222b`)。
+- 改了 js/css 要把所有 `?v=` 一起換新:`bash tools/bump-version.sh 20261222e`(會換 `index.html` 和 `logic/`;目前 `20261222d`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -66,7 +66,7 @@
 ## 1.1.3 功能開關(2026-12-16)
 
 設定 → **功能開關**(`js/feature-toggles.js`)。老師可以一個一個關掉:
-蜂巢戰紀、積木冒險、商店、家具、遊戲大廳、遊戲大廳裡的每一個遊戲,
+蜂巢戰紀、積木冒險、邏輯挑戰、商店、家具、遊戲大廳、遊戲大廳裡的每一個遊戲,
 以及每個領域的技能果實(蜂巢戰紀／測驗／積木冒險／商店／守護獸)。
 
 - **關掉 ≠ 消失**:學生端選單上那一格照樣在(圖示淡掉),點進去是
@@ -291,7 +291,7 @@
   重新整理／登出固定在右上角。
 - 左邊一條直的選單,固定在資訊卡正下方,每一頁都一樣。
   第一顆:房間裡是「擺設」,其他頁是「回房間」。
-- 其餘:**學習挑戰**(下拉:測驗／蜂巢戰紀／積木冒險)、作業(老師有開放才出現)、
+- 其餘:**學習挑戰**(下拉:測驗／蜂巢戰紀／積木冒險／邏輯挑戰)、作業(老師有開放才出現)、
   兌換、排行榜、說明。
 - 內容區要留 `padding-left`(選單是 `position: fixed`,不佔位置)。
   **踩過兩次重疊**:`.student-main.is-war` 曾經把 padding-left 蓋回 12px。
@@ -364,6 +364,7 @@ js/student/09-room-hud.js     左側選單 + 資訊卡 + 房間裡那台電腦
 js/feature-petroom.js         房間的互動(走路、擺設、燈光、原木那一套家具)
 js/feature-petroom-themes.js  五種風格長什麼樣子(牆、窗、燈、書桌、地毯、每一件家具)
 js/feature-shop.js            商店;家具/風格/果實免老師確認(isSystemShopItem)
+logic/                        邏輯挑戰(獨立一頁,iframe;接點 js/student/11-logic.js、js/feature-logic.js)
 js/blocks/                    積木冒險(01 定義 / 02 直譯 / 03 判對錯 / 04 編輯器)
 assets/pets/                  守護獸插畫 {物種}-{egg|baby|adult|guardian}.png
 assets/room/                  家具與房間風格型錄(items-data.js / shells-data.js)

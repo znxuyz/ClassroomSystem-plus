@@ -9,6 +9,7 @@ function hideAllTopViews() {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   });
+  if (typeof LogicStage !== 'undefined') LogicStage.unmount();      // 邏輯挑戰蓋在整頁上面,登出或換班要一起收掉
 }
 
 function showGate(html) {

@@ -63,6 +63,8 @@ Object.assign(StudentApp, {
     try {
       const d = await Cloud.getMyBlockWork(this.classInfo.classId, Cloud.uid);
       this.myBlockWork = (d && d.work) || {};
+      this.myLogic = (d && d.logic) || {};      // 邏輯挑戰:送出了、老師端還沒給分的
+      LogicStage.sync();
     } catch (e) {
       this.myBlockWork = {};
     }

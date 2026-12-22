@@ -71,7 +71,7 @@ const StudentPreviewFrame = {
       toast('這是預覽畫面,不會真的送出');
       return null;
     };
-    ['createPurchase', 'saveBlockWork', 'savePetChoice', 'requestPetRename',
+    ['createPurchase', 'saveBlockWork', 'saveLogicWork', 'savePetChoice', 'requestPetRename',
      'submitAnswers', 'sendQuizAnswer', 'useSkill', 'sendTerritoryEvent',
      'sendTerritoryFail', 'startTerritoryAttempt'].forEach(k => { Cloud[k] = no; });
     const nil = async () => null;
@@ -186,6 +186,7 @@ const StudentPreview = {
                                                      && TerritoryGame.config.status === 'running') },
     { id: 'blocks', name: '積木冒險', need: () => PV_MAINT('blocks') || (state.blockTasks || [])
                                                    .some(t => t.status === 'open') },
+    { id: 'logic',  name: '邏輯挑戰' },
     { id: 'arcade', name: '遊戲大廳' },
     { id: 'achieve', name: '成就' },
     { id: 'help',   name: '說明' }

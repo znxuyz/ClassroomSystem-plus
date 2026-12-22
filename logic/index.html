@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>邏輯挑戰</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
+<link rel="stylesheet" href="css/base.css?v=20261222d">
+<link rel="stylesheet" href="css/game.css?v=20261222d">
+</head>
+<body>
+<main id="app"><p class="wait">載入題目中…</p></main>
+<div id="toast" role="status"></div>
+<script>
+  /* 學園(外層那一頁)把這位學生的資料放在 LogicStage.home;沒有的話就是有人直接打開這個網址 */
+  try { window.LOGIC = parent !== window && parent.LogicStage ? parent.LogicStage.home : null; } catch (e) { window.LOGIC = null; }
+  if (location.protocol === 'file:') document.querySelector('.wait').textContent = '邏輯挑戰要在網站上才能用,單機模式打不開。';
+  if (window.LOGIC) document.documentElement.style.setProperty('--corner', window.LOGIC.corner + 'px');
+</script>
+<script src="../vendor/sound-kit/sound-kit.js?v=20261222d"></script>
+<script type="module" src="js/main.js?v=20261222d"></script>
+</body>
+</html>

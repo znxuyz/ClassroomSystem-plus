@@ -50,7 +50,8 @@ const NAV_GROUPS = [
       { name: '學生測驗', view: 'quiz' },
       { name: '戰況地圖', view: 'territory', sub: 'tgBoard' },
       { name: '蜂巢題庫', view: 'territory', sub: 'tgQuestions' },
-      { name: '積木冒險', view: 'blocks' }
+      { name: '積木冒險', view: 'blocks' },
+      { name: '邏輯挑戰', view: 'logic' }
     ]
   },
   {

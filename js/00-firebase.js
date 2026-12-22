@@ -845,6 +845,16 @@ const Cloud = {
     return d.exists ? d.data() : null;
   },
 
+  /* 邏輯挑戰:第一次答對時存一筆,放在同一份 blockWork/{uid} 的 logic 欄位 ——
+     沿用積木冒險的安全規則和老師端那一個監聽,不必多花讀取。
+     entry = { h: 看了幾個提示, x: 程式, at }。老師已經給分的(settled)順便刪掉,
+     這份文件才不會一直長大。 */
+  async saveLogicWork(classId, uid, who, id, entry, settled) {
+    const logic = { [id]: entry };
+    (settled || []).forEach(k => { if (k !== id) logic[k] = firebase.firestore.FieldValue.delete(); });
+    await this.saveBlockWork(classId, uid, { uid, studentId: who.studentId, name: who.name, logic });
+  },
+
   watchBlockWork(classId, cb) {
     return this.db.collection('classes').doc(classId)
       .collection('blockWork')

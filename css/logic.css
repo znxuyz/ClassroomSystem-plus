@@ -1,0 +1,92 @@
+/* ============================================
+   邏輯挑戰
+   學生的畫面在 logic/css/(獨立一頁);這裡只有
+   放它的那個 iframe,和老師端的進度表。
+============================================ */
+
+/* 地圖時在選單(z 40)下面,作答時蓋住全部 */
+#logicFrame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  z-index: 30;
+  background: var(--paper-warm);
+}
+body.logic-on { overflow: hidden; }
+body.logic-playing #logicFrame { z-index: 60; }
+/* 手機橫拿太矮,右上角兩顆先收起來(選單上都還到得了別頁) */
+@media (max-height: 500px) {
+  body.logic-on .room-topright { display: none; }
+}
+
+/* ---------- 老師端:進度表 ---------- */
+.lgt-sum {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.lgt-stat {
+  padding: var(--pad-sm) var(--pad);
+  border-radius: var(--r-card);
+  background: var(--paper);
+  border: 1px solid var(--paper-shadow);
+}
+.lgt-stat strong { display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.3; color: var(--ink); }
+.lgt-stat span { font-size: 13px; color: var(--ink-soft); }
+
+.lgt-scroll {
+  overflow-x: auto;
+  background: var(--paper);
+  border: 1px solid var(--paper-shadow);
+  border-radius: var(--r-card);
+}
+.lgt-table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.lgt-table th, .lgt-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--paper-shadow); white-space: nowrap; }
+.lgt-table th { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+.lgt-table tbody tr:last-child td { border-bottom: 0; }
+.lgt-table .is-full { color: var(--healthy-deep); font-weight: 700; }
+.lgt-bar { display: block; height: 6px; min-width: 60px; margin-top: 4px; border-radius: var(--r-pill); background: var(--paper-shadow); overflow: hidden; }
+.lgt-bar i { display: block; height: 100%; background: var(--forest-light); }
+.is-full .lgt-bar i { background: var(--healthy-deep); }
+.lgt-name {
+  min-height: 32px;
+  padding: 0 6px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: var(--r-tile);
+  background: none;
+  color: var(--forest);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lgt-name:hover { background: var(--paper-warm); }
+
+.lgt-detail td { background: var(--paper-warm); white-space: normal; }
+.lgt-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px 28px; padding: 6px 0; }
+.lgt-group { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--ink); }
+.lgt-dots { display: inline-flex; gap: 2px; flex: none; }
+.lgt-dots i {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  border: 1px solid var(--paper-shadow);
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-style: normal;
+}
+.lgt-dots .is-on { background: var(--healthy-deep); border-color: var(--healthy-deep); color: #fff; }
+.lgt-dots .is-tip { border-color: var(--healthy-deep); color: var(--healthy-deep); font-weight: 700; }
+.lgt-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+.lgt-legend .lgt-dots:not(:first-child) { margin-left: 12px; }
+.lgt-note { margin-top: 10px; font-size: 13px; color: var(--ink-soft); }
+
+@media (max-width: 760px) {
+  .lgt-sum { grid-template-columns: 1fr 1fr; }
+}

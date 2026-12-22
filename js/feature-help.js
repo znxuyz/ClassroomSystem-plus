@@ -202,6 +202,23 @@ const HELP = {
       ]
     },
     {
+      icon: '◇',
+      title: '邏輯挑戰',
+      need: 'logic',
+      items: [
+        '山林夥伴有好多問題想問。守護獸很想幫忙,可是牠<strong>只會照你教的做</strong> —— 把你的想法拼成積木教牠。',
+        '在地圖上選一題 → 拼積木 → 按<strong>「試試看」</strong>看牠怎麼回答 → 按<strong>「考考牠」</strong>。' +
+          '夥伴會換好幾種問法,全部答對才算學會。',
+        '不知道哪裡錯,按<strong>「一步一步」</strong>,正在做的積木會亮起來。',
+        '<strong>藍色的字</strong>點一下,會有圖和說明,不扣分。',
+        '卡住了可以看<strong>提示</strong>,一題有三個。看越多,積分越少,但一樣可以過關。',
+        '作答時會全螢幕。<strong>離開全螢幕(包括按 Esc)或切到別的分頁,這一次就作廢</strong>,拼好的積木會清掉。' +
+          '要休息時按左上角的「地圖」,積木會幫你留著。',
+        '答對以後積分<strong>自動入帳</strong>。地圖上寫「入帳中」的,等老師打開系統就會收到。',
+        '一組 10 題都答對,那位夥伴就會住進你的<strong>夥伴圖鑑</strong>。'
+      ]
+    },
+    {
       icon: '⬚',
       title: '積木冒險',
       need: 'blocks',
@@ -511,6 +528,22 @@ const HELP = {
       ]
     },
     {
+      icon: '◇',
+      title: '邏輯挑戰(看進度)',
+      items: [
+        '讓學生<strong>練習邏輯推理</strong>的 250 題,分成 25 組、由簡單到困難。題目都準備好了,不用出題。',
+        '學生把想法拼成 Scratch 積木,<strong>好幾種問法都答對</strong>才算過關,每題 1 到 10 分。',
+        '<strong>積分自動發</strong>:你的系統開著時,學生一答對就入帳;沒開著時紀錄會先存著,下次打開自動補發。' +
+          '發分前系統會把學生的程式重新跑一次,一題只發一次。',
+        '學生可以看三個文字提示,每看一個積分少大約兩成,但不影響過關。提示不會給積木。',
+        '作答時會全螢幕,題目不能複製;<strong>離開全螢幕或切到別的分頁就作廢</strong>,拼好的積木會清掉(開始前會先提醒)。' +
+          '要休息時按左上角的「地圖」,積木會留在那台裝置上。',
+        '「學習挑戰 → 邏輯挑戰」看全班進度,<strong>點學生名字</strong>看每一組答對哪幾題、哪幾題看過提示。',
+        '想自己試做:「學生模擬 → 邏輯挑戰」,在那裡答對不會記錄,也不會發分。',
+        '不想開放的話,到「設定 → 功能開關」關掉,已經答對的紀錄和積分都還在。'
+      ]
+    },
+    {
       icon: '⬚',
       title: '積木冒險(micro:bit)',
       items: [
@@ -662,7 +695,7 @@ const HELP = {
       icon: '⚙',
       title: '功能開關',
       items: [
-        '在<strong>設定 → 功能開關</strong>,可以分別開關<strong>蜂巢戰紀、積木冒險、商店、家具、' +
+        '在<strong>設定 → 功能開關</strong>,可以分別開關<strong>蜂巢戰紀、積木冒險、邏輯挑戰、商店、家具、' +
           '遊戲大廳</strong>,以及遊戲大廳裡的<strong>每一個遊戲</strong>。預設全部開著,只影響這一個班。',
         '關掉的功能,學生選單上<strong>還看得到</strong>,點進去是「正在維護中」的圖。' +
           '再打開就恢復,學生買過的東西不會不見。',
@@ -795,7 +828,7 @@ function skillTableForHelp(which) {
    學生端:功能有開才看得到那一段 —— 不然會教到一個點進去只看到「維護中」的東西。
 
    段落或單一條目可以標 need:
-     'war' / 'blocks' / 'shop' / 'room'  整個功能
+     'war' / 'blocks' / 'logic' / 'shop' / 'room'  整個功能
      'arcade'                            遊戲大廳
      'skills'                            守護獸技能(總開關)
      'fruit:<領域>'                      技能開著、那個領域的果實開著,功能本身也開著
@@ -863,6 +896,7 @@ const HELP_GROUPS = {
     { key: 'shop',   icon: '🎁', name: '兌換',   titles: ['兌換商店'] },
     { key: 'war',    icon: '⬡',  name: '蜂巢戰紀', titles: ['蜂巢戰紀', '蜂巢戰紀的計分規則'] },
     { key: 'blocks', icon: '⬚',  name: '積木冒險', titles: ['積木冒險'] },
+    { key: 'logic',  icon: '◇',  name: '邏輯挑戰', titles: ['邏輯挑戰'] },
     { key: 'rank',   icon: '🏆', name: '排行榜', titles: ['排行榜'] },
     { key: 'arcade', icon: '🎮', name: '遊戲大廳', titles: ['遊戲大廳'] },
     { key: 'help',   icon: '?',  name: '問題',   titles: ['遇到問題'] }
@@ -876,6 +910,7 @@ const HELP_GROUPS = {
     { key: 'war',    icon: '⬡',  name: '蜂巢戰紀',
       titles: ['蜂巢戰紀', '蜂巢戰紀的計分規則', '蜂巢戰紀的畫面'] },
     { key: 'blocks', icon: '⬚',  name: '積木冒險', titles: ['積木冒險(micro:bit)'] },
+    { key: 'logic',  icon: '◇',  name: '邏輯挑戰', titles: ['邏輯挑戰(看進度)'] },
     { key: 'shop',   icon: '🎁', name: '商店',     titles: ['獎品商店'] },
     { key: 'arcade', icon: '🎮', name: '遊戲大廳', titles: ['遊戲大廳'] },
     { key: 'toggle', icon: '⚙',  name: '功能開關', titles: ['功能開關'] },

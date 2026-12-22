@@ -93,7 +93,7 @@ Object.assign(StudentApp, {
      學生只剩這裡會知道老師出了新的東西。 */
   DOCK_ORDER: ['challenge', 'homework', 'arcade', 'achieve', 'store', 'rank', 'help'],
   DOCK_ICON: { challenge: '📝', homework: '📚', arcade: '🎮', achieve: '🏆', store: '🎁', rank: '🏅',
-               help: '❓', quiz: '📄', war: '🐝', blocks: '🧩',
+               help: '❓', quiz: '📄', war: '🐝', blocks: '🧩', logic: '🧠',
                shopRoom: '🪑', shopFruit: '🍎', shop: '🎀' },
   dockOpen: null,      // 展開的是哪一個下拉
 
