@@ -20,7 +20,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把所有 `?v=` 一起換新:`bash tools/bump-version.sh 新版號`(會換 `index.html` 和 `logic/`;目前 `20261222f`)。
+- 改了 js/css 要把所有 `?v=` 一起換新:`bash tools/bump-version.sh 新版號`(會換 `index.html` 和 `logic/`;目前 `20261222g`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -126,7 +126,7 @@
   - **調了流派強弱就在 `js/arcade/01f-tune-log.js` 的 `ARC_TUNE_LOG` 最上面加一筆**(id、version、date、school、text):新的一筆就是新的期別,之後的數字分開算,老師頁可以對照前一期。只留最近 3 期。
   - 老師端原本有「數據成果 → 流派數據」頁(分班、對照上一期、老師自己記的調整筆記),**3.10.5 照使用者意思拿掉了,流派數據只放遊戲裡**。`js/feature-arc-stats.js` 只剩 `ArcStatsPub`。老師以前記的筆記還在 `users/{uid}.arcTuneNotes`,只是沒有畫面讀。
   - 排行榜:大廳左下角(`js/arcade/06d-board.js`)。`ArcMeta.saveBoard()` 把四個數字寫到 `classes/{班}/arcadeBoard/{uid}`(只有 uid、學號、時間、總層數、無傷波數、各流派層數與最高單擊),規則只讓同班學生讀、只能寫自己的;名字由畫面用全班名冊換,別班看不到。
-- **繞身技能的轉法(3.10.6)**:`ArcGame.orbitAdd` 多了 `path`(ring 原本的轉法 / in 由外往內收網 / out 由內往外再收回 / breathe 交錯呼吸 / dual 雙層反轉 / seek 待命追擊)和 `knock`(打到推開,Boss 不吃),寫在 `03-engine.js` 的 `orbitRing`、`orbitSeek`;施放提示範圍用 `orbitSpan`。起因:怪走過固定半徑的環只要 0.6 秒,常常貼到主角身上,只加大半徑反而更糟。測試 `tests/00f-arcade-orbit.mjs`。
+- **繞身技能的轉法(3.10.6)**:`ArcGame.orbitAdd` 多了 `path`(ring 原本的轉法 / in 由外往內收網 / out 由內往外再收回 / breathe 交錯呼吸 / dual 雙層反轉 / seek 待命追擊)和 `knock`(打到推開,Boss 不吃),寫在 `03-engine.js` 的 `orbitRing`、`orbitSeek`;施放提示範圍用 `orbitSpan`。起因:怪走過固定半徑的環只要 0.6 秒,常常貼到主角身上,只加大半徑反而更糟。測試 `tests/00f-arcade-orbit.mjs`。3.19.2:繞身技能推開時 `knockStun` 讓怪停住腳步(`e.knock.stun`,`updateEnemies` 在 stun 期間不跑 enemyAI),力道 0.8 → 1.2;新轉法 bounce(愚者陀螺)、chain(巨蟒鱗片)、guard(黃金磚)、eight(化學婚禮),`hitR` 可放大碰撞半徑;巽・風改成繞身轉的地形、水風井改成往外擴的水波、青銅巨人改成兩顆齒輪(`bronzeGear`)。地形可以寫 `hint` 指定施法提示。其他擊退(衝刺等)沒有 stun。
   - 學生看的流派數據(3.10.1):大廳左下角「流派數據」(`js/arcade/06e-school-stats.js`),讀 `classes/{班}/arcadeStats/pub`。這份只有合計數字(`ArcStats.pubSummary`,不含名字和 uid),由老師端 `ArcStatsPub`(`js/feature-arc-stats.js`)在老師開著系統時每小時整理一次:把老師所有班的地下城資料合起來、少於 5 人的流派只放人數,寫進每一班的 pub;規則只讓導師寫、只能叫 pub、欄位只能是 ep/at/total/minN/s。學生端的調整紀錄只列 `ARC_TUNE_LOG`,老師自己記的不給學生看。期別不符(調過流派還沒重新整理)就顯示「還沒整理出來」。
   - 學生模擬裡的流派數據也讀雲端的 pub(老師讀得到),老師在預覽看到的就是學生看到的。
   - 左下角四顆鈕(出發準備、圖鑑、排行榜、流派數據)都加 `arc-home-dock-btn` 和 `--dock-i:0~3`,位置和大小由 `css/arcade.css` 的 `--dock-w/--dock-h/--dock-gap` 決定(電腦 188×56、寬 ≤760px 164×48、高 ≤500px 150×40)。要再加一顆就給它下一個 `--dock-i`,**而且那顆自己的 class 要有底色和 `position: absolute`**(`.arc-home-dock-btn` 只管位置大小;3.10.1 的流派數據鈕就是少了這段被 3D 場景蓋住,`tests/00-static.mjs` 會檢查)。

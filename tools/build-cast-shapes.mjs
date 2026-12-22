@@ -112,11 +112,13 @@ export async function buildCastShapes() {
     /* 地形:蓋滿整個房間的記成 a;會移動、會長大的(anim)跑一遍看最後到哪、多大 */
     tap('zone', o => {
       if (o.relic) return;
+      /* 地形自己說提示長什麼樣(繞身轉的旋風、往外擴的水波) */
+      if (o.hint) { rec.push(o.hint.slice()); return; }
       const r = o.r == null ? 2 : o.r;
       if (r >= 12) { rec.push(['a']); return; }
       rec.push(['c', o.follow ? G.p.x : o.x, o.follow ? G.p.z : o.z, r]);
     }, (z, o) => {
-      if (!z || o.relic || o.follow || !z.anim || (o.r || 0) >= 12) return;
+      if (!z || o.relic || o.follow || o.hint || !z.anim || (o.r || 0) >= 12) return;
       const x0 = z.x, z0 = z.z, r0 = z.r;
       let maxR = r0;
       quiet(() => {

@@ -419,8 +419,11 @@ Object.assign(ArcFx, {
     const cx = G._cx;
     ArcCombat.hexPause = G.time + 3;
     G.buff('xun', 3, { icon: '☴', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.7) });
-    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 1.7, life: 3, tick: 0.25, color: ARC_ELEM_COLOR.wind, spin: 4,
-      onEnemy: e => ArcCombat.touchYao(G, e, cx) });
+    /* 3.19.2:小旋風不再黏在身上,改成繞著你 1.8 格外轉;掃到的怪記一陰並推開 */
+    let ang = G.rand() * Math.PI * 2;
+    G.zone({ x: G.p.x + Math.sin(ang) * 1.8, z: G.p.z + Math.cos(ang) * 1.8, r: 1.2, life: 3, tick: 0.25, color: ARC_ELEM_COLOR.wind, spin: 4, xunSwirl: true, hint: ['o', 1.8, 1.4],
+      anim: (z, dt) => { ang += 3.2 * dt; z.x = G.p.x + Math.sin(ang) * 1.8; z.z = G.p.z + Math.cos(ang) * 1.8; z.mesh.position.set(z.x, 0.05, z.z); },
+      onEnemy: e => { ArcCombat.touchYao(G, e, cx); if (e.hp > 0 && G.enemies.includes(e)) G.knockStun(e, 1.2); } });
   },
   /* 艮:重力石;12/18:被壓住的怪記一陽 */
   iGen(G, c) {
@@ -512,7 +515,7 @@ Object.assign(ArcFx, {
   icTwo(G) {
     const dmg = 10;
     for (let k = 0; k < 2; k++) {
-      const o = G.orbitAdd({ rad: 1.6, speed: 3.2, phase: k * Math.PI, life: 5, color: k ? 0x222230 : 0xffffff, size: 0.9, group: 'twofish', path: 'seek', knock: 0.8 });
+      const o = G.orbitAdd({ rad: 1.6, speed: 3.2, phase: k * Math.PI, life: 5, color: k ? 0x222230 : 0xffffff, size: 0.9, group: 'twofish', path: 'seek', knock: 1.2 });
       o.onTouch = e => G.damage(e, dmg, { elem: 'holy', src: 'card', card: 'iTwo' });
     }
   },
@@ -545,11 +548,21 @@ Object.assign(ArcFx, {
   },
   icJing(G) {
     G.buff('jing', 4, { icon: '䷯', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.9) });
-    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 1.9, life: 4, tick: 0.5, color: ARC_ELEM_COLOR.water, spin: 4,
-      onEnemy: e => {
+    /* 3.19.2:改成每秒從身邊推出一圈水波(0.8 → 3.4 格),水波經過的怪 6 點並推開 */
+    const wave = { r: 0.8, hit: new Set() };
+    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 0.8, life: 4, tick: 0.05, color: ARC_ELEM_COLOR.water, spin: 4, jingWave: true, hint: ['o', 2.1, 1.6],
+      anim: (z, dt) => {
+        const k = z.r0 / 0.8;                    // 範圍加成照比例放大
+        wave.r += 2.6 * k * dt;
+        if (wave.r > 3.4 * k) { wave.r = 0.8 * k; wave.hit = new Set(); }
+        z.r = wave.r; z.mesh.scale.setScalar(z.r * 2);
+      },
+      onTick: z => G.enemies.slice().forEach(e => {
+        if (e.spawn > 0 || e.hp <= 0 || wave.hit.has(e) || Math.abs(Math.hypot(e.x - z.x, e.z - z.z) - wave.r) > e.r + 0.35) return;
+        wave.hit.add(e);
         G.damage(e, 6, { elem: 'water', src: 'card', card: 'iJing' });
-        if (e.hp > 0) G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.2);
-      } });
+        if (e.hp > 0 && G.enemies.includes(e)) G.knockStun(e, 1.2);
+      }) });
   },
   icDaxu(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3.5);
@@ -739,7 +752,7 @@ Object.assign(ArcFx, {
   },
   pSaturn(G) {
     for (let k = 0; k < 4; k++) {
-      const o = G.orbitAdd({ rad: 1.7, speed: 2.4, phase: k / 4 * Math.PI * 2, life: 4, color: 0xd8c090, size: 0.7, group: 'saturn', path: 'in', knock: 0.8 });
+      const o = G.orbitAdd({ rad: 1.7, speed: 2.4, phase: k / 4 * Math.PI * 2, life: 4, color: 0xd8c090, size: 0.7, group: 'saturn', path: 'in', knock: 1.2 });
       o.onTouch = e => G.damage(e, 14, { elem: 'phys', src: 'card', card: 'pSaturn' });
     }
   },
@@ -840,7 +853,7 @@ Object.assign(ArcFx, {
       ArcUI.refresh();
     } });
     for (let k = 0; k < 6; k++) {
-      G.orbitAdd({ rad: 2, speed: 2.6, life: 5, color: 0xd8c090, size: 0.8, group: 'greatConj', path: 'dual', knock: 0.8,
+      G.orbitAdd({ rad: 2, speed: 2.6, life: 5, color: 0xd8c090, size: 0.8, group: 'greatConj', path: 'dual', knock: 1.2,
         onTouch: e => G.damage(e, 16, { elem: 'phys', src: 'card', card: 'aGreatConj' }) });
     }
   },
@@ -935,7 +948,7 @@ Object.assign(ArcRelicFx, {
       G.orbit.forEach(o => { if (o.group === 'foolTop') o.dead = true; });
       const L = G.relicLevelData(R.def, R.lv);
       for (let k = 0; k < L.n; k++) {
-        const o = G.orbitAdd({ rad: 1.5, speed: 2.2, phase: k / L.n * Math.PI * 2, life: 9999, color: 0xf2c85a, size: 0.55, group: 'foolTop', knock: 0.8 });
+        const o = G.orbitAdd({ rad: 1.5, speed: 2.2, phase: k / L.n * Math.PI * 2, life: 9999, color: 0xf2c85a, size: 0.55, group: 'foolTop', path: 'bounce', knock: 1.2 });
         o.onTouch = e => G.damage(e, L.dmg, { elem: 'holy', src: 'relic' });
       }
     }
@@ -1110,7 +1123,7 @@ Object.assign(ArcRelicFx, {
       if (c.kind !== 'combo') return;
       const L = G.relicLevelData(R.def, R.lv);
       for (let k = 0; k < L.n; k++) {
-        const o = G.orbitAdd({ rad: 1.5, speed: 3, phase: k / L.n * Math.PI * 2, life: 5, color: 0xffb040, size: 0.55, group: 'lionMane', path: 'in', knock: 0.8 });
+        const o = G.orbitAdd({ rad: 1.5, speed: 3, phase: k / L.n * Math.PI * 2, life: 5, color: 0xffb040, size: 0.55, group: 'lionMane', path: 'in', knock: 1.2 });
         o.onTouch = e => G.damage(e, L.dmg, { elem: 'fire', src: 'relic' });
       }
     }

@@ -380,7 +380,7 @@ Object.assign(ArcFx, {
       }
     } else {
       for (let i = 0; i < 12; i++) {
-        G.orbitAdd({ group: 'gzSword', life: 6, rad: 1.8, speed: 3.5, dmg: 18, elem: 'phys', color, size: 0.7, path: 'out', knock: 0.8,
+        G.orbitAdd({ group: 'gzSword', life: 6, rad: 1.8, speed: 3.5, dmg: 18, elem: 'phys', color, size: 0.7, path: 'out', knock: 1.2,
           onTouch: e => G.damage(e, 18, { elem: 'phys', src: 'card', card: id }) });
       }
       for (let i = 0; i < 12; i++) {
@@ -598,8 +598,11 @@ Object.assign(ArcFx, {
   },
   acBronze(G) {
     G.buff('bronze', 5, { mod: { Armor: 5 }, icon: '♀' });
-    G.zone({ x: G.p.x, z: G.p.z, r: 1.2, life: 5, tick: 0.5, color: 0xd08a50, follow: true,
-      onEnemy: e => { G.damage(e, 10, { elem: 'phys', src: 'card', card: 'alBronze' }); G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 0.8); } });
+    /* 3.19.2:兩個青銅齒輪在 1.9 格外對轉,碰到的怪 10 點並推開(原本是黏在身上 1.2 格的光圈) */
+    for (let k = 0; k < 2; k++) {
+      G.orbitAdd({ group: 'bronzeGear', rad: 1.9, speed: 2.2, life: 5, color: 0xd08a50, size: 1.4, hitR: 0.75, knock: 1.2,
+        onTouch: e => G.damage(e, 10, { elem: 'phys', src: 'card', card: 'alBronze' }) });
+    }
   },
   acAmalgam(G, c) { ArcFx.alQuick(G, c, 6, 16, 'alAmalgam', 1); },
   acLunar(G) {
@@ -661,7 +664,7 @@ Object.assign(ArcFx, {
       G.heal(20);
     } else if (st === 'citrin') {
       for (let i = 0; i < 8; i++) {
-        G.orbitAdd({ group: 'alSun', life: 6, rad: 2, speed: 2.6, color: 0xffd040, size: 0.8, path: 'breathe', knock: 0.8,
+        G.orbitAdd({ group: 'alSun', life: 6, rad: 2, speed: 2.6, color: 0xffd040, size: 0.8, path: 'breathe', knock: 1.2,
           onTouch: e => { G.damage(e, 20, { elem: 'holy', src: 'card', card: id }); alGoldOnKill(G, e, 1); } });
       }
     } else {
@@ -688,8 +691,10 @@ Object.assign(ArcFx, {
   },
   acWedding(G) {
     G.heal(20);
-    const sun = G.orbitAdd({ group: 'alWedding', life: 6, rad: 1.5, speed: 2.4, color: 0xffb040, size: 1 });
-    const moon = G.orbitAdd({ group: 'alWedding', life: 6, rad: 1.5, speed: 2.4, color: 0xd8e8ff, size: 1 });
+    /* 3.19.2:日王月后沿 8 字形交錯飛,碰到的怪推開(不另外算傷害) */
+    const pair = { group: 'alWedding', life: 6, rad: 1.5, speed: 2.4, size: 1, path: 'eight', knock: 1.2, hitR: 0.55, onTouch: () => {} };
+    const sun = G.orbitAdd(Object.assign({ color: 0xffb040 }, pair));
+    const moon = G.orbitAdd(Object.assign({ color: 0xd8e8ff }, pair));
     G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 0.01, life: 6, tick: 0.4, color: 0xffd860,
       onTick: z => {
         const isSun = (z.n = (z.n || 0) + 1) % 2 === 1;

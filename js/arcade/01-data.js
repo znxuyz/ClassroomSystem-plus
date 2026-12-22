@@ -254,7 +254,7 @@ const ARC_RELICS = [
   { id: 'urdWell',    code: 'GEN_UP_15',  pool: 'gen', up: true, icon: '🏺', name: '命運泉水的容器',
     lv: { need: [3, 3, 2], en: [8, 12, 16] }, text: l => `每施放 ${l.need} 次組合技回 ${l.en} 能量` },
   { id: 'serpent',    code: 'GEN_UP_19',  pool: 'gen', up: true, icon: '🐉', name: '塵世巨蟒的鱗片',
-    lv: { every: [8, 7, 6], n: [2, 3, 4], dmg: [6, 8, 10] }, text: l => `每 ${l.every} 秒生成 ${l.n} 枚環繞鱗片,${l.dmg} 點、推開並消彈` },
+    lv: { every: [8, 7, 6], n: [2, 3, 4], dmg: [6, 8, 10] }, text: l => `每 ${l.every} 秒生成 ${l.n} 枚鱗片排成一條蛇繞身,怪一靠近就一顆接一顆撲過去,${l.dmg} 點、推開並消彈` },
   { id: 'helVeil',    code: 'GEN_UP_20',  pool: 'gen', up: true, icon: '🖤', name: '死之國的黑紗',
     lv: { p: [0.2, 0.3, 0.4], dmg: [12, 16, 20] }, text: l => `擊殺時 ${Math.round(l.p * 100)}% 生成靈魂追蹤彈 ${l.dmg} 點` },
   /* 盧恩・固定 */

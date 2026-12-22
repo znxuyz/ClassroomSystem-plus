@@ -1492,7 +1492,8 @@ const ArcGame = {
         e.knock.x *= Math.pow(0.02, dt); e.knock.z *= Math.pow(0.02, dt);
         if (Math.hypot(e.knock.x, e.knock.z) < 0.3) e.knock = null;
       }
-      if (!frozen) {
+      /* 被環繞物推開的那一下會停住腳步(stun),不然怪邊被推邊往前走,推開等於沒推 */
+      if (!frozen && !(e.knock && e.knock.stun)) {
         if (e.boss) this.bossAI(e, dt); else this.enemyAI(e, dt);
       }
       if (this.enemies[i] !== e) continue;     // 自爆了,或被遺物反擊打死(Boss 死會清場)
@@ -1856,6 +1857,12 @@ const ArcGame = {
       this.spikeFx(x + Math.sin(a) * r * 0.62, z + Math.cos(a) * r * 0.62, color);
     }
     this.shock(x, z, r, color);
+  },
+
+  /* 從主角往外推開,推的那一下怪停住腳步(繞身技能用;不然怪邊被推邊走,推開等於沒推) */
+  knockStun(e, power) {
+    this.knock(e, Math.atan2(e.x - this.p.x, e.z - this.p.z), power);
+    if (e.knock) e.knock.stun = true;
   },
 
   knock(e, ang, power) {
@@ -2601,6 +2608,11 @@ const ArcGame = {
        breathe 交錯呼吸:同一批一顆內一顆外,在 1.3～3.8 格來回伸縮
        dual    雙層反轉:同一批單數顆在外圈 3.4 格、偶數顆在內圈 1.4 格,反方向轉
        seek    待命追擊:平常照 rad 繞身,怪進到 4.5 格就飛過去撞,撞完飛回來
+       bounce  彈跳(3.19.2):像 seek,撞到之後再隨機彈向 5 格內另一隻,最多彈 2 次才回來
+       chain   蛇行撲咬(3.19.2):同一批排成一條蛇繞身,第一顆撲出去,後面的一顆接一顆跟上同一隻
+       guard   擋路(3.19.2):第 1 顆擋在最近那隻怪跟主角中間(1.4 格)、第 2 顆擋第 2 近的…,沒有怪就照 rad 繞身
+       eight   8 字(3.19.2):沿著 8 字形交錯飛,最遠約 3.2 格
+     hitR:碰撞半徑(預設 0.4),大顆的旋風、齒輪設大一點。
      knock:打到就把怪往外推(Boss 不吃),數字是推的力道,0.8 約推開 1.2 格。
      為什麼要這樣改:怪走過一圈固定半徑的環只要 0.6 秒,常常只挨一下就貼到主角身上,
      半徑 2 的環連貼身的怪都打不到;只把半徑加大,怪鑽進圈內就完全打不到。 */
@@ -2633,8 +2645,9 @@ const ArcGame = {
     this.orbit.push(it);
     /* 同一批平均分布在圓上 */
     const same = this.orbit.filter(x => x.group && x.group === it.group);
-    same.forEach((x, i) => { x.ang = (same[0].ang || 0) + i / same.length * Math.PI * 2; x.idx = i; });
-    if (it.path === 'seek') { it.x = this.p.x + Math.sin(it.ang) * it.rad; it.z = this.p.z + Math.cos(it.ang) * it.rad; it.st = 'home'; it.cd = 0; }
+    /* 蛇行的排成一串(每顆差 0.42 弧度),其他平均分布在圓上 */
+    same.forEach((x, i) => { x.ang = (same[0].ang || 0) + (it.path === 'chain' ? -i * 0.42 : i / same.length * Math.PI * 2); x.idx = i; });
+    if (it.path === 'seek' || it.path === 'bounce' || it.path === 'chain') { it.x = this.p.x + Math.sin(it.ang) * it.rad; it.z = this.p.z + Math.cos(it.ang) * it.rad; it.st = 'home'; it.cd = 0; }
     return it;
   },
 
@@ -2642,12 +2655,14 @@ const ArcGame = {
   orbitSpan(o) {
     const r = o.rad == null ? 1.2 : o.rad;
     switch (o.path) {
+      case 'guard': return [1.3, 1.5];
+      case 'eight': return [0.6, 3.2];
       case 'in': return [1.4, 4.2];
       case 'out': return [1.3, 4.3];
       case 'breathe': return [1.3, 3.8];
       case 'dual': return [1.4, 3.4];
       /* 待命追擊只畫平常繞身的那一圈:使用者之前要兩儀的提示是「繞身的一圈環」,不要一大圈 */
-      case 'seek': return [r, r];
+      case 'seek': case 'bounce': case 'chain': return [r, r];
       default: return [r, r];
     }
   },
@@ -2662,6 +2677,23 @@ const ArcGame = {
       case 'out': { const k = Math.sin(Math.PI * Math.min(1, T / Math.min(o.life0, 3))); r = 1.3 + 3 * k; w = spin(r); break; }
       case 'breathe': r = 2.55 + 1.25 * Math.sin(T * TAU / 1.8 + (o.idx % 2) * Math.PI); w = spin(2.5); break;
       case 'dual': { const outer = o.idx % 2 === 1; r = outer ? 3.4 : 1.4; w = (outer ? -1 : 1) * spin(r); break; }
+      case 'guard': {
+        /* 擋路:第 i 顆擋在第 i 近那隻怪跟主角中間(1.4 格),沒有怪就照 rad 繞身 */
+        const P = this.p, near = this.enemies.filter(e => e.spawn <= 0 && e.hp > 0 && Math.hypot(e.x - P.x, e.z - P.z) < 5)
+          .sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
+        const t = near[o.idx % Math.max(1, near.length)];
+        const tr = t ? 1.4 : R0, ta = t ? Math.atan2(t.x - P.x, t.z - P.z) : o.ang + o.speed * dt;
+        let d = ta - o.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+        o.ang += Math.max(-9 * dt, Math.min(9 * dt, d));
+        o.r = (o.r == null ? R0 : o.r) + (tr - (o.r == null ? R0 : o.r)) * Math.min(1, dt * 8);
+        return;
+      }
+      case 'eight': {
+        const u = T * 1.6 + (o.idx % 2) * Math.PI, q = 1 + Math.sin(u) * Math.sin(u);
+        const lx = 3.2 * Math.cos(u) / q, lz = 3.2 * Math.sin(u) * Math.cos(u) / q;
+        o.r = Math.hypot(lx, lz); o.ang = Math.atan2(lx, lz);
+        return;
+      }
     }
     o.r = r;
     o.ang += w * dt;
@@ -2680,15 +2712,33 @@ const ArcGame = {
     if (o.st === 'go') {
       const e = o.tgt;
       if (!e || e.hp <= 0 || !this.enemies.includes(e)) { o.st = 'back'; o.tgt = null; }
-      else if (fly(e.x, e.z, 16) || Math.hypot(e.x - o.x, e.z - o.z) < e.r) { o.st = 'back'; o.tgt = null; o.cd = 0.4; }
+      else if (fly(e.x, e.z, 16) || Math.hypot(e.x - o.x, e.z - o.z) < e.r) {
+        /* 彈跳:撞完隨機彈向 5 格內另一隻,最多 2 次 */
+        if (o.path === 'bounce' && (o.bounce = (o.bounce || 0) + 1) <= 2) {
+          const pool = this.enemies.filter(f => f !== e && f.spawn <= 0 && f.hp > 0 && Math.hypot(f.x - this.p.x, f.z - this.p.z) < 5);
+          if (pool.length) { o.tgt = pool[Math.floor(this.rand() * pool.length)]; return; }
+        }
+        o.st = 'back'; o.tgt = null; o.cd = 0.4;
+      }
       return;
     }
     if (o.st === 'back') { if (fly(hx, hz, 13)) o.st = 'home'; return; }
     o.x = hx; o.z = hz;
     if (o.cd > 0 || o.life < 0.2) return;
+    /* 蛇行:後面的鱗片等前一顆撲出去 0.1 秒後跟上同一隻 */
+    if (o.path === 'chain' && o.idx > 0) {
+      const h = this.orbit.find(q => q.group === o.group && q.idx === o.idx - 1 && !q.dead);
+      if (h) {
+        const t = h.lastTgt;
+        if (h.goT != null && h.goT !== o.followed && this.time - h.goT >= 0.1 && t && t.hp > 0 && this.enemies.includes(t)) {
+          o.followed = h.goT; o.st = 'go'; o.tgt = t; o.lastTgt = t; o.goT = this.time;
+        }
+        return;
+      }
+    }
     const busy = new Set(this.orbit.filter(q => q !== o && q.st === 'go' && q.tgt).map(q => q.tgt));
-    const t = this.nearest(this.p.x, this.p.z, ARC_ORBIT_SEEK_R, e => !busy.has(e));
-    if (t) { o.st = 'go'; o.tgt = t; }
+    const t = this.nearest(this.p.x, this.p.z, o.seekR || ARC_ORBIT_SEEK_R, e => !busy.has(e));
+    if (t) { o.st = 'go'; o.tgt = t; o.lastTgt = t; o.goT = this.time; o.bounce = 0; }
   },
 
   updateOrbit(dt) {
@@ -2697,7 +2747,7 @@ const ArcGame = {
       if (o.life0 == null) o.life0 = o.life;
       o.life -= dt;
       o.age += dt;
-      if (o.path === 'seek') this.orbitSeek(o, dt);
+      if (o.path === 'seek' || o.path === 'bounce' || o.path === 'chain') this.orbitSeek(o, dt);
       else {
         this.orbitRing(o, dt);
         o.x = this.p.x + Math.sin(o.ang) * o.r;
@@ -2706,13 +2756,13 @@ const ArcGame = {
       o.mesh.position.set(o.x, 0.8, o.z);
       if (o.dmg || o.onTouch) {
         this.enemies.slice().forEach(e => {
-          if (e.spawn > 0 || Math.hypot(e.x - o.x, e.z - o.z) > e.r + 0.4) return;
+          if (e.spawn > 0 || Math.hypot(e.x - o.x, e.z - o.z) > e.r + (o.hitR || 0.4)) return;
           const last = o.hitT.get(e) || -9;
           if (this.time - last < 0.5) return;
           o.hitT.set(e, this.time);
           if (o.onTouch) this.vcx(o.cx, () => o.onTouch(e), o);
           else this.damage(e, o.dmg, { elem: o.elem || 'phys', src: 'relic' });
-          if (o.knock && e.hp > 0 && this.enemies.includes(e)) this.knock(e, Math.atan2(e.x - this.p.x, e.z - this.p.z), o.knock);
+          if (o.knock && e.hp > 0 && this.enemies.includes(e)) this.knockStun(e, o.knock);
         });
       }
       if (o.life <= 0 || o.dead) { this.removeMesh(o); this.orbit.splice(i, 1); }

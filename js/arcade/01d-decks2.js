@@ -193,7 +193,7 @@ const ARC_ALCHEMY_COMBOS = [
   { id: 'alSteel',    name: '錫鐵嬗變 · 百煉鋼',   cards: ['tin', 'iron'],     fx: 'acSteel',
     text: '鋼針暴雨:前方 12 發各 9 點' },
   { id: 'alBronze',   name: '鐵銅嬗變 · 青銅巨人', cards: ['iron', 'copper'],  fx: 'acBronze',
-    text: '青銅化 5 秒:Armor +5,碰到的怪 10 點並撞開' },
+    text: '青銅化 5 秒:Armor +5,兩個青銅齒輪在身邊 1.9 格外對轉,碰到的怪 10 點並撞開' },
   { id: 'alAmalgam',  name: '銅汞嬗變 · 汞齊',     cards: ['copper', 'quick'], fx: 'acAmalgam',
     text: '水銀彈跳 6 次各 16 點,每跳回 1 血' },
   { id: 'alLunar',    name: '汞銀嬗變 · 月華',     cards: ['quick', 'silver'], fx: 'acLunar',
@@ -226,7 +226,7 @@ const ARC_ALCHEMY_COMBOS = [
   { id: 'alOpus',     name: '大業 · 鉛化黃金',     cards: ['lead', 'gold', 'project'],     fx: 'acOpus', ult: true,
     text: '二段:全場灌鉛 20 點、減速 60% 3 秒並往你身邊拉 → 1 秒後金光灑落全場 90 點,打倒的怪各掉 3 枚金幣' },
   { id: 'alWedding',  name: '化學婚禮 · 雌雄同體', cards: ['sulfur', 'azoth', 'conjoin'], fx: 'acWedding', ult: true,
-    text: '日王與月后繞身 6 秒,輪流朝最近的怪射出日炎、月霜(減速),每 0.4 秒一發 20 點;回 20 血' }
+    text: '日王與月后沿 8 字形交錯飛 6 秒,碰到的怪推開,並輪流朝最近的怪射出日炎、月霜(減速),每 0.4 秒一發 20 點;回 20 血' }
 ];
 
 ARC_DECKS.ganzhi = { cats: ARC_GANZHI_CATS, cards: ARC_GANZHI, combos: ARC_GANZHI_COMBOS, title: '干支組合表',
