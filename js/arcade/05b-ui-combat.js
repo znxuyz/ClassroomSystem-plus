@@ -41,6 +41,14 @@
     el.classList.add('is-' + tag);
     if (tag === 'resist') el.textContent = '抗 ' + v;
     if (tag === 'shield') el.textContent = '盾';
+    /* 遺物名字(3.18.3):圖示 + 名字放在一塊有底色的小牌子上,停 1.6 秒、飄慢一點,
+       位置比傷害數字高,才不會混在一堆數字裡看不到 */
+    if (tag === 'relic') {
+      const n = this.nums[this.nums.length - 1];
+      n.life = 1.6; n.rise = 0.55; n.y0 = 2.1;
+      if (this._relicCallIco) el.innerHTML = `<i class="arc-num-ico">${this._relicCallIco}</i><b>${escapeHtml(String(v).replace(/^✦\s*/, ''))}</b>`;
+      if (this._relicCallTier) el.classList.add('r' + this._relicCallTier);
+    }
   };
 
   /* ---------- 遺物發動提示(12/18) ----------
@@ -55,6 +63,9 @@
     const s = st[id] || (st[id] = { flash: -9, text: -9 });
     const now = G.time;
     if (now < s.flash) { s.flash = -9; s.text = -9; }
+    const tier = arcRelicTier(R.def, R.lv);
+    const vfx = typeof ArcVfx !== 'undefined' ? ArcVfx : null;
+    let burst = false;
     if (now - s.flash >= 0.5) {
       s.flash = now;
       const el = this.root.querySelector(`#arcRelics [data-relic="${id}"]`);
@@ -63,7 +74,7 @@
         void el.offsetWidth;
         el.classList.add('is-fired');
         clearTimeout(el._firedT);
-        el._firedT = setTimeout(() => el.classList.remove('is-fired'), 700);
+        el._firedT = setTimeout(() => el.classList.remove('is-fired'), 850);
       }
     }
     /* 名字:同一件 3 秒一次、全部遺物加起來 0.6 秒一次,其他時候只閃圖示 */
@@ -74,9 +85,17 @@
       /* 同時好幾件發動:往上錯開,字才不會疊在一起 */
       const k = (this.nums || []).filter(n => n.el.classList.contains('is-relic')).length;
       const n0 = this.nums ? this.nums.length : 0;
+      this._relicCallIco = this.relicIcon ? this.relicIcon(R.def) : R.def.icon;
+      this._relicCallTier = tier;
       this.dmgNum(G.p.x, G.p.z - 0.55 * k, '✦ ' + R.def.name, false, null, 'relic');
+      this._relicCallIco = null; this._relicCallTier = null;
       if (this.nums && this.nums.length > n0) this.nums[this.nums.length - 1].x = G.p.x;
+      /* 主角腳下的遺物光環(04e2-vfx-kit.js 最後,3.18.3) */
+      burst = true;
+      if (vfx && vfx.relicBurst) { try { vfx.relicBurst(tier); } catch (e) { /* 特效出錯不影響遊戲 */ } }
     }
+    /* 不飄字的那幾次(不是 quiet 的):主角身上冒幾顆小光點,知道「又發動了」 */
+    if (!burst && !quiet && s.flash === now && vfx && vfx.relicSpark) { try { vfx.relicSpark(tier); } catch (e) { /* 同上 */ } }
   };
 
   /* ---------- 怪頭上的標籤 ---------- */

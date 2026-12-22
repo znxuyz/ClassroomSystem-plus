@@ -1510,16 +1510,31 @@ body.arc-open { overflow: hidden; }
 .arc-num.is-shield { font-size: 13px; color: var(--arc-shield); }
 .arc-num.is-dot { font-size: 12px; opacity: 0.85; }
 .arc-num.is-info { font-size: 14px; color: var(--arc-ink); }
-/* 遺物發動(12/18):角色頭上飄遺物名字、HUD 那件遺物亮一下 */
-.arc-num.is-relic { font-size: 13px; font-weight: 700; color: var(--arc-gold); }
-.arc-relic.is-fired { animation: arc-relic-fired 0.6s ease-out; }
+/* 遺物發動(12/18,3.18.3 加大):角色頭上一塊小牌子(遺物圖示 + 名字,框是稀有度色)、HUD 那件遺物亮一下。
+   主角腳下的光環在 js/arcade/04e2-vfx-kit.js 的 relicBurst。 */
+.arc-num.is-relic {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px 3px 4px; border-radius: var(--r-pill);
+  font-size: clamp(13px, calc(var(--tu, 8px) * 2.4), 17px); font-weight: 800; color: var(--arc-gold);
+  background: rgba(14, 18, 30, 0.82); border: 2px solid var(--arc-gold);
+  box-shadow: 0 0 14px rgba(255, 208, 96, 0.55);
+  animation: arc-relic-call 0.35s ease-out;
+}
+.arc-num.is-relic.r1 { border-color: #e6a464; color: #f3c28c; box-shadow: 0 0 12px rgba(230, 164, 100, 0.5); }
+.arc-num.is-relic.r2 { border-color: #d6e6ff; color: #eef4ff; box-shadow: 0 0 12px rgba(214, 230, 255, 0.5); }
+.arc-num.is-relic.r4 { border-color: #d7a2ff; color: #f0dcff; box-shadow: 0 0 16px rgba(215, 162, 255, 0.65); }
+.arc-num-ico { display: grid; place-items: center; width: 1.6em; height: 1.6em; font-style: normal; font-size: 1em; }
+.arc-num-ico .arc-ico { width: 100%; height: 100%; object-fit: contain; }
+@keyframes arc-relic-call { 0% { scale: 0.5; } 60% { scale: 1.15; } 100% { scale: 1; } }
+.arc-relic.is-fired { position: relative; z-index: 1; animation: arc-relic-fired 0.8s ease-out; }
 @keyframes arc-relic-fired {
   0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 208, 96, 0); }
-  25% { transform: scale(1.24); box-shadow: 0 0 16px 4px rgba(255, 208, 96, 0.85); border-color: var(--arc-gold); }
+  20% { transform: scale(1.45); box-shadow: 0 0 0 3px var(--arc-gold), 0 0 22px 6px rgba(255, 208, 96, 0.9); border-color: var(--arc-gold); filter: brightness(1.5); }
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 208, 96, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .arc-relic.is-fired { animation: none; box-shadow: 0 0 12px 2px rgba(255, 208, 96, 0.85); }
+  .arc-num.is-relic { animation: none; }
 }
 .arc-num.is-break { font-size: 22px; color: #ffe066; letter-spacing: 1px; }
 .arc-num.e-wind { color: #a8f0c8; }
@@ -2180,7 +2195,38 @@ body.arc-open { overflow: hidden; }
   pointer-events: none; overflow: hidden; white-space: nowrap;
 }
 .arc-root.is-touch .arc-recipe-hint, .arc-root.is-touch .arc-recipe-name { font-size: inherit; overflow: hidden; text-overflow: ellipsis; padding-right: 0; }
-.arc-root.is-touch .arc-recipe-text, .arc-root.is-touch .arc-cast-btn, .arc-root.is-touch .arc-keys { display: none; }
+/* 招式說明(3.18.3 找回來):名字下面一行小字,放不下就省略(全文按住牌看,見 .arc-cardtip) */
+.arc-root.is-touch .arc-recipe { flex-direction: column; gap: 1px; }
+.arc-root.is-touch .arc-recipe-name { max-width: 100%; }
+.arc-root.is-touch .arc-recipe-text {
+  display: block; flex: none; max-width: 100%;
+  font-size: 0.8em; line-height: 1.3; color: var(--arc-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.arc-root.is-touch .arc-cast-btn, .arc-root.is-touch .arc-keys { display: none; }
+/* 按住牌跳出的說明(3.18.3,ArcUI.holdTip / showTip):貼在那張牌上面,不擋點擊,放開就收 */
+.arc-cardtip { display: none; }
+.arc-root.is-touch .arc-cardtip:not([hidden]) {
+  display: block; position: absolute; z-index: 6; pointer-events: none;
+  width: min(300px, calc(var(--vw1, 1vw) * 100 - 16px));
+  padding: 10px 12px; border-radius: var(--r-tile);
+  background: rgba(14, 18, 30, 0.94); border: 1px solid var(--arc-line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: var(--arc-ink); font-size: clamp(13px, calc(var(--tu) * 3.2), 15px); line-height: 1.45;
+  animation: arc-tip-in 0.14s ease-out;
+}
+.arc-root.is-touch .arc-cardtip::after {
+  content: ''; position: absolute; top: 100%; left: var(--ax, 50%); translate: -50% 0;
+  border: 7px solid transparent; border-top-color: rgba(14, 18, 30, 0.94);
+}
+.arc-cardtip-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.arc-cardtip-glyph { font-size: 1.3em; }
+.arc-cardtip-head strong { font-size: 1.05em; }
+.arc-cardtip-cat { padding: 0 6px; border-radius: var(--r-pill); font-size: 0.8em; color: #10202a; background: var(--cat, var(--arc-accent)); }
+.arc-cardtip p { margin: 0; color: var(--arc-ink); }
+.arc-root.is-touch.has-modal .arc-cardtip { display: none; }
+@keyframes arc-tip-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .arc-root.is-touch .arc-cardtip:not([hidden]) { animation: none; } }
 /* 手牌:右下角大圓鈕左邊一排,牌正正的、不重疊、一張一格 */
 .arc-root.is-touch .arc-hand {
   position: absolute; z-index: 3;

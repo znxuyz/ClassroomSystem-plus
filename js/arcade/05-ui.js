@@ -61,6 +61,7 @@ const ArcUI = {
         <div class="arc-hand" id="arcHand"></div>
         <div class="arc-keys" id="arcKeys"></div>
       </div>
+      <div class="arc-cardtip" id="arcCardTip" hidden></div>
       <button class="arc-bigcast" id="arcBigCast" aria-label="放招"><span id="arcBigCastLbl">放招</span></button>
       <div class="arc-minimap" id="arcMap" aria-label="小地圖"></div>
       <div class="arc-fade" id="arcFade" aria-hidden="true"></div>
@@ -275,7 +276,65 @@ const ArcUI = {
   tapCard(e, i) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     if (ArcGame.paused || this.modalOpen()) return;
-    ArcGame.toggleSel(i);
+    const G = ArcGame, before = G.sel.slice(), h = G.hand[i];
+    G.toggleSel(i);
+    if (h && h.id) this.holdTip(e, i, h.id, before);
+  },
+
+  /* 手機平板看牌的說明(3.18.3,使用者 12/22:「手機模式技能說明不見了」):
+     滑鼠的 title 在觸控螢幕上不會出現,3.15.0 又把招式說明那一行藏起來,手機上就完全看不到說明。
+     現在按住一張牌 0.42 秒 → 牌上面跳出說明(名字、類別、屬性、效果全文),放開就收;
+     按住只是看,不算選(把剛剛那一下的選取還原)。手指滑開 18px 以上就不跳。 */
+  holdTip(e, i, id, before) {
+    clearTimeout(this._tipT);
+    this.hideTip();
+    if (!e || e.pointerId == null || typeof addEventListener !== 'function') return;
+    const pid = e.pointerId, x0 = e.clientX, y0 = e.clientY;
+    const off = () => {
+      removeEventListener('pointerup', end, true);
+      removeEventListener('pointercancel', end, true);
+      removeEventListener('pointermove', move, true);
+    };
+    const end = ev => { if (ev.pointerId !== pid) return; clearTimeout(this._tipT); this.hideTip(); off(); };
+    const move = ev => { if (ev.pointerId === pid && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 18) clearTimeout(this._tipT); };
+    addEventListener('pointerup', end, true);
+    addEventListener('pointercancel', end, true);
+    addEventListener('pointermove', move, true);
+    this._tipT = setTimeout(() => {
+      const G = ArcGame, h = G.hand[i];
+      if (!this.root || !h || h.id !== id || this.modalOpen()) return;
+      G.sel = before.filter(k => G.hand[k] && G.hand[k].id);
+      this.refreshHand();
+      this.showTip(i, id);
+    }, 420);
+  },
+
+  cardTipHtml(id) {
+    const G = ArcGame, r = G.card(id);
+    if (!r) return '';
+    const cat = G.S.cats[r.cat];
+    const el = r.elem && ARC_ELEM_ZH[r.elem] ? `<b class="arc-card-el e-${r.elem}">${ARC_ELEM_ZH[r.elem]}</b>` : '';
+    return `<div class="arc-cardtip-head"><span class="arc-cardtip-glyph">${r.glyph}</span><strong>${escapeHtml(r.zh)}</strong>
+        ${cat ? `<span class="arc-cardtip-cat" style="--cat:${this.catColor(cat)}">${escapeHtml(cat.name)}</span>` : ''}${el}</div>
+      <p>${escapeHtml(r.text)}</p>`;
+  },
+
+  showTip(i, id) {
+    const tip = this.$('arcCardTip'), card = this.root && this.root.querySelector(`#arcHand .arc-card[data-i="${i}"]`);
+    if (!tip || !card) return;
+    tip.innerHTML = this.cardTipHtml(id);
+    tip.hidden = false;
+    const R = this.root.getBoundingClientRect(), c = card.getBoundingClientRect();
+    const w = tip.offsetWidth || 260;
+    const cx = c.left + c.width / 2 - R.left;
+    tip.style.left = Math.max(8, Math.min(R.width - w - 8, cx - w / 2)) + 'px';
+    tip.style.bottom = Math.max(8, R.bottom - c.top + 10) + 'px';
+    if (tip.style.setProperty) tip.style.setProperty('--ax', Math.max(14, Math.min(w - 14, cx - parseFloat(tip.style.left))) + 'px');
+  },
+
+  hideTip() {
+    const tip = this.root && this.$('arcCardTip');
+    if (tip) tip.hidden = true;
   },
 
   refreshHand() {
@@ -300,7 +359,7 @@ const ArcUI = {
     const rc = G.recipe();
     const box = this.$('arcRecipe');
     if (!G.sel.length) {
-      box.innerHTML = touch ? '<span class="arc-recipe-hint">點右下的牌,選 2~3 張可以組合</span>'
+      box.innerHTML = touch ? '<span class="arc-recipe-hint">點牌選取,選 2~3 張可以組合 · 按住牌看說明</span>'
         : '<span class="arc-recipe-hint">按數字鍵或用滑鼠點牌,選 2~3 張可以組合(Esc 暫停 → 遊戲設定可看組合表)</span>';
     } else {
       const name = rc.def ? (rc.kind === 'single' ? `${rc.def.glyph} ${rc.def.zh}` : rc.def.name) : '';
@@ -471,8 +530,9 @@ const ArcUI = {
 
   /* ---------- 傷害數字 ----------
      最多同時 40 個;多的直接丟掉(一大群怪同時被打時,字會蓋住畫面) */
-  dmgNum(x, z, v, crit, elem) {
-    if (!this.root || this.nums.length > 40) return;
+  dmgNum(x, z, v, crit, elem, tag) {
+    /* 遺物名字(3.18.3)不受 40 個的上限:怪多、數字滿天飛時以前會被直接丟掉 */
+    if (!this.root || (this.nums.length > 40 && tag !== 'relic')) return;
     const el = document.createElement('span');
     el.className = 'arc-num' + (crit ? ' is-crit' : '') + (elem ? ' e-' + elem : '');
     el.textContent = v;
@@ -487,10 +547,12 @@ const ArcUI = {
     for (let i = this.nums.length - 1; i >= 0; i--) {
       const n = this.nums[i];
       n.t += 1 / 60;
-      if (n.t > 0.8) { n.el.remove(); this.nums.splice(i, 1); continue; }
-      v.set(n.x, 1.4 + n.t * 1.6, n.z).project(camera);
+      /* life / rise:遺物名字(3.18.3)停久一點、飄慢一點,其他照舊 0.8 秒 */
+      const life = n.life || 0.8;
+      if (n.t > life) { n.el.remove(); this.nums.splice(i, 1); continue; }
+      v.set(n.x, (n.y0 || 1.4) + n.t * (n.rise || 1.6), n.z).project(camera);
       n.el.style.transform = `translate(${(v.x + 1) / 2 * w}px, ${(1 - v.y) / 2 * h}px) translate(-50%, -50%)`;
-      n.el.style.opacity = n.t < 0.6 ? 1 : 1 - (n.t - 0.6) / 0.2;
+      n.el.style.opacity = n.t < life * 0.75 ? 1 : 1 - (n.t - life * 0.75) / (life * 0.25);
     }
   },
 
@@ -522,6 +584,8 @@ const ArcUI = {
   touchIdle(on) {
     if (this.root) this.root.classList.toggle('has-modal', !!on);
     if (!on) return;
+    clearTimeout(this._tipT);
+    this.hideTip();
     ArcGame.joy = null;
     ArcGame._touchAim = null;
     const k = this.$('arcJoyKnob');
