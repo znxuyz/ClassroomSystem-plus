@@ -20,6 +20,10 @@ const ArcMaze = {
   OPP: { e: 'w', w: 'e', s: 'n', n: 's' },
   /* 小地圖與門的顏色 */
   COLOR: { start: '#6d63a0', fight: '#4f4880', boss: '#ff5a6a', portal: '#d060ff', shop: '#e0b24a', event: '#3fb8a0', camp: '#e07a3a' },
+  /* 商店、事件、營火的建築:放大倍數與碰撞半徑(碰到這個半徑才觸發) */
+  PROP_SCALE: { shop: 1.4, event: 1.5, camp: 1.5 },
+  PROP_R: { shop: 2.1, event: 2.0, camp: 1.6 },
+  PROP_HINT: { shop: '走到商人的攤位旁邊就能買東西', event: '走到石碑旁邊看看會發生什麼', camp: '走到營火旁邊休息' },
   NAME: { start: '起點', fight: '戰鬥房', boss: 'Boss 房', portal: '傳送門', shop: '商店', event: '事件', camp: '營火' },
 
   rng(s) {
@@ -176,7 +180,7 @@ Object.assign(ArcGame, {
       const [dx, dz] = ArcMaze.DIRS[side];
       p.x = dx * (this.W - 2.2); p.z = dz * (this.H - 2.2);
       p.face = Math.atan2(-dx, -dz);
-    } else { p.x = 0; p.z = room.kind === 'portal' ? 5 : 0; p.face = Math.PI; }
+    } else { p.x = 0; p.z = ['portal', 'shop', 'event', 'camp'].includes(room.kind) ? 5 : 0; p.face = Math.PI; }
     p.moveTarget = null; p.dash = null;
     p.iframe = Math.max(p.iframe || 0, 0.8);
     this._camInit = false;
@@ -184,16 +188,8 @@ Object.assign(ArcGame, {
     if (fight && !this.mz.done.has(id)) { this.startWave(room.d, resumed); return; }
     this.phase = 'explore';
     if (['shop', 'event', 'camp'].includes(room.kind) && !this.mz.used.has(id)) {
-      this.later.push({ t: 0.35, fn: () => {
-        if (this.mz.cur !== id || this.phase !== 'explore') return;
-        this.betweenWaves(() => {
-          this.mz.used.add(id);
-          this.phase = 'explore';
-          this.buildRoom();
-          this.saveTower();
-          ArcUI.refresh();
-        }, room.kind);
-      } });
+      /* 使用者 12/23:碰到攤位/石碑/營火才打開(原本一進房間就跳出來) */
+      ArcUI.banner(ArcMaze.NAME[room.kind], ArcMaze.PROP_HINT[room.kind]);
     } else if (room.kind === 'portal') {
       ArcUI.banner('傳送門', '走進光圈:結算這一層,或前往下一層');
     } else if (room.kind === 'start' && !resumed && this.mz.done.size === 0) {
@@ -224,6 +220,7 @@ Object.assign(ArcGame, {
     const p = this.p, r = this.room;
     if (!r || this.phase !== 'explore' || !this.doorsOpen()) return;
     if (r.kind === 'portal' && Math.hypot(p.x, p.z) < 1.7) { this.floorCleared(); return; }
+    if (ArcMaze.PROP_R[r.kind] && !this.mz.used.has(r.id) && Math.hypot(p.x, p.z) < ArcMaze.PROP_R[r.kind] + p.r + 0.4) { this.useProp(r); return; }
     for (const dir in r.links) {
       const to = this.maze.rooms[r.links[dir]];
       if (!to) continue;
@@ -235,6 +232,18 @@ Object.assign(ArcGame, {
       const edge = dx ? dx * p.x : dz * p.z, lim = (dx ? this.W : this.H) - p.r - 0.3;
       if (edge >= lim) { this.travel(dir); return; }
     }
+  },
+
+  /* 碰到商店攤位、事件石碑、營火:打開那個畫面,用完就是空房 */
+  useProp(room) {
+    const id = room.id;
+    this.betweenWaves(() => {
+      this.mz.used.add(id);
+      this.phase = 'explore';
+      this.buildRoom();
+      this.saveTower();
+      ArcUI.refresh();
+    }, room.kind);
   },
 
   travel(dir) {
@@ -371,8 +380,13 @@ Object.assign(ArcGame, {
       }
       glow(1, 3);
     }
+    if (kind !== 'portal') {
+      const k = ArcMaze.PROP_SCALE[kind];
+      g.scale.setScalar(k);
+      (this._specialLights || []).forEach(L => { L.r *= k; L.x *= k; L.z *= k; });
+      this.pillars.push({ x: 0, z: 0, r: ArcMaze.PROP_R[kind], prop: true });
+    }
     grp.add(g);
-    if (kind !== 'portal') this.pillars.push({ x: 0, z: 0, r: kind === 'shop' ? 1.5 : 0.8, prop: true });
   },
 
   /* 小地圖要的資料:看過的房間 + 看過的房間旁邊還沒去過的(只畫外框) */

@@ -300,7 +300,7 @@ const res = await run(`(async () => {
     if (G.phase === 'explore' && f % 15 === 0) {
       try {
         const m = G.mz, here = G.room;
-        if (['shop', 'event', 'camp'].includes(here.kind) && !m.used.has(here.id)) { /* 等商人/事件/營火跳出來 */ }
+        if (['shop', 'event', 'camp'].includes(here.kind) && !m.used.has(here.id)) { G.p.x = 0; G.p.z = 0.5; /* 走去碰攤位/石碑/營火 */ }
         else if (here.kind === 'portal') { G.p.x = 0; G.p.z = 0.5; }
         else {
           if (m.done.has(here.id)) R.maze.doorsOpen++;
