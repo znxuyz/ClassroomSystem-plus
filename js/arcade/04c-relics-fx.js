@@ -310,7 +310,7 @@ Object.assign(ArcRelicFx, {
       if (kind !== 'gold' || ++R.st.n < R.L.need) return;
       R.st.n = 0;
       for (let k = 0; k < R.L.n; k++) {
-        G.orbitAdd({ rad: 1.3, speed: 2.2, life: 30, blocks: true, dmg: 8, color: 0xffd060, size: 0.6, group: 'goldBrick', knock: 0.8 });
+        G.orbitAdd({ rad: 1.3, speed: 2.2, life: 30, blocks: true, dmg: 8, color: 0xffd060, size: 0.6, group: 'goldBrick', path: 'guard', knock: 1.2 });
       }
     }
   },

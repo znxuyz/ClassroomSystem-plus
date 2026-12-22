@@ -612,7 +612,7 @@ const ArcRelicFx = {
       R.st.t = R.L.every;
       const grp = 'serpent' + G.time;
       for (let i = 0; i < R.L.n; i++) {
-        G.orbitAdd({ group: grp, rad: 1.5, speed: 3.2, life: 4, blocks: true, keep: true, dmg: R.L.dmg, color: 0x70e0a0, size: 0.6, knock: 0.8 });
+        G.orbitAdd({ group: grp, rad: 1.5, speed: 3.2, life: 4, blocks: true, keep: true, dmg: R.L.dmg, color: 0x70e0a0, size: 0.6, path: 'chain', knock: 1.2 });
       }
     }
   },

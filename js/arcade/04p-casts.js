@@ -323,7 +323,7 @@ Object.assign(ArcFx, {
   /* 太陽 ᛋ:三顆小太陽繞著身邊轉,怪一靠近就飛過去撞(待命追擊,3.10.6) */
   sunAura(G) {
     for (let i = 0; i < 3; i++) {
-      G.orbitAdd({ rad: 1.7, speed: 4, life: 3, color: 0xffb040, size: 0.9, group: 'sowilo', cast: 'orbitSun', path: 'seek', knock: 0.8,
+      G.orbitAdd({ rad: 1.7, speed: 4, life: 3, color: 0xffb040, size: 0.9, group: 'sowilo', cast: 'orbitSun', path: 'seek', knock: 1.2,
         onTouch: e => G.damage(e, 6, { elem: 'fire', src: 'card', card: 'sowilo' }) });
     }
   },
