@@ -118,7 +118,6 @@ const BlockTasks = {
     this._judge = paper.error
       ? { pass: false, error: paper.error, steps: [] }
       : BlockJudge.runCompiled(paper, t.solution);
-    this._paper = paper;
     this.render();
   },
 
@@ -405,7 +404,7 @@ const BlockTasks = {
     const who = (state.students.find(s => s.id === studentId) || {}).name || '';
     host.innerHTML = `
       <div class="bk-work-head">${escapeHtml(who)} 的做法
-        <span class="${r.pass ? 'ok' : 'no'}">${r.pass ? '通過' : BlockJudge.explain(r)}</span>
+        <span class="${r.pass ? 'ok' : 'no'}">${r.pass ? '通過' : escapeHtml(BlockJudge.explain(r))}</span>
       </div>
       <div id="bkWorkEditor"></div>`;
     BlockEditor.mount('bkWorkEditor', { program: w.program, readonly: true });

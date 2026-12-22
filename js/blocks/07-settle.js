@@ -55,7 +55,8 @@ const BlockWork = {
 
       this.all.forEach(doc => {
         const student = (state.students || []).find(s => s.id === doc.studentId)
-          || (state.students || []).find(s => (s.email || '').toLowerCase() === (doc.email || '').toLowerCase());
+          // 作品上沒有 email 時不能拿空字串去比,會對到名單上第一個沒填信箱的學生
+          || (doc.email && (state.students || []).find(s => (s.email || '').toLowerCase() === doc.email.toLowerCase()));
         if (!student) return;
 
         Object.keys(doc.work || {}).forEach(taskId => {

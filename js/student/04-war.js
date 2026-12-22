@@ -538,12 +538,11 @@ Object.assign(StudentApp, {
     /* 休息時間只有夜襲過的才打得了。這一關是介面上的限制 ——
        真正算分的是事件重播,所以就算有人改了前端硬送出,
        也只是提早打一格,照樣要答對題目才拿得到分。 */
-    if (!Territory.openWindow(TerritoryGame.config).open) {
-      if (this.nightLeft() <= 0) {
-        toast('現在是休息時間,還不能攻擊');
-        return;
-      }
-      this._nightLeft = this.nightLeft() - 1;
+    /* 夜襲的格數等題目真的開出來才扣:中間被擋下(題庫空、冷卻、按取消、登記失敗)不算用掉 */
+    const night = !Territory.openWindow(TerritoryGame.config).open;
+    if (night && this.nightLeft() <= 0) {
+      toast('現在是休息時間,還不能攻擊');
+      return;
     }
     // 紀錄是開局後才讀的,萬一還沒讀完就被點到,先補讀 —— 否則會抽到
     // 已經答對過的題目,送出時被規則擋下來,看起來就像莫名其妙答錯
@@ -605,6 +604,7 @@ Object.assign(StudentApp, {
         });
       this.focusUseId = null;
       this.rememberAttempt(q.id, streak, 0);
+      if (night) this._nightLeft = this.nightLeft() - 1;
     } catch (e) {
       console.warn('[蜂巢戰紀] 登記作答失敗:', e.code || e.message);
       this.tOpening = false;

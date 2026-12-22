@@ -230,6 +230,20 @@ s = await req('PATCH', '/classes/C1/petChoices/KID1_UID', 'kid0',
 ok('學生改不了同學的守護獸名字', s === DENY, 'HTTP ' + s);
 ok('導師讀得到改名申請',
    await req('GET', '/classes/C1/petChoices/KID0_UID', 'teacher') === ALLOW);
+s = await req('PATCH', '/classes/C1/petChoices/KID0_UID', 'kid0',
+              doc({ uid: 'KID0_UID', studentId: 's1', rename: '笨蛋' }));
+ok('學生不能在自己的單子上填同學的學號(改到同學的守護獸)', s === DENY, 'HTTP ' + s);
+
+// ── 獎品兌換申請:老師端照 studentId 扣點 ──
+ok('學生送得出自己的兌換申請',
+   await req('PATCH', '/classes/C1/purchases/P_OK', 'kid0',
+             doc({ uid: 'KID0_UID', studentId: 's0', itemId: 'x', status: 'pending' })) === ALLOW);
+s = await req('PATCH', '/classes/C1/purchases/P_BAD', 'kid0',
+              doc({ uid: 'KID0_UID', studentId: 's1', itemId: 'x', status: 'pending' }));
+ok('學生不能用同學的學號兌換(花同學的點數)', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/classes/C1/purchases/P_PAID', 'kid0',
+              doc({ uid: 'KID0_UID', studentId: 's0', itemId: 'x', status: 'paid' }));
+ok('學生不能自己把兌換設成已付', s === DENY, 'HTTP ' + s);
 
 // ── 積木冒險:學生交出來的作品 ──
 // 同學之間不能互相看 —— 看得到就會互相抄程式,而抄來的那一份照樣會判對,

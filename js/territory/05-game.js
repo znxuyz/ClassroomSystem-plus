@@ -279,10 +279,6 @@ const TerritoryGame = {
       battles: Territory.battlesOf(r.map),
       compactedAt: since
     };
-  },
-
-  myTargets(groupIdx) {
-    return Territory.targetsFor(this.config, this.map, groupIdx);
   }
 };
 

@@ -198,7 +198,12 @@ export class Machine {
 export function runAll(program, inputText) {
   const m = new Machine(program, tokens(inputText));
   let error = '';
-  try { for (const _ of m.run()); } catch (e) { if (e instanceof RunError) error = e.message; else throw e; }
+  try { for (const _ of m.run()); } catch (e) {
+    if (e instanceof RunError) error = e.message;
+    // 積木疊很多層又一直呼叫自己,會在深度上限之前先撐爆瀏覽器的堆疊;當成同一種錯講給學生聽
+    else if (e instanceof RangeError) error = '函式一直呼叫自己，停不下來。';
+    else throw e;
+  }
   return { output: m.output.join('\n'), error, missing: m.missing, unread: m.input.length - m.pos };
 }
 // 忽略每行結尾空白與最後的空行

@@ -33,7 +33,7 @@ function completeSetup() {
   state.className = className;
   state.teacherName = teacherName;
   state.students = names.map((name, i) => createStudent(name, i));
-  state.rules = [...DEFAULT_RULES];
+  state.rules = DEFAULT_RULES.map(r => ({ ...r }));
   
   save();
   showApp();
@@ -80,7 +80,7 @@ function loadDemoData() {
   
   state.className = '四年二班';
   state.teacherName = '張老師';
-  state.rules = [...DEFAULT_RULES];
+  state.rules = DEFAULT_RULES.map(r => ({ ...r }));
   
   const petIds = PET_SPECIES.map(p => p.id);
   const now = Date.now();

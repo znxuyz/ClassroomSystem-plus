@@ -259,6 +259,10 @@ async function closeQuiz(quizId) {
       console.error(e);
     }
   }
+  /* 逐題搶答開著即時計分時,作答中先不結算沒答完的人,結束時把他們算完 */
+  if (quiz.scoreMode === 'perQuestion' && QuizWatch.autoSettle[quizId]) {
+    await collectQuizResults(quizId, { silent: true });
+  }
   renderQuizList();
   toast('已結束作答');
 }
@@ -296,14 +300,14 @@ async function collectQuizResults(quizId, opts) {
   if (_settling.has(quizId)) return;
   _settling.add(quizId);
   try {
-    await runCollect(quiz, quizId, silent);
+    return await runCollect(quiz, quizId, silent, opts && opts.live);
   } finally {
     _settling.delete(quizId);
   }
 }
 
-async function runCollect(quiz, quizId, silent) {
-  if (quiz.scoreMode === 'perQuestion') return runCollectPerQuestion(quiz, quizId, silent);
+async function runCollect(quiz, quizId, silent, live) {
+  if (quiz.scoreMode === 'perQuestion') return runCollectPerQuestion(quiz, quizId, silent, live);
 
   if (!silent) toast('讀取中…');
   let submissions;
@@ -312,7 +316,7 @@ async function runCollect(quiz, quizId, silent) {
   } catch (e) {
     console.error(e);
     if (!silent) toast('讀取失敗:' + e.message);
-    return;
+    return false;      // 讀不到:到時間自動結算的那一次要能重來
   }
 
   // 先全部批改,才能排名次
@@ -408,7 +412,10 @@ async function runCollect(quiz, quizId, silent) {
    和整份測驗排名的差別:名次是「每一題各自」算的 ——
    第 1 題最快答對的前 N 位得分,第 2 題重新比一次。
    每題各自有伺服器蓋的時間戳,所以先後不受學生裝置時鐘影響。 */
-async function runCollectPerQuestion(quiz, quizId, silent) {
+/* live:即時計分自動觸發的這一次。逐題搶答每答一題就觸發一次,
+   這時還沒答完的人先不結算 —— 結算過就不會再算,後面答的題都會領不到。
+   沒答完的人在老師按「結束」時一起算。 */
+async function runCollectPerQuestion(quiz, quizId, silent, live) {
   if (!silent) toast('讀取中…');
   let answers;
   try {
@@ -416,7 +423,7 @@ async function runCollectPerQuestion(quiz, quizId, silent) {
   } catch (e) {
     console.error(e);
     if (!silent) toast('讀取失敗:' + e.message);
-    return;
+    return false;      // 讀不到:到時間自動結算的那一次要能重來
   }
 
   const topN = quiz.topN || 1;
@@ -451,6 +458,7 @@ async function runCollectPerQuestion(quiz, quizId, silent) {
   state.students.forEach(student => {
     const p = per[student.id];
     if (!p || p.marks.every(m => m === '-')) return;    // 完全沒作答
+    if (live && p.marks.includes('-')) return;          // 即時計分:還在答,答完再算
     if (!student.quizResults) student.quizResults = {};
     if (student.quizResults[quizId]) return;            // 已結算過
 
@@ -467,12 +475,13 @@ async function runCollectPerQuestion(quiz, quizId, silent) {
        所以保險要補的是「答對但沒搶到」的那部分。 */
     const sk = quizSkillsFor(quiz, student, quiz.pointsPerQuestion,
                              p.score, quiz.questions.length);
+    // 「答對但沒搶到」要在送題之前算:送的那題視同有搶到,不能再拿一次保險
+    const missed = p.score - p.ranks.filter(r => r > 0).length;
     if (sk.gift > 0) {
       p.score += sk.gift;
       p.points += sk.gift * quiz.pointsPerQuestion;   // 送的那題視同有搶到
     }
     if (sk.insureRate > 0) {
-      const missed = p.score - p.ranks.filter(r => r > 0).length;
       if (missed > 0) {
         p.points += Math.floor(missed * quiz.pointsPerQuestion * sk.insureRate);
       }
@@ -719,7 +728,8 @@ const QuizWatch = {
       // 不留這個記號的話,每分鐘都會再讀一次全班作答,白花額度。
       if (quiz.settledDone) return;
       quiz.settledDone = true;
-      collectQuizResults(quiz.id, { silent: true }).then(() => {
+      collectQuizResults(quiz.id, { silent: true }).then(ok => {
+        if (ok === false) { quiz.settledDone = false; return; }   // 讀不到,下一分鐘再試
         save();
         renderQuizList();
         toast(`✦ 測驗「${quiz.title}」已到結算時間,成績已公布`);
@@ -757,7 +767,7 @@ const QuizWatch = {
         this.renderCount(id);
         renderLiveBoard(id);
         if (this.autoSettle[id]) {
-          collectQuizResults(id, { silent: true }).then(() => renderQuizList());
+          collectQuizResults(id, { silent: true, live: true }).then(() => renderQuizList());
         }
       }, err => {
         // 讀不到就讓老師看得見,不要只留一句「連線中…」在畫面上
@@ -816,7 +826,7 @@ const QuizWatch = {
     this.autoSettle[quizId] = !this.autoSettle[quizId];
     if (this.autoSettle[quizId]) {
       toast('即時計分已開啟,學生交卷後自動結算');
-      collectQuizResults(quizId, { silent: true }).then(() => renderQuizList());
+      collectQuizResults(quizId, { silent: true, live: true }).then(() => renderQuizList());
     } else {
       toast('即時計分已關閉');
       renderQuizList();

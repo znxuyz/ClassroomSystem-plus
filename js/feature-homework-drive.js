@@ -106,7 +106,10 @@ async function pullHomeworkSubmissions(opts) {
     /* 走 markHomework,不要自己填 submissions ——
        「同一份只發一次分」「遲交給一半」「取消時連歷程一起收回」
        全部在那一支裡面。自己填的話這些規則會有兩套,早晚會對不起來。 */
-    markHomework(hw.id, st.id, late ? 'late' : 'submitted');
+    /* 已經是這個狀態(重新繳交、或老師已經手動標過)就不要再呼叫:
+       markHomework 遇到「同一個狀態再按一次」會當成取消,把分數收回 */
+    const want = late ? 'late' : 'submitted';
+    if (!cur || cur.status !== want) markHomework(hw.id, st.id, want);
     // 再把檔案的資訊補上去(markHomework 只認得狀態)
     Object.assign(hw.submissions[st.id] || (hw.submissions[st.id] = {}), {
       fileId: r.fileId, fileName: r.fileName, fileUrl: r.fileUrl,

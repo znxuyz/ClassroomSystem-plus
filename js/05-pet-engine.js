@@ -94,11 +94,5 @@ const PetEngine = {
     if (typeof StudentApp !== 'undefined' && StudentApp.arcadeCfg) return !!StudentApp.arcadeCfg.enabled;
     return typeof state !== 'undefined' && !!(state.arcade && state.arcade.enabled);
   },
-
-  // 純 emoji 版本,用於無法放圖片的場合(例如 alert、匯出的文字報表)
-  getEmoji(student) {
-    if (!student.pet) return '❓';
-    return STAGE_ICONS[student.pet][this.getStage(student.totalPoints)];
-  },
   
 };

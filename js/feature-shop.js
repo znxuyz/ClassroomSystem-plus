@@ -29,9 +29,6 @@ const LEGACY_SHOP_ITEMS = [
   { id: 'rename',       name: '靈獸命名卷軸', icon: '📜', price: 12 }
 ];
 
-/* 舊程式碼(報表、AI 分析)還在用這個名字查商品 */
-const SHOP_ITEMS = LEGACY_SHOP_ITEMS;
-
 /* 新班級的建議起手式,老師可以直接改或刪掉 */
 const STARTER_SHOP_ITEMS = [
   { name: '免寫一項作業', icon: '📝', price: 30, description: '任選一項當日作業免寫' },

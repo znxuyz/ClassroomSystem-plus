@@ -390,9 +390,12 @@ const Cloud = {
       }, row));
   },
 
-  async listHomeworkSubs(classId) {
-    const snap = await this.db.collection('classes').doc(classId)
-      .collection('hwsubs').get();
+  /* uid 有給就只讀那個人的(學生端)。學生讀整個集合會被規則整批擋掉 ——
+     規則不是篩選器,要查詢本身就只會拿到自己的才行。 */
+  async listHomeworkSubs(classId, uid) {
+    let q = this.db.collection('classes').doc(classId).collection('hwsubs');
+    if (uid) q = q.where('uid', '==', uid);
+    const snap = await q.get();
     return snap.docs.map(d => d.data());
   },
 
@@ -437,12 +440,6 @@ const Cloud = {
   async setQuizStatus(classId, quizId, status) {
     await this.db.collection('classes').doc(classId)
       .collection('quizzes').doc(quizId).update({ status });
-  },
-
-  async listOpenQuizzes(classId) {
-    const snap = await this.db.collection('classes').doc(classId)
-      .collection('quizzes').where('status', '==', 'open').get();
-    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
   },
 
   /* 學生端要的不只是開放中的測驗 —— 已結束的也要看得到自己的成績,
@@ -1025,25 +1022,10 @@ const Cloud = {
     return out;
   },
 
-  /* 這個班已經封存了幾筆、佔多少空間(設定頁顯示用) */
-  async historyStats(classId) {
-    const snap = await this.db.collection('classes').doc(classId)
-      .collection('history').get();
-    let entries = 0;
-    snap.docs.forEach(d => { entries += (d.data().entries || []).length; });
-    return { docs: snap.size, entries };
-  },
-
   /* 封存區:舊學期的點名與測驗結果。只有老師讀得到、寫得了。 */
   async saveArchive(classId, label, payload) {
     await this.db.collection('classes').doc(classId)
       .collection('archives').doc(label).set(payload);
-  },
-
-  async listArchives(classId) {
-    const snap = await this.db.collection('classes').doc(classId)
-      .collection('archives').get();
-    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
   },
 
   /* ---------- 守護獸技能 ----------
@@ -1127,7 +1109,9 @@ const Cloud = {
           const data = d.data();
           // serverTimestamp 還沒回填就先跳過,下一次快照就會有了
           if (!data.at || typeof data.at.toMillis !== 'function') return;
-          out[d.id] = { id: d.id, ...data, at: data.at.toMillis() };
+          const at = data.at.toMillis();
+          if (since > 0 && at <= since) return;     // 已在快照裡(見 watchTerritoryEvents)
+          out[d.id] = { id: d.id, ...data, at };
         });
         cb(out);
       }, err => { Quota.note(err); console.warn('[蜂巢戰紀] 失手監聽中斷:', err.message); });
@@ -1194,7 +1178,9 @@ const Cloud = {
         snap.docs.forEach(d => {
           const data = d.data();
           if (!data.at || typeof data.at.toMillis !== 'function') return;
-          list.push({ id: d.id, ...data, at: data.at.toMillis() });
+          const at = data.at.toMillis();
+          if (since > 0 && at <= since) return;     // 已在快照裡(見 watchTerritoryEvents)
+          list.push({ id: d.id, ...data, at });
         });
         list.sort((a, b) => a.at - b.at);
         cb(list);
@@ -1238,7 +1224,11 @@ const Cloud = {
           const data = d.data();
           // serverTimestamp 尚未回填時先跳過,下一次快照就會有了
           if (!data.at || typeof data.at.toMillis !== 'function') return;
-          list.push({ id: d.id, ...data, at: data.at.toMillis() });
+          /* 伺服器時間精確到微秒,toMillis() 帶小數;查詢用的 new Date(since) 只到毫秒,
+             所以壓縮點那一筆(已經算進快照)會被查回來,再加一次分。這裡再擋一次。 */
+          const at = data.at.toMillis();
+          if (since > 0 && at <= since) return;
+          list.push({ id: d.id, ...data, at });
         });
         cb(list);
       }, err => { Quota.note(err); console.warn('[蜂巢戰紀] 事件監聽中斷:', err.message); });

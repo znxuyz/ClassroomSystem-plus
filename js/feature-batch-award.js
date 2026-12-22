@@ -78,7 +78,6 @@ const BatchAward = {
 
     this.lastBatch = { before, label, points, count: before.length };
 
-    updateClassTasksProgress();
     save();
     renderStudentList();
     renderSelectedStudent();
@@ -102,7 +101,6 @@ const BatchAward = {
     const n = this.lastBatch.count;
     this.lastBatch = null;
 
-    updateClassTasksProgress();
     save();
     renderStudentList();
     renderSelectedStudent();

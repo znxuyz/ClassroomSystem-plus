@@ -59,6 +59,7 @@ function generateGroups() {
   // 手動模式:建立空組讓老師拖曳分配
   if (algo === 'manual') {
     state.currentGroups = Array.from({ length: groupCount }, () => []);
+    save();                      // 手動分組也要存,學生端的小組排行榜和批次加分才看得到
     renderManualGrouping();
     toast('已建立 ' + groupCount + ' 個空組,將學生拖曳或下拉指派到組別');
     return;
@@ -264,6 +265,7 @@ function onManualGroupDrop(e, targetGroup) {
   }
   
   manualDragState = { studentId: null, fromGroup: null };
+  save();
   renderManualGrouping();
 }
 
@@ -277,6 +279,7 @@ function onManualPoolDrop(e) {
       state.currentGroups[manualDragState.fromGroup].filter(id => id !== manualDragState.studentId);
   }
   manualDragState = { studentId: null, fromGroup: null };
+  save();
   renderManualGrouping();
 }
 
@@ -286,11 +289,13 @@ function assignToManualGroup(studentId, groupIdx) {
   if (!state.currentGroups[idx].includes(studentId)) {
     state.currentGroups[idx].push(studentId);
   }
+  save();
   renderManualGrouping();
 }
 
 function removeFromManualGroup(studentId, fromGroup) {
   state.currentGroups[fromGroup] = state.currentGroups[fromGroup].filter(id => id !== studentId);
+  save();
   renderManualGrouping();
 }
 

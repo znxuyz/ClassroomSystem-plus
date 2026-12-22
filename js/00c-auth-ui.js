@@ -184,7 +184,7 @@ function showClassPicker() {
         <div class="class-card-code">加入代碼 ${escapeHtml(c.joinCode || '—')}</div>
       </div>
       <button class="class-card-delete" title="刪除這個班級"
-              onclick="gateDeleteClass('${c.id}', '${escapeHtml(c.className)}')">✕</button>
+              onclick="gateDeleteClass('${c.id}')">✕</button>
     </div>
   `).join('');
 
@@ -213,7 +213,10 @@ function showClassPicker() {
   `);
 }
 
-async function gateDeleteClass(classId, className) {
+async function gateDeleteClass(classId) {
+  /* 班名不放進 onclick:名字裡有 ' 或 \ 時那一行 JS 會壞掉,按了沒反應 */
+  const cls = (state.myClasses || []).find(c => c.id === classId);
+  const className = cls ? cls.className : '';
   if (!confirm(`確定刪除「${className}」?\n\n學生的守護獸、積分、測驗成績都會一併消失,無法復原。`)) return;
   if (!confirm(`最後確認:真的要刪除「${className}」嗎?`)) return;
 

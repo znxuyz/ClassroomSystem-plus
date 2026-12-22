@@ -2,12 +2,15 @@
    提示訊息
 ============================================ */
 let toastTimer;
-function toast(msg) {
+let toastActionTimer = null;
+function toast(msg, ms) {
   const el = document.getElementById('toast');
   el.textContent = msg;
+  el.classList.remove('has-action');
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  clearTimeout(toastActionTimer);   // 剛才帶按鈕的提示的計時,不要把這一則提早收掉
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2800);
 }
 
 /* 依座號排序。沒填座號的排最後。
@@ -20,8 +23,6 @@ function bySeatNumber(a, b) {
 
 /* 帶一個動作按鈕的提示。批次發分之後要能馬上復原 —— 一次改 28 個人,
    沒有退路的話老師按錯只能一個一個補回去。 */
-let toastActionTimer = null;
-
 function toastWithAction(msg, label, onClick) {
   const el = document.getElementById('toast');
   if (!el) return;

@@ -56,7 +56,6 @@ const ExcelImport = {
       return { error: '找不到「姓名」欄位。請確認首列包含「姓名」字樣' };
     }
     
-    const validPets = PET_SPECIES.map(p => p.name);
     const petNameToId = {};
     PET_SPECIES.forEach(p => { petNameToId[p.name] = p.id; });
     
@@ -172,7 +171,7 @@ function importStudentsFromExcel() {
       const tn = document.getElementById('setupTeacherName')?.value.trim() || '老師';
       state.className = cn;
       state.teacherName = tn;
-      state.rules = state.rules.length > 0 ? state.rules : [...DEFAULT_RULES];
+      state.rules = state.rules.length > 0 ? state.rules : DEFAULT_RULES.map(r => ({ ...r }));
       save();
       showApp();
     } else {

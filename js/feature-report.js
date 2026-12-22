@@ -19,7 +19,7 @@ function renderReportStudentList() {
           ${icon}
         </div>
         <div class="info">
-          <div class="nm">${s.name}</div>
+          <div class="nm">${escapeHtml(s.name)}</div>
           <div class="meta">${STAGE_NAMES[stage]} · ${s.totalPoints} 經驗</div>
         </div>
       </div>
@@ -110,15 +110,15 @@ function buildStudentReport(s) {
   return `
     <div class="report-page" id="reportPrintArea">
       <h1>${state.className} · 學期成長報告</h1>
-      <div class="report-meta">${s.name} · ${state.teacherName} · 截至 ${formatChineseDate(getTodayDate())}</div>
+      <div class="report-meta">${escapeHtml(s.name)} · ${escapeHtml(state.teacherName || '')} · 截至 ${formatChineseDate(getTodayDate())}</div>
       
       <div class="report-hero">
         <div class="report-hero-pet">
           ${icon}
         </div>
         <div class="report-hero-info">
-          <div class="name">${s.name}</div>
-          <div class="desc">守護獸 ${species ? species.name : '尚未選擇'}${s.petName ? '「' + s.petName + '」' : ''} · 已成長至「<strong>${STAGE_NAMES[stage]}</strong>」階段</div>
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="desc">守護獸 ${species ? species.name : '尚未選擇'}${s.petName ? '「' + escapeHtml(s.petName) + '」' : ''} · 已成長至「<strong>${STAGE_NAMES[stage]}</strong>」階段</div>
           <div class="report-stats">
             <div class="report-stat"><span class="label">累積經驗</span><span class="val">${s.totalPoints}</span></div>
             <div class="report-stat"><span class="label">可用積分</span><span class="val">${s.currentPoints}</span></div>
@@ -155,7 +155,7 @@ function buildStudentReport(s) {
           <h3>主要得分項目</h3>
           <ul class="report-breakdown-list">
             ${topReasons.length > 0 ? topReasons.map(([r, p]) => 
-              `<li><span>${r}</span><strong>${p > 0 ? '+' : ''}${p}</strong></li>`
+              `<li><span>${escapeHtml(r)}</span><strong>${p > 0 ? '+' : ''}${p}</strong></li>`
             ).join('') : '<li>尚無紀錄</li>'}
           </ul>
         </div>
@@ -174,7 +174,7 @@ function buildStudentReport(s) {
       ${Object.keys(itemCounts).length > 0 ? `
         <h2>守護獸照料(商店紀錄)</h2>
         <div class="report-narrative">
-          ${s.name} 在本學期共為守護獸購買了 ${purchases.length} 次物品,包含:${Object.entries(itemCounts).map(([n, c]) => n + (c > 1 ? ' × ' + c : '')).join('、')}。
+          ${escapeHtml(s.name)} 在本學期共為守護獸購買了 ${purchases.length} 次物品,包含:${Object.entries(itemCounts).map(([n, c]) => escapeHtml(n) + (c > 1 ? ' × ' + c : '')).join('、')}。
         </div>
       ` : ''}
       
@@ -182,7 +182,7 @@ function buildStudentReport(s) {
 
       <h2>導師評語</h2>
       <div class="report-narrative" id="reportNarrative" contenteditable="true" 
-        style="border: 1px dashed #ccc; min-height: 80px;">${buildAutoNarrative(s, stage, attendanceRate, hwRate, topReasons)}</div>
+        style="border: 1px dashed #ccc; min-height: 80px;">${escapeHtml(buildAutoNarrative(s, stage, attendanceRate, hwRate, topReasons))}</div>
       <div style="font-size: 11px; color: #999; margin-top: 4px;">✦ 此區域可直接點擊編輯;若已設定 AI 助手,可於 AI 頁面用更詳細的觀察生成更個人化的評語。</div>
       
       <div class="report-footer">
@@ -350,14 +350,17 @@ function printStudentReport() {
 }
 
 async function downloadClassReport() {
+  /* 視窗要在等資料之前就開:等完才開的話已經不算「按了按鈕」,
+     瀏覽器會把它當成彈出廣告擋掉,win 是 null 就整個壞掉 */
+  const win = window.open('', '_blank');
+  if (!win) { toast('新視窗被瀏覽器擋住了,請允許這個網站開啟彈出視窗再按一次'); return; }
   toast('讀取完整歷程中…');
   // 主文件只留最近幾筆,整班報表要把封存的那段也併回來
   const archived = await HistoryArchive.fullAll();
   const studentsForReport = state.students.map(s =>
     ({ ...s, history: archived[s.id] || s.history || [] }));
 
-  // 開新視窗匯出全班報表
-  const win = window.open('', '_blank');
+  // 匯出全班報表
   let html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
     <title>${state.className} 班級總報表</title>
     <style>
@@ -406,7 +409,7 @@ async function downloadClassReport() {
     });
     
     html += `<tr>
-      <td><strong>${s.name}</strong></td>
+      <td><strong>${escapeHtml(s.name)}</strong></td>
       <td>${species ? species.name : '—'}</td>
       <td>${s.pet ? STAGE_NAMES[stage] : '—'}</td>
       <td>${s.totalPoints}</td>

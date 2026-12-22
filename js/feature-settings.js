@@ -107,6 +107,9 @@ function updateStudents() {
     return hit;
   };
 
+  /* 舊學生的新姓名/座號/信箱先記著,老師確認之後才寫上去 ——
+     直接改的話,下面那一題按「取消」,改動還是留在名單上,下一次存檔就存進去了 */
+  const edits = [];
   const updated = rows.map((r, i) => {
     const s = pick(r);
     if (!s) {
@@ -115,9 +118,7 @@ function updateStudents() {
       fresh.email = r.email || '';
       return fresh;
     }
-    s.name = r.name;
-    if (r.seatNumber !== null) s.seatNumber = r.seatNumber;
-    if (r.email !== null) s.email = r.email;
+    edits.push([s, r]);
     return s;
   });
 
@@ -139,6 +140,11 @@ function updateStudents() {
     )) return;
   }
 
+  edits.forEach(([s, r]) => {
+    s.name = r.name;
+    if (r.seatNumber !== null) s.seatNumber = r.seatNumber;
+    if (r.email !== null) s.email = r.email;
+  });
   const removed = dropped.length;
   state.students = updated;
   save();

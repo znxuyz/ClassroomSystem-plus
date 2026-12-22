@@ -45,6 +45,7 @@ const ArcGame = {
     this.running = true;
     this.paused = false;
     this._settled = false;
+    this._snap = null;
     this._camInit = false;
     this._last = performance.now();
     const loop = now => {
@@ -561,6 +562,9 @@ const ArcGame = {
   /* 進戰鬥房、打完一間都存一次檔;第 5 間打完另外記成存檔點 */
   saveTower(o) {
     const snap = this.snapshot();
+    /* 已經結算的這一層不能再寫回存檔:結算時存檔清掉了,再寫一次這一層就又回來、可以再結算一次 */
+    if (this._settled) return snap;
+    this._snap = snap;                  // 最近一次存的,倒下時拿來記 falls(見 fell)
     if (this.mz && this.mz.done.size >= 5 && this.phase === 'explore' && !(this.cp && this.cp.floor === this.floor)) this.cp = snap;
     if (this.opt.onSave) this.opt.onSave(Object.assign({ save: snap, cp: this.cp }, o || {}));
     return snap;
@@ -700,6 +704,8 @@ const ArcGame = {
   },
 
   nextStep() {
+    // 波與波之間倒下(或已經結算):排好的下一波不能把畫面拉回戰鬥
+    if (this.phase === 'dead' || this.phase === 'done') return;
     const step = this.plan.shift();
     if (!step) { this.waveCleared(); return; }
     this.sub = (this.sub || 0) + 1;
@@ -784,6 +790,7 @@ const ArcGame = {
     this.phase = 'clear';
     const id = this.mz ? this.mz.cur : null;
     this.later.push({ t: 1.1, fn: () => {
+      if (this.phase !== 'clear') return;     // 這 1.1 秒裡倒下或結算了,不跳選遺物
       this.phase = 'reward';
       ArcUI.relicChoice(this.relicOffer(3 + this.stat('T_OfferN')), rid => {
         if (rid) this.addRelic(rid);
@@ -2114,6 +2121,11 @@ const ArcGame = {
     if (!this.falls[seg]) {
       this.falls[seg] = 1;
       this._fallSeg = seg;
+      /* 馬上存:不存的話,停在「倒下了」的畫面關掉分頁再開,倒下次數就不算了 */
+      if (this._snap && this.opt.onSave) {
+        this._snap.falls = Object.assign({}, this.falls);
+        this.opt.onSave({ save: this._snap, cp: this.cp });
+      }
       ArcUI.fallen(seg, this.mz ? this.mz.done.size : 0);
       return;
     }
@@ -2149,6 +2161,7 @@ const ArcGame = {
     if (this._settled || this.phase === 'done') return;
     o = o || {};
     this._settled = true;
+    this.later = [];                    // 房間收尾排好的(選遺物、開門、存檔)都不要再跑
     if (this.phase !== 'dead') this.phase = 'done';
     this.paused = false;
     const r = this.run;

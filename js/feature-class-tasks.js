@@ -46,17 +46,6 @@ function getTaskProgress(task) {
   return getClassTotalPoints();
 }
 
-function updateClassTasksProgress() {
-  // 檢查每個任務是否達標(未自動完成,等老師手動標記)
-  state.classTasks.forEach(task => {
-    const progress = getTaskProgress(task);
-    if (!task.completed && progress >= task.target) {
-      // 不自動完成,但可顯示「達標可標記」
-    }
-  });
-  // 不存檔(只有狀態變化)
-}
-
 function renderTasksList() {
   const list = document.getElementById('taskList');
   

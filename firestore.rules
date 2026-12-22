@@ -130,9 +130,16 @@ service cloud.firestore {
           return signedIn()
             && get(/databases/$(database)/documents/classes/$(classId)).data.teacherUid == request.auth.uid;
         }
+        /* 學號也要是自己的:老師端照 studentId 套用,不查的話可以改到同學的守護獸 */
+        function myStudentId() {
+          return get(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower()))
+                   .data.classes[classId].studentId;
+        }
         allow create, update: if signedIn()
                               && request.auth.uid == uid
-                              && request.resource.data.uid == uid;
+                              && request.resource.data.uid == uid
+                              && request.auth.token.email != null
+                              && request.resource.data.studentId == myStudentId();
         allow read: if isClassTeacher() || (signedIn() && request.auth.uid == uid);
         allow delete: if isClassTeacher();
       }
@@ -228,9 +235,16 @@ service cloud.firestore {
           return signedIn()
             && get(/databases/$(database)/documents/classes/$(classId)).data.teacherUid == request.auth.uid;
         }
+        /* 學號要是自己的:老師端照 studentId 扣點,不查的話可以花同學的點數 */
+        function myStudentId() {
+          return get(/databases/$(database)/documents/rosterIndex/$(request.auth.token.email.lower()))
+                   .data.classes[classId].studentId;
+        }
         allow create: if signedIn()
                       && request.resource.data.uid == request.auth.uid
-                      && request.resource.data.status == 'pending';
+                      && request.resource.data.status == 'pending'
+                      && request.auth.token.email != null
+                      && request.resource.data.studentId == myStudentId();
         allow read: if isClassTeacher()
                     || (signedIn() && resource.data.uid == request.auth.uid);
         allow update, delete: if isClassTeacher();

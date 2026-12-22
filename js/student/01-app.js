@@ -401,7 +401,7 @@ const StudentApp = {
     this.myHwSubs = {};
     if (this.homework.length) {
       const rows = await this.optional('繳交紀錄',
-        () => Cloud.listHomeworkSubs(classId), []);
+        () => Cloud.listHomeworkSubs(classId, Cloud.uid), []);
       rows.filter(r => r.uid === Cloud.uid)
           .forEach(r => { this.myHwSubs[r.hwId] = r; });
     }
@@ -454,7 +454,10 @@ const StudentApp = {
 
     this.askRenameIfDue();
 
-    const pending = this.quizzes.filter(q => !this.submissions[q.id]).length;
+    // 逐題搶答沒有交卷這一步,看題目答完了沒(和測驗那一頁的判斷一樣)
+    const pending = this.quizzes.filter(q => q.scoreMode === 'perQuestion'
+      ? (this.qProgress[q.id] || 0) < (q.questions || []).length
+      : !this.submissions[q.id]).length;
     const s = this.student;
     /* 正在看的那一頁被收走了(戰紀打完、測驗結算)就退回守護獸。
        這件事本來掛在橫向分頁列裡面,那一列拿掉之後要自己做 ——

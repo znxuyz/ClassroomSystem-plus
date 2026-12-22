@@ -31,9 +31,16 @@ window.LogicStage = {
       && !document.getElementById('studentView').classList.contains('hidden');
     /* 老師剛好把功能關掉、學生正在作答:等他回到地圖再收,不要把拼到一半的弄不見 */
     if (!want) { if (!this.isPlaying || A.tab !== 'logic') this.unmount(); return; }
+    /* 換了班(左邊選單切班):iframe 還記著上一班,答案會寫回上一班。重新掛一次 */
+    if (this.frame && this.home.key !== this.keyFor()) this.unmount();
     if (!this.frame) { this.mount(); return; }
     const now = JSON.stringify([A.student.logic, Object.keys(A.myLogic || {})]);
     if (now !== this.seen) { this.seen = now; if (this.home.changed) this.home.changed(); }
+  },
+
+  keyFor() {
+    const A = StudentApp, { classId, studentId } = A.classInfo;
+    return `logic${A.preview ? '-demo' : ''}:${classId}:${studentId}`;
   },
 
   mount() {
@@ -43,7 +50,7 @@ window.LogicStage = {
     this.seen = JSON.stringify([s.logic, Object.keys(A.myLogic || {})]);
     A.myLogic = A.myLogic || {};
     this.home = {
-      key: `logic${demo ? '-demo' : ''}:${classId}:${studentId}`,
+      key: this.keyFor(),
       strict: !demo,                 // 老師在學生模擬裡看,不進全螢幕、不作廢
       sound: demo,                   // 教室 28 台一起響會變成噪音,學生端預設關
       art: new URL(ART_BASE, document.baseURI).href,

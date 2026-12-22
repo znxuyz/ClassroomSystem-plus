@@ -135,7 +135,7 @@ const Session = {
       className,
       teacherName,
       students: [],
-      rules: [...DEFAULT_RULES],
+      rules: DEFAULT_RULES.map(r => ({ ...r })),
       attendance: {},
       seatingLayouts: [],
       groupSets: [],
@@ -162,6 +162,9 @@ const Session = {
   /* 載入某個班級的資料到 state,並進入主介面。
      SwitchHUD.mark() 在沒開提示時是空操作,所以正常開班也能照呼叫。 */
   async openClass(classId) {
+    /* 從「管理班級…」直接點另一個班時不經過 switchClass,
+       上一班還沒送出的那幾秒變更要先送完,不然會被寫進下一個班 */
+    await flushCloudSave();
     await SwitchHUD.step('load');
     const doc = await Cloud.loadClass(classId);
     if (!doc) {
@@ -350,7 +353,7 @@ function applyBlobToState(blob) {
   state.teacherName   = blob.teacherName || '';
   state.privacyContact = blob.privacyContact || '';
   state.students      = blob.students || [];
-  state.rules         = blob.rules && blob.rules.length ? blob.rules : [...DEFAULT_RULES];
+  state.rules         = blob.rules && blob.rules.length ? blob.rules : DEFAULT_RULES.map(r => ({ ...r }));
   state.attendance    = blob.attendance || {};
   state.seatingLayouts = blob.seatingLayouts || [];
   state.groupSets     = (blob.groupSets || []).map(gs => ({

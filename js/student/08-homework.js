@@ -105,7 +105,7 @@ Object.assign(StudentApp, {
 
     const me = this.student || {};
     const name = Drive.fileName(
-      hw.className || (this.classInfo && this.classInfo.name) || '',
+      hw.className || (this.classInfo && this.classInfo.className) || '',
       me.seatNumber || me.number || '', me.name || '', file.name);
 
     try {
@@ -119,7 +119,7 @@ Object.assign(StudentApp, {
         if (bar) bar.style.width = p + '%';
       });
 
-      await Cloud.submitHomework(this.classId, hwId, {
+      await Cloud.submitHomework(this.classInfo.classId, hwId, {
         fileId: res.id, fileName: res.name, fileUrl: res.webViewLink || '',
         studentId: me.id || ''
       });

@@ -59,7 +59,8 @@ const AwardLog = {
   _unapply(student, entry) {
     const p = entry.points || 0;
     if (p >= 0) {
-      student.totalPoints = Math.max(0, student.totalPoints - p);
+      // 🌱 成長期間加的那一筆,進化經驗當初是乘過倍數加的,退也要退一樣多
+      student.totalPoints = Math.max(0, student.totalPoints - Math.round(p * (entry.grow || 1)));
       student.currentPoints = Math.max(0, student.currentPoints - p);
     } else {
       student.currentPoints += -p;
@@ -120,6 +121,7 @@ const AwardLog = {
     this._unapply(student, entry);
     this._apply(student, points);
     entry.points = points;
+    delete entry.grow;                    // 改過的分數是照原數字加的,不再帶成長倍數
     entry.reason = reason;
     entry.editedAt = Date.now();          // 留下「被改過」的痕跡
     this._finish(student, before,
@@ -128,7 +130,6 @@ const AwardLog = {
 
   /* 兩個操作共用的收尾:存檔、重畫、該講的話講出來 */
   _finish(student, stageBefore, msg) {
-    updateClassTasksProgress();
     save();
     renderStudentList();
     renderSelectedStudent();

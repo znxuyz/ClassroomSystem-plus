@@ -331,10 +331,6 @@ const SkillEngine = {
     return PET_SKILLS.find(s => s.id === id) || null;
   },
 
-  ofArea(area) {
-    return PET_SKILLS.filter(s => s.area === area);
-  },
-
   cfg(skills) {
     return { ...SKILL_DEFAULTS, ...(skills || {}) };
   },
@@ -350,9 +346,6 @@ const SkillEngine = {
 
   usesAt(skillId, stage) { return this.levelAt(skillId, stage).n || 0; },
   powerAt(skillId, stage) { return this.levelAt(skillId, stage).p || 0; },
-
-  /* 這一階還能不能用(買了果實也要獸夠強才有次數) */
-  activeAt(skillId, stage) { return this.usesAt(skillId, stage) > 0; },
 
   /* ---------- 技能果實 ----------
      果實是商店裡的一般獎品,只是多帶一個 skillId。

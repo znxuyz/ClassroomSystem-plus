@@ -85,7 +85,6 @@ export function injectEditor(el) {
   const key = (v) => (v.getType() === 'list' ? 'l:' : 'v:') + v.getName();
   ws.monitors = {
     hidden: () => new Set(ws.getVariableMap().getAllVariables().filter((v) => off.has(v.getId())).map(key)),
-    setHidden(keys) { for (const v of ws.getVariableMap().getAllVariables()) off[keys.has(key(v)) ? 'add' : 'delete'](v.getId()); sync(); },
   };
   // 變數、清單、函式有增減時，更新工具箱
   let timer;
@@ -99,7 +98,6 @@ export function injectEditor(el) {
   ws.refreshPalette = refresh;
   return ws;
 }
-export const injectViewer = (el) => B.inject(el, { ...common(), readOnly: true, zoom: { controls: true, startScale: 0.6 } });
 
 // ---- 對話框:版面、顏色和文字照官方 Scratch 3 ----
 // 不用瀏覽器內建的 alert / confirm / prompt:它們會讓全螢幕結束,作答就作廢了
@@ -167,23 +165,6 @@ B.ScratchProcedures.externalProcedureDefCallback = (mutation, done) => {
   setTimeout(() => root.focusLastEditor_());
 };
 
-// 給提示文字用的積木名稱：官方文字，空格畫成 ◯ 或 ⬡
-const slots = (code) => code.replace(/%b/g, '⬡').replace(/%[sn]/g, '◯');
-export function label(node) {
-  if (node.op === 'call') return slots(node.name);
-  if (node.op === 'arg' || node.op === 'argb') return node.N;
-  const s = SPEC[node.op];
-  if (s.msg === '%1' && (node.V ?? node.L)) return node.V ?? node.L;
-  const args = s.args.filter((a) => !isBody(a));
-  if (node.op === 'stop') return `${T(s.msg)} ${T(args[0].options[node.M])}`;
-  const text = T(s.msg).replace(/%(\d)/g, (_, i) => {
-    const a = args[i - 1];
-    if (a.type === 'pick') return MENUS[a.menu].find((x) => x[1] === node.op)[0];
-    return a.type === 'menu' ? T(a.options[node[a.name]]) : a.type === 'var' || a.type === 'list' ? node[a.name] : a.type === 'bool' ? '⬡' : '◯';
-  });
-  return (node.op === 'ifelse' ? `${text} ${T('CONTROL_ELSE')}` : text).trim();
-}
-
 // ---- 積木 → 語法樹 ----
 export function toProgram(ws) {
   const read = (b) => {
@@ -215,55 +196,6 @@ export function toProgram(ws) {
   };
 }
 
-// ---- 語法樹 → 積木 XML。limit：只顯示前幾個積木（參考解答逐步顯示） ----
-export function toXml(prog, limit = Infinity) {
-  const vars = new Map();
-  const field = (slot, name, type) => { const k = `${type}/${name}`; if (!vars.has(k)) vars.set(k, { name, type, id: `v${type}_${name}` }); return `<field name="${slot}" id="${xml(vars.get(k).id)}" variabletype="${type}">${xml(name)}</field>`; };
-  const kinds = (code) => (code.match(/%[sbn]/g) ?? []);
-  const argId = (p, i) => `arg_${p.name}_${i}`;
-  let left = limit;
-  const value = (slot, e, a) => (e.op === 'false' ? '' : `<value name="${xml(slot)}">${a.type === 'bool' ? '' : shadow(a, e.op === 'lit' ? e.v : def(a))}${e.op === 'lit' ? '' : build(e)}</value>`);
-  function build(e, next = '', pos = '') {
-    const wrap = (type, inner) => `<block type="${type}"${pos}>${inner}${next && `<next>${next}</next>`}</block>`;
-    if (e.op === 'arg' || e.op === 'argb') return wrap(SPEC[e.op].type, `<field name="VALUE">${xml(e.N)}</field>`);
-    if (e.op === 'call') {
-      const p = prog.procs.find((x) => x.name === e.name) ?? { name: e.name };
-      const ks = kinds(e.name);
-      return wrap('procedures_call', `<mutation proccode="${xml(e.name)}" argumentids="${xml(JSON.stringify(ks.map((_, i) => argId(p, i))))}" warp="false"/>` + e.args.map((x, i) => value(argId(p, i), x, { type: ks[i] === '%b' ? 'bool' : 'text', shadow: 'text', def: '' })).join(''));
-    }
-    // 先處理格子，再處理內層，內層的積木才會照順序算進 limit
-    const s = SPEC[e.op];
-    const inner = s.args.map((a) => {
-      if (isInput(a)) return value(a.slot, e[a.name], a);
-      if (isBody(a)) { const c = chain(e[a.name]); return c && `<statement name="${a.slot}">${c}</statement>`; }
-      if (a.type === 'pick') return `<field name="OP">${e.op}</field>`;
-      return a.type === 'menu' ? `<field name="${a.slot}">${xml(e[a.name])}</field>` : field(a.slot, e[a.name], a.type === 'list' ? 'list' : '');
-    }).join('');
-    return wrap(s.type, inner);
-  }
-  function chain(list) {
-    const shown = [];
-    for (const s of list) { if (left <= 0) break; left--; shown.push(countingBuild(s)); }
-    return shown.reduceRight((next, make) => make(next), '');
-  }
-  const countingBuild = (s) => { const base = build(s, '\u0001'); return (next) => (next ? base.replace('\u0001', () => next) : base.replace('<next>\u0001</next>', '')); };
-  let y = 30, out = '';
-  const at = () => ` x="30" y="${y}"`;
-  for (const p of prog.procs) {
-    const ks = kinds(p.name), ids = JSON.stringify(ks.map((_, i) => argId(p, i)));
-    const args = ks.map((k, i) => `<value name="${xml(argId(p, i))}"><block type="argument_reporter_${k === '%b' ? 'boolean' : 'string_number'}"><field name="VALUE">${xml(p.params[i])}</field></block></value>`).join('');
-    const body = chain(p.body);
-    out += `<block type="procedures_definition"${at()}><statement name="custom_block"><block type="procedures_prototype"><mutation proccode="${xml(p.name)}" argumentids="${xml(ids)}" argumentnames="${xml(JSON.stringify(p.params))}" argumentdefaults="${xml(JSON.stringify(ks.map((k) => (k === '%b' ? 'false' : ''))))}" warp="false"/>${args}</block></statement>${body && `<next>${body}</next>`}</block>`;
-    y += 200 + 70 * statements(p.body);
-  }
-  const main = chain(prog.main);
-  out += `<block type="${HAT}"${at()}>${main && `<next>${main}</next>`}</block>`;
-  y += 200 + 70 * statements(prog.main);
-  for (const l of prog.loose ?? []) { out += (Array.isArray(l) ? chain(l) : build(l)).replace(/^<block type="(\w+)"/, `<block type="$1"${at()}`); y += 200; }
-  return `<xml><variables>${[...vars.values()].map((v) => `<variable type="${v.type}" id="${xml(v.id)}" islocal="false" iscloud="false">${xml(v.name)}</variable>`).join('')}</variables>${out}</xml>`;
-}
-const statements = (l) => l.reduce((k, s) => k + 1 + (s.op === 'call' ? 0 : SPEC[s.op].args.filter(isBody).reduce((m, a) => m + statements(s[a.name]), 0)), 0);
-export const countStatements = (prog) => statements(prog.main) + prog.procs.reduce((k, p) => k + statements(p.body), 0);
 export const EMPTY = `<xml><block type="${HAT}" x="40" y="40"/></xml>`;
 
 export function load(ws, text) {

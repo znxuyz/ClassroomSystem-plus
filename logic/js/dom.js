@@ -28,10 +28,3 @@ export function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('on');
   clearTimeout(timer); timer = setTimeout(() => el.classList.remove('on'), 3500);
 }
-export function download(name, content, type) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  h('a', { href: url, download: name }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
-}
-export async function pickFile(accept) {
-  return new Promise((done) => { const i = h('input', { type: 'file', accept, onchange: async () => done(await i.files[0].text()) }); i.click(); });
-}

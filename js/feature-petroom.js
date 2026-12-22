@@ -143,9 +143,6 @@ const PetRoom = {
 
   look() { return this.LOOKS[this.style] || this.LOOKS.wood; },
 
-  /* 舊版的濾鏡。即時 3D 的光本身就跟著風格變,不必再套一層 */
-  tint() { return ''; },
-
   /* ---------- 地板座標的限制 ---------- */
   inRoom(p, pad) {
     const half = this.ROOM / 2 - (pad === undefined ? 0.45 : pad);
@@ -412,7 +409,6 @@ const PetRoom = {
       delete this.itemMeshes[id];
     });
     this.syncItems();
-    this.dirty = true;
   },
 
   /* 釋放一整組東西的形狀,以及這一套風格自己建的材質與貼圖
@@ -577,7 +573,6 @@ const PetRoom = {
     } else if (this.pet.material.map) {
       this.pet.visible = true;
     }
-    this.dirty = true;
   },
 
   usePetModel(g, spec) {
@@ -619,7 +614,6 @@ const PetRoom = {
     this.petDom = false;
     const img = this.el && this.el.querySelector('.room-pet-dom');
     if (img) img.remove();
-    this.dirty = true;
   },
 
   /* 沒有骨架的魚:在頂點著色器裡讓身體左右擺,越靠近尾巴擺越大(一條往後傳的波)。
@@ -794,7 +788,8 @@ const PetRoom = {
     this._petSpec = null;
     this.mixer = null;
     this.petActs = {};
-    if (this.pet && this.pet.material.map) this.pet.visible = true;
+    // 下一個模型還在載的話不要把上一階的 2D 圖拿出來(會閃一下舊樣子)
+    if (this.pet && this.pet.material.map && !this._modelWait) this.pet.visible = true;
   },
 
   /* 每一幀:位置、面向、走路動作 */
@@ -953,7 +948,6 @@ const PetRoom = {
       g.position.set(p.x, 0, -p.y);
       g.rotation.y = (p.r || 0) * Math.PI / 180;
     });
-    this.dirty = true;
   },
 
   /* ---------- 每一幀 ---------- */
@@ -1020,7 +1014,6 @@ const PetRoom = {
     const vfov = 2 * Math.atan(Math.tan(hfov / 2) / cam.aspect) * 180 / Math.PI;
     cam.fov = Math.max(48, Math.min(78, vfov));
     cam.updateProjectionMatrix();
-    this.dirty = true;
   },
 
   draw(sec) {
@@ -1225,7 +1218,6 @@ const PetRoom = {
     if (!this.badgeCanvas || typeof RoomThemes === 'undefined') return;
     RoomThemes.drawBadges(this.badgeCanvas, this.badgeItems, this.style);
     if (this.badgeTex) this.badgeTex.needsUpdate = true;
-    this.dirty = true;
   },
   _lastTap: -1e9,     // 上一次點地板的時間(判斷是不是點兩下)
 

@@ -39,6 +39,7 @@ const ArcMeta = {
   async load(classId, uid) {
     this._key = { classId, uid };
     this._boardSig = null;
+    this._cloudBad = false;
     let d = null;
     try {
       const raw = localStorage.getItem(this.localKey(classId, uid));
@@ -51,6 +52,9 @@ const ArcMeta = {
         if (c && (!d || (c.at || 0) >= (d.at || 0))) d = c;
       } catch (e) {
         console.warn('[遊戲大廳] 讀不到雲端存檔,改用這台電腦的:', e.code || e.message);
+        /* 雲端那份沒讀到:這台的可能是舊的(或全新的空存檔)。
+           先記著,第一次要寫雲端時再讀一次,雲端比較新就不蓋過去(見 save) */
+        this._cloudBad = { base: (d && d.at) || 0 };
       }
     }
     this.data = this.migrate(Object.assign(this.blank(), d || {}));
@@ -138,9 +142,28 @@ const ArcMeta = {
     this.data.at = Date.now();
     try { localStorage.setItem(this.localKey(classId, uid), JSON.stringify(this.data)); } catch (e) { /* 滿了也沒關係 */ }
     if (classId && uid && typeof Cloud !== 'undefined' && Cloud.saveArcade) {
+      if (this._cloudBad && !(await this.cloudSafe())) return;
       try { await Cloud.saveArcade(classId, uid, this.data); }
       catch (e) { console.warn('[遊戲大廳] 雲端存檔失敗,這台電腦有留一份:', e.code || e.message); }
       this.saveBoard();
+    }
+  },
+
+  /* 開始時沒讀到雲端:寫之前再讀一次。雲端那份比開始時這台的還新(別台玩過),
+     就不拿這台的去蓋 —— 不然一次斷線就會把進度、星塵、天賦整份洗回舊的或空的。
+     這台的照樣存在本機。 */
+  async cloudSafe() {
+    const { classId, uid } = this._key;
+    try {
+      const c = await Cloud.loadArcade(classId, uid);
+      if (c && (c.at || 0) > this._cloudBad.base) {
+        console.warn('[遊戲大廳] 雲端存檔比這台的新,先不覆蓋;重新整理就會讀到雲端那份');
+        return false;
+      }
+      this._cloudBad = false;
+      return true;
+    } catch (e) {
+      return false;          // 還是讀不到:先只存本機
     }
   },
 

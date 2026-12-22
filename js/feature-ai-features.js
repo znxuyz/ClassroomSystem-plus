@@ -623,16 +623,13 @@ function displayAiResults(container, text, single = false) {
             <button class="btn btn-ghost btn-small" onclick="copyAiResult(this)">複製</button>
           </div>
         </div>
-        <div class="ai-result-body">${text}</div>
+        <div class="ai-result-body">${escapeHtml(text)}</div>
       </div>
     `;
     return;
   }
   
   // 嘗試解析三個版本
-  const sections = text.split(/【版本[一二三]：?([^】]*)】/);
-  const parts = [];
-  // 解析模式比較曖昧,先用簡單的字符串分割
   const m = text.match(/【版本一[^】]*】([\s\S]*?)【版本二[^】]*】([\s\S]*?)【版本三[^】]*】([\s\S]*)/);
   
   if (m) {
@@ -646,7 +643,7 @@ function displayAiResults(container, text, single = false) {
             <button class="btn btn-ghost btn-small" onclick="copyAiResult(this)">複製</button>
           </div>
         </div>
-        <div class="ai-result-body">${body}</div>
+        <div class="ai-result-body">${escapeHtml(body)}</div>
       </div>
     `).join('');
   } else {
@@ -659,7 +656,7 @@ function displayAiResults(container, text, single = false) {
             <button class="btn btn-ghost btn-small" onclick="copyAiResult(this)">複製</button>
           </div>
         </div>
-        <div class="ai-result-body">${text}</div>
+        <div class="ai-result-body">${escapeHtml(text)}</div>
       </div>
     `;
   }

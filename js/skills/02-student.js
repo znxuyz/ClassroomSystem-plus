@@ -223,7 +223,7 @@ Object.assign(StudentApp, {
     const sk = SkillEngine.byId(skillId);
     if (this.quizSkillUsed(skillId, quizId)) { toast('這份測驗已經用過這個技能了'); return; }
     const lv = SkillEngine.levelAt(skillId, this.myStage());
-    if (!confirm(`對「${quizId && ''}這份測驗」使用「${sk.name}」?\n\n` +
+    if (!confirm(`對「這份測驗」使用「${sk.name}」?\n\n` +
                  `你現在的效果:${lv.text}\n\n用了就不能收回。`)) return;
     try {
       await this.spendSkill(skillId, quizId);

@@ -473,7 +473,7 @@ Object.assign(StudentApp, {
                       : byStar ? `${item.price} 點` : '兌換'}</button>` : ''}
           ${byStar ? `<button class="btn btn-small btn-star ${tooFew ? 'is-short' : ''}"
                   onclick="StudentApp.buy('${item.id}','star')"
-                  >${tooFew ? `還差 ${item.starPrice} ★` : `★ ${item.starPrice}`}</button>` : ''}
+                  >${tooFew ? `還差 ${item.starPrice - env.stars} ★` : `★ ${item.starPrice}`}</button>` : ''}
         </div>`}
       </div>`;
   },
@@ -642,6 +642,13 @@ Object.assign(StudentApp, {
   },
 
   async buy(itemId, currency) {
+    /* 送出中再按一次:上一筆還沒算進「處理中」,餘額檢查會放行,變成換兩次 */
+    if (this._buying) return;
+    this._buying = true;
+    try { await this.buyOnce(itemId, currency); } finally { this._buying = false; }
+  },
+
+  async buyOnce(itemId, currency) {
     const item = (this.shopItems || []).find(i => i.id === itemId);
     if (!item) return;
     const cur = currency === 'star' ? 'star' : 'point';

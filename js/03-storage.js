@@ -277,6 +277,8 @@ let _cloudSaveTimer = null;
    關分頁、切到別的分頁時會立刻寫(見下面的 beforeunload / visibilitychange)。 */
 const CLOUD_SAVE_DELAY = 3000;
 let _cloudSavePending = false;
+/* 每次 save() 加一。上傳途中又改了東西,舊的那次上傳成功時不能把「還沒存」清掉。 */
+let _cloudSaveSeq = 0;
 let _staleWarned = false;
 
 /* 只吵一次,但吵得夠清楚 —— 這種狀況老師不重新整理就會一直存不了 */
@@ -307,6 +309,7 @@ function save() {
   }
 
   _cloudSavePending = true;
+  _cloudSaveSeq++;
   Storage.markDirty(state.classId);   // 寫成功才會清掉
   updateSyncStatus('saving');
 
@@ -315,9 +318,9 @@ function save() {
 }
 
 /* ============================================
-   別讓「還沒送出的那 800 毫秒」掉資料
+   別讓「還沒送出的那 3 秒」掉資料
    ────────────────────────────────────────────
-   存檔是延遲 800 毫秒才送出的(把連續的操作合成一次寫入)。
+   存檔是延遲 3 秒(CLOUD_SAVE_DELAY)才送出的(把連續的操作合成一次寫入)。
    老師按完最後一個加分就立刻關分頁、切到別的 App、或鎖螢幕的時候,
    那一次寫入就永遠不會發生。
 
@@ -357,6 +360,7 @@ async function flushCloudSave(isRetry) {
     Object.keys(it).forEach(k => { if (it[k] === undefined) delete it[k]; });
   });
 
+  const seq = _cloudSaveSeq;
   const data = serializeState();
   BlobSize.check(data);        // 快滿了先提醒,不擋存檔
   try {
@@ -364,9 +368,12 @@ async function flushCloudSave(isRetry) {
       className: state.className,
       teacherName: state.teacherName
     });
-    _cloudSavePending = false;
-    Storage.markSynced(classId);     // 雲端和本機一致了
-    updateSyncStatus('saved');
+    /* 上傳的這段時間裡又按了加分:那一筆還沒上去,等下一次(已經排好的)存檔再清 */
+    if (seq === _cloudSaveSeq) {
+      _cloudSavePending = false;
+      Storage.markSynced(classId);     // 雲端和本機一致了
+      updateSyncStatus('saved');
+    }
 
     /* 主文件寫成功之後,才把衍生出來的公開名冊與個人資料跟著更新。
        名冊是衍生資料,寫失敗只是學生晚一點看到(而且會退回讀主文件);

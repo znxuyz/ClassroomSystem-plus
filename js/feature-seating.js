@@ -71,7 +71,12 @@ function renderSeatingPool() {
   const pool = document.getElementById('seatingPoolList');
   if (!state.currentLayout) return;
   
-  const seated = new Set(Object.values(state.currentLayout.grid));
+  /* 只算畫得出來的座位:行列改小之後,外面那幾格的人要回到候選區,
+     不然他們既不在座位上、也不在候選區,整個人不見了 */
+  const { rows, cols, grid } = state.currentLayout;
+  const seated = new Set(Object.keys(grid)
+    .filter(k => { const [r, c] = k.split('-').map(Number); return r < rows && c < cols; })
+    .map(k => grid[k]));
   // 依座號排序,老師要找某一號才不用一個一個看
   const unseated = state.students.filter(s => !seated.has(s.id)).sort(bySeatNumber);
   

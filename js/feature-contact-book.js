@@ -1,11 +1,11 @@
 /* ============================================
    聯絡簿
 ============================================ */
-function ensureContactDate() {
+function ensureContactDate(date) {
   if (!state.currentContactDate) {
     state.currentContactDate = getTodayDate();
   }
-  const date = state.currentContactDate;
+  date = date || state.currentContactDate;
   if (!state.contactBook[date]) {
     state.contactBook[date] = {
       classNote: '',
@@ -23,7 +23,8 @@ function ensureContactDate() {
    或是加分撤銷之後又加回去讓守護獸再進化一次,本來會在同一天的聯絡簿裡
    留下兩則一模一樣的通知,印出去給家長看很奇怪。 */
 function logToContactBook(type, text) {
-  const entry = ensureContactDate();
+  // 一律記在今天:老師畫面停在別天(或分頁開過夜)時,不能記到那一天去
+  const entry = ensureContactDate(getTodayDate());
   if (!entry.autoLog) entry.autoLog = [];
   if (entry.autoLog.some(l => l.type === type && l.text === text)) return;
   entry.autoLog.push({ type, text, time: Date.now() });

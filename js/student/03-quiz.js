@@ -18,8 +18,18 @@ Object.assign(StudentApp, {
 
     // 逐題搶答:先查自己已經答過哪幾題,重新整理或換裝置都接得回去
     if (quiz.scoreMode === 'perQuestion') {
-      this.qAnswered = await Cloud.listMyQuizAnswers(
-        this.classInfo.classId, quiz.id, Cloud.uid);
+      try {
+        this.qAnswered = await Cloud.listMyQuizAnswers(
+          this.classInfo.classId, quiz.id, Cloud.uid);
+      } catch (e) {
+        /* 讀不到答過哪幾題就先不進去:進去的話會從第 1 題重來,送出又被擋 */
+        console.error(e);
+        this.activeQuiz = null;
+        this.qAnswered = {};
+        toast('讀不到你的作答紀錄,請再按一次');
+        this.render();
+        return;
+      }
       this.qPicked = null;
     }
     this.render();
@@ -248,15 +258,21 @@ Object.assign(StudentApp, {
         ${q.type === 'truefalse' ? `
           <label class="student-option">
             <input type="radio" name="sq_${q.id}"
+                   ${this.draftAnswers[q.id] === true ? 'checked' : ''}
+                   ${this.redo && this.redoLocked(q.id) ? 'disabled' : ''}
                    onchange="StudentApp.setAnswer('${q.id}', true)" /> ○ 正確
           </label>
           <label class="student-option">
             <input type="radio" name="sq_${q.id}"
+                   ${this.draftAnswers[q.id] === false ? 'checked' : ''}
+                   ${this.redo && this.redoLocked(q.id) ? 'disabled' : ''}
                    onchange="StudentApp.setAnswer('${q.id}', false)" /> ✕ 錯誤
           </label>` : ''}
 
         ${q.type === 'short' ? `
           <input type="text" class="student-short-input" placeholder="在這裡作答"
+                 value="${escapeHtml(this.draftAnswers[q.id] == null ? '' : this.draftAnswers[q.id])}"
+                 ${this.redo && this.redoLocked(q.id) ? 'disabled' : ''}
                  oninput="StudentApp.setAnswer('${q.id}', this.value)" />` : ''}
       </div>
     `).join('');

@@ -11,7 +11,7 @@ let state = {
   teacherName: '',
   privacyContact: '',   // 家長聯絡信箱,導師自己填(設定 → 資料與備份 → 隱私與學生資料)
   students: [],
-  rules: [...DEFAULT_RULES],
+  rules: DEFAULT_RULES.map(r => ({ ...r })),
   selectedStudentId: null,
   pendingPetSelection: null,
   pendingPetSpecies: null,

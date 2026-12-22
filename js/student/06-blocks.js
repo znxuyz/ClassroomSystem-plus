@@ -242,8 +242,10 @@ Object.assign(StudentApp, {
        只是點不開(點了會告訴他「先把前一關做出來」)。 */
     const petIcon = this.student ? PetEngine.getIcon(this.student) : '🐣';
     const total = list.reduce((n, t) => n + this.bkStars(t.id), 0);
+    // 🔓 開路開起來的關卡也要算進去,不然用了技能地圖上還是鎖著、點不進去
+    const opened = this.bkOpened();
     const here = list.findIndex((t, i) =>
-      this.bkStars(t.id) === 0 && taskUnlocked(list, i, x => this.bkStars(x)));
+      this.bkStars(t.id) === 0 && taskUnlocked(list, i, x => this.bkStars(x), opened));
 
     return `
       <div class="bk-map-head">
@@ -253,7 +255,7 @@ Object.assign(StudentApp, {
       <div class="bk-map">
         ${list.map((t, i) => {
           const stars = this.bkStars(t.id);
-          const locked = !taskUnlocked(list, i, x => this.bkStars(x));
+          const locked = !taskUnlocked(list, i, x => this.bkStars(x), opened);
           const cur = i === here;
           return `
           <div class="bk-node ${locked ? 'is-locked' : ''} ${stars ? 'is-done' : ''}

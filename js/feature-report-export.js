@@ -55,11 +55,6 @@ async function _inlinePetImage(src, size) {
   }
 }
 
-function _esc(s) {
-  return String(s === undefined || s === null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 /* 一位學生的完整歷程,組成一份獨立的 HTML。 */
 async function buildStudentExport(student, fullHistory) {
@@ -122,7 +117,7 @@ async function buildStudentExport(student, fullHistory) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${_esc(s.name)} · 學習歷程 — ${_esc(state.className)}</title>
+<title>${escapeHtml(s.name)} · 學習歷程 — ${escapeHtml(state.className)}</title>
 <style>
   /* 全部內嵌,不連任何外部資源 —— 家長離線也看得到 */
   :root { --ink:#242b35; --soft:#55606e; --muted:#7b8694; --line:#e3e7ee;
@@ -170,18 +165,18 @@ async function buildStudentExport(student, fullHistory) {
 </head>
 <body>
 <div class="wrap">
-  <h1>${_esc(s.name)} 的學習歷程</h1>
-  <div class="sub">${_esc(state.className)} · ${_esc(state.teacherName)} · 截至 ${stamp}</div>
+  <h1>${escapeHtml(s.name)} 的學習歷程</h1>
+  <div class="sub">${escapeHtml(state.className)} · ${escapeHtml(state.teacherName)} · 截至 ${stamp}</div>
 
   <div class="card">
     <div class="hero">
       <div class="pet">${petImg
         ? `<img src="${petImg}" alt="守護獸">`
-        : _esc(petFallback)}</div>
+        : escapeHtml(petFallback)}</div>
       <div>
-        <div class="hero-name">${_esc(s.petName || (species ? species.name : '守護獸'))}</div>
-        <div class="hero-meta">${species ? _esc(species.name) + ' · ' : ''}${
-          _esc(STAGE_NAMES[stage])}</div>
+        <div class="hero-name">${escapeHtml(s.petName || (species ? species.name : '守護獸'))}</div>
+        <div class="hero-meta">${species ? escapeHtml(species.name) + ' · ' : ''}${
+          escapeHtml(STAGE_NAMES[stage])}</div>
         <div class="stats">
           <div class="stat"><div class="k">累積經驗</div><div class="v">${s.totalPoints}</div></div>
           <div class="stat"><div class="k">出席率</div><div class="v">${attRate}%</div></div>
@@ -215,7 +210,7 @@ async function buildStudentExport(student, fullHistory) {
   <div class="card">
     <h2>主要表現</h2>
     <table><tbody>${top.map(([r, p]) => `
-      <tr><td>${_esc(r)}</td>
+      <tr><td>${escapeHtml(r)}</td>
         <td class="n ${p >= 0 ? 'up' : 'down'}">${p > 0 ? '+' : ''}${p}</td></tr>`).join('')}
     </tbody></table>
   </div>` : ''}
@@ -231,7 +226,7 @@ async function buildStudentExport(student, fullHistory) {
     </tbody></table>
   </div>
 
-  ${note ? `<div class="card"><h2>導師評語</h2><div class="note">${_esc(note)}</div></div>` : ''}
+  ${note ? `<div class="card"><h2>導師評語</h2><div class="note">${escapeHtml(note)}</div></div>` : ''}
 
   ${months.length ? `
   <div class="card">
@@ -245,7 +240,7 @@ async function buildStudentExport(student, fullHistory) {
             <td class="n" style="color:var(--muted);width:1%">${
               new Date(h.time || 0).toLocaleDateString('zh-TW',
                 { month: 'numeric', day: 'numeric' })}</td>
-            <td>${_esc(h.reason || '(未註明)')}</td>
+            <td>${escapeHtml(h.reason || '(未註明)')}</td>
             <td class="n ${h.points >= 0 ? 'up' : 'down'}">${
               h.points >= 0 ? '+' : ''}${h.points}</td>
           </tr>`).join('')}
@@ -253,7 +248,7 @@ async function buildStudentExport(student, fullHistory) {
     </details>
   </div>` : ''}
 
-  <div class="foot">守護獸學園 · ${_esc(state.className)} · 班導:${_esc(state.teacherName)}</div>
+  <div class="foot">守護獸學園 · ${escapeHtml(state.className)} · 班導:${escapeHtml(state.teacherName)}</div>
 </div>
 </body>
 </html>`;

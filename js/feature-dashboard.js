@@ -68,7 +68,7 @@ function renderSelectedStudent() {
   const icon = student.pet ? PetEngine.getIcon(student) : '❓';
   const species = student.pet ? PET_SPECIES.find(p => p.id === student.pet) : null;
   const next = PetEngine.getNextStageInfo(student.totalPoints);
-  const petLabel = student.petName ? `「${student.petName}」 · ` : '';
+  const petLabel = student.petName ? `「${escapeHtml(student.petName)}」 · ` : '';
   
   display.innerHTML = `
     <div class="selected-display">
@@ -76,7 +76,7 @@ function renderSelectedStudent() {
         ${icon}
       </div>
       <div class="selected-info">
-        <div class="selected-name">${student.name}</div>
+        <div class="selected-name">${escapeHtml(student.name)}</div>
         <div class="selected-species">
           ${petLabel}${species ? species.name + ' · ' + STAGE_NAMES[stage] : '尚未選擇守護獸'}
           ${health === 'mild' ? ' · 微恙' : health === 'sick' ? ' · 生病了' : ''}
@@ -221,7 +221,6 @@ function applyPointsToStudent(studentId, points, reason) {
   const newStage = student.pet ? PetEngine.getStage(student.totalPoints) : 0;
 
   // 更新班級任務進度
-  updateClassTasksProgress();
 
   save();
   renderStudentList();

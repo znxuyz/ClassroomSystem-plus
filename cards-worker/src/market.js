@@ -386,7 +386,10 @@ export async function settleDue(env, now, limit = 20) {
         if (a.bids > 0) {
           const seq = await lastSeq(env, a.ckey, a.sid);
           await commit(env, [
-            check(env, "(SELECT status FROM auctions WHERE id=?) = 'open'", a.id),
+            /* 還是剛剛讀到的那一場:讀完到寫入之間有人在最後一秒出價(會延長時間、換最高價),
+               照舊的資料結算會把卡給舊的最高價、新出價的人點數拿不回來 */
+            check(env, "(SELECT status = 'open' AND bids = ? AND top_bid = ? AND ends_at <= ? FROM auctions WHERE id=?)",
+              a.bids, a.top_bid, now, a.id),
             env.DB.prepare("UPDATE auctions SET status='sold', closed_at=? WHERE id=?").bind(now, a.id),
             env.DB.prepare("INSERT INTO deals (id, kind, a_ckey, a_sid, b_ckey, b_sid, card, price, at) VALUES (?, 'auction', ?, ?, ?, ?, ?, ?, ?)")
               .bind(a.id, a.ckey, a.sid, a.top_ckey, a.top_sid, a.card, a.top_bid, now),
@@ -397,7 +400,10 @@ export async function settleDue(env, now, limit = 20) {
           ], 'settled');
         } else {
           await commit(env, [
-            check(env, "(SELECT status FROM auctions WHERE id=?) = 'open'", a.id),
+            /* 還是剛剛讀到的那一場:讀完到寫入之間有人在最後一秒出價(會延長時間、換最高價),
+               照舊的資料結算會把卡給舊的最高價、新出價的人點數拿不回來 */
+            check(env, "(SELECT status = 'open' AND bids = ? AND top_bid = ? AND ends_at <= ? FROM auctions WHERE id=?)",
+              a.bids, a.top_bid, now, a.id),
             env.DB.prepare('UPDATE owned SET locked = locked - 1 WHERE ckey=? AND sid=? AND card=? AND locked > 0').bind(a.ckey, a.sid, a.card),
             env.DB.prepare("UPDATE auctions SET status='unsold', closed_at=? WHERE id=?").bind(now, a.id)
           ], 'settled');

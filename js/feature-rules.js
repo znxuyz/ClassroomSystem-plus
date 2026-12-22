@@ -13,7 +13,7 @@ function renderRulesEditor() {
     </div>`;
   editor.innerHTML = head + state.rules.map((rule, i) => `
     <div class="rule-editor-row">
-      <input type="text" class="rule-editor-input" value="${rule.name}" 
+      <input type="text" class="rule-editor-input" value="${escapeHtml(rule.name)}" 
         onchange="updateRule(${i}, 'name', this.value)" placeholder="規則名稱" />
       <input type="number" class="rule-editor-input" value="${rule.points}" 
         onchange="updateRule(${i}, 'points', parseInt(this.value))" placeholder="分數" />
@@ -30,6 +30,8 @@ function addRule() {
 }
 
 function updateRule(i, field, value) {
+  // 分數欄清空會是 NaN,存進去之後按這條規則會讓學生的積分變成 NaN
+  if (field === 'points' && !Number.isFinite(value)) { renderRulesEditor(); return; }
   state.rules[i][field] = value;
   save();
   renderRuleGrid();
