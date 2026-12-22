@@ -4,6 +4,25 @@
 **先讀 `HANDOVER.md`**(交接、踩過的坑、檔案地圖);改畫面先讀 `.claude/skills/ui-design/SKILL.md`。
 回覆使用者一律用繁體中文、簡短。
 
+## ⚠️ 美術圖與 3D 模型不在這個倉庫(使用者 2026-12-22 要求寫在這裡)
+
+程式碼和付費美術分成兩個倉庫(2026-12-17 起,細節見 `docs/倉庫分家.md`):
+
+| 倉庫 | 公開/私人 | 放什麼 |
+|---|---|---|
+| `znxuyz/ClassroomSystem-plus`(這裡) | **公開** | 只放程式碼、文件和免費小圖。學生網站從 `main` 發布 |
+| `znxuyz/guardian-art` | 私人 | 所有付費的圖與 3D:`site/` 網站在用的圖與 3D、`raw/` 卡牌收藏的卡圖、`originals/` Midjourney 原圖、`models/` 3D 原檔 |
+
+- **付費的圖、卡圖、3D 模型一律不准 commit 進這個倉庫**,包括縮圖、webp、去背後的版本。
+  `.gitignore` 擋著 `/art/` 和 `assets/` 底下的 `arcade`、`arcade3d`、`badges`、`pets`、`pets3d`、`skill`,不要拿掉,也不要用 `git add -f`。
+- 程式怎麼讀圖:網站用的圖與 3D 都要用 `ART_BASE`(`js/01-constants.js`)組路徑,例如 `` `${ART_BASE}pets/xxx.png` ``。
+  正式網站上 `ART_BASE` 是 Cloudflare 的 `ART_CDN`(guardian-art 的 `site/` 推上去自動部署);其他地方是 `assets/`。
+  卡牌收藏的卡圖不走 `ART_BASE`:guardian-art 的 `raw/` 推上去會轉 webp 上傳到 R2,由 `cards-worker/` 提供。
+- 新的圖放哪:網站用的圖與 3D → guardian-art 的 `site/`(路徑跟 `assets/` 底下一樣);卡圖 → guardian-art 的 `raw/<卡包>/<卡號>.png`;
+  原圖 → `originals/`;3D 原檔 → `models/`。這個倉庫只改程式(例如登記新的物種或圖名)。
+- 自己電腦上跑網站或測試要看到圖:把 guardian-art clone 在旁邊(`../guardian-art`),執行 `bash tools/link-art.sh`。
+  在雲端工作時要先把 `znxuyz/guardian-art` 加進來才讀得到它。
+
 ## 遊戲:改之前先讀文件,改完一起更新(使用者 2026-12-19 指示)
 
 設計文件在 `docs/遊戲設計/`:
