@@ -500,8 +500,9 @@ const PetRoom = {
     'bear-guardian': { h: 1.15, fx: 'waterGuardian' },
     'cat-guardian': { h: 0.9, fx: 'forestGuardian' },
     'deer-guardian': { h: 1.1, fx: 'leafGuardian' },
-    /* 台灣雲豹:Meshy 給的模型頭朝 +x(其他四足都朝 +z),yaw 先轉 -90° 讓頭朝前,不然走路會橫著走 */
-    'leopard-guardian': { h: 0.9, fx: 'iceGuardian', yaw: -Math.PI / 2 },
+    /* 台灣雲豹:Meshy 給的模型頭朝 -x(其他四足都朝 +z),yaw 轉 +90° 讓頭朝前,不然走路會橫著走
+       (2026-12-23 先寫成 -90°,結果停下來屁股對著學生) */
+    'leopard-guardian': { h: 0.9, fx: 'iceGuardian', yaw: Math.PI / 2 },
     'macaque-guardian': { h: 1.05, fx: 'scrollGuardian' },
     /* 魚沒有骨架:swim 用程式讓身體到尾巴左右擺(頭在 +z);float 浮在離地多高;
        face 停下來時不正對學生、斜一點(弧度),正對的話只看得到一顆頭 */
