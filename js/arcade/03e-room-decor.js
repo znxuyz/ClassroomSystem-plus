@@ -217,7 +217,9 @@ const ArcRoomDecor = {
       const s = 340 * (c.width / 1024) * (13 / W) / img.naturalWidth;
       const pat = g.createPattern(img, 'repeat');
       /* 每間房錯開一點,看起來不像同一張貼圖 */
-      pat.setTransform(new DOMMatrix([s, 0, 0, s, rr(0, 300) * k / 10, rr(0, 300) * k / 10]));
+      /* 每間房轉 0/90/180/270 度、再錯開一點,同一張貼圖看起來不像重複 */
+      const rot = Math.floor(R() * 4) * Math.PI / 2, cs = Math.round(Math.cos(rot)) * s, sn = Math.round(Math.sin(rot)) * s;
+      pat.setTransform(new DOMMatrix([cs, sn, -sn, cs, rr(0, 300) * k / 10, rr(0, 300) * k / 10]));
       g.fillStyle = pat;
       g.fillRect(0, 0, c.width, c.height);
     } else {
@@ -294,7 +296,65 @@ const ArcRoomDecor = {
     const R1 = kind === 'boss' ? 7.5 : kind === 'start' ? 4.6 : 5.4;
     const plaza = R1 + 1.4 + (kind === 'fight' ? rr(0, 1.5) : 0);
     const shape = kind === 'boss' ? 'oct' : kind === 'portal' ? 'circle' : R() < 0.35 ? 'square' : 'circle';
+    /* 戰鬥房的格局(同一層十間房不要長一樣):廣場、十字大道、棋盤石、同心圈、廢墟 */
+    const motif = kind !== 'fight' ? 'plaza' : ['plaza', 'plaza', 'cross', 'checker', 'rings', 'ruin'][Math.floor(R() * 6)];
+    G._motif = motif;
     g.save();
+    if (motif === 'checker') {
+      /* 中間一大片棋盤:3 公尺一格,深淺交錯,外面一圈石框 */
+      const cw = 3, nx = 8, nz = 5, x0 = -nx * cw / 2, z0 = -nz * cw / 2;
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+        g.fillStyle = (i + j) % 2 ? `rgba(${th.light},0.09)` : 'rgba(0,0,0,0.28)';
+        g.fillRect(X(x0 + i * cw), Z(z0 + j * cw), cw * k, cw * k);
+      }
+      g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 0.18 * k; g.strokeRect(X(x0), Z(z0), nx * cw * k, nz * cw * k);
+      g.strokeStyle = `rgba(${th.light},0.12)`; g.lineWidth = 0.05 * k; g.strokeRect(X(x0 + 0.15), Z(z0 + 0.15), (nx * cw - 0.3) * k, (nz * cw - 0.3) * k);
+    } else if (motif === 'rings') {
+      /* 整間房一圈一圈刻線 + 放射線(像巨大的星盤) */
+      g.lineWidth = 0.08 * k;
+      for (let r = plaza + 2.5; r < 22; r += 2.6) {
+        g.strokeStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.arc(X(0), Z(0), r * k, 0, 6.3); g.stroke();
+        g.strokeStyle = `rgba(${th.light},0.1)`; g.beginPath(); g.arc(X(0), Z(0), (r + 0.1) * k, 0, 6.3); g.stroke();
+      }
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * Math.PI * 2;
+        g.strokeStyle = 'rgba(0,0,0,0.3)'; g.beginPath();
+        g.moveTo(X(Math.cos(a) * plaza), Z(Math.sin(a) * plaza)); g.lineTo(X(Math.cos(a) * 30), Z(Math.sin(a) * 30)); g.stroke();
+      }
+    } else if (motif === 'cross') {
+      /* 十字大道:兩條走道貫穿整間房(不管門在哪) */
+      [[1, 0], [0, 1]].forEach(([dx, dz]) => {
+        const rw = dx ? W * 2 : 4.4, rh = dz ? H * 2 : 4.4;
+        g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(X(-rw / 2), Z(-rh / 2), rw * k, rh * k);
+        g.fillStyle = `rgba(${th.light},0.07)`; g.fillRect(X(-rw / 2), Z(-rh / 2), rw * k, rh * k);
+        g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 0.12 * k;
+        if (dx) { [-2.2, 2.2].forEach(z => { g.beginPath(); g.moveTo(0, Z(z)); g.lineTo(X(W), Z(z)); g.stroke(); }); }
+        else { [-2.2, 2.2].forEach(x => { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), Z(H)); g.stroke(); }); }
+        g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = Math.max(1, 0.05 * k);
+        for (let u = -(dx ? W : H); u < (dx ? W : H); u += 1.3) {
+          g.beginPath();
+          if (dx) { g.moveTo(X(u), Z(-2.2)); g.lineTo(X(u), Z(2.2)); } else { g.moveTo(X(-2.2), Z(u)); g.lineTo(X(2.2), Z(u)); }
+          g.stroke();
+        }
+      });
+    } else if (motif === 'ruin') {
+      /* 廢墟:幾塊塌陷的地磚(淺淺的凹、邊上有亮緣)、大裂縫 */
+      for (let i = 0; i < 7; i++) {
+        const x = rr(-W + 4, W - 4), z = rr(-H + 3, H - 3);
+        if (Math.hypot(x, z) < plaza + 1) continue;
+        const n = 6 + Math.floor(R() * 3), r = rr(0.9, 1.8), pts = [];
+        for (let j = 0; j < n; j++) { const a = j / n * 6.283 + R() * 0.4; pts.push([x + Math.cos(a) * r * rr(0.7, 1.2), z + Math.sin(a) * r * rr(0.6, 1)]); }
+        g.beginPath(); pts.forEach(([a1, b1], j) => j ? g.lineTo(X(a1), Z(b1)) : g.moveTo(X(a1), Z(b1))); g.closePath();
+        g.fillStyle = 'rgba(0,0,0,0.32)'; g.fill();
+        g.save(); g.clip(); g.fillStyle = `rgba(${th.light},0.08)`; g.translate(0.12 * k, 0.15 * k);
+        g.beginPath(); pts.forEach(([a1, b1], j) => j ? g.lineTo(X(a1), Z(b1)) : g.moveTo(X(a1), Z(b1))); g.closePath();
+        g.lineWidth = 0.12 * k; g.strokeStyle = 'rgba(0,0,0,0.5)'; g.stroke(); g.restore();
+        g.strokeStyle = `rgba(${th.light},0.14)`; g.lineWidth = 0.04 * k;
+        g.beginPath(); pts.forEach(([a1, b1], j) => j ? g.lineTo(X(a1), Z(b1)) : g.moveTo(X(a1), Z(b1))); g.closePath(); g.stroke();
+        for (let c = 0; c < 6; c++) this.chip(g, X(x + rr(-r, r)), Z(z + rr(-r, r)), rr(0.1, 0.25) * k, R, th);
+      }
+      for (let i = 0; i < 4; i++) this.crack(g, X(rr(-W + 3, W - 3)), Z(rr(-H + 3, H - 3)), rr(4, 8) * k, R, 'rgba(0,0,0,0.7)', k);
+    }
     /* 走道:從每個門往中間,一條比較平整的石板路(兩邊一條深色邊線) */
     const half = 2.0;
     Object.keys(room.links).forEach(dir => {
@@ -805,7 +865,7 @@ const ArcRoomDecor = {
           break;
         }
         case 'snow': {
-          P.snow.push({ x, y: 0.05, z, sx: 1.1 * s, sy: 0.3, sz: 0.8 * s, ry: R() * 3, c: new T.Color(0xdcecf4).multiplyScalar(0.85 + R() * 0.15), geo: 'mound' });
+          P.snow.push({ x, y: 0.0, z, sx: 1.4 * s, sy: 0.22, sz: 1.0 * s, ry: R() * 3, c: new T.Color(0xb8cad6).multiplyScalar(0.8 + R() * 0.12), geo: 'mound' });
           break;
         }
         case 'brazier': {
