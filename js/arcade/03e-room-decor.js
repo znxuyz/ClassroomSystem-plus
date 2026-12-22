@@ -702,8 +702,11 @@ const ArcRoomDecor = {
       let px = Math.round(x / tile) * tile, pz = Math.round(z / tile) * tile, d = Math.floor(R() * 4);
       const pts = [[px, pz]];
       for (let i = 0; i < n; i++) {
-        if (R() < 0.45) d = (d + (R() < 0.5 ? 1 : 3)) % 4;
+        if (i > 1 && R() < 0.28) d = (d + (R() < 0.5 ? 1 : 3)) % 4;   // 多半直走,偶爾轉彎
         const [dx, dz] = [[1, 0], [0, 1], [-1, 0], [0, -1]][d];
+        /* 每一格中間加一個歪一點的點:縫不會是一條筆直的管子 */
+        const jx = dz ? rr(-0.18, 0.18) : 0, jz = dx ? rr(-0.18, 0.18) : 0;
+        pts.push([px + dx * tile / 2 + jx, pz + dz * tile / 2 + jz]);
         px = Math.max(-W + 1, Math.min(W - 1, px + dx * tile)); pz = Math.max(-H + 1, Math.min(H - 1, pz + dz * tile));
         pts.push([px, pz]);
       }
@@ -711,10 +714,10 @@ const ArcRoomDecor = {
         g.strokeStyle = style; g.lineWidth = Math.max(1, w * wk * k); g.stroke(); };
       pass(6, `rgba(${col},0.08)`); pass(2.4, `rgba(${col},0.25)`); pass(1, hot || `rgba(${col},0.7)`);
       /* 交叉口亮一點 */
-      pts.forEach(([a1, b1]) => { if (R() < 0.3) { const gr = g.createRadialGradient(X(a1), Z(b1), 0, X(a1), Z(b1), 0.6 * k);
+      pts.forEach(([a1, b1], pi) => { if (pi % 2 === 0 && R() < 0.15) { const gr = g.createRadialGradient(X(a1), Z(b1), 0, X(a1), Z(b1), 0.6 * k);
         gr.addColorStop(0, `rgba(${col},0.45)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.beginPath(); g.arc(X(a1), Z(b1), 0.6 * k, 0, 6.3); g.fill(); } });
     };
-    if (th.id === 'lava') for (let i = 0; i < 8; i++) { const [x, z] = edgeXZ(); seam(x, z, 3 + Math.floor(R() * 4), rr(0.08, 0.14), th.glow, 'rgba(255,160,60,0.8)'); }
+    if (th.id === 'lava') for (let i = 0; i < 6; i++) { const [x, z] = edgeXZ(); seam(x, z, 4 + Math.floor(R() * 5), rr(0.07, 0.15), th.glow, 'rgba(255,160,60,0.8)'); }
     else if (th.id === 'shadow') for (let i = 0; i < 6; i++) { const [x, z] = edgeXZ(); seam(x, z, 2 + Math.floor(R() * 3), rr(0.05, 0.09), th.glow); }
     else if (th.id === 'frost') for (let i = 0; i < 4; i++) { const [x, z] = edgeXZ(); vein(x, z, rr(2, 4), 0.04, th.glow); }
     /* 擺設的光(水晶、火盆)在發光層也加一點,會跟著呼吸 */
@@ -758,6 +761,8 @@ const ArcRoomDecor = {
     /* 門口的光(位置與顏色):用 03c 算好的門 */
     G._doorGlow = (G._doors || []).map(d => ({ x: d.x, z: d.z, rgb: hexRgb(d.color) }));
     const doors = Object.keys(room.links).map(d => { const [dx, dz] = ArcMaze.DIRS[d]; return { x: dx * W, z: dz * H }; });
+    /* Boss 房暗一點、亮的範圍小一點,比較有壓迫感 */
+    if (G._floorU) G._floorU.uA.value = (room.kind === 'boss' ? 0.15 : 0) + (tier === 'high' ? 0.5 : tier === 'mid' ? 0.45 : 0.38);
     /* 柱子(位置 03c 已經放好) */
     this.pillars(G, grp, art, th, tier, R);
     if (tier === 'low') return;
