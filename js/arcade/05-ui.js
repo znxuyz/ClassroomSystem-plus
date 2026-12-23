@@ -917,12 +917,13 @@ const ArcUI = {
     this._evGo = () => { this.closeModal(); go(); };
     this.openModal('event', `
       ${this.sceneArt('event-' + ev.id, ev.icon)}
+      <div class="arc-scene-body">
       <div class="arc-panel-title">${escapeHtml(ev.title)}</div>
       <div class="arc-panel-sub">${escapeHtml(ev.text)}</div>
       <div class="arc-event-choices">
         ${ev.choices.map((c, i) => `<button class="arc-btn ${i === 0 ? 'is-main' : ''}"
             ${c.need && !c.need(G) ? 'disabled' : ''} onclick="ArcUI.pickEvent(${i})">${escapeHtml(c.label)}</button>`).join('')}
-      </div>`);
+      </div></div>`);
   },
 
   pickEvent(i) {
@@ -930,9 +931,10 @@ const ArcUI = {
     this.refresh();
     this.openModal('event', `
       ${this.sceneArt('event-' + this._ev.id, this._ev.icon)}
+      <div class="arc-scene-body">
       <div class="arc-panel-title">${escapeHtml(this._ev.title)}</div>
       <div class="arc-panel-sub">${escapeHtml(msg)}</div>
-      <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._evGo()">繼續探索</button></div>`);
+      <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._evGo()">繼續探索</button></div></div>`);
   },
 
   camp(go) {
@@ -945,12 +947,13 @@ const ArcUI = {
     };
     this.openModal('camp', `
       ${this.sceneArt('camp', '🔥')}
+      <div class="arc-scene-body">
       <div class="arc-panel-title">守護營火</div>
       <div class="arc-panel-sub">溫暖的火光讓守護神獸放鬆下來。要做什麼?</div>
       <div class="arc-event-choices">
         <button class="arc-btn is-main" onclick="ArcUI._campGo('heal')">休息:回復 35% 生命</button>
         <button class="arc-btn" onclick="ArcUI._campGo('hp')">鍛鍊:最大生命 +6</button>
-      </div>`);
+      </div></div>`);
   },
 
   /* ---------- 暫停 ----------

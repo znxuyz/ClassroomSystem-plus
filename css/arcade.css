@@ -2695,27 +2695,45 @@ body.arc-open { overflow: hidden; }
   .arc-shop-bottom .arc-btn { flex: 1 1 auto; min-height: 44px; padding: 0 12px; font-size: 13px; }
 }
 @media (max-height: 500px) {
-  /* 3.33.3(使用者 12/23:改了版面反而看不到圖):插畫當整個框的背景,內容貼在下面,上面空出來的地方就是插畫;
-     下半部壓一層漸層暗色,字和按鈕看得清楚。框撐滿視窗高度,內容放不下才捲 */
-  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel {
+  /* 3.33.3(使用者 12/23:改了版面反而看不到圖,要又看得到圖、又一頁看完)
+     · 商店:插畫當整個框的背景,內容貼在下面,上面空出來的地方就是插畫;下半部壓一層漸層暗色,字和按鈕看得清楚
+     · 事件、營火:內容少,改成「左邊整張插畫、右邊文字和選項」,插畫不裁切主角 */
+  .arc-modal[data-kind="shop"] .arc-panel {
     position: relative; isolation: isolate; height: 100%;
-    width: min(900px, 100%);
     display: flex; flex-direction: column;
   }
-  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel > * { flex-shrink: 0; }
-  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel > .arc-panel-title { margin-top: auto; }
-  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-scene-art {
+  .arc-modal[data-kind="shop"] .arc-panel > * { flex-shrink: 0; }
+  .arc-modal[data-kind="shop"] .arc-panel > .arc-panel-title { margin-top: auto; }
+  .arc-modal[data-kind="shop"] .arc-panel:has(> .arc-event-icon) { height: auto; }   /* 插畫載不到:框照內容高 */
+  .arc-modal[data-kind="shop"] .arc-scene-art {
     position: absolute; inset: 0; z-index: -1; height: auto; margin: 0;
     border-radius: inherit;
     -webkit-mask-image: none; mask-image: none;
   }
-  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-scene-art::after {
+  .arc-modal[data-kind="shop"] .arc-scene-art::after {
     content: ""; position: absolute; inset: 0;
     background: linear-gradient(to bottom, rgba(12, 9, 22, 0) 0%, rgba(12, 9, 22, 0.3) 30%, rgba(12, 9, 22, 0.82) 56%, rgba(12, 9, 22, 0.94) 100%);
   }
-  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-scene-art img { object-position: 50% 30%; }
-  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) :is(.arc-panel-title, .arc-panel-sub) { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
-  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-btn:not(.is-main) { background: rgba(24, 18, 40, 0.9); }
+  .arc-modal[data-kind="shop"] .arc-scene-art img { object-position: 50% 30%; }
+  .arc-modal[data-kind="shop"] :is(.arc-panel-title, .arc-panel-sub) { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
+  .arc-modal[data-kind="shop"] .arc-btn:not(.is-main) { background: rgba(24, 18, 40, 0.9); }
+  .arc-modal:is([data-kind="event"], [data-kind="camp"]) .arc-panel {
+    width: min(900px, 100%);
+    display: flex; align-items: stretch; gap: 14px;
+  }
+  .arc-modal:is([data-kind="event"], [data-kind="camp"]) .arc-scene-art {
+    flex: 1.4 1 0; min-width: 0; height: auto;
+    min-height: min(300px, calc(var(--vh1) * 100 - 40px));
+    margin: -12px 0 -12px -14px;
+    border-radius: var(--r-card) 0 0 var(--r-card);
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+    mask-image: linear-gradient(to right, #000 82%, transparent);
+  }
+  .arc-modal:is([data-kind="event"], [data-kind="camp"]) .arc-scene-art img { object-position: 50% 50%; }
+  .arc-modal:is([data-kind="event"], [data-kind="camp"]) .arc-event-icon { flex: none; align-self: center; font-size: 44px; margin: 0 4px; }
+  .arc-modal:is([data-kind="event"], [data-kind="camp"]) .arc-scene-body { flex: 1 1 0; min-width: 240px; display: flex; flex-direction: column; justify-content: center; }
+  .arc-modal:is([data-kind="event"], [data-kind="camp"]) .arc-event-choices { flex-direction: column; flex-wrap: nowrap; }
+  .arc-modal:is([data-kind="event"], [data-kind="camp"]) .arc-event-choices .arc-btn { flex: none; }
   .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel-title { font-size: 18px; margin-bottom: 2px; }
   .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-event-icon { font-size: 30px; margin-bottom: 0; }
   .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel-sub { font-size: 12.5px; line-height: 1.45; margin-bottom: 6px; }
