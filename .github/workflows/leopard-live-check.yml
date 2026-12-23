@@ -1,0 +1,28 @@
+# 暫時的:雲豹 3D 檢查(只在 leopard3d-thread-1223x 分支跑,不合併)
+name: 雲豹 3D 檢查
+on:
+  push:
+    branches: [leopard3d-thread-1223x]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm i --no-save --no-package-lock playwright@latest
+          npx playwright install --with-deps chromium webkit
+      - run: node tests/_leopard-live.mjs
+        env:
+          SHOTS_DIR: ${{ github.workspace }}/shots
+      - if: always()
+        run: |
+          cd shots || exit 0
+          git init -q && git checkout -q -b leopard3d-shots-1223x && git add -A
+          git -c user.name="check" -c user.email="actions@github.com" commit -qm "shots ${GITHUB_SHA::7}"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" leopard3d-shots-1223x
