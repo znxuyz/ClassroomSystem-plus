@@ -154,9 +154,10 @@ const ArcRoomDecor = {
     return t;
   },
 
-  /* ---------- 地板的凹凸:從畫好的地面算法線(中、高畫質) ----------
-     亮的地方當高、暗的磚縫當低,算斜率當法線。太陽照下來磚塊就有立體的亮面和暗面,
-     不用多一張美術圖、也不多畫一層。高畫質 1024 寬、中畫質 768 寬,換房間時算一次(約 10~20 ms,在換房的淡出裡) */
+  /* ---------- 地板的凹凸:從畫好的地面算出亮面暗面,直接烘進地板(中、高畫質) ----------
+     亮的地方當高、暗的磚縫當低,算斜率,再照太陽的方向算每一點多亮或多暗,疊回地板畫布。
+     太陽方向固定(跟著主角平移、不轉),所以烘起來跟即時算一樣,但畫面每格不多算任何東西
+     (試過用法線貼圖即時算,平板多 4~5%)。高畫質 1024 寬、中畫質 768 寬,換房間時算一次(在換房的淡出裡) */
   bakeNormal(G) {
     if (window.__noBake) return;
     const nc = G._normC, src = G._floorC;
@@ -173,21 +174,35 @@ const ArcRoomDecor = {
     for (let y = 0; y < h; y++) { const r = y * w; for (let x = 0; x < w; x++) B[r + x] = (L[r + (x ? x - 1 : x)] + 2 * L[r + x] + L[r + (x < w - 1 ? x + 1 : x)]) * 0.25; }
     for (let y = 0; y < h; y++) { const a = (y ? y - 1 : y) * w, r = y * w, b = (y < h - 1 ? y + 1 : y) * w; for (let x = 0; x < w; x++) L[r + x] = (B[a + x] + 2 * B[r + x] + B[b + x]) * 0.25; }
     const str = (G.gfx === 'high' ? 0.045 : 0.04) * (w / 1024);
+    /* 太陽的方向(跟 ArcGame 的 sun 一樣從 (-6, 18, 8) 照下來);畫布 x = 世界 x、畫布往下 = 世界 +z */
+    const Ln = Math.hypot(6, 18, 8), Lx = -6 / Ln, Ly = 18 / Ln, Lz = 8 / Ln;
+    let sum = 0;
     for (let y = 0; y < h; y++) {
       const y0 = (y ? y - 1 : y) * w, y1 = y * w, y2 = (y < h - 1 ? y + 1 : y) * w;
       for (let x = 0; x < w; x++) {
         const x0 = x ? x - 1 : x, x2 = x < w - 1 ? x + 1 : x;
-        /* Sobel:比左右、上下差多少 */
+        /* Sobel:比左右、上下差多少 → 這一點的斜面朝哪裡 */
         const dx = (L[y0 + x2] + 2 * L[y1 + x2] + L[y2 + x2]) - (L[y0 + x0] + 2 * L[y1 + x0] + L[y2 + x0]);
-        const dy = (L[y2 + x0] + 2 * L[y2 + x] + L[y2 + x2]) - (L[y0 + x0] + 2 * L[y0 + x] + L[y0 + x2]);
-        let nx = -dx * str, ny = dy * str, nz = 1;
-        const inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
-        const j = (y1 + x) * 4;
-        d[j] = (nx * inv * 0.5 + 0.5) * 255; d[j + 1] = (ny * inv * 0.5 + 0.5) * 255; d[j + 2] = (nz * inv * 0.5 + 0.5) * 255; d[j + 3] = 255;
+        const dz = (L[y2 + x0] + 2 * L[y2 + x] + L[y2 + x2]) - (L[y0 + x0] + 2 * L[y0 + x] + L[y0 + x2]);
+        const nx = -dx * str, nz = -dz * str;
+        /* 斜面受光 ÷ 平面受光:大於 1 是朝太陽的亮面、小於 1 是背光面 */
+        const sh = (nx * Lx + Ly + nz * Lz) / (Math.sqrt(nx * nx + 1 + nz * nz) * Ly);
+        B[y1 + x] = sh; sum += sh;
       }
     }
+    /* 整片平均不變(只多出亮面暗面,不會整間變暗);太陽只是光的一部分(還有天光),所以只用六成 */
+    const mean = sum / (w * h) || 1;
+    for (let i = 0, j = 0; i < B.length; i++, j += 4) {
+      const v = Math.max(0, Math.min(255, 128 * (1 + (B[i] / mean - 1) * 0.6)));
+      d[j] = d[j + 1] = d[j + 2] = v; d[j + 3] = 255;
+    }
     g.putImageData(id, 0, 0);
-    G._normTex.needsUpdate = true;
+    /* 疊回地板:overlay 的 128 = 不變,暗的地板等於乘上 2 × 灰階 */
+    const fg = src.getContext('2d');
+    fg.save();
+    fg.globalCompositeOperation = 'overlay';
+    fg.drawImage(nc, 0, 0, src.width, src.height);
+    fg.restore();
   },
 
   /* ---------- 一層開始:地板畫布、發光層、氣氛 ---------- */
@@ -199,7 +214,6 @@ const ArcRoomDecor = {
     /* 上一層的畫布貼圖要放掉(材質 dispose 不會放貼圖) */
     if (G._floorTex) G._floorTex.dispose();
     if (G._glowTex) G._glowTex.dispose();
-    if (G._normTex) G._normTex.dispose();
     G.pillars = []; G._doorGlow = []; G._decorLights = []; G._decorShadows = [];
     if (s) {
       s.background = new T.Color(th.bg);
@@ -217,13 +231,11 @@ const ArcRoomDecor = {
     tex.anisotropy = tier === 'low' ? 1 : 4;
     G._floorC = c; G._floorTex = tex;
     /* 凹凸(法線)畫布:中、高畫質 */
-    G._normC = null; G._normTex = null;
+    G._normC = null;
     if (tier !== 'low') {
       const nc = document.createElement('canvas');
       nc.width = tier === 'high' ? 1024 : 768; nc.height = Math.round(nc.width * G.H / G.W);
-      const nt = new T.CanvasTexture(nc);
-      nt.anisotropy = 4;
-      G._normC = nc; G._normTex = nt;
+      G._normC = nc;
     }
     /* 發光層:只有會亮的東西,在地板 shader 裡加上去、會呼吸(只有高畫質;低、中直接烘在地板) */
     G._glowC = null; G._glowTex = null;
@@ -244,8 +256,7 @@ const ArcRoomDecor = {
     const T = THREE, tier = G.gfx || this.tier(G);
     const th = G.theme || this.theme(G);
     /* 冰原的地板比較亮滑(有一點反光),其他地區是粗石 */
-    const m = new T.MeshStandardMaterial({ map: tex, roughness: G._normTex ? (th.id === 'frost' ? 0.62 : 0.82) : 0.95 });
-    if (G._normTex) { m.normalMap = G._normTex; m.normalScale = new T.Vector2(1, 1); m.color.setScalar(1.16); }   // 凹凸讓平均受光變少,補一點亮度
+    const m = new T.MeshStandardMaterial({ map: tex, roughness: th.id === 'frost' && tier !== 'low' ? 0.7 : 0.95 });
     const u = G._floorU = { uP: { value: new T.Vector2(0, 0) }, uA: { value: tier === 'high' ? 0.5 : tier === 'mid' ? 0.45 : 0.38 },
       uGlow: { value: G._glowTex }, uG: { value: 1 } };
     const glow = !!G._glowTex;
