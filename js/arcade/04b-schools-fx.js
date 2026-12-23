@@ -193,6 +193,8 @@ Object.assign(ArcFx, {
       G.later.push({ t, fn: () => {
         if (e.hp <= 0) return;
         G.bolt(e.x, e.z - 4, e.x, e.z, ARC_ELEM_COLOR.thunder);
+        /* 3.28.0:特效庫的預警落雷圖(只改長相,圖沒載到或畫質低就跳過) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('global_lightning_strike', e.x, 1.5, e.z, { size: 4.2, add: true, life: 0.9 }); } catch (_) {}
         G.damage(e, 30, { elem: 'thunder', src: 'card', card: 'tower' });
       } });
     });
