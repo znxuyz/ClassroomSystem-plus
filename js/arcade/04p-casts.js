@@ -768,6 +768,24 @@ ArcCast.rebound = function (G, o, n) {
   return b;
 };
 
+/* 天馬的一衝(3.27.0,使用者 12/23 施放方式規則:卡牌出一次就放完,後面自動接):
+   這一衝打倒了怪,就自動轉向 5 格內最近的下一隻再衝,最多連 3 衝;每衝一樣 16 點、身後火路 */
+function gzHorseRun(G, aim, n) {
+  const x0 = G.p.x, z0 = G.p.z;
+  ArcCast.pierce(G, aim, 4.5, 20, { dmg: 16, elem: 'fire', card: 'horse',
+    end: hits => {
+      const L = Math.hypot(G.p.x - x0, G.p.z - z0);
+      for (let d = 0.6; d < L; d += 1.1) {
+        G.zone({ x: x0 + Math.sin(aim) * d, z: z0 + Math.cos(aim) * d, r: 0.7, life: 2, tick: 0.5, color: GZ_C.fire, field: true, horseTrail: true,
+          onEnemy: e => G.damage(e, 4, { elem: 'fire', src: 'card', card: 'horse', noCrit: true }) });
+      }
+      if (n >= 3 || G.phase === 'dead' || G.phase === 'done' || !(hits || []).some(e => e.hp <= 0)) return;
+      const nx = G.nearest(G.p.x, G.p.z, 5);
+      if (!nx) return;
+      G.later.push({ t: 0.08, fn: () => { if (G.phase !== 'dead' && G.phase !== 'done' && !G.p.dash) gzHorseRun(G, Math.atan2(nx.x - G.p.x, nx.z - G.p.z), n + 1); } });
+    } });
+}
+
 /* ═════════ 天干地支 ═════════ */
 Object.assign(ArcFx, {
   /* 丁火(持續光束):燭龍睜眼吐出 1.5 秒火光,左右掃過前方 6 格,同一隻怪每 0.25 秒 5 點 */
@@ -778,15 +796,7 @@ Object.assign(ArcFx, {
   /* 午火(穿身):天馬穿過一排怪衝 4.5 格,沿路 16 點,身後留下 2 秒火路;移速 +40% 3 秒 */
   gzHorse(G, c) {
     gzFlow(G, c);
-    const x0 = G.p.x, z0 = G.p.z;
-    ArcCast.pierce(G, c.aim, 4.5, 20, { dmg: 16, elem: 'fire', card: 'horse',
-      end: () => {
-        const L = Math.hypot(G.p.x - x0, G.p.z - z0);
-        for (let d = 0.6; d < L; d += 1.1) {
-          G.zone({ x: x0 + Math.sin(c.aim) * d, z: z0 + Math.cos(c.aim) * d, r: 0.7, life: 2, tick: 0.5, color: GZ_C.fire, field: true, horseTrail: true,
-            onEnemy: e => G.damage(e, 4, { elem: 'fire', src: 'card', card: 'horse', noCrit: true }) });
-        }
-      } });
+    gzHorseRun(G, c.aim, 1);
     G.buff('horse', 3, { speed: 0.4, icon: '午' });
   },
   /* 戌土(印記):天狗追咬 20 點並易傷 3 秒;咬痕會在這隻怪下一次受傷時炸開 18 點(3 秒沒挨打就自己炸) */

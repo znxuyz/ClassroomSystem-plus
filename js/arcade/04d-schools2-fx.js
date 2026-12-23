@@ -440,10 +440,16 @@ Object.assign(ArcFx, {
     G.zone({ x: pt.x, z: pt.z, r: 1.6, life: 2, tick: 0.5, color: 0xffa030,
       onEnemy: e => G.damage(e, 4, { elem: 'fire', src: 'card', card: 'sulfur' }) });
   },
+  /* 3.27.0(使用者 12/23 施放方式規則):三發自動分給自動瞄準範圍內最近的三隻怪,沒有怪才照原本往前散射 */
   alAzoth(G, c) {
+    const R = G.stat('Auto_Aim_Radius') + 2, L = [];
+    for (let k = 0; k < 3; k++) { const e = G.nearest(G.p.x, G.p.z, R, f => L.indexOf(f) < 0); if (e) L.push(e); }
     for (let i = 0; i < 3; i++) {
-      G.later.push({ t: i * 0.08, fn: () => G.shoot({ ang: c.aim + (i - 1) * 0.12, dmg: 10, elem: 'water', color: 0xd0e0f0,
-        speed: 20, pierce: 1, size: 0.6, card: 'azoth' }) });
+      G.later.push({ t: i * 0.08, fn: () => {
+        const e = L.length ? L[i % L.length] : null;
+        const ang = e && e.hp > 0 ? Math.atan2(e.x - G.p.x, e.z - G.p.z) + (L.length < 3 ? (i - 1) * 0.06 : 0) : c.aim + (i - 1) * 0.12;
+        G.shoot({ ang, dmg: 10, elem: 'water', color: 0xd0e0f0, speed: 20, pierce: 1, size: 0.6, card: 'azoth' });
+      } });
     }
   },
   /* 結晶鹽(12/15):鹽圈裡的怪,身上的持續傷害每秒延長 1 秒(最多比原本長 4 秒) */

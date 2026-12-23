@@ -67,7 +67,7 @@ const ARC_GANZHI = [
   { id: 'snake',   glyph: '巳', name: '巳火 · 騰蛇', zh: '騰蛇', cat: 'fire',  elem: 'poison',  fx: 'gzSnake',   dmg: 10,
     text: '追蹤騰蛇 10 點,再疊 3 層中毒' },
   { id: 'horse',   glyph: '午', name: '午火 · 天馬', zh: '天馬', cat: 'fire',  elem: 'fire',    fx: 'gzHorse',   dmg: 16,
-    text: '天馬穿過一排怪衝 4.5 格,沿路 16 點,身後火路燒 2 秒每 0.5 秒 4 點;移速 +40% 3 秒' },
+    text: '天馬穿過一排怪衝 4.5 格,沿路 16 點,身後火路燒 2 秒每 0.5 秒 4 點;這一衝打倒了怪就自動衝向 5 格內下一隻(最多連 3 衝);移速 +40% 3 秒' },
   { id: 'goat',    glyph: '未', name: '未土 · 祥羊', zh: '祥羊', cat: 'earth', elem: 'holy',    fx: 'gzGoat',
     text: '祥羊祈福:回 10 血、得 6 護盾' },
   { id: 'monkey',  glyph: '申', name: '申金 · 靈猴', zh: '靈猴', cat: 'metal', elem: 'phys',    fx: 'gzMonkey',  dmg: 8,
@@ -138,7 +138,7 @@ const ARC_ALCHEMY = [
   { id: 'sulfur', glyph: '硫', name: 'Sulfur · 硫',    zh: '焚魂硫', cat: 'prima', elem: 'fire',  fx: 'alSulfur', dmg: 22,
     text: '硫磺火彈:鎖定處爆炸 22 點,留下 2 秒火焰' },
   { id: 'azoth',  glyph: '汞', name: 'Azoth · 汞',     zh: '靈汞',   cat: 'prima', elem: 'water', fx: 'alAzoth',  dmg: 10,
-    text: '三發高速汞珠各 10 點,每發可再穿 1 隻' },
+    text: '三發高速汞珠各 10 點,自動分給最近的三隻怪,每發可再穿 1 隻' },
   { id: 'salt',   glyph: '鹽', name: 'Salt · 鹽',      zh: '結晶鹽', cat: 'prima', elem: 'phys',  fx: 'alSalt',
     text: '鹽晶護殼:得 14 護盾,身邊 2 格鹽圈 3 秒讓怪減速 40%,圈裡的怪持續傷害每秒延長 1 秒' },
   /* 七金屬(對應七曜) */

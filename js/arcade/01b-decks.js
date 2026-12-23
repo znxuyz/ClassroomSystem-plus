@@ -64,7 +64,7 @@ const ARC_TAROT = [
   { id: 'devil',      glyph: 'XV',    name: 'The Devil',       zh: '惡魔',   cat: 't3', elem: 'dark',  fx: 'tDevil',
     text: '惡魔鎖鏈連住前方 1 秒,每 0.25 秒吸 4 點血;之後 3 秒受到的傷害 +30%' },
   { id: 'tower',      glyph: 'XVI',   name: 'The Tower',       zh: '塔',     cat: 't3', elem: 'thunder', fx: 'tTower',
-    text: '自己受 5 點傷,全場怪物受 30 點雷擊' },
+    text: '自己受 5 點傷,全場每隻怪腳下先出雷圈,由近到遠一道一道劈下 30 點雷擊' },
   { id: 'star',       glyph: 'XVII',  name: 'The Star',        zh: '星星',   cat: 't4', elem: 'holy',  fx: 'tStar', dmg: 28,
     text: '流星砸向目標區域,28 點範圍傷害(2~5 段);擲到 5 段再落一顆大流星' },
   { id: 'moon',       glyph: 'XVIII', name: 'The Moon',        zh: '月亮',   cat: 't4', elem: 'dark',  fx: 'tMoon',

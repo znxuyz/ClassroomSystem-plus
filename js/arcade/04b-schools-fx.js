@@ -181,11 +181,16 @@ Object.assign(ArcFx, {
     }
     G.buff('devil', 3, { dr: -0.3, icon: 'XV' });
   },
+  /* 3.27.0(使用者 12/23 施放方式規則):全場落雷改成每隻怪腳下先出雷圈,由近到遠一道一道劈(傷害不變) */
   tTower(G) {
     G.p.hp = Math.max(1, G.p.hp - 5);
-    G.enemies.slice().forEach(e => {
-      if (e.spawn > 0) return;
-      G.later.push({ t: G.rand() * 0.25, fn: () => {
+    const L = G.enemies.filter(e => !(e.spawn > 0) && e.hp > 0)
+      .sort((a, b) => Math.hypot(a.x - G.p.x, a.z - G.p.z) - Math.hypot(b.x - G.p.x, b.z - G.p.z));
+    const step = L.length ? Math.min(0.06, 0.6 / L.length) : 0;
+    L.forEach((e, i) => {
+      const t = 0.25 + i * step;
+      try { G.ringMark(e.x, e.z, (e.r || 0.6) * 1.5, ARC_ELEM_COLOR.thunder, t); } catch (_) {}
+      G.later.push({ t, fn: () => {
         if (e.hp <= 0) return;
         G.bolt(e.x, e.z - 4, e.x, e.z, ARC_ELEM_COLOR.thunder);
         G.damage(e, 30, { elem: 'thunder', src: 'card', card: 'tower' });
