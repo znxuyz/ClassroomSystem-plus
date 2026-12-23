@@ -387,8 +387,8 @@ const CardGame = {
               <small>已收集 ${got(p.code)} / 30 · 還剩 ${this.daysLeft(p.closesAt)} 天</small>
             </button>`).join('')}
         </div>
-        <div class="cg-pack-wrap" id="cgPackWrap">${this.packHtml(cur.code)}</div>
-        <span class="cg-pity-badge">再 ${10 - Math.min(9, pity.c10)} 抽一定有史詩以上</span>
+        <div class="cg-pack-wrap ${pity.c10 >= 9 ? 'is-sure' : ''}" id="cgPackWrap">${this.packHtml(cur.code)}</div>
+        <span class="cg-pity-badge ${pity.c10 >= 9 ? 'is-sure' : ''}">${pity.c10 >= 9 ? '下一抽一定有史詩以上!' : `再 ${10 - Math.min(9, pity.c10)} 抽一定有史詩以上`}</span>
         <div class="cg-draw-btns">${btn(1, cfg.single)}${btn(10, cfg.ten)}</div>
       </div>`;
   },
@@ -878,34 +878,47 @@ const CardGame = {
     const stars = CARD_TIERS[c.tier].stars || 5;
     const rv = s.L.querySelector('.cg-reveal');
     rv.hidden = false;
-    rv.className = `cg-reveal t-${c.tier}${hi ? ' is-hi is-dark' : ''}${k >= 3 ? ' is-top' : ''}`;
-    rv.style.setProperty('--cg-glow', this.glow(c.tier));
+    /* 神話、隱藏:先一片黑、一道光從中間裂開(像原神、崩鐵的最高等級)才看到剪影。
+       隱藏卡一開始假裝是神話(光、卡背、特寫的字都一樣),亮起來那一下才「訊號干擾」變成隱藏 */
+    const myth = k >= 4, fake = c.tier === 'H', shown = fake ? 'UR' : c.tier;
+    rv.className = `cg-reveal t-${c.tier}${hi ? ' is-hi is-dark' : ''}${k >= 3 ? ' is-top' : ''}${myth ? ' is-myth' : ''}`;
+    rv.style.setProperty('--cg-glow', this.glow(shown));
     const left = s.up.filter(u => !u).length;
     rv.innerHTML = `<div class="cg-rays" aria-hidden="true"></div>
-      <span class="cg-rv-big" aria-hidden="true">${CARD_TIERS[c.tier].name}</span>
+      <span class="cg-rv-big" aria-hidden="true">${CARD_TIERS[shown].name}</span>
       <div class="cg-rv-card">
         ${hi ? '<i class="cg-pillar" aria-hidden="true"></i><i class="cg-halo" aria-hidden="true"></i>' : ''}
         ${c.isNew ? '' : '<i class="cg-stack is-2" aria-hidden="true"></i><i class="cg-stack" aria-hidden="true"></i>'}
         ${this.cardHtml(x.pack, x.no, { big: true })}
       </div>
       <div class="cg-rv-info">
-        <span class="cg-rv-badge">${CARD_TIERS[c.tier].name}</span>
+        <span class="cg-rv-badge">${CARD_TIERS[shown].name}</span>
         <span class="cg-rv-stars" aria-label="${stars} 顆星">${Array.from({ length: stars }, (_, n) => `<i style="--k:${n}">★</i>`).join('')}</span>
         <strong class="cg-rv-name">${escapeHtml(this.cardName(x.pack, x.no))}</strong>
         ${c.isNew ? '<span class="cg-rv-new">NEW 第一次拿到</span>' : `<span class="cg-rv-dup">重複 · 現在有 ${this.count(c.code)} 張</span>`}
       </div>
-      <p class="cg-rv-hint">${left > 1 ? `還有 ${left - 1} 張蓋著 · ` : ''}點一下或按空白鍵繼續</p>`;
+      <p class="cg-rv-hint">${left > 1 ? `還有 ${left - 1} 張蓋著 · ` : ''}點一下或按空白鍵繼續</p>
+      ${myth ? '<i class="cg-rift" aria-hidden="true"></i>' : ''}`;
     this.hydrate(rv);
     s.lit = !hi;
-    if (hi) s.timers.push(setTimeout(() => this.light(), k >= 3 ? 520 : 350));   // 傳說以上剪影停久一點
+    if (hi) s.timers.push(setTimeout(() => this.light(), myth ? 950 : k >= 3 ? 520 : 350));   // 等級越高,剪影停越久
   },
   light() {
     const s = this.show;
     if (!s || s.lit) return;
     s.lit = true;
     const rv = s.L.querySelector('.cg-reveal'), i = s.cur != null ? s.cur : s.order[s.at], c = s.cards[i];
-    rv.classList.remove('is-dark');
+    rv.classList.remove('is-dark', 'is-myth');
     this.quake();
+    if (c.tier === 'H') {               // 假裝是神話的隱藏卡:訊號干擾一下,字和光換成隱藏
+      rv.classList.add('is-glitch');
+      s.timers.push(setTimeout(() => {
+        if (this.show !== s || s.step !== 'reveal') return;
+        rv.classList.remove('is-glitch');
+        rv.style.setProperty('--cg-glow', this.glow('H'));
+        rv.querySelectorAll('.cg-rv-badge, .cg-rv-big').forEach(e => { e.textContent = CARD_TIERS.H.name; });
+      }, 300));
+    }
     const sl = document.createElement('i'); sl.className = 'cg-slash'; sl.setAttribute('aria-hidden', 'true');
     rv.appendChild(sl); setTimeout(() => sl.remove(), 400);
     if (this.rankOf(c.tier) >= 3) {

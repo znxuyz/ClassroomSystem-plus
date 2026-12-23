@@ -241,6 +241,27 @@ ok('第一幀時間比較早時,光束照樣演(不會直接跳到攤牌)', stuc
 ok('畫布拿不到也不會卡住:直接攤牌、跳過動畫跳得出去', stuck.noCanvas === 'spread' && stuck.skipNoCanvas, JSON.stringify(stuck));
 ok('光束停住(rAF 不跑)時,保險計時 6 秒內進攤牌', stuck.watchdog === 'spread', JSON.stringify(stuck));
 
+/* 3.33.1 神話、隱藏:特寫先一片黑、裂開一道光;隱藏卡一開始假裝是神話,亮起來才變成隱藏 */
+const myth = await frame().evaluate(async () => {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const pk = CardGame.curPack().code;
+  CardGame.showResult({ pack: pk, cards: [{ code: pk + '-001', tier: 'N', isNew: false }, { code: pk + '-X', tier: 'H', isNew: true }, { code: pk + '-030', tier: 'UR', isNew: true }] });
+  CardGame.cut(); await wait(100); CardGame.land(); await wait(400);
+  const auraSame = getComputedStyle(document.querySelector('.cg-res[data-i="1"] .cg-aura')).backgroundImage === getComputedStyle(document.querySelector('.cg-res[data-i="2"] .cg-aura')).backgroundImage;
+  CardGame.tapCard(1);
+  const rv = document.querySelector('.cg-layer .cg-reveal');
+  const dark = { rift: rv.classList.contains('is-myth') && !!rv.querySelector('.cg-rift'), badge: rv.querySelector('.cg-rv-badge').textContent };
+  await wait(1500);
+  const lit = { badge: rv.querySelector('.cg-rv-badge').textContent, big: rv.querySelector('.cg-rv-big').textContent, myth: rv.classList.contains('is-myth') };
+  CardGame.nextCard();
+  CardGame.tapCard(2);
+  const urBadge = rv.querySelector('.cg-rv-badge').textContent, urRift = rv.classList.contains('is-myth');
+  CardGame.closeLayer();
+  return { auraSame, dark, lit, urBadge, urRift };
+});
+ok('隱藏卡蓋著時和神話一樣;特寫先黑、裂開一道光,寫「神話」,亮起來才變「隱藏」', myth.auraSame && myth.dark.rift && myth.dark.badge === '神話'
+   && myth.lit.badge === '隱藏' && myth.lit.big === '隱藏' && !myth.lit.myth && myth.urBadge === '神話' && myth.urRift, JSON.stringify(myth));
+
 /* 3.32.0 畫質三檔:讀 arc-gfx(和地下城同一個設定);低畫質光束沒有速度線、沒有模糊 */
 const gfx = await frame().evaluate(async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms));

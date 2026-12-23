@@ -543,12 +543,43 @@ body:has(.cg-app.is-rail) .side-rail {
 .cg-reveal.is-top:not(.is-dark) .cg-rays { opacity: 1; animation-duration: 10s; }
 .cg-reveal > .cg-rv-card, .cg-reveal > .cg-rv-info { position: relative; z-index: 1; }
 
+/* 3.33.1 神話、隱藏的特寫:一片黑、中間裂開一道光才看到剪影;隱藏卡亮起來時訊號干擾一下 */
+.cg-rift { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: none; }
+.cg-reveal.is-myth .cg-rift { display: block; background: #000; animation: cg-rift-bg 950ms ease-in forwards; }
+.cg-reveal.is-myth .cg-rift::before {
+  content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px;
+  background: linear-gradient(transparent, #fff 18%, var(--cg-gold-hi) 50%, #fff 82%, transparent);
+  box-shadow: 0 0 30px 10px var(--cg-glow); transform: scaleY(0); animation: cg-rift 950ms cubic-bezier(.6, 0, .4, 1) forwards;
+}
+@keyframes cg-rift { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); } 85% { transform: scaleX(60); opacity: 1; } 100% { transform: scaleX(90); opacity: 0; } }
+@keyframes cg-rift-bg { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.cg-reveal.is-glitch .cg-rv-card, .cg-reveal.is-glitch .cg-rv-info, .cg-reveal.is-glitch .cg-rv-big { animation: cg-glitch 300ms steps(6) both; }
+@keyframes cg-glitch {
+  0% { translate: 0 0; filter: hue-rotate(0deg); } 20% { translate: -8px 2px; filter: hue-rotate(90deg); } 40% { translate: 6px -3px; filter: hue-rotate(200deg); }
+  60% { translate: -4px 0; filter: hue-rotate(300deg); } 80% { translate: 3px 2px; filter: hue-rotate(40deg); } 100% { translate: 0 0; filter: none; }
+}
+/* NEW 像蓋章一樣在星星之後蓋下來 */
+.cg-reveal:not(.is-dark) .cg-rv-info > .cg-rv-new { animation: cg-stamp 360ms cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: 760ms; }
+/* 攤牌:滑鼠移到蓋著的卡上面會浮起來(爐石開包),按下去縮一下 */
+@media (hover: hover) {
+  .cg-show .cg-res.is-down:hover { translate: 0 -8px; }
+  .cg-show .cg-res.is-down:hover .cg-aura { opacity: 1; }
+  .cg-show .cg-res.is-down.t-N:hover .cg-aura { box-shadow: 0 0 0 2px rgba(255, 255, 255, .5); }
+}
+.cg-show .cg-res { transition: transform var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out); }
+.cg-show .cg-res.is-down:active { scale: .96; }
+/* 抽卡頁:下一抽保底一定有史詩以上 → 卡包透出紫光、提示變亮 */
+.cg-pity-badge.is-sure { color: var(--cg-gold-ink); background: linear-gradient(180deg, var(--cg-gold-hi), var(--cg-gold)); border-color: var(--cg-gold-hi); font-weight: 700; }
+.cg-pack-wrap.is-sure .cg-pk-body { box-shadow: 0 0 0 2px var(--cg-glow-sr), 0 0 40px 8px var(--cg-glow-sr); }
+
 /* 畫質三檔(arc-gfx,和地下城同一個設定):低 = 不模糊、不放會一直動的裝飾;中 = 金箔減半 */
 .gfx-low .cg-dust, .gfx-low .cg-sheen, .gfx-low .cg-rays { display: none; }
 .gfx-mid .cg-dust i:nth-child(2n) { display: none; }
 .gfx-low .cg-pk, .gfx-low .cg-cone, .gfx-low .cg-pillar, .gfx-low .cg-halo, .gfx-low .cg-aura { filter: none; }
 .gfx-low .cg-pk { animation: none; }
 .gfx-low .cg-aura, .gfx-low .cg-flip, .gfx-low .cg-res.is-shine .cg-card::after, .gfx-low .cg-cut-finger::after { animation: none !important; }
+@keyframes cg-glitch-low { 0%, 100% { translate: 0 0; } 33% { translate: -6px 0; } 66% { translate: 5px 0; } }
+.gfx-low .cg-reveal.is-glitch .cg-rv-card, .gfx-low .cg-reveal.is-glitch .cg-rv-info, .gfx-low .cg-reveal.is-glitch .cg-rv-big { animation-name: cg-glitch-low; }
 .gfx-low .cg-res.t-UR .cg-aura, .gfx-low .cg-res.t-H .cg-aura { box-shadow: 0 0 0 3px var(--cg-glow-ur), 0 0 16px 4px var(--cg-glow-ur); }
 
 
@@ -630,7 +661,8 @@ body:has(.cg-app.is-rail) .side-rail {
 
 @media (prefers-reduced-motion: reduce) {
   .cg-dust, .cg-sheen { display: none; }
-  .cg-pk, .cg-res, .cg-rv-card, .cg-rv-info > *, .cg-rays, .cg-aura, .cg-flip, .cg-show .cg-res.is-deal, .cg-rv-stars i, .cg-rv-big { animation: none !important; }
+  .cg-pk, .cg-res, .cg-rv-card, .cg-rv-info > *, .cg-rays, .cg-aura, .cg-flip, .cg-show .cg-res.is-deal, .cg-rv-stars i, .cg-rv-big, .cg-rift, .cg-rift::before { animation: none !important; }
+  .cg-reveal.is-myth .cg-rift { display: none; }
   .cg-flip { transition: none; }
   .cg-pk-art, .cg-view-card { transition: none; }
 }
