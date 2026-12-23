@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
 const log = [];
-for (const [name, bt, vp] of [['chromium', pw.chromium, { width: 1180, height: 820 }], ['webkit', pw.webkit, { width: 1180, height: 820 }]]) {
+for (const [name, bt, vp] of [['chromium', pw.chromium, { width: 1180, height: 1100 }], ['webkit', pw.webkit, { width: 1180, height: 1100 }]]) {
   const b = await bt.launch(); const page = await b.newPage({ viewport: vp });
   const net = [];
   page.on('response', r => { if (/pets3d|GLTFLoader/.test(r.url())) net.push(r.status() + ' ' + r.url().replace(CDN, 'CDN/')); });
@@ -41,9 +41,23 @@ for (const [name, bt, vp] of [['chromium', pw.chromium, { width: 1180, height: 8
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/${name}-${tag}.png` });
     if (tag === 'guardian' && st.model) {
-      await f.evaluate(() => { PetRoom.petModel.children[0].rotation.y = 0; });
-      await page.waitForTimeout(800);
-      await page.screenshot({ path: `${OUT}/${name}-guardian-without-fix.png` });
+      for (const variant of ['fixed', 'nofix']) {
+        if (variant === 'nofix') {
+          await f.evaluate(async () => { PetRoom.MODELS['leopard-guardian'].still = null; PetRoom.MODELS['leopard-guardian'].backwards = false;
+            PetRoom.setPetImage(ART_BASE + 'pets/leopard-adult.png'); await new Promise(r => setTimeout(r, 300));
+            PetRoom.setPetImage(ART_BASE + 'pets/leopard-guardian.png');
+            for (let i = 0; i < 100 && !PetRoom.petModel; i++) await new Promise(r => setTimeout(r, 100)); });
+          await page.waitForTimeout(1200);
+        }
+        const tracks = await f.evaluate(() => { const w = PetRoom.petActs.walk; return w ? w.getClip().tracks.filter(t => /^tail/.test(t.name)).length : -1; });
+        log.push(`${name} ${variant} neck tracks in walk: ${tracks}`);
+        await f.evaluate(() => PetRoom.goTo(-1.8, 0.3));
+        await page.waitForTimeout(350);
+        await page.screenshot({ path: `${OUT}/${name}-walk-${variant}.png` });
+        await f.evaluate(() => PetRoom.goTo(1.8, 0.3));
+        await page.waitForTimeout(450);
+        await page.screenshot({ path: `${OUT}/${name}-walk2-${variant}.png` });
+      }
     }
   }
   log.push(name + ' net: ' + net.join(' | '));
