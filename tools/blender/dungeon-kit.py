@@ -277,7 +277,7 @@ for ob in objs:
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.02, scale_to_bounds=False)
     bpy.ops.object.mode_set(mode='OBJECT')
-# glTF 是 y 朝上:Blender 的 z 朝上會在匯出時自動轉
+# glTF 是 y 朝上:Blender 的 z 朝上會在匯出時自動轉。不匯出法線:遊戲裡全部 flatShading,法線用不到,檔案小三成
 bpy.ops.export_scene.gltf(filepath=os.path.join(out, 'dungeon-kit.glb'), export_format='GLB', export_apply=True,
-                          export_vertex_color='ACTIVE', export_normals=True, export_texcoords=True, export_materials='NONE', use_selection=False)
+                          export_vertex_color='ACTIVE', export_normals=False, export_texcoords=True, export_materials='NONE', use_selection=False)
 print('ok', os.path.getsize(os.path.join(out, 'dungeon-kit.glb')))

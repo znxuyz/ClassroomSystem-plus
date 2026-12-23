@@ -1053,8 +1053,8 @@ const ArcRoomDecor = {
       grp.add(p);
       art.anim.push(t => { pm.opacity = 0.7 + Math.sin(t * 9) * 0.08 + Math.sin(t * 21) * 0.05; });
     }
-    /* 中、高畫質:火光打在牆面上(牆的內面一片往下淡的暖光,一起閃) */
-    if (tier !== 'low') {
+    /* 高畫質:火光打在牆面上(牆的內面一片往下淡的暖光,一起閃)。中畫質試過,電腦多約 5%,所以只給高畫質 */
+    if (tier === 'high') {
       if (!this._wallLitTex) {
         const c = document.createElement('canvas'); c.width = 64; c.height = 64;
         const g = c.getContext('2d'), gr = g.createRadialGradient(32, 0, 0, 32, 0, 64);
