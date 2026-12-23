@@ -159,7 +159,6 @@ const ArcRoomDecor = {
      太陽方向固定(跟著主角平移、不轉),所以烘起來跟即時算一樣,但畫面每格不多算任何東西
      (試過用法線貼圖即時算,平板多 4~5%)。高畫質 1024 寬、中畫質 768 寬,換房間時算一次(在換房的淡出裡) */
   bakeNormal(G) {
-    if (window.__noBake) return;
     const nc = G._normC, src = G._floorC;
     if (!nc || !src) return;
     const w = nc.width, h = nc.height, g = nc.getContext('2d', { willReadFrequently: true });
