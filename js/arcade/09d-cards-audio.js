@@ -13,9 +13,9 @@
      要換聲音:先在 sfx-library 做好、量過,再複製過來,然後改下面的對照。
 
    開包演出的聲音(時間軸見 09-cards.js 的 showResult):
-     下沉蓄力 tarotShuffle → 撕口 cardPlay + astroStar → 光束起 comboUp 1
-     → 每升一階 comboUp 2、3、4… → 落地 tarotFlip
-     → 每一張:普通/稀有 tarotDraw;史詩以上先 warnCast(剪影),亮起來時
+     卡包升起 tarotShuffle → 撕口 cardPlay + astroStar → 光束起 comboUp 1
+     → 每升一階 comboUp 2、3、4… → 落地 tarotFlip → 發牌 tarotShuffle
+     → 翻普通/稀有 tarotDraw;史詩以上的特寫先 warnCast(剪影),亮起來時
        史詩 tarotMajor、傳說 relicPick、神話/隱藏 record 短樂句;第一次拿到再加 pickup
      → 總覽:傳說以上 floorClear,其他 waveClear
    其他:看卡、翻面 tarotFlip;商店成交 buy;被拒絕 denied;按鈕 click;
@@ -34,7 +34,7 @@ const CardAudio = (() => {
   const rank = tier => (typeof CARD_TIER_ORDER !== 'undefined' ? CARD_TIER_ORDER.indexOf(tier) : 0);
   const cur = () => {
     const s = typeof CardGame !== 'undefined' && CardGame.show;
-    return s ? s.cards[s.order[s.at]] : null;
+    return s ? s.cards[s.cur != null ? s.cur : s.order[s.at]] : null;
   };
 
   /* ---------- 右上角的喇叭鈕 ---------- */
@@ -107,6 +107,16 @@ const CardAudio = (() => {
       if (this.show && this.show.step === 'beam') sfx('comboUp', { level: Math.min(8, ++stage) });
     });
     wrap(G, 'land', () => sfx('tarotFlip'));
+    /* 3.32.0 攤牌:發牌洗一聲;普通、稀有原地翻 tarotDraw(第一次拿到加 pickup),
+       跳過或特寫回來的安靜翻牌(quiet)不出聲 */
+    wrap(G, 'deal', () => sfx('tarotShuffle'));
+    wrap(G, 'flipCard', function (r, a, was) {
+      if (!was || a[1]) return;
+      const c = this.show && this.show.cards[a[0]];
+      if (!c) return;
+      sfx('tarotDraw');
+      if (c.isNew) later(200, () => sfx('pickup'));
+    }, function (i) { return !!(this.show && !this.show.up[i]); });
     wrap(G, 'showCard', () => {
       const c = cur();
       if (!c) return;

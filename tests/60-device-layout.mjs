@@ -14,6 +14,7 @@
         每次都照 1~5 再檢查一次,另外 3D 畫布要填滿畫面、比例沒被拉長
 
    每一種尺寸、每一個畫面存一張截圖到 SHOTS_DIR(預設 tests/_shots/,沒進 git)。
+   畫面有兩組:地下城(SCREENS)與卡牌收藏的開包演出(CARD_SCREENS,3.32.0),各自開一次頁面。
    GitHub Actions(.github/workflows/device-layout.yml)每次推上去都會跑這一套,
    截圖推到 layout-shots 分支,有任何一項沒過就整個流程變紅。
 
@@ -92,6 +93,26 @@ const SCREENS = [
     fit: [{ sel: '.arc-panel.arc-settle', minH: 330 }],
     /* 3.19.2:捲到一半時,黏在底部的按鈕列要整條不透明、蓋得住下面的字(使用者在手機橫拿看到按鈕疊在字上) */
     sticky: { scroller: '.arc-panel.arc-settle', bar: '.arc-st-foot' } }
+];
+
+/* 卡牌收藏(3.32.0 新開包演出):抽卡頁、等劃開封口、攤牌(蓋著)、史詩以上特寫、總覽。
+   學生模擬裡用示範伺服器抽(十連一定有史詩以上) */
+const CARD_SCREENS = [
+  { id: 'cards-draw', name: '卡牌 · 抽卡頁', root: '.cg-app',
+    must: ['.cg-draw-btn', '#cgRailBtn', '.cg-tab'],
+    blocks: ['.cg-head-l', '.cg-head-r', '.cg-packs', '.cg-pack-wrap .cg-pk', '.cg-draw-btns', '.cg-info-btn'] },
+  { id: 'cards-cut', name: '卡牌 · 劃開封口', root: '.cg-show',
+    must: ['.cg-skip'],
+    blocks: ['.cg-show-pack .cg-pk', '.cg-cut-hint', '.cg-skip'] },
+  { id: 'cards-spread', name: '卡牌 · 攤牌', root: '.cg-summary',
+    must: ['#cgFlipAll', '.cg-skip', '.cg-res'],
+    blocks: ['.cg-summary h3', '.cg-res', '.cg-spread-foot', '.cg-spread-note', '.cg-skip'] },
+  { id: 'cards-closeup', name: '卡牌 · 特寫', root: '.cg-reveal',
+    must: ['.cg-skip'],
+    blocks: ['.cg-rv-card .cg-card', '.cg-rv-info', '.cg-rv-hint', '.cg-skip'] },
+  { id: 'cards-summary', name: '卡牌 · 總覽', root: '.cg-summary',
+    must: ['.cg-done-foot .btn', '.cg-res'],
+    blocks: ['.cg-summary h3', '.cg-res', '.cg-done-foot', '.cg-done-note'] }
 ];
 
 /* ---------- 在頁面裡跑的檢查 ---------- */
@@ -287,6 +308,43 @@ const OPEN = {
   }
 };
 
+async function bootCards(page, base) {
+  await page.goto('about:blank');                       // 同一頁換 hash 不會重新載入,先清掉地下城
+  await page.goto(base + '/index.html#preview');
+  await page.waitForFunction(() => typeof StudentPreviewFrame !== 'undefined' && typeof serializeState === 'function');
+  await page.evaluate(stubCloudSrc + fixtureSrc + checkSrc);
+  await page.evaluate(async () => {
+    window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
+    state.arcade = { enabled: true, price: 0, prices: { cards: 0 }, off: { cards: false }, cards: { single: 5, ten: 45 } };
+    state.students[0].currentPoints = 999;
+    StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'arcade' });
+    await new Promise(r => setTimeout(r, 800));
+    ArcHub.open('cards');
+  });
+  await page.waitForTimeout(1500);
+}
+Object.assign(OPEN, {
+  'cards-draw': async () => {},
+  'cards-cut': async page => {
+    await page.evaluate(async () => { await CardGame.draw(10); });
+    await page.waitForTimeout(800);
+  },
+  'cards-spread': async page => {
+    await page.evaluate(() => { CardGame.cut(); });
+    await page.waitForTimeout(400);
+    await page.evaluate(() => { CardGame.land(); });
+    await page.waitForTimeout(1400);
+  },
+  'cards-closeup': async page => {
+    await page.evaluate(() => { const s = CardGame.show; CardGame.tapCard(s.order[s.order.length - 1]); });
+    await page.waitForTimeout(1500);
+  },
+  'cards-summary': async page => {
+    await page.evaluate(() => { CardGame.nextCard(); CardGame.endShow(); });
+    await page.waitForTimeout(1200);
+  }
+});
+
 /* ---------- 跑 ---------- */
 const only = process.argv[2] || '';
 const shots = process.env.SHOTS_DIR || new URL('./_shots/', import.meta.url).pathname;
@@ -300,9 +358,9 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, hasTouch: !!dev.touch, isMobile: !!dev.touch && dev.w < 900, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${dev.id}: ${e.message}`); });
-  try {
-    await boot(page, base);
-    for (const sc of SCREENS) {
+  for (const [bootFn, screens] of [[boot, SCREENS], [bootCards, CARD_SCREENS]]) try {
+    await bootFn(page, base);
+    for (const sc of screens) {
       try {
         await OPEN[sc.id](page);
         /* 等跑完一次的 CSS 動畫(點亮的彈跳、蓋章…)停下來再量:量到動畫中間的大小不算數 */
@@ -337,9 +395,9 @@ for (const rot of ROTATIONS.filter(d => !only || d.id.includes(only))) {
   const ctx = await browser.newContext({ viewport: { width: rot.a.w, height: rot.a.h }, hasTouch: true, isMobile: rot.mobile, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${rot.id}: ${e.message}`); });
-  try {
-    await boot(page, base);
-    for (const sc of [...SCREENS, HOME]) {
+  for (const [bootFn, screens] of [[boot, [...SCREENS, HOME]], [bootCards, CARD_SCREENS]]) try {
+    await bootFn(page, base);
+    for (const sc of screens) {
       try {
         await page.setViewportSize({ width: rot.a.w, height: rot.a.h });
         await OPEN[sc.id](page);

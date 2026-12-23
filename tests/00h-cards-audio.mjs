@@ -49,7 +49,9 @@ function boot({ on = true, broken = false } = {}) {
     showCard() { this.show.step = 'reveal'; const c = this.show.cards[this.show.at]; this.show.lit = !(c.r >= 2); },
     light() { if (this.show.lit) return; this.show.lit = true; this.quake(); },
     endShow() { if (this.show.step === 'summary') return; this.show.step = 'summary'; },
-    view3d() {}, toggleForm() {}
+    view3d() {}, toggleForm() {},
+    deal() { this.show.step = 'spread'; this.show.up = this.show.cards.map(() => false); },
+    flipCard(i) { if (this.show.up[i]) return; this.show.up[i] = true; }
   };
   const Api = {
     async draw() { const e = new Error('點數不夠'); e.code = 'poor'; throw e; },
@@ -101,6 +103,15 @@ function playShow(env, cards, stages) {
   env.G.showResult({ cards: [card('N')], best: 0 });
   env.G.endShow(); env.G.endShow();
   ok('跳過動畫只響一次總覽', env.heard.filter(x => x.startsWith('sting:')).length === 1, env.heard.join(' '));
+}
+{
+  /* 3.32.0 攤牌:發牌洗一聲;點開普通/稀有 tarotDraw(新卡加 pickup);跳過時安靜翻(quiet)不出聲;翻過的不再響 */
+  const env = boot();
+  env.G.showResult({ cards: [card('N', true), card('R'), card('SR')], best: 2 });
+  env.heard.length = 0;
+  env.G.deal();
+  env.G.flipCard(0); env.G.flipCard(1); env.G.flipCard(1); env.G.flipCard(2, true);
+  ok('攤牌:發牌一聲、點開普通稀有翻牌聲(新卡加 pickup),翻過的與安靜翻的不響', env.heard.join(' ') === 'tarotShuffle tarotDraw pickup tarotDraw', env.heard.join(' '));
 }
 {
   const env = boot({ on: false });

@@ -352,7 +352,7 @@ body:has(.cg-app.is-rail) .side-rail {
 @keyframes cg-fade { from { opacity: 0; } }
 .cg-modal { width: min(920px, 100%); color: var(--cg-on-night); display: flex; flex-direction: column; gap: 20px; align-items: center; }
 .cg-modal h3 { margin: 0; font-family: var(--font-display); font-size: 22px; }
-.cg-layer.is-show { padding: 0; overflow: hidden; background: radial-gradient(80% 70% at 50% 100%, rgba(30, 22, 40, .94), rgba(4, 3, 8, .98)); }
+.cg-layer.is-show { padding: 0; overflow: hidden; background: radial-gradient(80% 70% at 50% 100%, #1e1628, #040308); }
 .cg-show { position: absolute; inset: 0; color: var(--cg-on-night); overflow: hidden; }
 .cg-layer.is-quake .cg-show { animation: cg-quake 220ms linear; }
 @keyframes cg-quake { 0%, 100% { translate: 0 0; } 20% { translate: -6px 3px; } 40% { translate: 5px -4px; } 60% { translate: -4px -2px; } 80% { translate: 3px 4px; } }
@@ -366,21 +366,21 @@ body:has(.cg-app.is-rail) .side-rail {
 .cg-show-pack .cg-pk { animation: none; }
 .cg-show-pack .cg-pk.is-shake { animation: cg-shake 90ms linear 5; }
 .cg-spark {
-  position: fixed; z-index: 4; width: 6px; height: 6px; border-radius: 50%; pointer-events: none;
-  background: var(--cg-gold-hi); box-shadow: 0 0 8px var(--cg-gold); animation: cg-spark 800ms var(--ease-out) forwards;
+  position: fixed; z-index: 8; width: 6px; height: 6px; margin: -3px; border-radius: 50%; pointer-events: none;
+  background: var(--sc, var(--cg-gold-hi)); box-shadow: 0 0 8px var(--sc, var(--cg-gold)); animation: cg-spark 800ms var(--ease-out) forwards;
 }
 @keyframes cg-spark { to { transform: translate(var(--sx), var(--sy)); opacity: 0; } }
 /* 2. 光束(canvas) */
-.cg-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.cg-flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+.cg-sky { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; pointer-events: none; }
+.cg-flash { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
   background: radial-gradient(circle at 50% 40%, var(--cg-gold-hi) 0%, var(--cg-glow) 45%, transparent 80%); }
 .cg-flash.is-on { animation: cg-flash 600ms ease-out forwards; }
 @keyframes cg-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
 /* 3. 逐張揭曉 */
 .cg-reveal {
   position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: min(6vw, 64px);
-  padding: 64px 24px 48px; cursor: pointer;
-  background: radial-gradient(60% 70% at 40% 50%, color-mix(in srgb, var(--cg-glow) 34%, transparent), transparent 70%);
+  padding: 64px 24px 48px; cursor: pointer; overflow: hidden;
+  background: radial-gradient(60% 70% at 40% 50%, color-mix(in srgb, var(--cg-glow) 34%, transparent), transparent 70%), rgba(6, 5, 10, .94);
 }
 .cg-reveal[hidden] { display: none; }
 .cg-rays {
@@ -444,6 +444,9 @@ body:has(.cg-app.is-rail) .side-rail {
 .cg-result-grid { display: grid; gap: 14px; width: 100%; justify-content: center; }
 .cg-result-grid.n-1 { grid-template-columns: minmax(0, 220px); }
 .cg-result-grid.n-10 { grid-template-columns: repeat(5, minmax(0, 150px)); }
+/* 3.32.0:兩排卡照視窗高度縮,筆電(640 高)不用捲就看得到按鈕 */
+.cg-show .cg-result-grid.n-10 { grid-template-columns: repeat(5, minmax(0, min(150px, calc((var(--vh1, 1vh) * 100 - 270px) / 3.1)))); }
+.cg-result-foot[hidden], .cg-note[hidden] { display: none; }
 .cg-res { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: zoom-in;
   animation: cg-pop 340ms var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); transition: transform var(--dur-fast) var(--ease-out); }
 .cg-res:hover { transform: translateY(-4px); }
@@ -463,6 +466,91 @@ body:has(.cg-app.is-rail) .side-rail {
 .cg-result-foot { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .cg-result-foot .btn-ghost { color: var(--cg-on-night); border-color: rgba(255, 255, 255, .35); }
 .cg-result-foot .btn-ghost:hover:not([disabled]) { background: rgba(255, 255, 255, .1); }
+
+/* ───────── 3.32.0 開包:劃開封口 → 攤牌(蓋著的卡,卡背的光是等級)→ 特寫 ───────── */
+.cg-layer.is-show .cg-show { touch-action: none; }
+.cg-show.is-cutting .cg-show-pack { animation: cg-pack-in 520ms var(--ease-out) both; cursor: pointer; }
+@keyframes cg-pack-in { from { translate: 0 45vh; opacity: 0; } }
+.cg-show.is-spread .cg-show-pack, .cg-show:not(.is-cutting) .cg-cut-hint { display: none; }
+/* 封口那一條光:跟著手指從左劃到右(--cut 0~1),顏色偷偷預告這次有沒有傳說以上(--cg-cut) */
+.cg-cut { position: absolute; left: 6%; right: 6%; top: 10.4%; height: 3px; z-index: 4; pointer-events: none; }
+.cg-cut-line { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--cut, 0));
+  background: var(--cg-cut, #fff); box-shadow: 0 0 10px 2px var(--cg-cut, #fff); border-radius: 2px;
+  transition: transform var(--cut-run, 60ms) linear; }
+.cg-cut-spark { position: absolute; top: 50%; left: calc(var(--cut, 0) * 100%); width: 14px; height: 14px; margin: -7px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 14px 6px var(--cg-cut, #fff); opacity: 0;
+  transition: left var(--cut-run, 60ms) linear, opacity 120ms; }
+.cg-show-pack:not(.is-sink) .cg-cut-spark { opacity: calc(var(--cut, 0) * 40); }
+.cg-show-pack.is-sink .cg-cut { opacity: 0; transition: opacity 300ms; }
+.cg-cut-hint { position: absolute; left: 0; right: 0; bottom: calc(10% + env(safe-area-inset-bottom)); z-index: 5; margin: 0;
+  display: flex; justify-content: center; align-items: center; gap: 10px; pointer-events: none;
+  font-size: 15px; font-weight: 700; letter-spacing: .12em; color: var(--cg-gold-hi); text-shadow: 0 2px 10px rgba(0, 0, 0, .7);
+  animation: cg-fade 600ms 500ms both; }
+.cg-cut-finger { position: relative; width: 60px; height: 4px; border-radius: 2px; background: rgba(255, 241, 194, .25); }
+.cg-cut-finger::after { content: ""; position: absolute; top: 50%; left: 0; width: 16px; height: 16px; margin: -8px;
+  border-radius: 50%; background: var(--cg-gold-hi); box-shadow: 0 0 12px var(--cg-gold); animation: cg-finger 1.3s ease-in-out infinite; }
+@keyframes cg-finger { 0% { left: 0; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+
+/* 攤牌:同一排卡,蓋著時看到卡背,翻開就是總覽 */
+.cg-show .cg-res { animation: none; perspective: 900px; cursor: pointer; }
+.cg-show .cg-res.is-up { cursor: zoom-in; }
+.cg-show .cg-res.is-deal { animation: cg-deal 520ms cubic-bezier(.2, .9, .3, 1.05) both; animation-delay: calc(var(--i) * 55ms); }
+@keyframes cg-deal { from { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.55) rotate(-10deg); opacity: 0; } }
+.cg-flip { position: relative; display: block; z-index: 1; transform-style: preserve-3d; transition: transform 460ms cubic-bezier(.3, 1.35, .5, 1); }
+.cg-res.is-down .cg-flip { transform: rotateY(180deg); }
+.cg-face { display: block; position: relative; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.cg-back { position: absolute; inset: 0; transform: rotateY(180deg); border-radius: 8px; overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(232, 196, 106, .22) 0 20%, transparent 21%),
+    repeating-linear-gradient(0deg, rgba(232, 196, 106, .09) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(90deg, rgba(232, 196, 106, .09) 0 1px, transparent 1px 12px),
+    linear-gradient(160deg, var(--cg-night-2), var(--cg-void-3));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cg-gold) 70%, transparent), 0 6px 16px rgba(0, 0, 0, .5); }
+.cg-back::after { content: ""; position: absolute; inset: 6%; border-radius: 5px; border: 1px solid rgba(232, 196, 106, .35); }
+.cg-back-mark { position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  border: 2px solid var(--cg-gold); box-shadow: inset 0 0 0 5px rgba(232, 196, 106, .14), 0 0 12px rgba(232, 196, 106, .3); }
+.cg-back-mark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; translate: -50% -50%; rotate: 45deg;
+  background: linear-gradient(135deg, var(--cg-gold-hi), var(--cg-gold-lo)); }
+/* 卡背的光 = 等級(爐石開包的做法):普通沒有、稀有藍、史詩紫會呼吸、傳說金呼吸得快、神話與隱藏赤金流轉 */
+.cg-aura { position: absolute; inset: -5px; z-index: 0; border-radius: 12px; pointer-events: none; opacity: 0; transition: opacity 300ms; }
+.cg-res.is-down:not(.t-N) .cg-aura { opacity: 1; }
+.cg-res.t-R .cg-aura { box-shadow: 0 0 0 2px var(--glow), 0 0 14px 2px var(--glow); }
+.cg-res.t-SR .cg-aura, .cg-res.t-SSR .cg-aura { box-shadow: 0 0 0 2px var(--glow), 0 0 22px 6px var(--glow); }
+.cg-res.is-down.t-SR .cg-aura { animation: cg-breathe 1.6s ease-in-out infinite; }
+.cg-res.is-down.t-SSR .cg-aura { animation: cg-breathe .9s ease-in-out infinite; }
+@keyframes cg-breathe { 50% { opacity: .45; } }
+@property --cg-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.cg-res.t-UR .cg-aura, .cg-res.t-H .cg-aura { inset: -6px;
+  --cg-ang: 0deg;
+  background: conic-gradient(from var(--cg-ang), var(--cg-glow-ur), var(--cg-gold-hi), var(--cg-glow-ssr), var(--cg-glow-ur), var(--cg-gold-hi), var(--cg-glow-ur));
+  box-shadow: 0 0 28px 8px color-mix(in srgb, var(--cg-glow-ur) 70%, transparent); }
+.cg-res.is-down.t-UR .cg-aura, .cg-res.is-down.t-H .cg-aura { animation: cg-ang 1.8s linear infinite; }
+@keyframes cg-ang { to { --cg-ang: 360deg; } }
+.cg-res.is-down.t-SSR .cg-flip, .cg-res.is-down.t-UR .cg-flip, .cg-res.is-down.t-H .cg-flip { animation: cg-itch 2.2s ease-in-out infinite; }
+@keyframes cg-itch { 0%, 82%, 100% { translate: 0 0; } 86% { translate: -2px 0; } 90% { translate: 2px -1px; } 94% { translate: -1px 1px; } }
+.cg-show .cg-res.is-shine:not(.is-up) .cg-card::after { display: none; }
+.cg-spread-note, .cg-done-note { text-align: center; }
+
+/* 特寫:等級大字、星星一顆一顆蓋上去,傳說以上光芒轉快 */
+.cg-rv-big { position: absolute; left: 50%; top: 50%; z-index: 0; translate: -50% -50%; pointer-events: none; white-space: nowrap;
+  font-family: var(--font-display); font-weight: 900; font-size: min(30vw, calc(var(--vh1, 1vh) * 44)); letter-spacing: .1em;
+  color: var(--cg-glow); opacity: 0; }
+.cg-reveal.is-hi:not(.is-dark) .cg-rv-big { animation: cg-bigword 1s var(--ease-out) both; }
+@keyframes cg-bigword { from { opacity: 0; transform: scale(1.3); } to { opacity: .09; transform: none; } }
+.cg-rv-stars i { display: inline-block; font-style: normal; }
+.cg-reveal:not(.is-dark) .cg-rv-stars i { animation: cg-stamp 320ms cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: calc(220ms + var(--k) * 110ms); }
+@keyframes cg-stamp { from { transform: scale(2.6); opacity: 0; } }
+.cg-reveal.is-top:not(.is-dark) .cg-rays { opacity: 1; animation-duration: 10s; }
+.cg-reveal > .cg-rv-card, .cg-reveal > .cg-rv-info { position: relative; z-index: 1; }
+
+/* 畫質三檔(arc-gfx,和地下城同一個設定):低 = 不模糊、不放會一直動的裝飾;中 = 金箔減半 */
+.gfx-low .cg-dust, .gfx-low .cg-sheen, .gfx-low .cg-rays { display: none; }
+.gfx-mid .cg-dust i:nth-child(2n) { display: none; }
+.gfx-low .cg-pk, .gfx-low .cg-cone, .gfx-low .cg-pillar, .gfx-low .cg-halo, .gfx-low .cg-aura { filter: none; }
+.gfx-low .cg-pk { animation: none; }
+.gfx-low .cg-aura, .gfx-low .cg-flip, .gfx-low .cg-res.is-shine .cg-card::after, .gfx-low .cg-cut-finger::after { animation: none !important; }
+.gfx-low .cg-res.t-UR .cg-aura, .gfx-low .cg-res.t-H .cg-aura { box-shadow: 0 0 0 3px var(--cg-glow-ur), 0 0 16px 4px var(--cg-glow-ur); }
+
 
 /* ───────── 拿起來看 ───────── */
 .cg-sub { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(10, 8, 16, .9); overflow: auto; }
@@ -528,7 +616,7 @@ body:has(.cg-app.is-rail) .side-rail {
   .cg-title { font-size: 18px; }
   .cg-main { padding-top: calc(132px + env(safe-area-inset-top)); }
   .cg-pack small { display: none; }
-  .cg-result-grid.n-10 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .cg-result-grid.n-10, .cg-show .cg-result-grid.n-10 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .cg-result-grid.n-10 .cg-res:nth-child(9) { grid-column: 2; }
   .cg-result-grid.n-10 .cg-card-plate { display: none; }
   .cg-book-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
@@ -542,7 +630,8 @@ body:has(.cg-app.is-rail) .side-rail {
 
 @media (prefers-reduced-motion: reduce) {
   .cg-dust, .cg-sheen { display: none; }
-  .cg-pk, .cg-res, .cg-rv-card, .cg-rv-info > *, .cg-rays { animation: none; }
+  .cg-pk, .cg-res, .cg-rv-card, .cg-rv-info > *, .cg-rays, .cg-aura, .cg-flip, .cg-show .cg-res.is-deal, .cg-rv-stars i, .cg-rv-big { animation: none !important; }
+  .cg-flip { transition: none; }
   .cg-pk-art, .cg-view-card { transition: none; }
 }
 
@@ -738,3 +827,45 @@ body:has(.cg-app.is-rail) .side-rail {
   .cd-kind { display: none; }
 }
 #cardDealsPanel[hidden] { display: none; }
+
+/* 3.32.0 抽卡頁照視窗高度排(遊戲畫面規範 11.1):卡包大小從高度算,按鈕不會掉到畫面外 */
+.cg-pack-wrap { min-width: 110px; width: min(240px, 52vw, calc((var(--vh1, 1vh) * 100 - 390px) * .676)); }
+@media (max-height: 700px) {
+  .cg-app.is-draw .cg-main { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .cg-draw { gap: 10px; }
+  .cg-pack-wrap { width: min(240px, 52vw, calc((var(--vh1, 1vh) * 100 - 300px) * .676)); }
+}
+@media (max-width: 720px) {
+  .cg-balance > span { display: none; }       /* 窄螢幕只留數字,分頁、積分、喇叭排得進一行 */
+  .cg-balance { padding: 0 12px; }
+  .cg-head-r { gap: 6px; }
+  .cg-tab { padding: 0 14px; }
+  .cg-app.is-draw .cg-main { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }   /* 左下角的機率鈕不能疊到抽卡鈕 */
+  .cg-draw { gap: 12px; }
+  .cg-pack-wrap { width: min(240px, 52vw, calc((var(--vh1, 1vh) * 100 - 400px) * .676)); }
+}
+@media (max-width: 420px) {
+  .cg-demo { display: none; }
+}
+
+/* 矮螢幕(手機橫拿):十張排一排,卡片照高度縮 */
+@media (max-height: 500px) {
+  .cg-summary { padding-top: calc(52px + env(safe-area-inset-top)); gap: 10px; }
+  .cg-summary h3 { font-size: 16px; }
+  .cg-result-grid { gap: 8px; }
+  .cg-show .cg-result-grid.n-10 { grid-template-columns: repeat(10, minmax(0, min(84px, calc((var(--vh1, 1vh) * 100 - 190px) / 1.5)))); }
+  .cg-show .cg-result-grid.n-10 .cg-res:nth-child(9) { grid-column: auto; }
+  .cg-show .cg-result-grid.n-1 { grid-template-columns: minmax(0, calc((var(--vh1, 1vh) * 100 - 190px) / 1.5)); }
+  .cg-result-grid.n-10 .cg-card-plate { display: none; }
+  .cg-cut-hint { bottom: calc(4% + env(safe-area-inset-bottom)); }
+  /* 抽卡頁排成兩欄:卡包在左、保底與抽卡鈕在右 */
+  .cg-app.is-draw .cg-main { padding: calc(64px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom)); }
+  .cg-draw { display: grid; grid-template-columns: auto auto; grid-template-areas: "packs packs" "pk badge" "pk btns";
+    align-content: center; justify-content: center; column-gap: 28px; row-gap: 10px; }
+  .cg-packs { grid-area: packs; }
+  .cg-pack { min-height: 44px; padding: 4px 12px; }
+  .cg-pack small { display: none; }
+  .cg-draw > .cg-pack-wrap { grid-area: pk; min-width: 90px; width: calc((var(--vh1, 1vh) * 100 - 150px) * .676); }
+  .cg-pity-badge { grid-area: badge; align-self: end; justify-self: center; }
+  .cg-draw-btns { grid-area: btns; align-self: start; flex-direction: column; }
+}
