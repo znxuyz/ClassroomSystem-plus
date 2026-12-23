@@ -168,12 +168,19 @@ const ArcRoomDecor = {
     let id;
     try { id = g.getImageData(0, 0, w, h); } catch (e) { return; }
     const d = id.data, L = new Float32Array(w * h);
-    for (let i = 0, j = 0; i < L.length; i++, j += 4) L[i] = d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11;
+    /* 高度用三色裡最暗的那一色:石頭是灰的(差不多就是亮度),岩漿縫、紅光這種很鮮豔的顏色會變低、
+       當成凹下去的縫,不會被當成凸起來、一邊壓黑。太亮的也截掉 */
+    const S = new Float32Array(w * h);   // 鮮豔程度:岩漿縫、紅光、地毯這種鮮豔的地方不壓亮暗,原本的顏色留著
+    for (let i = 0, j = 0; i < L.length; i++, j += 4) {
+      const r = d[j], gg = d[j + 1], b = d[j + 2], mn = Math.min(r, gg, b), mx = Math.max(r, gg, b);
+      L[i] = Math.min(105, mn);
+      S[i] = mx > 0 ? Math.max(0, Math.min(1, ((mx - mn) / mx - 0.5) / 0.3)) * Math.min(1, mx / 90) : 0;   // 冰原的藍(不太鮮豔)照樣有凹凸
+    }
     /* 先橫豎各糊一格,去掉材質圖的細雜點(不然整片看起來像砂紙) */
     const B = new Float32Array(w * h);
     for (let y = 0; y < h; y++) { const r = y * w; for (let x = 0; x < w; x++) B[r + x] = (L[r + (x ? x - 1 : x)] + 2 * L[r + x] + L[r + (x < w - 1 ? x + 1 : x)]) * 0.25; }
     for (let y = 0; y < h; y++) { const a = (y ? y - 1 : y) * w, r = y * w, b = (y < h - 1 ? y + 1 : y) * w; for (let x = 0; x < w; x++) L[r + x] = (B[a + x] + 2 * B[r + x] + B[b + x]) * 0.25; }
-    const str = (G.gfx === 'high' ? 0.045 : 0.04) * (w / 1024);
+    const str = (G.gfx === 'high' ? 0.045 : 0.04) * (w / 1024) * (G.theme && G.theme.id === 'frost' ? 0.7 : 1);   // 冰原的底圖紋路很細,太強會像皺掉的錫箔
     /* 太陽的方向(跟 ArcGame 的 sun 一樣從 (-6, 18, 8) 照下來);畫布 x = 世界 x、畫布往下 = 世界 +z */
     const Ln = Math.hypot(6, 18, 8), Lx = -6 / Ln, Ly = 18 / Ln, Lz = 8 / Ln;
     let sum = 0;
@@ -193,7 +200,7 @@ const ArcRoomDecor = {
     /* 整片平均不變(只多出亮面暗面,不會整間變暗);太陽只是光的一部分(還有天光),所以只用六成 */
     const mean = sum / (w * h) || 1;
     for (let i = 0, j = 0; i < B.length; i++, j += 4) {
-      const v = Math.max(0, Math.min(255, 128 * (1 + (B[i] / mean - 1) * 0.6)));
+      const v = Math.max(72, Math.min(205, 128 + 128 * (B[i] / mean - 1) * 0.6 * (1 - S[i])));
       d[j] = d[j + 1] = d[j + 2] = v; d[j + 3] = 255;
     }
     g.putImageData(id, 0, 0);
