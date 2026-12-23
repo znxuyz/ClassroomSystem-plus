@@ -15,9 +15,15 @@
    · 大招原本在 04q-vfx-ult-gl.js 有自己的幾聲(跟著 SFX 開關);
      這裡的聲音開著時那幾聲會讓開,不會疊兩次。
 
-   音樂:大廳 lobby;每一層照地貌(霧之地 / 冰原 / 熔岩 / 影域);
-         Boss 出場才換:小 Boss = 地貌的激烈版、大 Boss = 深淵樹妖、守門者 = 兩階段;
-         商店、事件、營火 = shop。
+   音樂:大廳 lobby;每一層照地貌(霧之地 / 冰原 / 熔岩 / 影域),同一個地貌越深越快一點;
+         Boss 出場才換:小 Boss = 霧影騎士、大 Boss = 深淵樹妖、守門者 = 兩階段;
+         商店 = shop,事件、營火 = camp。
+   0.4.0(sfx-library):
+   · 畫質跟場地外觀同一個選擇(ArcRoomDecor.tier):低 / 中 / 高,同時最多 8 / 14 / 22 個音效
+   · 戰鬥強度:場上還活著幾隻怪 → 音樂的鼓和低音慢慢加大,清完一波收回來
+   · 敵人:預告圈、預告線、敵彈、爆炸、各種怪自己的出手和倒下、Boss 的招式(sound-kit-foes.js)
+   · 大招照特效的演出時間表對拍(sound-kit-casts.js,自動讀 ArcVfx.ultGL.ULT)
+   · 左右聲道:怪在主角左邊就偏左
 ============================================ */
 
 const ArcAudio = (() => {
@@ -26,6 +32,7 @@ const ArcAudio = (() => {
   const safe = fn => { try { return fn(); } catch (e) { return undefined; } };
 
   if (K) {
+    try { if (typeof ArcRoomDecor !== 'undefined' && K.setQuality) K.setQuality(ArcRoomDecor.tier(typeof ArcGame !== 'undefined' ? ArcGame : null)); } catch (e) { }
     K.configure({
       storageKey: 'arc_audio',
       defaultOn: () => (typeof SFX !== 'undefined' && SFX.defaultOn) ? SFX.defaultOn() : true
@@ -39,6 +46,9 @@ const ArcAudio = (() => {
 
   const on = () => !!(K && K.isOn());
   const sfx = (n, o) => { if (unlocked && on()) safe(() => K.sfx(n, o)); };
+  const has = n => !!(K && K.SFX_LIST && K.SFX_LIST[n]);
+  /* 怪在主角左右哪一邊:-1 ~ 1 */
+  const panOf = x => { try { const p = ArcGame.p; return Math.max(-0.8, Math.min(0.8, (x - p.x) / 9)); } catch (e) { return 0; } };
   const sting = n => { if (unlocked && on()) safe(() => K.sting(n)); };
   const later = (ms, fn) => setTimeout(() => safe(fn), ms);
 
@@ -52,6 +62,7 @@ const ArcAudio = (() => {
   const phase = p => { if (want) want.o.phase = p; if (K && unlocked) safe(() => K.setPhase(p)); };
 
   const BAND_TRACK = ['mist', 'frost', 'lava', 'shadow'];
+  const depth = floor => (((floor || 1) - 1) % 10) / 9;
   const terrain = floor => {
     const i = Math.max(0, Math.floor((floor - 1) / 10));
     return BAND_TRACK[Math.min(i, BAND_TRACK.length - 1)] || 'mist';
@@ -152,21 +163,28 @@ const ArcAudio = (() => {
     const CB = typeof ArcCombat !== 'undefined' ? ArcCombat : null;
 
     /* 音樂 */
-    wrap(G, 'beginFloor', function () { music(terrain(this.floor)); });
+    wrap(G, 'beginFloor', function () { music(terrain(this.floor), { depth: depth(this.floor) }); });
     wrap(G, 'startWave', function (r, [w]) {
       const cur = want && want.id;
-      if (cur !== terrain(this.floor) || (want.o && want.o.intense)) music(terrain(this.floor));
+      if (cur !== terrain(this.floor) || (want.o && want.o.intense)) music(terrain(this.floor), { depth: depth(this.floor) });
       sfx('waveStart');
     });
     wrap(G, 'spawnBoss', function (r, [kind]) {
-      if (kind === 'mini') music(terrain(this.floor), { intense: true });
+      if (kind === 'mini') music(K.TRACKS && K.TRACKS.knight ? 'knight' : terrain(this.floor), { intense: true });
       else music(kind === 'gate' ? 'warden' : 'treant');
       sfx('bossIntro');
     });
     wrap(G, 'bossAI', function (r, [e], was) {
       if (e && was === 1 && e.phase === 2) { sfx('bossPhase'); if (want && want.id === 'warden') phase(2); }
     }, function (e) { return e && e.phase; });
-    wrap(G, 'betweenWaves', function () { if (this.phase === 'node') music('shop'); });
+    wrap(G, 'betweenWaves', function (r, [go, kind], pre) {
+      if (this.phase !== 'node') return;
+      // 商店 = shop;事件、營火 = camp(沒有這首就照舊 shop)
+      const k = this._nodeKind;
+      music(k && k !== 'shop' && K.TRACKS && K.TRACKS.camp ? 'camp' : 'shop');
+    });
+    /* 記下這一次是商店、事件還是營火(betweenWaves 自己抽的,看它叫了哪一個畫面) */
+    if (typeof ArcUI !== 'undefined') ['shop', 'event', 'camp'].forEach(k => wrap(ArcUI, k, null, () => { G._nodeKind = k; }));
     /* 離開商店走進別間:換回這一層的音樂 */
     wrap(G, 'enterRoom', function () { if (want && want.id === 'shop' && this.phase !== 'node') music(terrain(this.floor)); });
     wrap(G, 'waveCleared', function () { if (this.wave < this.WAVES) sting('waveClear'); });
@@ -194,10 +212,12 @@ const ArcAudio = (() => {
     });
 
     /* 擊倒(打到、爆擊在下面的 onHit) */
+    const DIE = { wisp: 'dieWisp', archer: 'dieBone', brute: 'dieRock', caster: 'dieCaster', bomber: 'dieShroom', frostbat: 'dieBat', lavaslug: 'dieSlug', shade: 'dieShade' };
     wrap(G, 'kill', function (r, [e], pre) {
       if (!pre) return;
       if (e.boss) sfx('bossDown');
-      else sfx('enemyDie');
+      else if (e.type === 'bomber' && e.fuse != null && e.fuse <= 0) return;   // 自爆:爆炸聲已經響過
+      else sfx(has(DIE[e.type]) ? DIE[e.type] : 'enemyDie', { pan: panOf(e.x) });
     }, function (e) { return e && this.enemies.indexOf(e) >= 0; });
     wrap(G, 'spawnAt', function (e, [pos, type, o]) {
       if (o && o.boss) return;
@@ -221,16 +241,61 @@ const ArcAudio = (() => {
     wrap(G, 'emit', function (r, [hook, x, info]) {
       if (hook === 'onHit') {
         if (!info) return;
+        const pn = { pan: x && x.x != null ? panOf(x.x) : 0 };
         if (info.src === 'follow') sfx('astroFollow');
-        else if (info.crit) sfx(this.opt && this.opt.school === 'tarot' ? 'tarotCrit' : 'crit');
-        else sfx('hit');
+        else if (info.crit) sfx(this.opt && this.opt.school === 'tarot' ? 'tarotCrit' : 'crit', pn);
+        else sfx('hit', pn);
       }
       else if (hook === 'onPickup') { if (x !== 'gold') sfx('pickup'); }
       else if (hook === 'onGold') sfx('coin');
       else if (hook === 'onBreak') sfx('runeBreak');
       else if (hook === 'onSuper') sfx('runeSuper');
-      else if (hook === 'onShieldBreak') sfx('comboBreak');
+      else if (hook === 'onShieldBreak') sfx(has('toughBreak') ? 'toughBreak' : 'comboBreak');
     });
+
+    /* ---------- 敵人(0.4.0,要有 sound-kit-foes.js)---------- */
+    if (has('teleRing')) {
+      /* 預告圈:出現的預告、樹根、影刺客、爆裂菇、熔岩;用顏色和時間分辨是哪一種 */
+      wrap(G, 'ringMark', function (r, [x, z, rad, color, dur]) {
+        if (this._inSpawn) return;
+        const o = { dur: dur || 0.8, pan: panOf(x) };
+        if (dur > 2) return;                                   // 熔岩那種留很久的,在 hazard 那邊響
+        if (color === 0x8a5ad0) sfx('foeBlinkMark', o);        // 影刺客
+        else if (color === 0xff5a3a && dur <= 0.7) sfx('foeFuse', o);   // 爆裂菇引信
+        else sfx('teleRing', Object.assign(o, { big: rad > 2 }));
+      }, function () { return null; });
+      /* 怪冒出來前的那一圈:spawnAt 自己會響 spawn / elite,這裡不要再響預警 */
+      wrap(G, 'spawnAt', () => { G._inSpawn = false; }, () => { G._inSpawn = true; });
+      wrap(G, 'lineMark', function (r, [x, z, ang, len, w, color, dur]) { sfx('teleLine', { dur: dur || 0.75, pan: panOf(x) }); });
+      wrap(G, 'enemyShot', function (r, [x, z, ang, speed, dmg, color, extra]) {
+        const k = extra && extra.kind;
+        sfx(k === 'arrow' ? 'foeArrow' : k === 'hex' ? 'foeHex' : 'foeShot', { kind: k, pan: panOf(x) });
+      });
+      wrap(G, 'boom', function (r, [x, z, rad, dmg, color]) {
+        if (color === 0x8a5ad0) sfx('foeBlink', { pan: panOf(x) }); else sfx('foeBoom', { big: rad > 2, pan: panOf(x) });
+      });
+      wrap(G, 'hazard', function (r, [x]) { sfx('foeLava', { pan: panOf(x) }); });
+      wrap(G, 'rootFx', function (r, [x]) { sfx('bossRoots', { pan: panOf(x) }); });
+      wrap(G, 'beamMesh', function () { sfx('bossLaser', { dur: 2.2 }); });
+      /* 小怪的出手:比對這一格前後的狀態(拉弓、念咒、衝撞、咬到) */
+      wrap(G, 'enemyAI', function (r, [e], pre) {
+        if (!pre || !e) return;
+        const o = { pan: panOf(e.x) };
+        if (!pre.windup && e.windup) sfx(e.type === 'caster' ? 'foeHexWind' : 'foeBowDraw', o);
+        if (!pre.winding && e.winding) sfx('foeBruteWind', o);
+        if (!pre.charging && e.charging) sfx('foeCharge', o);
+        if (!pre.chill && e.chill) sfx('foeChill', o);
+        if (e.type === 'frostbat' && (e._flap = (e._flap || 0) + 1) % 40 === 0) sfx('foeBatFlap', o);
+        if (e.elite && e.type === 'wisp' && !pre.knock && e.knock) sfx('foeWispLunge', o);
+      }, function (e) { return e && { windup: e.windup, winding: e.winding, charging: !!e.charging, chill: e.chill, knock: !!e.knock }; });
+    }
+
+    /* 戰鬥強度:場上還活著的怪越多,鼓和低音越大;沒在打就收回來 */
+    if (K.setIntensity) setInterval(() => safe(() => {
+      if (!unlocked || !on() || !G.running) return;
+      const n = (G.enemies || []).filter(e => e.hp > 0).length;
+      K.setIntensity(G.phase === 'fight' || n ? Math.min(1, 0.3 + n * 0.14) : 0.3);
+    }), 1000);
 
     /* 流派機制 */
     if (CB) {

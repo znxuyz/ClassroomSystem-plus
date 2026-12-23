@@ -5,7 +5,7 @@ bash tests/run.sh          # 全部
 bash tests/run.sh 02       # 只跑 02 那一套
 ```
 
-需要 playwright 與 chromium(`00-static.mjs`、`00b-arcade-smoke.mjs`、`00c-arcade-iching.mjs`、`00d-arcade-relic-ping.mjs`、`00e-signin-popup.mjs`、`00f-arcade-orbit.mjs`、`00g-arcade-talents.mjs`、`00h-cards-audio.mjs`、`00i-arcade-fixes.mjs`、`00j-arcade-touch.mjs`、`00k-arcade-no-draw.mjs` 十一套不用,只要 node):
+需要 playwright 與 chromium(`00-static.mjs`、`00b-arcade-smoke.mjs`、`00c-arcade-iching.mjs`、`00d-arcade-relic-ping.mjs`、`00e-signin-popup.mjs`、`00f-arcade-orbit.mjs`、`00g-arcade-talents.mjs`、`00h-cards-audio.mjs`、`00i-arcade-fixes.mjs`、`00j-arcade-touch.mjs`、`00k-arcade-no-draw.mjs`、`61b-logic-award.mjs` 十二套不用,只要 node):
 
 ```bash
 npm i -g playwright && npx playwright install chromium
@@ -68,6 +68,7 @@ npm i -g firebase-tools
 | `09-rules.mjs` | **安全規則本身** —— 把 `firestore.rules` 丟進 Firestore 模擬器,用學生、老師、外人三種身分真的去讀寫。其他幾套測的是「學生端不會去讀」,這一套測的是「就算他去讀也讀不到」 |
 | `08-roster-status.mjs` | 各班名冊的狀態是**真的去查雲端**(不是看這個分頁寫過沒),以及一鍵補建不必一個班一個班開 |
 | `07-recovery.mjs` | 離線的變更救得回來,而且**不自動覆蓋** —— 老師可能在另一台裝置上 |
+| `61b-logic-award.mjs` | 邏輯挑戰答對自動發分(只要 node):學生那一筆 → 老師端監聽重跑 → 發分、記成已發、存進主文件與本人的 mine/、不重複發、下一筆順便刪掉已入帳的 |
 
 ## 加一套新的
 
