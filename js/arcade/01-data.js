@@ -76,7 +76,7 @@ const ARC_RUNES = [
   { id: 'fehu',    glyph: 'ᚠ', name: 'Fehu',    zh: '財富',   cat: 'wealth', elem: 'phys',  fx: 'goldBolt',  dmg: 12,
     text: '射出金幣彈 12 點,打中後彈向下一隻(最多 2 次),命中時 15% 掉金幣' },
   { id: 'jera',    glyph: 'ᛃ', name: 'Jera',    zh: '收穫',   cat: 'wealth', elem: 'phys',  fx: 'thorns',    dmg: 5, dur: 3,
-    text: '前方埋下荊棘陷阱(6 秒),怪踩到就長出荊棘:8 點並纏住,之後每秒 5 點 3 秒' },
+    text: '荊棘陷阱自動丟在前方的怪正要走到的地方(6 秒),怪踩到就長出荊棘:8 點並纏住,之後每秒 5 點 3 秒' },
   { id: 'othala',  glyph: 'ᛟ', name: 'Othala',  zh: '領土',   cat: 'wealth', elem: 'none',  fx: 'ward',      dur: 5,
     text: '張開領域,站在裡面受傷 -20%,5 秒' },
   { id: 'hagalaz', glyph: 'ᚺ', name: 'Hagalaz', zh: '冰雹',   cat: 'trial',  elem: 'ice',   fx: 'hail',      dmg: 8, n: 3,

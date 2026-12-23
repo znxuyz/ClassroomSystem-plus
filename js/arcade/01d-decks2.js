@@ -40,7 +40,7 @@ const ARC_GANZHI = [
   { id: 'bing', glyph: '丙', name: '丙火 · 金烏',   zh: '金烏',   cat: 'fire',  elem: 'fire',    fx: 'gzBing', dmg: 24,
     text: '三足金烏化成追蹤火球 24 點,落地再炸一圈 10 點' },
   { id: 'ding', glyph: '丁', name: '丁火 · 燭龍',   zh: '燭龍',   cat: 'fire',  elem: 'fire',    fx: 'gzDing', dmg: 14,
-    text: '燭龍睜眼:吐出 1.5 秒火光束,左右掃過前方 6 格,同一隻怪每 0.25 秒 5 點' },
+    text: '燭龍睜眼:吐出 1.5 秒火光束跟著你走,前方 6 格有怪就自動轉向最近那隻燒,沒有怪就左右掃;同一隻怪每 0.25 秒 5 點' },
   { id: 'wu',   glyph: '戊', name: '戊土 · 不周山', zh: '不周山', cat: 'earth', elem: 'phys',    fx: 'gzWu',   dmg: 22,
     text: '天柱砸落:鎖定處 22 點、40% 暈眩 1 秒;自己 Armor +3 4 秒' },
   { id: 'ji',   glyph: '己', name: '己土 · 息壤',   zh: '息壤',   cat: 'earth', elem: 'phys',    fx: 'gzJi',

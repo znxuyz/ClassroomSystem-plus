@@ -1,7 +1,9 @@
-/* 3.27.0 施放方式規則(使用者 12/23:出牌就放完、全自動瞄準、盡量邊走邊打)第一批
+/* 3.27.0 / 3.27.1 施放方式規則(使用者 12/23:出牌就放完、全自動瞄準、盡量邊走邊打)第一批
      · 靈汞:三發汞珠分給最近的三隻怪
      · 天馬:這一衝打倒了怪就自動衝下一隻,最多 3 衝;沒打倒就不會再衝
      · 塔:由近到遠一道一道劈,每隻還是 30 點
+     · 燭龍(3.27.1):光束自動轉向扇形裡最近的怪
+     · 收穫(3.27.1):陷阱丟在怪往主角走的路上
 
      node tests/00r-arcade-auto-cast.mjs */
 import { report } from './lib.mjs';
@@ -81,6 +83,24 @@ const res = await run(`(async () => {
     step(1.5, '天馬2');
     out.horseNoKill = runs;
     ArcCast.pierce = pc;
+
+    /* 燭龍(3.27.1):怪在提示扇形邊上,光束轉過去 */
+    clear();
+    const side = mk(G.p.x + Math.sin(0.3) * 3, G.p.z + Math.cos(0.3) * 3, 999);
+    let dingDmg = 0;
+    const d1 = G.damage.bind(G); G.damage = (e, n, o) => { if (o && o.card === 'ding' && e === side) dingDmg += n; return d1(e, n, o); };
+    ArcFx.gzDing(G, { aim: 0, kind: 'card', def: { id: 'ding', cat: 'fire' } });
+    step(1.7, '燭龍');
+    G.damage = d1;
+    out.ding = dingDmg;
+
+    /* 收穫(3.27.1):陷阱比怪更靠近主角(往主角走的方向) */
+    clear();
+    const walker = mk(G.p.x, G.p.z + 4.5, 999); walker.speed = 2;
+    const z0 = G.zones.length;
+    ArcFx.thorns(G, { aim: 0 });
+    const trap = G.zones.slice(z0).find(z => z.cast === 'trap');
+    out.jera = trap ? { trapZ: +(trap.z - G.p.z).toFixed(2), foeZ: +(walker.z - G.p.z).toFixed(2) } : null;
   } catch (e) { note('自動施放', e); }
   return out;
 })()`);
@@ -91,6 +111,8 @@ ok('靈汞:三發分給三隻怪', r.azoth && r.azoth.n === 3 && r.azoth.hitsEac
 ok('塔:由近到遠劈、每隻 30 點', r.tower && r.tower.order === '0,1,2' && r.tower.dmg, JSON.stringify(r.tower));
 ok('天馬:打倒怪自動再衝', r.horseKill && r.horseKill.runs >= 2 && r.horseKill.weakDead, JSON.stringify(r.horseKill));
 ok('天馬:沒打倒就只衝一次', r.horseNoKill === 1, String(r.horseNoKill));
+ok('燭龍:光束轉向扇形邊上的怪,燒到好幾下', r.ding >= 20, String(r.ding));
+ok('收穫:陷阱丟在怪往主角走的路上', r.jera && r.jera.trapZ < r.jera.foeZ - 0.5 && r.jera.trapZ > 1, JSON.stringify(r.jera));
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 3).join(' | '));
 
 process.exit(report('自動施放第一批', lines, []) ? 0 : 1);

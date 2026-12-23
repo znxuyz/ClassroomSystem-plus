@@ -97,11 +97,22 @@ const ArcCast = {
   beam(G, o) {
     const last = new Map();
     const a0 = o.ang, sweep = o.sweep || 0;
+    /* o.track(3.27.1):光束在提示的扇形裡(±sweep/2)自動轉向最近的怪,沒有怪才照原本左右掃 */
+    let cur = a0 - sweep / 2, prevT = null;
     const z = G.zone({ x: G.p.x, z: G.p.z, r: 0.5, life: o.dur, tick: o.tick || 0.05, color: o.color, cast: 'beam', mech: true, follow: true,
       len: o.len, w: o.w, ang: a0 - sweep / 2,
       anim: (z) => {
         const k = 1 - Math.max(0, z.life) / z.max;
-        z.ang = a0 + (k - 0.5) * sweep;
+        const dt = prevT == null ? 0 : Math.max(0, G.time - prevT); prevT = G.time;
+        const tg = o.track ? G.nearest(G.p.x, G.p.z, o.len, e => {
+          const d = Math.atan2(e.x - G.p.x, e.z - G.p.z) - a0; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) <= sweep / 2 + 0.25; }) : null;
+        if (tg) {
+          const want = Math.atan2(tg.x - G.p.x, tg.z - G.p.z), d = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+          cur += Math.max(-3 * dt, Math.min(3 * dt, d));
+          const off = Math.atan2(Math.sin(cur - a0), Math.cos(cur - a0));
+          cur = a0 + Math.max(-sweep / 2, Math.min(sweep / 2, off));
+        } else cur = a0 + (k - 0.5) * sweep;
+        z.ang = cur;
         /* 打到牆就停 */
         let d = o.len;
         while (d > 0.6 && G.blocked(G.p.x + Math.sin(z.ang) * d, G.p.z + Math.cos(z.ang) * d, 0.05)) d -= 0.4;
@@ -231,7 +242,15 @@ Object.assign(ArcFx, {
   },
   /* 收穫 ᛃ:荊棘先埋在地上,怪踩到才長出來 */
   thorns(G, c) {
-    const pt = arcTargetPoint(G, c.aim, 3.5);
+    /* 3.27.1:有怪就丟在牠往你走 0.6 秒會到的地方(怪都會朝主角走,這就是預判),不超過 5.5 格;沒怪照原本丟前方 */
+    const tg = G.inCone(c.aim, 5.5, 0.6);
+    let pt = arcTargetPoint(G, c.aim, 3.5);
+    if (tg && !tg.boss) {
+      const dx = G.p.x - tg.x, dz = G.p.z - tg.z, D = Math.hypot(dx, dz) || 1;
+      const step = Math.max(0, Math.min(D - 1.2, (tg.speed || 0) * 0.6));
+      const px = tg.x + dx / D * step, pz = tg.z + dz / D * step;
+      if (!G.blocked(px, pz, 0.3)) pt = { x: px, z: pz };
+    }
     ArcCast.trap(G, { x: pt.x, z: pt.z, r: 1.3, life: 6, arm: 0.3, color: 0x9be070,
       trigger: z => {
         G.aoe(z.x, z.z, 1.7, 8, { elem: 'phys', card: 'jera', onHit: e => G.status(e, 'slow', 1.2, 0.6) });
@@ -791,7 +810,7 @@ Object.assign(ArcFx, {
   /* 丁火(持續光束):燭龍睜眼吐出 1.5 秒火光,左右掃過前方 6 格,同一隻怪每 0.25 秒 5 點 */
   gzDing(G, c) {
     gzFlow(G, c);
-    ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1.5, len: 6, w: 1, dmg: 5, cd: 0.25, elem: 'fire', card: 'ding', color: GZ_C.fire });
+    ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1.5, len: 6, w: 1, dmg: 5, cd: 0.25, elem: 'fire', card: 'ding', color: GZ_C.fire, track: true });
   },
   /* 午火(穿身):天馬穿過一排怪衝 4.5 格,沿路 16 點,身後留下 2 秒火路;移速 +40% 3 秒 */
   gzHorse(G, c) {
