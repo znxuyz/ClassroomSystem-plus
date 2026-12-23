@@ -259,6 +259,8 @@ Object.assign(ArcGame, {
       this.phase = 'explore';
       this.buildRoom();
       this.saveTower();
+      /* 事件「試煉之門」:關掉畫面後這間變成限時戰鬥 */
+      if (this._trialGo) { this._trialGo = false; this.startTrial(); }
       ArcUI.refresh();
     }, room.kind);
   },

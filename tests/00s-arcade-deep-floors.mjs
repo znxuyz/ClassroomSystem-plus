@@ -240,6 +240,100 @@ const res = await run(`(async () => {
     out.bless = { ms: +(G.stat('Move_Speed') - ms0).toFixed(3), cr: +(G.stat('Crit_Rate') - cr0).toFixed(3), rs: G.stat('Room_Shield') - rs0, gold: G.p.gold };
     ArcUI.openModal = realUI.open;
 
+    /* ===== 第三批(3.30.0):81~100 層 ===== */
+    await start(85);
+    out.theme85 = G.theme && G.theme.id;
+    out.events85 = G.eventPool().map(e => e.id).join(',');
+    G.clearArena(); G.phase = 'fight'; tank();
+    const seen3 = { page: 0, seek: false, inkHaz: false, lines: 0 };
+    const sl0 = G.strikeLines; G.strikeLines = function () { seen3.lines++; return sl0.apply(this, arguments); };
+    const mobs3 = [G.spawnAt({ x: -6, z: -6 }, 'bookmon', {}), G.spawnAt({ x: 6, z: -6 }, 'inkquill', { elite: true }), G.spawnAt({ x: 0, z: -8 }, 'prismling', {})];
+    for (let i = 0; i < 300; i++) {
+      step(1 / 15, '新怪3');
+      G.ebullets.forEach(b => { if (b.kind === 'page') { seen3.page++; if (b.seek > 0) seen3.seek = true; } });
+      if ((G.hazards || []).some(z => z.elem === 'dark')) seen3.inkHaz = true;
+      G.ebullets.forEach(b => G.removeMesh(b)); G.ebullets = [];
+      G.p.x = 0; G.p.z = 3; tank();
+    }
+    G.strikeLines = sl0;
+    out.seen3 = seen3;
+
+    /* 光影雙子:一次兩隻、影之子弱點相反;連線會打人;只打倒一隻 5 秒後復活,兩隻一起打倒就不會 */
+    G.clearArena(); G.phase = 'trial'; tank();   // 試煉中:會受傷、但打完不會接下一波
+    const tw = G.spawnAt({ x: -3, z: 0 }, 'twins', { elite: true });
+    const pair = G.enemies.filter(e => e.type === 'twins');
+    const sh2 = pair.find(e => e.shadow);
+    out.twins = { n: pair.length, shadowWeak: sh2 && sh2.weak.join(','), lightWeak: tw.weak.join(',') };
+    const hurtT = G.hurt; let th = 0; G.hurt = function () { th++; };
+    for (let i = 0; i < 120; i++) { step(1 / 30, '雙子連線'); const a = pair[0], b = pair[1]; G.p.x = (a.x + b.x) / 2; G.p.z = (a.z + b.z) / 2; }
+    G.hurt = hurtT;
+    out.twins.linkHits = th;
+    tw.hp = 0; G.kill(tw);
+    step(5.6, '雙子復活');
+    out.twins.revived = G.enemies.filter(e => e.type === 'twins').length;
+    G.enemies.filter(e => e.type === 'twins').forEach(e => { e.hp = 0; G.kill(e); });
+    step(6, '雙子一起倒');
+    out.twins.after = G.enemies.filter(e => e.type === 'twins').length;
+    G.phase = 'fight';
+
+    out.fights3 = {};
+    for (const f of [85, 90, 93, 95, 100]) {
+      await start(f);
+      G.clearArena(); G.phase = 'fight'; tank();
+      G.spawnBoss(G.floorKind(f));
+      const e = G.boss;
+      const r3 = { type: e.type, mini: !!e.mini, steps: 0, maxPhase: 1, hurts: 0, k: [] };
+      const hurt0 = G.hurt; let hurts = 0;
+      G.hurt = function () { hurts++; };
+      for (let i = 0; i < 36 * 15; i++) {
+        step(1 / 15, f + ' Boss');
+        if (e.def.phases === 2 && i === 15 * 15) e.hp = e.maxHp * 0.45;
+        if (e.def.phases === 3 && i === 10 * 15) e.hp = e.maxHp * 0.6;
+        if (e.def.phases === 3 && i === 22 * 15) e.hp = e.maxHp * 0.3;
+        if (!e.def.phases && i === 20 * 15) e.hp = e.maxHp * 0.45;
+        if (e.def.phases === 3 && i % 15 === 0) r3.k.push(e.phase + ':' + e.schoolK);
+        r3.maxPhase = Math.max(r3.maxPhase, e.phase);
+        G.enemies.filter(x => x !== e).forEach(x => { x.hp = 0; G.kill(x, true); });
+        G.p.x = Math.sin(i / 20) * 6; G.p.z = Math.cos(i / 20) * 5;
+        if (G.enemies.indexOf(e) < 0) break;
+      }
+      G.hurt = hurt0;
+      r3.steps = e.step; r3.hurts = hurts;
+      r3.aff = arcBossAffinity(f);
+      if (e.def.phases === 3) { r3.originR = G.originFx && +G.originFx.R.toFixed(1); r3.k = [...new Set(r3.k)].join(' '); }
+      else delete r3.k;
+      out.fights3[f] = r3;
+    }
+
+    /* 試煉之門:打倒兩隻精英 → 選金色以上的遺物;時間到 → 精英消失、沒有獎勵 */
+    await start(85);
+    G.clearArena(); G.phase = 'explore'; tank();
+    let offered = null;
+    const rc0 = ArcUI.relicChoice;
+    ArcUI.relicChoice = (o, done) => { offered = o; done(o[0] && o[0].id); };
+    G.startTrial();
+    const tf = G.trial.foes.slice();
+    out.trialPhase = G.phase;
+    step(1, '試煉');
+    tf.forEach(e => { e.hp = 0; G.kill(e); });
+    step(0.2, '試煉成功');
+    out.trialWin = { offered: offered ? offered.map(o => arcRelicTier(ARC_RELICS.find(d => d.id === o.id), o.lv)).join(',') : null, phase: G.phase, trial: !!G.trial };
+    G.startTrial(); offered = null;
+    const tf2 = G.trial.foes.slice();
+    step(31, '試煉時間到');
+    out.trialLose = { offered, phase: G.phase, foes: tf2.filter(e => G.enemies.includes(e)).length, trial: !!G.trial };
+    ArcUI.relicChoice = rc0;
+
+    /* 會說話的書、許願水晶 */
+    const bookEv = ArcEvents.find(x => x.id === 'book').prep(G);
+    const g0 = G.p.gold;
+    const msgs = bookEv.choices.map(c => { const g = G.p.gold; const m = c.go(G); return { m, dg: G.p.gold - g }; });
+    out.book = { n: bookEv.choices.length, right: msgs.filter(x => x.dg === 60).length, q: bookEv.text };
+    G.addRelic(ARC_RELICS.find(d => d.pool === 'gen' && !d.up && d.rarity === 1).id);
+    const before3 = G.relics.map(R => R.def.id);
+    const wishEv = ArcEvents.find(x => x.id === 'wish').prep(G);
+    out.wish = { n: wishEv.choices.length, msg: wishEv.choices[0].go(G), changed: JSON.stringify(G.relics.map(R => R.def.id)) !== JSON.stringify(before3) };
+
     /* 紅心商人、鐵匠鋪 */
     const real = window.__realShop;
     out.shopKinds = [];
@@ -254,15 +348,15 @@ const res = await run(`(async () => {
 
 const r = res || {};
 ok('執行沒有例外', !(r.err || []).length, (r.err || []).slice(0, 4).join(' | '));
-ok('區號:1~40 層照舊,41、51、61、71 層是新區,81 層起在新區之間循環', JSON.stringify(r.region) === JSON.stringify([0, 0, 1, 3, 4, 4, 5, 5, 6, 7, 5]), JSON.stringify(r.region));
+ok('區號:1~40 層照舊,41~100 層每十層一個新區', JSON.stringify(r.region) === JSON.stringify([0, 0, 1, 3, 4, 4, 5, 5, 6, 7, 9]), JSON.stringify(r.region));
 ok('每一層的 Boss 對', JSON.stringify(r.boss) === JSON.stringify(['knight', 'whale', 'knight', 'bellwarden', 'whale', 'clockmaster', 'whale', 'mechwarden', null, 'knight', 'treant', 'warden']), JSON.stringify(r.boss));
 ok('53、58 層的鯨王、63 層的大鐘匠是縮小版,43 層的騎士本來就是小 Boss', JSON.stringify(r.mini) === JSON.stringify([false, true, true, true, false]), JSON.stringify(r.mini));
 ok('30 層的怪種沒有新怪', r.pool30 === 'wisp,archer,brute,caster,bomber,frostbat,lavaslug', r.pool30);
 ok('30 層的事件只有原本 5 個', r.events30 === 'altar,sprite,spring,chest,wheel', r.events30);
 ok('30 層的商店都是一般商店', /^(normal,?)+$/.test(r.shop30 || 'normal'), r.shop30);
 ok('45 層的地區是沉沒水殿', r.theme45 === 'tide', r.theme45);
-ok('45 層的事件:原本 5 個 + 生命契約 + 小水獺(沒有沙漏)', r.events45 === 'altar,sprite,spring,chest,wheel,pact,otter', r.events45);
-ok('55 層的事件:有沙漏、沒有小水獺', r.events55 === 'altar,sprite,spring,chest,wheel,pact,hourglass', r.events55);
+ok('45 層的事件:原本 5 個 + 生命契約 + 小水獺 + 試煉之門(沒有沙漏)', r.events45 === 'altar,sprite,spring,chest,wheel,pact,otter,trial', r.events45);
+ok('55 層的事件:有沙漏、沒有小水獺', r.events55 === 'altar,sprite,spring,chest,wheel,pact,hourglass,trial', r.events55);
 const s = r.seen || {};
 ok('泡泡水母會吐泡泡', s.bubble > 0, JSON.stringify(s));
 ok('螺殼鐵蟹會縮殼', s.shell);
@@ -287,8 +381,8 @@ ok('這一層的事件效果(同伴、多一波、祝福)跟著存檔走', r.fmo
 ok('小水獺會丟貝殼打怪', r.otter > 0, String(r.otter));
 ok('45 層的商店有一般、紅心、鐵匠三種', r.shopKinds === 'forge,heart,normal', r.shopKinds);
 ok('65 層的地區是菇菇毒沼', r.theme65 === 'marsh', r.theme65);
-ok('65 層的事件:原本 5 個 + 生命契約 + 蘑菇野餐', r.events65 === 'altar,sprite,spring,chest,wheel,pact,picnic', r.events65);
-ok('75 層的事件:原本 5 個 + 生命契約 + 雷暴祭壇', r.events75 === 'altar,sprite,spring,chest,wheel,pact,storm', r.events75);
+ok('65 層的事件:原本 5 個 + 生命契約 + 蘑菇野餐', r.events65 === 'altar,sprite,spring,chest,wheel,pact,picnic,trial', r.events65);
+ok('75 層的事件:原本 5 個 + 生命契約 + 雷暴祭壇', r.events75 === 'altar,sprite,spring,chest,wheel,pact,storm,trial', r.events75);
 const s2 = r.seen2 || {};
 ok('孢子蟾蜍會跳、落地留毒', s2.jump && s2.poison, JSON.stringify(s2));
 ok('紫藤食人花會鑽地、冒出來吐荊棘', s2.under && s2.thorn > 0, JSON.stringify(s2));
@@ -311,6 +405,37 @@ ok('以物易物:交出的遺物不見了,換到一件新的', tr.offerN > 0 && 
 const bl = r.bless || {};
 ok('祝福攤:移速 +0.75、爆擊 +8%(只能買一次)、每間房護盾 +30,共花 220 金幣', bl.ms === 0.75 && bl.cr === 0.08 && bl.rs === 30 && bl.gold === 280, JSON.stringify(bl));
 ok('45 層的商店只有一般、紅心、鐵匠;65 層多了以物易物和祝福攤', r.shopKinds65 === 'bless,forge,heart,normal,trade', r.shopKinds65);
+ok('85 層的地區是星界書庫', r.theme85 === 'archive', r.theme85);
+ok('85 層的事件:原本 5 個 + 生命契約 + 試煉之門 + 會說話的書', r.events85 === 'altar,sprite,spring,chest,wheel,pact,trial,book', r.events85);
+const s3 = r.seen3 || {};
+ok('飛書怪會射轉彎追人的紙片', s3.page > 0 && s3.seek, JSON.stringify(s3));
+ok('墨水羽筆偶會留墨跡、畫「×」', s3.inkHaz && s3.lines > 0, JSON.stringify(s3));
+const tw = r.twins || {};
+ok('光影雙子一次兩隻,影之子弱點跟光之子相反', tw.n === 2 && tw.shadowWeak === 'holy' && tw.lightWeak === 'dark', JSON.stringify(tw));
+ok('光影雙子中間的光線會打人', tw.linkHits > 0, JSON.stringify(tw));
+ok('只打倒一隻,5 秒後會復活;兩隻一起打倒就不會', tw.revived === 2 && tw.after === 0, JSON.stringify(tw));
+const want3 = { 85: 'owlsage', 90: 'starwarden', 93: 'owlsage', 95: 'prismdragon', 100: 'chaostrue' };
+for (const f of [85, 90, 93, 95, 100]) {
+  const x = (r.fights3 || {})[f] || {};
+  ok(`${f} 層 Boss 是 ${want3[f]}${x.mini ? '(縮小版)' : ''},36 秒出了 6 招以上`, x.type === want3[f] && x.steps >= 6, JSON.stringify(x));
+  if (f === 90) ok('90 層守門者會進第二階段', x.maxPhase === 2, JSON.stringify(x));
+  ok(`${f} 層 Boss 的招打得到走來走去的主角`, x.hurts > 0, JSON.stringify(x));
+  ok(`${f} 層 Boss 有流派相性`, x.aff && x.aff.weak, JSON.stringify(x.aff));
+}
+const c100 = (r.fights3 || {})[100] || {};
+ok('第 100 層:三個階段都打得到', c100.maxPhase === 3, JSON.stringify(c100));
+ok('第 100 層:怕的流派每一階段換(盧恩在第二階段 +30%)', /1:1 /.test(c100.k + ' ') && /2:1\.3/.test(c100.k) && /3:1( |$)/.test(c100.k), c100.k);
+ok('第 100 層第三階段:光牆往內縮到半徑 8 附近', c100.originR >= 8 && c100.originR < 12, String(c100.originR));
+ok('93 層的星辰鴞賢者是縮小版', ((r.fights3 || {})[93] || {}).mini);
+ok('試煉之門:開始後是試煉中(門關著)', r.trialPhase === 'trial', r.trialPhase);
+const tw2 = r.trialWin || {};
+ok('試煉之門:兩隻精英都倒 → 選金色以上的遺物,回到探索', tw2.offered && tw2.offered.split(',').every(t => +t >= 3) && tw2.phase === 'explore' && !tw2.trial, JSON.stringify(tw2));
+const tl = r.trialLose || {};
+ok('試煉之門:30 秒到了精英消失、沒有獎勵,回到探索', !tl.offered && tl.phase === 'explore' && tl.foes === 0 && !tl.trial, JSON.stringify(tl));
+const bk = r.book || {};
+ok('會說話的書:三個答案,只有一個對,答對 +60 金幣', bk.n === 3 && bk.right === 1, JSON.stringify(bk));
+const ws = r.wish || {};
+ok('許願水晶:獻上遺物換一件新的,也可以只拿能量', ws.n >= 2 && ws.changed, JSON.stringify(ws));
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 3).join(' | '));
 
 process.exit(report('41 層以後的新內容', lines, []) ? 0 : 1);

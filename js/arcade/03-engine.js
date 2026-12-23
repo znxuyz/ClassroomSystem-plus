@@ -176,7 +176,10 @@ const ArcGame = {
     { floor: 0x463a2a, line: 0xb08a48, wall: 0x30281e, glow: 0xe0b050 },
     /* 3.29.0:菇菇毒沼、雷霆天階 */
     { floor: 0x3a2a44, line: 0x8a6ab0, wall: 0x261c2e, glow: 0xb8ff6a },
-    { floor: 0x4a4e58, line: 0xc8ccd8, wall: 0x30343e, glow: 0xffe14a }
+    { floor: 0x4a4e58, line: 0xc8ccd8, wall: 0x30343e, glow: 0xffe14a },
+    /* 3.30.0:星界書庫、起源聖殿 */
+    { floor: 0x1e2a48, line: 0xd8b860, wall: 0x141c30, glow: 0xffd27a },
+    { floor: 0x6a6878, line: 0xfff4d0, wall: 0x4a4858, glow: 0xfff4d0 }
   ],
 
   /* 第幾區(0 起算):每 10 層一區。1~40 層是前四區;41 層起照順序往下,
@@ -543,7 +546,8 @@ const ArcGame = {
 
   /* 場地清空(換層、重打) */
   clearArena() {
-    this.enemies.forEach(e => { this.removeMesh(e); this.removeMesh(e.tele); });
+    this.enemies.forEach(e => { this.removeMesh(e); this.removeMesh(e.tele); this.removeMesh(e.linkMesh); });
+    this.trial = null;
     [this.bullets, this.ebullets, this.zones, this.pickups, this.decoys, this.orbit].forEach(list => (list || []).forEach(o => this.removeMesh(o)));
     this.enemies = []; this.bullets = []; this.ebullets = []; this.zones = []; this.pickups = []; this.decoys = []; this.orbit = [];
     (this.hazards || []).forEach(h => this.removeMesh(h.mark)); this.hazards = [];
@@ -758,6 +762,18 @@ const ArcGame = {
     /* 出現前先在地上畫一圈預告,玩家才不會被憑空冒出來的怪撞到 */
     e.tele = this.ringMark(e.x, e.z, e.r * 1.6, elite ? 0xffd060 : 0xff5a6a, 0.8);
     this.enemies.push(e);
+    /* 光影雙子:一次出兩隻,第二隻是影之子(弱點抗性相反、黑紫色) */
+    if (type === 'twins' && !(o && (o.twinOf || o.noPair))) {
+      const a = this.rand() * Math.PI * 2;
+      const q = { x: e.x + Math.sin(a) * 2.5, z: e.z + Math.cos(a) * 2.5 };
+      if (this.blocked(q.x, q.z, e.r)) { q.x = e.x; q.z = e.z; }
+      const s2 = this.spawnAt(q, 'twins', Object.assign({}, o, { twinOf: e }));
+      e.twin = s2;
+    }
+    if (o && o.twinOf) {
+      e.twin = o.twinOf; e.shadow = true;   // 弱點抗性對調在 ArcCombat.initEnemy
+      e.mesh.traverse(c => { if (c.material && c.material.color && !c.material.userData.shared) { c.material = c.material.clone(); c.material.color.multiplyScalar(0.35).add(new THREE.Color(0x3a1a5a)); } });
+    }
     return e;
   },
 
@@ -1370,6 +1386,7 @@ const ArcGame = {
     this.emit('tick', dt);
     /* 探索:貼到開著的門就換房間 */
     if (this.phase === 'explore') this.checkDoors();
+    if (this.trial && this.updateTrial) this.updateTrial(dt);
     /* 這一波打完了 → 下一步 */
     if (this.phase === 'fight' && this.enemies.length === 0) {
       this.phase = 'gap';
@@ -1840,6 +1857,68 @@ const ArcGame = {
         }
         break;
       }
+      case 'page': {
+        /* 飛書怪(81 層起):在主角周圍 5~8 格飛;每 2.4 秒射 3 張紙片(精英 5 張),紙片 1.5 秒內每秒最多轉 1.2 弧度追主角 */
+        if (d > 8) go(dx / d, dz / d, 1);
+        else if (d < 5) go(-dx / d, -dz / d, 0.8);
+        else go(-dz / d, dx / d, 0.7 * (e.strafe || (e.strafe = this.rand() < 0.5 ? 1 : -1)));
+        e.face = Math.atan2(dx, dz);
+        if (e.cd <= 0 && !blind && d < 12) {
+          const b = def.bullet, a0 = Math.atan2(dx, dz), n = b.n + (e.elite ? 2 : 0);
+          for (let i = 0; i < n; i++) this.enemyShot(e.x, e.z, a0 + (i - (n - 1) / 2) * b.spread, b.speed, b.dmg * this.scale(this.floor).dmg * this.weak(e), b.color,
+            { kind: 'page', seek: 1.5, seekTurn: 1.2, reach: 14 });
+          e.cd = def.fire * (0.85 + this.rand() * 0.3);
+        }
+        break;
+      }
+      case 'ink': {
+        /* 墨水羽筆偶(精英限定):追著主角走,腳下一路滴墨(0.8 秒後變成傷人的墨跡、停 3 秒);
+           每 5 秒在主角腳下畫一個「×」(兩條長 6、半寬 0.4),0.9 秒後一起亮 */
+        if (d > 2.5) go(dx / d, dz / d, 1); else go(-dz / d, dx / d, 0.6);
+        if ((e.inkT = (e.inkT || 0) - dt) <= 0) {
+          e.inkT = this.low ? 0.5 : 0.35;
+          const x = e.x, z = e.z, S = this.scale(this.floor).dmg * this.weak(e);
+          const m = this.ringMark(x, z, 0.5, 0x3a2a6a, 0.8);
+          this.later.push({ t: 0.8, fn: () => { this.removeMesh(m); this.hazard(x, z, 0.5, 3, 5 * S, 0x2a1a4a, 'dark'); } });
+        }
+        if (e.cd <= 0 && !blind && d < 12 && this.strikeLines) {
+          const L = 6, x = tg.x, z = tg.z, a = this.rand() * Math.PI / 2;
+          this.strikeLines([a, a + Math.PI / 2].map(an => ({ x: x - Math.sin(an) * L / 2, z: z - Math.cos(an) * L / 2, a: an, len: L })),
+            { warn: 0.9, half: 0.4, dmg: e.dmg * this.weak(e), color: 0x3a2a8a });
+          e.cd = 5;
+        }
+        break;
+      }
+      case 'prism': {
+        /* 稜鏡精靈(91 層起):保持 5~7 格;每 3 秒朝主角畫預告 0.7 秒,光束長 4 後分成 3 道(各 2.5) */
+        if (d > 7) go(dx / d, dz / d, 1);
+        else if (d < 5) go(-dx / d, -dz / d, 0.8);
+        else go(-dz / d, dx / d, 0.5 * (e.strafe || (e.strafe = this.rand() < 0.5 ? 1 : -1)));
+        e.face = Math.atan2(dx, dz);
+        if (e.cd <= 0 && !blind && d < 11 && this.strikeLines) {
+          const a = Math.atan2(dx, dz), sx = e.x + Math.sin(a) * 4, sz = e.z + Math.cos(a) * 4;
+          this.strikeLines([{ x: e.x, z: e.z, a, len: 4 }].concat([-0.45, 0, 0.45].map(o2 => ({ x: sx, z: sz, a: a + o2, len: 2.5 }))),
+            { warn: 0.7, half: 0.3, dmg: e.dmg * this.weak(e), bolt: true, color: 0xfff4d0 });
+          e.cd = 3 * (0.85 + this.rand() * 0.3);
+        }
+        break;
+      }
+      case 'twin': {
+        /* 光影雙子(精英限定):兩隻從兩邊繞著主角轉(一隻順時針、一隻逆時針),中間連一條光線,碰到 8 點(0.5 秒一次) */
+        const dir = e.shadow ? -1 : 1;
+        if (d > 5) go(dx / d, dz / d, 1); else if (d < 3) go(-dx / d, -dz / d, 0.8); else go(-dz / d * dir, dx / d * dir, 0.9);
+        e.face = Math.atan2(dx, dz);
+        const m = e.twin;
+        if (!e.shadow && m && this.enemies.includes(m) && e.spawn <= 0 && m.spawn <= 0) {
+          const L = Math.hypot(m.x - e.x, m.z - e.z), a = Math.atan2(m.x - e.x, m.z - e.z);
+          if (!e.linkMesh) { e.linkMesh = this.beamMesh(e.x, e.z, a, 1, 0.22); e.linkMesh.material.color.setHex(0xfff0c0); e.linkMesh.scale.y = 0.4; }
+          e.linkMesh.position.set(e.x, 0.6, e.z); e.linkMesh.rotation.y = a; e.linkMesh.scale.z = Math.max(0.1, L);
+          const px = this.p.x - e.x, pz = this.p.z - e.z, al = px * Math.sin(a) + pz * Math.cos(a);
+          if (al > 0 && al < L && Math.abs(px * Math.cos(a) - pz * Math.sin(a)) < 0.25 + this.p.r && this.foeHit)
+            this.foeHit(e.linkHit = e.linkHit || { every: 0.5 }, 8 * this.scale(this.floor).dmg * this.weak(e), e);
+        } else if (e.linkMesh) { this.removeMesh(e.linkMesh); e.linkMesh = null; }
+        break;
+      }
       case 'dive': {
         /* 疾風隼(精英限定):畫一條橫越房間的預告線 0.9 秒,沿線俯衝(判定 = 預告線),路上留 1.5 秒風刃;衝 2 次後落地休息 2 秒(受傷 +30%) */
         if (e.rest > 0) { e.rest -= dt; break; }
@@ -1896,17 +1975,18 @@ const ArcGame = {
     const p = this.targetOf(e);
     const dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz) || 1;
     const aTo = Math.atan2(dx, dz);
-    const sp = e.speed * this.slowK(e) * (e.phase === 2 ? 1.35 : 1);
+    const sp = e.speed * this.slowK(e) * (e.phase >= 2 ? 1.35 : 1);
     const blind = e.st.blind && e.st.blind.t > 0;
     const dmgK = this.weak(e);
-    e.cd -= dt * (e.phase === 2 ? 1.4 : 1);
-    /* 兩階段:血量掉到一半時變身 */
-    if (e.def.phases === 2 && e.phase === 1 && e.hp < e.maxHp * 0.5) {
-      e.phase = 2;
+    e.cd -= dt * (e.phase >= 2 ? 1.4 : 1);
+    /* 多階段:兩階段的血量掉到一半變身;三階段(第 100 層)每掉 1/3 換一階 */
+    const PH = e.def.phases || 1;
+    if (PH > 1 && e.phase < PH && e.hp < e.maxHp * (1 - e.phase / PH)) {
+      e.phase++;
       e.cd = 1.5;
       this.bulletTime(1.2);
       this.clearEnemyBullets(0, 0, 99);
-      ArcUI.banner(e.def.name, '第二階段 · 狂怒');
+      ArcUI.banner(e.def.name, e.phase === 3 ? '第三階段 · 起源之光' : '第二階段 · 狂怒');
       ArcUI.bossBar(e);
       e.mesh.userData.enrage = true;
       this.puff(e.x, e.z, 0xff40a0, 6);
@@ -1922,14 +2002,16 @@ const ArcGame = {
     e.face = aTo;
     if (e.cd > 0 || blind) return;
     const S = this.scale(this.floor).dmg;
-    const shotKind = { knight: 'blade', treant: 'thorn', warden: 'chaos', clockmaster: 'gear', mechwarden: 'gear', whale: 'bubble', bellwarden: 'orb', mushqueen: 'bubble', sporewarden: 'thorn', skywarden: 'blade' }[e.type] || 'orb';
+    const shotKind = { knight: 'blade', treant: 'thorn', warden: 'chaos', clockmaster: 'gear', mechwarden: 'gear', whale: 'bubble', bellwarden: 'orb', mushqueen: 'bubble', sporewarden: 'thorn', skywarden: 'blade',
+      owlsage: 'page', starwarden: 'orb', prismdragon: 'shard', chaostrue: 'chaos' }[e.type] || 'orb';
     /* 判定半徑跟著子彈本體的大小(光暈不算):彎刃、混沌環比小怪的子彈大,用 0.22 會「看起來打到了卻沒事」 */
     const shotR = { blade: 0.3, thorn: 0.2, chaos: 0.3, gear: 0.24, bubble: 0.42 }[shotKind] || 0.22;
     const shot = (a, speed, dmg, color, extra) => this.enemyShot(e.x, e.z, a, speed, dmg * S * dmgK, color,
       Object.assign({ kind: shotKind, boss: true, r: shotR }, extra));
     const ring = (n, speed, dmg, color, off) => { for (let i = 0; i < n; i++) shot((off || 0) + i / n * Math.PI * 2, speed, dmg, color); };
     /* 41 層以後的 Boss(3.28.0):招式在 03f-deep-foes.js。縮小版(上一區的大 Boss 當小 Boss)冷卻慢 30% */
-    if (this.DEEP_BOSS && this.DEEP_BOSS[e.type]) {
+    /* 混沌守門者·真身第一階段:混沌守門者原本的三招,冷卻快 20%(在下面 warden 那一段) */
+    if (this.DEEP_BOSS && this.DEEP_BOSS[e.type] && !(e.type === 'chaostrue' && e.phase === 1)) {
       this.DEEP_BOSS[e.type].call(this, e, { aTo, S, dmgK, shot, ring, n: e.step++ });
       if (e.mini) e.cd *= 1.3;
       return;
@@ -1989,8 +2071,9 @@ const ArcGame = {
         }
         e.cd = 2.2;
       }
-    } else if (type === 'warden') {
-      const P2 = e.phase === 2;
+    } else if (type === 'warden' || type === 'chaostrue') {
+      const P2 = e.phase === 2 && type === 'warden';
+      if (type === 'chaostrue') this.later.push({ t: 0, fn: () => { e.cd *= 0.8; } });
       if (k === 0) {
         let a = 0;
         e.act = { t: P2 ? 3.5 : 2.8, run: dt2 => {
@@ -2175,6 +2258,24 @@ const ArcGame = {
     this.removeMesh(e.tele); this.removeMesh(e.lineMark); this.removeMesh(e.fuseMark); this.removeMesh(e.shellMark);
     if (e.plant) this.removeMesh(e.plant.mark);
     if (e.blinkTo) this.removeMesh(e.blinkTo.mark);
+    if (e.linkMesh) { this.removeMesh(e.linkMesh); e.linkMesh = null; }
+    /* 光影雙子:另一隻還活著,5 秒內沒打倒它,這一隻就用一半生命復活 */
+    if (e.def.ai === 'twin' && e.twin && this.enemies.includes(e.twin) && !e.boss && this.phase !== 'dead') {
+      const mate = e.twin, x = e.x, z = e.z, shadow = e.shadow, elite = e.elite;
+      if (mate.linkMesh) { this.removeMesh(mate.linkMesh); mate.linkMesh = null; }
+      const mark = this.ringMark(x, z, 0.9, shadow ? 0x9a5ad0 : 0xfff0c0, 5);
+      mate.lone = this.time;
+      this.later.push({ t: 5, fn: () => {
+        this.removeMesh(mark);
+        if (!this.enemies.includes(mate) || this.phase === 'dead') return;
+        const n = this.spawnAt({ x, z }, 'twins', { elite, twinOf: shadow ? mate : null, noPair: true, delay: 0.3 });
+        if (!shadow) { n.twin = mate; mate.twin = n; }
+        else mate.twin = n;
+        n.hp = n.maxHp * 0.5;
+        mate.lone = 0;
+        ArcUI.toast('光影雙子復活了!要兩隻一起打倒');
+      } });
+    }
     if (typeof ArcVfx !== 'undefined' && ArcVfx.P) ArcVfx.death(e); else this.puff(e.x, e.z, e.def.color, e.r * 2.4);
     /* 冥王星死光:2 秒內死掉會屍爆 */
     if (e._pluto && this.time - e._pluto < 2) {
@@ -2529,6 +2630,10 @@ const ArcGame = {
       if (!K.cork) K.cork = new T.MeshStandardMaterial({ color: 0xc8a070, roughness: 0.9, flatShading: true });
       const c = part(S.cyl, K.cork, 0.12, 0.2, 0.12);
       c.rotation.x = Math.PI / 2;
+    } else if (kind === 'page') {
+      glow.scale.setScalar(0.6); glow.material.opacity = 0.5;
+      if (!K.pageM) K.pageM = new T.MeshBasicMaterial({ color: 0xfff4d8, side: T.DoubleSide });
+      g.userData.spin = part(S.box, K.pageM, 0.32, 0.02, 0.24);
     } else if (kind === 'gear') {
       glow.scale.setScalar(0.75);
       if (!K.gearM) K.gearM = new T.MeshStandardMaterial({ color: 0xe0b050, roughness: 0.4, metalness: 0.7, flatShading: true });
@@ -2625,6 +2730,12 @@ const ArcGame = {
     for (let i = this.ebullets.length - 1; i >= 0; i--) {
       const b = this.ebullets[i];
       b.life -= edt;
+      /* 慢慢轉向主角的子彈(飛書怪的紙片):seek 秒內每秒最多轉 seekTurn 弧度 */
+      if (b.seek > 0) {
+        b.seek -= edt;
+        const sp2 = Math.hypot(b.vx, b.vz), a2 = this.turnTo(Math.atan2(b.vx, b.vz), Math.atan2(p.x - b.x, p.z - b.z), edt * (b.seekTurn || 1.2));
+        b.vx = Math.sin(a2) * sp2; b.vz = Math.cos(a2) * sp2;
+      }
       b.x += b.vx * edt; b.z += b.vz * edt;
       let dead = b.life <= 0 || this.blocked(b.x, b.z, 0.05);
       /* 會反彈的子彈(萬機守門者的齒輪飛盤):碰到牆或柱子彈回來,次數用完才消失 */
@@ -3452,9 +3563,9 @@ const ArcGame = {
       e._mt = t;
       if (!frozen) e.mixer.update(dt * this.slowK(e));
     }
-    const bob = frozen || e.mixer ? 0 : (['wisp', 'frostbat', 'jelly', 'thundercloud', 'galefalcon'].includes(e.type) ? Math.sin(t * 5) * 0.12 + 0.1 : Math.abs(Math.sin(t * 7)) * 0.06);
+    const bob = frozen || e.mixer ? 0 : (['wisp', 'frostbat', 'jelly', 'thundercloud', 'galefalcon', 'bookmon', 'prismling'].includes(e.type) ? Math.sin(t * 5) * 0.12 + 0.1 : Math.abs(Math.sin(t * 7)) * 0.06);
     body.position.y = bob + (e.type === 'warden' && !e.mixer ? Math.sin(t * 1.5) * 0.2 : 0) + (e.hop || 0)
-      + (e.type === 'thundercloud' || e.type === 'galefalcon' ? 0.6 : 0);
+      + (e.type === 'thundercloud' || e.type === 'galefalcon' ? 0.6 : e.type === 'bookmon' || e.type === 'prismling' ? 0.45 : 0);
     if (e.type === 'bomber' && e.fuse != null) body.scale.setScalar((e.elite ? 1.3 : 1) * (1 + Math.sin(t * 40) * 0.12));
     if (e.windup || e.winding) body.rotation.z = Math.sin(t * 40) * 0.08; else body.rotation.z = 0;
     body.children.forEach(m => {

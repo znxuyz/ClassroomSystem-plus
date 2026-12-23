@@ -22,7 +22,9 @@ Object.assign(ArcLobby, {
                   jelly: '🪼', hermit: '🦀', windup: '🪖', gearspider: '🕷️',
                   whale: '🐋', bellwarden: '🔔', clockmaster: '🕰️', mechwarden: '⚙️',
                   sporetoad: '🐸', chomper: '🌺', thundercloud: '🌩️', galefalcon: '🦅',
-                  mushqueen: '👑', sporewarden: '🗿', drumbeast: '🥁', skywarden: '🪽' },
+                  mushqueen: '👑', sporewarden: '🗿', drumbeast: '🥁', skywarden: '🪽',
+                  bookmon: '📕', inkquill: '🪶', prismling: '💠', twins: '👯',
+                  owlsage: '🦉', starwarden: '🌌', prismdragon: '🐉', chaostrue: '👁️' },
   DEX_MON_AI: {
     chase: '飄過來貼身撞你',
     shoot: '站遠遠的射箭',
@@ -39,7 +41,11 @@ Object.assign(ArcLobby, {
     hop: '跳到你身邊,落地震一下,留下一灘毒',
     burrow: '精英限定。鑽進地底,紅圈冒出來咬人,再吐荊棘',
     storm: '離你遠遠的,在你腳下叫落雷',
-    dive: '精英限定。畫一條線俯衝,路上留下風刃;連衝兩次會停下來喘氣,這時特別好打'
+    dive: '精英限定。畫一條線俯衝,路上留下風刃;連衝兩次會停下來喘氣,這時特別好打',
+    page: '飛來飛去,射出會慢慢轉彎追你的紙片',
+    ink: '精英限定。走過的路留下墨跡;在你腳下畫一個「×」,過一下就亮',
+    prism: '射一道短光束,光束中途分成三道',
+    twin: '精英限定,一次兩隻,中間連著一條光線。打倒一隻後 5 秒內要打倒另一隻,不然會復活'
   },
   DEX_BOSS: {
     knight: { when: '第 3、8、13、18… 層的 Boss', how: '先畫一條紅線再衝過來;放一圈劍氣;連續扇形斬擊' },
@@ -52,7 +58,11 @@ Object.assign(ArcLobby, {
     mushqueen: { when: '第 65 層的大 Boss;第 73、78 層的小 Boss', how: '孢子雲圍住你,從缺口走出去;彈跳孢子球;叫毒菇蛙;低血會下孢子雨' },
     sporewarden: { when: '第 70 層的守門者', how: '兩個階段。半邊房間冒毒霧;菌絲線竄出;第二階段全場毒霧,只有一個會移動的圓是安全的' },
     drumbeast: { when: '第 75 層的大 Boss;第 83、88 層的小 Boss', how: '一圈圈雷環往外擴,從缺口穿過;腳下一路落雷,一直走就好;低血插導雷針連成雷線' },
-    skywarden: { when: '第 80 層的守門者', how: '兩個階段。天柱落下;一圈石羽;第二階段十字天柱、全場落雷、直線衝撞' }
+    skywarden: { when: '第 80 層的守門者', how: '兩個階段。天柱落下;一圈石羽;第二階段十字天柱、全場落雷、直線衝撞' },
+    owlsage: { when: '第 85 層的大 Boss;第 93、98 層的小 Boss', how: '星座連線,站在星星圍起來的圈裡面就安全;兩臂螺旋紙片;角落開黑洞把你吸過去' },
+    starwarden: { when: '第 90 層的守門者', how: '兩個階段。流星雨;慢慢轉的星環雷射;第二階段房間分四格輪流亮,流星追著你落' },
+    prismdragon: { when: '第 95 層的大 Boss', how: '稜鏡吐息會分成五道;全場水晶雨;六片水晶繞著龍轉,轉完往外飛' },
+    chaostrue: { when: '第 100 層,最後一戰', how: '三個階段,每一階段怕的流派不同(占星 → 盧恩 → 塔羅)。第二階段借用五位守門者的招,身上先亮那一位的顏色;第三階段光牆從外面往內縮' }
   },
 
   openCodex(k) {

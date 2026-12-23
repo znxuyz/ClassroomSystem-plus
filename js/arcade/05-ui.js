@@ -910,6 +910,8 @@ const ArcUI = {
 
   event(ev, go) {
     const G = ArcGame;
+    /* 有的事件每次打開內容不一樣(會說話的書的題目、許願水晶列出手上的遺物) */
+    if (ev && ev.prep) ev = ev.prep(G);
     this._ev = ev;
     this._evGo = () => { this.closeModal(); go(); };
     this.openModal('event', `

@@ -198,11 +198,22 @@ const ARC_ENEMIES = {
   thundercloud: { name: '雷雲寶寶', hp: 26, dmg: 10, speed: 2.0, r: 0.5, ai: 'storm', shape: 'thundercloud', color: 0xd8dce4, gold: 1, band: 7,
              weak: ['wind', 'ice'], resist: ['thunder'] },
   galefalcon: { name: '疾風隼', hp: 50, dmg: 15, speed: 2.6, r: 0.55, ai: 'dive', shape: 'galefalcon', color: 0x7a90b0, gold: 2, band: 7, eliteOnly: true,
-             weak: ['ice', 'thunder'], resist: ['wind'] }
+             weak: ['ice', 'thunder'], resist: ['wind'] },
+  /* 81 層以後(3.30.0) */
+  bookmon: { name: '飛書怪', hp: 24, dmg: 7, speed: 2.8, r: 0.45, ai: 'page', shape: 'bookmon', color: 0x6a3a8a, gold: 1, band: 8,
+             fire: 2.4, bullet: { speed: 4.5, dmg: 6, n: 3, spread: 0.5, kind: 'page', color: 0xfff4d8 }, weak: ['fire'], resist: ['dark'] },
+  inkquill: { name: '墨水羽筆偶', hp: 60, dmg: 12, speed: 1.8, r: 0.55, ai: 'ink', shape: 'inkquill', color: 0x2a2a4a, gold: 2, band: 8, eliteOnly: true,
+             weak: ['water'], resist: ['dark'] },
+  prismling: { name: '稜鏡精靈', hp: 30, dmg: 10, speed: 1.8, r: 0.45, ai: 'prism', shape: 'prismling', color: 0xe8f4ff, gold: 1, band: 9,
+             weak: ['dark'], resist: ['holy'] },
+  /* 光影雙子:一次出兩隻(第二隻是影之子,黑紫色、弱點抗性相反),中間連一條光線;打倒一隻後 5 秒內沒打倒另一隻,倒下的那隻會用一半生命復活 */
+  twins: { name: '光影雙子', hp: 45, dmg: 11, speed: 2.4, r: 0.45, ai: 'twin', shape: 'twins', color: 0xfff0c0, gold: 2, band: 9, eliteOnly: true,
+             weak: ['dark'], resist: ['holy'] }
 };
 /* 第幾層開始出現 */
 const ARC_ENEMY_FROM = { wisp: 1, archer: 1, bomber: 2, brute: 3, caster: 4, frostbat: 11, lavaslug: 21, shade: 31,
-                         jelly: 41, hermit: 41, windup: 51, gearspider: 51, sporetoad: 61, chomper: 61, thundercloud: 71, galefalcon: 71 };
+                         jelly: 41, hermit: 41, windup: 51, gearspider: 51, sporetoad: 61, chomper: 61, thundercloud: 71, galefalcon: 71,
+                         bookmon: 81, inkquill: 81, prismling: 91, twins: 91 };
 
 const ARC_BOSSES = {
   /* 個位數 3、8 */
@@ -220,14 +231,22 @@ const ARC_BOSSES = {
   mushqueen:   { name: '菌菇女王',   hp: 780,  dmg: 15, speed: 1.1, r: 1.3, shape: 'mushqueen',   color: 0xd84a4a, gold: 30, weak: ['fire'], resist: ['poison', 'water'] },
   sporewarden: { name: '孢林守門者', hp: 1150, dmg: 18, speed: 1.4, r: 1.5, shape: 'sporewarden', color: 0x8a6aa8, gold: 50, phases: 2, gate: true },
   drumbeast:   { name: '雷鼓獸',     hp: 820,  dmg: 17, speed: 1.6, r: 1.4, shape: 'drumbeast',   color: 0xf0f0f4, gold: 30, weak: ['ice'], resist: ['thunder', 'wind'] },
-  skywarden:   { name: '天穹守門者', hp: 1150, dmg: 19, speed: 1.6, r: 1.5, shape: 'skywarden',   color: 0xe8e4d8, gold: 50, phases: 2, gate: true }
+  skywarden:   { name: '天穹守門者', hp: 1150, dmg: 19, speed: 1.6, r: 1.5, shape: 'skywarden',   color: 0xe8e4d8, gold: 50, phases: 2, gate: true },
+  owlsage:     { name: '星辰鴞賢者', hp: 800,  dmg: 16, speed: 1.4, r: 1.2, shape: 'owlsage',     color: 0x3a3a7a, gold: 30, weak: ['dark'], resist: ['holy'] },
+  starwarden:  { name: '星門守門者', hp: 1200, dmg: 19, speed: 1.5, r: 1.5, shape: 'starwarden',  color: 0x2a3a6a, gold: 50, phases: 2, gate: true },
+  prismdragon: { name: '曙光稜龍',   hp: 840,  dmg: 18, speed: 1.5, r: 1.4, shape: 'prismdragon', color: 0xf4f0ff, gold: 30, weak: ['dark'], resist: ['holy', 'ice'] },
+  /* 第 100 層:三階段(每 1/3 生命換一階),每階段怕的流派輪流換 占星 → 盧恩 → 塔羅 */
+  chaostrue:   { name: '混沌守門者·真身', hp: 1500, dmg: 20, speed: 1.8, r: 1.6, shape: 'chaostrue', color: 0x8a2acd, gold: 80, phases: 3, gate: true,
+                 schoolCycle: ['astro', 'rune', 'tarot'] }
 };
 /* 每一區(第幾區 = floor(層 − 1) / 10,0 起算)的 Boss。沒列的區照 1~40 層:騎士、樹妖、混沌守門者 */
 const ARC_BAND_BOSS = {
   4: { mini: 'knight', boss: 'whale', gate: 'bellwarden' },
   5: { mini: 'whale', boss: 'clockmaster', gate: 'mechwarden' },
   6: { mini: 'clockmaster', boss: 'mushqueen', gate: 'sporewarden' },
-  7: { mini: 'mushqueen', boss: 'drumbeast', gate: 'skywarden' }
+  7: { mini: 'mushqueen', boss: 'drumbeast', gate: 'skywarden' },
+  8: { mini: 'drumbeast', boss: 'owlsage', gate: 'starwarden' },
+  9: { mini: 'owlsage', boss: 'prismdragon', gate: 'chaostrue' }
 };
 
 /* ---------- 遺物 ----------

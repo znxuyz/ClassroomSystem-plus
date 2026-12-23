@@ -19,7 +19,8 @@
 | J. 地城場景 | 7 | 迷宮岔路的商店、營火、事件橫幅(3.8.0 加的) |
 | K. 41~60 層 | 39 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 5(3.28.0 加的) |
 | K2. 61~80 層 | 38 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 4(3.29.0 加的) |
-| **合計** | **566** | |
+| K3. 81~100 層 | 37 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 3(3.30.0 加的) |
+| **合計** | **603** | |
 
 > 易經只有 9 張插畫:牌庫 22 張裡同一張卦會重複出現(組合要「乾 ×2 + 坤」這種),重複的牌共用同一張圖。
 
@@ -3696,6 +3697,260 @@ a wooden barter stall in a dungeon room with a big brass balance scale on the co
 
 ```
 a gentle blessing stall with white and blue cloth in a dungeon room, a kind old tortoise in a soft blue robe behind small glowing potion bowls of different colors, floating sparkles, cinematic storybook illustration, soft painterly fantasy style for children, inviting and safe, no text, no letters --niji 8 --ar 16:9
+```
+
+---
+
+## K3. 81~100 層(星界書庫、起源聖殿)
+
+3.30.0 做進遊戲的 81~100 層內容(試煉之門 41 層起每一區都有)(規劃在 `docs/遊戲設計/秘儀地城-41到100層規劃.md`)。寫法跟上面同一段完全一樣,圖沒交之前遊戲用程式畫的或 emoji。
+
+### G. 地板材質
+
+**`floor-9.png`** 81–90 層(星界書庫)
+
+```
+ancient library floor of deep navy blue wooden parquet with thin gold inlaid constellation lines and stars, seamless tileable texture, straight top-down view, flat even lighting, no shadows, no objects, no perspective, game floor texture --v 6 --tile --ar 1:1
+```
+
+**`floor-10.png`** 91–100 層(起源聖殿)
+
+```
+sacred crystal temple floor of pearl white marble tiles with thin soft rainbow light lines in the grout, seamless tileable texture, straight top-down view, flat even lighting, no shadows, no objects, no perspective, game floor texture --v 6 --tile --ar 1:1
+```
+
+### C. 怪物與 Boss(3D 建模用圖,正面/側面/背面)
+
+守門者背後都有一座拱門框架(跟混沌守門者一樣)。括號裡是 `docs/3D模型/3D建模通用提示詞.md` 用哪一段。
+
+#### 飛書怪(`bookmon`,小怪、星界書庫)— 五、沒有四肢
+
+**`bookmon-front.png`**(正面)
+
+```
+一本Q版的飛書怪,一本打開的厚書,封面是深藍色皮革帶金色角飾,書頁是米黃色。書翻開的地方像一張嘴,上下各有一排白色的方形小牙(書頁形狀,不要尖牙)。封面上方有一對圓圓的大眼睛。書的兩側伸出兩片像翅膀的書頁(扁平的紙張形狀)。沒有手腳。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`bookmon-side.png`**(側面)
+
+```
+一本Q版的飛書怪,一本打開的厚書,封面是深藍色皮革帶金色角飾,書頁是米黃色。書翻開的地方像一張嘴,上下各有一排白色的方形小牙(書頁形狀,不要尖牙)。封面上方有一對圓圓的大眼睛。書的兩側伸出兩片像翅膀的書頁(扁平的紙張形狀)。沒有手腳。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`bookmon-back.png`**(背面)
+
+```
+一本Q版的飛書怪,一本打開的厚書,封面是深藍色皮革帶金色角飾,書頁是米黃色。書翻開的地方像一張嘴,上下各有一排白色的方形小牙(書頁形狀,不要尖牙)。封面上方有一對圓圓的大眼睛。書的兩側伸出兩片像翅膀的書頁(扁平的紙張形狀)。沒有手腳。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 墨水羽筆偶(`inkquill`,精英、星界書庫)— 一、人形
+
+**`inkquill-front.png`**(正面)
+
+```
+一個Q版的墨水瓶魔偶,身體是一個圓胖的深藍色玻璃墨水瓶(畫成不透明的深藍色),瓶口的軟木塞上插著一支大大的白色羽毛筆,羽毛尾端是金色。瓶身上有一張可愛的臉:一對白色圓眼睛和一張小嘴。兩條細細的黑色墨水手臂(實心),兩隻短短的金色小腳。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`inkquill-side.png`**(側面)
+
+```
+一個Q版的墨水瓶魔偶,身體是一個圓胖的深藍色玻璃墨水瓶(畫成不透明的深藍色),瓶口的軟木塞上插著一支大大的白色羽毛筆,羽毛尾端是金色。瓶身上有一張可愛的臉:一對白色圓眼睛和一張小嘴。兩條細細的黑色墨水手臂(實心),兩隻短短的金色小腳。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`inkquill-back.png`**(背面)
+
+```
+一個Q版的墨水瓶魔偶,身體是一個圓胖的深藍色玻璃墨水瓶(畫成不透明的深藍色),瓶口的軟木塞上插著一支大大的白色羽毛筆,羽毛尾端是金色。瓶身上有一張可愛的臉:一對白色圓眼睛和一張小嘴。兩條細細的黑色墨水手臂(實心),兩隻短短的金色小腳。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 星辰鴞賢者(`owlsage`,大 Boss、星界書庫)— 三、有翅膀
+
+**`owlsage-front.png`**(正面)
+
+```
+一隻Q版的貓頭鷹賢者,圓滾滾的身體是深靛藍色的羽毛,肚子是米白色帶細細的花紋。披著一件深藍色的長袍,袍子上用金線繡著星星和星座連線的圖案(扁平的刺繡)。頭上一對豎起的耳羽,臉是一圈淺灰色的圓盤,一對大大的金色眼睛,戴著一副圓圓的小眼鏡。一本厚厚的大書和一根捲軸背在背上。翅膀收在身體兩側,站姿。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`owlsage-side.png`**(側面)
+
+```
+一隻Q版的貓頭鷹賢者,圓滾滾的身體是深靛藍色的羽毛,肚子是米白色帶細細的花紋。披著一件深藍色的長袍,袍子上用金線繡著星星和星座連線的圖案(扁平的刺繡)。頭上一對豎起的耳羽,臉是一圈淺灰色的圓盤,一對大大的金色眼睛,戴著一副圓圓的小眼鏡。一本厚厚的大書和一根捲軸背在背上。翅膀收在身體兩側,站姿。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`owlsage-back.png`**(背面)
+
+```
+一隻Q版的貓頭鷹賢者,圓滾滾的身體是深靛藍色的羽毛,肚子是米白色帶細細的花紋。披著一件深藍色的長袍,袍子上用金線繡著星星和星座連線的圖案(扁平的刺繡)。頭上一對豎起的耳羽,臉是一圈淺灰色的圓盤,一對大大的金色眼睛,戴著一副圓圓的小眼鏡。一本厚厚的大書和一根捲軸背在背上。翅膀收在身體兩側,站姿。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 星門守門者(`starwarden`,守門者(90 層)、星界書庫)— 一、人形
+
+**`starwarden-front.png`**(正面)
+
+```
+一尊巨大的天球儀守門者,身體是一顆深藍色的大石球,上面刻著扁平的金色星座線。石球外面套著兩圈交叉的金色圓環,圓環緊貼著石球表面。石球下方是兩條粗短的石腿,兩側各一條石臂,雙手是巨大的石拳。球的正面有兩個圓形的金色窗洞當眼睛。背後有一圈半圓形的石造拱門框架,框上嵌著一圈小小的金色星星,像一扇門。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`starwarden-side.png`**(側面)
+
+```
+一尊巨大的天球儀守門者,身體是一顆深藍色的大石球,上面刻著扁平的金色星座線。石球外面套著兩圈交叉的金色圓環,圓環緊貼著石球表面。石球下方是兩條粗短的石腿,兩側各一條石臂,雙手是巨大的石拳。球的正面有兩個圓形的金色窗洞當眼睛。背後有一圈半圓形的石造拱門框架,框上嵌著一圈小小的金色星星,像一扇門。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`starwarden-back.png`**(背面)
+
+```
+一尊巨大的天球儀守門者,身體是一顆深藍色的大石球,上面刻著扁平的金色星座線。石球外面套著兩圈交叉的金色圓環,圓環緊貼著石球表面。石球下方是兩條粗短的石腿,兩側各一條石臂,雙手是巨大的石拳。球的正面有兩個圓形的金色窗洞當眼睛。背後有一圈半圓形的石造拱門框架,框上嵌著一圈小小的金色星星,像一扇門。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 稜鏡精靈(`prismling`,小怪、起源聖殿)— 五、沒有四肢
+
+**`prismling-front.png`**(正面)
+
+```
+一隻Q版的水晶精靈,身體是一顆上下尖、中間寬的八面體水晶,畫成不透明的淺白色,每一面帶一點淡淡的不同顏色(淺粉、淺藍、淺黃)。水晶中間有一張小小的臉:一對黑色圓眼睛和一張小嘴。兩顆小水晶碎塊當手,緊貼在身體兩側。沒有腳。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`prismling-side.png`**(側面)
+
+```
+一隻Q版的水晶精靈,身體是一顆上下尖、中間寬的八面體水晶,畫成不透明的淺白色,每一面帶一點淡淡的不同顏色(淺粉、淺藍、淺黃)。水晶中間有一張小小的臉:一對黑色圓眼睛和一張小嘴。兩顆小水晶碎塊當手,緊貼在身體兩側。沒有腳。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`prismling-back.png`**(背面)
+
+```
+一隻Q版的水晶精靈,身體是一顆上下尖、中間寬的八面體水晶,畫成不透明的淺白色,每一面帶一點淡淡的不同顏色(淺粉、淺藍、淺黃)。水晶中間有一張小小的臉:一對黑色圓眼睛和一張小嘴。兩顆小水晶碎塊當手,緊貼在身體兩側。沒有腳。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 光影雙子(`twins`,精英(兩隻一組)、起源聖殿)— 一、人形
+
+**`twins-front.png`**(正面)
+
+```
+一個Q版的光之小精靈,三頭身,圓圓的大頭,白色短髮,頭上一個扁平的金色太陽形髮飾。穿著一件白色帶金邊的短斗篷,金色的眼睛,表情開朗。直立站姿,雙手往兩側斜下張開,手上沒有拿東西。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`twins-side.png`**(側面)
+
+```
+一個Q版的光之小精靈,三頭身,圓圓的大頭,白色短髮,頭上一個扁平的金色太陽形髮飾。穿著一件白色帶金邊的短斗篷,金色的眼睛,表情開朗。直立站姿,雙手往兩側斜下張開,手上沒有拿東西。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`twins-back.png`**(背面)
+
+```
+一個Q版的光之小精靈,三頭身,圓圓的大頭,白色短髮,頭上一個扁平的金色太陽形髮飾。穿著一件白色帶金邊的短斗篷,金色的眼睛,表情開朗。直立站姿,雙手往兩側斜下張開,手上沒有拿東西。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 曙光稜龍(`prismdragon`,大 Boss、起源聖殿)— 二、四隻腳(翅膀照第三段補兩行)
+
+**`prismdragon-front.png`**(正面)
+
+```
+一隻Q版的水晶小龍,四隻腳站著,圓胖的身體是珍珠白色,背上沿著脊椎長著一排稜柱形的水晶,顏色是淺粉、淺藍、淺黃、淺紫輪流(扁平的實心色塊)。一對小小的白色翅膀收在背上。頭圓圓的,一對大大的天藍色眼睛,頭上兩隻短短的水晶角。尾巴末端是一顆菱形水晶。表情驕傲。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`prismdragon-side.png`**(側面)
+
+```
+一隻Q版的水晶小龍,四隻腳站著,圓胖的身體是珍珠白色,背上沿著脊椎長著一排稜柱形的水晶,顏色是淺粉、淺藍、淺黃、淺紫輪流(扁平的實心色塊)。一對小小的白色翅膀收在背上。頭圓圓的,一對大大的天藍色眼睛,頭上兩隻短短的水晶角。尾巴末端是一顆菱形水晶。表情驕傲。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`prismdragon-back.png`**(背面)
+
+```
+一隻Q版的水晶小龍,四隻腳站著,圓胖的身體是珍珠白色,背上沿著脊椎長著一排稜柱形的水晶,顏色是淺粉、淺藍、淺黃、淺紫輪流(扁平的實心色塊)。一對小小的白色翅膀收在背上。頭圓圓的,一對大大的天藍色眼睛,頭上兩隻短短的水晶角。尾巴末端是一顆菱形水晶。表情驕傲。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 混沌守門者·真身(`chaostrue`,最終守門者(100 層)、起源聖殿)— 一、人形
+
+**`chaostrue-front.png`**(正面)
+
+```
+一尊巨大的石像守門者真身,身體由黑紫色和白色兩種方塊石頭交錯組成,石塊之間有扁平的彩色細線(不發光)。胸口鑲著一顆大大的菱形水晶,一半紫色、一半白色。頭是方正的石頭,頭頂戴著一頂由六塊小石碑組成的王冠,六塊各刻一個簡單的圖案(圓、三角、方、星、月、波浪)。雙手是巨大的石拳。背後有一座完整的圓形石造拱門,拱門上嵌著六顆不同顏色的寶石(紅、橙、黃、藍、紫、白),像一扇門。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`chaostrue-side.png`**(側面)
+
+```
+一尊巨大的石像守門者真身,身體由黑紫色和白色兩種方塊石頭交錯組成,石塊之間有扁平的彩色細線(不發光)。胸口鑲著一顆大大的菱形水晶,一半紫色、一半白色。頭是方正的石頭,頭頂戴著一頂由六塊小石碑組成的王冠,六塊各刻一個簡單的圖案(圓、三角、方、星、月、波浪)。雙手是巨大的石拳。背後有一座完整的圓形石造拱門,拱門上嵌著六顆不同顏色的寶石(紅、橙、黃、藍、紫、白),像一扇門。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`chaostrue-back.png`**(背面)
+
+```
+一尊巨大的石像守門者真身,身體由黑紫色和白色兩種方塊石頭交錯組成,石塊之間有扁平的彩色細線(不發光)。胸口鑲著一顆大大的菱形水晶,一半紫色、一半白色。頭是方正的石頭,頭頂戴著一頂由六塊小石碑組成的王冠,六塊各刻一個簡單的圖案(圓、三角、方、星、月、波浪)。雙手是巨大的石拳。背後有一座完整的圓形石造拱門,拱門上嵌著六顆不同顏色的寶石(紅、橙、黃、藍、紫、白),像一扇門。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+### I. 怪物肖像(去背 1:1)
+
+**`mon-bookmon.png`** 飛書怪
+
+```
+a chibi flying book monster, a thick open book with a dark blue leather cover and gold corner pieces, cream pages, the open pages form a mouth with square white page-shaped teeth, big round eyes on the cover, two paper pages sticking out like wings, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-inkquill.png`** 墨水羽筆偶
+
+```
+a chibi ink bottle golem, a chubby opaque dark blue glass ink bottle body, a big white quill pen with a gold tip stuck in the cork on top, a cute face with white round eyes and a small mouth on the bottle, thin solid black ink arms, short golden feet, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-owlsage.png`** 星辰鴞賢者
+
+```
+a chibi owl sage boss, round body of deep indigo feathers with a cream patterned belly, a dark blue robe embroidered with gold stars and constellation lines, upright ear tufts, a light grey facial disc, big golden eyes behind small round glasses, a thick big book and a scroll strapped on its back, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-starwarden.png`** 星門守門者
+
+```
+a giant armillary sphere gatekeeper boss, a big deep blue stone ball body carved with flat gold constellation lines, two crossing golden rings hugging the ball, stubby stone legs, stone arms with big fists, two round golden window eyes, a half-circle stone archway frame set with small gold stars behind it like a gate, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-prismling.png`** 稜鏡精靈
+
+```
+a chibi crystal sprite, an octahedron crystal body in opaque pale white with soft pastel pink, blue and yellow facets, a tiny face in the middle with round black eyes and a small mouth, two small crystal chunks as hands close to the body, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-twins.png`** 光影雙子
+
+```
+a chibi light sprite child, big round head with short white hair, a flat golden sun-shaped hair ornament, a short white cloak with gold trim, golden eyes, cheerful look, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-prismdragon.png`** 曙光稜龍
+
+```
+a chibi crystal dragon boss standing on four legs, chubby pearl white body, a row of prism crystals along its spine in alternating pastel pink, blue, yellow and lilac, small folded white wings, round head with big sky blue eyes and two short crystal horns, a diamond-shaped crystal at the tail tip, proud look, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-chaostrue.png`** 混沌守門者·真身
+
+```
+the true form of an ancient stone golem final boss, made of alternating black-purple and white square stone blocks with thin flat rainbow lines between them, a big diamond crystal in the chest half purple half white, square stone head wearing a crown of six small stone tablets carved with simple shapes, huge stone fists, a full round stone archway behind it set with six gems in red, orange, yellow, blue, purple and white like a grand gate, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+### J. 地城場景(16:9)
+
+**`event-trial.png`** 事件:試煉之門
+
+```
+a tall stone double door with glowing golden cracks standing alone in a dungeon room, two empty stone pedestals beside it, dramatic but safe golden light, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters --niji 8 --ar 16:9
+```
+
+**`event-book.png`** 事件:會說話的書
+
+```
+a big friendly open book floating above a reading desk in an endless magical library, pages glowing softly gold, a pair of round cute eyes on the cover, candles and tall bookshelves, cinematic storybook illustration, soft painterly fantasy style for children, cute and gentle, no text, no letters --niji 8 --ar 16:9
+```
+
+**`event-wish.png`** 事件:許願水晶
+
+```
+a tall rainbow prism crystal on a white stone pedestal in a bright crystal temple, rainbow light beams spreading softly on the floor, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters --niji 8 --ar 16:9
 ```
 
 ---

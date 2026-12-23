@@ -82,7 +82,22 @@ const ArcRoomDecor = {
       shaft: 0x5a5e68, cap: 0x9aa0ac, mote: 0xe8ecff, moteMode: 'snow', fogCol: 0x6a7488,
       props: ['rod', 'obelisk', 'rod', 'urn', 'rubble'], crystal: 0xffe14a,
       wall: 0x50545e, wallDark: 0x20232a, wallCap: 0x8a909c,
-      sky: 0xdce4ff, ground: 0x22262e, sun: 0xf4f6ff, torch: 0xffe14a, rug: ['40,46,70', '220,190,90'] }
+      sky: 0xdce4ff, ground: 0x22262e, sun: 0xf4f6ff, torch: 0xffe14a, rug: ['40,46,70', '220,190,90'] },
+    /* 81 層以後(3.30.0) */
+    { id: 'archive', name: '星界書庫',
+      bg: 0x080c18, fog: 0x0e1426, tint: 'rgba(6,10,26,0.44)', light: '255,236,190', dark: '2,4,12',
+      patch: '255,210,122', patchA: 0.06, crack: 'rgba(4,6,16,0.7)', glow: '255,210,122',
+      shaft: 0x3a3048, cap: 0x5a4a6a, mote: 0xffd27a, moteMode: 'drift', fogCol: 0x3a3a7a,
+      props: ['shelf', 'globe', 'candles', 'shelf', 'urn'], crystal: 0xffd27a,
+      wall: 0x2a2a44, wallDark: 0x12121e, wallCap: 0x4a3a5a,
+      sky: 0xd8d0ff, ground: 0x141a2e, sun: 0xfff0d8, torch: 0xffd27a, rug: ['30,40,90', '220,180,90'] },
+    { id: 'origin', name: '起源聖殿',
+      bg: 0x14141c, fog: 0x1e1e28, tint: 'rgba(30,28,40,0.30)', light: '255,250,235', dark: '10,10,16',
+      patch: '255,244,208', patchA: 0.08, crack: 'rgba(20,18,30,0.55)', glow: '255,244,208',
+      shaft: 0xb8b4c4, cap: 0xe8e4f0, mote: 0xfff4d0, moteMode: 'drift', fogCol: 0xa8a4c8,
+      props: ['crystal', 'obelisk', 'crystal', 'urn', 'rubble'], crystal: 0xd8c8ff,
+      wall: 0x9894a8, wallDark: 0x4a4858, wallCap: 0xe0dce8,
+      sky: 0xffffff, ground: 0x5a5868, sun: 0xffffff, torch: 0xfff4d0, rug: ['240,236,250', '200,170,240'] }
   ],
 
   tier(G) {
@@ -606,6 +621,25 @@ const ArcRoomDecor = {
         g.strokeStyle = 'rgba(20,20,26,0.3)'; g.lineWidth = 0.05 * k;
         for (let j = 0; j < 6; j++) { let px = x, pz = z, a = R() * 6.28; g.beginPath(); g.moveTo(X(px), Z(pz)); for (let s2 = 0; s2 < 4; s2++) { a += rr(-0.8, 0.8); px += Math.cos(a) * 0.4; pz += Math.sin(a) * 0.4; g.lineTo(X(px), Z(pz)); } g.stroke(); }
       }
+    } else if (id === 'archive') {
+      /* 星界書庫:金色星座(小點 + 細線) */
+      for (let i = 0; i < 6; i++) {
+        const cx = rr(-W, W), cz = rr(-H, H), n = 4 + Math.floor(R() * 3), pts = [];
+        for (let j = 0; j < n; j++) pts.push([cx + rr(-2, 2), cz + rr(-2, 2)]);
+        g.strokeStyle = `rgba(${th.glow},0.16)`; g.lineWidth = 0.03 * k;
+        g.beginPath(); pts.forEach(([x, z], j) => j ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z))); g.stroke();
+        pts.forEach(([x, z]) => { g.fillStyle = `rgba(${th.glow},0.45)`; g.beginPath(); g.arc(X(x), Z(z), 0.06 * k, 0, 6.28); g.fill(); });
+      }
+    } else if (id === 'origin') {
+      /* 起源聖殿:磚縫透一點彩虹光 */
+      const cols = ['255,160,180', '255,220,150', '160,240,200', '150,200,255', '210,170,255'];
+      g.lineWidth = 0.04 * k;
+      for (let i = 0; i < 14; i++) {
+        g.strokeStyle = `rgba(${cols[i % 5]},0.16)`;
+        const x = rr(-W, W), z = rr(-H, H), L = rr(1.5, 4);
+        g.beginPath(); g.moveTo(X(x), Z(z)); if (R() < 0.5) g.lineTo(X(x + L), Z(z)); else g.lineTo(X(x), Z(z + L)); g.stroke();
+      }
+      for (let i = 0; i < 5; i++) blob(rr(-W, W), rr(-H, H), rr(1.5, 3), th.patch, th.patchA);
     } else if (id === 'lava') {
       for (let i = 0; i < 8; i++) blob(rr(-W, W), rr(-H, H), rr(1.5, 4), th.patch, th.patchA);   // 焦痕
       for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(90,70,60,${rr(0.08, 0.2)})`; g.fillRect(X(rr(-W, W)), Z(rr(-H, H)), 0.06 * k, 0.06 * k); }   // 灰
@@ -1053,6 +1087,30 @@ const ArcRoomDecor = {
           G._decorShadows.push({ x, z, r: 0.9 * s });
           break;
         }
+        case 'shelf': {
+          /* 星界書庫:高書架(貼牆,一格一格的書) */
+          const side = Math.abs(x) > G.W - 2, w = 1.4, h = 2.2 + R() * 0.6;
+          const ry = side ? Math.PI / 2 : 0;
+          P.stone.push({ x, y: h / 2, z, sx: side ? 0.45 : w, sy: h, sz: side ? w : 0.45, c: new T.Color(0x4a3424).convertSRGBToLinear() });
+          const cols = [0x8a2a3a, 0x2a4a8a, 0x3a6a3a, 0xc8a050, 0x6a3a8a];
+          for (let row = 0; row < 3; row++) for (let j = 0; j < 4; j++) {
+            const off = (j - 1.5) * 0.3, bh = 0.4 + R() * 0.15;
+            P.snow.push({ x: x + (side ? 0.25 * Math.sign(-x) : off), y: 0.45 + row * 0.62 + bh / 2, z: z + (side ? off : 0.25 * Math.sign(-z)),
+              sx: side ? 0.3 : 0.2, sy: bh, sz: side ? 0.2 : 0.3, ry, c: new T.Color(cols[(row * 4 + j) % 5]).convertSRGBToLinear() });
+          }
+          G._decorShadows.push({ x, z, r: 0.9 });
+          break;
+        }
+        case 'globe': {
+          /* 星界書庫:天球儀(金色環 + 藍色球) */
+          P.iron.push({ x, y: 0.4, z, sx: 0.12, sy: 0.8, sz: 0.12, geo: 'pipe' });
+          P.crystal.push({ x, y: 1.15, z, sx: 0.4, sy: 0.4, sz: 0.4, c: new T.Color(0x4a6ab0).convertSRGBToLinear(), geo: 'globe' });
+          P.iron.push({ x, y: 1.15, z, sx: 0.55, sy: 0.55, sz: 0.55, rx: 0.4, geo: 'ring' });
+          P.glowPts.push([x, 1.15, z]);
+          G._decorLights.push({ x, z, r: 2.2, rgb: '255,210,122', a: 0.12 });
+          G._decorShadows.push({ x, z, r: 0.6 });
+          break;
+        }
         case 'rod': {
           /* 雷霆天階:避雷針(細鐵柱 + 頂端一顆亮球) */
           const h = 1.8 + R() * 0.8;
@@ -1083,12 +1141,13 @@ const ArcRoomDecor = {
       box: new T.BoxGeometry(1, 1, 1), crystal: new T.OctahedronGeometry(0.5, 0), rock: new T.DodecahedronGeometry(1, 0),
       urn: new T.CylinderGeometry(0.6, 0.45, 1, 7), mound: new T.SphereGeometry(1, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2),
       bowl: new T.CylinderGeometry(1, 0.6, 1, 8), obelisk: new T.CylinderGeometry(0.25, 0.5, 1, 4), flame: new T.ConeGeometry(0.5, 1, 6),
-      shell: new T.ConeGeometry(0.6, 1, 7), gear: new T.CylinderGeometry(1, 1, 1, 12), pipe: new T.CylinderGeometry(0.5, 0.5, 1, 6)
+      shell: new T.ConeGeometry(0.6, 1, 7), gear: new T.CylinderGeometry(1, 1, 1, 12), pipe: new T.CylinderGeometry(0.5, 0.5, 1, 6),
+      globe: new T.IcosahedronGeometry(1, 1), ring: new T.TorusGeometry(1, 0.05, 5, 24)
     };
     const crystalM = new T.MeshStandardMaterial({ color: 0xffffff, emissive: th.crystal, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.1, flatShading: true,
       transparent: th.id === 'frost', opacity: th.id === 'frost' ? 0.88 : 1 });
     const stoneM = std(0xffffff), darkM = std(th.id === 'lava' ? 0x1e1716 : 0xffffff, { roughness: th.id === 'lava' ? 0.35 : 0.9 }),
-      snowM = std(0xffffff, { roughness: 1, flatShading: true, map: art.grit || null }), ironM = std(th.id === 'clock' ? 0x9a7038 : 0x2a2428, { roughness: 0.45, metalness: 0.7 });
+      snowM = std(0xffffff, { roughness: 1, flatShading: true, map: art.grit || null }), ironM = std(th.id === 'clock' || th.id === 'archive' ? 0x9a7038 : 0x2a2428, { roughness: 0.45, metalness: 0.7 });
     const flameM = new T.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
     /* 同一種材質、不同形狀:照形狀分組 */
     const byGeo = (arr, def) => { const m = {}; arr.forEach(it => { const k = it.geo || def; (m[k] = m[k] || []).push(it); }); return m; };
@@ -1112,7 +1171,7 @@ const ArcRoomDecor = {
     if (P.glowPts.length && art.glowTex) {
       const pg = new T.BufferGeometry();
       pg.setAttribute('position', new T.Float32BufferAttribute(P.glowPts.flat(), 3));
-      const pm = new T.PointsMaterial({ map: art.glowTex, color: th.id === 'lava' ? 0xffa050 : (th.id === 'shadow' || th.id === 'marsh' || th.id === 'storm') ? th.crystal : 0xffc880,
+      const pm = new T.PointsMaterial({ map: art.glowTex, color: th.id === 'lava' ? 0xffa050 : ['shadow', 'marsh', 'storm', 'archive', 'origin'].includes(th.id) ? th.crystal : 0xffc880,
         size: 1.3, transparent: true, opacity: 0.85, depthWrite: false, blending: T.AdditiveBlending });
       grp.add(new T.Points(pg, pm));
       art.anim.push(t => { pm.opacity = 0.75 + Math.sin(t * 11) * 0.08 + Math.sin(t * 23) * 0.06; });

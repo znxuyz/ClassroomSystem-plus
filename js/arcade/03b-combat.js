@@ -125,7 +125,8 @@ const ARC_SCHOOL_ORDER = ['rune', 'tarot', 'iching', 'astro', 'ganzhi', 'alchemy
 const ARC_BOSS_AFF = { knight: { weak: 'rune', resist: 'iching' }, treant: { weak: 'alchemy', resist: 'astro' },
   /* 41 層以後的大 Boss(3.28.0):六隻各怕一派、各抗一派,六派都輪到一次(規劃文件 3.7) */
   whale: { weak: 'iching', resist: 'alchemy' }, clockmaster: { weak: 'rune', resist: 'astro' },
-  mushqueen: { weak: 'astro', resist: 'ganzhi' }, drumbeast: { weak: 'ganzhi', resist: 'iching' } };
+  mushqueen: { weak: 'astro', resist: 'ganzhi' }, drumbeast: { weak: 'ganzhi', resist: 'iching' },
+  owlsage: { weak: 'tarot', resist: 'rune' }, prismdragon: { weak: 'alchemy', resist: 'tarot' } };
 const ARC_STATUS_ICON = { freeze: '❄️', stun: '💫', slow: '🐌', vuln: '💔', wet: '💧', weaken: '🥀', charm: '💗', blind: '🌑', turn: '💞' };
 
 function arcSchoolName(id) {
@@ -138,7 +139,12 @@ function arcBossAffinity(floor) {
   const type = ArcGame.bossType ? ArcGame.bossType(floor) : { mini: 'knight', boss: 'treant', gate: 'warden' }[ArcGame.floorKind(floor)];
   if (!type || !ARC_BOSSES[type]) return null;
   let a;
-  if (ARC_BOSSES[type].gate) {
+  const cyc = ARC_BOSSES[type].schoolCycle;
+  if (cyc) {
+    /* 混沌守門者·真身:每一階段怕的流派不一樣,這裡給第一階段的;換階段時 ArcCombat.tick 會改 e.schoolK */
+    const ph = ArcGame.boss && ArcGame.boss.type === type ? (ArcGame.boss.phase || 1) : 1;
+    a = { weak: cyc[Math.min(cyc.length, ph) - 1], resist: null };
+  } else if (ARC_BOSSES[type].gate) {
     const i = ((Math.floor(floor / 10) - 1) % 6 + 6) % 6;
     a = { weak: ARC_SCHOOL_ORDER[i], resist: ARC_SCHOOL_ORDER[(i + 3) % 6] };
   } else a = ARC_BOSS_AFF[type] || ARC_BOSS_AFF.knight;
@@ -195,6 +201,7 @@ const ArcCombat = {
     const def = e.def, f = G.floor || 1;
     e.weak = (def.weak || []).slice();
     e.resist = (def.resist || []).slice();
+    if (e.shadow) { const w = e.weak; e.weak = e.resist; e.resist = w; }   // 影之子:弱點抗性跟光之子相反
     if (def.gate) this.rollWarden(G, e);
     e.ccRes = e.boss ? 0.5 : 0;
     e.ccBase = e.ccRes;
@@ -703,6 +710,12 @@ const ArcCombat = {
         e._ph = e.phase;
         if (T) { T.v = T.max; T.broken = 0; }
         if (e.def.gate) { this.rollWarden(G, e); ArcUI.toast('守門者換了弱點:' + e.weak.map(x => ARC_ELEM_ZH[x]).join('、')); }
+        const cyc = e.def.schoolCycle;
+        if (cyc) {
+          const w = cyc[Math.min(cyc.length, e.phase) - 1];
+          e.schoolK = w === this.school(G) ? 1.3 : 1;
+          ArcUI.toast('現在怕「' + arcSchoolName(w) + '」流派');
+        }
       }
       /* 控制抗性慢慢退 */
       if (e.ccRes > e.ccBase && now - e.ccLast > 3) e.ccRes = Math.max(e.ccBase, e.ccRes - 0.1 * dt);

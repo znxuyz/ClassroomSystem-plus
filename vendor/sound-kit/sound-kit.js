@@ -597,6 +597,47 @@ const SoundKit = (() => {
       }
     },
 
+    /* 5f. 第 81–90 層 星界書庫(0.7.0 新):B 弗里吉亞,音樂盒(像鋼片琴)的神祕琶音 + 低音長音 + 翻書似的沙鈴,安靜又有點懸疑 */
+    archive: {
+      name: '星界書庫', lv: 1.1, fill: 'x', bpm: 88, root: 59, sc: SCALE.phryg, prog: [0, 1, 0, 6, 5, 1, 3, 4],
+      mel: mel(['0:4:6 6:5:2 8:4:8', '0:2:4 4:1:4 8:2:8', '0:4:4 4:7:4 8:6:4 12:5:4', '0:4:16',
+        '0:7:6 6:8:2 8:7:8', '0:5:4 4:4:4 8:2:8', '0:1:4 4:2:4 8:4:4 12:1:4', '0:0:16']),
+      step(t, i, T, P, o) {
+        const bar = Math.floor(i / 16), s = i % 16, c = this.prog[bar % 8], loop = Math.floor(bar / 8), sp = T / 4;
+        const R = this.root, sc = this.sc, ct = chordTones(c), X = o.intense;
+        if (s === 0) ct.forEach(d => P('pad', t, deg(R - 12, sc, d), sp * 16, 0.6, { cut: X ? 1200 : 700, att: 1 }));
+        if (s === 0 && bar % 2 === 0) P('drone', t, deg(R - 24, sc, c), sp * 32, 0.6);
+        // 星點:音樂盒三連音般的琶音,高低交錯
+        if (s % 2 === 0) P('musicbox', t, deg(R + 12, sc, ct[[0, 1, 2, 1, 2, 0, 1, 2][s / 2]] + (s % 8 === 6 ? 7 : 0)), sp * 2, X ? 0.4 : 0.3, { pan: (s % 4) ? 0.45 : -0.45, send: 0.6 });
+        if (loop % 2 === 1 || X) this.mel[bar % 8].forEach(n => { if (n.s === s) P('flute', t, deg(R, sc, n.d), n.l * sp, 0.7, { send: 0.6 }); });
+        else if (s === 8 && bar % 2 === 1) P('bell', t, deg(R + 12, sc, ct[2]), 3, 0.4, { pan: -0.3, dec: 3 });
+        if (s % 4 === 3) P('shaker', t, 0, 0, X ? 0.45 : 0.25);
+        if (X && (s === 0 || s === 8)) P('kick', t, 0, 0, 0.55);
+        if (X && (s === 4 || s === 12)) P('snare', t, 0, 0, 0.45);
+        if (X && (s === 0 || s === 10)) P('bass', t, deg(R - 24, sc, c), sp * 4, 0.6, { wave: 'triangle', cut: 340 });
+      }
+    },
+
+    /* 5g. 第 91–100 層 起源聖殿(0.7.0 新):C 大調,合唱長和聲 + 弦樂上行 + 銅管主題 + 定音鼓,最後一區的壯闊感 */
+    origin: {
+      name: '起源聖殿', lv: 0.75, fill: 'crash', bpm: 96, root: 60, sc: SCALE.major, prog: [0, 5, 3, 4, 0, 5, 1, 4],
+      mel: mel(['0:4:8 8:5:4 12:6:4', '0:7:12 12:6:4', '0:5:4 4:4:4 8:3:4 12:4:4', '0:4:16',
+        '0:4:8 8:5:4 12:7:4', '0:9:12 12:8:4', '0:7:4 4:6:4 8:5:4 12:6:4', '0:7:16']),
+      step(t, i, T, P, o) {
+        const bar = Math.floor(i / 16), s = i % 16, c = this.prog[bar % 8], loop = Math.floor(bar / 8), sp = T / 4;
+        const R = this.root, sc = this.sc, ct = chordTones(c), X = o.intense;
+        if (s === 0) [ct[0], ct[1], ct[2]].forEach(d => P('choir', t, deg(R - 12, sc, d), sp * 16, 0.6));
+        // 弦樂上行琶音
+        if (s % 2 === 0) P('strings', t, deg(R, sc, ct[(s / 2) % 3] + (s >= 8 ? 7 : 0)), sp * 2, X ? 0.4 : 0.3, { pan: (s % 4) ? 0.3 : -0.3 });
+        if (loop % 2 === 1 || X) this.mel[bar % 8].forEach(n => { if (n.s === s) P('brass', t, deg(R, sc, n.d), n.l * sp, 0.6); });
+        else if (s === 0 && bar % 2 === 1) P('bell', t, deg(R + 12, sc, ct[0]), 3, 0.45, { pan: 0.3, dec: 3 });
+        if (s === 0 || s === 8) P('bass', t, deg(R - 24, sc, c), sp * 7, 0.6, { wave: 'triangle', cut: 360 });
+        if (s === 0 || (X && (s === 6 || s === 10))) P('taiko', t, 0, 0, s === 0 ? 0.8 : 0.5);
+        if (X && (s === 4 || s === 12)) P('snare', t, 0, 0, 0.5);
+        if (bar % 8 === 7 && s === 0) P('gong', t, R - 24, 0, 0.45);
+      }
+    },
+
     /* 7. 樹妖 Boss(第 5 層):G 小調,弦樂斷奏 + 銅管 + 太鼓小鼓 */
     treant: {
       name: '深淵樹妖', lv: 0.75, fill: 'crash', bpm: 128, root: 55, sc: SCALE.minor, prog: [0, 5, 2, 6, 0, 3, 4, 4],

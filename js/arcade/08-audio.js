@@ -63,7 +63,7 @@ const ArcAudio = (() => {
 
   /* 每一區一首(3.28.0 起 41 層以後也有自己的):區號跟畫面同一套(ArcGame.region);
      音效庫還沒有那一首就退回影域 */
-  const BAND_TRACK = ['mist', 'frost', 'lava', 'shadow', 'tide', 'clock', 'marsh', 'storm'];
+  const BAND_TRACK = ['mist', 'frost', 'lava', 'shadow', 'tide', 'clock', 'marsh', 'storm', 'archive', 'origin'];
   const depth = floor => (((floor || 1) - 1) % 10) / 9;
   const terrain = floor => {
     const G = typeof ArcGame !== 'undefined' ? ArcGame : null;

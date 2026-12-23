@@ -831,5 +831,68 @@ const ArcEvents = [
         return '一陣麻 —— 雷電纏上了你的手!這一層打中敵人時有機會追加落雷。';
       } },
       { label: '不碰它', go: () => '你繞過了祭壇。' }
-    ] }
+    ] },
+  /* ---- 3.30.0:試煉之門(41 層起每一區)、會說話的書(第 9 區)、許願水晶(第 10 區) ---- */
+  { id: 'trial', from: 41, icon: '🚪', title: '試煉之門', text: '一扇發著金光裂縫的石門。門上寫著:「30 秒內打倒兩名守衛,寶物歸你。」',
+    choices: [
+      { label: '接受試煉:30 秒內打倒 2 隻精英,成功得一件金色以上的遺物', go: G => { G._trialGo = true; return '石門緩緩打開,兩名守衛走了出來……準備好了嗎?'; } },
+      { label: '不挑戰', go: () => '你決定先保留體力。' }
+    ] },
+  /* 會說話的書:每次打開出一道題(九九乘法、國語、自然小常識),答對 +60 金幣,答錯沒事 */
+  { id: 'book', from: 81, band: 8, icon: '📖', title: '會說話的書', text: '一本大書飄在空中,翻到一頁對你說:「答對我的問題,就送你金幣!」',
+    prep(G) {
+      const q = arcBookQuestion(G);
+      const opts = q.opts.map(o => ({ label: o, go: G2 => {
+        if (o === q.ans) { G2.p.gold += 60; return `答對了!「${q.ans}」—— 書送你 60 枚金幣。`; }
+        return `答案是「${q.ans}」。書說:「沒關係,下次再來!」`;
+      } }));
+      return Object.assign({}, this, { text: '書問你:' + q.q, choices: opts });
+    },
+    choices: [{ label: '翻開書', go: () => '書頁沙沙作響。' }] },
+  /* 許願水晶:獻上手上一件遺物(列出最低階的三件),換一件高一階的;或許個願就走,能量全滿 */
+  { id: 'wish', from: 91, band: 9, icon: '💎', title: '許願水晶', text: '一顆巨大的彩虹水晶。輕聲說:「獻上一件寶物,我還你一件更好的。」',
+    prep(G) {
+      const tier = R => arcRelicTier(R.def, R.lv);
+      const mine = G.relics.slice().sort((a, b) => tier(a) - tier(b)).slice(0, 3);
+      const offer = mine.map(R => ({ label: `獻上「${R.def.name}」換一件更好的`, go: G2 => {
+        const t = tier(R);
+        let o = G2.relicOffer(1, null, { minTier: Math.min(4, t + 1) }).filter(x => x.id !== R.def.id);
+        if (!o.length) o = G2.relicOffer(1).filter(x => x.id !== R.def.id);
+        if (!o.length) return '水晶閃了一下,好像沒有更好的寶物可以給你了。';
+        G2.removeRelic(R.def.id);
+        G2.addRelic(o[0].id);
+        const def = ARC_RELICS.find(d => d.id === o[0].id);
+        return `「${R.def.name}」化成光點,水晶還給你「${def ? def.name : o[0].id}」!`;
+      } }));
+      return Object.assign({}, this, { choices: offer.concat([{ label: '許個願就走:能量全滿', go: G2 => { G2.p.energy = G2.stat('Energy_Max'); return '水晶亮了一下 —— 能量全滿!'; } }]) });
+    },
+    choices: [{ label: '許個願就走:能量全滿', go: G => { G.p.energy = G.stat('Energy_Max'); return '水晶亮了一下 —— 能量全滿!'; } }] }
 ];
+
+/* 會說話的書的題目:一半九九乘法,一半國語、自然小常識(都是國小學過的) */
+const ARC_BOOK_QUIZ = [
+  ['「日」加「月」是什麼字?', '明', ['朋', '昌']], ['「木」加「木」是什麼字?', '林', ['森', '本']],
+  ['「高」的相反詞是哪一個?', '矮', ['大', '長']], ['「開心」的意思最接近哪一個?', '快樂', ['生氣', '害怕']],
+  ['一個星期有幾天?', '7 天', ['5 天', '10 天']], ['一年有幾個月?', '12 個月', ['10 個月', '24 個月']],
+  ['植物用哪裡吸水?', '根', ['花', '葉子']], ['水結成冰是在幾度以下?', '0 度', ['10 度', '100 度']],
+  ['太陽從哪個方向升起?', '東方', ['西方', '北方']], ['昆蟲有幾隻腳?', '6 隻', ['4 隻', '8 隻']],
+  ['蜘蛛有幾隻腳?', '8 隻', ['6 隻', '10 隻']], ['哪一個是哺乳類?', '鯨魚', ['鯊魚', '鱷魚']],
+  ['月亮自己會發光嗎?', '不會,是反射太陽光', ['會', '只有滿月會']], ['磁鐵會吸住哪一個?', '鐵釘', ['塑膠尺', '木頭筷子']],
+  ['彩虹最外面一圈是什麼顏色?', '紅色', ['紫色', '綠色']], ['人呼吸時吸進最需要的氣體是?', '氧氣', ['二氧化碳', '氮氣']],
+  ['「三人行,必有我師焉」是誰說的?', '孔子', ['孟子', '老子']], ['「森」這個字有幾個「木」?', '3 個', ['2 個', '4 個']]
+];
+function arcBookQuestion(G) {
+  const R = () => G.rand();
+  if (R() < 0.5) {
+    const a = 2 + Math.floor(R() * 8), b = 2 + Math.floor(R() * 8), ans = a * b;
+    const wrong = new Set();
+    while (wrong.size < 2) { const w = ans + (Math.floor(R() * 7) - 3) * (R() < 0.5 ? 1 : a); if (w !== ans && w > 0) wrong.add(w); }
+    const opts = [ans, ...wrong].map(String);
+    for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+    return { q: `${a} × ${b} = ?`, ans: String(ans), opts };
+  }
+  const [q, ans, wrong] = ARC_BOOK_QUIZ[Math.floor(R() * ARC_BOOK_QUIZ.length)];
+  const opts = [ans, ...wrong];
+  for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+  return { q, ans, opts };
+}
