@@ -135,13 +135,23 @@ Object.assign(ArcLobby, {
       ${rp ? `<h4 class="arc-sstat-h">大家常選的遺物</h4><ul class="arc-sstat-relics">${rp}</ul>` : ''}`;
   },
 
+  /* 每一筆的方向標籤:增強 / 削弱 / 調整(ARC_TUNE_KINDS,3.34.2) */
+  sstatsKindsHtml(t) {
+    const K = typeof ARC_TUNE_KINDS !== 'undefined' ? ARC_TUNE_KINDS : {};
+    const ks = (Array.isArray(t.kind) ? t.kind : [t.kind]).filter(k => K[k]);
+    if (!ks.length) return '';
+    return `<span class="arc-sstat-kinds">${ks.map(k => `<span class="arc-sstat-kind is-${k}">${
+      typeof svgIcon === 'function' ? svgIcon(K[k].icon, 14) : `<i aria-hidden="true">${K[k].glyph}</i>`}${K[k].name}</span>`).join('')}</span>`;
+  },
+
   sstatsLogHtml() {
     const name = id => id ? ((ARC_SCHOOLS.find(s => s.id === id) || {}).name || id) : '全部流派';
     return `<ol class="arc-sstat-log">${ARC_TUNE_LOG.map((t, i) => `
-        <li><div class="arc-sstat-log-h"><b>${escapeHtml(t.date)}</b><span>${escapeHtml(name(t.school))}</span>
+        <li><div class="arc-sstat-log-h">${this.sstatsKindsHtml(t)}<b>${escapeHtml(t.date)}</b><span>${escapeHtml(name(t.school))}</span>
           <small>${i === 0 ? '現在這一期' : '版本 ' + escapeHtml(t.version)}</small></div>
           <p>${escapeHtml(t.text)}</p></li>`).join('')}</ol>
-      <p class="arc-board-hint">每次調整流派強弱就會多一筆;上面的數字從最新那一筆開始重新算。</p>`;
+      <p class="arc-board-hint">每次調整流派強弱就會多一筆;上面的數字從最新那一筆開始重新算。
+        綠色往上是增強、紅色往下是削弱、黃色左右箭頭是換放法或換效果、強度差不多的調整。</p>`;
   },
 
   schoolStatsHtml() {

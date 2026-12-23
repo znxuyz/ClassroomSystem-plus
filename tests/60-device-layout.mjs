@@ -58,6 +58,13 @@ const SCREENS = [
     must: ['.arc-home-go', '.arc-home-rail-btn', '.arc-home-dock-btn'],
     /* .arc-home-head 的框比字大(撐滿上半部),比對裡面的字 */
     blocks: ['.arc-home-kicker', '.arc-home-floor', '.arc-home-stats', '.arc-home-go', '.arc-home-dock-btn', '.arc-home-rail-btn'] },
+  /* 3.34.2(使用者 12/24 要調整紀錄標出增強、削弱、調整):流派數據的調整紀錄頁,標籤不能跟日期、流派名疊在一起 */
+  { id: 'tunelog', name: '流派數據 · 調整紀錄', root: '.arc-home-prep.is-sstats',
+    must: ['.arc-home-prep.is-sstats .arc-home-x', '.arc-home-prep.is-sstats .arc-home-tabs button'],
+    blocks: ['.arc-sstat-kind', '.arc-sstat-log-h b', '.arc-sstat-log-h > span:not(.arc-sstat-kinds)', '.arc-sstat-log-h small'],
+    inside: [['.arc-sstat-kind', '.arc-sstat-log li']],
+    oneLine: ['.arc-sstat-kind'],
+    center: [] },
   { id: 'fight', name: '戰鬥', root: '#arcRoot',
     must: ['.arc-hud-tr .arc-icon-btn'],
     /* .arc-joy 是看不見的觸控區(左下 45%),比對看得見的底盤 */
@@ -280,8 +287,12 @@ async function boot(page, base) {
 
 const OPEN = {
   lobby: async () => {},
+  tunelog: async page => {
+    await page.evaluate(() => { ArcLobby.openSchoolStats('log'); });
+    await page.waitForTimeout(600);
+  },
   fight: async page => {
-    await page.evaluate(async () => { await ArcLobby.launch(); });
+    await page.evaluate(async () => { if (ArcLobby.sstats) ArcLobby.closeSchoolStats(); await ArcLobby.launch(); });
     await page.waitForTimeout(2500);
     await page.evaluate(() => { ArcGame.paused = true; });
   },
@@ -397,7 +408,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   await ctx.close();
 }
 /* ---------- 轉向:玩到一半轉成橫的、再轉回來 ---------- */
-const CANVAS = { lobby: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', settle: '.arc-canvas', home: '.arc-home-canvas' };
+const CANVAS = { lobby: '.arc-home-canvas', tunelog: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', settle: '.arc-canvas', home: '.arc-home-canvas' };
 const HOME = { id: 'home', name: '打完回大廳', root: '.arc-home', must: SCREENS[0].must, blocks: SCREENS[0].blocks };
 OPEN.home = async page => {
   await page.evaluate(() => { ArcUI.closeModal(); ArcLobby.exit(); });

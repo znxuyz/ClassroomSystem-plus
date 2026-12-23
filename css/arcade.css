@@ -2049,6 +2049,14 @@ body.arc-open { overflow: hidden; }
 .arc-sstat-log li { padding: 10px 12px; border-radius: var(--r-tile); background: rgba(255, 255, 255, 0.04); }
 .arc-sstat-log-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; }
 .arc-sstat-log-h small { margin-left: auto; font-size: 11px; color: var(--arc-muted); }
+/* 方向標籤(3.34.2):增強 / 削弱 / 調整,一筆可以有好幾顆 */
+.arc-sstat-kinds { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.arc-sstat-kind { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 5px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; border: 1px solid currentColor; }
+.arc-sstat-kind .icon { flex: none; }
+.arc-sstat-kind.is-up   { color: #7be3a4; background: rgba(123, 227, 164, 0.12); }
+.arc-sstat-kind.is-down { color: #ff8a9a; background: rgba(255, 138, 154, 0.12); }
+.arc-sstat-kind.is-adj  { color: var(--arc-gold); background: rgba(255, 208, 96, 0.12); }
 .arc-sstat-log p { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--arc-muted); overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .arc-home-prep.is-sstats { width: 100%; height: 100%; }

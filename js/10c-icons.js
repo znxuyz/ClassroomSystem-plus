@@ -79,5 +79,11 @@ const ICON_PATHS = {
 
   /* 系統設定:推桿。齒輪縮到 18px 會糊成一團,推桿在小尺寸清楚得多 */
   settings: '<path d="M4 7h7"/><path d="M15 7h5"/><circle cx="13" cy="7" r="2"/>'
-          + '<path d="M4 17h5"/><path d="M13 17h7"/><circle cx="11" cy="17" r="2"/>'
+          + '<path d="M4 17h5"/><path d="M13 17h7"/><circle cx="11" cy="17" r="2"/>',
+
+  /* 地下城流派調整紀錄的方向(3.34.2):增強往上、削弱往下、調整左右互換 */
+  'tune-up':   '<path d="M12 19.5V5"/><path d="M6 11l6-6 6 6"/>',
+  'tune-down': '<path d="M12 4.5V19"/><path d="M6 13l6 6 6-6"/>',
+  'tune-adj':  '<path d="M4 8.5h15"/><path d="M15.5 5l3.5 3.5-3.5 3.5"/>'
+             + '<path d="M20 15.5H5"/><path d="M8.5 12L5 15.5 8.5 19"/>'
 };
