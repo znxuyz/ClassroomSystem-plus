@@ -22,7 +22,7 @@ def mesh_from(bm, name):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     return link(bpy.data.objects.new(name, me))
 
-def stone_box(bm, cx, cy, cz, sx, sy, sz, bevel=0.04, jitter=0.0, tilt=0.0, rx=0.0):
+def stone_box(bm, cx, cy, cz, sx, sy, sz, bevel=0.04, jitter=0.0, tilt=0.0, rx=0.0, ry=0.0, off=None):
     """一塊有倒角的石頭(bmesh 直接做,不靠修改器,三角形數好控制)"""
     r = bmesh.ops.create_cube(bm, size=1.0)
     vs = r['verts']
@@ -34,6 +34,10 @@ def stone_box(bm, cx, cy, cz, sx, sy, sz, bevel=0.04, jitter=0.0, tilt=0.0, rx=0
         bmesh.ops.rotate(bm, verts=vs, cent=(cx, cy, cz), matrix=__import__('mathutils').Matrix.Rotation(tilt, 3, 'Z'))
     if rx:
         bmesh.ops.rotate(bm, verts=vs, cent=(cx, cy, cz), matrix=__import__('mathutils').Matrix.Rotation(rx, 3, 'X'))
+    if ry:
+        bmesh.ops.rotate(bm, verts=vs, cent=(cx, cy, cz), matrix=__import__('mathutils').Matrix.Rotation(ry, 3, 'Y'))
+    if off:
+        bmesh.ops.translate(bm, verts=vs, vec=off)   # 轉完、搬完才倒角(倒角後原本的點會被換掉)
     edges = list({e for v in vs for e in v.link_edges})
     bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=1, affect='EDGES', profile=0.5)
     return vs
@@ -156,8 +160,75 @@ def event_stone(name):
         stone_box(bm, math.cos(a) * 1.5, math.sin(a) * 1.5, 0.08, 0.22, 0.18, 0.15, 0.03, 0.02, a)
     ob = mesh_from(bm, name); return ob
 
+# ---------- 門框(門的半寬 D = 2.6,跟 js/arcade/03c-maze.js 的 DOOR 一樣):兩根石柱 + 弧形拱,一般 / 南邊矮拱兩種 ----------
+# 座標:Blender x = 遊戲 x(橫過門口)、Blender -y = 遊戲 z、Blender z = 遊戲 y(往上)。門檻、符文、火盆、寶石還是遊戲裡畫
+def door_frame(name, rise):
+    bm = bmesh.new()
+    D = 2.6; px = D + 0.35
+    for s in (-1, 1):
+        x = s * px
+        stone_box(bm, x, 0, 0.175, 1.3, 1.3, 0.35, 0.05, 0.015)                     # 柱腳
+        z = 0.35
+        for h in (0.5, 0.6, 0.5, 0.5):                                               # 柱身一塊一塊疊,每塊歪一點
+            stone_box(bm, x + random.uniform(-0.02, 0.02), random.uniform(-0.02, 0.02), z + h / 2, 0.9 - random.uniform(0, 0.05), 0.9 - random.uniform(0, 0.05), h - 0.03, 0.04, 0.01, random.uniform(-0.04, 0.04))
+            z += h
+        for zz in (0.85, 1.95): stone_box(bm, x, 0, zz, 1.02, 1.02, 0.1, 0.02)       # 兩道箍
+        stone_box(bm, x, 0, 2.575, 1.2, 1.2, 0.25, 0.04)                              # 柱頭
+    top = 2.7
+    R = (px * px + rise * rise) / (2 * rise); cy = top + rise - R
+    th0 = math.asin(px / R); N = 9; thick = 0.5
+    for i in range(N):
+        a = -th0 + (i + 0.5) * (2 * th0 / N); key = i == (N - 1) // 2
+        L = (2 * th0 / N) * (R + thick / 2) * 0.93
+        stone_box(bm, 0, 0, 0, L * (1.15 if key else 1), (1.0 if key else 0.85), thick * (1.3 if key else 1), 0.05, 0.012,
+                  ry=a, off=(math.sin(a) * (R + thick / 2), 0, cy + math.cos(a) * (R + thick / 2)))
+    bm.normal_update()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9 and min(v.co.z for v in f.verts) < 0.05], context='FACES')
+    return mesh_from(bm, name)
+
+# ---------- 傳送門:三層石台、石環(12 塊拱石拼成)和兩隻支腳。符文圈、符文石、漩渦、光還是遊戲裡畫 ----------
+def portal_base(name):
+    bm = bmesh.new()
+    for i, r in enumerate((3.1, 2.6)):                              # 外面兩層:12 塊弧形石板拼一圈
+        n = 12
+        for k in range(n):
+            am = (k + 0.5) / n * math.tau; w = 2 * r * math.sin(math.pi / n)
+            stone_box(bm, math.cos(am) * (r - 0.3), math.sin(am) * (r - 0.3), 0.07 + i * 0.14, 0.6, w * 0.97, 0.135, 0.03, 0.006, am)
+    cyl(bm, 2.32, 2.32, 0.0, 0.28, 12, math.pi / 12, 0)                # 中間填滿
+    cyl(bm, 2.1, 2.14, 0.28, 0.42, 16, 0, 0.04)                       # 最上層
+    bm.normal_update()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9], context='FACES')
+    return mesh_from(bm, name)
+
+def portal_ring(name):
+    bm = bmesh.new()
+    cy, R = 2.3, 1.75; n = 12
+    M = __import__('mathutils').Matrix
+    for k in range(n):
+        a = (k + 0.5) / n * math.tau
+        L = 2 * R * math.sin(math.pi / n) * 0.96
+        stone_box(bm, 0, 0, 0, L, 0.62, 0.58, 0.06, 0.01, ry=-a + math.pi / 2, off=(math.cos(a) * R, 0, cy + math.sin(a) * R))
+    for s in (-1, 1):                                               # 支腳
+        stone_box(bm, 0, 0, 0, 0.55, 0.8, 1.2, 0.05, 0.01, ry=-s * 0.5, off=(s * 1.15, 0, 0.75))
+    return mesh_from(bm, name)
+
+# ---------- 牆頂的火盆(鐵):碗、外翻的口、三隻爪、底下一截座。原點在碗的中心,遊戲裡放在 y 1.5 ----------
+def brazier(name):
+    bm = bmesh.new()
+    cyl(bm, 0.07, 0.2, -0.15, 0.08, 8, 0, 0.015)                    # 碗
+    cyl(bm, 0.22, 0.24, 0.08, 0.12, 8, 0, 0.012)                    # 外翻的口
+    cyl(bm, 0.08, 0.1, -0.3, -0.15, 6, 0, 0.01)                     # 底座
+    for k in range(3):                                              # 三隻爪扣住碗
+        a = k / 3 * math.tau + 0.3
+        stone_box(bm, 0, 0, 0, 0.05, 0.05, 0.28, 0.01, 0, 0, 0, ry=0.35, off=(math.cos(a) * 0.2, math.sin(a) * 0.2, 0.02))
+    for k in range(5):                                              # 碗裡的炭塊
+        a = random.uniform(0, math.tau)
+        stone_box(bm, math.cos(a) * 0.08, math.sin(a) * 0.08, 0.08, 0.09, 0.08, 0.06, 0.012, 0.01, a)
+    ob = mesh_from(bm, name); ob['base'] = (0.05, 0.042, 0.04); return ob
+
 objs = [pillar('pillar', False), pillar('pillarBroken', True), wall('wall'), camp_stones('campStones'), camp_logs('campLogs'),
-        stall_wood('stallWood'), stall_cloth('stallCloth'), event_stone('eventStone')]
+        stall_wood('stallWood'), stall_cloth('stallCloth'), event_stone('eventStone'),
+        door_frame('doorFrame', 1.1), door_frame('doorFrameLow', 0.8), portal_base('portalBase'), portal_ring('portalRing'), brazier('brazier')]
 for i, ob in enumerate(objs):
     ob.location.x = i * 4
 

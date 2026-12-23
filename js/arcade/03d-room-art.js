@@ -132,9 +132,18 @@ const ArcRoomArt = {
   /* 門:石柱 + 弧形拱門 + 拱心發光寶石 + 火盆 + 地上的門檻和箭頭。
      關著的時候放下鐵柵欄,前面一層紅色光幕。
      inward:+1 / -1,房間裡面在門的哪一邊(群組自己的 z 方向) */
+  /* 高畫質:套件裡的模型(頂點色 = 遮蔽與每塊深淺),乘上這一區的石色、貼石紋 */
+  kitMesh(ctx, g, geo, color) {
+    const T = ctx.T;
+    const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, color, roughness: 0.85, flatShading: true, map: ArcRoomDecor.kitGrit({ gfx: 'high' }) }));
+    m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+  },
+
   door(ctx, g, o) {
     const T = ctx.T, M = ctx.mats, D = o.D, col = o.color, inward = o.inward;
     const add = (geo, mat, x, y, z, shadow) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (shadow) m.castShadow = true; g.add(m); return m; };
+    const kit = ctx.kit && ctx.kit.doorFrame && D === 2.6 ? ctx.kit : null;   // 模型照 DOOR = 2.6 做的
+    if (kit) this.kitMesh(ctx, g, o.lowArch ? kit.doorFrameLow : kit.doorFrame, M.light.color.clone().multiplyScalar(1.15));
     const box = (w, h, d) => new T.BoxGeometry(w, h, d);
     const runeMat = M.glowAdd(col, 0.85);
     const px = D + 0.35;
@@ -144,10 +153,12 @@ const ArcRoomArt = {
     seam.rotation.x = -Math.PI / 2;
     [-1, 1].forEach(s => {
       const x = s * px;
-      add(box(1.3, 0.35, 1.3), M.dark, x, 0.175, 0, true);
-      add(box(0.9, 2.1, 0.9), M.light, x, 1.4, 0, true);
-      [0.85, 1.95].forEach(y => add(box(1.02, 0.1, 1.02), M.dark, x, y, 0));
-      add(box(1.2, 0.25, 1.2), M.light, x, 2.575, 0, true);
+      if (!kit) {
+        add(box(1.3, 0.35, 1.3), M.dark, x, 0.175, 0, true);
+        add(box(0.9, 2.1, 0.9), M.light, x, 1.4, 0, true);
+        [0.85, 1.95].forEach(y => add(box(1.02, 0.1, 1.02), M.dark, x, y, 0));
+        add(box(1.2, 0.25, 1.2), M.light, x, 2.575, 0, true);
+      }
       /* 柱子朝門口、朝房間的兩面都有一條符文光 */
       add(new T.PlaneGeometry(0.13, 1.3), runeMat, x - s * 0.46, 1.4, 0).rotation.y = Math.PI / 2;
       add(new T.PlaneGeometry(0.13, 1.3), runeMat, x, 1.4, inward * 0.46);
@@ -163,7 +174,7 @@ const ArcRoomArt = {
     const rise = o.lowArch ? 0.8 : 1.1, top = 2.7;
     const Rr = (px * px + rise * rise) / (2 * rise), cy = top + rise - Rr;
     const th0 = Math.asin(px / Rr), N = 9, thick = 0.5;
-    for (let i = 0; i < N; i++) {
+    if (!kit) for (let i = 0; i < N; i++) {
       const a = -th0 + (i + 0.5) * (2 * th0 / N), key = i === (N - 1) / 2;
       const len = (2 * th0 / N) * (Rr + thick / 2) * 0.93;
       const m = add(box(len * (key ? 1.15 : 1), thick * (key ? 1.3 : 1), key ? 1.0 : 0.85), i % 2 ? M.light : M.dark,
@@ -209,8 +220,10 @@ const ArcRoomArt = {
   portal(ctx, g, col) {
     const T = ctx.T, M = ctx.mats, low = ctx.low;
     const add = (geo, mat, x, y, z, shadow) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (shadow) m.castShadow = true; g.add(m); return m; };
+    const kit = ctx.kit && ctx.kit.portalBase ? ctx.kit : null;
+    if (kit) { this.kitMesh(ctx, g, kit.portalBase, M.dark.color.clone().lerp(M.light.color, 0.45)); this.kitMesh(ctx, g, kit.portalRing, M.light.color.clone().multiplyScalar(1.1)); }
     /* 石台 */
-    [[3.1, M.dark], [2.6, M.light], [2.1, M.dark]].forEach(([r, mat], i) => {
+    if (!kit) [[3.1, M.dark], [2.6, M.light], [2.1, M.dark]].forEach(([r, mat], i) => {
       add(new T.CylinderGeometry(r, r + 0.08, 0.14, 16), mat, 0, 0.07 + i * 0.14, 0, true);
     });
     /* 每一層邊上的符文圈,一圈正轉、一圈反轉 */
@@ -228,9 +241,11 @@ const ArcRoomArt = {
     const ring = new T.Group();
     ring.position.y = cy;
     g.add(ring);
-    const frame = new T.Mesh(new T.TorusGeometry(ringR, 0.3, 10, 40), M.light);
-    frame.castShadow = true;
-    ring.add(frame);
+    if (!kit) {
+      const frame = new T.Mesh(new T.TorusGeometry(ringR, 0.3, 10, 40), M.light);
+      frame.castShadow = true;
+      ring.add(frame);
+    }
     const inner = new T.Mesh(new T.TorusGeometry(ringR - 0.3, 0.05, 6, 48), new T.MeshBasicMaterial({ color: col }));
     ring.add(inner);
     /* 十二顆符文石鑲在環上,一顆一顆輪流亮 */
@@ -246,7 +261,7 @@ const ArcRoomArt = {
     }
     ctx.anim.push(t => studMats.forEach((m, i) => { m.emissiveIntensity = 0.35 + 0.9 * Math.max(0, Math.sin(t * 2.2 - i * 0.52)); }));
     /* 兩邊的支腳,把石環架在台子上 */
-    [-1, 1].forEach(s => {
+    if (!kit) [-1, 1].forEach(s => {
       const f = add(new T.BoxGeometry(0.55, 1.2, 0.8), M.dark, s * 1.15, 0.75, 0, true);
       f.rotation.z = s * 0.5;
     });

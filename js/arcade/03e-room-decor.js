@@ -1017,28 +1017,31 @@ const ArcRoomDecor = {
       }
     });
     const hexRgb2 = n => [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
-    torches.forEach(t => G._decorLights.push({ x: t.x - t.sx * 1.0, z: t.z - t.sz * 1.0, r: 3.0, rgb: hexRgb2(th.torch), a: 0.11 }));
+    /* 火把照在地上的光:中、高畫質大一點、亮一點(低畫質照舊) */
+    const tl = tier === 'low' ? { o: 1.0, r: 3.0, a: 0.11 } : { o: 1.3, r: 4.2, a: 0.15 };
+    torches.forEach(t => G._decorLights.push({ x: t.x - t.sx * tl.o, z: t.z - t.sz * tl.o, r: tl.r, rgb: hexRgb2(th.torch), a: tl.a }));
     if (room.kind === 'boss') [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
       const x = a * (W - 2.2), z = b * (H - 2.2);
       list.push({ x, z, r: 0.8, kind: 'brazier', big: true });
     });
-    this.torches(G, grp, art, th, torches);
+    this.torches(G, grp, art, th, torches, tier);
     this.props(G, grp, art, th, tier, list, R);
   },
 
-  torches(G, grp, art, th, list) {
+  torches(G, grp, art, th, list, tier) {
     if (!list.length) return;
     const T = THREE;
-    const base = [], flame = [], pts = [];
+    const base = [], flame = [], pts = [], kit = this.kit(G);
     list.forEach(t => {
-      base.push({ x: t.x, y: 1.5, z: t.z, sx: 0.32, sy: 0.3, sz: 0.32 });
+      base.push(kit && kit.brazier ? { x: t.x, y: 1.5, z: t.z, sx: 1, sy: 1, sz: 1, ry: (t.x * 7 + t.z * 3) % 6.28 } : { x: t.x, y: 1.5, z: t.z, sx: 0.32, sy: 0.3, sz: 0.32 });
       flame.push({ x: t.x, y: 1.88, z: t.z, sx: 0.24, sy: 0.5, sz: 0.24 });
       pts.push(t.x, 1.95, t.z);
     });
     const bowl = new T.CylinderGeometry(0.6, 0.35, 1, 7);
     const ironM = new T.MeshStandardMaterial({ color: 0x2a2428, roughness: 0.45, metalness: 0.7, flatShading: true });
     const flameM = new T.MeshBasicMaterial({ color: th.torch, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
-    [ArcRoomArt.inst(art, bowl, ironM, base, false), ArcRoomArt.inst(art, new T.ConeGeometry(0.5, 1, 6), flameM, flame, false)].forEach(m => {
+    const bowlM = kit && kit.brazier ? new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.6, flatShading: true }) : ironM;
+    [ArcRoomArt.inst(art, kit && kit.brazier ? kit.brazier : bowl, bowlM, base, false), ArcRoomArt.inst(art, new T.ConeGeometry(0.5, 1, 6), flameM, flame, false)].forEach(m => {
       if (m) { m.frustumCulled = false; m.userData.arc = 'prop'; grp.add(m); }
     });
     art.anim.push(t => { flameM.opacity = 0.72 + Math.sin(t * 12) * 0.1 + Math.sin(t * 31) * 0.05; });
@@ -1049,6 +1052,31 @@ const ArcRoomDecor = {
       const p = new T.Points(pg, pm); p.frustumCulled = false;
       grp.add(p);
       art.anim.push(t => { pm.opacity = 0.7 + Math.sin(t * 9) * 0.08 + Math.sin(t * 21) * 0.05; });
+    }
+    /* 中、高畫質:火光打在牆面上(牆的內面一片往下淡的暖光,一起閃) */
+    if (tier !== 'low') {
+      if (!this._wallLitTex) {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        const g = c.getContext('2d'), gr = g.createRadialGradient(32, 0, 0, 32, 0, 64);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+        this._wallLitTex = new T.CanvasTexture(c); this._wallLitTex.userData = { shared: true };
+      }
+      const W = G.W, H = G.H, geos = [];
+      list.forEach(t => {
+        const q = new T.PlaneGeometry(3.2, 1.3);
+        if (t.sx) q.rotateY(t.sx > 0 ? -Math.PI / 2 : Math.PI / 2); else if (t.sz > 0) q.rotateY(Math.PI);
+        q.translate(t.sx ? t.sx * (W - 0.03) : t.x, 0.72, t.sz ? t.sz * (H - 0.03) : t.z);
+        geos.push(q);
+      });
+      /* 全部併成一個網格(一次畫完) */
+      const parts = geos.map(q => q.toNonIndexed()), pos = [], uv = [];
+      parts.forEach(q => { pos.push(...q.attributes.position.array); uv.push(...q.attributes.uv.array); });
+      const merged = new T.BufferGeometry();
+      merged.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); merged.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      const lm = new T.MeshBasicMaterial({ map: this._wallLitTex, color: new T.Color(th.torch), transparent: true, opacity: 0.32, depthWrite: false, blending: T.AdditiveBlending });
+      const wl = new T.Mesh(merged, lm); wl.frustumCulled = false; wl.renderOrder = 2; grp.add(wl);
+      art.anim.push(t => { lm.opacity = 0.28 + Math.sin(t * 9) * 0.04 + Math.sin(t * 23) * 0.03; });
     }
   },
 
