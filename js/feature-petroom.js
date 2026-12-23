@@ -496,15 +496,16 @@ const PetRoom = {
      模型載好之前先不顯示(不閃 2D 圖);載失敗才退回 2D 立牌。 */
   /* h:在房間裡的高度(公尺);swim、float:見下面的魚;fx:特效組合(js/feature-petroom-fx.js 的 PetFx.PRESETS);
      yaw:模型原本的頭不是朝 +z 時,先轉多少(弧度)把頭轉到 +z;
-     still:這些骨頭不跟動作走(名字的正規式)。雲豹的脖子有六節,Meshy 的 walk/run 每節都往下彎一點,
-     加起來頭會垂到地上,所以脖子和頭留在站姿 */
+     still:這些骨頭不跟動作走(名字的正規式),留在站姿;
+     backwards:動作倒著播(骨架綁反、腳往後踩時用) */
   MODELS: {
     'bear-guardian': { h: 1.15, fx: 'waterGuardian' },
     'cat-guardian': { h: 0.9, fx: 'forestGuardian' },
     'deer-guardian': { h: 1.1, fx: 'leafGuardian' },
-    /* 台灣雲豹:Meshy 給的模型頭朝 -x(其他四足都朝 +z),yaw 轉 +90° 讓頭朝前,不然走路會橫著走
-       (2026-12-23 先寫成 -90°,結果停下來屁股對著學生) */
-    'leopard-guardian': { h: 0.9, fx: 'iceGuardian', yaw: Math.PI / 2, still: /^(neck|head)/ },
+    /* 台灣雲豹:Meshy 把骨架綁反了 —— 骨架的頭在模型的屁股那端,模型真正的頭綁在「尾巴」骨頭上。
+       所以:yaw 轉 +90° 讓模型的頭朝 +z;尾巴骨頭(其實是脖子和頭)不跟動作,不然走路頭垂到地上;
+       動作倒著播,不然腳是往後踩(倒退走)。重綁一次骨架就不用這三項。 */
+    'leopard-guardian': { h: 0.9, fx: 'iceGuardian', yaw: Math.PI / 2, still: /^tail/, backwards: true },
     'macaque-guardian': { h: 1.05, fx: 'scrollGuardian' },
     /* 魚沒有骨架:swim 用程式讓身體到尾巴左右擺(頭在 +z);float 浮在離地多高;
        face 停下來時不正對學生、斜一點(弧度),正對的話只看得到一顆頭 */
@@ -603,6 +604,7 @@ const PetRoom = {
     this.petActs = {};
     g.animations.forEach(c => {
       if (spec.still) c.tracks = c.tracks.filter(t => !spec.still.test(t.name.split('.')[0]));
+      if (spec.backwards) this.reverseClip(c);
       this.petActs[c.name] = this.mixer.clipAction(c);
     });
     this._petYaw = null;
@@ -754,6 +756,20 @@ const PetRoom = {
   /* 綁了骨架的模型,Box3.setFromObject 量到的是「還沒套骨架」的大小 ——
      Meshy 有的骨架單位是公分、外面再縮 0.01,那樣量會差一百倍。
      改成把每個頂點真的套上骨架之後再量。 */
+  /* 把動作倒過來:每一軌的關鍵影格時間反過來、值也反過來 */
+  reverseClip(c) {
+    c.tracks.forEach(t => {
+      const n = t.times.length, sz = t.getValueSize();
+      const times = new Float32Array(n), vals = new t.values.constructor(t.values.length);
+      for (let i = 0; i < n; i++) {
+        times[i] = c.duration - t.times[n - 1 - i];
+        vals.set(t.values.subarray((n - 1 - i) * sz, (n - i) * sz), i * sz);
+      }
+      t.times = times;
+      t.values = vals;
+    });
+  },
+
   skinnedBox(o) {
     const T = THREE, box = new T.Box3(), v = new T.Vector3();
     o.updateMatrixWorld(true);
