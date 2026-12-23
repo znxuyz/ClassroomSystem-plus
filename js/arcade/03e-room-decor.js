@@ -180,7 +180,7 @@ const ArcRoomDecor = {
     const B = new Float32Array(w * h);
     for (let y = 0; y < h; y++) { const r = y * w; for (let x = 0; x < w; x++) B[r + x] = (L[r + (x ? x - 1 : x)] + 2 * L[r + x] + L[r + (x < w - 1 ? x + 1 : x)]) * 0.25; }
     for (let y = 0; y < h; y++) { const a = (y ? y - 1 : y) * w, r = y * w, b = (y < h - 1 ? y + 1 : y) * w; for (let x = 0; x < w; x++) L[r + x] = (B[a + x] + 2 * B[r + x] + B[b + x]) * 0.25; }
-    const str = (G.gfx === 'high' ? 0.045 : 0.04) * (w / 1024) * (G.theme && G.theme.id === 'frost' ? 0.7 : 1);   // 冰原的底圖紋路很細,太強會像皺掉的錫箔
+    const str = (G.gfx === 'high' ? 0.045 : 0.04) * (w / 1024) * (G.theme && G.theme.id === 'frost' ? 0.5 : 1);   // 冰原的底圖紋路很細,太強會像皺掉的錫箔
     /* 太陽的方向(跟 ArcGame 的 sun 一樣從 (-6, 18, 8) 照下來);畫布 x = 世界 x、畫布往下 = 世界 +z */
     const Ln = Math.hypot(6, 18, 8), Lx = -6 / Ln, Ly = 18 / Ln, Lz = 8 / Ln;
     let sum = 0;
@@ -212,12 +212,55 @@ const ArcRoomDecor = {
     fg.restore();
   },
 
+  /* ---------- Blender 做的模型套件(柱子、斷柱、牆段) ----------
+     assets/arcade3d/dungeon-kit.js(tools/blender/dungeon-kit.py 產生)。中、高畫質才用;
+     載好之前、載不到都用程式畫的(柱子、牆照舊),不會開天窗。 */
+  kit(G) {
+    if ((G.gfx || this.tier(G)) === 'low') return null;
+    return this._kit || null;
+  },
+  /* 模型用的石紋:同一張 grit,UV 是 Blender 自動展開的(一個模型擠在 0~1),所以重複 3 次 */
+  kitGrit(G) {
+    const g = this.grit(G);
+    if (!g) return null;
+    if (!this._kitGrit || this._kitGrit.image !== g.image) {
+      const t = this._kitGrit = g.clone();
+      t.repeat.set(3, 3); t.needsUpdate = true; t.userData.shared = true;
+    }
+    return this._kitGrit;
+  },
+  loadKit() {
+    if (this._kitP) return this._kitP;
+    const T = THREE;
+    this._kitP = Promise.all([PetRoom.loadJs(PetRoom.GLTF_SRC), PetRoom.loadJs(ART_BASE + 'arcade3d/dungeon-kit.js')]).then(ok => new Promise(res => {
+      const b64 = window.ARC_MODEL_DATA && window.ARC_MODEL_DATA['dungeon-kit'];
+      if (!ok[0] || !T.GLTFLoader || !b64) { res(null); return; }
+      const bin = atob(b64), buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      new T.GLTFLoader().parse(buf.buffer, '', g => {
+        const kit = {};
+        g.scene.updateMatrixWorld(true);
+        g.scene.traverse(o => {
+          if (!o.isMesh) return;
+          const geo = o.geometry.clone();
+          geo.applyMatrix4(o.matrixWorld);
+          geo.userData.shared = true;
+          kit[o.name] = geo;
+        });
+        this._kit = kit.pillar && kit.wall ? kit : null;
+        res(this._kit);
+      }, e => { console.warn('場地模型載入失敗,用程式畫的', e); res(null); });
+    })).catch(() => null);
+    return this._kitP;
+  },
+
   /* ---------- 一層開始:地板畫布、發光層、氣氛 ---------- */
   floor(G, band) {
     const T = THREE;
     const tier = G.gfx = this.tier(G);
     const th = G.theme = this.theme(G);
     const s = G.scene;
+    if (tier !== 'low') this.loadKit();
     /* 上一層的畫布貼圖要放掉(材質 dispose 不會放貼圖) */
     if (G._floorTex) G._floorTex.dispose();
     if (G._glowTex) G._glowTex.dispose();
@@ -1038,6 +1081,21 @@ const ArcRoomDecor = {
       }
       band.push({ x: p.x, y: 1.35, z: p.z, sx: D * 0.5, sy: D * 0.5, sz: 1, rx: Math.PI / 2 });
     });
+    const kit = this.kit(G);
+    if (kit) {
+      /* Blender 的柱子:整根一個模型(底座、三節柱身、柱頭),一種一次畫完;斷柱另一種 */
+      const kM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true, map: this.kitGrit(G) });
+      const whole = [], brk = [], fallen = top.filter(t => t.y < 0.4);
+      shaft.forEach((sh, i) => {
+        const D = sh.sx / 0.95, it = { x: sh.x, y: 0, z: sh.z, sx: D, sy: 1, sz: D, ry: R() * Math.PI / 4, c: sh.c };
+        (sh.sy < 2 ? brk : whole).push(it);
+      });
+      [ArcRoomArt.inst(art, kit.pillar, kM, whole, true),
+       ArcRoomArt.inst(art, kit.pillarBroken || kit.pillar, kM, brk, true),
+       ArcRoomArt.inst(art, new T.DodecahedronGeometry(1, 0), darkM, fallen, true),
+       ArcRoomArt.inst(art, new T.TorusGeometry(1.06, 0.05, 6, 28), art.mats.glowAdd(G.band.glow, 0.6), band, false)].forEach(m => { if (m) { m.frustumCulled = false; m.userData.arc = 'pillar'; grp.add(m); } });
+      return;
+    }
     const oct = new T.CylinderGeometry(0.5, 0.5, 1, 8), shaftG = new T.CylinderGeometry(0.46, 0.5, 1, 8), ringG = new T.TorusGeometry(1.06, 0.05, 6, 28);
     const rock = new T.DodecahedronGeometry(1, 0);
     [ArcRoomArt.inst(art, oct, darkM, base, true),

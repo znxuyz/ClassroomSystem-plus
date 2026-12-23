@@ -48,7 +48,7 @@ const ArcRoomArt = {
   walls(ctx, grp, segs, corners, R) {
     const T = ctx.T, M = ctx.mats;
     const box = new T.BoxGeometry(1, 1, 1);
-    const blocks = [], plinth = [], caps = [], merlons = [], buttress = [], roofs = [], runes = [], gems = [], lights = [];
+    const blocks = [], plinth = [], caps = [], merlons = [], buttress = [], roofs = [], runes = [], gems = [], lights = [], kitWalls = [];
     const base = M.stoneCol;
     const shade = k => base.clone().multiplyScalar(k);
     segs.forEach(s => {
@@ -60,8 +60,16 @@ const ArcRoomArt = {
       const dim = (along, h, thick) => alongX ? { sx: along, sy: h, sz: thick } : { sx: thick, sy: h, sz: along };
       /* 底座:比牆厚一點、顏色深 */
       plinth.push(at(0, 0.11, 0, dim(L, 0.22, t + 0.24)));
+      /* Blender 的牆段(兩排錯縫倒角石磚 + 壓頂,長 2、厚 0.6):照長度平均分段 */
+      if (ctx.kit && ctx.kit.wall) {
+        const n = Math.max(1, Math.round(L / 2)), seg = L / n;
+        for (let i = 0; i < n; i++) {
+          const u = -L / 2 + seg * (i + 0.5);
+          kitWalls.push(at(u, 0.12, 0, { sx: seg / 2 * (alongX ? 1 : 1), sy: 1, sz: t / 0.6, ry: alongX ? (i % 2 ? Math.PI : 0) : Math.PI / 2 + (i % 2 ? Math.PI : 0), c: shade(0.9 + R() * 0.2) }));
+        }
+      }
       /* 兩排石磚:長短不一、錯縫,每塊深淺有一點不同 */
-      [0.42, 0.82].forEach((y, row) => {
+      if (!(ctx.kit && ctx.kit.wall)) [0.42, 0.82].forEach((y, row) => {
         let u = -L / 2 + (row ? R() * 0.7 : 0);
         if (row) {   // 第二排先補一塊短的,讓縫錯開
           const first = u + L / 2;
@@ -74,8 +82,8 @@ const ArcRoomArt = {
           u += len;
         }
       });
-      /* 壓頂石 + 城垛 */
-      caps.push(at(0, 1.09, 0, dim(L, 0.14, t + 0.18)));
+      /* 壓頂石 + 城垛(用 Blender 牆段時壓頂已經在模型裡) */
+      if (!(ctx.kit && ctx.kit.wall)) caps.push(at(0, 1.09, 0, dim(L, 0.14, t + 0.18)));
       for (let u = -L / 2 + 0.6; u < L / 2 - 0.3; u += 1.9) merlons.push(at(u + 0.35, 1.3, 0, dim(0.7, 0.28, t - 0.1)));
       /* 底座上的符文光(一段一段),在牆的內側 */
       for (let u = -L / 2 + 0.3; u < L / 2 - 0.5; u += 1.3) runes.push(at(u + 0.45, 0.235, inward * (t / 2 + 0.08), dim(0.9, 0.03, 0.05)));
@@ -97,6 +105,11 @@ const ArcRoomArt = {
     });
     const roofGeo = new T.ConeGeometry(0.72, 1, 4);
     const gemGeo = new T.OctahedronGeometry(1, 0);
+    if (kitWalls.length) {
+      const kM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true, map: (ctx.grit && ArcRoomDecor.kitGrit({ gfx: ctx.low ? 'low' : 'high' })) || null });
+      const km = this.inst(ctx, ctx.kit.wall, kM, kitWalls, true);
+      if (km) { km.frustumCulled = false; grp.add(km); }
+    }
     [this.inst(ctx, box, M.dark, plinth, false),
      this.inst(ctx, box, M.stone, blocks, true),
      this.inst(ctx, box, M.light, caps, true),
