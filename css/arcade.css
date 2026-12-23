@@ -2702,6 +2702,7 @@ body.arc-open { overflow: hidden; }
     width: min(900px, 100%);
     display: flex; flex-direction: column;
   }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel > * { flex-shrink: 0; }
   .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel > .arc-panel-title { margin-top: auto; }
   .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-scene-art {
     position: absolute; inset: 0; z-index: -1; height: auto; margin: 0;
