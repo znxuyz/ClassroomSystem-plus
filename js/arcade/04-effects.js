@@ -107,7 +107,8 @@ const ArcFx = {
     t._cursed = true;
   },
   spikes(G, c) {
-    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 7, 15, { color: 0xc8b090, card: 'thurisaz' });
+    /* 3.34.1(施放方式規則,地刺擊飛):被刺到的怪暈 0.6 秒(照控制抗性;Boss 改成緩速) */
+    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 7, 15, { color: 0xc8b090, card: 'thurisaz', onHit: e => G.status(e, 'stun', 0.6) });
   },
   /* 命運之杯(12/15):優先抽到前方目標弱點屬性的盧恩,沒有的話才完全隨機 */
   random(G, c) {

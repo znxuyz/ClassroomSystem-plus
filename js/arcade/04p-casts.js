@@ -791,6 +791,8 @@ ArcCast.rebound = function (G, o, n) {
    這一衝打倒了怪,就自動轉向 5 格內最近的下一隻再衝,最多連 3 衝;每衝一樣 16 點、身後火路 */
 function gzHorseRun(G, aim, n) {
   const x0 = G.p.x, z0 = G.p.z;
+  /* 3.34.1:每一衝鋪一張特效庫的突進殘影(只改長相) */
+  try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dash_afterimage_trail', x0 + Math.sin(aim) * 1.98, 0.15, z0 + Math.cos(aim) * 1.98, { size: 1.8, flat: true, add: true, rot: aim - Math.PI / 2, life: 0.7 }); } catch (_) {}
   ArcCast.pierce(G, aim, 4.5, 20, { dmg: 16, elem: 'fire', card: 'horse',
     end: hits => {
       const L = Math.hypot(G.p.x - x0, G.p.z - z0);

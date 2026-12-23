@@ -86,7 +86,7 @@ const ARC_RUNES = [
   { id: 'nauthiz', glyph: 'ᚾ', name: 'Nauthiz', zh: '匱乏',   cat: 'trial',  elem: 'dark',  fx: 'curse',     dur: 5,
     text: '詛咒前方目標:攻擊力減半、全部屬性抗性 -25% 5 秒,印記結束時炸開 14 點' },
   { id: 'thurisaz',glyph: 'ᚦ', name: 'Thurisaz',zh: '巨人',   cat: 'trial',  elem: 'thunder',  fx: 'spikes',    dmg: 15,
-    text: '前方地面一排地刺,15 點,削韌 ×2' },
+    text: '前方地面一排地刺,15 點並把怪頂得暈 0.6 秒,削韌 ×2' },
   { id: 'perthro', glyph: 'ᛈ', name: 'Perthro', zh: '命運之杯',cat: 'trial', elem: 'none',  fx: 'random',
     text: '施放另一張盧恩的單發技能,優先抽到前方目標弱點屬性的那張' },
   { id: 'uruz',    glyph: 'ᚢ', name: 'Uruz',    zh: '野牛',   cat: 'might',  elem: 'phys',  fx: 'charge',    dmg: 18,

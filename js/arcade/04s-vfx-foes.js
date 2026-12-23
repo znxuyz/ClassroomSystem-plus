@@ -75,7 +75,8 @@
     slash_fire: [6, 4, 24, 192 / 176], slash_ice: [6, 4, 24, 192 / 176], slash_thunder: [6, 4, 24, 192 / 176], slash_dark: [6, 4, 24, 192 / 176],
     defeat_poof: [10, 3, 30, 1], smoke_puff: [10, 3, 24, 1], explosion_big: [8, 5, 40, 1], dark_burst: [10, 3, 30, 1], holy_burst: [10, 3, 28, 1],
     /* 3.28.0 特效庫第 37 批(配合自動施放):預警落雷、印記引爆、荊棘陷阱觸發 */
-    global_lightning_strike: [8, 5, 36, 320 / 512], mark_rune_detonate: [6, 7, 40, 1], trap_snap: [6, 6, 36, 1]
+    global_lightning_strike: [8, 5, 36, 320 / 512], mark_rune_detonate: [6, 7, 40, 1], trap_snap: [6, 6, 36, 1],
+    dash_afterimage_trail: [4, 8, 30, 640 / 256]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};
