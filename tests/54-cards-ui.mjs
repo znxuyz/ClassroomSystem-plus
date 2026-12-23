@@ -128,6 +128,8 @@ const r = await frame().evaluate(async () => {
   await wait(4200);
   const spread = CardGame.show && CardGame.show.step === 'spread';
   const down = document.querySelectorAll('.cg-layer .cg-res.is-down').length;
+  const backImg = document.querySelector('.cg-layer').classList.contains('has-back')
+    && getComputedStyle(document.querySelector('.cg-layer .cg-res .cg-back')).backgroundImage.startsWith('url("data:image/png');
   const auraOn = [...document.querySelectorAll('.cg-layer .cg-res.is-down:not(.t-N) .cg-aura')].every(a => +getComputedStyle(a).opacity > 0.3);   // 史詩以上在呼吸,不會一直是 1
   /* 點一張普通/稀有:原地翻開 */
   const lowI = CardGame.show.order.find(i => CardGame.rankOf(CardGame.show.cards[i].tier) < 2);
@@ -155,12 +157,13 @@ const r = await frame().evaluate(async () => {
   CardGame.closeViewer();
   document.querySelector('.cg-result-foot .btn-accent').click();
   await wait(200);
-  return { show, waiting, stillWaiting, swiped, sunk, spread, down, auraOn, flipped, closeUp, first, lit, back, n, allUp, tiers, news, stopped, foot,
+  return { show, waiting, stillWaiting, swiped, sunk, spread, down, backImg, auraOn, flipped, closeUp, first, lit, back, n, allUp, tiers, news, stopped, foot,
     viewer, layer: !!document.querySelector('.cg-layer'), bal: document.querySelector('.cg-balance strong').textContent };
 });
 ok('十連抽:卡包升到中間,等玩家劃開封口(不會自己開)', r.show && r.waiting && r.stillWaiting, JSON.stringify(r));
 ok('手指沿著封口劃過去就撕開、卡包下沉', r.swiped === 'cut' && r.sunk, JSON.stringify(r));
 ok('光束之後攤牌:十張蓋著,卡背亮著等級的光', r.spread && r.down === 10 && r.auraOn, JSON.stringify(r));
+ok('蓋著的卡是使用者選定的電路晶片卡背(和看卡翻到背面同一張)', r.backImg, JSON.stringify(r));
 ok('點普通/稀有:原地翻開', r.flipped);
 ok('點史詩以上:全螢幕特寫,剪影點一下就亮,再點回到桌上', r.closeUp && !!r.first && r.lit && r.back, JSON.stringify(r));
 ok('跳過動畫:十張全部翻開變總覽,動畫停掉,按鈕換成再抽一次/收進卡冊', r.n === 10 && r.allUp === 10 && r.stopped && r.foot, JSON.stringify(r));

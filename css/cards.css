@@ -507,6 +507,9 @@ body:has(.cg-app.is-rail) .side-rail {
     linear-gradient(160deg, var(--cg-night-2), var(--cg-void-3));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--cg-gold) 70%, transparent), 0 6px 16px rgba(0, 0, 0, .5); }
 .cg-back::after { content: ""; position: absolute; inset: 6%; border-radius: 5px; border: 1px solid rgba(232, 196, 106, .35); }
+/* 3.33.2 卡背是使用者選定的「電路晶片」(09c-cards-holo.js 畫的同一張圖);上面那組是畫不出來時的退路 */
+.cg-layer.has-back .cg-back { background: #03080c var(--cg-back) center / cover no-repeat; box-shadow: 0 0 0 1px rgba(70, 225, 255, .45), 0 6px 16px rgba(0, 0, 0, .5); }
+.cg-layer.has-back .cg-back::after, .cg-layer.has-back .cg-back-mark { display: none; }
 .cg-back-mark { position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
   border: 2px solid var(--cg-gold); box-shadow: inset 0 0 0 5px rgba(232, 196, 106, .14), 0 0 12px rgba(232, 196, 106, .3); }
 .cg-back-mark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; translate: -50% -50%; rotate: 45deg;

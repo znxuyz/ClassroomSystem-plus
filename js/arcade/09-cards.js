@@ -608,6 +608,9 @@ const CardGame = {
                   up: cards.map(() => false), queue: [], cut: 0 };
     this.setGfx(this.show, this.gfx());
     L.style.setProperty('--cg-cut', best >= 3 ? 'var(--cg-gold-hi)' : '#ffffff');
+    /* 蓋著的卡用使用者 12/17 選定的「電路晶片」卡背(和拿起來看翻到背面是同一張) */
+    const back = typeof CardHolo !== 'undefined' && CardHolo.backImage ? CardHolo.backImage() : '';
+    if (back) { L.style.setProperty('--cg-back', `url("${back}")`); L.classList.add('has-back'); }
     this.hydrate(L);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.endShow(); return; }
     this.bindCut(L);

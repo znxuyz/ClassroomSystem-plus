@@ -224,8 +224,26 @@ void main(){
   let support = null;
   const MAX_Y = 0.6, MAX_X = 0.3;      // 左右最多轉 34°,上下 17°
 
+  /* 3.33.2 開包攤牌時蓋著的卡也用同一張電路晶片卡背(使用者 12/23:「翻開之前看到的卡背要是當初選的那個卡背」)。
+     畫一次縮成 400×600 存成圖片網址,之後每次攤牌直接用;畫不出來就回空字串,CSS 退回簡單的卡背 */
+  let backUrl = null;
+  function backImage() {
+    if (backUrl !== null) return backUrl;
+    backUrl = '';
+    try {
+      const c = document.createElement('canvas'); c.width = 400; c.height = 600;
+      const x = c.getContext('2d');
+      if (!x) return backUrl;
+      x.scale(400 / W, 600 / H);
+      BACK.circuit(x);
+      backUrl = c.toDataURL('image/png');
+    } catch (e) { backUrl = ''; }
+    return backUrl;
+  }
+
   return {
     disabled: false,
+    backImage,
 
     ok() {
       if (this.disabled) return false;
