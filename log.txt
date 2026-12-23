@@ -1,0 +1,14 @@
+chromium console: [.WebGL-0x19ac0483e200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+chromium console: [.WebGL-0x19ac0483e200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+chromium console: [.WebGL-0x19ac0483e200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+chromium console: [.WebGL-0x19ac0483e200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+chromium guardian: {"src":"https://guardian-art.znxuyz103111.workers.dev/pets/leopard-guardian.png","key":"leopard-guardian","model":true,"sprite":false,"fx":true,"acts":"walk,run","webgl":true,"yaw":1.571}
+chromium fixed neck tracks in walk: 0
+chromium nofix neck tracks in walk: 45
+chromium adult: {"src":"https://guardian-art.znxuyz103111.workers.dev/pets/leopard-adult.png","key":null,"model":false,"sprite":true,"fx":false,"acts":"","webgl":true,"yaw":null}
+chromium net: 200 http://127.0.0.1:42761/vendor/three/GLTFLoader.js?v=20261223h | 200 CDN/pets3d/leopard-guardian.js?v=20261223h
+webkit guardian: {"src":"https://guardian-art.znxuyz103111.workers.dev/pets/leopard-guardian.png","key":"leopard-guardian","model":true,"sprite":false,"fx":true,"acts":"walk,run","webgl":true,"yaw":1.571}
+webkit fixed neck tracks in walk: 0
+webkit nofix neck tracks in walk: 45
+webkit adult: {"src":"https://guardian-art.znxuyz103111.workers.dev/pets/leopard-adult.png","key":null,"model":false,"sprite":true,"fx":false,"acts":"","webgl":true,"yaw":null}
+webkit net: 200 http://127.0.0.1:42761/vendor/three/GLTFLoader.js?v=20261223h | 200 CDN/pets3d/leopard-guardian.js?v=20261223h
