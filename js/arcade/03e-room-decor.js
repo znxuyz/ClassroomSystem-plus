@@ -67,7 +67,22 @@ const ArcRoomDecor = {
       shaft: 0x5a4a36, cap: 0x8a7048, mote: 0xffd080, moteMode: 'drift', fogCol: 0x7a5a2a,
       props: ['gear', 'pipe', 'gear', 'urn', 'rubble'], crystal: 0xffc860,
       wall: 0x54452f, wallDark: 0x231c12, wallCap: 0x7a6440,
-      sky: 0xffe8c0, ground: 0x2e2214, sun: 0xfff0d8, torch: 0xffc060, rug: ['90,30,24', '200,160,80'] }
+      sky: 0xffe8c0, ground: 0x2e2214, sun: 0xfff0d8, torch: 0xffc060, rug: ['90,30,24', '200,160,80'] },
+    /* 61 層以後(3.29.0) */
+    { id: 'marsh', name: '菇菇毒沼',
+      bg: 0x0e0a12, fog: 0x18101e, tint: 'rgba(18,8,26,0.44)', light: '220,200,255', dark: '6,2,10',
+      patch: '120,70,160', patchA: 0.22, crack: 'rgba(10,4,14,0.75)', glow: '184,255,106',
+      shaft: 0x4a3c56, cap: 0x6a5880, mote: 0xb8ff6a, moteMode: 'drift', fogCol: 0x5a3a7a,
+      props: ['mushroom', 'stump', 'mushroom', 'urn', 'rubble'], crystal: 0xb8ff6a,
+      wall: 0x463a52, wallDark: 0x1e1626, wallCap: 0x5e4e70,
+      sky: 0xe0d0ff, ground: 0x24162c, sun: 0xf0e8ff, torch: 0xb8ff6a, rug: null },
+    { id: 'storm', name: '雷霆天階',
+      bg: 0x0c0e12, fog: 0x161a22, tint: 'rgba(10,14,22,0.40)', light: '230,236,255', dark: '4,6,10',
+      patch: '200,210,230', patchA: 0.12, crack: 'rgba(6,8,14,0.75)', glow: '255,225,74',
+      shaft: 0x5a5e68, cap: 0x9aa0ac, mote: 0xe8ecff, moteMode: 'snow', fogCol: 0x6a7488,
+      props: ['rod', 'obelisk', 'rod', 'urn', 'rubble'], crystal: 0xffe14a,
+      wall: 0x50545e, wallDark: 0x20232a, wallCap: 0x8a909c,
+      sky: 0xdce4ff, ground: 0x22262e, sun: 0xf4f6ff, torch: 0xffe14a, rug: ['40,46,70', '220,190,90'] }
   ],
 
   tier(G) {
@@ -574,6 +589,23 @@ const ArcRoomDecor = {
       /* 齒輪鐘樓:機油漬 + 一排排鉚釘 */
       for (let i = 0; i < 7; i++) blob(rr(-W, W), rr(-H, H), rr(1.2, 3), th.patch, th.patchA);
       for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(230,190,120,${rr(0.08, 0.18)})`; const x = rr(-W, W), z = rr(-H, H); for (let j = 0; j < 4; j++) g.fillRect(X(x + j * 0.5), Z(z), 0.07 * k, 0.07 * k); }
+    } else if (id === 'marsh') {
+      /* 菇菇毒沼:紫色泥灘 + 一圈圈小菇點 */
+      for (let i = 0; i < 9; i++) {
+        const x = rr(-W, W), z = rr(-H, H), r = rr(1.4, 3.6);
+        blob(x, z, r, th.patch, th.patchA);
+        for (let j = 0; j < 8; j++) { const a = j / 8 * 6.28, d = r * 0.85; g.fillStyle = `rgba(${th.glow},${rr(0.1, 0.25)})`; g.beginPath(); g.arc(X(x + Math.cos(a) * d), Z(z + Math.sin(a) * d), 0.06 * k, 0, 6.28); g.fill(); }
+      }
+    } else if (id === 'storm') {
+      /* 雷霆天階:白石地 + 雷擊留下的焦黑放射紋 */
+      for (let i = 0; i < 6; i++) blob(rr(-W, W), rr(-H, H), rr(1.5, 3.5), th.patch, th.patchA);
+      g.lineCap = 'round';
+      for (let i = 0; i < 5; i++) {
+        const x = rr(-W, W), z = rr(-H, H);
+        blob(x, z, 0.7, '20,20,26', 0.35);
+        g.strokeStyle = 'rgba(20,20,26,0.3)'; g.lineWidth = 0.05 * k;
+        for (let j = 0; j < 6; j++) { let px = x, pz = z, a = R() * 6.28; g.beginPath(); g.moveTo(X(px), Z(pz)); for (let s2 = 0; s2 < 4; s2++) { a += rr(-0.8, 0.8); px += Math.cos(a) * 0.4; pz += Math.sin(a) * 0.4; g.lineTo(X(px), Z(pz)); } g.stroke(); }
+      }
     } else if (id === 'lava') {
       for (let i = 0; i < 8; i++) blob(rr(-W, W), rr(-H, H), rr(1.5, 4), th.patch, th.patchA);   // 焦痕
       for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(90,70,60,${rr(0.08, 0.2)})`; g.fillRect(X(rr(-W, W)), Z(rr(-H, H)), 0.06 * k, 0.06 * k); }   // 灰
@@ -1007,6 +1039,30 @@ const ArcRoomDecor = {
           G._decorShadows.push({ x, z, r: 0.8 });
           break;
         }
+        case 'mushroom': {
+          /* 菇菇毒沼:一叢大小菇,傘蓋微微發光 */
+          const n = it.big ? 4 : 2;
+          for (let i = 0; i < n; i++) {
+            const a = R() * 6.28, d = i ? 0.4 + R() * 0.3 : 0, h = (i ? 0.35 + R() * 0.3 : 0.7 + R() * 0.4) * s, w = h * 0.75;
+            const cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d;
+            P.snow.push({ x: cx, y: h / 2, z: cz, sx: w * 0.25, sy: h, sz: w * 0.25, c: new T.Color(0xe8dcd0).convertSRGBToLinear() });
+            P.crystal.push({ x: cx, y: h, z: cz, sx: w, sy: w * 0.45, sz: w, ry: R() * 3, c: col(i % 2 ? 0xd0508a : 0x9a5ad0, 0.3), geo: 'mound' });
+          }
+          P.glowPts.push([x, 0.9 * s, z]);
+          G._decorLights.push({ x, z, r: 2.4 * s, rgb: '184,255,106', a: 0.12 });
+          G._decorShadows.push({ x, z, r: 0.9 * s });
+          break;
+        }
+        case 'rod': {
+          /* 雷霆天階:避雷針(細鐵柱 + 頂端一顆亮球) */
+          const h = 1.8 + R() * 0.8;
+          P.iron.push({ x, y: h / 2, z, sx: 0.08, sy: h, sz: 0.08, geo: 'pipe' });
+          P.iron.push({ x, y: 0.12, z, sx: 0.35, sy: 0.24, sz: 0.35, geo: 'bowl' });
+          P.glowPts.push([x, h + 0.1, z]);
+          G._decorLights.push({ x, z, r: 2.2, rgb: '255,225,74', a: 0.12 });
+          G._decorShadows.push({ x, z, r: 0.5 });
+          break;
+        }
         case 'obelisk': {
           P.stone.push({ x, y: 0.9, z, sx: 0.45, sy: 1.8, sz: 0.45, ry: R() * 0.4, c: col(th.shaft), geo: 'obelisk' });
           P.glowPts.push([x, 1.95, z]);
@@ -1056,7 +1112,7 @@ const ArcRoomDecor = {
     if (P.glowPts.length && art.glowTex) {
       const pg = new T.BufferGeometry();
       pg.setAttribute('position', new T.Float32BufferAttribute(P.glowPts.flat(), 3));
-      const pm = new T.PointsMaterial({ map: art.glowTex, color: th.id === 'lava' ? 0xffa050 : th.id === 'shadow' ? th.crystal : 0xffc880,
+      const pm = new T.PointsMaterial({ map: art.glowTex, color: th.id === 'lava' ? 0xffa050 : (th.id === 'shadow' || th.id === 'marsh' || th.id === 'storm') ? th.crystal : 0xffc880,
         size: 1.3, transparent: true, opacity: 0.85, depthWrite: false, blending: T.AdditiveBlending });
       grp.add(new T.Points(pg, pm));
       art.anim.push(t => { pm.opacity = 0.75 + Math.sin(t * 11) * 0.08 + Math.sin(t * 23) * 0.06; });
@@ -1109,7 +1165,7 @@ const ArcRoomDecor = {
       /* 商人攤位:長桌 + 桌巾、兩根柱子撐一片布篷、旁邊箱子、吊燈;桌上三顆商品。
          41 層起的商店種類(3.28.0):紅心商人是紅布篷、桌上三顆心;鐵匠鋪是灰布篷、桌邊多一座鐵砧和火爐 */
       const st = G._propShop || 'normal';
-      const clothC = { heart: 0xc83a50, forge: 0x4a4a52 }[st] || 0x8a3a3a, trimC = { heart: 0xffd0e0, forge: 0xe08a3a }[st] || 0xd8b060;
+      const clothC = { heart: 0xc83a50, forge: 0x4a4a52, trade: 0x3a6a5a, bless: 0x3a5a9a }[st] || 0x8a3a3a, trimC = { heart: 0xffd0e0, forge: 0xe08a3a, trade: 0xe8d8a0, bless: 0xd0e8ff }[st] || 0xd8b060;
       add(new T.BoxGeometry(3.0, 0.12, 1.2), wood, 0, 0.86, 0);
       [[-1.3, -0.45], [1.3, -0.45], [-1.3, 0.45], [1.3, 0.45]].forEach(([x, z]) => add(new T.BoxGeometry(0.12, 0.8, 0.12), woodD, x, 0.4, z));
       add(new T.BoxGeometry(3.04, 0.42, 0.04), std(col, { roughness: 1 }), 0, 0.66, 0.62);   // 桌巾
@@ -1124,10 +1180,24 @@ const ArcRoomDecor = {
         if (!used) { const fg = glowSp(0.7, 1.6, 0xff8a3a, 0.8); fg.position.set(-1.9, 0.75, 0.55); }
         G._specialLights.push({ x: -1.9, z: 0.4, r: 3, rgb: '255,140,60', a: 0.2 });
       }
+      if (st === 'trade') {
+        /* 以物易物攤:桌邊一座天秤 */
+        const brass = std(0xc8a050, { metalness: 0.7, roughness: 0.35 });
+        add(new T.CylinderGeometry(0.05, 0.05, 1.2, 6), brass, 1.9, 0.6, 0.3);
+        add(new T.BoxGeometry(1.0, 0.04, 0.04), brass, 1.9, 1.2, 0.3);
+        [-0.45, 0.45].forEach(dx => add(new T.CylinderGeometry(0.22, 0.18, 0.05, 10), brass, 1.9 + dx, 0.95, 0.3));
+      } else if (st === 'bless') {
+        /* 祝福攤:桌邊一座小噴泉 */
+        add(new T.CylinderGeometry(0.7, 0.8, 0.35, 12), stone, -1.9, 0.18, 0.3);
+        add(new T.CylinderGeometry(0.6, 0.6, 0.05, 12), new T.MeshStandardMaterial({ color: 0x6ac8ff, emissive: 0x2a7ab0, emissiveIntensity: 0.6, transparent: true, opacity: 0.8 }), -1.9, 0.33, 0.3);
+        add(new T.CylinderGeometry(0.08, 0.1, 0.7, 6), stone, -1.9, 0.6, 0.3);
+        if (!used) { const fg = glowSp(0.8, 1.4, 0x8fd8ff, 0.7); fg.position.set(-1.9, 0.9, 0.3); }
+        G._specialLights.push({ x: -1.9, z: 0.3, r: 3, rgb: '140,210,255', a: 0.2 });
+      }
       add(new T.BoxGeometry(0.6, 0.6, 0.6), wood, -1.0, 0.3, -1.1, { ry: 0.3 });
       add(new T.BoxGeometry(0.45, 0.45, 0.45), woodD, -0.4, 0.23, -1.25, { ry: -0.2 });
       add(new T.CylinderGeometry(0.28, 0.32, 0.7, 8), woodD, 1.0, 0.35, -1.15);
-      const items = (st === 'heart' ? [0xff5a7a, 0xff8aa0, 0xff5a7a] : st === 'forge' ? [0xc8c8d0, 0xffd060, 0xc8c8d0] : [0xffd060, 0x8fe8ff, 0xff8aa0]).map((c, i) => {
+      const items = (st === 'heart' ? [0xff5a7a, 0xff8aa0, 0xff5a7a] : st === 'forge' ? [0xc8c8d0, 0xffd060, 0xc8c8d0] : st === 'trade' ? [0x7ae8b0, 0xffd060, 0x7ae8b0] : st === 'bless' ? [0x8fd8ff, 0xffffff, 0x8fd8ff] : [0xffd060, 0x8fe8ff, 0xff8aa0]).map((c, i) => {
         const m = add(new T.OctahedronGeometry(0.2, 0), new T.MeshStandardMaterial({ color: c, emissive: used ? 0 : c, emissiveIntensity: 0.5, flatShading: true }), -0.9 + i * 0.9, 1.15, 0);
         return m;
       });

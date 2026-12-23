@@ -190,11 +190,19 @@ const ARC_ENEMIES = {
   windup:  { name: '發條兵', hp: 28, dmg: 8,  speed: 2.2, r: 0.42, ai: 'march',  shape: 'windup', color: 0xd84a3a, gold: 1, band: 5,
              range: 9, bullet: { speed: 7, dmg: 7, kind: 'cork', color: 0xe8c890 }, weak: ['water', 'thunder'], resist: ['phys'] },
   gearspider: { name: '齒輪砲蛛', hp: 60, dmg: 10, speed: 1.8, r: 0.65, ai: 'turret', shape: 'gearspider', color: 0xe0b050, gold: 2, band: 5, eliteOnly: true,
-             bullet: { speed: 6, dmg: 6, kind: 'gear', color: 0xffd070 }, weak: ['water', 'thunder'], resist: ['phys', 'fire'] }
+             bullet: { speed: 6, dmg: 6, kind: 'gear', color: 0xffd070 }, weak: ['water', 'thunder'], resist: ['phys', 'fire'] },
+  sporetoad: { name: '孢子蟾蜍', hp: 40, dmg: 12, speed: 1.2, r: 0.5, ai: 'hop', shape: 'sporetoad', color: 0x8a5ab0, gold: 1, band: 6,
+             weak: ['fire', 'ice'], resist: ['poison'] },
+  chomper: { name: '紫藤食人花', hp: 70, dmg: 14, speed: 0, r: 0.6, ai: 'burrow', shape: 'chomper', color: 0xc04a9a, gold: 2, band: 6, eliteOnly: true,
+             bullet: { speed: 6, dmg: 7, kind: 'thorn', color: 0xe080c0 }, weak: ['fire', 'ice'], resist: ['water', 'poison'] },
+  thundercloud: { name: '雷雲寶寶', hp: 26, dmg: 10, speed: 2.0, r: 0.5, ai: 'storm', shape: 'thundercloud', color: 0xd8dce4, gold: 1, band: 7,
+             weak: ['wind', 'ice'], resist: ['thunder'] },
+  galefalcon: { name: '疾風隼', hp: 50, dmg: 15, speed: 2.6, r: 0.55, ai: 'dive', shape: 'galefalcon', color: 0x7a90b0, gold: 2, band: 7, eliteOnly: true,
+             weak: ['ice', 'thunder'], resist: ['wind'] }
 };
 /* 第幾層開始出現 */
 const ARC_ENEMY_FROM = { wisp: 1, archer: 1, bomber: 2, brute: 3, caster: 4, frostbat: 11, lavaslug: 21, shade: 31,
-                         jelly: 41, hermit: 41, windup: 51, gearspider: 51 };
+                         jelly: 41, hermit: 41, windup: 51, gearspider: 51, sporetoad: 61, chomper: 61, thundercloud: 71, galefalcon: 71 };
 
 const ARC_BOSSES = {
   /* 個位數 3、8 */
@@ -208,12 +216,18 @@ const ARC_BOSSES = {
   whale:       { name: '潮汐鯨王',   hp: 780,  dmg: 16, speed: 1.3, r: 1.4, shape: 'whale',       color: 0x2a5aa8, gold: 30, weak: ['thunder'], resist: ['water', 'ice'] },
   bellwarden:  { name: '沉鐘守門者', hp: 1100, dmg: 18, speed: 1.6, r: 1.5, shape: 'bellwarden',  color: 0xc8a050, gold: 50, phases: 2, gate: true },
   clockmaster: { name: '大鐘匠',     hp: 800,  dmg: 16, speed: 1.0, r: 1.3, shape: 'clockmaster', color: 0x8a5a34, gold: 30, weak: ['water', 'thunder'], resist: ['phys'] },
-  mechwarden:  { name: '萬機守門者', hp: 1150, dmg: 18, speed: 1.5, r: 1.5, shape: 'mechwarden',  color: 0xd0a040, gold: 50, phases: 2, gate: true }
+  mechwarden:  { name: '萬機守門者', hp: 1150, dmg: 18, speed: 1.5, r: 1.5, shape: 'mechwarden',  color: 0xd0a040, gold: 50, phases: 2, gate: true },
+  mushqueen:   { name: '菌菇女王',   hp: 780,  dmg: 15, speed: 1.1, r: 1.3, shape: 'mushqueen',   color: 0xd84a4a, gold: 30, weak: ['fire'], resist: ['poison', 'water'] },
+  sporewarden: { name: '孢林守門者', hp: 1150, dmg: 18, speed: 1.4, r: 1.5, shape: 'sporewarden', color: 0x8a6aa8, gold: 50, phases: 2, gate: true },
+  drumbeast:   { name: '雷鼓獸',     hp: 820,  dmg: 17, speed: 1.6, r: 1.4, shape: 'drumbeast',   color: 0xf0f0f4, gold: 30, weak: ['ice'], resist: ['thunder', 'wind'] },
+  skywarden:   { name: '天穹守門者', hp: 1150, dmg: 19, speed: 1.6, r: 1.5, shape: 'skywarden',   color: 0xe8e4d8, gold: 50, phases: 2, gate: true }
 };
 /* 每一區(第幾區 = floor(層 − 1) / 10,0 起算)的 Boss。沒列的區照 1~40 層:騎士、樹妖、混沌守門者 */
 const ARC_BAND_BOSS = {
   4: { mini: 'knight', boss: 'whale', gate: 'bellwarden' },
-  5: { mini: 'whale', boss: 'clockmaster', gate: 'mechwarden' }
+  5: { mini: 'whale', boss: 'clockmaster', gate: 'mechwarden' },
+  6: { mini: 'clockmaster', boss: 'mushqueen', gate: 'sporewarden' },
+  7: { mini: 'mushqueen', boss: 'drumbeast', gate: 'skywarden' }
 };
 
 /* ---------- 遺物 ----------

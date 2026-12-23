@@ -690,6 +690,8 @@ const ArcUI = {
     this._shopGo = () => { this.closeModal(); go(); };
     if (type === 'heart') return this.heartShop(stock);
     if (type === 'forge') return this.forgeShop();
+    if (type === 'trade') return this.tradeShop();
+    if (type === 'bless') return this.blessShop();
     const render = () => {
       const p = G.p, healCost = 40, temper = 80 + G.run.shopBuys * 20;
       this.openModal('shop', `
@@ -802,6 +804,83 @@ const ArcUI = {
     G.p.gold -= cost;
     this._forged.add(id);
     G.addRelic(id);
+    this._shopRender();
+  },
+
+  /* 以物易物攤(61 層起):交出一件遺物,從 3 件「同等級以上」的遺物挑一件,整間店只能換一次 */
+  tradeShop() {
+    const G = ArcGame;
+    this._traded = false; this._tradeFrom = null; this._tradeOffer = null;
+    const render = () => {
+      const tier = R => arcRelicTier(R.def, R.lv);
+      let body;
+      if (this._traded) body = '<div class="arc-panel-sub">交換好了。攤主把你的遺物收進了箱子。</div>';
+      else if (this._tradeOffer) body = `<div class="arc-panel-sub">選一件帶走:</div><div class="arc-choice-row">${this._tradeOffer.map((o, i) =>
+        `<button class="arc-choice ${this.relicRar(o)}" onclick="ArcUI.tradePick(${i})">${this.relicCard(o, '')}</button>`).join('')}</div>`;
+      else body = G.relics.length ? `<div class="arc-panel-sub">先選一件要交出去的遺物:</div><div class="arc-choice-row">${G.relics.map(R => {
+        const o = { id: R.def.id, lv: R.lv };
+        return `<button class="arc-choice ${this.relicRar(o)}" onclick="ArcUI.tradeGive('${R.def.id}')">${this.relicCard(o, `<span class="arc-price">換 ${['', '銅', '銀', '金', '幻彩'][tier(R)] || ''} 以上</span>`)}</button>`;
+      }).join('')}</div>` : '<div class="arc-panel-sub">你身上還沒有遺物可以換。</div>';
+      this.openModal('shop', `
+        ${this.sceneArt('shop-trade', '🔄')}
+        <div class="arc-panel-title">以物易物攤</div>
+        <div class="arc-panel-sub">這裡不收金幣:拿一件遺物來,換一件同等級或更好的。只能換一次。</div>
+        ${body}
+        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開</button></div>`, true);
+    };
+    this._shopRender = render;
+    render();
+  },
+  tradeGive(id) {
+    const G = ArcGame, R = G.relics.find(x => x.def.id === id);
+    if (!R || this._traded || this._tradeOffer) return;
+    const t = arcRelicTier(R.def, R.lv);
+    let offer = G.relicOffer(3, null, { minTier: t }).filter(o => o.id !== id);
+    if (!offer.length) offer = G.relicOffer(3).filter(o => o.id !== id);
+    if (!offer.length) return;
+    this._tradeFrom = id; this._tradeOffer = offer;
+    this._shopRender();
+  },
+  tradePick(i) {
+    const G = ArcGame, o = this._tradeOffer && this._tradeOffer[i];
+    if (!o || this._traded) return;
+    G.removeRelic(this._tradeFrom);
+    G.addRelic(o.id);
+    this._traded = true; this._tradeOffer = null;
+    this._shopRender();
+  },
+
+  /* 祝福攤(61 層起):用金幣買這一層的祝福,每一種一次 */
+  BLESS: [
+    { id: 'swift', icon: '💨', name: '疾風', text: '這一層移動速度 +15%', cost: 60, go: G => { G.fmod.stat = G.fmod.stat || {}; G.fmod.stat.Move_Speed = (G.fmod.stat.Move_Speed || 0) + 0.75; } },
+    { id: 'guard', icon: '🛡️', name: '守護', text: '這一層每進一間戰鬥房,先拿 30 護盾', cost: 70, go: G => { G.fmod.stat = G.fmod.stat || {}; G.fmod.stat.Room_Shield = (G.fmod.stat.Room_Shield || 0) + 30; } },
+    { id: 'keen', icon: '🎯', name: '銳眼', text: '這一層爆擊率 +8%', cost: 90, go: G => { G.fmod.stat = G.fmod.stat || {}; G.fmod.stat.Crit_Rate = (G.fmod.stat.Crit_Rate || 0) + 0.08; } }
+  ],
+  blessShop() {
+    const G = ArcGame;
+    this._blessed = new Set();
+    const render = () => {
+      const p = G.p;
+      this.openModal('shop', `
+        ${this.sceneArt('shop-bless', '⛲')}
+        <div class="arc-panel-title">祝福攤</div>
+        <div class="arc-panel-sub">你有 <strong>🪙 ${p.gold}</strong> 金幣。投幾枚金幣,換這一層的祝福(每一種一次)。</div>
+        <div class="arc-choice-row">
+          ${this.BLESS.map(b => this._blessed.has(b.id) ? `<div class="arc-choice is-sold">${b.icon} ${b.name}:已祝福</div>`
+            : `<button class="arc-choice" ${p.gold < b.cost ? 'disabled' : ''} onclick="ArcUI.buyBless('${b.id}')">
+                <div class="arc-relic-name">${b.icon} ${b.name}</div><div class="arc-relic-text">${b.text}</div><span class="arc-price">🪙 ${b.cost}</span></button>`).join('')}
+        </div>
+        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開祝福攤</button></div>`, true);
+    };
+    this._shopRender = render;
+    render();
+  },
+  buyBless(id) {
+    const G = ArcGame, b = this.BLESS.find(x => x.id === id);
+    if (!b || this._blessed.has(id) || G.p.gold < b.cost) return;
+    G.p.gold -= b.cost;
+    this._blessed.add(id);
+    b.go(G);
     this._shopRender();
   },
 

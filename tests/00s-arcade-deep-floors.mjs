@@ -155,20 +155,108 @@ const res = await run(`(async () => {
     for (let i = 0; i < 90; i++) { step(1 / 30, '小水獺'); dummy.x = 3; dummy.z = 0; }
     out.otter = dhp - dummy.hp;
 
+    /* ===== 第二批(3.29.0):61~80 層 ===== */
+    await start(65);
+    out.theme65 = G.theme && G.theme.id;
+    out.events65 = G.eventPool().map(e => e.id).join(',');
+    G.clearArena(); G.phase = 'fight'; tank();
+    const types2 = ['sporetoad', 'chomper', 'thundercloud', 'galefalcon'];
+    const mobs2 = types2.map((t, i) => G.spawnAt({ x: -8 + i * 5, z: -6 }, t, { elite: t === 'chomper' || t === 'galefalcon' }));
+    const seen2 = { jump: false, poison: false, under: false, thorn: 0, drops: 0, dive: false, rest: false };
+    const drop0 = G.dropCircle; G.dropCircle = function () { seen2.drops++; return drop0.apply(this, arguments); };
+    for (let i = 0; i < 360; i++) {
+      step(1 / 15, '新怪2');
+      mobs2.forEach(e => { if (e.jump) seen2.jump = true; if (e.type === 'chomper' && e.spawn > 0 && e.mesh && !e.mesh.visible) seen2.under = true; if (e.diving) seen2.dive = true; if (e.rest > 0) seen2.rest = true; });
+      if ((G.hazards || []).some(z => z.elem === 'poison')) seen2.poison = true;
+      G.ebullets.forEach(b => { if (b.kind === 'thorn') seen2.thorn++; });
+      G.ebullets.forEach(b => G.removeMesh(b)); G.ebullets = [];
+      G.p.x = 0; G.p.z = 3; tank();
+    }
+    G.dropCircle = drop0;
+    out.seen2 = seen2;
+
+    out.fights2 = {};
+    for (const f of [65, 70, 73, 75, 80]) {
+      await start(f);
+      G.clearArena(); G.phase = 'fight'; tank();
+      G.spawnBoss(G.floorKind(f));
+      const e = G.boss;
+      const r2 = { type: e.type, mini: !!e.mini, steps: 0, phase2: false, hurts: 0 };
+      const hurt0 = G.hurt; let hurts = 0;
+      G.hurt = function () { hurts++; };
+      for (let i = 0; i < 30 * 15; i++) {
+        step(1 / 15, f + ' Boss');
+        if (i === 15 * 15 && e.def.phases === 2) { e.hp = e.maxHp * 0.45; }
+        if (i === 20 * 15 && !e.def.phases) { e.hp = e.maxHp * 0.45; }
+        G.enemies.filter(x => x !== e).forEach(x => { x.hp = 0; G.kill(x, true); });
+        G.p.x = Math.sin(i / 20) * 8; G.p.z = Math.cos(i / 20) * 6;
+        if (G.enemies.indexOf(e) < 0) break;
+      }
+      G.hurt = hurt0;
+      r2.steps = e.step; r2.phase2 = e.phase === 2; r2.hurts = hurts;
+      r2.aff = arcBossAffinity(f);
+      out.fights2[f] = r2;
+    }
+
+    /* 毒霧守門者二階的安全圈:站在圈裡不會被毒到 */
+    await start(70);
+    G.clearArena(); G.phase = 'fight'; tank();
+    G.spawnBoss('gate');
+    const sw = G.boss; sw.phase = 2; sw.cd = 99; sw.speed = 0;
+    const hurtS = G.hurt; let sh = 0; G.hurt = function () { sh++; };
+    G.p.x = 0; G.p.z = 0; sw.step = 0;
+    G.DEEP_BOSS.sporewarden.call(G, sw, { aTo: 0, S: 1, dmgK: 1, shot: () => {}, ring: () => {}, n: 0 });
+    step(4, '安全圈');
+    out.safeIn = sh;
+    G.clearFoeFx(); sh = 0;
+    G.DEEP_BOSS.sporewarden.call(G, sw, { aTo: 0, S: 1, dmgK: 1, shot: () => {}, ring: () => {}, n: 0 });
+    step(1.6, '安全圈外'); G.p.x = G.W - 2; G.p.z = 0; step(2, '安全圈外');
+    out.safeOut = sh;
+    G.hurt = hurtS;
+
+    /* 雷暴祭壇:卡牌打中有機會追加落雷 */
+    await start(75);
+    out.events75 = G.eventPool().map(e => e.id).join(',');
+    G.clearArena(); G.phase = 'fight'; tank();
+    const tgt = G.spawnAt({ x: 4, z: 0 }, 'windup', {}); tgt.spawn = 0; tgt.hp = tgt.maxHp = 1e7; tgt.ai = 'none';
+    const ev = ArcEvents.find(x => x.id === 'storm');
+    ev.choices[0].go(G);
+    let zaps = 0; const dmg0 = G.damage;
+    G.damage = function (e, a, o) { if (o && o.src === 'relic' && o.elem === 'thunder' && a === 18) zaps++; return dmg0.apply(this, arguments); };
+    for (let i = 0; i < 60; i++) { G.damage(tgt, 5, { src: 'card', noCrit: true }); step(1 / 15, '落雷'); }
+    G.damage = dmg0;
+    out.zaps = zaps;
+
+    /* 以物易物、祝福攤 */
+    G.addRelic(ARC_RELICS.find(d => d.pool === 'gen' && !d.up).id);
+    const before = G.relics.map(R => R.def.id);
+    const realUI = { open: ArcUI.openModal };
+    ArcUI.openModal = () => {}; ArcUI._shopGo = () => {};
+    ArcUI.tradeShop(); ArcUI.tradeGive(before[0]); const offerN = (ArcUI._tradeOffer || []).length; ArcUI.tradePick(0);
+    out.trade = { offerN, gone: !G.relics.some(R => R.def.id === before[0]), n: G.relics.length, n0: before.length };
+    G.p.gold = 500;
+    const ms0 = G.stat('Move_Speed'), cr0 = G.stat('Crit_Rate'), rs0 = G.stat('Room_Shield');
+    ArcUI.blessShop(); ['swift', 'guard', 'keen', 'keen'].forEach(id => ArcUI.buyBless(id));
+    out.bless = { ms: +(G.stat('Move_Speed') - ms0).toFixed(3), cr: +(G.stat('Crit_Rate') - cr0).toFixed(3), rs: G.stat('Room_Shield') - rs0, gold: G.p.gold };
+    ArcUI.openModal = realUI.open;
+
     /* 紅心商人、鐵匠鋪 */
     const real = window.__realShop;
     out.shopKinds = [];
     for (let s = 0; s < 400; s++) out.shopKinds.push(ArcMaze.shopType(45, { kind: 'shop', seed: s * 7919 }));
     out.shopKinds = [...new Set(out.shopKinds)].sort().join(',');
+    out.shopKinds65 = [];
+    for (let s = 0; s < 400; s++) out.shopKinds65.push(ArcMaze.shopType(65, { kind: 'shop', seed: s * 7919 }));
+    out.shopKinds65 = [...new Set(out.shopKinds65)].sort().join(',');
   } catch (e) { note('41 層以後', e); }
   return out;
 })()`);
 
 const r = res || {};
 ok('執行沒有例外', !(r.err || []).length, (r.err || []).slice(0, 4).join(' | '));
-ok('區號:1~40 層照舊,41、51 層是新區,61 層起在新區之間循環', JSON.stringify(r.region) === JSON.stringify([0, 0, 1, 3, 4, 4, 5, 5, 4, 5, 5]), JSON.stringify(r.region));
+ok('區號:1~40 層照舊,41、51、61、71 層是新區,81 層起在新區之間循環', JSON.stringify(r.region) === JSON.stringify([0, 0, 1, 3, 4, 4, 5, 5, 6, 7, 5]), JSON.stringify(r.region));
 ok('每一層的 Boss 對', JSON.stringify(r.boss) === JSON.stringify(['knight', 'whale', 'knight', 'bellwarden', 'whale', 'clockmaster', 'whale', 'mechwarden', null, 'knight', 'treant', 'warden']), JSON.stringify(r.boss));
-ok('53、58 層的鯨王是縮小版,43 層的騎士本來就是小 Boss', JSON.stringify(r.mini) === JSON.stringify([false, true, true, false, false]), JSON.stringify(r.mini));
+ok('53、58 層的鯨王、63 層的大鐘匠是縮小版,43 層的騎士本來就是小 Boss', JSON.stringify(r.mini) === JSON.stringify([false, true, true, true, false]), JSON.stringify(r.mini));
 ok('30 層的怪種沒有新怪', r.pool30 === 'wisp,archer,brute,caster,bomber,frostbat,lavaslug', r.pool30);
 ok('30 層的事件只有原本 5 個', r.events30 === 'altar,sprite,spring,chest,wheel', r.events30);
 ok('30 層的商店都是一般商店', /^(normal,?)+$/.test(r.shop30 || 'normal'), r.shop30);
@@ -198,6 +286,31 @@ ok('浪牆:站在浪的路上會被打到', r.waveHit === 1, String(r.waveHit));
 ok('這一層的事件效果(同伴、多一波、祝福)跟著存檔走', r.fmodKept);
 ok('小水獺會丟貝殼打怪', r.otter > 0, String(r.otter));
 ok('45 層的商店有一般、紅心、鐵匠三種', r.shopKinds === 'forge,heart,normal', r.shopKinds);
+ok('65 層的地區是菇菇毒沼', r.theme65 === 'marsh', r.theme65);
+ok('65 層的事件:原本 5 個 + 生命契約 + 蘑菇野餐', r.events65 === 'altar,sprite,spring,chest,wheel,pact,picnic', r.events65);
+ok('75 層的事件:原本 5 個 + 生命契約 + 雷暴祭壇', r.events75 === 'altar,sprite,spring,chest,wheel,pact,storm', r.events75);
+const s2 = r.seen2 || {};
+ok('孢子蟾蜍會跳、落地留毒', s2.jump && s2.poison, JSON.stringify(s2));
+ok('紫藤食人花會鑽地、冒出來吐荊棘', s2.under && s2.thorn > 0, JSON.stringify(s2));
+ok('雷雲寶寶會叫落雷', s2.drops > 0, JSON.stringify(s2));
+ok('疾風隼會俯衝、衝完會停下來喘氣', s2.dive && s2.rest, JSON.stringify(s2));
+const want2 = { 65: 'mushqueen', 70: 'sporewarden', 73: 'mushqueen', 75: 'drumbeast', 80: 'skywarden' };
+for (const f of [65, 70, 73, 75, 80]) {
+  const x = (r.fights2 || {})[f] || {};
+  ok(`${f} 層 Boss 是 ${want2[f]}${x.mini ? '(縮小版)' : ''},30 秒出了 6 招以上`, x.type === want2[f] && x.steps >= 6, JSON.stringify(x));
+  if (f === 70 || f === 80) ok(`${f} 層守門者會進第二階段`, x.phase2, JSON.stringify(x));
+  ok(`${f} 層 Boss 的招打得到走來走去的主角`, x.hurts > 0, JSON.stringify(x));
+  ok(`${f} 層 Boss 有流派相性`, x.aff && x.aff.weak && x.aff.resist, JSON.stringify(x.aff));
+}
+ok('73 層的菇菇女王是縮小版', ((r.fights2 || {})[73] || {}).mini);
+ok('毒霧全場時,站在安全圈裡不會被毒到', r.safeIn === 0, String(r.safeIn));
+ok('毒霧全場時,站在安全圈外會被毒到', r.safeOut > 0, String(r.safeOut));
+ok('雷暴祭壇:卡牌打中有時追加 18 點落雷', r.zaps > 3 && r.zaps < 25, String(r.zaps));
+const tr = r.trade || {};
+ok('以物易物:交出的遺物不見了,換到一件新的', tr.offerN > 0 && tr.gone && tr.n === tr.n0, JSON.stringify(tr));
+const bl = r.bless || {};
+ok('祝福攤:移速 +0.75、爆擊 +8%(只能買一次)、每間房護盾 +30,共花 220 金幣', bl.ms === 0.75 && bl.cr === 0.08 && bl.rs === 30 && bl.gold === 280, JSON.stringify(bl));
+ok('45 層的商店只有一般、紅心、鐵匠;65 層多了以物易物和祝福攤', r.shopKinds65 === 'bless,forge,heart,normal,trade', r.shopKinds65);
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 3).join(' | '));
 
 process.exit(report('41 層以後的新內容', lines, []) ? 0 : 1);

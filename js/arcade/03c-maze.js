@@ -28,14 +28,16 @@ const ArcMaze = {
 
   /* 41 層起商店有好幾種(3.28.0,規劃文件第 5 節):照房間的種子決定,同一間永遠同一種,
      攤位的樣子和打開的畫面才對得上。一般商店 40%,其他平分 */
-  SHOP_TYPES: ['heart', 'forge'],
-  SHOP_NAME: { normal: '商店', heart: '紅心商人', forge: '鐵匠鋪' },
-  SHOP_HINT: { heart: '走到紅心商人的攤位旁邊:用這一層的最大生命換遺物', forge: '走到鐵匠鋪旁邊:用金幣把遺物升一階' },
+  SHOP_TYPES: ['heart', 'forge', 'trade', 'bless'],
+  SHOP_NAME: { normal: '商店', heart: '紅心商人', forge: '鐵匠鋪', trade: '以物易物攤', bless: '祝福攤' },
+  SHOP_HINT: { heart: '走到紅心商人的攤位旁邊:用這一層的最大生命換遺物', forge: '走到鐵匠鋪旁邊:用金幣把遺物升一階',
+    trade: '走到以物易物攤旁邊:拿一件遺物換一件同等級以上的', bless: '走到祝福攤旁邊:用金幣買這一層的祝福' },
+  /* 41~60 層只有紅心和鐵匠;61 層起四種都有 */
   shopType(floor, room) {
     if (!room || room.kind !== 'shop' || (floor || 1) <= 40) return 'normal';
     const x = ((room.seed || 0) % 1000) / 1000;
     if (x < 0.4) return 'normal';
-    const L = this.SHOP_TYPES;
+    const L = floor > 60 ? this.SHOP_TYPES : this.SHOP_TYPES.slice(0, 2);
     return L[Math.min(L.length - 1, Math.floor((x - 0.4) / 0.6 * L.length))];
   },
 

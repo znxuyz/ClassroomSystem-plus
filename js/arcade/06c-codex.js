@@ -20,7 +20,9 @@ Object.assign(ArcLobby, {
   DEX_MON_ICON: { wisp: '👻', archer: '💀', brute: '🪲', caster: '🧙', bomber: '🍄', frostbat: '🦇',
                   lavaslug: '🐌', shade: '🥷', knight: '⚔️', treant: '🌳', warden: '🌀',
                   jelly: '🪼', hermit: '🦀', windup: '🪖', gearspider: '🕷️',
-                  whale: '🐋', bellwarden: '🔔', clockmaster: '🕰️', mechwarden: '⚙️' },
+                  whale: '🐋', bellwarden: '🔔', clockmaster: '🕰️', mechwarden: '⚙️',
+                  sporetoad: '🐸', chomper: '🌺', thundercloud: '🌩️', galefalcon: '🦅',
+                  mushqueen: '👑', sporewarden: '🗿', drumbeast: '🥁', skywarden: '🪽' },
   DEX_MON_AI: {
     chase: '飄過來貼身撞你',
     shoot: '站遠遠的射箭',
@@ -33,7 +35,11 @@ Object.assign(ArcLobby, {
     bubble: '慢慢飄,吐出又大又慢的泡泡,碰到會變慢',
     shell: '精英限定。縮進殼裡很難打,出殼噴一圈水彈;擊破能把牠打出殼',
     march: '走走停停,停下來就射軟木塞;上發條的時候特別好打',
-    turret: '精英限定。停下來架砲,轉一圈往四個方向連射;架砲時很好打'
+    turret: '精英限定。停下來架砲,轉一圈往四個方向連射;架砲時很好打',
+    hop: '跳到你身邊,落地震一下,留下一灘毒',
+    burrow: '精英限定。鑽進地底,紅圈冒出來咬人,再吐荊棘',
+    storm: '離你遠遠的,在你腳下叫落雷',
+    dive: '精英限定。畫一條線俯衝,路上留下風刃;連衝兩次會停下來喘氣,這時特別好打'
   },
   DEX_BOSS: {
     knight: { when: '第 3、8、13、18… 層的 Boss', how: '先畫一條紅線再衝過來;放一圈劍氣;連續扇形斬擊' },
@@ -42,7 +48,11 @@ Object.assign(ArcLobby, {
     whale: { when: '第 45 層的大 Boss;第 53、58 層的小 Boss', how: '一道浪從牆推過來,找缺口躲;跟著你冒水柱;叫泡泡水母' },
     bellwarden: { when: '第 50 層的守門者', how: '兩個階段。三圈鐘聲往外擴,從缺口穿過去;全場落水滴;第二階段中間有漩渦會把你拉過去' },
     clockmaster: { when: '第 55 層的大 Boss;第 63、68 層的小 Boss', how: '擺錘掃一個扇形;12 條時針光線慢慢轉,跟著空隙走;叫發條兵' },
-    mechwarden: { when: '第 60 層的守門者', how: '兩個階段。齒輪會沿著牆反彈;十字蒸汽;第二階段直線衝撞' }
+    mechwarden: { when: '第 60 層的守門者', how: '兩個階段。齒輪會沿著牆反彈;十字蒸汽;第二階段直線衝撞' },
+    mushqueen: { when: '第 65 層的大 Boss;第 73、78 層的小 Boss', how: '孢子雲圍住你,從缺口走出去;彈跳孢子球;叫毒菇蛙;低血會下孢子雨' },
+    sporewarden: { when: '第 70 層的守門者', how: '兩個階段。半邊房間冒毒霧;菌絲線竄出;第二階段全場毒霧,只有一個會移動的圓是安全的' },
+    drumbeast: { when: '第 75 層的大 Boss;第 83、88 層的小 Boss', how: '一圈圈雷環往外擴,從缺口穿過;腳下一路落雷,一直走就好;低血插導雷針連成雷線' },
+    skywarden: { when: '第 80 層的守門者', how: '兩個階段。天柱落下;一圈石羽;第二階段十字天柱、全場落雷、直線衝撞' }
   },
 
   openCodex(k) {

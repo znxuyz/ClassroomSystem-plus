@@ -812,5 +812,24 @@ const ArcEvents = [
         return '沙子嘩啦啦往下流 —— 生命全滿了!遠處傳來更多腳步聲……';
       } },
       { label: '不碰它', go: () => '你看著沙子繼續往上流。' }
+    ] },
+  /* ---- 61 層以後(3.29.0) ---- */
+  { id: 'picnic', from: 61, band: 6, icon: '🍄', title: '蘑菇野餐墊', text: '一張格子野餐墊上擺著三朵蘑菇,旁邊插著牌子:「請拿一朵。」',
+    choices: [
+      { label: '紅蘑菇:回復 40% 生命', go: G => { G.heal(G.stat('Max_HP') * 0.4); return '甜甜的 —— 生命回復了不少!'; } },
+      { label: '藍蘑菇:能量補滿', go: G => { G.p.energy = G.stat('Energy_Max'); return '涼涼的 —— 能量滿了!'; } },
+      { label: '斑點蘑菇:賭一把', go: G => {
+        if (G.rand() < 0.5) { G.base.Max_HP += 15; G.heal(15); return '好吃!最大生命 +15!'; }
+        G.p.hp = Math.max(1, G.p.hp - 15); return '有點怪怪的……生命 −15。';
+      } }
+    ] },
+  { id: 'storm', from: 61, band: 7, icon: '⚡', title: '雷暴祭壇', text: '祭壇上的避雷針劈啪作響。把手放上去,雷就會跟著你。',
+    choices: [
+      { label: '握住避雷針:生命 −20%,這一層卡牌打中時 20% 追加落雷', need: G => G.p.hp > G.stat('Max_HP') * 0.25, go: G => {
+        G.p.hp = Math.max(1, G.p.hp - G.stat('Max_HP') * 0.2);
+        G.fmod.zap = 1;
+        return '一陣麻 —— 雷電纏上了你的手!這一層打中敵人時有機會追加落雷。';
+      } },
+      { label: '不碰它', go: () => '你繞過了祭壇。' }
     ] }
 ];

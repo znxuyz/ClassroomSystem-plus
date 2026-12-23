@@ -124,7 +124,8 @@ const ARC_AFFIXES = {
 const ARC_SCHOOL_ORDER = ['rune', 'tarot', 'iching', 'astro', 'ganzhi', 'alchemy'];
 const ARC_BOSS_AFF = { knight: { weak: 'rune', resist: 'iching' }, treant: { weak: 'alchemy', resist: 'astro' },
   /* 41 層以後的大 Boss(3.28.0):六隻各怕一派、各抗一派,六派都輪到一次(規劃文件 3.7) */
-  whale: { weak: 'iching', resist: 'alchemy' }, clockmaster: { weak: 'rune', resist: 'astro' } };
+  whale: { weak: 'iching', resist: 'alchemy' }, clockmaster: { weak: 'rune', resist: 'astro' },
+  mushqueen: { weak: 'astro', resist: 'ganzhi' }, drumbeast: { weak: 'ganzhi', resist: 'iching' } };
 const ARC_STATUS_ICON = { freeze: '❄️', stun: '💫', slow: '🐌', vuln: '💔', wet: '💧', weaken: '🥀', charm: '💗', blind: '🌑', turn: '💞' };
 
 function arcSchoolName(id) {

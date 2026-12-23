@@ -18,7 +18,8 @@
 | I. 怪物肖像 | 11 | 大廳圖鑑的怪物圓章(3.8.0 加的) |
 | J. 地城場景 | 7 | 迷宮岔路的商店、營火、事件橫幅(3.8.0 加的) |
 | K. 41~60 層 | 39 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 5(3.28.0 加的) |
-| **合計** | **528** | |
+| K2. 61~80 層 | 38 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 4(3.29.0 加的) |
+| **合計** | **566** | |
 
 > 易經只有 9 張插畫:牌庫 22 張裡同一張卦會重複出現(組合要「乾 ×2 + 坤」這種),重複的牌共用同一張圖。
 
@@ -3435,6 +3436,266 @@ a cozy dungeon merchant stall with a red canopy, a friendly fox merchant in a re
 
 ```
 a small blacksmith forge in a stone dungeon room, a friendly rhino blacksmith in a leather apron and goggles beside an anvil, glowing orange furnace, hammers and tongs on the wall, cinematic storybook illustration, soft painterly fantasy style for children, inviting and safe, no text, no letters --niji 8 --ar 16:9
+```
+
+---
+
+## K2. 61~80 層(菇菇毒沼、雷霆天階)
+
+3.29.0 做進遊戲的 61~80 層內容(規劃在 `docs/遊戲設計/秘儀地城-41到100層規劃.md`)。寫法跟上面同一段完全一樣,圖沒交之前遊戲用程式畫的或 emoji。
+
+### G. 地板材質
+
+**`floor-7.png`** 61–70 層(菇菇毒沼)
+
+```
+swamp dungeon floor of dark violet mud with flat grey stepping stones and tiny glowing pale lime mushroom dots, seamless tileable texture, straight top-down view, flat even lighting, no shadows, no objects, no perspective, game floor texture --v 6 --tile --ar 1:1
+```
+
+**`floor-8.png`** 71–80 層(雷霆天階)
+
+```
+sky temple floor of white marble slabs with thin gold lightning-shaped inlays and fine grey-blue cracks, seamless tileable texture, straight top-down view, flat even lighting, no shadows, no objects, no perspective, game floor texture --v 6 --tile --ar 1:1
+```
+
+### C. 怪物與 Boss(3D 建模用圖,正面/側面/背面)
+
+守門者背後都有一座拱門框架(跟混沌守門者一樣)。括號裡是 `docs/3D模型/3D建模通用提示詞.md` 用哪一段。
+
+#### 孢子蟾蜍(`sporetoad`,小怪、菇菇毒沼)— 二、四隻腳
+
+**`sporetoad-front.png`**(正面)
+
+```
+一隻Q版的胖蟾蜍,圓滾滾的身體是紫色帶淺紫色斑點,肚子是奶油黃色。頭頂長著一朵紅色帶白點的小蘑菇當帽子。一對大大的金色眼睛,嘴巴很寬,表情有點睏。四條短短的腳,後腳比較粗。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`sporetoad-side.png`**(側面)
+
+```
+一隻Q版的胖蟾蜍,圓滾滾的身體是紫色帶淺紫色斑點,肚子是奶油黃色。頭頂長著一朵紅色帶白點的小蘑菇當帽子。一對大大的金色眼睛,嘴巴很寬,表情有點睏。四條短短的腳,後腳比較粗。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`sporetoad-back.png`**(背面)
+
+```
+一隻Q版的胖蟾蜍,圓滾滾的身體是紫色帶淺紫色斑點,肚子是奶油黃色。頭頂長著一朵紅色帶白點的小蘑菇當帽子。一對大大的金色眼睛,嘴巴很寬,表情有點睏。四條短短的腳,後腳比較粗。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 紫藤食人花(`chomper`,精英、菇菇毒沼)— 五、沒有四肢
+
+**`chomper-front.png`**(正面)
+
+```
+一株Q版的食人花怪,頭是一朵大大的紫紅色花,花瓣邊緣是淺粉色,花心是一張圓圓的嘴,嘴裡有一排白色的小圓牙(不要尖牙)。莖是深紫色的粗藤,兩片紫色的葉子像手臂往兩側張開。底部是一團紫褐色的根,像短短的腳。全身沒有綠色。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`chomper-side.png`**(側面)
+
+```
+一株Q版的食人花怪,頭是一朵大大的紫紅色花,花瓣邊緣是淺粉色,花心是一張圓圓的嘴,嘴裡有一排白色的小圓牙(不要尖牙)。莖是深紫色的粗藤,兩片紫色的葉子像手臂往兩側張開。底部是一團紫褐色的根,像短短的腳。全身沒有綠色。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`chomper-back.png`**(背面)
+
+```
+一株Q版的食人花怪,頭是一朵大大的紫紅色花,花瓣邊緣是淺粉色,花心是一張圓圓的嘴,嘴裡有一排白色的小圓牙(不要尖牙)。莖是深紫色的粗藤,兩片紫色的葉子像手臂往兩側張開。底部是一團紫褐色的根,像短短的腳。全身沒有綠色。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 菌菇女王(`mushqueen`,大 Boss、菇菇毒沼)— 一、人形
+
+**`mushqueen-front.png`**(正面)
+
+```
+一位Q版的蘑菇女王,頭頂是一頂超大的紅色蘑菇傘,傘上有白色圓點,傘緣捲捲的往下垂像頭髮。臉是奶油色的圓臉,一對細長的紫色眼睛,微笑但有點驕傲。身體是像蓬蓬裙一樣的淺紫色菇柄,裙擺有一圈白色的菌褶花邊。兩條細細的手臂往兩側斜下,手上沒有拿東西。一支頂端是小蘑菇的權杖背在背上。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`mushqueen-side.png`**(側面)
+
+```
+一位Q版的蘑菇女王,頭頂是一頂超大的紅色蘑菇傘,傘上有白色圓點,傘緣捲捲的往下垂像頭髮。臉是奶油色的圓臉,一對細長的紫色眼睛,微笑但有點驕傲。身體是像蓬蓬裙一樣的淺紫色菇柄,裙擺有一圈白色的菌褶花邊。兩條細細的手臂往兩側斜下,手上沒有拿東西。一支頂端是小蘑菇的權杖背在背上。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`mushqueen-back.png`**(背面)
+
+```
+一位Q版的蘑菇女王,頭頂是一頂超大的紅色蘑菇傘,傘上有白色圓點,傘緣捲捲的往下垂像頭髮。臉是奶油色的圓臉,一對細長的紫色眼睛,微笑但有點驕傲。身體是像蓬蓬裙一樣的淺紫色菇柄,裙擺有一圈白色的菌褶花邊。兩條細細的手臂往兩側斜下,手上沒有拿東西。一支頂端是小蘑菇的權杖背在背上。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 孢林守門者(`sporewarden`,守門者(70 層)、菇菇毒沼)— 一、人形
+
+**`sporewarden-front.png`**(正面)
+
+```
+一尊古老的石頭守門者巨人,身體是深灰色的大石塊,石縫裡長滿一叢一叢紫色和橘色的大蘑菇。頭是一塊圓頂的石頭,頂上長著一朵特別大的紫色蘑菇像帽子。眼睛是兩道橫向的橘色刻痕。雙手是巨大的石拳,手背上也長著小蘑菇。背後有一圈半圓形的石造拱門框架,拱門上爬滿紫色藤蔓和蘑菇,像一扇門。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`sporewarden-side.png`**(側面)
+
+```
+一尊古老的石頭守門者巨人,身體是深灰色的大石塊,石縫裡長滿一叢一叢紫色和橘色的大蘑菇。頭是一塊圓頂的石頭,頂上長著一朵特別大的紫色蘑菇像帽子。眼睛是兩道橫向的橘色刻痕。雙手是巨大的石拳,手背上也長著小蘑菇。背後有一圈半圓形的石造拱門框架,拱門上爬滿紫色藤蔓和蘑菇,像一扇門。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`sporewarden-back.png`**(背面)
+
+```
+一尊古老的石頭守門者巨人,身體是深灰色的大石塊,石縫裡長滿一叢一叢紫色和橘色的大蘑菇。頭是一塊圓頂的石頭,頂上長著一朵特別大的紫色蘑菇像帽子。眼睛是兩道橫向的橘色刻痕。雙手是巨大的石拳,手背上也長著小蘑菇。背後有一圈半圓形的石造拱門框架,拱門上爬滿紫色藤蔓和蘑菇,像一扇門。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 雷雲寶寶(`thundercloud`,小怪、雷霆天階)— 五、沒有四肢
+
+**`thundercloud-front.png`**(正面)
+
+```
+一朵Q版的小雷雲怪,身體是一團圓圓蓬蓬的灰白色雲朵(實心、不透明),底部顏色比較深灰。一對生氣的黃色三角眼睛和一張鼓起來的嘴。雲的兩側伸出兩隻短短的雲朵小手。頭頂翹起一根黃色的閃電形狀呆毛(扁平的實心色塊,不發光)。沒有腳。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`thundercloud-side.png`**(側面)
+
+```
+一朵Q版的小雷雲怪,身體是一團圓圓蓬蓬的灰白色雲朵(實心、不透明),底部顏色比較深灰。一對生氣的黃色三角眼睛和一張鼓起來的嘴。雲的兩側伸出兩隻短短的雲朵小手。頭頂翹起一根黃色的閃電形狀呆毛(扁平的實心色塊,不發光)。沒有腳。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`thundercloud-back.png`**(背面)
+
+```
+一朵Q版的小雷雲怪,身體是一團圓圓蓬蓬的灰白色雲朵(實心、不透明),底部顏色比較深灰。一對生氣的黃色三角眼睛和一張鼓起來的嘴。雲的兩側伸出兩隻短短的雲朵小手。頭頂翹起一根黃色的閃電形狀呆毛(扁平的實心色塊,不發光)。沒有腳。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 疾風隼(`galefalcon`,精英、雷霆天階)— 三、有翅膀
+
+**`galefalcon-front.png`**(正面)
+
+```
+一隻Q版的獵隼,身體是灰藍色的羽毛,胸口是白色帶灰色細紋,翅膀尖端是深灰色。頭上戴著一頂小小的金色頭盔,一對銳利的金色眼睛。黃色的鉤嘴和腳爪。翅膀往兩側展開,展開的寬度至少和身高一樣。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`galefalcon-side.png`**(側面)
+
+```
+一隻Q版的獵隼,身體是灰藍色的羽毛,胸口是白色帶灰色細紋,翅膀尖端是深灰色。頭上戴著一頂小小的金色頭盔,一對銳利的金色眼睛。黃色的鉤嘴和腳爪。翅膀往兩側展開,展開的寬度至少和身高一樣。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`galefalcon-back.png`**(背面)
+
+```
+一隻Q版的獵隼,身體是灰藍色的羽毛,胸口是白色帶灰色細紋,翅膀尖端是深灰色。頭上戴著一頂小小的金色頭盔,一對銳利的金色眼睛。黃色的鉤嘴和腳爪。翅膀往兩側展開,展開的寬度至少和身高一樣。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 雷鼓獸(`drumbeast`,大 Boss、雷霆天階)— 二、四隻腳
+
+**`drumbeast-front.png`**(正面)
+
+```
+一隻Q版的雷鼓神獸,體型圓胖,全身是蓬鬆的白色長毛,毛尖帶一點淡藍色。臉像獅子和小狗的混合,一對大大的金色眼睛、粗粗的眉毛,咧嘴笑露出兩顆小虎牙。頭頂有兩隻短短的金色角。背後背著一圈像光環一樣排列的六面紅色小太鼓,用金色的圓環連在一起,緊貼著背。四條粗短的腿著地站著。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`drumbeast-side.png`**(側面)
+
+```
+一隻Q版的雷鼓神獸,體型圓胖,全身是蓬鬆的白色長毛,毛尖帶一點淡藍色。臉像獅子和小狗的混合,一對大大的金色眼睛、粗粗的眉毛,咧嘴笑露出兩顆小虎牙。頭頂有兩隻短短的金色角。背後背著一圈像光環一樣排列的六面紅色小太鼓,用金色的圓環連在一起,緊貼著背。四條粗短的腿著地站著。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`drumbeast-back.png`**(背面)
+
+```
+一隻Q版的雷鼓神獸,體型圓胖,全身是蓬鬆的白色長毛,毛尖帶一點淡藍色。臉像獅子和小狗的混合,一對大大的金色眼睛、粗粗的眉毛,咧嘴笑露出兩顆小虎牙。頭頂有兩隻短短的金色角。背後背著一圈像光環一樣排列的六面紅色小太鼓,用金色的圓環連在一起,緊貼著背。四條粗短的腿著地站著。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 天穹守門者(`skywarden`,守門者(80 層)、雷霆天階)— 一、人形
+
+**`skywarden-front.png`**(正面)
+
+```
+一尊巨大的白色大理石守門者石像,身體由光滑的白色石塊組成,石塊之間有金色的鑲邊。背上收著一對石頭翅膀,緊貼在背上。頭是一個圓頂的白石頭盔,臉部是一片平滑的石面,一條橫向的金色刻痕當眼睛。雙手是巨大的石拳,手腕套著金色的環。背後有一圈半圓形的白石拱門框架,拱頂有一個扁平的金色閃電紋章,像一扇門。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`skywarden-side.png`**(側面)
+
+```
+一尊巨大的白色大理石守門者石像,身體由光滑的白色石塊組成,石塊之間有金色的鑲邊。背上收著一對石頭翅膀,緊貼在背上。頭是一個圓頂的白石頭盔,臉部是一片平滑的石面,一條橫向的金色刻痕當眼睛。雙手是巨大的石拳,手腕套著金色的環。背後有一圈半圓形的白石拱門框架,拱頂有一個扁平的金色閃電紋章,像一扇門。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`skywarden-back.png`**(背面)
+
+```
+一尊巨大的白色大理石守門者石像,身體由光滑的白色石塊組成,石塊之間有金色的鑲邊。背上收著一對石頭翅膀,緊貼在背上。頭是一個圓頂的白石頭盔,臉部是一片平滑的石面,一條橫向的金色刻痕當眼睛。雙手是巨大的石拳,手腕套著金色的環。背後有一圈半圓形的白石拱門框架,拱頂有一個扁平的金色閃電紋章,像一扇門。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+### I. 怪物肖像(去背 1:1)
+
+**`mon-sporetoad.png`** 孢子蟾蜍
+
+```
+a chibi chubby toad, round purple body with light purple spots, cream yellow belly, a small red mushroom with white dots growing on its head like a hat, big golden eyes, wide mouth, sleepy look, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-chomper.png`** 紫藤食人花
+
+```
+a chibi man-eating flower monster, a big magenta-purple flower head with light pink petal edges, a round mouth in the center with small round white teeth, thick dark purple vine stem, two purple leaves like arms, purple-brown roots as stubby feet, no green anywhere, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-mushqueen.png`** 菌菇女王
+
+```
+a chibi mushroom queen boss, a huge red mushroom cap with white dots as her hair and crown, cap rim curling down, round cream face with narrow purple eyes and a proud smile, light purple stalk body shaped like a puffy skirt with white gill frills, thin arms, a mushroom-topped scepter on her back, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-sporewarden.png`** 孢林守門者
+
+```
+an ancient stone golem gatekeeper boss of dark grey boulders, clusters of big purple and orange mushrooms growing between the stones, a domed stone head topped with a huge purple mushroom like a hat, two horizontal orange carved eyes, big stone fists with tiny mushrooms, a half-circle stone archway frame covered in purple vines and mushrooms behind it like a gate, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-thundercloud.png`** 雷雲寶寶
+
+```
+a chibi little thundercloud monster, a round fluffy solid grey-white cloud body with a darker grey bottom, angry yellow triangle eyes and puffed cheeks, two tiny cloud hands, one yellow lightning-bolt shaped hair tuft on top drawn as a flat solid shape, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-galefalcon.png`** 疾風隼
+
+```
+a chibi falcon with grey-blue feathers, white chest with thin grey stripes, dark grey wing tips, a small golden helmet, sharp golden eyes, yellow hooked beak and talons, wings spread wide, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-drumbeast.png`** 雷鼓獸
+
+```
+a chibi thunder drum beast boss, chubby body of fluffy white fur with pale blue tips, a face like a mix of lion and puppy, big golden eyes, thick brows, a wide grin with two tiny fangs, two short golden horns, a ring of six small red drums joined by a golden hoop worn on its back, four stubby legs, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-skywarden.png`** 天穹守門者
+
+```
+a giant white marble statue gatekeeper boss, smooth white stone blocks with gold trim, a pair of folded stone wings on its back, a domed white stone helmet with one horizontal gold carved eye line, big stone fists with gold wrist rings, a half-circle white stone archway frame with a flat gold lightning emblem behind it like a gate, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+### J. 地城場景(16:9)
+
+**`event-picnic.png`** 事件:菇菇野餐
+
+```
+a picnic cloth spread on a mossless stone in a purple mushroom swamp, three different mushrooms on a plate (one red, one blue, one spotted orange), glowing spores floating, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters --niji 8 --ar 16:9
+```
+
+**`event-storm.png`** 事件:雷雲祭壇
+
+```
+a white marble altar on a floating sky platform under a small dark storm cloud, a single gentle lightning bolt touching the altar, gold trim, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters --niji 8 --ar 16:9
+```
+
+**`shop-trade.png`** 商店:以物易物
+
+```
+a wooden barter stall in a dungeon room with a big brass balance scale on the counter, a friendly raccoon merchant with round glasses holding a relic in each hand, piles of curious trinkets, warm lantern light, cinematic storybook illustration, soft painterly fantasy style for children, inviting and safe, no text, no letters --niji 8 --ar 16:9
+```
+
+**`shop-bless.png`** 商店:祝福攤
+
+```
+a gentle blessing stall with white and blue cloth in a dungeon room, a kind old tortoise in a soft blue robe behind small glowing potion bowls of different colors, floating sparkles, cinematic storybook illustration, soft painterly fantasy style for children, inviting and safe, no text, no letters --niji 8 --ar 16:9
 ```
 
 ---

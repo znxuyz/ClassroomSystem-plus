@@ -173,7 +173,10 @@ const ArcGame = {
     { floor: 0x3e2430, line: 0x9a4a6a, wall: 0x2c1820, glow: 0xff6090 },
     /* 41 層以後(3.28.0):沉沒水殿、齒輪鐘樓 */
     { floor: 0x2a4a50, line: 0x5ab8c0, wall: 0x1e363c, glow: 0x4fd8c8 },
-    { floor: 0x463a2a, line: 0xb08a48, wall: 0x30281e, glow: 0xe0b050 }
+    { floor: 0x463a2a, line: 0xb08a48, wall: 0x30281e, glow: 0xe0b050 },
+    /* 3.29.0:菇菇毒沼、雷霆天階 */
+    { floor: 0x3a2a44, line: 0x8a6ab0, wall: 0x261c2e, glow: 0xb8ff6a },
+    { floor: 0x4a4e58, line: 0xc8ccd8, wall: 0x30343e, glow: 0xffe14a }
   ],
 
   /* 第幾區(0 起算):每 10 層一區。1~40 層是前四區;41 層起照順序往下,
@@ -970,6 +973,18 @@ const ArcGame = {
     ArcUI.refresh();
   },
 
+  /* 拿掉一件遺物(以物易物攤):它放出去的環繞物一起收掉 */
+  removeRelic(id) {
+    const i = this.relics.findIndex(R => R.def.id === id);
+    if (i < 0) return false;
+    const R = this.relics[i];
+    Object.values(R.st || {}).forEach(v => { if (v && typeof v === 'object' && 'life' in v && 'mesh' in v) v.dead = true; });
+    this.relics.splice(i, 1);
+    this.run.relics = this.relics.length;
+    if (typeof ArcUI !== 'undefined') ArcUI.refresh();
+    return true;
+  },
+
   /* 表三「屬性字典變數連動」:可升級遺物每一階附帶的屬性(ARC_RELIC_SMOD,依代碼) */
   relicStatMod(R) {
     const sm = typeof ARC_RELIC_SMOD !== 'undefined' && ARC_RELIC_SMOD[R.def.code];
@@ -1755,6 +1770,85 @@ const ArcGame = {
         }
         break;
       }
+      case 'hop': {
+        /* 孢子蟾蜍(61 層起):每 2.5 秒朝主角跳一次,落點先畫圈 0.6 秒(半徑 1.4),落地留 3 秒毒水窪 */
+        if (e.jump) {
+          const J = e.jump;
+          J.t -= dt;
+          const k = Math.min(1, 1 - J.t / J.T);
+          e.x = J.sx + (J.tx - J.sx) * k; e.z = J.sz + (J.tz - J.sz) * k;
+          e.hop = Math.sin(k * Math.PI) * 1.4;
+          if (J.t <= 0) {
+            e.jump = null; e.hop = 0;
+            this.removeMesh(J.mark);
+            this.shock(J.tx, J.tz, 1.4, 0xb07ad0);
+            if (Math.hypot(this.p.x - J.tx, this.p.z - J.tz) < 1.4 + this.p.r) this.hurt(e.dmg * this.weak(e), { from: e });
+            this.hazard(J.tx, J.tz, 1.0, 3, 4 * this.scale(this.floor).dmg * this.weak(e), 0x9a5ad0, 'poison');
+            e.cd = 2.5 * (0.85 + this.rand() * 0.3);
+          }
+          break;
+        }
+        if (e.cd <= 0 && d < 10 && !blind) {
+          let tx = tg.x, tz = tg.z;
+          if (this.blocked(tx, tz, e.r)) { tx = e.x + dx / d * Math.min(d, 4); tz = e.z + dz / d * Math.min(d, 4); }
+          e.face = Math.atan2(dx, dz);
+          e.jump = { t: 0.6, T: 0.6, sx: e.x, sz: e.z, tx, tz, mark: this.ringMark(tx, tz, 1.4, 0xff5a6a, 0.6) };
+        } else go(dx / d, dz / d, 0.4);
+        break;
+      }
+      case 'burrow': {
+        /* 紫藤食人花(精英限定):鑽進地下 1 秒(打不到),從主角附近冒出來咬(圈 1.3),再原地 2 秒吐扇形種子 */
+        e.face = Math.atan2(dx, dz);
+        if (e.popBite) {
+          e.popBite = false;
+          this.shock(e.x, e.z, 1.3, 0xe080c0);
+          if (Math.hypot(this.p.x - e.x, this.p.z - e.z) < 1.3 + this.p.r) this.hurt(e.dmg * this.weak(e), { from: e });
+          e.spit = { t: 2, f: 0.3 };
+          break;
+        }
+        if (e.spit) {
+          e.spit.t -= dt;
+          if ((e.spit.f -= dt) <= 0 && !blind) {
+            e.spit.f = 0.66;
+            const b = def.bullet, a0 = Math.atan2(dx, dz);
+            [-0.3, 0, 0.3].forEach(o2 => this.enemyShot(e.x, e.z, a0 + o2, b.speed, b.dmg * this.scale(this.floor).dmg * this.weak(e), b.color, { kind: 'thorn', reach: 10 }));
+          }
+          if (e.spit.t <= 0) { e.spit = null; e.cd = 3 + this.rand(); }
+          break;
+        }
+        if (e.cd <= 0 && !blind) {
+          this.puff(e.x, e.z, def.color, 1.2);
+          let x = tg.x + (this.rand() - 0.5) * 2, z = tg.z + (this.rand() - 0.5) * 2;
+          for (let i = 0; i < 6 && this.blocked(x, z, e.r); i++) { x = tg.x + (this.rand() - 0.5) * 3; z = tg.z + (this.rand() - 0.5) * 3; }
+          if (!this.blocked(x, z, e.r)) { e.x = x; e.z = z; }
+          e.mesh.visible = false;
+          e.spawn = 1.0;                       // 在地下:打不到、不會被瞄準(跟出生前一樣)
+          e.tele = this.ringMark(e.x, e.z, 1.3, 0xff5a6a, 1.0);
+          e.popBite = true;
+        }
+        break;
+      }
+      case 'storm': {
+        /* 雷雲寶寶(71 層起):保持 6~9 格;每 4 秒在主角腳下「當下的位置」畫雷擊圈 1 秒後劈下 */
+        if (d > 9) go(dx / d, dz / d, 1);
+        else if (d < 6) go(-dx / d, -dz / d, 0.8);
+        else go(-dz / d, dx / d, 0.5 * (e.strafe || (e.strafe = this.rand() < 0.5 ? 1 : -1)));
+        if (e.cd <= 0 && !blind && d < 13) {
+          const x = tg.x, z = tg.z, ex = e.x, ez = e.z;
+          if (this.dropCircle) this.dropCircle(x, z, 1.2, 1.0, e.dmg * this.weak(e), 0xffe14a, () => { this.bolt(ex, ez, x, z, 0xffe14a); this.shock(x, z, 1.2, 0xffe14a); });
+          e.cd = 4 * (0.85 + this.rand() * 0.3);
+        }
+        break;
+      }
+      case 'dive': {
+        /* 疾風隼(精英限定):畫一條橫越房間的預告線 0.9 秒,沿線俯衝(判定 = 預告線),路上留 1.5 秒風刃;衝 2 次後落地休息 2 秒(受傷 +30%) */
+        if (e.rest > 0) { e.rest -= dt; break; }
+        if (e.diving) break;
+        if (e.cd <= 0 && d < 16 && !blind && this.diveAt) { this.diveAt(e, Math.atan2(dx, dz)); break; }
+        go(-dz / d, dx / d, 0.7 * (e.strafe || (e.strafe = this.rand() < 0.5 ? 1 : -1)));
+        if (d > 10) go(dx / d, dz / d, 0.8);
+        break;
+      }
       case 'bomb':
         if (e.fuse != null) {
           e.fuse -= dt;
@@ -1772,9 +1866,9 @@ const ArcGame = {
   },
 
   /* 地上會燙人的東西(熔岩蛞蝓的岩漿) */
-  hazard(x, z, r, life, dmg, color) {
+  hazard(x, z, r, life, dmg, color, elem) {
     this.hazards = this.hazards || [];
-    this.hazards.push({ x, z, r, life, dmg, mark: this.ringMark(x, z, r, color, life) });
+    this.hazards.push({ x, z, r, life, dmg, elem, mark: this.ringMark(x, z, r, color, life) });
   },
   updateHazards(dt) {
     const hz = this.hazards || [];
@@ -1785,7 +1879,7 @@ const ArcGame = {
       if (h.life <= 0) { hz.splice(i, 1); continue; }
       if (this.p.hazCd <= 0 && !this.p.dash && Math.hypot(h.x - this.p.x, h.z - this.p.z) < h.r + this.p.r * 0.5) {
         this.p.hazCd = 0.6;
-        this.hurt(h.dmg, { elem: 'fire' });
+        this.hurt(h.dmg, { elem: h.elem || 'fire' });
       }
     }
   },
@@ -1828,7 +1922,7 @@ const ArcGame = {
     e.face = aTo;
     if (e.cd > 0 || blind) return;
     const S = this.scale(this.floor).dmg;
-    const shotKind = { knight: 'blade', treant: 'thorn', warden: 'chaos', clockmaster: 'gear', mechwarden: 'gear', whale: 'bubble', bellwarden: 'orb' }[e.type] || 'orb';
+    const shotKind = { knight: 'blade', treant: 'thorn', warden: 'chaos', clockmaster: 'gear', mechwarden: 'gear', whale: 'bubble', bellwarden: 'orb', mushqueen: 'bubble', sporewarden: 'thorn', skywarden: 'blade' }[e.type] || 'orb';
     /* 判定半徑跟著子彈本體的大小(光暈不算):彎刃、混沌環比小怪的子彈大,用 0.22 會「看起來打到了卻沒事」 */
     const shotR = { blade: 0.3, thorn: 0.2, chaos: 0.3, gear: 0.24, bubble: 0.42 }[shotKind] || 0.22;
     const shot = (a, speed, dmg, color, extra) => this.enemyShot(e.x, e.z, a, speed, dmg * S * dmgK, color,
@@ -2004,6 +2098,10 @@ const ArcGame = {
       const seg = CB.split(this, e, amt, o);
       if (seg != null) return seg;
     }
+    /* 雷暴祭壇(41 層以後的事件):這一層卡牌打中時 20% 追加一道 18 點的雷 */
+    if (o.src === 'card' && this.fmod && this.fmod.zap && this.rand() < 0.2) {
+      this.later.push({ t: 0.08, fn: () => { if (e.hp > 0) { this.bolt(e.x, e.z - 3, e.x, e.z, 0xffe14a); this.damage(e, 18, { src: 'relic', elem: 'thunder', noCrit: true }); } } });
+    }
     let v = amt;
     if (o.elem !== 'true') {
       v *= this.stat('Base_Attack_Multiplier') + (this.opt.school === 'rune' ? this.goldPower() : 0)
@@ -2043,6 +2141,7 @@ const ArcGame = {
       else v *= 1.3;
     }
     if (e.windT > 0) v *= 1.5;
+    if (e.rest > 0) v *= 1.3;
     if (o.elem === 'phys' && e.armor) v = Math.max(1, v - e.armor);
     if (CB) v = CB.absorb(this, e, v, o);
     v = Math.max(o._absorbed ? 0 : 1, Math.round(v));
@@ -3353,8 +3452,9 @@ const ArcGame = {
       e._mt = t;
       if (!frozen) e.mixer.update(dt * this.slowK(e));
     }
-    const bob = frozen || e.mixer ? 0 : (e.type === 'wisp' || e.type === 'frostbat' || e.type === 'jelly' ? Math.sin(t * 5) * 0.12 + 0.1 : Math.abs(Math.sin(t * 7)) * 0.06);
-    body.position.y = bob + (e.type === 'warden' && !e.mixer ? Math.sin(t * 1.5) * 0.2 : 0);
+    const bob = frozen || e.mixer ? 0 : (['wisp', 'frostbat', 'jelly', 'thundercloud', 'galefalcon'].includes(e.type) ? Math.sin(t * 5) * 0.12 + 0.1 : Math.abs(Math.sin(t * 7)) * 0.06);
+    body.position.y = bob + (e.type === 'warden' && !e.mixer ? Math.sin(t * 1.5) * 0.2 : 0) + (e.hop || 0)
+      + (e.type === 'thundercloud' || e.type === 'galefalcon' ? 0.6 : 0);
     if (e.type === 'bomber' && e.fuse != null) body.scale.setScalar((e.elite ? 1.3 : 1) * (1 + Math.sin(t * 40) * 0.12));
     if (e.windup || e.winding) body.rotation.z = Math.sin(t * 40) * 0.08; else body.rotation.z = 0;
     body.children.forEach(m => {
@@ -3364,6 +3464,7 @@ const ArcGame = {
       if (m.userData.spinZ) m.rotation.z += 0.05;
       if (m.userData.pend) m.position.x = Math.sin(t * 3) * 0.2;
       if (m.userData.shell) m.scale.y = e.shellT > 0 ? 0.75 : 0.62;
+      if (m.userData.flap) m.rotation.z = -m.userData.flap * (0.2 + Math.sin(t * (e.diving ? 6 : 14)) * 0.4);
       if (m.userData.turret && e.plant) m.rotation.y = e.plant.a - (e.face || 0);
     });
     const fl = e.flash > 0;
