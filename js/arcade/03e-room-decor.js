@@ -1319,13 +1319,27 @@ const ArcRoomDecor = {
     const stone = std(lin(th.wall)), dark = std(lin(th.wallDark)), wood = std(lin(0x6a4a32), { roughness: 1 }), woodD = std(lin(0x4a3424), { roughness: 1 });
     const hexRgb = n => [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
     G._specialLights = [];
+    /* 高畫質:不會動的部分換成 Blender 模型(石頭上地區的石色,木頭和布用模型自己的顏色) */
+    const kit = this.kit(G);
+    const kAdd = (geo, color) => {
+      const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true, color: color || 0xffffff, map: this.kitGrit(G) }));
+      m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+    };
+    if (kit && kind === 'camp' && kit.campStones) { kAdd(kit.campStones, lin(th.wall).multiplyScalar(1.3)); kAdd(kit.campLogs); }
+    if (kit && kind === 'shop' && kit.stallWood) {
+      kAdd(kit.stallWood);
+      const clC = { heart: 0xc83a50, forge: 0x4a4a52, trade: 0x3a6a5a, bless: 0x3a5a9a }[G._propShop || 'normal'] || 0x8a3a3a;
+      const cl = kAdd(kit.stallCloth, new T.Color(clC).convertSRGBToLinear().multiplyScalar(1.4)); cl.castShadow = false;
+    }
+    if (kit && kind === 'event' && kit.eventStone) kAdd(kit.eventStone, lin(th.wall).multiplyScalar(1.25));
+    const kOn = k => kit && kit[k];
     if (kind === 'camp') {
       /* 營火:一圈石頭、交叉的木柴、三層火焰、往上飄的火星 */
-      for (let i = 0; i < 9; i++) {
+      if (!kOn('campStones')) for (let i = 0; i < 9; i++) {
         const a = i / 9 * Math.PI * 2;
         add(new T.DodecahedronGeometry(0.2 + (i % 3) * 0.04, 0), dark, Math.cos(a) * 0.85, 0.14, Math.sin(a) * 0.85, { ry: a, s: [1.2, 0.8, 1] });
       }
-      for (let i = 0; i < 4; i++) {
+      if (!kOn('campLogs')) for (let i = 0; i < 4; i++) {
         const lg = add(new T.CylinderGeometry(0.1, 0.12, 1.3, 6), i % 2 ? wood : woodD, 0, 0.2 + (i > 1 ? 0.12 : 0), 0, { rz: Math.PI / 2, ry: i / 4 * Math.PI + 0.3 });
         lg.rotation.order = 'YZX';
       }
@@ -1354,6 +1368,7 @@ const ArcRoomDecor = {
          41 層起的商店種類(3.28.0):紅心商人是紅布篷、桌上三顆心;鐵匠鋪是灰布篷、桌邊多一座鐵砧和火爐 */
       const st = G._propShop || 'normal';
       const clothC = { heart: 0xc83a50, forge: 0x4a4a52, trade: 0x3a6a5a, bless: 0x3a5a9a }[st] || 0x8a3a3a, trimC = { heart: 0xffd0e0, forge: 0xe08a3a, trade: 0xe8d8a0, bless: 0xd0e8ff }[st] || 0xd8b060;
+      if (!kOn('stallWood')) {
       add(new T.BoxGeometry(3.0, 0.12, 1.2), wood, 0, 0.86, 0);
       [[-1.3, -0.45], [1.3, -0.45], [-1.3, 0.45], [1.3, 0.45]].forEach(([x, z]) => add(new T.BoxGeometry(0.12, 0.8, 0.12), woodD, x, 0.4, z));
       add(new T.BoxGeometry(3.04, 0.42, 0.04), std(col, { roughness: 1 }), 0, 0.66, 0.62);   // 桌巾
@@ -1361,6 +1376,7 @@ const ArcRoomDecor = {
       const cloth = add(new T.BoxGeometry(3.3, 0.05, 1.6), std(clothC, { roughness: 1 }), 0, 2.45, -0.1, { rx: -0.28 });
       cloth.castShadow = false;
       for (let i = 0; i < 6; i++) add(new T.BoxGeometry(0.5, 0.18, 0.05), std(i % 2 ? trimC : clothC, { roughness: 1 }), -1.375 + i * 0.55, 2.2, 0.68, { rx: -0.2 });
+      }
       if (st === 'forge') {
         add(new T.BoxGeometry(0.5, 0.5, 0.35), std(0x3a3a40, { metalness: 0.7, roughness: 0.4 }), 1.9, 0.25, 0.3);
         add(new T.BoxGeometry(0.8, 0.16, 0.4), std(0x3a3a40, { metalness: 0.7, roughness: 0.4 }), 1.9, 0.58, 0.3);
@@ -1382,9 +1398,11 @@ const ArcRoomDecor = {
         if (!used) { const fg = glowSp(0.8, 1.4, 0x8fd8ff, 0.7); fg.position.set(-1.9, 0.9, 0.3); }
         G._specialLights.push({ x: -1.9, z: 0.3, r: 3, rgb: '140,210,255', a: 0.2 });
       }
+      if (!kOn('stallWood')) {
       add(new T.BoxGeometry(0.6, 0.6, 0.6), wood, -1.0, 0.3, -1.1, { ry: 0.3 });
       add(new T.BoxGeometry(0.45, 0.45, 0.45), woodD, -0.4, 0.23, -1.25, { ry: -0.2 });
       add(new T.CylinderGeometry(0.28, 0.32, 0.7, 8), woodD, 1.0, 0.35, -1.15);
+      }
       const items = (st === 'heart' ? [0xff5a7a, 0xff8aa0, 0xff5a7a] : st === 'forge' ? [0xc8c8d0, 0xffd060, 0xc8c8d0] : st === 'trade' ? [0x7ae8b0, 0xffd060, 0x7ae8b0] : st === 'bless' ? [0x8fd8ff, 0xffffff, 0x8fd8ff] : [0xffd060, 0x8fe8ff, 0xff8aa0]).map((c, i) => {
         const m = add(new T.OctahedronGeometry(0.2, 0), new T.MeshStandardMaterial({ color: c, emissive: used ? 0 : c, emissiveIntensity: 0.5, flatShading: true }), -0.9 + i * 0.9, 1.15, 0);
         return m;
@@ -1398,10 +1416,12 @@ const ArcRoomDecor = {
       G._specialLights.push({ x: 0, z: 0.5, r: 5, rgb: '255,200,120', a: 0.2 });
     } else if (kind === 'event') {
       /* 事件石碑:三層台座、刻字的方尖碑、繞著飛的符文石 */
+      if (!kOn('eventStone')) {
       add(new T.CylinderGeometry(1.25, 1.35, 0.2, 8), dark, 0, 0.1, 0);
       add(new T.CylinderGeometry(1.0, 1.05, 0.18, 8), stone, 0, 0.29, 0);
       add(new T.CylinderGeometry(0.32, 0.5, 2.8, 4), stone, 0, 1.78, 0, { ry: Math.PI / 4 });
       add(new T.ConeGeometry(0.33, 0.45, 4), stone, 0, 3.4, 0, { ry: Math.PI / 4 });
+      }
       const runeM = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: used ? 0.2 : 0.85 });
       for (let i = 0; i < 4; i++) {   // 碑上四面各一條發光刻痕
         const a = i / 4 * Math.PI * 2;
