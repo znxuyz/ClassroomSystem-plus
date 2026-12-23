@@ -92,7 +92,9 @@ const SCREENS = [
        遺物 .arc-st-relic 也放進 blocks:同一間拿好幾件不能疊在一起 */
     fit: [{ sel: '.arc-panel.arc-settle', minH: 330 }],
     /* 3.19.2:捲到一半時,黏在底部的按鈕列要整條不透明、蓋得住下面的字(使用者在手機橫拿看到按鈕疊在字上) */
-    sticky: { scroller: '.arc-panel.arc-settle', bar: '.arc-st-foot' } }
+    sticky: { scroller: '.arc-panel.arc-settle', bar: '.arc-st-foot' },
+    oneLine: ['.arc-st-parts > div', '.arc-st-stat > div > span', '.arc-st-gl'],
+    center: [['.arc-st-ic svg', '.arc-st-ic']] }
 ];
 
 /* 卡牌收藏(3.32.0 新開包演出):抽卡頁、等劃開封口、攤牌(蓋著)、史詩以上特寫、總覽。
@@ -164,6 +166,19 @@ window.__layoutCheck = function (cfg) {
     const offX = r.left < b.left - 2 || r.right > b.right + 2, offY = r.top < b.top - 2 || r.bottom > b.bottom + 2;
     if (axis === 'x' ? offX : axis === 'y' ? offY : (offX || offY))
       out.push('跑出框外:' + name(el) + ' 不在 ' + boxSel + ' 裡');
+  }));
+  /* 7. oneLine:這些字要一行放完(3.33.3:評價的「輕傷房間」擠成兩行) */
+  (cfg.oneLine || []).forEach(sel => all(sel).forEach(el => {
+    const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+    if (R(el).height > lh * 1.6) out.push('擠成兩行:' + name(el));
+  }));
+  /* 8. center:圖示要在圓圈正中間(3.33.3:數據牆的圖示沒對齊) */
+  (cfg.center || []).forEach(([sel, boxSel]) => all(sel).forEach(el => {
+    const box = el.closest(boxSel);
+    if (!box) return;
+    const r = R(el), b = R(box);
+    if (Math.abs((r.left + r.right - b.left - b.right) / 2) > 2 || Math.abs((r.top + r.bottom - b.top - b.bottom) / 2) > 2)
+      out.push('沒有置中:' + name(el) + ' 在 ' + boxSel + ' 裡');
   }));
   /* 6. 黏住的按鈕列:捲到一半時底色不透明,而且在最上層 */
   if (cfg.sticky) {
