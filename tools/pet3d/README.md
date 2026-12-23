@@ -6,7 +6,8 @@
 打包完檔案還是很大(雲豹 5MB):多半是 Meshy 給的法線每個面各自獨立,頂點合不起來(10 萬多個)。
 用 `node simplify.mjs packed.glb out.glb 15000 --smooth`:拿掉法線、合併、簡化,再算平滑法線。
 
-**頭要朝 +z**。Meshy 有時給的頭朝別的方向(雲豹朝 -x),房間裡就會橫著走:在 `PetRoom.MODELS[key]` 加 `yaw`(弧度,雲豹是 `Math.PI / 2`;轉錯方向會變成屁股對著學生,上線前在房間裡看一次停下來的樣子)先轉正。
+**頭要朝 +z**。Meshy 有時給的頭朝別的方向(雲豹朝 -x),房間裡就會橫著走:在 `PetRoom.MODELS[key]` 加 `yaw`(弧度,雲豹是 `Math.PI / 2`;轉錯方向會變成屁股對著學生,上線前在房間裡看一次停下來的樣子。
+走路時頭垂到地上(雲豹脖子有六節,Meshy 的動作每節都往下彎):`MODELS[key].still` 寫骨頭名字的正規式,例如 `/^(neck|head)/`,那些骨頭留在站姿不跟動作)先轉正。
 
 四腳動物但 Meshy 沒綁骨架:`rig-quad.mjs`(用法跟 rig-bird 一樣,欄位見檔案開頭),骨頭名字 legFR1/legFR2…tail1/tail2/head,
 房間用 `PetRoom.MODELS[key].quad`。穿山甲就是這樣做的。
