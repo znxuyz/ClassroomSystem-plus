@@ -22,13 +22,21 @@ const lines = [];
 const ok = (n, c, e) => lines.push((c ? '✓ ' : '✗ ') + n + (e !== undefined && e !== '' ? ' — ' + e : ''));
 
 /* ---------- 1. 題庫 ---------- */
-const { COURSE, COURSE_PROBLEMS: ALL, after } = await import('../logic/js/course.js');
+const { COURSE, COURSE_PROBLEMS: ALL, OPEN, after } = await import('../logic/js/course.js');
 const { grade } = await import('../logic/js/engine.js');
 ok('35 組、每組 10 題,共 350 題', COURSE.length === 35 && COURSE.every(g => g.problems.length === 10), ALL.length);
 ok('題目 id = 組 + 第幾題(學生的紀錄靠它對題)',
    COURSE.every(g => g.problems.every((p, i) => p.id === `${g.code}-${i + 1}`)));
 /* 編號對到的題目被換掉,學生以前答對的就會變成別題。真的要加新組時,確認舊題沒動再更新這個值 */
 ok('每個編號還是原來那一題', createHash('sha1').update(ALL.map(p => p.id + p.title).sort().join('|')).digest('hex').startsWith('6e0df12b2ba6'));
+const FEW = ['S0-1-1', 'S2-8-2', 'S4-8-2', 'S4-8-6', 'S4-8-7'];   // 一共就只有幾種情況
+/* 不公開的測驗要夠多:只照看得到的兩組背答案,不能過關 */
+ok('不公開的測驗每題 5~8 組(情況本來就很少的題除外),沒有重複',
+   ALL.every(p => { const n = p.cases.length - OPEN; return new Set(p.cases.map(c => c.in)).size === p.cases.length && ((n >= 5 && n <= 8) || FEW.includes(p.id)); }),
+   ALL.filter(p => p.cases.length < 7 && !FEW.includes(p.id)).map(p => p.id).join(' '));
+ok('只背公開的兩組答案、其他都回同一句,過不了任何一題',
+   ALL.every(p => p.cases.length <= OPEN || new Set(p.cases.slice(OPEN).map(c => c.out)).size > 1),
+   ALL.filter(p => p.cases.length > OPEN && new Set(p.cases.slice(OPEN).map(c => c.out)).size < 2).map(p => p.id).join(' '));
 const avg = g => g.problems.reduce((n, p) => n + p.score, 0) / 10;
 ok('同一組裡由簡單到困難;同一個地方,後面的組不會明顯比前面簡單',
    COURSE.every((g, i) => g.problems.every((p, k) => !k || p.score >= g.problems[k - 1].score)

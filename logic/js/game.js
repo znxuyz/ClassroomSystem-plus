@@ -1,10 +1,10 @@
 // 學生端:步道地圖 + 作答(教會守護獸)畫面。學園的資料一律從 LOGIC 拿(見 main.js 和 js/student/11-logic.js)
-import { h, $, dialog, toast } from './dom.js?v=20261223g';
-import { Machine, RunError, tokens, grade } from './engine.js?v=20261223g';
-import { COURSE, COURSE_PROBLEMS as ALL, OPEN, STAGES, after } from './course.js?v=20261223g';
-import { WORDS, picture, link } from './words.js?v=20261223g';
-import * as BK from './blocks.js?v=20261223g';
-import { backdrop, land, spot, SPAN, host, pic, HERO, paw, icon } from './art.js?v=20261223g';
+import { h, $, dialog, toast } from './dom.js?v=20261223h';
+import { Machine, RunError, tokens, grade } from './engine.js?v=20261223h';
+import { COURSE, COURSE_PROBLEMS as ALL, OPEN, STAGES, after } from './course.js?v=20261223h';
+import { WORDS, picture, link } from './words.js?v=20261223h';
+import * as BK from './blocks.js?v=20261223h';
+import { backdrop, land, spot, SPAN, host, pic, HERO, paw, icon } from './art.js?v=20261223h';
 const { B } = BK, app = $('#app'), SK = SoundKit, HOME = window.LOGIC;
 
 const PET = HOME.pet.name;
@@ -121,7 +121,7 @@ function play(p) {
   const hero = art('hero', pic(HERO, PET)), asker = art('asker', pic(who.key, who.name)), tally = h('b');
   const scene = h('div', { class: 'scene', onclick: () => { skip = true; } }, art('back', backdrop(k)), art('meadow', `<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V18Q100-4 200 14T400 10V60Z"/></svg>`), h('div', { class: 'steps' }, tally, pips), hero, asker, bubble, quiz);
   scene.style.setProperty('--grass', ({ S0: '#8dcb74', S1: '#7cbd5e', S2: '#6fae8b', S3: '#f0d999', S4: '#a9c274' })[k]);
-  const idleTalk = () => { bubble.hidden = true; quiz.hidden = false; quiz.textContent = solved(p) ? '謝謝你們教我!' : '可以幫我想想嗎?'; tally.textContent = `${total} 種問法都要會`; [...pips.children].forEach((x) => { x.className = ''; }); };
+  const idleTalk = () => { bubble.hidden = true; quiz.hidden = false; quiz.textContent = solved(p) ? '謝謝你們教我!' : '可以幫我想想嗎?'; tally.textContent = `${total} 種問法都要會${total > OPEN ? `,${total - OPEN} 種不公開` : ''}`; [...pips.children].forEach((x) => { x.className = ''; }); };
 
   // 輸入:兩組範例 + 自己出
   let pick = 0; const own = h('textarea', { rows: 2, spellcheck: 'false', 'aria-label': '自己出的題目,一行一個數', placeholder: '自己想一題考牠,一行放一個' });
@@ -210,7 +210,7 @@ function play(p) {
     if (n < total) {
       const j = rs.findIndex((r) => !r.ok), bad = rs[j]; sfx('icYin'); bubble.hidden = false; bubble.textContent = '再教我一次!';
       msg.replaceChildren(h('div', { class: 'res' }, h('b', {}, `${total} 種問法答對 ${n} 種,還差一點`),
-        bad.error ? h('p', {}, bad.error) : j < OPEN ? h('div', { class: 'cmp' }, h('div', {}, h('small', {}, `問法 ${j + 1} 要回答`), h('pre', {}, bad.out)), h('div', {}, h('small', {}, `${PET}回答`), h('pre', {}, bad.output.slice(0, 500) || '(沒有說話)'))) : h('p', {}, '看得到的問法都對了,還有別的情況沒想到。用「自己出」試試 0、一樣大的數,或只有一個數。'), ++fails > 1 && seen(p) < 3 && h('p', {}, h('b', {}, '卡住了嗎?'), '往下可以看提示。')));
+        bad.error ? h('p', {}, bad.error) : j < OPEN ? h('div', { class: 'cmp' }, h('div', {}, h('small', {}, `問法 ${j + 1} 要回答`), h('pre', {}, bad.out)), h('div', {}, h('small', {}, `${PET}回答`), h('pre', {}, bad.output.slice(0, 500) || '(沒有說話)'))) : h('p', {}, '看得到的問法都對了,還有別的情況沒想到。用「自己出」試試 0、負數、一樣大的數、很大的數,或只有一個數。'), ++fails > 1 && seen(p) < 3 && h('p', {}, h('b', {}, '卡住了嗎?'), '往下可以看提示。')));
       mission.scrollTop = 0; return;
     }
     const had = cleared(g), plus = award(p, prog), got = !had && cleared(g); mark();
