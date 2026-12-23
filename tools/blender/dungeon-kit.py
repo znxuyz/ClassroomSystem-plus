@@ -67,10 +67,12 @@ def pillar(name, broken):
         cyl(bm, 0.5, 0.56, 3.0, 3.16, 8, math.pi / 8, 0.03)        # 柱頭
         cyl(bm, 0.62, 0.62, 3.16, 3.34, 8, math.pi / 8, 0.05)      # 頂板
         cyl(bm, 0.42, 0.3, 3.34, 3.46, 8, math.pi / 8, 0.03)       # 頂上再收一圈(從上面看不會是一大片平的)
+    bm.normal_update()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9], context='FACES')   # 底面看不到
     ob = mesh_from(bm, name)
     return ob
 
-# ---------- 牆段:長 2(x)、厚 0.6(y)、高 1.25(z),兩排錯縫的石磚 + 壓頂 ----------
+# ---------- 牆段(正面 = Blender -y = 遊戲裡 +z,朝房間裡):長 2(x)、厚 0.6(y)、高 1.25(z),兩排錯縫的石磚 + 壓頂 ----------
 def wall(name):
     bm = bmesh.new()
     rows = [(0.0, 0.42), (0.42, 0.82)]
@@ -83,6 +85,10 @@ def wall(name):
                 stone_box(bm, (a + b) / 2, random.uniform(-0.02, 0.02), (z0 + z1) / 2, b - a - 0.035, 0.6 - random.uniform(0, 0.04), z1 - z0 - 0.035, 0.035, 0.008)
             x += L
     stone_box(bm, 0, 0, 0.97, 2.0, 0.72, 0.16, 0.04)               # 壓頂石
+    bm.normal_update()
+    # 看不到的面不要:底面、牆的背面(+y,遊戲裡朝房間外)。三角形少三成多
+    dead = [f for f in bm.faces if f.normal.z < -0.9 or f.normal.y > 0.9]
+    bmesh.ops.delete(bm, geom=dead, context='FACES')
     ob = mesh_from(bm, name)
     return ob
 

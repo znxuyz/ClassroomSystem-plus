@@ -65,7 +65,7 @@ const ArcRoomArt = {
         const n = Math.max(1, Math.round(L / 2)), seg = L / n;
         for (let i = 0; i < n; i++) {
           const u = -L / 2 + seg * (i + 0.5);
-          kitWalls.push(at(u, 0.12, 0, { sx: seg / 2 * (alongX ? 1 : 1), sy: 1, sz: t / 0.6, ry: alongX ? (i % 2 ? Math.PI : 0) : Math.PI / 2 + (i % 2 ? Math.PI : 0), c: shade(0.9 + R() * 0.2) }));
+          kitWalls.push(at(u, 0.12, 0, { sx: seg / 2 * (alongX ? 1 : 1), sy: 1, sz: t / 0.6, ry: alongX ? (inward > 0 ? 0 : Math.PI) : (inward > 0 ? Math.PI / 2 : -Math.PI / 2), c: shade(0.9 + R() * 0.2) }));   // 模型正面(+z)朝房間裡,背面沒做
         }
       }
       /* 兩排石磚:長短不一、錯縫,每塊深淺有一點不同 */
