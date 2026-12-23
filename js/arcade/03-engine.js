@@ -55,7 +55,9 @@ const ArcGame = {
     const loop = now => {
       if (!this.running) return;
       this._raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - this._last) / 1000);
+      /* rAF 的 now 是這一格開始的時間,start() 很久(編 shader、畫地板)的話第一格會比 _last 早好幾秒,
+         不夾 0 的話 dt 變成負的,遊戲時間倒退、出怪和 later 全部延後 */
+      const dt = Math.max(0, Math.min(0.05, (now - this._last) / 1000));
       this._last = now;
       if (!this.paused) this.update(dt);
       this.draw();

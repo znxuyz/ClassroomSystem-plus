@@ -154,6 +154,42 @@ const ArcRoomDecor = {
     return t;
   },
 
+  /* ---------- 地板的凹凸:從畫好的地面算法線(中、高畫質) ----------
+     亮的地方當高、暗的磚縫當低,算斜率當法線。太陽照下來磚塊就有立體的亮面和暗面,
+     不用多一張美術圖、也不多畫一層。高畫質 1024 寬、中畫質 768 寬,換房間時算一次(約 10~20 ms,在換房的淡出裡) */
+  bakeNormal(G) {
+    if (window.__noBake) return;
+    const nc = G._normC, src = G._floorC;
+    if (!nc || !src) return;
+    const w = nc.width, h = nc.height, g = nc.getContext('2d', { willReadFrequently: true });
+    if (!g) return;
+    g.drawImage(src, 0, 0, w, h);
+    let id;
+    try { id = g.getImageData(0, 0, w, h); } catch (e) { return; }
+    const d = id.data, L = new Float32Array(w * h);
+    for (let i = 0, j = 0; i < L.length; i++, j += 4) L[i] = d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11;
+    /* 先橫豎各糊一格,去掉材質圖的細雜點(不然整片看起來像砂紙) */
+    const B = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) { const r = y * w; for (let x = 0; x < w; x++) B[r + x] = (L[r + (x ? x - 1 : x)] + 2 * L[r + x] + L[r + (x < w - 1 ? x + 1 : x)]) * 0.25; }
+    for (let y = 0; y < h; y++) { const a = (y ? y - 1 : y) * w, r = y * w, b = (y < h - 1 ? y + 1 : y) * w; for (let x = 0; x < w; x++) L[r + x] = (B[a + x] + 2 * B[r + x] + B[b + x]) * 0.25; }
+    const str = (G.gfx === 'high' ? 0.045 : 0.04) * (w / 1024);
+    for (let y = 0; y < h; y++) {
+      const y0 = (y ? y - 1 : y) * w, y1 = y * w, y2 = (y < h - 1 ? y + 1 : y) * w;
+      for (let x = 0; x < w; x++) {
+        const x0 = x ? x - 1 : x, x2 = x < w - 1 ? x + 1 : x;
+        /* Sobel:比左右、上下差多少 */
+        const dx = (L[y0 + x2] + 2 * L[y1 + x2] + L[y2 + x2]) - (L[y0 + x0] + 2 * L[y1 + x0] + L[y2 + x0]);
+        const dy = (L[y2 + x0] + 2 * L[y2 + x] + L[y2 + x2]) - (L[y0 + x0] + 2 * L[y0 + x] + L[y0 + x2]);
+        let nx = -dx * str, ny = dy * str, nz = 1;
+        const inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+        const j = (y1 + x) * 4;
+        d[j] = (nx * inv * 0.5 + 0.5) * 255; d[j + 1] = (ny * inv * 0.5 + 0.5) * 255; d[j + 2] = (nz * inv * 0.5 + 0.5) * 255; d[j + 3] = 255;
+      }
+    }
+    g.putImageData(id, 0, 0);
+    G._normTex.needsUpdate = true;
+  },
+
   /* ---------- 一層開始:地板畫布、發光層、氣氛 ---------- */
   floor(G, band) {
     const T = THREE;
@@ -163,6 +199,7 @@ const ArcRoomDecor = {
     /* 上一層的畫布貼圖要放掉(材質 dispose 不會放貼圖) */
     if (G._floorTex) G._floorTex.dispose();
     if (G._glowTex) G._glowTex.dispose();
+    if (G._normTex) G._normTex.dispose();
     G.pillars = []; G._doorGlow = []; G._decorLights = []; G._decorShadows = [];
     if (s) {
       s.background = new T.Color(th.bg);
@@ -179,6 +216,15 @@ const ArcRoomDecor = {
     tex.encoding = T.sRGBEncoding;
     tex.anisotropy = tier === 'low' ? 1 : 4;
     G._floorC = c; G._floorTex = tex;
+    /* 凹凸(法線)畫布:中、高畫質 */
+    G._normC = null; G._normTex = null;
+    if (tier !== 'low') {
+      const nc = document.createElement('canvas');
+      nc.width = tier === 'high' ? 1024 : 768; nc.height = Math.round(nc.width * G.H / G.W);
+      const nt = new T.CanvasTexture(nc);
+      nt.anisotropy = 4;
+      G._normC = nc; G._normTex = nt;
+    }
     /* 發光層:只有會亮的東西,在地板 shader 裡加上去、會呼吸(只有高畫質;低、中直接烘在地板) */
     G._glowC = null; G._glowTex = null;
     G._floorAnim = [];
@@ -196,7 +242,10 @@ const ArcRoomDecor = {
      · 火光的範圍(三檔都有):主角身邊亮、遠一點的地板暗下去。只暗地板,怪物、子彈、牆不受影響,反而更顯眼 */
   floorMat(G, tex) {
     const T = THREE, tier = G.gfx || this.tier(G);
-    const m = new T.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+    const th = G.theme || this.theme(G);
+    /* 冰原的地板比較亮滑(有一點反光),其他地區是粗石 */
+    const m = new T.MeshStandardMaterial({ map: tex, roughness: G._normTex ? (th.id === 'frost' ? 0.62 : 0.82) : 0.95 });
+    if (G._normTex) { m.normalMap = G._normTex; m.normalScale = new T.Vector2(1, 1); m.color.setScalar(1.16); }   // 凹凸讓平均受光變少,補一點亮度
     const u = G._floorU = { uP: { value: new T.Vector2(0, 0) }, uA: { value: tier === 'high' ? 0.5 : tier === 'mid' ? 0.45 : 0.38 },
       uGlow: { value: G._glowTex }, uG: { value: 1 } };
     const glow = !!G._glowTex;
@@ -361,6 +410,9 @@ const ArcRoomDecor = {
       const sx = R() < 0.5 ? x : rr(-W, W), sz = R() < 0.5 ? z : (R() < 0.5 ? -1 : 1) * rr(H - 3, H - 0.4);
       this.chip(g, X(sx), Z(sz), rr(0.08, 0.28) * k, R, th);
     }
+    /* 5b. 到這裡畫的都是「地面本身」(磚、磚縫、走道、裂縫、碎石):拿它算凹凸(法線貼圖),
+          後面的影子、光、符文不算進去 */
+    { const t0 = performance.now(); this.bakeNormal(G); G._bakeMs = performance.now() - t0; }
     /* 6. 柱子與擺設腳下的影子 */
     (G.pillars || []).forEach(p => {
       if (p.prop) return;

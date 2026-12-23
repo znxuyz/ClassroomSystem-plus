@@ -103,7 +103,7 @@ const ArcRoomArt = {
      this.inst(ctx, box, M.light, merlons, true),
      this.inst(ctx, box, M.stone, buttress.map(b => Object.assign(b, { c: shade(0.95) })), true),
      this.inst(ctx, roofGeo, M.light, roofs, true),
-     this.inst(ctx, box, M.glowAdd(ctx.band.glow, 0.85), runes, false),
+     this.inst(ctx, box, M.glowAdd(ctx.band.glow, ctx.theme ? 0.45 : 0.85), runes, false),
      this.inst(ctx, gemGeo, M.glow, gems, false)].forEach(m => m && grp.add(m));
     /* 水晶的光暈:全部放在一個 Points 裡,一次畫完,會微微閃 */
     if (lights.length && ctx.glowTex) {
