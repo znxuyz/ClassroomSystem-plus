@@ -213,10 +213,11 @@ const ArcRoomDecor = {
   },
 
   /* ---------- Blender 做的模型套件(柱子、斷柱、牆段) ----------
-     assets/arcade3d/dungeon-kit.js(tools/blender/dungeon-kit.py 產生)。中、高畫質才用;
+     assets/arcade3d/dungeon-kit.js(tools/blender/dungeon-kit.py 產生)。只有高畫質用;
      載好之前、載不到都用程式畫的(柱子、牆照舊),不會開天窗。 */
   kit(G) {
-    if ((G.gfx || this.tier(G)) === 'low') return null;
+    /* 只有高畫質:中畫質換柱子量起來平板多約 5%,先不用 */
+    if ((G.gfx || this.tier(G)) !== 'high') return null;
     return this._kit || null;
   },
   /* 模型用的石紋:同一張 grit,UV 是 Blender 自動展開的(一個模型擠在 0~1),所以重複 3 次 */
@@ -260,7 +261,7 @@ const ArcRoomDecor = {
     const tier = G.gfx = this.tier(G);
     const th = G.theme = this.theme(G);
     const s = G.scene;
-    if (tier !== 'low') this.loadKit();
+    if (tier === 'high') this.loadKit();
     /* 上一層的畫布貼圖要放掉(材質 dispose 不會放貼圖) */
     if (G._floorTex) G._floorTex.dispose();
     if (G._glowTex) G._glowTex.dispose();
