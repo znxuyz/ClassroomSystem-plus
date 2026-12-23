@@ -1,10 +1,10 @@
 // 學生端:步道地圖 + 作答(教會守護獸)畫面。學園的資料一律從 LOGIC 拿(見 main.js 和 js/student/11-logic.js)
-import { h, $, dialog, toast } from './dom.js?v=20261223e';
-import { Machine, RunError, tokens, grade } from './engine.js?v=20261223e';
-import { COURSE, COURSE_PROBLEMS as ALL, OPEN, STAGES, after } from './course.js?v=20261223e';
-import { WORDS, picture, link } from './words.js?v=20261223e';
-import * as BK from './blocks.js?v=20261223e';
-import { backdrop, land, spot, SPAN, host, pic, HERO, paw, icon } from './art.js?v=20261223e';
+import { h, $, dialog, toast } from './dom.js?v=20261223f';
+import { Machine, RunError, tokens, grade } from './engine.js?v=20261223f';
+import { COURSE, COURSE_PROBLEMS as ALL, OPEN, STAGES, after } from './course.js?v=20261223f';
+import { WORDS, picture, link } from './words.js?v=20261223f';
+import * as BK from './blocks.js?v=20261223f';
+import { backdrop, land, spot, SPAN, host, pic, HERO, paw, icon } from './art.js?v=20261223f';
 const { B } = BK, app = $('#app'), SK = SoundKit, HOME = window.LOGIC;
 
 const PET = HOME.pet.name;
@@ -14,7 +14,7 @@ const word = (w) => win(w.replace(/[「」]/g, ''), [picture(w), h('p', { class:
 const rich = (text) => link(text, word);
 const inStage = (k) => ALL.filter((p) => p.id.startsWith(k));
 const groupOf = (p) => COURSE.find((g) => g.problems.includes(p));
-const num = (p) => ALL.indexOf(p), hostOf = (g) => host(COURSE.indexOf(g));
+const num = (p) => ALL.indexOf(p), hostOf = (g) => host(g.code);
 const art = (cls, svg) => { const d = h('div', { class: cls }); d.innerHTML = svg; return d; };
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

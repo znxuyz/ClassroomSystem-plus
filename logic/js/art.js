@@ -1,12 +1,14 @@
 // 場景用 SVG 畫;守護獸和山林夥伴用學園的正式圖(台灣特有種)。內容都是程式自己產生的,可以放心用 innerHTML。
 export const SPECIES = { bear: ['台灣黑熊', '胸前有 V 形白毛,森林之王'], cat: ['石虎', '夜行獵手,瀕危山林精靈'], salmon: ['櫻花鉤吻鮭', '冰河時期遺族,清流貴族'], pheasant: ['帝雉', '霧中之鳥,千元紙鈔代言'], magpie: ['台灣藍鵲', '長尾國寶,團隊行動之鳥'], pangolin: ['穿山甲', '鱗甲護身,夜晚的工程師'], deer: ['山羌', '小巧山林獸,叫聲如犬'], macaque: ['台灣獼猴', '群居靈長,聰穎山中靈'], leopard: ['台灣雲豹', '雲朵花紋,山林的隱者'], serow: ['台灣長鬃山羊', '峭壁上的攀岩高手'], spoonbill: ['黑面琵鷺', '湯匙嘴的冬季旅客'], dolphin: ['台灣白海豚', '粉紅色的海洋精靈'] };
-// 25 條路,每一條有一位夥伴在等(同一種動物越後面長得越大)
-const HOST = ['magpie-baby', 'deer-baby',
-  'cat-baby', 'pangolin-baby', 'macaque-baby', 'cat-adult', 'deer-adult', 'pangolin-adult', 'macaque-adult',
-  'salmon-baby', 'pheasant-baby', 'leopard-baby', 'serow-baby', 'salmon-adult', 'leopard-adult',
-  'spoonbill-baby', 'dolphin-baby', 'spoonbill-adult', 'dolphin-adult', 'dolphin-guardian',
-  'pheasant-adult', 'serow-adult', 'leopard-guardian', 'serow-guardian', 'salmon-guardian'];
-export const host = (i) => { const k = HOST[i], [n, text] = SPECIES[k.split('-')[0]]; return { key: k, name: n, text }; };
+// 每一組有一位夥伴在等(同一種動物越後面長得越大)。照組的編號認,組換了順序夥伴也不會變
+const HOST = {
+  S0: ['magpie-baby', 'deer-baby', 'bear-baby'],
+  S1: ['cat-baby', 'pangolin-baby', 'macaque-baby', 'cat-adult', 'deer-adult', 'pangolin-adult', 'macaque-adult', 'magpie-adult', 'macaque-guardian'],
+  S2: ['salmon-baby', 'pheasant-baby', 'leopard-baby', 'serow-baby', 'salmon-adult', 'leopard-adult', 'cat-guardian', 'spoonbill-guardian', 'pheasant-guardian'],
+  S3: ['spoonbill-baby', 'dolphin-baby', 'spoonbill-adult', 'dolphin-adult', 'dolphin-guardian', 'deer-guardian'],
+  S4: ['pheasant-adult', 'serow-adult', 'leopard-guardian', 'serow-guardian', 'salmon-guardian', 'pangolin-guardian', 'magpie-guardian', 'bear-guardian'],
+};
+export const host = (code) => { const [k, i] = code.split('-'), key = HOST[k][i - 1], [n, text] = SPECIES[key.split('-')[0]]; return { key, name: n, text }; };
 // 夥伴的圖用學園現有的守護獸圖;自己的守護獸由學園告訴我們是哪一張
 const ART = window.LOGIC?.art ?? '../assets/', esc = (s) => String(s).replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const pic = (key, alt = '') => `<img src="${esc(key.includes('/') ? key : `${ART}pets/${key}.png`)}" alt="${esc(alt)}" draggable="false" onerror="this.style.visibility='hidden'">`;

@@ -14,6 +14,7 @@
    參考解法不能放進這個公開的倉庫,所以這裡只拼最簡單的第一題。
 ============================================ */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { loadPlaywright, openApp, prepare, report } from './lib.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -23,9 +24,15 @@ const ok = (n, c, e) => lines.push((c ? '✓ ' : '✗ ') + n + (e !== undefined 
 /* ---------- 1. 題庫 ---------- */
 const { COURSE, COURSE_PROBLEMS: ALL, after } = await import('../logic/js/course.js');
 const { grade } = await import('../logic/js/engine.js');
-ok('25 組、每組 10 題,共 250 題', COURSE.length === 25 && COURSE.every(g => g.problems.length === 10), ALL.length);
+ok('35 組、每組 10 題,共 350 題', COURSE.length === 35 && COURSE.every(g => g.problems.length === 10), ALL.length);
 ok('題目 id = 組 + 第幾題(學生的紀錄靠它對題)',
    COURSE.every(g => g.problems.every((p, i) => p.id === `${g.code}-${i + 1}`)));
+/* 編號對到的題目被換掉,學生以前答對的就會變成別題。真的要加新組時,確認舊題沒動再更新這個值 */
+ok('每個編號還是原來那一題', createHash('sha1').update(ALL.map(p => p.id + p.title).sort().join('|')).digest('hex').startsWith('6e0df12b2ba6'));
+const avg = g => g.problems.reduce((n, p) => n + p.score, 0) / 10;
+ok('同一組裡由簡單到困難;同一個地方,後面的組不會明顯比前面簡單',
+   COURSE.every((g, i) => g.problems.every((p, k) => !k || p.score >= g.problems[k - 1].score)
+     && (!i || g.stage !== COURSE[i - 1].stage || avg(g) > avg(COURSE[i - 1]) - 0.3)));
 ok('每題 1~10 分、三個提示、有測驗',
    ALL.every(p => p.score >= 1 && p.score <= 10 && p.hints.length === 3 && p.cases.length >= 1));
 ok('每看一個提示少兩成,最少 1 分', [0, 1, 2, 3].map(n => after({ score: 10 }, n)).join() === '10,8,6,4' && after({ score: 1 }, 3) === 1);
