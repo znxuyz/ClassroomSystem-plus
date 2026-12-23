@@ -101,6 +101,14 @@ const res = await run(`(async () => {
     ArcFx.thorns(G, { aim: 0 });
     const trap = G.zones.slice(z0).find(z => z.cast === 'trap');
     out.jera = trap ? { trapZ: +(trap.z - G.p.z).toFixed(2), foeZ: +(walker.z - G.p.z).toFixed(2) } : null;
+
+    /* 月兔(3.29.1):怪聚在右前方,往左後方跳 */
+    clear();
+    mk(G.p.x + 2, G.p.z + 2, 999); mk(G.p.x + 2.5, G.p.z + 1.5, 999); mk(G.p.x + 1.5, G.p.z + 2.5, 999);
+    const r0 = { x: G.p.x, z: G.p.z };
+    ArcFx.gzRabbit(G, { aim: 0, kind: 'card', def: { id: 'rabbit', cat: 'wood' } });
+    step(0.6, '月兔');
+    out.rabbit = { dx: +(G.p.x - r0.x).toFixed(2), dz: +(G.p.z - r0.z).toFixed(2) };
   } catch (e) { note('自動施放', e); }
   return out;
 })()`);
@@ -113,6 +121,7 @@ ok('天馬:打倒怪自動再衝', r.horseKill && r.horseKill.runs >= 2 && r.hor
 ok('天馬:沒打倒就只衝一次', r.horseNoKill === 1, String(r.horseNoKill));
 ok('燭龍:光束轉向扇形邊上的怪,燒到好幾下', r.ding >= 20, String(r.ding));
 ok('收穫:陷阱丟在怪往主角走的路上', r.jera && r.jera.trapZ < r.jera.foeZ - 0.5 && r.jera.trapZ > 1, JSON.stringify(r.jera));
+ok('月兔:往遠離怪群的方向跳', r.rabbit && r.rabbit.dx < -0.5 && r.rabbit.dz < -0.5, JSON.stringify(r.rabbit));
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 3).join(' | '));
 
 process.exit(report('自動施放第一批', lines, []) ? 0 : 1);

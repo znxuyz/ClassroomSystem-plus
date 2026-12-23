@@ -61,7 +61,7 @@ const ARC_GANZHI = [
   { id: 'tiger',   glyph: '寅', name: '寅木 · 嘯虎', zh: '嘯虎', cat: 'wood',  elem: 'wind',    fx: 'gzTiger',   dmg: 20,
     text: '虎嘯:前方扇形 20 點(每 1 連擊 +1,最多 +20),怪物攻擊力 -25% 3 秒' },
   { id: 'rabbit',  glyph: '卯', name: '卯木 · 月兔', zh: '月兔', cat: 'wood',  elem: 'none',    fx: 'gzRabbit',
-    text: '往後跳 3.5 格,原地留下月兔替身吸引怪物 2.5 秒;替身在場時連擊倒數停住' },
+    text: '自動往遠離怪群的方向跳開 3.5 格,原地留下月兔替身吸引怪物 2.5 秒;替身在場時連擊倒數停住' },
   { id: 'dragon',  glyph: '辰', name: '辰土 · 蒼龍', zh: '蒼龍', cat: 'earth', elem: 'thunder', fx: 'gzDragon',  dmg: 24,
     text: '蒼龍穿陣:巨大穿透雷龍 24 點;連擊 10 以上變成兩條龍' },
   { id: 'snake',   glyph: '巳', name: '巳火 · 騰蛇', zh: '騰蛇', cat: 'fire',  elem: 'poison',  fx: 'gzSnake',   dmg: 10,

@@ -206,7 +206,16 @@ Object.assign(ArcFx, {
     G._gzPause = G.time + 2.5;
     const from = { x: G.p.x, z: G.p.z };
     G.decoy(30, 2.5, from);
-    G.dash(c.aim + Math.PI, 3.5, 20, { trail: (x, z) => G.puff(x, z, 0xf4f0ff, 0.6) });
+    /* 3.29.1(使用者 12/23:後期怪聚成一團跟著跑):往遠離 6 格內怪群中心的方向跳,撞牆就轉一點;沒怪照原本往後跳 */
+    let ang = c.aim + Math.PI;
+    const near = G.enemies.filter(e => !(e.spawn > 0) && e.hp > 0 && Math.hypot(e.x - from.x, e.z - from.z) < 6);
+    if (near.length) {
+      const cx = near.reduce((a, e) => a + e.x, 0) / near.length, cz = near.reduce((a, e) => a + e.z, 0) / near.length;
+      if (Math.hypot(from.x - cx, from.z - cz) > 0.05) ang = Math.atan2(from.x - cx, from.z - cz);
+    }
+    const clear = a => { for (let d = 0.7; d <= 3.5; d += 0.7) if (G.blocked(from.x + Math.sin(a) * d, from.z + Math.cos(a) * d, 0.4)) return false; return true; };
+    for (const da of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) if (clear(ang + da)) { ang += da; break; }
+    G.dash(ang, 3.5, 20, { trail: (x, z) => G.puff(x, z, 0xf4f0ff, 0.6) });
   },
   /* 蒼龍(12/15):連擊 10 以上變成兩條龍 */
   gzDragon(G, c) {
