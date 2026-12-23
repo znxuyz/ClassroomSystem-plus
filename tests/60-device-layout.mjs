@@ -68,14 +68,28 @@ const SCREENS = [
     must: ['#arcModal .arc-btn'],
     blocks: ['#arcModal .arc-btn'],
     fit: [{ sel: '#arcModal .arc-panel', minH: 360 }] },
+  /* 3.30.0(使用者 12/23:手機上事件、商店的提示框要滾動才看得完):商店、事件、營火每一種載具都要整個放得下 */
+  { id: 'shop', name: '商店', root: '#arcModal',
+    must: ['#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'],
+    blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-panel-sub', '#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'],
+    fit: [{ sel: '#arcModal .arc-panel', minH: 330 }] },
+  { id: 'event', name: '事件', root: '#arcModal',
+    must: ['#arcModal .arc-event-choices .arc-btn'],
+    blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-panel-sub', '#arcModal .arc-event-choices .arc-btn'],
+    fit: [{ sel: '#arcModal .arc-panel', minH: 330 }] },
+  { id: 'camp', name: '營火', root: '#arcModal',
+    must: ['#arcModal .arc-event-choices .arc-btn'],
+    blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-panel-sub', '#arcModal .arc-event-choices .arc-btn'],
+    fit: [{ sel: '#arcModal .arc-panel', minH: 330 }] },
   { id: 'settle', name: '結算', root: '#arcModal',
     must: ['.arc-st-foot .arc-btn'],
     /* 路線的框比畫出來的東西大(上面是空的,「打到第幾間」矮螢幕時放在那裡),比對路線上看得見的東西 */
-    blocks: ['.arc-st-head', '.arc-st-roomlbl', '.arc-st-dot', '.arc-st-node.is-home svg', '.arc-st-tag', '.arc-st-num', '.arc-st-node.is-end .arc-ico', '.arc-st-elite', '.arc-st-under', '.arc-st-cols', '.arc-st-stat', '.arc-st-bar', '.arc-st-grade', '.arc-st-gl', '.arc-st-parts', '.arc-st-chip'],
+    blocks: ['.arc-st-head', '.arc-st-roomlbl', '.arc-st-dot', '.arc-st-node.is-home svg', '.arc-st-tag', '.arc-st-num', '.arc-st-node.is-end .arc-ico', '.arc-st-elite', '.arc-st-under', '.arc-st-cols', '.arc-st-stat', '.arc-st-bar', '.arc-st-grade', '.arc-st-gl', '.arc-st-parts', '.arc-st-chip', '.arc-st-relic'],
     /* 遺物:左右可以到路線的邊(第 10 間在最右邊),上下不能超出遺物區 */
     inside: [['.arc-st-relic', '.arc-st-route', 'x'], ['.arc-st-relic', '.arc-st-under', 'y'], ['.arc-st-tag', '.arc-st-track'], ['.arc-st-stat span', '.arc-st-stat']],
-    /* 手機直拿是一欄,一定要捲(按鈕黏在底部);其他高度 ≥ 600 的載具要一眼看完 */
-    fit: [{ sel: '.arc-panel.arc-settle', minH: 600, minW: 761 }],
+    /* 3.30.0(使用者 12/23:結算盡量不要滾動才能看全部):手機直拿、手機橫拿也要一頁看完。
+       遺物 .arc-st-relic 也放進 blocks:同一間拿好幾件不能疊在一起 */
+    fit: [{ sel: '.arc-panel.arc-settle', minH: 330 }],
     /* 3.19.2:捲到一半時,黏在底部的按鈕列要整條不透明、蓋得住下面的字(使用者在手機橫拿看到按鈕疊在字上) */
     sticky: { scroller: '.arc-panel.arc-settle', bar: '.arc-st-foot' } }
 ];
@@ -243,15 +257,29 @@ const OPEN = {
     await page.evaluate(() => { ArcUI.closeModal(); ArcUI.pauseMenu(); });
     await page.waitForTimeout(500);
   },
+  /* 一般商店(盧恩流派會多一行提醒,最長的那一種)、選項最多的事件(蘑菇野餐墊三個選項)、營火 */
+  shop: async page => {
+    await page.evaluate(() => { ArcUI.closeModal(); ArcGame.opt.school = 'rune'; ArcGame.p.gold = 288; ArcUI.shop(ArcGame.shopStock(), () => {}); });
+    await page.waitForTimeout(800);
+  },
+  event: async page => {
+    await page.evaluate(() => { ArcUI.closeModal(); ArcUI.event(ArcEvents.find(e => e.id === 'picnic') || ArcEvents[0], () => {}); });
+    await page.waitForTimeout(800);
+  },
+  camp: async page => {
+    await page.evaluate(() => { ArcUI.closeModal(); ArcUI.camp(() => {}); });
+    await page.waitForTimeout(800);
+  },
   settle: async page => {
-    /* 照 iPad 回報那一層的樣子:十間都有遺物、第 5 間兩件、Boss 層、數字很大、最高一擊的名字很長 */
+    /* 照 iPad 回報那一層的樣子:十間都有遺物、第 5 間兩件、Boss 層、數字很大、最高一擊的名字很長;
+       3.30.0 再照手機回報:起點兩件、第 7 間兩件(以前會壓著疊) */
     await page.evaluate(() => {
       ArcUI.closeModal();
-      const G = ArcGame, rel = ARC_RELICS.filter(d => !d.up).slice(0, 12);
+      const G = ArcGame, rel = ARC_RELICS.filter(d => !d.up).slice(0, 14);
       const run = Object.assign(G.blankRun(20, 'astro'), { cleared: true, wavesDone: 10, ults: 45, cleanWaves: 2, secs: 42194 });
       run.st = Object.assign(ArcRunStats.blank(), { mob: 199, elite: 22, boss: 96, dmg: 40811, taken: 488, heal: 0, shield: 1404,
         casts: 228, cards: 374, combos: 101, best: 263, bestKey: 'u:aSunReturn', gold: 413, play: 1394 });
-      run.st.picks = [1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10].map((room, i) => ({ id: rel[i].id, lv: 0, room }));
+      run.st.picks = [0, 0, 1, 2, 3, 4, 5, 5, 6, 7, 7, 8, 9, 10].map((room, i) => ({ id: rel[i].id, lv: 0, room }));
       ArcSettle.show(run, { dust: 218, relicDust: 94, got: [], ticket: true });
       ArcSettle.skip();
     });
@@ -296,7 +324,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   await ctx.close();
 }
 /* ---------- 轉向:玩到一半轉成橫的、再轉回來 ---------- */
-const CANVAS = { lobby: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', settle: '.arc-canvas', home: '.arc-home-canvas' };
+const CANVAS = { lobby: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', settle: '.arc-canvas', home: '.arc-home-canvas' };
 const HOME = { id: 'home', name: '打完回大廳', root: '.arc-home', must: SCREENS[0].must, blocks: SCREENS[0].blocks };
 OPEN.home = async page => {
   await page.evaluate(() => { ArcUI.closeModal(); ArcLobby.exit(); });

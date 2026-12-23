@@ -2393,17 +2393,30 @@ body.arc-open { overflow: hidden; }
 .arc-st-walker.is-win img { animation: arc-st-win 0.9s ease-in-out infinite alternate; }
 .arc-st-walker.is-fell img { filter: grayscale(1) brightness(0.6); transform: rotate(-80deg) translate(30%, 10%); transition: transform 0.5s, filter 0.5s; }
 
-/* 遺物:掉在拿到的那一間下面。一顆最多一間寬(8.4cqw);同一間好幾件往下疊,每多一件只往下 55% */
+/* 遺物:掉在拿到的那一間下面。一顆最多一間寬(8.4cqw)。
+   3.30.0(使用者 12/23 回報同一間的兩件疊在一起):同一間好幾件不再壓著疊 ——
+   · 預設(路線窄,手機直拿):一件一列往下排,每列隔 3px(--cr = 第幾件)
+   · 路線 ≥ 560px(手機橫拿、平板、電腦):兩件並排、多的往下一排(--pc 欄、--pr 列),
+     並排的那一間每件縮到不到半間寬(--rp),不會擠到隔壁那一間;起點、第 10 間的兩件會伸進路線左右的留白 */
 .arc-st-under {
   --rsz: var(--rs);
   --rsz: min(var(--rs), 8.4cqw);
+  --rp: var(--rsz);
+  --rp: min(var(--rsz), calc((9.6cqw - 12px) / 2));
   position: relative; margin: 0 clamp(14px, calc(var(--tu) * 3), 34px);
-  height: calc(var(--rsz) + (var(--rows, 1) - 1) * var(--rsz) * 0.55 + 4px);
+  height: calc(var(--rows, 1) * (var(--rsz) + 3px) + 1px);
 }
 .arc-st-under.is-strip { height: auto; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .arc-st-none { display: block; text-align: center; font-size: 13px; color: var(--arc-muted); padding-top: 8px; }
-.arc-settle .arc-st-relic { width: var(--rsz); height: var(--rsz); border-width: 2px; opacity: 0; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); }
-.arc-st-under:not(.is-strip) .arc-st-relic { position: absolute; top: calc(var(--row, 0) * var(--rsz) * 0.55); z-index: var(--row, 0); transform: translateX(-50%); }
+.arc-settle .arc-st-relic {
+  --sz: var(--rsz);
+  width: var(--sz); height: var(--sz); border-width: 2px; opacity: 0; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); }
+.arc-st-under:not(.is-strip) .arc-st-relic { position: absolute; left: var(--x); top: calc(var(--cr, 0) * (var(--sz) + 3px)); transform: translateX(-50%); }
+@container (min-width: 560px) {
+  .arc-st-under:not(.is-strip) { height: calc(max(var(--rsz), var(--prows, 0) * (var(--rp) + 3px) - 3px) + 2px); }
+  .arc-st-under:not(.is-strip) .arc-st-relic.is-multi { --sz: var(--rp); }
+  .arc-st-under:not(.is-strip) .arc-st-relic { left: calc(var(--x) + var(--pc, 0) * (var(--sz) + 4px)); top: calc(var(--pr, 0) * (var(--sz) + 3px)); }
+}
 .arc-settle .arc-st-relic.is-in { opacity: 1; animation: arc-st-drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .arc-st-under.is-strip .arc-st-relic.is-in { animation-name: arc-st-drop2; }
 .arc-settle .arc-st-relic.r3 { box-shadow: 0 0 12px rgba(255, 208, 96, 0.35); }
@@ -2413,8 +2426,9 @@ body.arc-open { overflow: hidden; }
 .arc-st-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, clamp(210px, 26vw, 280px)); gap: clamp(8px, calc(var(--tu) * 1.8), 16px); }
 .arc-st-box { min-width: 0; padding: clamp(10px, calc(var(--tu) * 1.8), 18px); border-radius: var(--r-card); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--arc-line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 .arc-st-bars { display: flex; flex-direction: column; gap: clamp(6px, calc(var(--tu) * 1.2), 10px); margin-bottom: clamp(8px, calc(var(--tu) * 1.6), 14px); }
-.arc-st-bar span { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--arc-muted); }
-.arc-st-bar span b { color: var(--arc-ink); font-family: var(--font-display); font-size: 16px; font-variant-numeric: tabular-nums; }
+.arc-st-bar > span { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--arc-muted); }
+.arc-st-bl { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arc-st-bar > span b { flex: none; color: var(--arc-ink); font-family: var(--font-display); font-size: 16px; font-variant-numeric: tabular-nums; }
 .arc-st-bar i { display: block; height: clamp(8px, calc(var(--tu) * 1.5), 12px); border-radius: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .arc-st-bar em { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--c); transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .arc-st-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, calc(var(--tu) * 1.2), 10px) 14px; }
@@ -2483,7 +2497,8 @@ body.arc-open { overflow: hidden; }
 .arc-settle:not(.is-done) .arc-st-chips { opacity: 0; }
 .arc-st-chip { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--r-tile); background: rgba(255, 208, 96, 0.08); border: 1px solid rgba(255, 208, 96, 0.35); text-align: left; }
 .arc-st-chip > svg, .arc-st-chip > .arc-ico { flex: none; width: 28px; height: 28px; color: var(--arc-gold); object-fit: contain; }
-.arc-st-chip b { display: block; font-size: 14px; }
+.arc-st-chip > div { min-width: 0; }
+.arc-st-chip b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .arc-st-chip small { display: block; font-size: 12px; color: var(--arc-muted); }
 /* 按鈕列黏在面板底部:要捲動的時候也看得到、按得到 */
 .arc-st-foot {
@@ -2522,18 +2537,91 @@ body.arc-open { overflow: hidden; }
   .arc-st-foot { margin-left: calc(-14px - env(safe-area-inset-left)); margin-right: calc(-14px - env(safe-area-inset-right));
     padding-left: calc(14px + env(safe-area-inset-left)); padding-right: calc(14px + env(safe-area-inset-right)); }
   .arc-st-skip { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); }
+  /* 3.30.0:佔滿全螢幕時按鈕列放在最下面(內容比畫面矮也一樣) */
+  .arc-st-foot { margin-top: auto; }
 }
-@media (max-width: 760px) {
-  .arc-st-cols { grid-template-columns: minmax(0, 1fr); }
-  .arc-st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .arc-st-head { flex-wrap: wrap; }
-  .arc-st-dust { margin-left: 0; }
+/* 3.30.0 手機一頁看完(使用者 12/23:結算盡量不要滾動才能看全部)
+   手機直拿(窄而高):一欄。數據牆四格一排、不放圖示;評價章放左邊、分數放右邊;字和間距縮一級 */
+@media (max-width: 760px) and (min-height: 501px) {
+  .arc-panel.arc-settle { gap: 5px; padding-top: calc(10px + env(safe-area-inset-top)); }
+  .arc-st-cols { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .arc-st-head { flex-wrap: wrap; row-gap: 2px; gap: 8px; }
+  .arc-st-school { width: 32px; height: 32px; }
+  .arc-st-title { font-size: 19px; }
+  .arc-st-dust b { font-size: 20px; }
+  .arc-st-dust svg { width: 18px; }
+  /* 路線:點放低一點(70%),上面留給 Boss 圖(打倒後往上歪),下面剛好放房間號碼 */
+  .arc-st-track { height: 80px; }
+  .arc-st-rail, .arc-st-node, .arc-st-walker { top: 70%; }
+  .arc-st-box { padding: 6px 10px; }
+  .arc-st-bars { gap: 3px; margin-bottom: 4px; }
+  .arc-st-bar > span { font-size: 12px; }
+  .arc-st-bar > span b { font-size: 14px; }
+  .arc-st-bar i { height: 6px; }
+  .arc-st-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; }
+  .arc-st-grid + .arc-st-grid { margin-top: 6px; }
+  .arc-st-stat .arc-st-ic { display: none; }   /* 要比 .arc-st-stat span 更具體 */
+  .arc-st-stat b, .arc-st-grid.is-big .arc-st-stat b { font-size: 16px; }
+  .arc-st-stat span { font-size: 11px; }
+  .arc-st-chips { gap: 4px; margin-top: 4px; }
+  .arc-st-chip { flex-basis: 100%; padding: 3px 10px; gap: 8px; }
+  .arc-st-chip b { font-size: 13px; }
+  .arc-st-chip small { display: none; }
+  .arc-st-chip > svg, .arc-st-chip > .arc-ico { width: 20px; height: 20px; }
+  .arc-st-side { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; justify-items: start; }
+  .arc-st-grade { grid-row: span 2; width: 52px; border-width: 3px; font-size: 30px; margin-block: 2px; }
+  .arc-st-grade.g-SS { font-size: 24px; }
+  .arc-st-grade.g-SSS { font-size: 18px; }
+  .arc-st-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 11px; gap: 0 10px; }
+  .arc-st-foot { padding-top: 6px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
 }
-/* 手機橫拿:數據牆旁邊的評價欄窄一點,數據兩欄 */
-@media (max-height: 500px) and (min-width: 761px) {
-  .arc-st-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 200px); }
-  .arc-st-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .arc-st-sub { display: none; }
+/* 手機橫拿(矮,含寬度不到 760 的 App 內瀏覽器):路線下面左邊數據、右邊評價,全部縮到一頁放得下。
+   三條長條排成一排、數據牆兩排四格、獎勵一排;按鈕列變薄(按鈕還是 ≥44px) */
+@media (max-height: 500px) {
+  .arc-panel.arc-settle { gap: 3px; padding-top: calc(6px + env(safe-area-inset-top)); }
+  .arc-st-skip { top: calc(4px + env(safe-area-inset-top)); }
+  .arc-st-head { gap: 8px; }
+  .arc-st-school { width: 26px; height: 26px; }
+  .arc-st-title { font-size: 17px; }
+  .arc-st-dust svg { width: 18px; }
+  .arc-st-dust b { font-size: 20px; }
+  .arc-st-dust small { font-size: 11px; }
+  .arc-st-roomlbl { font-size: 12px; }
+  /* 路線兩端多留一點白:起點、第 10 間拿兩件並排時會伸出去 */
+  .arc-st-track, .arc-st-under { margin: 0 20px; }
+  .arc-st-track { height: 70px; }
+  .arc-st-rail, .arc-st-node, .arc-st-walker { top: 68%; }
+  .arc-st-node.is-end .arc-ico, .arc-st-elite { width: 32px; }
+  .arc-st-num { top: calc(100% + 2px); font-size: 10px; line-height: 1.2; }
+  .arc-st-node.is-end .arc-st-num { top: calc(50% + var(--st-dot) / 2 + 2px); }
+  .arc-st-walker { width: 44px; }
+  .arc-st-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 176px); gap: 6px; }
+  .arc-st-box { padding: 5px 10px; }
+  .arc-st-bars { flex-direction: row; gap: 12px; margin-bottom: 4px; }
+  .arc-st-bar { flex: 1 1 0; min-width: 0; }
+  .arc-st-bar > span { font-size: 11px; }
+  .arc-st-bar > span b { font-size: 13px; }
+  .arc-st-bar i { height: 6px; }
+  .arc-st-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 10px; }
+  .arc-st-grid + .arc-st-grid { margin-top: 3px; }
+  .arc-st-stat { gap: 6px; }
+  .arc-st-ic { width: 22px; height: 22px; }
+  .arc-st-stat b, .arc-st-grid.is-big .arc-st-stat b { font-size: 14px; }
+  .arc-st-stat span { font-size: 11px; line-height: 1.2; }
+  .arc-st-chips { gap: 4px 6px; margin-top: 4px; }
+  .arc-st-chip { flex: 1 1 150px; padding: 2px 8px; gap: 6px; }
+  .arc-st-chip b { font-size: 12px; }
+  .arc-st-chip small { display: none; }
+  .arc-st-chip > svg, .arc-st-chip > .arc-ico { width: 18px; height: 18px; }
+  .arc-st-side { gap: 2px; padding-block: 4px; }
+  .arc-st-grade { width: 50px; border-width: 3px; font-size: 28px; margin-block: 2px; }
+  .arc-st-grade.g-SS { font-size: 21px; }
+  .arc-st-grade.g-SSS { font-size: 16px; }
+  .arc-st-gl { font-size: 11px; }
+  .arc-st-gl b { font-size: 13px; }
+  .arc-st-parts { font-size: 11px; gap: 0 8px; line-height: 1.3; }
+  .arc-st-foot { padding-top: 3px; padding-bottom: max(3px, calc(env(safe-area-inset-bottom) - 8px)); }
+  .arc-st-foot .arc-btn { min-height: 44px; }
 }
 @keyframes arc-st-pop { 50% { transform: scale(1.6); } }
 @keyframes arc-st-hop { 40% { transform: translateY(-22%); } }
@@ -2565,4 +2653,65 @@ body.arc-open { overflow: hidden; }
   .arc-relic-row .arc-choice { padding: 8px 10px; gap: 2px; }
   .arc-relic-row .arc-relic-big.is-lg { width: 52px; height: 52px; font-size: 26px; }
   .arc-relic-row .arc-relic-text { font-size: 12px; line-height: 1.45; }
+}
+
+/* ============================================
+   3.30.0 商店、事件、營火照螢幕比例縮(使用者 12/23:手機上這些提示框要滾動才看得完)
+   · 場景插畫的高度跟著視窗高度(電腦還是 210px)
+   · 手機橫拿(高 ≤500):插畫變一條、遺物卡改成「左圖右字」三張一排(多於三張左右滑,不用上下捲)、
+     加購按鈕和離開按鈕排成同一排;事件的選項排成兩欄
+   · 手機直拿(寬 ≤560):遺物卡一樣左圖右字一件一列,插畫依寬度縮
+   檢查:tests/60-device-layout.mjs 的 shop / event / camp,每一種載具整個視窗放得下、不用捲
+============================================ */
+.arc-scene-art { height: clamp(72px, calc(var(--vh1) * 24), 210px); }
+/* 加購按鈕和離開按鈕排成同一排(放不下才換行) */
+.arc-shop-bottom { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.arc-shop-bottom > .arc-shop-extra, .arc-shop-bottom > .arc-panel-foot { display: contents; }
+/* 不高的螢幕(筆電、iPad 橫拿扣掉網址列):插畫和遺物圖示縮一級,商店整個放得下 */
+@media (max-height: 760px) and (min-height: 501px) {
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-scene-art { height: calc(var(--vh1) * 17); }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel-sub { margin-bottom: 12px; }
+  .arc-modal[data-kind="shop"] .arc-choice { padding: 12px 14px; gap: 4px; }
+  .arc-modal[data-kind="shop"] .arc-relic-big.is-lg { width: 72px; height: 72px; font-size: 36px; }
+  .arc-modal[data-kind="shop"] .arc-relic-text { font-size: 12.5px; line-height: 1.5; }
+}
+@media (max-width: 560px) {
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) { padding: 6px calc(6px + env(safe-area-inset-right)) 6px calc(6px + env(safe-area-inset-left)); }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel { padding: 12px; }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-scene-art { height: clamp(56px, calc(var(--vw1) * 18), 120px); margin: -12px -12px 4px; }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel-title { font-size: 20px; margin-bottom: 2px; }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel-sub { font-size: 12.5px; line-height: 1.45; margin-bottom: 8px; }
+  .arc-modal[data-kind="shop"] .arc-choice-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .arc-modal[data-kind="shop"] .arc-choice { padding: 6px 12px; gap: 0; }
+  .arc-modal[data-kind="shop"] .arc-relic-name { font-size: 15px; }
+  .arc-modal[data-kind="shop"] .arc-choice.is-rar { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; align-items: center; align-content: center; text-align: left; }
+  .arc-modal[data-kind="shop"] .arc-choice.is-rar > .arc-relic-big.is-lg { grid-row: 1 / span 4; width: 56px; height: 56px; font-size: 28px; }
+  .arc-modal[data-kind="shop"] .arc-choice.is-rar > :not(.arc-relic-big) { grid-column: 2; }
+  .arc-modal[data-kind="shop"] .arc-relic-text { font-size: 12px; line-height: 1.4; }
+  .arc-modal[data-kind="shop"] .arc-price { margin-top: 1px; }
+  .arc-modal[data-kind="shop"] .arc-choice.is-sold { min-height: 0; padding: 12px; }
+  .arc-shop-bottom { gap: 6px; margin-top: 8px; }
+  .arc-shop-bottom .arc-btn { flex: 1 1 auto; min-height: 44px; padding: 0 12px; font-size: 13px; }
+}
+@media (max-height: 500px) {
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-scene-art { height: calc(var(--vh1) * 15); margin: -12px -14px 2px; }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel-title { font-size: 18px; margin-bottom: 2px; }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-event-icon { font-size: 30px; margin-bottom: 0; }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel-sub { font-size: 12.5px; line-height: 1.45; margin-bottom: 6px; }
+  .arc-modal:is([data-kind="shop"], [data-kind="event"], [data-kind="camp"]) .arc-panel-foot { margin-top: 8px; }
+  .arc-modal:is([data-kind="event"], [data-kind="camp"]) .arc-panel { width: min(680px, 100%); }
+  .arc-event-choices { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .arc-event-choices .arc-btn { flex: 1 1 260px; min-height: 44px; padding: 6px 14px; line-height: 1.3; }
+  .arc-modal[data-kind="shop"] .arc-choice-row { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; }
+  .arc-modal[data-kind="shop"] .arc-choice { flex: 1 0 max(200px, calc((100% - 16px) / 3)); min-width: 0; padding: 8px 10px; gap: 1px; }
+  .arc-modal[data-kind="shop"] .arc-choice:hover:not([disabled]) { transform: none; }
+  .arc-modal[data-kind="shop"] .arc-choice.is-rar { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 10px; align-items: center; align-content: center; text-align: left; }
+  .arc-modal[data-kind="shop"] .arc-choice.is-rar > .arc-relic-big.is-lg { grid-row: 1 / span 4; width: 48px; height: 48px; font-size: 24px; }
+  .arc-modal[data-kind="shop"] .arc-choice.is-rar > :not(.arc-relic-big) { grid-column: 2; }
+  .arc-modal[data-kind="shop"] .arc-relic-name { font-size: 14px; }
+  .arc-modal[data-kind="shop"] .arc-relic-text { font-size: 11.5px; line-height: 1.4; }
+  .arc-modal[data-kind="shop"] .arc-price { margin-top: 2px; }
+  .arc-modal[data-kind="shop"] .arc-choice.is-sold { min-height: 0; }
+  .arc-shop-bottom { gap: 8px; margin-top: 8px; }
+  .arc-shop-bottom .arc-btn { min-height: 44px; }
 }

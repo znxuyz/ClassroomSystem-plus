@@ -563,6 +563,7 @@ const ArcUI = {
     const m = this.$('arcModal');
     m.hidden = false;
     m.className = 'arc-modal' + (wide ? ' is-wide' : '') + (kind === 'relic' ? ' is-relic-pick' : '');
+    m.dataset.kind = kind;   /* 3.30.0:商店、事件、營火在手機上另外縮(css 用 [data-kind]) */
     m.innerHTML = `<div class="arc-panel">${html}</div>`;
     this._modal = kind;
     this.touchIdle(true);
@@ -705,13 +706,13 @@ const ArcUI = {
             : `<button class="arc-choice ${this.relicRar(o)}" ${p.gold < o.price ? 'disabled' : ''} onclick="ArcUI.buy(${i})">
                 ${this.relicCard(o, `<span class="arc-price">🪙 ${o.price}</span>`)}</button>`).join('')}
         </div>
-        <div class="arc-shop-extra">
+        <div class="arc-shop-bottom"><div class="arc-shop-extra">
           <button class="arc-btn" ${p.gold < healCost || p.hp >= G.stat('Max_HP') ? 'disabled' : ''}
                   onclick="ArcUI.buyHeal(${healCost})">❤️ 回復 30% 生命 · 🪙 ${healCost}</button>
           <button class="arc-btn" ${p.gold < temper ? 'disabled' : ''}
                   onclick="ArcUI.buyTemper(${temper})">⚒️ 淬鍊:傷害 +8% · 🪙 ${temper}</button>
         </div>
-        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開商店</button></div>`, true);
+        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開商店</button></div></div>`, true);
     };
     this._shopRender = render;
     render();
@@ -738,10 +739,10 @@ const ArcUI = {
             : `<button class="arc-choice ${this.relicRar(o)}" ${can(o.hpCost) ? '' : 'disabled'} onclick="ArcUI.buyHeart(${i})">
                 ${this.relicCard(o, `<span class="arc-price">❤️ −${o.hpCost} 最大生命</span>`)}</button>`).join('')}
         </div>
-        <div class="arc-shop-extra">
+        <div class="arc-shop-bottom"><div class="arc-shop-extra">
           <button class="arc-btn" ${this._heartCash || !can(10) ? 'disabled' : ''} onclick="ArcUI.heartCash()">🪙 最大生命 −10,換 60 金幣</button>
         </div>
-        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開商店</button></div>`, true);
+        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開商店</button></div></div>`, true);
     };
     this._shopRender = render;
     render();
@@ -787,11 +788,11 @@ const ArcUI = {
                   ${this.relicCard(o, `<span class="arc-price">🪙 ${cost}</span>`)}</button>`;
           }).join('') : '<div class="arc-panel-sub">身上沒有能升級的遺物(可升級的遺物拿到 III 階就滿了)。</div>'}
         </div>
-        <div class="arc-shop-extra">
+        <div class="arc-shop-bottom"><div class="arc-shop-extra">
           <button class="arc-btn" ${p.gold < temper ? 'disabled' : ''}
                   onclick="ArcUI.buyTemper(${temper})">⚒️ 淬鍊:傷害 +8% · 🪙 ${temper}</button>
         </div>
-        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開鐵匠鋪</button></div>`, true);
+        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開鐵匠鋪</button></div></div>`, true);
     };
     this._shopRender = render;
     render();

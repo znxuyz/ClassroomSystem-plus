@@ -94,21 +94,29 @@ const ArcSettle = {
         ${i === 5 ? `<span class="arc-st-tag">${I('flag')}存檔點</span>` : ''}${end}
         ${i > 0 ? `<span class="arc-st-num">${i}</span>` : ''}</div>`;
     }
-    /* 遺物:同一間拿好幾件就往下疊 */
-    const stackN = {};
+    /* 遺物:掉在拿到的那一間下面(3.30.0,使用者 12/23 回報同一間兩件疊在一起):
+       同一間好幾件不再壓著疊。路線夠寬(手機橫拿、平板、電腦)兩件並排、多的往下一排;
+       路線窄(手機直拿)一件一列往下排。--pc / --pr 是並排時的欄、列,--cr 是窄的時候第幾列,CSS 用容器查詢選一種 */
+    const cnt = {};
+    m.picks.forEach(p => { cnt[p.room] = (cnt[p.room] || 0) + 1; });
+    const seen = {};
     const relics = m.picks.map((p, k) => {
-      const n = stackN[p.room] = (stackN[p.room] || 0) + 1;
+      const n = seen[p.room] = (seen[p.room] || 0) + 1, c = cnt[p.room], i = n - 1;
+      const row = Math.floor(i / 2), lastOdd = c % 2 === 1 && i === c - 1;
+      /* 並排:兩欄在點的左右各半格(單數的最後一件放中間) */
+      const pc = c < 2 || lastOdd ? 0 : (i % 2) - 0.5;
       const tier = arcRelicTier(p.def, p.lv);
       const name = p.def.name + (p.def.up ? ' ' + 'I'.repeat(Math.max(1, p.lv || 1)) : '');
-      return `<span class="arc-st-relic arc-relic-big r${tier}" data-k="${k}" data-room="${p.room}"
-        style="${m.strip ? '' : `left:${this.nx(p.room)}%;--row:${n - 1}`}" title="${escapeHtml(name)}(${ARC_RARITY[tier]})">${U.relicIcon(p.def)}</span>`;
+      return `<span class="arc-st-relic arc-relic-big r${tier}${c > 1 ? ' is-multi' : ''}" data-k="${k}" data-room="${p.room}"
+        style="${m.strip ? '' : `--x:${this.nx(p.room)}%;--pc:${pc};--pr:${row};--cr:${i}`}" title="${escapeHtml(name)}(${ARC_RARITY[tier]})">${U.relicIcon(p.def)}</span>`;
     }).join('');
-    const rows = Math.max(1, ...Object.values(stackN));
+    const most = Math.max(1, ...Object.values(cnt));
+    const multi = Object.values(cnt).some(c => c > 1);
     /* 標籤一行放不下就省略(… ),完整的字在 title 裡 */
     const stat = (k, ic, c, label, v, big, tip) =>
       `<div class="arc-st-stat${big ? ' is-big' : ''}" data-k="${k}" data-v="${v}" style="--c:${c}"><span class="arc-st-ic">${I(ic)}</span><div><b>0</b><span title="${escapeHtml(tip || '')}">${label}</span></div></div>`;
     const bar = (k, label, v, c, w) =>
-      `<div class="arc-st-bar" data-k="${k}" data-v="${v}" data-w="${w}"><span>${label}<b>0</b></span><i><em style="--c:${c}"></em></i></div>`;
+      `<div class="arc-st-bar" data-k="${k}" data-v="${v}" data-w="${w}"><span><span class="arc-st-bl" title="${escapeHtml(label)}">${label}</span><b>0</b></span><i><em style="--c:${c}"></em></i></div>`;
     const mx = Math.max(1, S.dmg);
     const pct = v => Math.min(100, v / mx * 100).toFixed(1);
     const res = m.res;
@@ -133,7 +141,7 @@ const ArcSettle = {
         ${nodes}
         <div class="arc-st-walker" style="left:${this.nx(0)}%">${petSrc ? `<img src="${escapeHtml(petSrc)}" alt="守護神獸" onerror="this.remove()">` : ''}</div>
       </div>
-      <div class="arc-st-under ${m.strip ? 'is-strip' : ''}" style="--rows:${m.strip ? 1 : rows}">${relics || '<span class="arc-st-none">這一層沒有拿到遺物</span>'}</div>
+      <div class="arc-st-under ${m.strip ? 'is-strip' : ''}" style="--rows:${m.strip ? 1 : most};--prows:${m.strip || !multi ? 0 : Math.ceil(most / 2)}">${relics || '<span class="arc-st-none">這一層沒有拿到遺物</span>'}</div>
       </div>
       <div class="arc-st-cols">
         <div class="arc-st-box">
