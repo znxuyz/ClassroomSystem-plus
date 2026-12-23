@@ -122,7 +122,9 @@ const ARC_AFFIXES = {
 
 /* Boss 流派相性:怕哪一派(+30%)、20 層起抗哪一派(-15%) */
 const ARC_SCHOOL_ORDER = ['rune', 'tarot', 'iching', 'astro', 'ganzhi', 'alchemy'];
-const ARC_BOSS_AFF = { knight: { weak: 'rune', resist: 'iching' }, treant: { weak: 'alchemy', resist: 'astro' } };
+const ARC_BOSS_AFF = { knight: { weak: 'rune', resist: 'iching' }, treant: { weak: 'alchemy', resist: 'astro' },
+  /* 41 層以後的大 Boss(3.28.0):六隻各怕一派、各抗一派,六派都輪到一次(規劃文件 3.7) */
+  whale: { weak: 'iching', resist: 'alchemy' }, clockmaster: { weak: 'rune', resist: 'astro' } };
 const ARC_STATUS_ICON = { freeze: '❄️', stun: '💫', slow: '🐌', vuln: '💔', wet: '💧', weaken: '🥀', charm: '💗', blind: '🌑', turn: '💞' };
 
 function arcSchoolName(id) {
@@ -132,14 +134,13 @@ function arcSchoolName(id) {
 
 /* 這一層的 Boss 怕哪一派、抗哪一派;沒有 Boss 的層回 null */
 function arcBossAffinity(floor) {
-  const kind = ArcGame.floorKind(floor);
-  const type = { mini: 'knight', boss: 'treant', gate: 'warden' }[kind];
-  if (!type) return null;
+  const type = ArcGame.bossType ? ArcGame.bossType(floor) : { mini: 'knight', boss: 'treant', gate: 'warden' }[ArcGame.floorKind(floor)];
+  if (!type || !ARC_BOSSES[type]) return null;
   let a;
-  if (type === 'warden') {
+  if (ARC_BOSSES[type].gate) {
     const i = ((Math.floor(floor / 10) - 1) % 6 + 6) % 6;
     a = { weak: ARC_SCHOOL_ORDER[i], resist: ARC_SCHOOL_ORDER[(i + 3) % 6] };
-  } else a = ARC_BOSS_AFF[type];
+  } else a = ARC_BOSS_AFF[type] || ARC_BOSS_AFF.knight;
   return { type, name: ARC_BOSSES[type].name, weak: a.weak, resist: floor >= 20 ? a.resist : null };
 }
 
@@ -193,7 +194,7 @@ const ArcCombat = {
     const def = e.def, f = G.floor || 1;
     e.weak = (def.weak || []).slice();
     e.resist = (def.resist || []).slice();
-    if (e.type === 'warden') this.rollWarden(G, e);
+    if (def.gate) this.rollWarden(G, e);
     e.ccRes = e.boss ? 0.5 : 0;
     e.ccBase = e.ccRes;
     e.ccLast = -99;
@@ -217,7 +218,7 @@ const ArcCombat = {
     if (has('aura')) e.auraCd = 1;
     /* 韌性條 */
     let max = 0;
-    if (e.boss) max = def.mini ? ARC_TOUGH.mini : ARC_TOUGH.boss;
+    if (e.boss) max = def.mini || e.mini ? ARC_TOUGH.mini : ARC_TOUGH.boss;
     else if (e.elite) max = ARC_TOUGH.elite;
     else if (this.school(G) === 'rune' && !e.minion) max = ARC_TOUGH.rune;
     if (max) {
@@ -700,7 +701,7 @@ const ArcCombat = {
       if (e._ph !== e.phase) {
         e._ph = e.phase;
         if (T) { T.v = T.max; T.broken = 0; }
-        if (e.type === 'warden') { this.rollWarden(G, e); ArcUI.toast('守門者換了弱點:' + e.weak.map(x => ARC_ELEM_ZH[x]).join('、')); }
+        if (e.def.gate) { this.rollWarden(G, e); ArcUI.toast('守門者換了弱點:' + e.weak.map(x => ARC_ELEM_ZH[x]).join('、')); }
       }
       /* 控制抗性慢慢退 */
       if (e.ccRes > e.ccBase && now - e.ccLast > 3) e.ccRes = Math.max(e.ccBase, e.ccRes - 0.1 * dt);

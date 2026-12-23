@@ -17,7 +17,8 @@
 | H. 成就徽章 | 30 | 學生端左邊的「成就」頁 |
 | I. 怪物肖像 | 11 | 大廳圖鑑的怪物圓章(3.8.0 加的) |
 | J. 地城場景 | 7 | 迷宮岔路的商店、營火、事件橫幅(3.8.0 加的) |
-| **合計** | **489** | |
+| K. 41~60 層 | 39 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 5(3.28.0 加的) |
+| **合計** | **528** | |
 
 > 易經只有 9 張插畫:牌庫 22 張裡同一張卦會重複出現(組合要「乾 ×2 + 坤」這種),重複的牌共用同一張圖。
 
@@ -3166,6 +3167,274 @@ a rusty locked wooden treasure chest with an old iron padlock on a stone dungeon
 
 ```
 a large mysterious wheel of fortune made of bronze and stone standing in a dungeon room, spinning by itself, decorated with simple star and moon shapes, soft golden light, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters, no numbers --niji 8 --ar 16:9
+```
+
+---
+
+---
+
+## K. 41~60 層(沉沒水殿、齒輪鐘樓)
+
+3.28.0 做進遊戲的 41 層以後內容(規劃在 `docs/遊戲設計/秘儀地城-41到100層規劃.md`)。寫法跟上面同一段完全一樣,圖沒交之前遊戲用程式畫的或 emoji。
+
+### G. 地板材質
+
+**`floor-5.png`** 41–50 層(沉沒水殿)
+
+```
+sunken temple dungeon floor of pale aqua blue marble tiles with a thin layer of shallow water in the grout lines, small seashell fossils embedded in the stone, seamless tileable texture, straight top-down view, flat even lighting, no shadows, no objects, no perspective, game floor texture --v 6 --tile --ar 1:1
+```
+
+**`floor-6.png`** 51–60 層(齒輪鐘樓)
+
+```
+clockwork tower floor of brass plates and dark wooden planks with rows of rivets and engraved gear patterns, seamless tileable texture, straight top-down view, flat even lighting, no shadows, no objects, no perspective, game floor texture --v 6 --tile --ar 1:1
+```
+
+### C. 怪物與 Boss(3D 建模用圖,正面/側面/背面)
+
+守門者背後都有一座拱門框架(跟混沌守門者一樣)。括號裡是 `docs/3D模型/3D建模通用提示詞.md` 用哪一段。
+
+#### 泡泡水母(`jelly`,小怪、沉沒水殿)— 五、沒有四肢
+
+**`jelly-front.png`**(正面)
+
+```
+一隻Q版的小水母怪物,身體是半圓形的果凍傘蓋,顏色是淺水藍色(畫成不透明的實心色塊),傘蓋上有幾顆白色圓點花紋。傘蓋下面垂著四條短短粗粗的捲曲觸手。一對黑色圓眼睛和一張噘起來的小嘴,臉頰鼓鼓的像在吹泡泡。沒有手腳。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`jelly-side.png`**(側面)
+
+```
+一隻Q版的小水母怪物,身體是半圓形的果凍傘蓋,顏色是淺水藍色(畫成不透明的實心色塊),傘蓋上有幾顆白色圓點花紋。傘蓋下面垂著四條短短粗粗的捲曲觸手。一對黑色圓眼睛和一張噘起來的小嘴,臉頰鼓鼓的像在吹泡泡。沒有手腳。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`jelly-back.png`**(背面)
+
+```
+一隻Q版的小水母怪物,身體是半圓形的果凍傘蓋,顏色是淺水藍色(畫成不透明的實心色塊),傘蓋上有幾顆白色圓點花紋。傘蓋下面垂著四條短短粗粗的捲曲觸手。一對黑色圓眼睛和一張噘起來的小嘴,臉頰鼓鼓的像在吹泡泡。沒有手腳。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 螺殼鐵蟹(`hermit`,精英、沉沒水殿)— 二、四隻腳(腳多的照這段)
+
+**`hermit-front.png`**(正面)
+
+```
+一隻Q版的寄居蟹,背著一個比身體還大的螺旋海螺殼,殼是珊瑚粉紅色帶奶油白條紋,殼上黏著幾顆小藤壺。身體和兩隻螯是橘紅色,右邊的螯特別大。一對長在短柄上的圓眼睛,表情倔強。六隻短短的腳。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`hermit-side.png`**(側面)
+
+```
+一隻Q版的寄居蟹,背著一個比身體還大的螺旋海螺殼,殼是珊瑚粉紅色帶奶油白條紋,殼上黏著幾顆小藤壺。身體和兩隻螯是橘紅色,右邊的螯特別大。一對長在短柄上的圓眼睛,表情倔強。六隻短短的腳。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`hermit-back.png`**(背面)
+
+```
+一隻Q版的寄居蟹,背著一個比身體還大的螺旋海螺殼,殼是珊瑚粉紅色帶奶油白條紋,殼上黏著幾顆小藤壺。身體和兩隻螯是橘紅色,右邊的螯特別大。一對長在短柄上的圓眼睛,表情倔強。六隻短短的腳。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 潮汐鯨王(`whale`,大 Boss、沉沒水殿)— 四、長條身體
+
+**`whale-front.png`**(正面)
+
+```
+一隻Q版的鯨魚國王,圓滾滾的深藍色身體,肚子是奶油白色的橫條紋,用尾巴直立站著,兩片胸鰭像短短的手臂往兩側斜下張開。頭上戴一頂珊瑚做成的粉紅色小王冠,噴水孔在頭頂。一對半瞇的大眼睛,嘴角往下撇,看起來很威嚴。一支金色的三叉戟背在背上。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`whale-side.png`**(側面)
+
+```
+一隻Q版的鯨魚國王,圓滾滾的深藍色身體,肚子是奶油白色的橫條紋,用尾巴直立站著,兩片胸鰭像短短的手臂往兩側斜下張開。頭上戴一頂珊瑚做成的粉紅色小王冠,噴水孔在頭頂。一對半瞇的大眼睛,嘴角往下撇,看起來很威嚴。一支金色的三叉戟背在背上。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`whale-back.png`**(背面)
+
+```
+一隻Q版的鯨魚國王,圓滾滾的深藍色身體,肚子是奶油白色的橫條紋,用尾巴直立站著,兩片胸鰭像短短的手臂往兩側斜下張開。頭上戴一頂珊瑚做成的粉紅色小王冠,噴水孔在頭頂。一對半瞇的大眼睛,嘴角往下撇,看起來很威嚴。一支金色的三叉戟背在背上。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 沉鐘守門者(`bellwarden`,守門者(50 層)、沉沒水殿)— 一、人形
+
+**`bellwarden-front.png`**(正面)
+
+```
+一尊巨大的古鐘守門者,身體就是一口倒扣的大鐘,鐘身是古銅金色帶一點深棕色的鏽斑。鐘身上長著幾叢粉紅色珊瑚和幾個白色貝殼。鐘的下緣伸出兩條粗短的石腿,兩側各一條石頭手臂,雙手是巨大的石拳。鐘的正面有兩個圓形的窗洞當眼睛,裡面是一對水藍色的圓點(實心色塊)。背後有一圈半圓形的石造拱門框架,像一扇門。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`bellwarden-side.png`**(側面)
+
+```
+一尊巨大的古鐘守門者,身體就是一口倒扣的大鐘,鐘身是古銅金色帶一點深棕色的鏽斑。鐘身上長著幾叢粉紅色珊瑚和幾個白色貝殼。鐘的下緣伸出兩條粗短的石腿,兩側各一條石頭手臂,雙手是巨大的石拳。鐘的正面有兩個圓形的窗洞當眼睛,裡面是一對水藍色的圓點(實心色塊)。背後有一圈半圓形的石造拱門框架,像一扇門。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`bellwarden-back.png`**(背面)
+
+```
+一尊巨大的古鐘守門者,身體就是一口倒扣的大鐘,鐘身是古銅金色帶一點深棕色的鏽斑。鐘身上長著幾叢粉紅色珊瑚和幾個白色貝殼。鐘的下緣伸出兩條粗短的石腿,兩側各一條石頭手臂,雙手是巨大的石拳。鐘的正面有兩個圓形的窗洞當眼睛,裡面是一對水藍色的圓點(實心色塊)。背後有一圈半圓形的石造拱門框架,像一扇門。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 發條兵(`windup`,小怪、齒輪鐘樓)— 一、人形
+
+**`windup-front.png`**(正面)
+
+```
+一個Q版的發條玩具士兵,圓筒形的身體像錫鐵玩具,紅色上衣、白色交叉背帶、深藍色褲子,頭戴一頂高高的黑色毛帽。臉是圓圓的錫灰色,兩頰各一個紅圓點,一對黑豆眼。背後插著一把大大的黃銅發條鑰匙。一把小小的玩具軟木塞槍掛在腰間。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`windup-side.png`**(側面)
+
+```
+一個Q版的發條玩具士兵,圓筒形的身體像錫鐵玩具,紅色上衣、白色交叉背帶、深藍色褲子,頭戴一頂高高的黑色毛帽。臉是圓圓的錫灰色,兩頰各一個紅圓點,一對黑豆眼。背後插著一把大大的黃銅發條鑰匙。一把小小的玩具軟木塞槍掛在腰間。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`windup-back.png`**(背面)
+
+```
+一個Q版的發條玩具士兵,圓筒形的身體像錫鐵玩具,紅色上衣、白色交叉背帶、深藍色褲子,頭戴一頂高高的黑色毛帽。臉是圓圓的錫灰色,兩頰各一個紅圓點,一對黑豆眼。背後插著一把大大的黃銅發條鑰匙。一把小小的玩具軟木塞槍掛在腰間。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 齒輪砲蛛(`gearspider`,精英、齒輪鐘樓)— 二、四隻腳(腳多的照這段)
+
+**`gearspider-front.png`**(正面)
+
+```
+一隻Q版的機械蜘蛛,圓圓的黃銅身體像一只懷錶,身上有一排排鉚釘和小齒輪。背上裝著一座小小的雙管砲塔。六隻細細的銅腳。正面一顆大大的紅色玻璃獨眼(畫成實心紅色圓,不發光)。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`gearspider-side.png`**(側面)
+
+```
+一隻Q版的機械蜘蛛,圓圓的黃銅身體像一只懷錶,身上有一排排鉚釘和小齒輪。背上裝著一座小小的雙管砲塔。六隻細細的銅腳。正面一顆大大的紅色玻璃獨眼(畫成實心紅色圓,不發光)。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`gearspider-back.png`**(背面)
+
+```
+一隻Q版的機械蜘蛛,圓圓的黃銅身體像一只懷錶,身上有一排排鉚釘和小齒輪。背上裝著一座小小的雙管砲塔。六隻細細的銅腳。正面一顆大大的紅色玻璃獨眼(畫成實心紅色圓,不發光)。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 大鐘匠(`clockmaster`,大 Boss、齒輪鐘樓)— 一、人形
+
+**`clockmaster-front.png`**(正面)
+
+```
+一尊Q版的時鐘魔像,身體是一座圓胖的落地老爺鐘,深棕色木頭外殼、黃銅邊框。胸口是一面大大的白色鐘面,只畫刻度短線和兩根黃銅指針,不要任何文字或數字。頭是一顆小小的銅球,上面一對圓圓的眼鏡片眼睛。兩條粗粗的銅管手臂往兩側斜下,雙手是扳手形狀的大爪子。身體下方掛著一個擺錘,兩條短短的木頭腿。一把大大的發條鑰匙背在背上。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`clockmaster-side.png`**(側面)
+
+```
+一尊Q版的時鐘魔像,身體是一座圓胖的落地老爺鐘,深棕色木頭外殼、黃銅邊框。胸口是一面大大的白色鐘面,只畫刻度短線和兩根黃銅指針,不要任何文字或數字。頭是一顆小小的銅球,上面一對圓圓的眼鏡片眼睛。兩條粗粗的銅管手臂往兩側斜下,雙手是扳手形狀的大爪子。身體下方掛著一個擺錘,兩條短短的木頭腿。一把大大的發條鑰匙背在背上。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`clockmaster-back.png`**(背面)
+
+```
+一尊Q版的時鐘魔像,身體是一座圓胖的落地老爺鐘,深棕色木頭外殼、黃銅邊框。胸口是一面大大的白色鐘面,只畫刻度短線和兩根黃銅指針,不要任何文字或數字。頭是一顆小小的銅球,上面一對圓圓的眼鏡片眼睛。兩條粗粗的銅管手臂往兩側斜下,雙手是扳手形狀的大爪子。身體下方掛著一個擺錘,兩條短短的木頭腿。一把大大的發條鑰匙背在背上。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+#### 萬機守門者(`mechwarden`,守門者(60 層)、齒輪鐘樓)— 一、人形
+
+**`mechwarden-front.png`**(正面)
+
+```
+一尊巨大的黃銅機甲守門者,方正的身體由黃銅板和深灰色鐵板拼成,上面有一排一排的鉚釘。胸口嵌著一個大大的齒輪(靜止的)。頭是一個圓頂的銅頭盔,一條橫向的藍色玻璃視窗當眼睛(實心藍色色塊)。兩條粗壯的機械手臂往兩側斜下,雙手是大鉗子。背後有一圈半圓形的拱門框架,框上排著一圈齒輪,像一扇門。正面視角,角色面向鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`mechwarden-side.png`**(側面)
+
+```
+一尊巨大的黃銅機甲守門者,方正的身體由黃銅板和深灰色鐵板拼成,上面有一排一排的鉚釘。胸口嵌著一個大大的齒輪(靜止的)。頭是一個圓頂的銅頭盔,一條橫向的藍色玻璃視窗當眼睛(實心藍色色塊)。兩條粗壯的機械手臂往兩側斜下,雙手是大鉗子。背後有一圈半圓形的拱門框架,框上排著一圈齒輪,像一扇門。正側面視角,角色面向畫面左邊。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+**`mechwarden-back.png`**(背面)
+
+```
+一尊巨大的黃銅機甲守門者,方正的身體由黃銅板和深灰色鐵板拼成,上面有一排一排的鉚釘。胸口嵌著一個大大的齒輪(靜止的)。頭是一個圓頂的銅頭盔,一條橫向的藍色玻璃視窗當眼睛(實心藍色色塊)。兩條粗壯的機械手臂往兩側斜下,雙手是大鉗子。背後有一圈半圓形的拱門框架,框上排著一圈齒輪,像一扇門。背面視角,角色背對鏡頭。畫法:乾淨的賽璐璐上色,色塊分明,沒有筆觸質感。Q版遊戲怪物,可愛但帶一點兇。 打光是平均的棚拍光,沒有方向性陰影,沒有輪廓光。沒有發光、煙霧、粒子或任何特效。 純白色背景。全身入鏡,頭頂和腳底都不要碰到畫面邊緣。
+```
+
+### I. 怪物肖像(去背 1:1)
+
+**`mon-jelly.png`** 泡泡水母 —— 這張用洋紅底
+
+```
+a chibi jellyfish monster with a round half-dome jelly bell in solid pale aqua blue, a few white polka dots on the bell, four short thick curled tentacles hanging below, round black eyes and a puckered little mouth with puffed cheeks as if blowing a bubble, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure magenta #FF00FF background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-hermit.png`** 螺殼鐵蟹
+
+```
+a chibi hermit crab carrying a big spiral sea snail shell, coral pink shell with cream white stripes and a few tiny barnacles, orange-red body and claws with the right claw much bigger, round eyes on short stalks, stubborn look, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-whale.png`** 潮汐鯨王
+
+```
+a chibi whale king boss, chubby deep blue body with cream white striped belly, standing upright on its tail, short flipper arms, a small pink coral crown on its head, blowhole on top, half-closed big eyes and a stern downturned mouth, a golden trident strapped on its back, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-bellwarden.png`** 沉鐘守門者
+
+```
+a giant bell golem gatekeeper boss, its body is a huge upside-down antique bronze-gold bell with dark brown rust spots, pink coral clusters and white seashells growing on it, two stubby stone legs, big stone fists, two round window holes as eyes with aqua dots, a half-circle stone archway frame behind it like a gate, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-windup.png`** 發條兵
+
+```
+a chibi wind-up toy soldier made of tin, cylinder body, red jacket with white cross straps, dark blue trousers, tall black bearskin hat, round tin-grey face with red cheek dots and black bead eyes, a big brass wind-up key in its back, a tiny toy cork gun at the waist, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-gearspider.png`** 齒輪砲蛛
+
+```
+a chibi mechanical spider with a round brass pocket-watch body, rivets and small gears, a tiny twin-barrel turret on its back, six thin copper legs, one big red glass eye drawn as a solid red circle, chibi game monster bust portrait, cute but a little fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-clockmaster.png`** 大鐘匠
+
+```
+a chibi grandfather clock golem boss, chubby dark brown wooden clock body with brass trim, a big white clock face on its chest with only tick marks and two brass hands, no numbers, a small copper ball head with round spectacle-lens eyes, thick copper pipe arms with wrench-shaped claws, a pendulum under the body, short wooden legs, a big wind-up key on its back, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+**`mon-mechwarden.png`** 萬機守門者
+
+```
+a giant brass mecha gatekeeper boss, boxy body of brass and dark grey iron plates with rows of rivets, a big gear set in its chest, a domed copper helmet with one horizontal blue glass visor, thick mechanical arms with big pincers, a half-circle archway frame lined with gears behind it like a gate, chibi game boss bust portrait, cute but fierce, single fantasy game icon centered, chunky simple shape readable at small size, thick dark outline, soft cel shading, slight top-left light, no frame, no border, no text, solid flat pure green #00FF00 background, no gradient, no shadow on background --niji 8 --ar 1:1
+```
+
+### J. 地城場景(16:9)
+
+**`event-pact.png`** 事件:生命契約石碑
+
+```
+an ancient stone tablet carved with a big heart shape in a dim dungeon room, a small red crystal heart floating above it, soft red and gold light, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters --niji 8 --ar 16:9
+```
+
+**`event-hourglass.png`** 事件:倒轉沙漏
+
+```
+a giant brass hourglass on a gear pedestal in a clockwork tower room, glowing golden sand flowing upward, gears on the walls, no characters, no people, no animals, cinematic storybook illustration, soft painterly fantasy style for children, mysterious but not scary, no text, no letters --niji 8 --ar 16:9
+```
+
+**`event-otter.png`** 事件:受傷的小水獺
+
+```
+a cute small otter with a bandaged paw sitting on a flat rock in a flooded temple corridor, holding an empty seashell bowl and looking up hopefully, soft aqua light, cinematic storybook illustration, soft painterly fantasy style for children, cute and gentle, no text --niji 8 --ar 16:9
+```
+
+**`shop-heart.png`** 商店:紅心商人(用生命換遺物)
+
+```
+a cozy dungeon merchant stall with a red canopy, a friendly fox merchant in a red hood standing behind the counter, shelves full of glowing heart-shaped bottles and relics, warm red and gold lanterns, cinematic storybook illustration, soft painterly fantasy style for children, inviting and safe, no text, no letters --niji 8 --ar 16:9
+```
+
+**`shop-forge.png`** 商店:鐵匠鋪
+
+```
+a small blacksmith forge in a stone dungeon room, a friendly rhino blacksmith in a leather apron and goggles beside an anvil, glowing orange furnace, hammers and tongs on the wall, cinematic storybook illustration, soft painterly fantasy style for children, inviting and safe, no text, no letters --niji 8 --ar 16:9
 ```
 
 ---

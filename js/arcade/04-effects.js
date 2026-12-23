@@ -782,5 +782,35 @@ const ArcEvents = [
         return `輪子吃掉了 ${lose} 枚金幣。`;
       } },
       { label: '算了', go: () => '輪子慢慢停了下來。' }
+    ] },
+  /* ---- 41 層以後(3.28.0,規劃文件第 4 節)。from:幾層起;band:只在第幾區(0 起算)出現,沒寫是 41 層起每一區都有 ----
+     效果只到這一層結束(存在 G.fmod,跟著存檔走) */
+  { id: 'pact', from: 41, icon: '💗', title: '生命契約石碑', text: '石碑上刻著一顆大大的心。它說:「給我一點生命,我給你力量。」',
+    choices: [
+      { label: '最大生命 −15,換這一層傷害 +12%', need: G => G.stat('Max_HP') > 45, go: G => {
+        G.base.Max_HP -= 15;
+        G.p.hp = Math.min(G.p.hp, G.stat('Max_HP'));
+        G.p.extraAtk += 0.12;
+        return '石碑亮了起來 —— 這一層傷害 +12%,最大生命少了 15。';
+      } },
+      { label: '轉身離開', go: () => '你把手收了回來。' }
+    ] },
+  { id: 'otter', from: 41, band: 4, icon: '🦦', title: '受傷的小水獺', text: '一隻小水獺抱著空空的貝殼碗,腳上包著繃帶,抬頭看著你。',
+    choices: [
+      { label: '分牠 25 金幣', need: G => G.p.gold >= 25, go: G => {
+        G.p.gold -= 25;
+        G.fmod.ally = { kind: 'otter', rooms: 3 };
+        return '小水獺開心地跳上你的肩膀 —— 接下來 3 間戰鬥房,牠會丟貝殼幫你打最近的怪!';
+      } },
+      { label: '摸摸頭就走', go: G => { G.heal(10); return '小水獺蹭了蹭你的手 —— 生命 +10。'; } }
+    ] },
+  { id: 'hourglass', from: 41, band: 5, icon: '⏳', title: '倒轉沙漏', text: '一個巨大的黃銅沙漏,沙子正往上流。把它倒過來會怎樣?',
+    choices: [
+      { label: '倒轉它:生命回滿,但下一間戰鬥房多一波怪', go: G => {
+        G.heal(G.stat('Max_HP'));
+        G.fmod.extraWave = 1;
+        return '沙子嘩啦啦往下流 —— 生命全滿了!遠處傳來更多腳步聲……';
+      } },
+      { label: '不碰它', go: () => '你看著沙子繼續往上流。' }
     ] }
 ];

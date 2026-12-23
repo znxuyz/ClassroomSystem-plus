@@ -170,14 +170,38 @@ const ArcGame = {
     { floor: 0x3a3552, line: 0x6d63a0, wall: 0x2b2740, glow: 0x9b8cff },
     { floor: 0x2f4048, line: 0x5c8a96, wall: 0x223036, glow: 0x7fe0f0 },
     { floor: 0x40332c, line: 0x9a6a48, wall: 0x2e231e, glow: 0xffa060 },
-    { floor: 0x3e2430, line: 0x9a4a6a, wall: 0x2c1820, glow: 0xff6090 }
+    { floor: 0x3e2430, line: 0x9a4a6a, wall: 0x2c1820, glow: 0xff6090 },
+    /* 41 層以後(3.28.0):沉沒水殿、齒輪鐘樓 */
+    { floor: 0x2a4a50, line: 0x5ab8c0, wall: 0x1e363c, glow: 0x4fd8c8 },
+    { floor: 0x463a2a, line: 0xb08a48, wall: 0x30281e, glow: 0xe0b050 }
   ],
+
+  /* 第幾區(0 起算):每 10 層一區。1~40 層是前四區;41 層起照順序往下,
+     超過最後一區就在「41 層以後的那幾區」之間循環(不再回到第 1 區)。
+     畫面(BANDS、03e 的 THEMES)、音樂、Boss、怪種都用這一個 */
+  DEEP_BAND: 4,
+  region(f) {
+    const i = Math.max(0, Math.floor(((f || 1) - 1) / 10)), n = this.BANDS.length, d = this.DEEP_BAND;
+    if (i < n) return i;
+    return n > d ? d + (i - d) % (n - d) : i % n;
+  },
+  /* 這一層第 10 間的 Boss(沒有 Boss 的層回 null)與是不是「上一區大 Boss 的縮小版」 */
+  bossType(f) {
+    const kind = this.floorKind(f);
+    if (kind === 'normal') return null;
+    const b = (typeof ARC_BAND_BOSS !== 'undefined' && ARC_BAND_BOSS[this.region(f)]) || null;
+    return (b && b[kind]) || { mini: 'knight', boss: 'treant', gate: 'warden' }[kind];
+  },
+  bossIsMini(f) {
+    const t = this.bossType(f);
+    return !!t && this.floorKind(f) === 'mini' && !!ARC_BOSSES[t] && !ARC_BOSSES[t].mini;
+  },
 
   /* 地板材質圖只載一次;第一次進遊戲就把四張都開始載 */
   floorImg(n) {
     if (typeof Image === 'undefined') return null;
     if (!this._floorImgs) {
-      this._floorImgs = [1, 2, 3, 4].map(i => {
+      this._floorImgs = this.BANDS.map((_, k) => k + 1).map(i => {
         const im = new Image();
         im.crossOrigin = 'anonymous';
         im.src = `${ART_BASE}arcade/floors/floor-${i}.webp`;
@@ -192,12 +216,12 @@ const ArcGame = {
     this.loadMonsters();
     this.disposeTree(this.world);
     this.world.clear();
-    const band = this.BANDS[Math.floor((this.floor - 1) / 10) % this.BANDS.length];
+    const band = this.BANDS[this.region(this.floor)];
     this.band = band;
     /* 地板是一張畫布,每進一間房重畫(牆邊陰影、門口的光、裂縫、地區花紋都烘在裡面);
        畫法與畫質三檔在 03e-room-decor.js。材質圖 assets/arcade/floors/floor-<1~4>.webp 每 10 層換一組,
        圖還沒載好先畫程式石磚,載好再重畫一次 */
-    const bandNo = Math.floor((this.floor - 1) / 10) % this.BANDS.length + 1;
+    const bandNo = this.region(this.floor) + 1;
     const img = this._floorImg = this.floorImg(bandNo);
     const { tex } = ArcRoomDecor.floor(this, band);
     ArcRoomDecor.paint(this, null, img);
@@ -423,6 +447,7 @@ const ArcGame = {
     this.falls = { a: 0, b: 0 };   // 這一層倒下過幾次:a = 第 1~5 間、b = 第 6~10 間(見 fell)
     this.rerolls = 0;
     this.talFlags = {};      // 天賦「不屈」「再看看」這一層用過了沒
+    this.fmod = {};          // 這一層的事件與祝福(3.28.0):移速、爆擊、開房護盾、雷擊、同伴、多一波(見 fmodStat)
     this.p.gold += this.stat('T_StartGold');
     this.run = this.blankRun(floor, this.opt.school);
     this.clearArena();
@@ -453,6 +478,7 @@ const ArcGame = {
     return {
       floor: this.floor, wave: this.wave, school: this.opt.school, rerolls: this.rerolls || 0,
       talFlags: Object.assign({}, this.talFlags || {}),
+      fmod: Object.assign({}, this.fmod || {}),
       falls: Object.assign({ a: 0, b: 0 }, this.falls || {}),
       maze: this.maze ? this.mazeState() : null,
       hpBonus: (this.base.Max_HP || 0) - ((this.opt.stats || {}).Max_HP || 0),
@@ -491,6 +517,7 @@ const ArcGame = {
                             gold: sv.gold || 0, extraAtk: sv.extraAtk || 0 });
     this.rerolls = sv.rerolls || 0;
     this.talFlags = Object.assign({}, sv.talFlags || {});
+    this.fmod = Object.assign({}, sv.fmod || {});
     this.falls = Object.assign({ a: 0, b: 0 }, sv.falls || {});
     this.loadMaze(sv);
     this.wave = sv.wave || 1;
@@ -517,6 +544,7 @@ const ArcGame = {
     [this.bullets, this.ebullets, this.zones, this.pickups, this.decoys, this.orbit].forEach(list => (list || []).forEach(o => this.removeMesh(o)));
     this.enemies = []; this.bullets = []; this.ebullets = []; this.zones = []; this.pickups = []; this.decoys = []; this.orbit = [];
     (this.hazards || []).forEach(h => this.removeMesh(h.mark)); this.hazards = [];
+    if (this.clearFoeFx) this.clearFoeFx();
     this.later = [];
     this.boss = null;
     if (typeof ArcUI !== 'undefined' && ArcUI.root) ArcUI.bossBar(null);
@@ -577,6 +605,8 @@ const ArcGame = {
     const rk = ARC_RELIC_DEEP_KEYS[k] ? this.relicK() : 1;
     this.relics.forEach(R => { if (R.mod && R.mod[k]) v += R.mod[k] * rk; });
     (this.p ? this.p.buffs : []).forEach(b => { if (b.mod && b.mod[k]) v += b.mod[k]; });
+    /* 這一層的祝福(祝福攤、事件):直接加在屬性上 */
+    if (this.fmod && this.fmod.stat && this.fmod.stat[k]) v += this.fmod.stat[k];
     if (k === 'Hand_Capacity') return Math.min(7, v);
     if (k === 'Draw_Delay') return Math.max(0.15, v);
     return v;
@@ -633,6 +663,11 @@ const ArcGame = {
       const cnt = room.cnt && room.cnt.length ? room.cnt : [5];
       this.plan = cnt.map((n, i) => ({ kind: 'wave', n, elite: !!room.elite && i === cnt.length - 1,
                                        big: !!room.big && i === cnt.length - 1 }));
+      /* 事件「倒轉沙漏」:下一間戰鬥房多一波(跟最後一波一樣多) */
+      if (this.fmod && this.fmod.extraWave && !resumed) {
+        this.plan.push({ kind: 'wave', n: cnt[cnt.length - 1], elite: !!room.elite });
+        this.fmod.extraWave = 0;
+      }
     }
     this.sub = 0;
     this.subN = this.plan.length;
@@ -663,13 +698,25 @@ const ArcGame = {
     const o = step && typeof step === 'object' ? step : { big: !!step, elite: true };
     let n = o.n || Math.min(18, Math.round((3 + 0.35 * f + 0.45 * w) * 1.3));
     if (o.big) n = Math.min(22, n + 3);
-    const pool = Object.keys(ARC_ENEMIES).filter(k => ARC_ENEMY_FROM[k] <= f);
+    const pool = Object.keys(ARC_ENEMIES).filter(k => ARC_ENEMY_FROM[k] <= f && !ARC_ENEMIES[k].eliteOnly);
     let elites = 0;
     const maxElite = o.big ? 3 + Math.floor(f / 10) : o.elite ? 1 + Math.floor(f / 8) : 0;
+    /* 41 層起(3.28.0):這一區的新怪多一點(×3)、上一區的 ×1.5,不然 14 種平均抽,換了區也感覺不到;
+       精英名額 40% 是這一區的精英限定怪。40 層以前照舊(亂數順序不變,測試與重播靠它) */
+    const deep = f > this.DEEP_BAND * 10, rg = this.region(f);
+    const wOf = k => { const b = ARC_ENEMIES[k].band; return b === rg ? 3 : b === rg - 1 ? 1.5 : 1; };
+    const wsum = deep ? pool.reduce((a, k) => a + wOf(k), 0) : 0;
+    const eliteKinds = deep ? Object.keys(ARC_ENEMIES).filter(k => ARC_ENEMIES[k].eliteOnly && ARC_ENEMIES[k].band === rg && ARC_ENEMY_FROM[k] <= f) : [];
     for (let i = 0; i < n; i++) {
-      const type = this.pick(pool);
+      let type;
+      if (deep) {
+        let x = this.rand() * wsum, j = 0;
+        while (j < pool.length - 1 && x > wOf(pool[j])) { x -= wOf(pool[j]); j++; }
+        type = pool[j];
+      } else type = this.pick(pool);
       const elite = elites < maxElite && (o.big ? i % 5 === 0 : this.rand() < 0.25 + f * 0.01);
       if (elite) elites++;
+      if (elite && eliteKinds.length && this.rand() < 0.4) type = this.pick(eliteKinds);
       this.spawnAt(this.edgeSpot(), type, { elite, delay: 0.2 + i * 0.12 });
     }
   },
@@ -699,6 +746,8 @@ const ArcGame = {
       speed: def.speed, elite, boss, armor: def.armor || 0,
       st: {}, cd: 1 + this.rand() * 1.5, t: 0, spawn: (o && o.delay) || 0, phase: 1, step: 0, vx: 0, vz: 0
     };
+    /* 上一區的大 Boss 當這一區的小 Boss(3.28.0):生命 ×0.55、冷卻慢 30%、沒有低血加強招 */
+    if (o && o.mini) { e.mini = true; e.hp *= 0.55; }
     e.maxHp = e.hp;
     e.mesh = this.buildEnemyMesh(e);
     e.mesh.visible = false;
@@ -711,19 +760,32 @@ const ArcGame = {
 
   /* Boss 出現在主角前面約 10 公尺(朝房間中間) */
   spawnBoss(kind) {
-    const type = { mini: 'knight', boss: 'treant', gate: 'warden' }[kind];
+    const type = this.bossType(this.floor) || { mini: 'knight', boss: 'treant', gate: 'warden' }[kind];
+    const mini = this.bossIsMini(this.floor);
     const p = this.p, d = Math.hypot(p.x, p.z);
     const pos = d > 4 ? { x: p.x - p.x / d * Math.min(10, d), z: p.z - p.z / d * Math.min(10, d) }
                       : { x: p.x, z: Math.max(-this.H + 3, p.z - 10) };
-    const e = this.spawnAt(pos, type, { boss: true, delay: 0.6 });
-    e.r = e.def.r;
+    const e = this.spawnAt(pos, type, { boss: true, delay: 0.6, mini });
+    e.r = e.def.r * (mini ? 0.85 : 1);
     this.boss = e;
-    ArcUI.banner(e.def.name, kind === 'gate' ? '第一階段' : '');
+    ArcUI.banner(e.def.name, kind === 'gate' ? '第一階段' : mini ? '小 Boss' : '');
     ArcUI.bossBar(e);
+  },
+
+  /* 事件「受傷的小水獺」的同伴(3.28.0):每 2 秒丟一顆貝殼打最近的怪(12 點 × relicK,不吃攻擊倍率) */
+  updateAlly(dt) {
+    const A = this.fmod.ally;
+    if ((A.cd = (A.cd == null ? 1 : A.cd) - dt) > 0) return;
+    A.cd = 2;
+    const e = this.nearest(this.p.x, this.p.z, 14);
+    if (!e) return;
+    this.bolt(this.p.x, this.p.z, e.x, e.z, 0x8fe8ff);
+    this.damage(e, 12 * this.relicK(), { elem: 'water', src: 'ally', noCrit: true, noEnergy: true });
   },
 
   /* 一間房打完:選遺物 → 出口打開(roomDone)。十間都打完,傳送門那一間就進得去了 */
   waveCleared() {
+    if (this.fmod && this.fmod.ally && --this.fmod.ally.rooms <= 0) { this.fmod.ally = null; ArcUI.toast('小水獺揮揮手,回家了'); }
     this.boss = null;
     ArcUI.bossBar(null);
     if (!this.waveHurt) this.run.cleanWaves++;
@@ -744,9 +806,17 @@ const ArcGame = {
   betweenWaves(go, kind) {
     if (!kind) { const r = this.rand(); kind = r < 0.38 ? 'shop' : r < 0.76 ? 'event' : 'camp'; }
     this.phase = 'node';
-    if (kind === 'shop') ArcUI.shop(this.shopStock(), go);
-    else if (kind === 'event') ArcUI.event(this.pick(ArcEvents), go);
+    const st = kind === 'shop' ? (this._shopType || 'normal') : 'normal';
+    this._shopType = null;
+    if (kind === 'shop') ArcUI.shop(this.shopStock(), go, st);
+    else if (kind === 'event') ArcUI.event(this.pick(this.eventPool()), go);
     else ArcUI.camp(go);
+  },
+
+  /* 這一層抽得到的事件:沒寫 from / band 的到處都有;41 層起的新事件有的只在某一區(band = 第幾區) */
+  eventPool() {
+    const f = this.floor || 1, rg = this.region(f);
+    return ArcEvents.filter(ev => (!ev.from || f >= ev.from) && (ev.band == null || ev.band === rg));
   },
 
   /* 走進傳送門:這一層通關 */
@@ -1273,6 +1343,8 @@ const ArcGame = {
     }
     this.updateEnemies(edt);
     this.updateHazards(edt);
+    if (this.foeFx && this.foeFx.length) this.updateFoeFx(edt);
+    if (this.fmod && this.fmod.ally && this.phase === 'fight') this.updateAlly(dt);
     this.updateBullets(dt, edt);
     this.updateZones(dt);
     this.updatePickups(dt);
@@ -1602,6 +1674,87 @@ const ArcGame = {
           e.blinkTo = { x, z, t: 0.7, mark: this.ringMark(x, z, 1.3, 0x8a5ad0, 0.7) };
         } else go(dx / d, dz / d, 0.7);
         break;
+      case 'bubble': {
+        /* 泡泡水母(41 層起):慢慢飄過來,每 3 秒朝主角吐 3 顆又大又慢的泡泡(飄 4 秒),碰到緩速 */
+        const sw = Math.sin(e.t * 1.7 + (e.seed || (e.seed = this.rand() * 6))) * 0.6;
+        if (d > 3) go(dx / d - dz / d * sw, dz / d + dx / d * sw, 1); else go(-dz / d, dx / d, 0.5);
+        if (e.cd <= 0.45 && !e.windup && !blind && d < 12) e.windup = true;
+        if (e.cd <= 0 && !blind && d < 12) {
+          e.windup = false;
+          e.cd = def.fire * (0.85 + this.rand() * 0.3);
+          const b = def.bullet, a0 = Math.atan2(dx, dz), n = b.n + (e.elite ? 2 : 0), sp2 = b.spread + (e.elite ? 0.3 : 0);
+          for (let k = 0; k < n; k++) {
+            this.enemyShot(e.x, e.z, a0 - sp2 / 2 + sp2 * k / (n - 1), b.speed, b.dmg * this.scale(this.floor).dmg * this.weak(e), b.color,
+                           { kind: 'bubble', r: 0.42, reach: b.speed * 4, slow: 0.2 });
+          }
+        }
+        break;
+      }
+      case 'shell': {
+        /* 螺殼鐵蟹(精英限定):每 6 秒縮進殼 1.5 秒(受傷 −80%),出殼時噴一圈水彈;縮殼時被擊破會被打出殼 */
+        if (e.shellT > 0) {
+          e.shellT -= dt;
+          if (e.shellT <= 0) {
+            e.shellT = 0;
+            this.removeMesh(e.shellMark); e.shellMark = null;
+            const S2 = this.scale(this.floor).dmg * this.weak(e);
+            for (let k = 0; k < 10; k++) this.enemyShot(e.x, e.z, k / 10 * Math.PI * 2 + e.t, 5, 7 * S2, 0x8fe8ff, { kind: 'orb', reach: 9 });
+            e.cd = 6 + this.rand();
+          }
+          break;
+        }
+        go(dx / d, dz / d, 1);
+        if (e.cd <= 0 && d < 9 && !blind) {
+          e.shellT = 1.5;
+          e.shellMark = this.ringMark(e.x, e.z, e.r * 1.35, 0x9fe8ff, 1.5);
+        }
+        break;
+      }
+      case 'march': {
+        /* 發條兵(51 層起):走 1 秒、停 0.6 秒,停下時對準主角射一發軟木塞;每 6 秒停下來上發條 1.5 秒(受傷 +50%) */
+        e.wind = (e.wind == null ? 4 + this.rand() * 2 : e.wind) - dt;
+        if (e.windT > 0) { e.windT -= dt; e.winding = e.windT > 0 ? e.windT : 0; break; }
+        if (e.wind <= 0) { e.wind = 6; e.windT = 1.5; e.winding = 1.5; break; }
+        e.mt = (e.mt == null ? this.rand() : e.mt) - dt;
+        if (e.mt > 0 && !e.halt) { go(dx / d, dz / d, d > 4 ? 1 : 0.3); break; }
+        if (!e.halt) {
+          e.halt = 0.6;
+          e.face = Math.atan2(dx, dz);
+          if (!blind && d < def.range) {
+            const b = def.bullet;
+            this.enemyShot(e.x, e.z, e.face, b.speed, b.dmg * this.scale(this.floor).dmg * this.weak(e), b.color, { kind: 'cork', reach: def.range + 4 });
+            if (e.elite) [-0.25, 0.25].forEach(o2 => this.enemyShot(e.x, e.z, e.face + o2, b.speed, b.dmg * this.scale(this.floor).dmg * this.weak(e), b.color, { kind: 'cork', reach: def.range + 4 }));
+          }
+        }
+        e.halt -= dt;
+        if (e.halt <= 0) { e.halt = 0; e.mt = 1; }
+        break;
+      }
+      case 'turret': {
+        /* 齒輪砲蛛(精英限定):走到 6~8 格停下架砲,3 秒內砲塔轉一圈、四個方向連射;架砲時不能動、受傷 +30% */
+        if (e.plant) {
+          const P = e.plant;
+          if (P.pre > 0) { P.pre -= dt; break; }
+          P.t -= dt;
+          P.a += dt * Math.PI * 2 / 3;
+          if ((P.f -= dt) <= 0) {
+            P.f = 0.3;
+            const b = def.bullet;
+            for (let k = 0; k < 4; k++) this.enemyShot(e.x, e.z, P.a + k * Math.PI / 2, b.speed, b.dmg * this.scale(this.floor).dmg * this.weak(e), b.color, { kind: 'gear', reach: 11 });
+          }
+          e.face = P.a;
+          if (P.t <= 0) { this.removeMesh(P.mark); e.plant = null; e.cd = 3 + this.rand() * 1.5; }
+          break;
+        }
+        if (d > 8) go(dx / d, dz / d, 1);
+        else if (d < 5) go(-dx / d, -dz / d, 0.8);
+        else go(-dz / d, dx / d, 0.4 * (e.strafe || (e.strafe = this.rand() < 0.5 ? 1 : -1)));
+        e.face = Math.atan2(dx, dz);
+        if (e.cd <= 0 && d <= 9.5 && !blind) {
+          e.plant = { t: 3, pre: 0.5, a: Math.atan2(dx, dz), f: 0, mark: this.ringMark(e.x, e.z, e.r * 1.6, 0xffd070, 3.5) };
+        }
+        break;
+      }
       case 'bomb':
         if (e.fuse != null) {
           e.fuse -= dt;
@@ -1675,12 +1828,18 @@ const ArcGame = {
     e.face = aTo;
     if (e.cd > 0 || blind) return;
     const S = this.scale(this.floor).dmg;
-    const shotKind = { knight: 'blade', treant: 'thorn', warden: 'chaos' }[e.type] || 'orb';
+    const shotKind = { knight: 'blade', treant: 'thorn', warden: 'chaos', clockmaster: 'gear', mechwarden: 'gear', whale: 'bubble', bellwarden: 'orb' }[e.type] || 'orb';
     /* 判定半徑跟著子彈本體的大小(光暈不算):彎刃、混沌環比小怪的子彈大,用 0.22 會「看起來打到了卻沒事」 */
-    const shotR = { blade: 0.3, thorn: 0.2, chaos: 0.3 }[shotKind] || 0.22;
+    const shotR = { blade: 0.3, thorn: 0.2, chaos: 0.3, gear: 0.24, bubble: 0.42 }[shotKind] || 0.22;
     const shot = (a, speed, dmg, color, extra) => this.enemyShot(e.x, e.z, a, speed, dmg * S * dmgK, color,
       Object.assign({ kind: shotKind, boss: true, r: shotR }, extra));
     const ring = (n, speed, dmg, color, off) => { for (let i = 0; i < n; i++) shot((off || 0) + i / n * Math.PI * 2, speed, dmg, color); };
+    /* 41 層以後的 Boss(3.28.0):招式在 03f-deep-foes.js。縮小版(上一區的大 Boss 當小 Boss)冷卻慢 30% */
+    if (this.DEEP_BOSS && this.DEEP_BOSS[e.type]) {
+      this.DEEP_BOSS[e.type].call(this, e, { aTo, S, dmgK, shot, ring, n: e.step++ });
+      if (e.mini) e.cd *= 1.3;
+      return;
+    }
     const type = e.type, k = e.step++ % 3;
     if (type === 'knight') {
       if (k === 0) {                         // 預告一條線,然後衝過去
@@ -1874,6 +2033,16 @@ const ArcGame = {
         if (v !== v0) this.relicFired(R.def.id, true);
       }
     }
+    /* 41 層以後的怪(3.28.0):縮殼 −80%、架砲 +30%、上發條 +50%。被擊破(暈)就打出殼、收砲 */
+    if (e.shellT > 0) {
+      if (e.st.stun && e.st.stun.t > 0) { e.shellT = 0; this.removeMesh(e.shellMark); e.shellMark = null; e.cd = 4; }
+      else v *= 0.2;
+    }
+    if (e.plant) {
+      if (e.st.stun && e.st.stun.t > 0) { this.removeMesh(e.plant.mark); e.plant = null; e.cd = 3; }
+      else v *= 1.3;
+    }
+    if (e.windT > 0) v *= 1.5;
     if (o.elem === 'phys' && e.armor) v = Math.max(1, v - e.armor);
     if (CB) v = CB.absorb(this, e, v, o);
     v = Math.max(o._absorbed ? 0 : 1, Math.round(v));
@@ -1904,7 +2073,8 @@ const ArcGame = {
     if (i < 0) return;
     this.enemies.splice(i, 1);
     this.removeMesh(e);
-    this.removeMesh(e.tele); this.removeMesh(e.lineMark); this.removeMesh(e.fuseMark);
+    this.removeMesh(e.tele); this.removeMesh(e.lineMark); this.removeMesh(e.fuseMark); this.removeMesh(e.shellMark);
+    if (e.plant) this.removeMesh(e.plant.mark);
     if (e.blinkTo) this.removeMesh(e.blinkTo.mark);
     if (typeof ArcVfx !== 'undefined' && ArcVfx.P) ArcVfx.death(e); else this.puff(e.x, e.z, e.def.color, e.r * 2.4);
     /* 冥王星死光:2 秒內死掉會屍爆 */
@@ -1924,7 +2094,7 @@ const ArcGame = {
     }
     if (e.boss) {
       this.run.bosses++;
-      if (e.type === 'warden') this.run.gate10++;
+      if (e.def.gate) this.run.gate10++;
       this.clearEnemyBullets(0, 0, 99);
       /* Boss 倒下:小怪一起散掉,不然要追著最後一隻跑 */
       this.enemies.slice().forEach(o => { o.hp = 0; this.kill(o, true); });
@@ -2250,6 +2420,20 @@ const ArcGame = {
     } else if (kind === 'shard') {
       glow.scale.setScalar(0.7);
       part(K.gem, K.shard, 0.1, 0.1, 0.28);
+    } else if (kind === 'bubble') {
+      /* 泡泡水母的大泡泡:跟判定一樣大(半徑 0.42) */
+      glow.material.opacity = 0.5; glow.scale.setScalar(1.1);
+      if (!K.bubble) K.bubble = new T.MeshStandardMaterial({ color: 0xcff8ff, transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0.2, emissive: 0x3a8a9a, emissiveIntensity: 0.3 });
+      part(S.lowSphere, K.bubble, 0.42, 0.42, 0.42);
+    } else if (kind === 'cork') {
+      glow.material.opacity = 0.5; glow.scale.setScalar(0.55);
+      if (!K.cork) K.cork = new T.MeshStandardMaterial({ color: 0xc8a070, roughness: 0.9, flatShading: true });
+      const c = part(S.cyl, K.cork, 0.12, 0.2, 0.12);
+      c.rotation.x = Math.PI / 2;
+    } else if (kind === 'gear') {
+      glow.scale.setScalar(0.75);
+      if (!K.gearM) K.gearM = new T.MeshStandardMaterial({ color: 0xe0b050, roughness: 0.4, metalness: 0.7, flatShading: true });
+      g.userData.spin = part(K.ring, K.gearM, 0.24, 0.24, 0.24);
     } else {
       glow.scale.setScalar(0.9);
       part(S.lowSphere, K.white, 0.16, 0.16, 0.16);
@@ -2344,6 +2528,15 @@ const ArcGame = {
       b.life -= edt;
       b.x += b.vx * edt; b.z += b.vz * edt;
       let dead = b.life <= 0 || this.blocked(b.x, b.z, 0.05);
+      /* 會反彈的子彈(萬機守門者的齒輪飛盤):碰到牆或柱子彈回來,次數用完才消失 */
+      if (dead && b.life > 0 && b.bounce > 0) {
+        b.x -= b.vx * edt; b.z -= b.vz * edt;
+        const bx = this.blocked(b.x + b.vx * edt, b.z, 0.05), bz = this.blocked(b.x, b.z + b.vz * edt, 0.05);
+        if (bx || !bz) b.vx = -b.vx;
+        if (bz || !bx) b.vz = -b.vz;
+        b.bounce--;
+        dead = false;
+      }
       if (!dead) {
         /* 環繞的鱗片、鏡片、符片會擋子彈 */
         for (const o of this.orbit) {
@@ -2899,7 +3092,7 @@ const ArcGame = {
   loadMonsters() {
     if (typeof PetRoom === 'undefined' || typeof atob === 'undefined' || typeof document === 'undefined') return;
     const f = this.floor || 1;
-    const boss = { mini: 'knight', boss: 'treant', gate: 'warden' }[this.floorKind(f)];
+    const boss = this.bossType(f);
     this._mon = this._mon || {};
     const need = Object.keys(ARC_ENEMIES).filter(k => ARC_ENEMY_FROM[k] <= f).concat(boss ? [boss] : [])
       .filter(k => this.MON_MODELS.includes(k) && !this._mon[k]);
@@ -2930,7 +3123,7 @@ const ArcGame = {
     const ms = md.box.getSize(new T.Vector3()), mc = md.box.getCenter(new T.Vector3());
     const wide = Math.max(ps.x, ps.z, e.r * 2) * 1.6;
     let k = Math.min(ps.y * 1.4 / ms.y, wide / Math.max(ms.x, ms.z));
-    const minH = { knight: 2.2, treant: 3.0, warden: 3.2 }[e.type];   // Boss 要一眼看得出是 Boss
+    const minH = { knight: 2.2, treant: 3.0, warden: 3.2 }[e.type] || (e.boss ? (e.def.gate ? 3.2 : 2.8) * (e.mini ? 0.85 : 1) : 0);   // Boss 要一眼看得出是 Boss
     if (minH) k = Math.max(k, minH / ms.y);
     const m = md.clip ? this.cloneSkinned(md.scene) : md.scene.clone(true);
     /* 暗色的怪(影刺客、霧影騎士)在暗地板上會糊掉:補一點自發光墊底 */
@@ -3102,6 +3295,9 @@ const ArcGame = {
         add(S.sphere, ey, 0.1, 0.12, 0.08, 0.2, 1.2, 0.56);
         break;
       }
+      default:
+        if (this.deepMesh) this.deepMesh(e, add, mat, eyeMat, S);
+        break;
       case 'warden': {
         const eye = add(S.sphere, mat(0xe8e0f0, { roughness: 0.3 }), 1.0, 1.0, 1.0, 0, 1.6, 0);
         eye.userData.eye = true;
@@ -3157,7 +3353,7 @@ const ArcGame = {
       e._mt = t;
       if (!frozen) e.mixer.update(dt * this.slowK(e));
     }
-    const bob = frozen || e.mixer ? 0 : (e.type === 'wisp' || e.type === 'frostbat' ? Math.sin(t * 5) * 0.12 + 0.1 : Math.abs(Math.sin(t * 7)) * 0.06);
+    const bob = frozen || e.mixer ? 0 : (e.type === 'wisp' || e.type === 'frostbat' || e.type === 'jelly' ? Math.sin(t * 5) * 0.12 + 0.1 : Math.abs(Math.sin(t * 7)) * 0.06);
     body.position.y = bob + (e.type === 'warden' && !e.mixer ? Math.sin(t * 1.5) * 0.2 : 0);
     if (e.type === 'bomber' && e.fuse != null) body.scale.setScalar((e.elite ? 1.3 : 1) * (1 + Math.sin(t * 40) * 0.12));
     if (e.windup || e.winding) body.rotation.z = Math.sin(t * 40) * 0.08; else body.rotation.z = 0;
@@ -3165,6 +3361,10 @@ const ArcGame = {
       if (m.userData.spin) m.rotation.y += m.userData.spin * 0.04;
       if (m.userData.orb) m.position.y = 1.0 + Math.sin(t * 4) * 0.1;
       if (m.userData.wing) m.rotation.z = -m.userData.wing * (0.35 + Math.sin(t * 18) * 0.5);
+      if (m.userData.spinZ) m.rotation.z += 0.05;
+      if (m.userData.pend) m.position.x = Math.sin(t * 3) * 0.2;
+      if (m.userData.shell) m.scale.y = e.shellT > 0 ? 0.75 : 0.62;
+      if (m.userData.turret && e.plant) m.rotation.y = e.plant.a - (e.face || 0);
     });
     const fl = e.flash > 0;
     if (e.flash > 0) e.flash -= 1 / 60;

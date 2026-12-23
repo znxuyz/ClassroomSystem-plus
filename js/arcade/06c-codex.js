@@ -18,7 +18,9 @@ Object.assign(ArcLobby, {
 
   /* 怪物沒有 2D 插畫,先用圓章 + 符號代表 */
   DEX_MON_ICON: { wisp: '👻', archer: '💀', brute: '🪲', caster: '🧙', bomber: '🍄', frostbat: '🦇',
-                  lavaslug: '🐌', shade: '🥷', knight: '⚔️', treant: '🌳', warden: '🌀' },
+                  lavaslug: '🐌', shade: '🥷', knight: '⚔️', treant: '🌳', warden: '🌀',
+                  jelly: '🪼', hermit: '🦀', windup: '🪖', gearspider: '🕷️',
+                  whale: '🐋', bellwarden: '🔔', clockmaster: '🕰️', mechwarden: '⚙️' },
   DEX_MON_AI: {
     chase: '飄過來貼身撞你',
     shoot: '站遠遠的射箭',
@@ -27,12 +29,20 @@ Object.assign(ArcLobby, {
     bomb: '衝到身邊自爆',
     zigzag: '忽左忽右飛過來',
     trail: '慢慢爬,爬過的地方留下熔岩',
-    blink: '瞬間移動到你身邊偷襲'
+    blink: '瞬間移動到你身邊偷襲',
+    bubble: '慢慢飄,吐出又大又慢的泡泡,碰到會變慢',
+    shell: '精英限定。縮進殼裡很難打,出殼噴一圈水彈;擊破能把牠打出殼',
+    march: '走走停停,停下來就射軟木塞;上發條的時候特別好打',
+    turret: '精英限定。停下來架砲,轉一圈往四個方向連射;架砲時很好打'
   },
   DEX_BOSS: {
     knight: { when: '第 3、8、13、18… 層的 Boss', how: '先畫一條紅線再衝過來;放一圈劍氣;連續扇形斬擊' },
     treant: { when: '第 5、15、25… 層的 Boss', how: '叫霧魂幫忙;螺旋彈幕;腳下冒出紅圈後樹根竄出' },
-    warden: { when: '第 10、20、30… 層的守門者', how: '兩個階段。旋轉彈幕;第二階段會掃射旋轉雷射' }
+    warden: { when: '第 10、20、30、40 層的守門者', how: '兩個階段。旋轉彈幕;第二階段會掃射旋轉雷射' },
+    whale: { when: '第 45 層的大 Boss;第 53、58 層的小 Boss', how: '一道浪從牆推過來,找缺口躲;跟著你冒水柱;叫泡泡水母' },
+    bellwarden: { when: '第 50 層的守門者', how: '兩個階段。三圈鐘聲往外擴,從缺口穿過去;全場落水滴;第二階段中間有漩渦會把你拉過去' },
+    clockmaster: { when: '第 55 層的大 Boss;第 63、68 層的小 Boss', how: '擺錘掃一個扇形;12 條時針光線慢慢轉,跟著空隙走;叫發條兵' },
+    mechwarden: { when: '第 60 層的守門者', how: '兩個階段。齒輪會沿著牆反彈;十字蒸汽;第二階段直線衝撞' }
   },
 
   openCodex(k) {
@@ -133,7 +143,7 @@ Object.assign(ArcLobby, {
     const chips = (arr, cls) => (arr || []).map(e => `<span class="arc-dex-tag ${cls}">${zh[e] || e}</span>`).join('');
     const tile = (id, m, when, how, boss) => {
       const col = '#' + (m.color || 0x888888).toString(16).padStart(6, '0');
-      const weak = boss && id === 'warden' ? '<span class="arc-dex-tag is-weak">每個階段隨機兩個</span>' : chips(m.weak, 'is-weak');
+      const weak = boss && m.gate ? '<span class="arc-dex-tag is-weak">每個階段隨機兩個</span>' : chips(m.weak, 'is-weak');
       const aff = typeof ARC_BOSS_AFF !== 'undefined' && ARC_BOSS_AFF[id];
       return `<article class="arc-dex-mon ${boss ? 'is-boss' : ''}" style="--mon:${col}">
         <span class="arc-dex-mon-pic" aria-hidden="true">${ArcUI.iconImg(`${ART_BASE}arcade/monsters/mon-${id}.webp`, this.DEX_MON_ICON[id] || '❔')}</span>
@@ -150,7 +160,8 @@ Object.assign(ArcLobby, {
       </article>`;
     };
     const mobs = Object.keys(ARC_ENEMIES).sort((a, b) => (ARC_ENEMY_FROM[a] || 1) - (ARC_ENEMY_FROM[b] || 1))
-      .map(id => { const m = ARC_ENEMIES[id]; return tile(id, m, `第 ${ARC_ENEMY_FROM[id] || 1} 層起出現`, this.DEX_MON_AI[m.ai] || '', false); }).join('');
+      .map(id => { const m = ARC_ENEMIES[id], f = ARC_ENEMY_FROM[id] || 1;
+        return tile(id, m, m.eliteOnly ? `第 ${f}~${f + 9} 層的精英限定` : `第 ${f} 層起出現`, this.DEX_MON_AI[m.ai] || '', false); }).join('');
     const bosses = Object.keys(ARC_BOSSES).map(id => {
       const b = this.DEX_BOSS[id] || { when: '', how: '' };
       return tile(id, ARC_BOSSES[id], b.when, b.how, true);

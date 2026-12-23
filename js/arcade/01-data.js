@@ -180,10 +180,21 @@ const ARC_ENEMIES = {
   /* 深層才出現的(每十層換一種地貌,也換一種新怪) */
   frostbat:{ name: '霜翼蝠', hp: 24, dmg: 8,  speed: 3.8, r: 0.4,  ai: 'zigzag', shape: 'bat',    color: 0x9fe0ff, gold: 1, weak: ['fire'], resist: ['ice'] },
   lavaslug:{ name: '熔岩蛞蝓', hp: 60, dmg: 10, speed: 1.3, r: 0.6, ai: 'trail',  shape: 'slug',   color: 0xff7a3a, gold: 2, weak: ['water', 'ice'], resist: ['fire'] },
-  shade:   { name: '影刺客', hp: 34, dmg: 16, speed: 2.2, r: 0.42, ai: 'blink',  shape: 'shade',  color: 0x5a3a8a, gold: 2, weak: ['holy'], resist: ['dark'] }
+  shade:   { name: '影刺客', hp: 34, dmg: 16, speed: 2.2, r: 0.42, ai: 'blink',  shape: 'shade',  color: 0x5a3a8a, gold: 2, weak: ['holy'], resist: ['dark'] },
+  /* 41 層以後(3.28.0,使用者 12/23 說「照你的步調做」,規劃在 docs/遊戲設計/秘儀地城-41到100層規劃.md)
+     每一區一種新小怪 + 一種精英限定(eliteOnly:只會以精英出現,而且只在自己那一區,band = 第幾區,0 起算) */
+  jelly:   { name: '泡泡水母', hp: 30, dmg: 6,  speed: 1.5, r: 0.5,  ai: 'bubble', shape: 'jelly',  color: 0x7fe6f0, gold: 1, band: 4,
+             fire: 3, bullet: { speed: 2.2, dmg: 7, n: 3, spread: 0.7, kind: 'bubble', color: 0xbff6ff }, weak: ['thunder'], resist: ['water'] },
+  hermit:  { name: '螺殼鐵蟹', hp: 70, dmg: 12, speed: 1.6, r: 0.7,  ai: 'shell',  shape: 'hermit', color: 0xff8a6a, gold: 2, band: 4, eliteOnly: true,
+             weak: ['thunder', 'phys'], resist: ['water', 'ice'] },
+  windup:  { name: '發條兵', hp: 28, dmg: 8,  speed: 2.2, r: 0.42, ai: 'march',  shape: 'windup', color: 0xd84a3a, gold: 1, band: 5,
+             range: 9, bullet: { speed: 7, dmg: 7, kind: 'cork', color: 0xe8c890 }, weak: ['water', 'thunder'], resist: ['phys'] },
+  gearspider: { name: '齒輪砲蛛', hp: 60, dmg: 10, speed: 1.8, r: 0.65, ai: 'turret', shape: 'gearspider', color: 0xe0b050, gold: 2, band: 5, eliteOnly: true,
+             bullet: { speed: 6, dmg: 6, kind: 'gear', color: 0xffd070 }, weak: ['water', 'thunder'], resist: ['phys', 'fire'] }
 };
 /* 第幾層開始出現 */
-const ARC_ENEMY_FROM = { wisp: 1, archer: 1, bomber: 2, brute: 3, caster: 4, frostbat: 11, lavaslug: 21, shade: 31 };
+const ARC_ENEMY_FROM = { wisp: 1, archer: 1, bomber: 2, brute: 3, caster: 4, frostbat: 11, lavaslug: 21, shade: 31,
+                         jelly: 41, hermit: 41, windup: 51, gearspider: 51 };
 
 const ARC_BOSSES = {
   /* 個位數 3、8 */
@@ -191,7 +202,18 @@ const ARC_BOSSES = {
   /* 個位數 5 */
   treant: { name: '深淵樹妖', hp: 760, dmg: 16, speed: 1.2, r: 1.3, shape: 'treant', color: 0x4f7a3a, gold: 30, weak: ['fire'], resist: ['water', 'poison'] },
   /* 每十層:兩階段 */
-  warden: { name: '混沌守門者', hp: 1100, dmg: 18, speed: 1.8, r: 1.4, shape: 'warden', color: 0xb04acd, gold: 50, phases: 2 }
+  warden: { name: '混沌守門者', hp: 1100, dmg: 18, speed: 1.8, r: 1.4, shape: 'warden', color: 0xb04acd, gold: 50, phases: 2, gate: true },
+  /* 41 層以後的地區 Boss(3.28.0)。gate:守門者(兩階段、每階段隨機弱點,跟混沌守門者一樣);
+     大 Boss 在下一區的個位數 3、8 當小 Boss(縮小版:生命 ×0.55、冷卻慢 30%,見 ArcGame.bossType) */
+  whale:       { name: '潮汐鯨王',   hp: 780,  dmg: 16, speed: 1.3, r: 1.4, shape: 'whale',       color: 0x2a5aa8, gold: 30, weak: ['thunder'], resist: ['water', 'ice'] },
+  bellwarden:  { name: '沉鐘守門者', hp: 1100, dmg: 18, speed: 1.6, r: 1.5, shape: 'bellwarden',  color: 0xc8a050, gold: 50, phases: 2, gate: true },
+  clockmaster: { name: '大鐘匠',     hp: 800,  dmg: 16, speed: 1.0, r: 1.3, shape: 'clockmaster', color: 0x8a5a34, gold: 30, weak: ['water', 'thunder'], resist: ['phys'] },
+  mechwarden:  { name: '萬機守門者', hp: 1150, dmg: 18, speed: 1.5, r: 1.5, shape: 'mechwarden',  color: 0xd0a040, gold: 50, phases: 2, gate: true }
+};
+/* 每一區(第幾區 = floor(層 − 1) / 10,0 起算)的 Boss。沒列的區照 1~40 層:騎士、樹妖、混沌守門者 */
+const ARC_BAND_BOSS = {
+  4: { mini: 'knight', boss: 'whale', gate: 'bellwarden' },
+  5: { mini: 'whale', boss: 'clockmaster', gate: 'mechwarden' }
 };
 
 /* ---------- 遺物 ----------

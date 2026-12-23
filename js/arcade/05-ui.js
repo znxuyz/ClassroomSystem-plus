@@ -684,10 +684,12 @@ const ArcUI = {
     }).join('')}</div>`;
   },
 
-  shop(stock, go) {
+  shop(stock, go, type) {
     const G = ArcGame;
     this._shopStock = stock;
     this._shopGo = () => { this.closeModal(); go(); };
+    if (type === 'heart') return this.heartShop(stock);
+    if (type === 'forge') return this.forgeShop();
     const render = () => {
       const p = G.p, healCost = 40, temper = 80 + G.run.shopBuys * 20;
       this.openModal('shop', `
@@ -711,6 +713,96 @@ const ArcUI = {
     };
     this._shopRender = render;
     render();
+  },
+
+  /* ---------- 41 層起的商店(3.28.0,規劃文件第 5 節) ----------
+     紅心商人:用「這一層的最大生命」買遺物(銅 8 / 銀 12 / 金 18 / 幻彩 25),最大生命最少留 40;
+     也可以最大生命 −10 換 60 金幣一次。每一層開頭本來就滿血重來,只影響這一層 */
+  HEART_COST: [0, 8, 12, 18, 25],
+  HEART_MIN: 40,
+  heartShop(stock) {
+    const G = ArcGame;
+    stock.forEach(o => { o.hpCost = this.HEART_COST[arcRelicTier(ARC_RELICS.find(d => d.id === o.id), o.lv)] || 12; });
+    this._heartCash = false;
+    const render = () => {
+      const max = Math.round(G.stat('Max_HP')), can = c => max - c >= this.HEART_MIN;
+      this.openModal('shop', `
+        ${this.sceneArt('shop-heart', '💗')}
+        <div class="arc-panel-title">紅心商人</div>
+        <div class="arc-panel-sub">這裡不收金幣,收這一層的最大生命。你現在最大生命 <strong>❤️ ${max}</strong>(最少要留 ${this.HEART_MIN})。</div>
+        <div class="arc-choice-row">
+          ${this._shopStock.map((o, i) => o.sold
+            ? `<div class="arc-choice is-sold">已售出</div>`
+            : `<button class="arc-choice ${this.relicRar(o)}" ${can(o.hpCost) ? '' : 'disabled'} onclick="ArcUI.buyHeart(${i})">
+                ${this.relicCard(o, `<span class="arc-price">❤️ −${o.hpCost} 最大生命</span>`)}</button>`).join('')}
+        </div>
+        <div class="arc-shop-extra">
+          <button class="arc-btn" ${this._heartCash || !can(10) ? 'disabled' : ''} onclick="ArcUI.heartCash()">🪙 最大生命 −10,換 60 金幣</button>
+        </div>
+        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開商店</button></div>`, true);
+    };
+    this._shopRender = render;
+    render();
+  },
+  payMaxHp(c) {
+    const G = ArcGame;
+    if (G.stat('Max_HP') - c < this.HEART_MIN) return false;
+    G.base.Max_HP -= c;
+    G.p.hp = Math.max(1, Math.min(G.p.hp, G.stat('Max_HP')));
+    return true;
+  },
+  buyHeart(i) {
+    const G = ArcGame, o = this._shopStock[i];
+    if (!o || o.sold || !this.payMaxHp(o.hpCost)) return;
+    o.sold = true;
+    G.addRelic(o.id);
+    this._shopRender();
+  },
+  heartCash() {
+    if (this._heartCash || !this.payMaxHp(10)) return;
+    this._heartCash = true;
+    ArcGame.p.gold += 60;
+    this._shopRender();
+  },
+
+  /* 鐵匠鋪:用金幣把手上的可升級遺物升一階(I → II 80、II → III 130,老主顧打折),每一件一次;也有淬鍊 */
+  forgeCost(lv) { return Math.round([0, 80, 130][lv] * (1 - ArcGame.stat('T_ShopOff'))); },
+  forgeShop() {
+    const G = ArcGame;
+    this._forged = new Set();
+    const render = () => {
+      const p = G.p, temper = 80 + G.run.shopBuys * 20;
+      const ups = G.relics.filter(R => R.def.up && R.lv < 3);
+      this.openModal('shop', `
+        ${this.sceneArt('shop-forge', '⚒️')}
+        <div class="arc-panel-title">鐵匠鋪</div>
+        <div class="arc-panel-sub">你有 <strong>🪙 ${p.gold}</strong> 金幣。可以升級的遺物(I、II 階)在這裡升一階,每一件一次。</div>
+        <div class="arc-choice-row">
+          ${ups.length ? ups.map(R => {
+            const o = { id: R.def.id, lv: R.lv + 1 }, cost = this.forgeCost(R.lv), done = this._forged.has(R.def.id);
+            return done ? `<div class="arc-choice is-sold">升好了</div>`
+              : `<button class="arc-choice ${this.relicRar(o)}" ${p.gold < cost ? 'disabled' : ''} onclick="ArcUI.forgeUp('${R.def.id}')">
+                  ${this.relicCard(o, `<span class="arc-price">🪙 ${cost}</span>`)}</button>`;
+          }).join('') : '<div class="arc-panel-sub">身上沒有能升級的遺物(可升級的遺物拿到 III 階就滿了)。</div>'}
+        </div>
+        <div class="arc-shop-extra">
+          <button class="arc-btn" ${p.gold < temper ? 'disabled' : ''}
+                  onclick="ArcUI.buyTemper(${temper})">⚒️ 淬鍊:傷害 +8% · 🪙 ${temper}</button>
+        </div>
+        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開鐵匠鋪</button></div>`, true);
+    };
+    this._shopRender = render;
+    render();
+  },
+  forgeUp(id) {
+    const G = ArcGame, R = G.relics.find(x => x.def.id === id);
+    if (!R || !R.def.up || R.lv >= 3 || this._forged.has(id)) return;
+    const cost = this.forgeCost(R.lv);
+    if (G.p.gold < cost) return;
+    G.p.gold -= cost;
+    this._forged.add(id);
+    G.addRelic(id);
+    this._shopRender();
   },
 
   buy(i) {

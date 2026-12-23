@@ -50,7 +50,7 @@ const ArcSettle = {
     const ok = !!run.cleared;
     const reached = ok ? 10 : Math.max(0, Math.min(10, run.wavesDone || 0));
     const kind = G.floorKind ? G.floorKind(run.floor) : 'normal';
-    const bossType = { mini: 'knight', boss: 'treant', gate: 'warden' }[kind] || null;
+    const bossType = (G.bossType ? G.bossType(run.floor) : { mini: 'knight', boss: 'treant', gate: 'warden' }[kind]) || null;
     const school = run.school || (G.opt && G.opt.school);
     /* 每一件拿到的遺物(可升級的每升一次也算一次);舊存檔沒有 picks,就用現在身上的(不知道是哪一間) */
     let picks = (st.picks || []).map(p => Object.assign({}, p, { def: ARC_RELICS.find(d => d.id === p.id) })).filter(p => p.def);

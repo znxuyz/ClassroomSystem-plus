@@ -509,6 +509,50 @@ const SoundKit = (() => {
       }
     },
 
+    /* 5b. 第 41–50 層 沉沒水殿(0.5.0 新):G 利底亞,水滴般的音樂盒琶音 + 長和聲墊 + 慢慢的鐘,像在水底 */
+    tide: {
+      name: '沉沒水殿', lv: 1.1, fill: 'x', bpm: 84, root: 55, sc: SCALE.lydian, prog: [0, 1, 0, 4, 5, 1, 3, 4],
+      mel: mel(['0:4:6 6:3:2 8:6:8', '0:5:4 4:4:4 8:1:8', '0:4:4 4:6:4 8:8:6 14:7:2', '0:6:12 12:4:4',
+        '0:8:4 4:7:2 6:6:2 8:4:8', '0:5:6 6:6:2 8:7:8', '0:6:4 4:4:4 8:3:4 12:1:4', '0:0:16']),
+      step(t, i, T, P, o) {
+        const bar = Math.floor(i / 16), s = i % 16, c = this.prog[bar % 8], loop = Math.floor(bar / 8), sp = T / 4;
+        const R = this.root, sc = this.sc, ct = chordTones(c), X = o.intense;
+        if (s === 0) ct.forEach(d => P('pad', t, deg(R - 12, sc, d), sp * 16, 0.75, { cut: X ? 1300 : 800, att: 0.9 }));
+        // 水滴:兩拍一串往上的音樂盒,左右輪流
+        if (s % 2 === 0) P('musicbox', t, deg(R + 12, sc, ct[(s / 2) % 3] + ((s / 2) % 4 === 3 ? 7 : 0)), sp * 2, X ? 0.42 : 0.32, { pan: (s % 4) ? 0.5 : -0.5 });
+        if (loop % 2 === 1 || X) this.mel[bar % 8].forEach(n => { if (n.s === s) P('flute', t, deg(R + 12, sc, n.d), n.l * sp, 0.8, { send: 0.6 }); });
+        else if (s === 0 && bar % 2 === 0) P('bell', t, deg(R + 12, sc, ct[1]), 3, 0.45, { pan: 0.3, dec: 3 });
+        if (s === 0 || s === 10) P('bass', t, deg(R - 24, sc, c), sp * (X ? 4 : 9), 0.65, { wave: 'triangle', cut: 320 });
+        if (s === 0 || (X && s === 8)) P('kick', t, 0, 0, X ? 0.65 : 0.38);
+        if (X && (s === 4 || s === 12)) P('snare', t, 0, 0, 0.5);
+        if (s % 4 === 2) P('shaker', t, 0, 0, X ? 0.55 : 0.35);
+        if (s === 14 && bar % 4 === 3) P('koto', t, deg(R, sc, ct[2] + 7), sp * 2, 0.35, { pan: -0.4 });
+      }
+    },
+
+    /* 5c. 第 51–60 層 齒輪鐘樓(0.5.0 新):E 小調,滴答的木魚 + 木琴頑固音型 + 撥弦低音,像一座一直在轉的大鐘 */
+    clock: {
+      name: '齒輪鐘樓', lv: 0.9, fill: 'x', bpm: 108, root: 64, sc: SCALE.minor, prog: [0, 5, 3, 4, 0, 5, 6, 4],
+      mel: mel(['0:7:3 3:6:1 4:7:4 8:9:4 12:7:4', '0:5:8 8:4:8', '0:7:2 2:9:2 4:10:4 8:9:2 10:7:2 12:5:4', '0:4:12 12:6:4',
+        '0:7:3 3:6:1 4:7:4 8:11:4 12:10:4', '0:9:8 8:7:8', '0:5:2 2:7:2 4:9:4 8:7:4 12:6:4', '0:7:16']),
+      step(t, i, T, P, o) {
+        const bar = Math.floor(i / 16), s = i % 16, c = this.prog[bar % 8], loop = Math.floor(bar / 8), sp = T / 4;
+        const R = this.root, sc = this.sc, ct = chordTones(c), X = o.intense;
+        // 滴答:每拍一聲木魚,一高一低
+        if (s % 4 === 0) P('woodblock', t, (s % 8) ? 78 : 84, 0, 0.6, { pan: (s % 8) ? 0.4 : -0.4 });
+        // 齒輪:木琴八分音符頑固音型
+        if (s % 2 === 0) P('marimba', t, deg(R, sc, [ct[0], ct[2], ct[1], ct[2]][(s / 2) % 4] + (s >= 8 ? 7 : 0)), sp * 1.5, X ? 0.5 : 0.38, { pan: -0.2 });
+        if (loop % 2 === 1 || X) this.mel[bar % 8].forEach(n => { if (n.s === s) P('musicbox', t, deg(R + 12, sc, n.d), n.l * sp, 0.8, { pan: 0.2 }); });
+        else if (s === 0 && bar % 2 === 1) P('bell', t, deg(R + 12, sc, ct[0]), 1.5, 0.4, { pan: 0.3 });
+        if (s === 0 || s === 6 || s === 8) P('bass', t, deg(R - 24, sc, c) + (s === 6 ? 7 : 0), sp * 1.8, 0.7, { wave: 'triangle', cut: 500, pluck: true });
+        if (s === 0) P('strings', t, deg(R - 12, sc, ct[1]), sp * 16, 0.4, { att: 0.4 });
+        if (s === 0 || (X && s === 8)) P('kick', t, 0, 0, X ? 0.7 : 0.45);
+        if (X && (s === 4 || s === 12)) P('snare', t, 0, 0, 0.6);
+        if (X && s % 2) P('hat', t, 0, 0, 0.45);
+        if (bar % 8 === 7 && s === 12) P('bell', t, deg(R + 24, sc, ct[0]), 2, 0.4);
+      }
+    },
+
     /* 7. 樹妖 Boss(第 5 層):G 小調,弦樂斷奏 + 銅管 + 太鼓小鼓 */
     treant: {
       name: '深淵樹妖', lv: 0.75, fill: 'crash', bpm: 128, root: 55, sc: SCALE.minor, prog: [0, 5, 2, 6, 0, 3, 4, 4],

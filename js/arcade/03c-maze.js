@@ -26,6 +26,19 @@ const ArcMaze = {
   PROP_HINT: { shop: '走到商人的攤位旁邊就能買東西', event: '走到石碑旁邊看看會發生什麼', camp: '走到營火旁邊休息' },
   NAME: { start: '起點', fight: '戰鬥房', boss: 'Boss 房', portal: '傳送門', shop: '商店', event: '事件', camp: '營火' },
 
+  /* 41 層起商店有好幾種(3.28.0,規劃文件第 5 節):照房間的種子決定,同一間永遠同一種,
+     攤位的樣子和打開的畫面才對得上。一般商店 40%,其他平分 */
+  SHOP_TYPES: ['heart', 'forge'],
+  SHOP_NAME: { normal: '商店', heart: '紅心商人', forge: '鐵匠鋪' },
+  SHOP_HINT: { heart: '走到紅心商人的攤位旁邊:用這一層的最大生命換遺物', forge: '走到鐵匠鋪旁邊:用金幣把遺物升一階' },
+  shopType(floor, room) {
+    if (!room || room.kind !== 'shop' || (floor || 1) <= 40) return 'normal';
+    const x = ((room.seed || 0) % 1000) / 1000;
+    if (x < 0.4) return 'normal';
+    const L = this.SHOP_TYPES;
+    return L[Math.min(L.length - 1, Math.floor((x - 0.4) / 0.6 * L.length))];
+  },
+
   rng(s) {
     return () => {
       s |= 0; s = s + 0x6D2B79F5 | 0;
@@ -189,7 +202,8 @@ Object.assign(ArcGame, {
     this.phase = 'explore';
     if (['shop', 'event', 'camp'].includes(room.kind) && !this.mz.used.has(id)) {
       /* 使用者 12/23:碰到攤位/石碑/營火才打開(原本一進房間就跳出來) */
-      ArcUI.banner(ArcMaze.NAME[room.kind], ArcMaze.PROP_HINT[room.kind]);
+      const st = room.kind === 'shop' ? ArcMaze.shopType(this.floor, room) : 'normal';
+      ArcUI.banner(st !== 'normal' ? ArcMaze.SHOP_NAME[st] : ArcMaze.NAME[room.kind], ArcMaze.SHOP_HINT[st] || ArcMaze.PROP_HINT[room.kind]);
     } else if (room.kind === 'portal') {
       ArcUI.banner('傳送門', '走進光圈:結算這一層,或前往下一層');
     } else if (room.kind === 'start' && !resumed && this.mz.done.size === 0) {
@@ -237,6 +251,7 @@ Object.assign(ArcGame, {
   /* 碰到商店攤位、事件石碑、營火:打開那個畫面,用完就是空房 */
   useProp(room) {
     const id = room.id;
+    this._shopType = room.kind === 'shop' ? ArcMaze.shopType(this.floor, room) : 'normal';
     this.betweenWaves(() => {
       this.mz.used.add(id);
       this.phase = 'explore';
@@ -349,7 +364,7 @@ Object.assign(ArcGame, {
     const glow = (y, s, o) => { const sp = new T.Sprite(this.glowMat(col, used ? 0.25 : (o || 0.8))); sp.scale.setScalar(s); sp.position.y = y; g.add(sp); return sp; };
     if (kind === 'portal') {
       ArcRoomArt.portal(this._art, g, col);
-    } else if (ArcRoomDecor.special(this, g, kind, used, col, this._art)) {
+    } else if ((this._propShop = kind === 'shop' ? ArcMaze.shopType(this.floor, room) : 'normal', ArcRoomDecor.special(this, g, kind, used, col, this._art))) {
       /* 商店攤位、事件石碑、營火的樣子在 03e-room-decor.js */
     } else if (kind === 'shop') {
       const table = new T.Mesh(new T.BoxGeometry(3.2, 0.9, 1.4), stone);

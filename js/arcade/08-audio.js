@@ -61,11 +61,15 @@ const ArcAudio = (() => {
   };
   const phase = p => { if (want) want.o.phase = p; if (K && unlocked) safe(() => K.setPhase(p)); };
 
-  const BAND_TRACK = ['mist', 'frost', 'lava', 'shadow'];
+  /* 每一區一首(3.28.0 起 41 層以後也有自己的):區號跟畫面同一套(ArcGame.region);
+     音效庫還沒有那一首就退回影域 */
+  const BAND_TRACK = ['mist', 'frost', 'lava', 'shadow', 'tide', 'clock'];
   const depth = floor => (((floor || 1) - 1) % 10) / 9;
   const terrain = floor => {
-    const i = Math.max(0, Math.floor((floor - 1) / 10));
-    return BAND_TRACK[Math.min(i, BAND_TRACK.length - 1)] || 'mist';
+    const G = typeof ArcGame !== 'undefined' ? ArcGame : null;
+    const i = G && G.region ? G.region(floor) : Math.max(0, Math.floor((floor - 1) / 10));
+    const id = BAND_TRACK[Math.min(i, BAND_TRACK.length - 1)] || 'mist';
+    return i < 4 || (K && K.TRACKS && K.TRACKS[id]) ? id : 'shadow';
   };
 
   function unlock() {
