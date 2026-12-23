@@ -257,6 +257,26 @@ const ArcAudio = (() => {
       else if (hook === 'onShieldBreak') sfx(has('toughBreak') ? 'toughBreak' : 'comboBreak');
     });
 
+    /* ---------- 施放方式的後段聲音(sound-kit-casts.js)----------
+       出牌那一刻已經有流派的聲音,這裡只補「之後才發生」的那一下:陷阱被踩、印記炸開、彈到下一隻。 */
+    if (has('trapTrigger') && typeof ArcCast !== 'undefined' && !ArcCast._snd) {
+      ArcCast._snd = true;
+      const t0 = ArcCast.trap, m0 = ArcCast.mark, b0 = ArcCast.bounce;
+      ArcCast.trap = function (G2, o) {
+        const tr = o && o.trigger;
+        return t0.call(this, G2, Object.assign({}, o, { trigger: (z, e) => { sfx('trapTrigger', { pan: panOf(z.x) }); if (tr) return tr(z, e); } }));
+      };
+      ArcCast.mark = function (G2, t, o) {
+        const bm = o && o.boom;
+        return m0.call(this, G2, t, Object.assign({}, o, { boom: z => { if (!z.lost) sfx('markDetonate', { pan: panOf(z.x) }); if (bm) return bm(z); } }));
+      };
+      ArcCast.bounce = function (G2, o, n, k, range) {
+        const user = o && o.onHit;
+        let hits = 0;
+        return b0.call(this, G2, Object.assign({}, o, { onHit: (e, b) => { if (hits++ > 0) sfx('castBounce', { pan: panOf(e.x) }); if (user) return user(e, b); } }), n, k, range);
+      };
+    }
+
     /* ---------- 敵人(0.4.0,要有 sound-kit-foes.js)---------- */
     if (has('teleRing')) {
       /* 預告圈:出現的預告、樹根、影刺客、爆裂菇、熔岩;用顏色和時間分辨是哪一種 */
