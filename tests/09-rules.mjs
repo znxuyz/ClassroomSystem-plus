@@ -251,6 +251,18 @@ ok('學生不能自己把兌換設成已付', s === DENY, 'HTTP ' + s);
 ok('學生交得出自己的作品',
    await req('PATCH', '/classes/C1/blockWork/KID0_UID', 'kid0',
              doc({ uid: 'KID0_UID', studentId: 's0', work: {} })) === ALLOW);
+/* 邏輯挑戰第一次答對:和網站一樣用 merge 寫進同一份文件的 logic 欄位,
+   順便刪掉老師已經發過分的那一題(Cloud.saveLogicWork) */
+const logicMask = ['uid', 'studentId', 'name', 'logic.`S0-1-2`', 'logic.`S0-1-1`']
+  .map(f => 'updateMask.fieldPaths=' + encodeURIComponent(f)).join('&');
+const logicEntry = { h: 1, x: '{"main":[],"procs":[]}', at: 1 };
+await seed('/classes/C1/blockWork/KID0_UID', { uid: 'KID0_UID', studentId: 's0', work: {}, logic: { 'S0-1-1': logicEntry } });
+ok('邏輯挑戰:學生寫得進自己的答對紀錄(merge,順便刪掉已入帳的)',
+   await req('PATCH', '/classes/C1/blockWork/KID0_UID?' + logicMask, 'kid0',
+             doc({ uid: 'KID0_UID', studentId: 's0', name: '學生0', logic: { 'S0-1-2': logicEntry } })) === ALLOW);
+s = await req('PATCH', '/classes/C1/blockWork/KID0_UID?' + logicMask, 'kid0',
+              doc({ uid: 'KID0_UID', studentId: 's1', name: '學生1', logic: { 'S0-1-2': logicEntry } }));
+ok('邏輯挑戰:答對紀錄不能掛在同學的學號上(積分會發給同學)', s === DENY, 'HTTP ' + s);
 s = await req('PATCH', '/classes/C1/blockWork/KID1_UID', 'kid0',
               doc({ uid: 'KID1_UID', studentId: 's1', work: {} }));
 ok('學生改不了同學的作品', s === DENY, 'HTTP ' + s);
