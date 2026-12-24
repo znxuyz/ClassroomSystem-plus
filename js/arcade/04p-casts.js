@@ -742,6 +742,10 @@ Object.assign(ArcFx, {
             G.aoe(z.x, z.z, 1.6, 20, { elem: 'dark', card: 'pPluto' });
           } });
           if (mz) mz.tag = 'pluto';
+          /* 3.35.11:冥印期間怪腳下燒一個特效庫為這招畫的死印,跟著怪走(只改長相;3.35.5 裝在被蓋掉的舊寫法) */
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && mz && !(e._plutoFx > G.time)) { e._plutoFx = G.time + 1.5;
+            ArcVfx.sheetFx('death_brand', e.x, 0.06, e.z, { size: (e.r || 0.5) * 2 + 1, flat: true, add: true, loop: true, life: 1.5,
+              track: () => (mz.life > 0 && G.enemies.indexOf(e) >= 0 ? { x: e.x, z: e.z } : null) }); } } catch (_) {}
         } });
     },
     /* 日月同輝(迴旋):太陽輪貫穿出去 65 點,轉回來變成月輪再打一次 30 點 */
@@ -924,8 +928,11 @@ Object.assign(ArcFx, {
   Object.assign(ArcFx, {
     /* 鉛(反彈):慢速大鉛球撞牆彈回來 2 次,打中 18 點並減速 50% 3 秒;每彈一次可以再打同一隻 */
     alLead(G, c) {
-      ArcCast.rebound(G, { ang: c.aim, dmg: 18, elem: 'phys', color: 0x8890a0, speed: 8, size: 1.4, r: 0.6, life: 3, pierce: 99, glyph: '♄', card: 'lead',
+      const b = ArcCast.rebound(G, { ang: c.aim, dmg: 18, elem: 'phys', color: 0x8890a0, speed: 8, size: 1.4, r: 0.6, life: 3, pierce: 99, glyph: '♄', card: 'lead',
         onHit: e => G.status(e, 'slow', 3, 0.5) }, 2);
+      /* 3.35.11:鉛球下面跟著一顆特效庫為這招畫的鉛球,撞牆彈回也跟著(只改長相) */
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('lead_orb', b.x, 0.3, b.z, { size: 1.7, flat: true, loop: true, life: 3,
+        track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x, z: b.z } : null) }); } catch (_) {}
     },
     /* 煅燒(二段):腳下火環 2.4 格 16 點 → 燒剩的灰炸開 3.4 格 10 點(燃燒層數由 ARC_ALC_STACK 疊) */
     alCalcine(G) {

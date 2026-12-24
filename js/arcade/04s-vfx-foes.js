@@ -97,7 +97,9 @@
     /* 3.35.9 第 45 批(塔羅三招,俯視平貼):皇帝砸地、教皇封印、正義審判之刃 */
     emperor_slam: [6, 5, 26, 1], papal_seal: [10, 3, 30, 1], justice_blade: [4, 5, 20, 5],
     /* 3.35.10 第 46 批(俯視平貼):天王風暴漩渦、溶解酸池、凝結琥珀 */
-    storm_vortex: [6, 6, 32, 1], acid_pool: [6, 6, 36, 1], amber_set: [6, 5, 28, 1]
+    storm_vortex: [6, 6, 32, 1], acid_pool: [6, 6, 36, 1], amber_set: [6, 5, 28, 1],
+    /* 3.35.11 第 47 批(煉金三招,俯視平貼):結合金線、鉛球、昇華白霧 */
+    conjoin_pull: [6, 5, 26, 1], lead_orb: [10, 3, 24, 1], sublime_vapor: [6, 5, 26, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};

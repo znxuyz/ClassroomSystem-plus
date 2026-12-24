@@ -571,6 +571,8 @@ Object.assign(ArcFx, {
   alSublime(G, c) {
     const from = ArcFx.blink(G, c);
     G.aoe(from.x, from.z, 1.8, 12, { elem: 'wind', card: 'sublime', color: 0xe8f4ff });
+    /* 3.35.11:原地留下一團特效庫為這招畫的昇華白霧(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sublime_vapor', from.x, 0.1, from.z, { size: 4, flat: true, life: 0.9 }); } catch (_) {}
   },
 
   /* ═════════ 黃化 ═════════ */
@@ -578,6 +580,8 @@ Object.assign(ArcFx, {
     const pt = arcTargetPoint(G, c.aim, 4);
     arcPull(G, pt.x, pt.z, 4, 3);
     G.aoe(pt.x, pt.z, 1.6, 12, { elem: 'holy', card: 'conjoin', color: 0xf0c040 });
+    /* 3.35.11:特效庫為這招畫的結合金線,從 4 格外收到中心再炸開(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('conjoin_pull', pt.x, 0.1, pt.z, { size: 8, flat: true, add: true, life: 0.6, from: 0.3 }); } catch (_) {}
   },
   alFerment(G, c) {
     const pt = arcTargetPoint(G, c.aim, 4);

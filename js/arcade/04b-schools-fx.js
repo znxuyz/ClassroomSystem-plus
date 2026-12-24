@@ -785,11 +785,7 @@ Object.assign(ArcFx, {
   },
   pPluto(G, c) {
     G.shoot({ ang: c.aim, dmg: 20, elem: 'dark', color: 0x9050d0, speed: 26, life: 0.5, size: 0.7, glyph: '♇', card: 'pPluto',
-      onHit: e => { e._pluto = G.time;
-        /* 3.35.5:被標記的怪腳下燒一個特效庫為這招畫的死印,2 秒內死了就屍爆(只改長相) */
-        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && !(e._plutoFx > G.time)) { e._plutoFx = G.time + 2;
-          ArcVfx.sheetFx('death_brand', e.x, 0.06, e.z, { size: (e.r || 0.5) * 2 + 1, flat: true, add: true, loop: true, life: 2,
-            track: () => (G.enemies.indexOf(e) >= 0 && e._pluto ? { x: e.x, z: e.z } : null) }); } } catch (_) {} } });
+      onHit: e => { e._pluto = G.time; } });
   },
 
   /* 占星組合 */
