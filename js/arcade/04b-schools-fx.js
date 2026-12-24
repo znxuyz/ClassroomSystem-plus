@@ -931,6 +931,7 @@ Object.assign(ArcFx, {
   acGreatConj(G) {
     G.addShield(30);
     if (G.pHolder) G.pHolder.scale.setScalar(1.6);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.8, G.p.z, { size: 5.4, add: true, life: 5, color: 0xffe0a0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
     G.buff('greatConj', 5, { mod: { Armor: 3 }, icon: '♃︎', end: () => {
       G.p.shield = Math.max(0, G.p.shield - 30);
       if (G.pHolder) G.pHolder.scale.setScalar(1);

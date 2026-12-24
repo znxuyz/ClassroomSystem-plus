@@ -221,6 +221,7 @@ Object.assign(ArcFx, {
     gzFlow(G, c);
     const add = Math.min(20, G._gzChain || 0);
     G.arcFx(G.p.x, G.p.z, c.aim, 3.6, GZ_C.wood, 1.9);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', G.p.x + Math.sin(c.aim) * 1.8, 0.6, G.p.z + Math.cos(c.aim) * 1.8, { size: 4.4, life: 1, color: 0xd0ffb8 }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
     arcInFan(G, G.p.x, G.p.z, c.aim, 3.6, 1.6).forEach(e => {
       G.damage(e, 20 + add, { elem: 'phys', src: 'card', card: 'tiger' });
       if (e.hp > 0) G.status(e, 'weaken', 3, 0.25);
@@ -258,7 +259,7 @@ Object.assign(ArcFx, {
   gzSnake(G, c) {
     gzFlow(G, c);
     gzBeast(G, c.aim, { dmg: 10, elem: 'poison', color: ARC_ELEM_COLOR.poison, speed: 10, homing: true, glyph: '蛇', card: 'snake',
-      onHit: e => arcStack(G, e, 'poison', 3) });
+      onHit: e => { arcStack(G, e, 'poison', 3); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_venom_pool', e.x, 0.3, e.z, { size: (e.r || 0.5) * 2 + 1.4, life: 2, track: () => (e.hp > 0 && G.enemies.indexOf(e) >= 0 ? { x: e.x, z: e.z } : null) }); } catch (_) {} } });   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
   },
   gzHorse(G, c) {
     gzFlow(G, c);
@@ -700,7 +701,7 @@ Object.assign(ArcFx, {
   },
   acMidas(G, c) {
     G.shoot({ ang: c.aim, dmg: 45, elem: 'holy', color: 0xffd040, speed: 16, pierce: 99, life: 1, size: 1.4, glyph: '金', card: 'alMidas',
-      onHit: e => G.dropGold(e.x, e.z, 2) });
+      onHit: e => { G.dropGold(e.x, e.z, 2); if ((c._mf = (c._mf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.6, life: 1, color: 0xffe0a0 }); } catch (_) {} } });   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
   },
 
   /* ═════════ 同階段反應(2 張) ═════════ */

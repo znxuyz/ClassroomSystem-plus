@@ -616,6 +616,7 @@ Object.assign(ArcFx, {
   iKun(G, c) {
     const pt = arcAhead(G, c.aim, 1.6);
     ArcCast.wall(G, { x: pt.x, z: pt.z, ang: c.aim, len: 3.6, life: 4, color: 0xc8a050 });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', pt.x, 0.6, pt.z, { size: 4, life: 1.2, color: 0xe8d0a0 }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
     /* 12/15:土牆還在時卦象爆炸,牆這裡也跟著爆(03b-combat.js explodeHex) */
     ArcCombat.kunWall = { x: pt.x, z: pt.z, until: G.time + 4 };
     /* 12/18:牆隆起時壓在牆邊、之後被牆推回去的怪記一陰 */
@@ -918,6 +919,7 @@ Object.assign(ArcFx, {
   /* 乙庚合・萬劍歸宗(反彈):8 把飛劍射向四面八方,撞到牆會彈回來 2 次,各 16 點穿透 */
   gcHeMetal(G, c) {
     gzFlow(G, c);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_burst', G.p.x, 0.8, G.p.z, { size: 4, life: 1, color: 0xe8f0ff, add: true }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
     for (let i = 0; i < 8; i++) {
       ArcCast.rebound(G, { ang: c.aim + i * Math.PI / 4, dmg: 16, elem: 'phys', color: GZ_C.metal, speed: 16, pierce: 99, life: 1.6,
         size: 0.8, glyph: '劍', card: 'gzHeMetal' }, 2);
@@ -999,6 +1001,7 @@ Object.assign(ArcFx, {
           const x = b.x, z = b.z;
           G.later.push({ t: ArcCast.T.alProject, fn: () => {
             G.aoe(x, z, 2.2, 14, { elem: 'fire', card: 'project', color: 0xff3020, onHit: e => G.knock(e, Math.atan2(e.x - x, e.z - z), 1.4) });
+            try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fire_explosion', x, 0.8, z, { size: 4.6, life: 1.2 }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
             G.shake = 0.2;
           } });
         } });
