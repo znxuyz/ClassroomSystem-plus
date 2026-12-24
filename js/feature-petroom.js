@@ -507,6 +507,7 @@ const PetRoom = {
        動作倒著播,不然腳是往後踩(倒退走)。重綁一次骨架就不用這三項。 */
     'leopard-guardian': { h: 0.9, fx: 'iceGuardian', yaw: Math.PI / 2, still: /^tail/, backwards: true },
     'macaque-guardian': { h: 1.05, fx: 'scrollGuardian' },
+    'serow-guardian': { h: 1.2, fx: 'cliffGuardian' },
     /* 魚沒有骨架:swim 用程式讓身體到尾巴左右擺(頭在 +z);float 浮在離地多高;
        face 停下來時不正對學生、斜一點(弧度),正對的話只看得到一顆頭 */
     'salmon-guardian': { h: 0.5, swim: true, float: 0.4, face: 0.75, fx: 'sakuraGuardian' },

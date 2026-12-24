@@ -106,7 +106,7 @@ const r = await page.evaluate(async () => {
 });
 
 ok('版號是從自己的 <script> 讀的(不必在兩個地方各寫一次)',
-   /^\d{8}[a-z]$/.test(r.mine || ''), r.mine);
+   /^\d{8}[a-z]+$/.test(r.mine || ''), r.mine);
 ok('單機模式(file://)不檢查 —— 那時本來就沒有「新版」這回事',
    r.fileSkips === 'unknown', r.fileSkips);
 

@@ -638,6 +638,18 @@ ok('台灣雲豹守護神獸是 3D 的(Meshy 四足骨架,有 walk、run、特�
    /walk/.test(m12.acts) && /run/.test(m12.acts), JSON.stringify(m12));
 ok('雲豹的模型頭朝 -x,要先轉 +90° 才會頭朝前(轉錯方向會屁股對著學生)', m12.yaw === 1.571, JSON.stringify(m12));
 ok('雲豹骨架綁反:尾巴骨頭(其實是頭)不跟動作,屁股那端的脖子骨頭照常動', m12.tail === 0 && m12.neck > 0, JSON.stringify(m12));
+const m13 = await f().evaluate(async () => {
+  // 台灣長鬃山羊:Meshy 四足骨架,有 walk、run;骨架沒綁反,不用轉正
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  PetRoom.setPetImage('assets/pets/serow-guardian.png');
+  for (let i = 0; i < 60 && !PetRoom.petModel; i++) await wait(100);
+  const out = { model: !!PetRoom.petModel, key: PetRoom._modelKey, fx: !!PetRoom.petFx,
+                acts: Object.keys(PetRoom.petActs || {}).sort().join(',') };
+  PetRoom.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('台灣長鬃山羊守護神獸是 3D 的(Meshy 四足骨架,有 walk、run、特效)', m13.model && m13.key === 'serow-guardian' && m13.fx &&
+   /walk/.test(m13.acts) && /run/.test(m13.acts), JSON.stringify(m13));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];
