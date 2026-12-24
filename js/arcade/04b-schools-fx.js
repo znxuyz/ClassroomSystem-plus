@@ -458,6 +458,8 @@ Object.assign(ArcFx, {
   iTaiji(G) {
     G.heal(6);
     G.addShield(6);
+    /* 3.35.16:身上綻開 00GameDevs 的生機光綻,跟著你走(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_revival_bloom', G.p.x, 0.6, G.p.z, { size: 2.6, life: 2.2, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
     G.shock(G.p.x, G.p.z, 3, 0xe8e8f0);
     const cx = G._cx;
     G.enemies.slice().forEach(e => {

@@ -107,7 +107,9 @@
     /* 3.35.14 第 50 批(俯視平貼):星星墜落、三足金烏、金星緞帶 */
     falling_star: [6, 5, 30, 1], sun_crow_flame: [8, 3, 24, 1.25], venus_ribbon: [6, 4, 20, 3],
     /* 3.35.15 第 51 批(組合技,俯視平貼):絞刑鎖鏈、末日裂隙、重力透鏡 */
-    gallows_chains: [6, 5, 28, 1], doom_rift: [6, 5, 28, 1], gravity_lens: [6, 6, 36, 1]
+    gallows_chains: [6, 5, 28, 1], doom_rift: [6, 5, 28, 1], gravity_lens: [6, 6, 36, 1],
+    /* 3.35.16 00GameDevs VFX Library(MIT,Copyright (c) 2026 00GameDevs (@00vchannel))的立體特效,特效庫用遊戲鏡頭角度錄成的看板圖 */
+    gd_thunder_strike: [7, 7, 48, 1], gd_thorn_crown: [7, 7, 48, 1], gd_revival_bloom: [7, 7, 44, 1], gd_healing_field: [7, 7, 48, 1], gd_fire_explosion: [7, 7, 48, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};

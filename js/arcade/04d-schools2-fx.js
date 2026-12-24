@@ -98,7 +98,9 @@ Object.assign(ArcFx, {
   gzBing(G, c) {
     gzFlow(G, c);
     const b = G.shoot({ ang: c.aim, dmg: 24, elem: 'fire', color: 0xffb040, size: 1.2, speed: 10, homing: true, life: 2, glyph: '丙', card: 'bing',
-      onHit: e => G.aoe(e.x, e.z, 1.4, 10, { elem: 'fire', card: 'bing', color: ARC_ELEM_COLOR.fire }) });
+      onHit: e => { G.aoe(e.x, e.z, 1.4, 10, { elem: 'fire', card: 'bing', color: ARC_ELEM_COLOR.fire });
+        /* 3.35.16:落地炸開 00GameDevs 的白熱炎爆(看板圖,只改長相) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fire_explosion', e.x, 0.8, e.z, { size: 3, life: 1.3 }); } catch (_) {} } });
     /* 3.35.14:火球化成特效庫為這招畫的三足金烏,轉彎追怪時跟著轉頭(只改長相) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('sun_crow_flame', b.x, 0.4, b.z, { size: 1.8, flat: true, add: true, loop: true, life: 2,
       track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x - Math.sin(b.ang) * 0.22, z: b.z - Math.cos(b.ang) * 0.22, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
@@ -266,6 +268,8 @@ Object.assign(ArcFx, {
     G.heal(10);
     G.addShield(6);
     G.ringMark(G.p.x, G.p.z, 1.2, 0xfff2c0, 0.6);
+    /* 3.35.16:腳下亮起 00GameDevs 的療光法陣,染回它原本的綠,跟著你走(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_healing_field', G.p.x, 0.3, G.p.z, { size: 3.4, add: true, life: 2.4, color: 0x9ff0c0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
   },
   gzMonkey(G, c) {
     gzFlow(G, c);

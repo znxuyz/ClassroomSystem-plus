@@ -256,6 +256,8 @@ Object.assign(ArcFx, {
         G.aoe(z.x, z.z, 1.7, 8, { elem: 'phys', card: 'jera', onHit: e => G.status(e, 'slow', 1.2, 0.6) });
         G.zone({ x: z.x, z: z.z, r: 1.7, life: 3, tick: 1, tt: 1, color: 0x9be070, cast: 'thornBed',
           onEnemy: e => G.damage(e, 5, { elem: 'phys', src: 'card', card: 'jera' }) });
+        /* 3.35.16:荊棘床長出 00GameDevs 的棘蔓綻冠(看板圖,只改長相) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thorn_crown', z.x, 0.4, z.z, { size: 3.6, life: 2.4 }); } catch (_) {}
       } });
   },
   /* 冰雹 ᚺ:自動三段,三顆冰雹依序砸在同一處,一顆比一顆大;每顆各削一次韌,第三顆削韌 ×2(12/15) */
@@ -620,9 +622,11 @@ Object.assign(ArcFx, {
   iZhen(G, c) {
     ArcCast.pierce(G, c.aim, 4, 20, { dmg: 18, elem: 'thunder', card: 'zhen',
       end: hits => G.later.push({ t: 0.12, fn: () => {
-        hits.forEach(e => {
+        hits.forEach((e, k) => {
           if (e.hp <= 0 || !G.enemies.includes(e)) return;
           G.bolt(e.x, e.z - 4, e.x, e.z, ARC_ELEM_COLOR.thunder);
+          /* 3.35.16:前 3 隻再落一道 00GameDevs 的渦雷落擊(看板圖,只改長相) */
+          if (k < 3) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thunder_strike', e.x, 1.1, e.z, { size: 3, add: true, life: 0.9, from: 0.15 }); } catch (_) {}
           G.damage(e, 8, { elem: 'thunder', src: 'card', card: 'zhen' });
         });
         /* 12/18:衝完立刻引爆衝過的每一隻怪身上的卦象(含這一爻),不用等時間到 */
