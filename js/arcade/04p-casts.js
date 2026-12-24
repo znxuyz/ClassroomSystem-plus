@@ -371,6 +371,9 @@ Object.assign(ArcFx, {
       const b = G.shoot({ ang: a, dmg: 12, elem: 'wind', color: ARC_ELEM_COLOR.wind, speed: 15, life: 0.6, r: 1.4, size: 2.6,
         pierce: 99, card: 'ansuz', glyph: 'ᚨ', cast: 'charged', onHit: e => G.knock(e, a, 2.5) });
       /* 3.35.8:風波下面跟著一道特效庫為這招畫的風刃(只改長相) */
+      /* 3.35.40:風波本體換成 00GameDevs 的螺旋疾風看板圖,照飛行方向轉(只改長相) */
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('gd_spiral_gale', b.x, 0.9, b.z, { size: 2.6, loop: true, life: 0.65, rot: Math.atan2(-Math.cos(b.ang) * 0.85, Math.sin(b.ang)),
+        track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x, z: b.z, rot: Math.atan2(-Math.cos(b.ang) * 0.85, Math.sin(b.ang)) } : null) }); } catch (_) {}
       try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('wind_crescent', b.x, 0.25, b.z, { size: 3, flat: true, add: true, loop: true, life: 0.65,
         track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x - Math.sin(b.ang) * 0.9, z: b.z - Math.cos(b.ang) * 0.9, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
     });
@@ -763,7 +766,7 @@ Object.assign(ArcFx, {
     /* 冥王星(印記):死光 20 點,打中的怪身上留下冥印 1.5 秒,到時引爆 20 點(周圍 1.6 格);
        印記期間死掉就照舊屍爆 40 點 */
     pPluto(G, c) {
-      G.shoot({ ang: c.aim, dmg: 20, elem: 'dark', color: 0x9050d0, speed: 26, life: 0.5, size: 0.7, glyph: '♇', card: 'pPluto',
+      const pb = G.shoot({ ang: c.aim, dmg: 20, elem: 'dark', color: 0x9050d0, speed: 26, life: 0.5, size: 0.7, glyph: '♇', card: 'pPluto',
         onHit: e => {
           e._pluto = G.time;
           if (e.hp <= 0) return;
@@ -777,6 +780,9 @@ Object.assign(ArcFx, {
             ArcVfx.sheetFx('death_brand', e.x, 0.06, e.z, { size: (e.r || 0.5) * 2 + 1, flat: true, add: true, loop: true, life: 1.5,
               track: () => (mz.life > 0 && G.enemies.indexOf(e) >= 0 ? { x: e.x, z: e.z } : null) }); } } catch (_) {}
         } });
+      /* 3.35.40:死光本體跟著一道 00GameDevs 的暗影迴旋刃看板圖,照飛行方向轉(只改長相) */
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && pb) ArcVfx.sheetFx('gd_shadow_glaive', pb.x, 0.9, pb.z, { size: 2.2, loop: true, life: 0.5, rot: Math.atan2(-Math.cos(pb.ang) * 0.85, Math.sin(pb.ang)),
+        track: () => (G.bullets.indexOf(pb) >= 0 ? { x: pb.x, z: pb.z, rot: Math.atan2(-Math.cos(pb.ang) * 0.85, Math.sin(pb.ang)) } : null) }); } catch (_) {}
     },
     /* 日月同輝(迴旋):太陽輪貫穿出去 65 點,轉回來變成月輪再打一次 30 點 */
     acSunMoon(G, c) {
