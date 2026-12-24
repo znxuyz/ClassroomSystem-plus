@@ -453,9 +453,10 @@ Object.assign(ArcFx, {
     G.buff('xun', 3, { icon: '☴', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.7) });
     /* 3.19.2:小旋風不再黏在身上,改成繞著你 1.8 格外轉;掃到的怪記一陰並推開 */
     let ang = G.rand() * Math.PI * 2;
-    G.zone({ x: G.p.x + Math.sin(ang) * 1.8, z: G.p.z + Math.cos(ang) * 1.8, r: 1.2, life: 3, tick: 0.25, color: ARC_ELEM_COLOR.wind, spin: 4, xunSwirl: true, hint: ['o', 1.8, 1.4],
+    const xz = G.zone({ x: G.p.x + Math.sin(ang) * 1.8, z: G.p.z + Math.cos(ang) * 1.8, r: 1.2, life: 3, tick: 0.25, color: ARC_ELEM_COLOR.wind, spin: 4, xunSwirl: true, hint: ['o', 1.8, 1.4],
       anim: (z, dt) => { ang += 3.2 * dt; z.x = G.p.x + Math.sin(ang) * 1.8; z.z = G.p.z + Math.cos(ang) * 1.8; z.mesh.position.set(z.x, 0.05, z.z); },
       onEnemy: e => { ArcCombat.touchYao(G, e, cx); if (e.hp > 0 && G.enemies.includes(e)) G.knockStun(e, 1.2); } });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_wind_vortex', xz.x, 0.6, xz.z, { size: 2.6, life: 3, color: 0xd8fff0, track: () => (xz && xz.life > 0 ? { x: xz.x, z: xz.z } : null) }); } catch (_) {}   // 3.35.31:用 00GameDevs 錄成的看板圖(只改長相)
   },
   /* 艮:重力石;12/18:被壓住的怪記一陽 */
   iGen(G, c) {
@@ -782,7 +783,8 @@ Object.assign(ArcFx, {
     const seen = new Set();
     for (let j = 0; j < 4 && t; j++) {
       const a = from, b = t;
-      G.later.push({ t: j * 0.12, fn: () => { G.bolt(a.x, a.z, b.x, b.z, 0xc8d0ff); G.damage(b, 16, { elem: 'dark', src: 'card', card: 'pMoon' }); } });
+      G.later.push({ t: j * 0.12, fn: () => { G.bolt(a.x, a.z, b.x, b.z, 0xc8d0ff); G.damage(b, 16, { elem: 'dark', src: 'card', card: 'pMoon' });
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_ice_shatter', b.x, 0.7, b.z, { size: 2.4, life: 0.8, color: 0xd8dcff }); } catch (_) {} } });
       seen.add(t);
       from = { x: t.x, z: t.z };
       t = G.nearest(from.x, from.z, 5, e => !seen.has(e));

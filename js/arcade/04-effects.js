@@ -62,6 +62,7 @@ const ArcFx = {
   },
   ward(G) {
     G.zone({ x: G.p.x, z: G.p.z, r: 2.8, life: 5, tick: 9, ward: true, color: 0xffd060, spin: 0.6 });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.6, G.p.z, { size: 6, add: true, life: 5, color: 0xffe8a0 }); } catch (_) {}   // 3.35.31:用 00GameDevs 錄成的看板圖(只改長相)
   },
 
   /* ═══ 環境挑戰 ═══ */
@@ -170,11 +171,12 @@ const ArcFx = {
     G.shoot({ ang: c.aim, dmg: 8, elem: 'wind', color: ARC_ELEM_COLOR.wind, speed: 14, life: 0.55, r: 1.0, size: 1.8,
       pierce: 99, card: 'ansuz', glyph: 'ᚨ', onHit: e => G.knock(e, c.aim, 2) });
   },
-  haste(G) { G.buff('raidho', 3, { speed: 0.3, icon: 'ᚱ' }); },
+  haste(G) { G.buff('raidho', 3, { speed: 0.3, icon: 'ᚱ' }); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_wind_vortex', G.p.x, 0.6, G.p.z, { size: 2.8, life: 1.1, color: 0xd8fff0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {} },   // 3.35.31:用 00GameDevs 錄成的看板圖(只改長相)
   hook(G, c) {
     const t = G.inCone(c.aim, 9, 0.6);
     if (!t) return;
     G.bolt(G.p.x, G.p.z, t.x, t.z, ARC_ELEM_COLOR.wind);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetLink) ArcVfx.sheetLink('tether_chain', G.p.x, G.p.z, t.x, t.z, { y: 0.6, life: 0.45 }); } catch (_) {}   // 3.35.31:勾索用特效庫的鎖鏈(只改長相)
     G.damage(t, 5, { elem: 'phys', src: 'card', card: 'gebo' });
     const a = Math.atan2(G.p.x - t.x, G.p.z - t.z);
     const d = Math.min(3, Math.max(0, Math.hypot(G.p.x - t.x, G.p.z - t.z) - t.r - G.p.r - 0.2));
@@ -199,6 +201,7 @@ const ArcFx = {
     G.p.hp = Math.max(1, G.p.hp - Math.ceil(G.p.hp * 0.05));
     G.puff(G.p.x, G.p.z, 0xc04040, 1.2);
     G.aoe(G.p.x, G.p.z, 2.5, 18, { elem: 'dark', card: 'eihwaz', color: ARC_ELEM_COLOR.dark });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_dark_pillar_burst', G.p.x, 1, G.p.z, { size: 4.6, life: 1.3 }); } catch (_) {}   // 3.35.31:用 00GameDevs 錄成的看板圖(只改長相)
     G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 10);
     ArcUI.refresh();
   },
