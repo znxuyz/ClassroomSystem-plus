@@ -341,7 +341,9 @@ Object.assign(ArcFx, {
   fireball(G, c) {
     const wick = G.ownedRelic('kenazWick');
     ArcCast.split(G, { ang: c.aim, dmg: 15, elem: 'fire', color: ARC_ELEM_COLOR.fire, size: 1.05, glyph: 'ᚲ', card: 'kenaz',
-      onHit: e => { if (wick) e._wick = G.time; } }, 3,
+      onHit: e => { if (wick) e._wick = G.time;
+        /* 3.35.21:主火球打中時炸開 00GameDevs 的翻焰爆破(看板圖,只改長相) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_rolling_fireburst', e.x, 0.8, e.z, { size: 3, life: 1.1 }); } catch (_) {} } }, 3,
       { dmg: 6, elem: 'fire', color: ARC_ELEM_COLOR.fire, card: 'kenaz', speed: 10, life: 0.5, size: 0.5, spread: 1.3,
         onHit: e => { if (wick) e._wick = G.time; } });
   },

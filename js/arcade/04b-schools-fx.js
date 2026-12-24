@@ -669,6 +669,12 @@ Object.assign(ArcFx, {
       if (e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < r + e.r) G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.5);
     });
     if (sign === 'sagittarius') G.shoot({ ang: c.aim, dmg: 10, elem: 'fire', color: ARC_ELEM_COLOR.fire, homing: true, size: 0.7, card: 'sagittarius' });
+    /* 3.35.21:射手的火雨用 00GameDevs 的星穹箭雨、獅子的火環用捲焰風旋、牡羊用白熱炎爆(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) {
+      if (sign === 'sagittarius') ArcVfx.sheetFx('gd_celestial_arrow_rain', pt.x, 0.8, pt.z, { size: 4.6 * Math.sqrt(k), life: 2.4, color: 0xffc8a0 });
+      else if (sign === 'leo') ArcVfx.sheetFx('gd_fire_vortex', pt.x, 1, pt.z, { size: 4.8 * Math.sqrt(k), life: 1.6, track: () => ({ x: G.p.x, z: G.p.z }) });
+      else if (sign === 'aries') ArcVfx.sheetFx('gd_fire_explosion', pt.x, 0.8, pt.z, { size: 3.4 * Math.sqrt(k), life: 1.2 });
+    } } catch (_) {}
     G.zone({ x: pt.x, z: pt.z, r, life: big ? 7 : 3, tick: 1, color: ARC_ELEM_COLOR.fire, field: true,
       onEnemy: e => G.damage(e, 8, { elem: 'fire', src: 'card', card: c.def.id || 'aFire' }),
       onTick: z => G.puff(z.x + (G.rand() - 0.5) * z.r, z.z + (G.rand() - 0.5) * z.r, ARC_ELEM_COLOR.fire, 0.8) });
