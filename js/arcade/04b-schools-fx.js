@@ -64,6 +64,9 @@ function arcSpinBeam(G, a0, dir, len, w, dur, dmg, o) {
   const m = G.lineMark(G.p.x, G.p.z, a0, len, w, o.color, dur);
   const hit = new Set();
   let t = 0;
+  /* o.sheet 給了就沿著光束平貼一張特效庫的光束圖,跟著轉(只改長相) */
+  if (o.sheet) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(o.sheet, G.p.x, 0.5, G.p.z, { size: len / 4, flat: true, add: true, loop: true, life: dur, color: o.sheetColor,
+    track: () => { const a = arcSpinAng(a0, dir, t, dur); return { x: G.p.x + Math.sin(a) * len / 2, z: G.p.z + Math.cos(a) * len / 2, rot: a - Math.PI / 2 }; } }); } catch (_) {}
   G.zone({ x: G.p.x, z: G.p.z, r: 0.01, life: dur, tick: 99, color: o.color, mech: true, follow: true,
     anim: (z, dt) => {
       t += dt;

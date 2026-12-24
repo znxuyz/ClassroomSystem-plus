@@ -701,8 +701,8 @@ Object.assign(ArcFx, {
   },
   acElectrum(G, c) {
     /* 金光順時針、銀光逆時針,跟著人繞身旁轉一圈;掃到的怪各吃一次 */
-    arcSpinBeam(G, c.aim, -1, 10, 1.1, 4, 42, { color: 0xffd860, elem: 'holy', card: 'alElectrum' });
-    arcSpinBeam(G, c.aim, 1, 10, 1.1, 4, 42, { color: 0xd8e8ff, elem: 'ice', card: 'alElectrum' });
+    arcSpinBeam(G, c.aim, -1, 10, 1.1, 4, 42, { color: 0xffd860, elem: 'holy', card: 'alElectrum', sheet: 'laser_beam', sheetColor: 0xffe08a });
+    arcSpinBeam(G, c.aim, 1, 10, 1.1, 4, 42, { color: 0xd8e8ff, elem: 'ice', card: 'alElectrum', sheet: 'laser_beam', sheetColor: 0xe0ecff });
   },
   acMidas(G, c) {
     G.shoot({ ang: c.aim, dmg: 45, elem: 'holy', color: 0xffd040, speed: 16, pierce: 99, life: 1, size: 1.4, glyph: '金', card: 'alMidas',
