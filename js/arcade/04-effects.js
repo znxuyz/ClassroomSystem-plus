@@ -38,6 +38,8 @@ function arcSpikeLine(G, x, z, a, n, dmg, o) {
       const px = x + Math.sin(a) * (1 + i * 0.8), pz = z + Math.cos(a) * (1 + i * 0.8);
       if (G.blocked(px, pz, 0.1)) return;
       G.spikeFx(px, pz, o.color);
+      /* 3.35.34:o.sheet 給了就每隔 o.every 根(預設 2)冒一張看板圖(只改長相) */
+      if (o.sheet && i % (o.every || 2) === 0) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(o.sheet, px, o.sheetY || 0.8, pz, { size: o.sheetSize || 2.2, life: o.sheetLife || 1, color: o.sheetColor }); } catch (_) {}
       G.enemies.slice().forEach(e => {
         if (e.spawn > 0 || hit.has(e) || Math.hypot(e.x - px, e.z - pz) > 0.75 + e.r) return;
         hit.add(e);
@@ -259,7 +261,7 @@ const ArcFx = {
     G.puff(pt.x, pt.z, ARC_ELEM_COLOR.ice, 4);
   },
   frostSpike(G, c) {
-    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 8, 15, { color: ARC_ELEM_COLOR.ice, elem: 'ice', card: 'frostSpike',
+    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 8, 15, { color: ARC_ELEM_COLOR.ice, elem: 'ice', card: 'frostSpike', sheet: 'gd_ice_pillar_skill', sheetSize: 2.4, sheetY: 1,   // 3.35.34:00GameDevs 冰柱
       onHit: e => G.status(e, 'slow', 3, 0.5) });
   },
   blizzard(G, c) {

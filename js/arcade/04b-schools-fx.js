@@ -440,6 +440,7 @@ Object.assign(ArcFx, {
       pierce: 99, glyph: '☵', card: 'kan', onHit: e => {
         const yin = e.hex && G.time < e.hex.until ? e.hex.yin : 0;
         if (yin && e.hp > 0) G.damage(e, 4 * yin, { elem: 'water', src: 'card', card: 'kan' });
+        if ((c._kf = (c._kf || 0) + 1) <= 3) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_tidal_surge', e.x, 0.5, e.z, { size: 2.8, life: 0.8 }); } catch (_) {}   // 3.35.34:用 00GameDevs 錄成的看板圖(只改長相)
         if (e.hp > 0) G.knock(e, c.aim, 3);
       } });
   },
@@ -773,7 +774,8 @@ Object.assign(ArcFx, {
   /* 太陽(12/15):熱度越高越大越痛(熱度 100 時 ×1.6);熱度 70 以上放出,5 秒內追加攻擊變成會炸開的火球 */
   pSun(G, c) {
     const h = ArcCombat.heat;
-    G.shoot({ ang: c.aim, dmg: Math.round(26 * (1 + h / 100 * 0.6)), elem: 'fire', color: 0xffb040, size: 1.4 * (1 + h / 200), speed: 9, homing: true, life: 2.2, glyph: '☉', card: 'pSun' });
+    G.shoot({ ang: c.aim, dmg: Math.round(26 * (1 + h / 100 * 0.6)), elem: 'fire', color: 0xffb040, size: 1.4 * (1 + h / 200), speed: 9, homing: true, life: 2.2, glyph: '☉', card: 'pSun',
+      onHit: e => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fire_explosion', e.x, 0.8, e.z, { size: 3.2 * (1 + h / 200), life: 1.1 }); } catch (_) {} } });   // 3.35.34:用 00GameDevs 錄成的看板圖(只改長相)
     if (h >= 70) { ArcCombat.sunFire = G.time + 5; G.buff('sunFire', 5, { icon: '☉' }); }
   },
   pMoon(G, c) {

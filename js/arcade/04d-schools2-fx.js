@@ -85,7 +85,7 @@ Object.assign(ArcFx, {
   /* 建木(12/15):照相生順序打出時木刺多 2 根 */
   gzJia(G, c) {
     const flow = gzFlow(G, c);
-    arcSpikeLine(G, G.p.x, G.p.z, c.aim, flow ? 9 : 7, 18, { color: GZ_C.wood, elem: 'phys', card: 'jia' });
+    arcSpikeLine(G, G.p.x, G.p.z, c.aim, flow ? 9 : 7, 18, { color: GZ_C.wood, elem: 'phys', card: 'jia', sheet: 'gd_thorn_crown', sheetSize: 2.4, sheetY: 0.6, sheetColor: 0xc8ffb0 });   // 3.35.34:00GameDevs 荊棘(只改長相)
   },
   gzYi(G, c) {
     gzFlow(G, c);
