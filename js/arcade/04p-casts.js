@@ -787,6 +787,7 @@ Object.assign(ArcFx, {
     acNova(G, c) {
       const pt = arcAhead(G, c.aim, 3.5);
       G._novaPt = pt;
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_dark_gravity_sphere', pt.x, 0.6, pt.z, { size: 4.6, life: ArcCast.T.aNova[1] + 0.1 }); } catch (_) {}   // 3.35.38:用 00GameDevs 錄成的看板圖(只改長相)
       G.zone({ x: pt.x, z: pt.z, r: 1.6, life: ArcCast.T.aNova[1], tick: 0.05, color: 0x6040a0, spin: 9,
         onTick: () => arcPull(G, pt.x, pt.z, 6, 0.35),
         end: () => {
@@ -921,7 +922,7 @@ Object.assign(ArcFx, {
   /* 乙庚合・萬劍歸宗(反彈):8 把飛劍射向四面八方,撞到牆會彈回來 2 次,各 16 點穿透 */
   gcHeMetal(G, c) {
     gzFlow(G, c);
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_burst', G.p.x, 0.8, G.p.z, { size: 4, life: 1, color: 0xe8f0ff, add: true }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_sword_wave', G.p.x, 0.9, G.p.z, { size: 4.6, life: 1.2 }); } catch (_) {}   // 3.35.38(原 3.35.33 爆光換成扇形劍氣):用 00GameDevs 錄成的看板圖(只改長相)
     for (let i = 0; i < 8; i++) {
       ArcCast.rebound(G, { ang: c.aim + i * Math.PI / 4, dmg: 16, elem: 'phys', color: GZ_C.metal, speed: 16, pierce: 99, life: 1.6,
         size: 0.8, glyph: '劍', card: 'gzHeMetal' }, 2);

@@ -168,6 +168,7 @@ Object.assign(ArcFx, {
   },
   tDeath(G, c) {
     G.arcFx(G.p.x, G.p.z, c.aim, 3.2, 0xb0a0ff, 2.4);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_blade_flying_slash', G.p.x + Math.sin(c.aim) * 1.8, 0.9, G.p.z + Math.cos(c.aim) * 1.8, { size: 4.2, life: 1, color: 0xd0c8ff }); } catch (_) {}   // 3.35.38:用 00GameDevs 錄成的看板圖(只改長相)
     arcInFan(G, G.p.x, G.p.z, c.aim, 3.2, 2.4).forEach(e => {
       if (!e.boss && e.hp < e.maxHp * 0.15) { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_darkchain_detonation', e.x, 0.8, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.9 }); } catch (_) {} G.damage(e, e.hp + 99, { elem: 'true', src: 'card', card: 'death', noCrit: true }); return; }   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
       G.damage(e, 40, { elem: 'dark', src: 'card', card: 'death' });
@@ -592,6 +593,7 @@ Object.assign(ArcFx, {
   icFeng(G, c) {
     const sx = G.p.x, sz = G.p.z, a = c.aim;
     G.dash(a, 4.5, 22, { dmg: 24, elem: 'thunder', card: 'iFeng', trail: (x, z) => G.puff(x, z, ARC_ELEM_COLOR.fire, 0.8) });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_lightning_fire_tornado', sx + Math.sin(a) * 4.5, 1.2, sz + Math.cos(a) * 4.5, { size: 3.8, life: 1.6, from: 0.1 }); } catch (_) {}   // 3.35.38:用 00GameDevs 錄成的看板圖(只改長相)
     const m = G.lineMark(sx, sz, a, 4.5, 1.2, ARC_ELEM_COLOR.fire, 2.2);
     /* 3.35.25:突進留下的火路用 00GameDevs 的竄焰,沿路三團(看板圖,只改長相) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) [1, 2.4, 3.8].forEach((d, i) => ArcVfx.sheetFx('gd_flame_surge', sx + Math.sin(a) * d, 0.8, sz + Math.cos(a) * d, { size: 2.6, life: 1.4, from: i * 0.08 })); } catch (_) {}

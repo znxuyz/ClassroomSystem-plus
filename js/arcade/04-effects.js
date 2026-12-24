@@ -153,6 +153,7 @@ const ArcFx = {
   slash(G, c) {
     const R = 2.8, W = 1.7;
     G.arcFx(G.p.x, G.p.z, c.aim, R, 0xffc060, W);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thousand_slashes', G.p.x + Math.sin(c.aim) * 1.6, 0.9, G.p.z + Math.cos(c.aim) * 1.6, { size: 3.6, life: 1 }); } catch (_) {}   // 3.35.38:用 00GameDevs 錄成的看板圖(只改長相)
     G.enemies.slice().forEach(e => {
       if (e.spawn > 0) return;
       const dx = e.x - G.p.x, dz = e.z - G.p.z, d = Math.hypot(dx, dz);
