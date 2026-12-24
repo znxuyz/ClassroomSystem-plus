@@ -97,8 +97,11 @@ Object.assign(ArcFx, {
   },
   gzBing(G, c) {
     gzFlow(G, c);
-    G.shoot({ ang: c.aim, dmg: 24, elem: 'fire', color: 0xffb040, size: 1.2, speed: 10, homing: true, life: 2, glyph: '丙', card: 'bing',
+    const b = G.shoot({ ang: c.aim, dmg: 24, elem: 'fire', color: 0xffb040, size: 1.2, speed: 10, homing: true, life: 2, glyph: '丙', card: 'bing',
       onHit: e => G.aoe(e.x, e.z, 1.4, 10, { elem: 'fire', card: 'bing', color: ARC_ELEM_COLOR.fire }) });
+    /* 3.35.14:火球化成特效庫為這招畫的三足金烏,轉彎追怪時跟著轉頭(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('sun_crow_flame', b.x, 0.4, b.z, { size: 1.8, flat: true, add: true, loop: true, life: 2,
+      track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x - Math.sin(b.ang) * 0.22, z: b.z - Math.cos(b.ang) * 0.22, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
   },
   gzDing(G, c) {
     gzFlow(G, c);

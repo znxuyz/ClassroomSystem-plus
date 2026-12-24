@@ -103,7 +103,9 @@
     /* 3.35.12 第 48 批(俯視平貼):息壤、天柱砸落、水銀飛濺 */
     living_soil: [6, 7, 40, 1], pillar_crater: [6, 5, 26, 1], quicksilver_splash: [6, 4, 24, 1],
     /* 3.35.13 第 49 批(干支金系,俯視平貼):干將劍弧、干將突刺、莫邪飛劍 */
-    sword_arc_slash: [6, 3, 14, 1], sword_thrust: [5, 4, 16, 4], spinning_sword: [10, 2, 16, 1]
+    sword_arc_slash: [6, 3, 14, 1], sword_thrust: [5, 4, 16, 4], spinning_sword: [10, 2, 16, 1],
+    /* 3.35.14 第 50 批(俯視平貼):星星墜落、三足金烏、金星緞帶 */
+    falling_star: [6, 5, 30, 1], sun_crow_flame: [8, 3, 24, 1.25], venus_ribbon: [6, 4, 20, 3]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};

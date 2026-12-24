@@ -208,6 +208,10 @@ Object.assign(ArcFx, {
     const pt = arcTargetPoint(G, c.aim, 4);
     const m = G.ringMark(pt.x, pt.z, 1.6, 0x7fd8ff, 0.45);
     const big = G._cx && G._cx.seg && G._cx.seg.n >= 5;
+    /* 3.35.14:特效庫為這招畫的星星墜落,0.45 秒砸中跟傷害同時;大流星那顆晚 0.35 秒、大一號(只改長相) */
+    const star = (sz) => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('falling_star', pt.x, 0.1, pt.z, { size: sz, flat: true, add: true, life: 1 }); } catch (_) {} };
+    star(3.5);
+    if (big) G.later.push({ t: 0.35, fn: () => star(5) });
     G.later.push({ t: 0.45, fn: () => {
       G.removeMesh(m);
       G.aoe(pt.x, pt.z, 1.6, 28, { elem: 'holy', card: 'star', color: 0x7fd8ff });
@@ -741,8 +745,11 @@ Object.assign(ArcFx, {
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('quicksilver_splash', from.x, 0.1, from.z, { size: 4, flat: true, add: true, life: 0.8 }); } catch (_) {}
   },
   pVenus(G, c) {
-    G.shoot({ ang: c.aim, dmg: 10, elem: 'holy', color: 0xff9ac8, speed: 22, pierce: 99, life: 0.5, size: 0.7, glyph: '♀', card: 'pVenus',
+    const b = G.shoot({ ang: c.aim, dmg: 10, elem: 'holy', color: 0xff9ac8, speed: 22, pierce: 99, life: 0.5, size: 0.7, glyph: '♀', card: 'pVenus',
       onHit: e => G.status(e, 'weaken', 4, 0.2) });
+    /* 3.35.14:光彈後面拖一條特效庫為這招畫的金星緞帶(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('venus_ribbon', b.x, 0.35, b.z, { size: 0.9, flat: true, add: true, loop: true, life: 0.5,
+      track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x - Math.sin(b.ang) * 0.54, z: b.z - Math.cos(b.ang) * 0.54, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
   },
   /* 火星(12/15):熱度每 20 點多 1 枚 */
   pMars(G, c) {
