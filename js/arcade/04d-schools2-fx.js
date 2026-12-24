@@ -250,7 +250,8 @@ Object.assign(ArcFx, {
   gzDragon(G, c) {
     gzFlow(G, c);
     const twin = (G._gzChain || 0) >= 10;
-    const o = { dmg: 24, elem: 'thunder', color: 0x7fe0ff, speed: 11, pierce: 99, size: 1.7, r: 0.7, life: 1.8, glyph: '龍', card: 'dragon' };
+    const o = { dmg: 24, elem: 'thunder', color: 0x7fe0ff, speed: 11, pierce: 99, size: 1.7, r: 0.7, life: 1.8, glyph: '龍', card: 'dragon',
+      onHit: e => { if ((c._df = (c._df || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thunder_strike', e.x, 1.4, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.8 }); } catch (_) {} } };   // 3.35.36:命中特效用 00GameDevs 錄成的看板圖(只改長相)
     if (!twin) { gzBeast(G, c.aim, o); return; }
     ArcUI.dmgNum(G.p.x, G.p.z, '雙龍', false, 'thunder', 'info');
     gzBeast(G, c.aim - 0.12, o);
@@ -575,7 +576,7 @@ Object.assign(ArcFx, {
   },
   alGold(G, c) {
     G.shoot({ ang: c.aim, dmg: 30, elem: 'holy', color: 0xffd860, speed: 20, pierce: 99, life: 0.7, size: 1, glyph: '☉', card: 'gold',
-      onHit: e => alGoldOnKill(G, e, 2) });
+      onHit: e => { alGoldOnKill(G, e, 2); if ((c._gf = (c._gf || 0) + 1) <= 3) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.4, life: 0.9, color: 0xffe8a0 }); } catch (_) {} } });   // 3.35.36:命中特效用 00GameDevs 錄成的看板圖(只改長相)
   },
 
   /* ═════════ 黑化 ═════════ */
@@ -591,7 +592,8 @@ Object.assign(ArcFx, {
   },
   alPutrefy(G, c) {
     /* 中毒層數由 03b-combat.js 的 ARC_ALC_STACK.putrefy 疊(3 層) */
-    G.shoot({ ang: c.aim, dmg: 8, elem: 'poison', color: 0x7a5aa8, speed: 11, homing: true, size: 1, glyph: '腐', card: 'putrefy' });
+    G.shoot({ ang: c.aim, dmg: 8, elem: 'poison', color: 0x7a5aa8, speed: 11, homing: true, size: 1, glyph: '腐', card: 'putrefy',
+      onHit: e => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', e.x, 0.7, e.z, { size: 2.6, life: 1, color: 0xb090e0 }); } catch (_) {} } });   // 3.35.36:命中特效用 00GameDevs 錄成的看板圖(只改長相)
   },
 
   /* ═════════ 白化 ═════════ */
@@ -679,7 +681,8 @@ Object.assign(ArcFx, {
   acSteel(G, c) {
     for (let i = 0; i < 12; i++) {
       G.later.push({ t: i * 0.04, fn: () => G.shoot({ ang: c.aim + (G.rand() - 0.5) * 0.7, dmg: 9, elem: 'phys', color: 0xc8d0e0,
-        speed: 19, size: 0.45, life: 0.7, card: 'alSteel' }) });
+        speed: 19, size: 0.45, life: 0.7, card: 'alSteel',
+        onHit: e => { if ((c._sf = (c._sf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_burst', e.x, 0.7, e.z, { size: 1.8, life: 0.6, color: 0xe8f0ff, add: true }); } catch (_) {} } }) });   // 3.35.36:命中特效用 00GameDevs 錄成的看板圖(只改長相)
     }
   },
   acBronze(G) {

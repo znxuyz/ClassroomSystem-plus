@@ -928,7 +928,7 @@ Object.assign(ArcFx, {
     for (let i = 0; i < 8; i++) {
       G.later.push({ t: i * 0.06, fn: () => G.shoot({ ang: c.aim + (i - 3.5) * 0.12, dmg: 9, elem: 'fire', color: i % 2 ? 0xff6040 : 0xff9ac8,
         speed: 15, size: 0.55, glyph: '♥', card: 'aVenusMars', homing: true, turn: 4,
-        onHit: e => G.status(e, 'weaken', 4, 0.2) }) });
+        onHit: e => { G.status(e, 'weaken', 4, 0.2); if ((c._vf = (c._vf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.2, life: 0.9, color: 0xffb0d0 }); } catch (_) {} } }) });   // 3.35.36:命中特效用 00GameDevs 錄成的看板圖(只改長相)
     }
   },
   acGreatConj(G) {
