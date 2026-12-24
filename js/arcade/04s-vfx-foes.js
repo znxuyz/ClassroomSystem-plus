@@ -114,7 +114,8 @@
     gd_meteor_strike: [7, 7, 48, 1], gd_hellfire_pillar: [7, 7, 48, 1], gd_wind_vortex: [7, 7, 48, 1], gd_energy_vortex: [7, 7, 48, 1],
     gd_dust_devil: [7, 7, 48, 1], gd_starblade_explosion: [7, 7, 43, 1], gd_shockwave: [7, 7, 48, 1],
     gd_celestial_arrow_rain: [7, 7, 48, 1], gd_fire_vortex: [7, 7, 48, 1], gd_rolling_fireburst: [7, 7, 43, 1],
-    gd_quicksand_seal: [7, 7, 48, 1], gd_tidal_surge: [7, 7, 48, 1], gd_venom_pool: [7, 7, 48, 1]
+    gd_quicksand_seal: [7, 7, 48, 1], gd_tidal_surge: [7, 7, 48, 1], gd_venom_pool: [7, 7, 48, 1],
+    gd_golden_chain_rain: [7, 7, 48, 1], gd_ice_shatter: [7, 7, 48, 1], gd_energy_burst: [7, 7, 48, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};

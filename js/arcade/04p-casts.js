@@ -511,9 +511,13 @@ Object.assign(ArcFx, {
     G._scepterEl = el;
     G.aoe(pt.x, pt.z, 2.2, 15, { elem: 'phys', card: 'tScepter', color: 0xf2c85a });
     G.shake = 0.15;
+    /* 3.35.23:權杖震地用 00GameDevs 的揚塵震波,第二段元素波依元素換成炎爆、霜爆或雷爆(看板圖,只改長相) */
+    const gdFx = (id, sz, o) => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(id, pt.x, 0.6, pt.z, Object.assign({ size: sz, life: 1.2 }, o)); } catch (_) {} };
+    gdFx('gd_shockwave', 4.4);
     G.later.push({ t: ArcCast.T.tScepter[1], fn: () => {
       G.aoe(pt.x, pt.z, 3.4, 30, { elem: el, card: 'tScepter', color: ARC_ELEM_COLOR[el],
         onHit: e => G.knock(e, Math.atan2(e.x - pt.x, e.z - pt.z), 3) });
+      gdFx(el === 'fire' ? 'gd_fire_explosion' : el === 'ice' ? 'gd_ice_shatter' : 'gd_energy_burst', 6, el === 'thunder' ? { add: true } : {});
       G.shake = 0.25;
     } });
   },

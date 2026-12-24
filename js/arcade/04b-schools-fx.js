@@ -260,6 +260,8 @@ Object.assign(ArcFx, {
   },
   tcGarden(G) {
     G.aoe(G.p.x, G.p.z, 3.6, 5, { elem: 'holy', card: 'tGarden', color: 0xb0f080, onHit: e => G.status(e, 'stun', 2) });
+    /* 3.35.23:定身用 00GameDevs 的金鏈驟雨,鎖鏈落在你身邊(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_golden_chain_rain', G.p.x, 1.2, G.p.z, { size: 5.4, life: 2.2 }); } catch (_) {}
     for (let i = 0; i < 3; i++) {
       const a = i / 3 * Math.PI * 2 + G.rand();
       G.dropHeart(G.p.x + Math.sin(a) * 1.4, G.p.z + Math.cos(a) * 1.4);
@@ -319,6 +321,8 @@ Object.assign(ArcFx, {
   tcStarJudge(G, c) {
     const pt = arcTargetPoint(G, c.aim, 4);
     const m = G.ringMark(pt.x, pt.z, 2.8, 0x7fd8ff, 0.5);
+    /* 3.35.23:巨型流星用 00GameDevs 的流星墜擊,染成星光藍白,砸下來的那一下對上 0.5 秒的傷害(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_meteor_strike', pt.x, 0.5, pt.z, { size: 7.4, life: 2.2, from: 0.3, color: 0xc8ecff }); } catch (_) {}
     G.later.push({ t: 0.5, fn: () => {
       G.removeMesh(m);
       G.aoe(pt.x, pt.z, 2.8, 85, { elem: 'holy', card: 'tStarJudge', color: 0x7fd8ff });
