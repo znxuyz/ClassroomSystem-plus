@@ -234,6 +234,7 @@ const ArcFx = {
   goldRain(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3);
     let gold = 0;
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('coin_rain', pt.x, 2, pt.z, { size: 4.6, loop: true, life: 3 }); } catch (_) {}   // 3.36.8:用特效庫的序列圖(只改長相)
     G.zone({ x: pt.x, z: pt.z, r: 2.6, life: 3, tick: 0.2, color: ARC_ELEM_COLOR.gold,
       onTick: z => {
         const x = z.x + (G.rand() - 0.5) * 4, zz = z.z + (G.rand() - 0.5) * 4;
@@ -372,6 +373,7 @@ const ArcFx = {
     G.addShield(15);
     G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 20);
     G.aoe(G.p.x, G.p.z, 3, 30, { elem: 'holy', card: 'dawnCycle', color: ARC_ELEM_COLOR.holy });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_revival_bloom', G.p.x, 0.8, G.p.z, { size: 5, life: 1.6, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.8:用特效庫的序列圖(只改長相)
     ArcUI.refresh();
   },
   nirvana(G) {

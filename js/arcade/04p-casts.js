@@ -453,7 +453,8 @@ Object.assign(ArcFx, {
   tMagician(G, c) {
     ARC_TRI_ELEM.forEach((el, i) => G.later.push({ t: ArcCast.T.magician[i], fn: () => {
       G.shoot({ ang: c.aim + (i - 1) * 0.08, dmg: 8, elem: el, color: ARC_ELEM_COLOR[el], size: 0.8, glyph: 'I', card: 'magician', cast: 'combo', stage: i,
-        onHit: e => { if (el === 'ice') G.status(e, 'slow', 1.5, 0.3); G.puff(e.x, e.z, ARC_ELEM_COLOR[el], 1); } });
+        onHit: e => { if (el === 'ice') G.status(e, 'slow', 1.5, 0.3); G.puff(e.x, e.z, ARC_ELEM_COLOR[el], 1);
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(el === 'fire' ? 'gd_fire_explosion' : el === 'ice' ? 'gd_ice_shatter' : 'gd_energy_burst', e.x, 0.8, e.z, { size: 2.4, life: 0.8 }); } catch (_) {} } });   // 3.36.8:用特效庫的序列圖(只改長相)
     } }));
     /* 12/15:三顆各自擲段數(03b-combat.js 的 segBy),三顆都 2 段以上再補一顆雷球 */
     const by = G._cx && G._cx.segBy;
@@ -489,7 +490,7 @@ Object.assign(ArcFx, {
   /* 戀人 VI:愛心打中後分成兩顆小愛心 */
   tLovers(G, c) {
     ArcCast.split(G, { ang: c.aim, dmg: 4, elem: 'holy', color: 0xff9ac8, size: 0.9, glyph: '♥', card: 'lovers',
-      onHit: e => { G.status(e, 'turn', 3); G.puff(e.x, e.z, 0xff9ac8, 1); } }, 2,
+      onHit: e => { G.status(e, 'turn', 3); G.puff(e.x, e.z, 0xff9ac8, 1); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('heart_pop', e.x, 1.2, e.z, { size: 2, life: 1 }); } catch (_) {} } }, 2,
       { dmg: 3, elem: 'holy', color: 0xff9ac8, size: 0.55, card: 'lovers', spread: 1.4, speed: 10, life: 0.7, homing: null,
         onHit: e => G.status(e, 'turn', 3) });
   },
