@@ -118,7 +118,8 @@
     gd_golden_chain_rain: [7, 7, 48, 1], gd_ice_shatter: [7, 7, 48, 1], gd_energy_burst: [7, 7, 48, 1], gd_sacred_relic_descent: [7, 7, 48, 1],
     gd_arcane_matrix: [7, 7, 48, 1], gd_flame_surge: [7, 7, 48, 1], gd_darkchain_detonation: [7, 7, 48, 1], gd_fireworks_bloom: [7, 7, 48, 1], gd_frost_field: [7, 7, 48, 1], gd_dark_pillar_burst: [7, 7, 48, 1], gd_ice_pillar_skill: [7, 7, 48, 1],
     gd_lightning_fire_tornado: [7, 7, 48, 1], gd_thousand_slashes: [7, 7, 48, 1], gd_energy_blade_flying_slash: [7, 7, 48, 1], gd_dark_gravity_sphere: [7, 7, 48, 1], gd_energy_sword_wave: [6, 6, 31, 1],
-    gd_smoke_column: [7, 7, 48, 1], gd_steam_jet: [7, 7, 48, 1], gd_azure_sweep: [5, 4, 17, 1], gd_rainbow_flame: [7, 7, 48, 1], gd_spiral_gale: [7, 7, 48, 1], gd_shadow_glaive: [7, 7, 48, 1], gd_rainbow_black_hole: [7, 7, 48, 1]
+    gd_smoke_column: [7, 7, 48, 1], gd_steam_jet: [7, 7, 48, 1], gd_azure_sweep: [5, 4, 17, 1], gd_rainbow_flame: [7, 7, 48, 1], gd_spiral_gale: [7, 7, 48, 1], gd_shadow_glaive: [7, 7, 48, 1], gd_rainbow_black_hole: [7, 7, 48, 1],
+    orbit_rocks: [6, 6, 36, 1.2], sun_runes_orbit: [6, 7, 40, 1], laser_beam: [5, 5, 24, 4]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};

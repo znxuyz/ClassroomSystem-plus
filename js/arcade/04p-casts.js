@@ -359,6 +359,7 @@ Object.assign(ArcFx, {
   },
   /* 太陽 ᛋ:三顆小太陽繞著身邊轉,怪一靠近就飛過去撞(待命追擊,3.10.6) */
   sunAura(G) {
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sun_runes_orbit', G.p.x, 0.6, G.p.z, { size: 3.6, loop: true, life: 3, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.4:用特效庫的序列圖(只改長相)
     for (let i = 0; i < 3; i++) {
       G.orbitAdd({ rad: 1.7, speed: 4, life: 3, color: 0xffb040, size: 0.9, group: 'sowilo', cast: 'orbitSun', path: 'seek', knock: 1.2,
         onTouch: e => G.damage(e, 6, { elem: 'fire', src: 'card', card: 'sowilo' }) });

@@ -244,6 +244,7 @@ Object.assign(ArcFx, {
   },
   tSun(G, c) {
     arcBeam(G, c.aim, 9, 1.1, 2.5, 0.5, 8, { color: 0xffb040, elem: 'fire', card: 'sun' });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', G.p.x + Math.sin(c.aim) * 4.5, 0.5, G.p.z + Math.cos(c.aim) * 4.5, { size: 9 / 4, flat: true, add: true, loop: true, life: 2.5, rot: c.aim - Math.PI / 2, color: 0xffc870, track: () => ({ x: G.p.x + Math.sin(c.aim) * 4.5, z: G.p.z + Math.cos(c.aim) * 4.5, rot: c.aim - Math.PI / 2 }) }); } catch (_) {}   // 3.36.4:用特效庫的序列圖(只改長相)
   },
   tJudgement(G) {
     const t = arcFattest(G);
@@ -832,6 +833,7 @@ Object.assign(ArcFx, {
     } });
   },
   pSaturn(G) {
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('orbit_rocks', G.p.x, 0.7, G.p.z, { size: 3.6, loop: true, life: 4, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.4:用特效庫的序列圖(只改長相)
     for (let k = 0; k < 4; k++) {
       const o = G.orbitAdd({ rad: 1.7, speed: 2.4, phase: k / 4 * Math.PI * 2, life: 4, color: 0xd8c090, size: 0.7, group: 'saturn', path: 'in', knock: 1.2 });
       o.onTouch = e => G.damage(e, 14, { elem: 'phys', src: 'card', card: 'pSaturn' });
@@ -935,6 +937,7 @@ Object.assign(ArcFx, {
   },
   acGreatConj(G) {
     G.addShield(30);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('orbit_rocks', G.p.x, 0.8, G.p.z, { size: 4.6, loop: true, life: 5, color: 0xffe2a0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.4:用特效庫的序列圖(只改長相)
     if (G.pHolder) G.pHolder.scale.setScalar(1.6);
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.8, G.p.z, { size: 5.4, add: true, life: 5, color: 0xffe0a0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
     G.buff('greatConj', 5, { mod: { Armor: 3 }, icon: '♃︎', end: () => {
