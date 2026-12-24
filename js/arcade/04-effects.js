@@ -197,7 +197,7 @@ const ArcFx = {
         if ((c._cf = (c._cf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.2, life: 0.9, color: 0xffb0d8 }); } catch (_) {} }
     });   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
   },
-  decoy(G) { G.decoy(30, 3); },
+  decoy(G) { G.decoy(30, 3); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', G.p.x, 0.6, G.p.z, { size: 3, life: 1, color: 0xd8d0f0 }); } catch (_) {} },   // 3.36.7:用 00GameDevs 錄成的看板圖(只改長相)
 
   /* ═══ 靈性循環 ═══ */
   /* 紅豆杉(12/21 使用者:不要補牌類效果):扣血換一圈暗傷和能量 */

@@ -1024,9 +1024,11 @@ Object.assign(ArcFx, {
       const pt = arcTargetPoint(G, c.aim, 4);
       G._pewterPt = pt;
       G.addShield(12);
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.6, G.p.z, { size: 4, add: true, life: 1.2, color: 0xd0d6e4, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.7:用 00GameDevs 錄成的看板圖(只改長相)
       ArcCast.charge(G, ArcCast.T.alPewter, () => {
         G.aoe(pt.x, pt.z, 2.4, 44, { elem: 'phys', card: 'alPewter', color: 0x8890a0, onHit: e => G.status(e, 'slow', 3, 0.6) });
         G.shake = 0.35;
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', pt.x, 0.5, pt.z, { size: 5.4, life: 1.2, color: 0xd8dce8 }); } catch (_) {}   // 3.36.7:用 00GameDevs 錄成的看板圖(只改長相)
       });
     },
     /* 腐土(陷阱):埋下腐土 8 秒,有怪踩到就炸開 14 點,並冒出 3 格毒沼 4 秒(每 0.5 秒 7 點、受傷 +15%) */
