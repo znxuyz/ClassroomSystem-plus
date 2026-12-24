@@ -38,6 +38,8 @@ function arcSpikeLine(G, x, z, a, n, dmg, o) {
       const px = x + Math.sin(a) * (1 + i * 0.8), pz = z + Math.cos(a) * (1 + i * 0.8);
       if (G.blocked(px, pz, 0.1)) return;
       G.spikeFx(px, pz, o.color);
+      /* 3.35.34:o.sheet 給了就每隔 o.every 根(預設 2)冒一張看板圖(只改長相) */
+      if (o.sheet && i % (o.every || 2) === 0) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(o.sheet, px, o.sheetY || 0.8, pz, { size: o.sheetSize || 2.2, life: o.sheetLife || 1, color: o.sheetColor }); } catch (_) {}
       G.enemies.slice().forEach(e => {
         if (e.spawn > 0 || hit.has(e) || Math.hypot(e.x - px, e.z - pz) > 0.75 + e.r) return;
         hit.add(e);
@@ -62,6 +64,7 @@ const ArcFx = {
   },
   ward(G) {
     G.zone({ x: G.p.x, z: G.p.z, r: 2.8, life: 5, tick: 9, ward: true, color: 0xffd060, spin: 0.6 });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.6, G.p.z, { size: 6, add: true, life: 5, color: 0xffe8a0 }); } catch (_) {}   // 3.35.31:用 00GameDevs 錄成的看板圖(只改長相)
   },
 
   /* ═══ 環境挑戰 ═══ */
@@ -108,7 +111,8 @@ const ArcFx = {
   },
   spikes(G, c) {
     /* 3.34.1(施放方式規則,地刺擊飛):被刺到的怪暈 0.6 秒(照控制抗性;Boss 改成緩速) */
-    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 7, 15, { color: 0xc8b090, card: 'thurisaz', onHit: e => G.status(e, 'stun', 0.6) });
+    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 7, 15, { color: 0xc8b090, card: 'thurisaz', onHit: e => G.status(e, 'stun', 0.6),
+      sheet: 'gd_smoke_puff', every: 3, sheetSize: 2.4, sheetY: 0.5, sheetColor: 0xe8d4a8 });   // 3.35.35:用 00GameDevs 錄成的看板圖(只改長相)
   },
   /* 命運之杯(12/15):優先抽到前方目標弱點屬性的盧恩,沒有的話才完全隨機 */
   random(G, c) {
@@ -149,6 +153,7 @@ const ArcFx = {
   slash(G, c) {
     const R = 2.8, W = 1.7;
     G.arcFx(G.p.x, G.p.z, c.aim, R, 0xffc060, W);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thousand_slashes', G.p.x + Math.sin(c.aim) * 1.6, 0.9, G.p.z + Math.cos(c.aim) * 1.6, { size: 3.6, life: 1 }); } catch (_) {}   // 3.35.38:用 00GameDevs 錄成的看板圖(只改長相)
     G.enemies.slice().forEach(e => {
       if (e.spawn > 0) return;
       const dx = e.x - G.p.x, dz = e.z - G.p.z, d = Math.hypot(dx, dz);
@@ -170,11 +175,12 @@ const ArcFx = {
     G.shoot({ ang: c.aim, dmg: 8, elem: 'wind', color: ARC_ELEM_COLOR.wind, speed: 14, life: 0.55, r: 1.0, size: 1.8,
       pierce: 99, card: 'ansuz', glyph: 'ᚨ', onHit: e => G.knock(e, c.aim, 2) });
   },
-  haste(G) { G.buff('raidho', 3, { speed: 0.3, icon: 'ᚱ' }); },
+  haste(G) { G.buff('raidho', 3, { speed: 0.3, icon: 'ᚱ' }); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_wind_vortex', G.p.x, 0.6, G.p.z, { size: 2.8, life: 1.1, color: 0xd8fff0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {} },   // 3.35.31:用 00GameDevs 錄成的看板圖(只改長相)
   hook(G, c) {
     const t = G.inCone(c.aim, 9, 0.6);
     if (!t) return;
     G.bolt(G.p.x, G.p.z, t.x, t.z, ARC_ELEM_COLOR.wind);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetLink) ArcVfx.sheetLink('tether_chain', G.p.x, G.p.z, t.x, t.z, { y: 0.6, life: 0.45 }); } catch (_) {}   // 3.35.31:勾索用特效庫的鎖鏈(只改長相)
     G.damage(t, 5, { elem: 'phys', src: 'card', card: 'gebo' });
     const a = Math.atan2(G.p.x - t.x, G.p.z - t.z);
     const d = Math.min(3, Math.max(0, Math.hypot(G.p.x - t.x, G.p.z - t.z) - t.r - G.p.r - 0.2));
@@ -187,8 +193,9 @@ const ArcFx = {
       const dx = e.x - G.p.x, dz = e.z - G.p.z;
       let da = Math.atan2(dx, dz) - c.aim;
       da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
-      if (Math.hypot(dx, dz) < 6 && da < 0.6) { G.status(e, 'charm', 1.5); G.puff(e.x, e.z, 0xffa0d0, 1); }
-    });
+      if (Math.hypot(dx, dz) < 6 && da < 0.6) { G.status(e, 'charm', 1.5); G.puff(e.x, e.z, 0xffa0d0, 1);
+        if ((c._cf = (c._cf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.2, life: 0.9, color: 0xffb0d8 }); } catch (_) {} }
+    });   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
   },
   decoy(G) { G.decoy(30, 3); },
 
@@ -198,6 +205,7 @@ const ArcFx = {
     G.p.hp = Math.max(1, G.p.hp - Math.ceil(G.p.hp * 0.05));
     G.puff(G.p.x, G.p.z, 0xc04040, 1.2);
     G.aoe(G.p.x, G.p.z, 2.5, 18, { elem: 'dark', card: 'eihwaz', color: ARC_ELEM_COLOR.dark });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_dark_pillar_burst', G.p.x, 1, G.p.z, { size: 4.6, life: 1.3 }); } catch (_) {}   // 3.35.31:用 00GameDevs 錄成的看板圖(只改長相)
     G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 10);
     ArcUI.refresh();
   },
@@ -210,6 +218,7 @@ const ArcFx = {
     G.p.moveTarget = null;
     G.puff(from.x, from.z, 0xc9a2f0, 1.5);
     G.puff(G.p.x, G.p.z, 0xc9a2f0, 1.5);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', from.x, 0.6, from.z, { size: 2.8, life: 0.9, color: 0xd8c0f8 }); } catch (_) {}   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
     G.emitCard('onDash', { x: from.x, z: from.z, ang: c.aim, dist: d });
     return from;
   },
@@ -218,6 +227,7 @@ const ArcFx = {
     G.p.slow.t = 0;
     G.addShield(4);
     G.puff(G.p.x, G.p.z, ARC_ELEM_COLOR.holy, 1.8);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_sacred_relic_descent', G.p.x, 1.2, G.p.z, { size: 3.6, life: 1.4, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
   },
 
   /* ═══ 組合技 ═══ */
@@ -253,7 +263,7 @@ const ArcFx = {
     G.puff(pt.x, pt.z, ARC_ELEM_COLOR.ice, 4);
   },
   frostSpike(G, c) {
-    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 8, 15, { color: ARC_ELEM_COLOR.ice, elem: 'ice', card: 'frostSpike',
+    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 8, 15, { color: ARC_ELEM_COLOR.ice, elem: 'ice', card: 'frostSpike', sheet: 'gd_ice_pillar_skill', sheetSize: 2.4, sheetY: 1,   // 3.35.34:00GameDevs 冰柱
       onHit: e => G.status(e, 'slow', 3, 0.5) });
   },
   blizzard(G, c) {
