@@ -540,6 +540,8 @@ Object.assign(ArcFx, {
     const pt = arcTargetPoint(G, c.aim, 4);
     G.zone({ x: pt.x, z: pt.z, r: 1.9, life: 3, tick: 0.5, color: 0xa0e060,
       onEnemy: e => { G.damage(e, 5, { elem: 'poison', src: 'card', card: 'dissolve' }); G.status(e, 'vuln', 0.7, 0.15); } });
+    /* 3.35.10:地上鋪一池特效庫為這招畫的溶解酸池(循環,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('acid_pool', pt.x, 0.07, pt.z, { size: 4.4, flat: true, loop: true, life: 3, alpha: 0.85 }); } catch (_) {}
   },
   alPutrefy(G, c) {
     /* 中毒層數由 03b-combat.js 的 ARC_ALC_STACK.putrefy 疊(3 層) */
@@ -587,6 +589,8 @@ Object.assign(ArcFx, {
   alCoagulate(G, c) {
     const pt = arcTargetPoint(G, c.aim, 4);
     G.aoe(pt.x, pt.z, 2, 8, { elem: 'phys', card: 'coagulate', color: 0xf0c040, onHit: e => { G.status(e, 'stun', 1.2); e._coag = G.time + 10; } });
+    /* 3.35.10:特效庫為這招畫的凝結琥珀,炸開後地上凝出結晶(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('amber_set', pt.x, 0.08, pt.z, { size: 4.4, flat: true, life: 1.2 }); } catch (_) {}
   },
 
   /* ═════════ 紅化 ═════════ */

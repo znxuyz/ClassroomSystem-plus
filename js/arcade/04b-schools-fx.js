@@ -773,6 +773,8 @@ Object.assign(ArcFx, {
     const pt = arcAhead(G, c.aim, 3);
     G.zone({ x: pt.x, z: pt.z, r: 1, life: 2, tick: 0.05, color: 0x6040a0, spin: 8,
       onTick: () => arcPull(G, pt.x, pt.z, 4, 0.25) });
+    /* 3.35.10:地上轉一個特效庫為這招畫的風暴漩渦,染成天王星的青色,大小對上吸怪的範圍(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('storm_vortex', pt.x, 0.14, pt.z, { size: 5, flat: true, add: true, loop: true, life: 2, color: 0xa8ffff }); } catch (_) {}
   },
   pNeptune(G, c) {
     const b = G.shoot({ ang: c.aim, dmg: 15, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 13, life: 0.6, r: 1.3, size: 2.2,
