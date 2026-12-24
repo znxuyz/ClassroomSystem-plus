@@ -81,7 +81,9 @@
     whirl_aura: [6, 6, 36, 1], thunder_pulse: [5, 6, 26, 1],
     water_fish_bolt: [8, 3, 24, 320 / 192],
     /* 3.34.5:硫磺火路(循環)、靈狐撲咬 */
-    sulfur_flames: [10, 4, 32, 1], spirit_fox_bite: [10, 2, 18, 1]
+    sulfur_flames: [10, 4, 32, 1], spirit_fox_bite: [10, 2, 18, 1],
+    /* 3.35.2:連鎖閃電一跳、鎖鏈連結 */
+    chain_lightning_hop: [5, 3, 14, 512 / 192], tether_chain: [4, 11, 44, 640 / 256]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};
@@ -140,7 +142,17 @@
     if (!o.flat && V.G && V.G.camera) { m.quaternion.copy(V.G.camera.quaternion); if (o.rot) m.rotateZ(o.rot); }
     return true;
   }
-  V.sheetFx = sheet;   // 其他特效檔也可以用:ArcVfx.sheetFx('hit_spark', x, y, z, { size: 2 })
+  V.sheetFx = sheet;
+  /* 兩點之間鋪一張「從左畫到右」的長條圖(連鎖一跳、鎖鏈):a0/a1 是圖裡起點和終點在寬度上的位置(0~1) */
+  V.sheetLink = function (id, ax, az, bx, bz, o) {
+    const d = SH[id]; if (!d) return false;
+    o = o || {};
+    const L = Math.hypot(bx - ax, bz - az); if (L < 0.3) return false;
+    const a0 = o.a0 == null ? 0.06 : o.a0, a1 = o.a1 == null ? 0.92 : o.a1, W = L / (a1 - a0), ang = Math.atan2(bx - ax, bz - az);
+    const off = (0.5 - a0) * W;
+    return sheet(id, ax + Math.sin(ang) * off, o.y == null ? 0.9 : o.y, az + Math.cos(ang) * off,
+      Object.assign({}, o, { size: W / d[3], flat: true, rot: ang - Math.PI / 2 }));
+  };   // 其他特效檔也可以用:ArcVfx.sheetFx('hit_spark', x, y, z, { size: 2 })
   const init0 = V.init;
   V.init = function () { const r = init0.apply(this, arguments); try { shLive = 0; preload(); } catch (e) { } return r; };
   const HIT_SHEET = { fire: 'slash_fire', ice: 'slash_ice', thunder: 'slash_thunder', dark: 'slash_dark', holy: 'holy_burst', water: 'hit_shock', wind: 'hit_slash_x' };

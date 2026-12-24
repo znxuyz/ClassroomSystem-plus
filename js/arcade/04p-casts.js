@@ -468,6 +468,10 @@ Object.assign(ArcFx, {
   tDevil(G, c) {
     ArcCast.beam(G, { ang: c.aim, dur: 1, len: 7, w: 0.8, dmg: 4, cd: 0.25, elem: 'dark', card: 'devil', color: 0xc04060,
       onHit: () => G.heal(4) });
+    /* 3.35.2:光束上鋪一條特效庫的鎖鏈,跟著主角走(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { const W = 7 / 0.83, a = c.aim, off = 0.42 * W;
+      ArcVfx.sheetFx('tether_chain', G.p.x + Math.sin(a) * off, 0.8, G.p.z + Math.cos(a) * off, { size: W / 2.5, flat: true, add: true, rot: a - Math.PI / 2, life: 1.1,
+        track: () => ({ x: G.p.x + Math.sin(a) * off, z: G.p.z + Math.cos(a) * off }) }); } } catch (_) {}
     G.buff('devil', 3, { dr: -0.3, icon: 'XV' });
   },
 

@@ -342,7 +342,9 @@ Object.assign(ArcFx, {
     for (let j = 0; j < 5 && t; j++) {
       const a = from, b = t;
       seen.add(b);
-      G.later.push({ t: j * 0.1, fn: () => { G.bolt(a.x, a.z, b.x, b.z, 0xffe070); if (b.hp > 0) G.damage(b, 20, { elem: 'thunder', src: 'card', card: 'gzDragonRooster' }); } });
+      G.later.push({ t: j * 0.1, fn: () => { G.bolt(a.x, a.z, b.x, b.z, 0xffe070);
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetLink) ArcVfx.sheetLink('chain_lightning_hop', a.x, a.z, b.x, b.z, { add: true, color: 0xffe890, life: 0.45 }); } catch (_) {}
+        if (b.hp > 0) G.damage(b, 20, { elem: 'thunder', src: 'card', card: 'gzDragonRooster' }); } });
       from = { x: b.x, z: b.z };
       t = G.nearest(from.x, from.z, 6, e => !seen.has(e));
     }
