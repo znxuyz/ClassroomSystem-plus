@@ -988,6 +988,12 @@ const ArcGame = {
       this.relicStatMod(R);
     }
     this.run.relics = this.relics.length;
+    /* 3.36.28:拿到(或升級)遺物時,腳下衝起一道特效庫新畫的光柱,染上遺物的稀有度色(只改長相) */
+    try {
+      const R2 = this.ownedRelic(id), tier = R2 ? arcRelicTier(def, R2.lv) : 1;
+      const c = (typeof ARC_RELIC_FX_COLOR !== 'undefined' && ARC_RELIC_FX_COLOR[tier]) || 0xffd060;
+      if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && this.p) ArcVfx.sheetFx('relic_gain', this.p.x, 1.25, this.p.z, { size: 3.4, life: 1.1, add: true, color: c, top: true, track: () => ({ x: this.p.x, z: this.p.z }) });
+    } catch (_) {}
     ArcUI.refresh();
   },
 

@@ -118,7 +118,7 @@
     gd_golden_chain_rain: [7, 7, 48, 1], gd_ice_shatter: [7, 7, 48, 1], gd_energy_burst: [7, 7, 48, 1], gd_sacred_relic_descent: [7, 7, 48, 1],
     gd_arcane_matrix: [7, 7, 48, 1], gd_flame_surge: [7, 7, 48, 1], gd_darkchain_detonation: [7, 7, 48, 1], gd_fireworks_bloom: [7, 7, 48, 1], gd_frost_field: [7, 7, 48, 1], gd_dark_pillar_burst: [7, 7, 48, 1], gd_ice_pillar_skill: [7, 7, 48, 1],
     gd_lightning_fire_tornado: [7, 7, 48, 1], gd_thousand_slashes: [7, 7, 48, 1], gd_energy_blade_flying_slash: [7, 7, 48, 1], gd_dark_gravity_sphere: [7, 7, 48, 1], gd_energy_sword_wave: [6, 6, 31, 1],
-    gd_smoke_column: [7, 7, 48, 1], gd_steam_jet: [7, 7, 48, 1], gd_azure_sweep: [5, 4, 17, 1], gd_rainbow_flame: [7, 7, 48, 1], gd_spiral_gale: [7, 7, 48, 1], gd_shadow_glaive: [7, 7, 48, 1], gd_rainbow_black_hole: [7, 7, 48, 1], gd_plasma_bolt: [7, 7, 48, 1], gd_starblade_cataclysm: [7, 7, 48, 1], tough_break: [6, 4, 24, 1], super_break: [6, 4, 24, 1], dot_detonate: [6, 4, 24, 1], hex_burst: [6, 4, 24, 1], star_strike: [6, 4, 20, 1], wuxing_flow: [6, 4, 24, 1], fate_slash: [6, 4, 24, 1], gd_arcane_missile: [7, 7, 48, 1], gd_electric_magic_arrow_strike: [7, 7, 48, 1],
+    gd_smoke_column: [7, 7, 48, 1], gd_steam_jet: [7, 7, 48, 1], gd_azure_sweep: [5, 4, 17, 1], gd_rainbow_flame: [7, 7, 48, 1], gd_spiral_gale: [7, 7, 48, 1], gd_shadow_glaive: [7, 7, 48, 1], gd_rainbow_black_hole: [7, 7, 48, 1], gd_plasma_bolt: [7, 7, 48, 1], gd_starblade_cataclysm: [7, 7, 48, 1], tough_break: [6, 4, 24, 1], super_break: [6, 4, 24, 1], dot_detonate: [6, 4, 24, 1], hex_burst: [6, 4, 24, 1], star_strike: [6, 4, 20, 1], wuxing_flow: [6, 4, 24, 1], fate_slash: [6, 4, 24, 1], relic_gain: [6, 5, 30, 1], gd_arcane_missile: [7, 7, 48, 1], gd_electric_magic_arrow_strike: [7, 7, 48, 1],
     orbit_rocks: [6, 6, 36, 1.2], sun_runes_orbit: [6, 7, 40, 1], laser_beam: [5, 5, 24, 4], coin_rain: [10, 5, 48, 0.667], heart_pop: [10, 4, 32, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
@@ -131,7 +131,7 @@
   const shBytes = {}, shLast = {}, shOn = {};
   let shUsed = 0;
   const shBudget = () => (V.tier === 'low' ? 24e6 : V.tier === 'mid' ? 80e6 : 160e6);
-  const CORE = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1, hit_slash_x: 1, slash_fire: 1, slash_ice: 1, slash_thunder: 1, slash_dark: 1, holy_burst: 1, hit_shock: 1, explosion_big: 1, dark_burst: 1, tough_break: 1, super_break: 1 };
+  const CORE = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1, hit_slash_x: 1, slash_fire: 1, slash_ice: 1, slash_thunder: 1, slash_dark: 1, holy_burst: 1, hit_shock: 1, explosion_big: 1, dark_burst: 1, tough_break: 1, super_break: 1, relic_gain: 1 };
   function shEvict(need) {
     const now = (G && G.time) || 0;
     const ids = Object.keys(shTex).filter(k => shTex[k] && !shOn[k] && !CORE[k]).sort((a, b) => (shLast[a] || 0) - (shLast[b] || 0));
