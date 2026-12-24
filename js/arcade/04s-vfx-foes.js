@@ -87,7 +87,9 @@
     /* 3.35.3 第 40 批(為這幾招畫的,俯視平貼):重力井、結晶鹽圈、寒冰射線 */
     gravity_well: [6, 7, 40, 1], salt_crystal_ring: [6, 7, 40, 1], frost_beam: [4, 6, 24, 4],
     /* 3.35.4 第 41 批(干支水木三招,俯視平貼循環):纏龍藤、北冥漩渦、甘霖雨圈 */
-    vine_patch: [6, 7, 40, 1], abyss_whirlpool: [6, 6, 36, 1], rain_circle: [6, 5, 30, 1]
+    vine_patch: [6, 7, 40, 1], abyss_whirlpool: [6, 6, 36, 1], rain_circle: [6, 5, 30, 1],
+    /* 3.35.5 第 42 批(俯視平貼):海王三叉浪、向日葵綻放、冥王死印 */
+    trident_wave: [6, 4, 24, 1.5], sunflower_bloom: [10, 3, 30, 1], death_brand: [10, 3, 30, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};

@@ -106,6 +106,8 @@ Object.assign(ArcFx, {
     const pt = arcAhead(G, c.aim, 1.6);
     G.spikeFx(pt.x, pt.z, 0xffd040);
     G.later.push({ t: 0.4, fn: () => G.dropHeart(pt.x, pt.z) });
+    /* 3.35.5:地上開一朵特效庫為這招畫的向日葵(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sunflower_bloom', pt.x, 0.08, pt.z, { size: 1.7, flat: true, life: 1 }); } catch (_) {}
   },
   tEmperor(G, c) {
     const pt = arcAhead(G, c.aim, 1.4);
@@ -771,12 +773,19 @@ Object.assign(ArcFx, {
       onTick: () => arcPull(G, pt.x, pt.z, 4, 0.25) });
   },
   pNeptune(G, c) {
-    G.shoot({ ang: c.aim, dmg: 15, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 13, life: 0.6, r: 1.3, size: 2.2,
+    const b = G.shoot({ ang: c.aim, dmg: 15, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 13, life: 0.6, r: 1.3, size: 2.2,
       pierce: 99, glyph: '♆', card: 'pNeptune', onHit: e => G.knock(e, c.aim, 4) });
+    /* 3.35.5:浪頭鋪一道特效庫為這招畫的三叉浪,跟著飛(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('trident_wave', b.x, 0.25, b.z, { size: 2.8, flat: true, add: true, loop: true, life: 0.65,
+      track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x - Math.sin(b.ang) * 0.9, z: b.z - Math.cos(b.ang) * 0.9, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
   },
   pPluto(G, c) {
     G.shoot({ ang: c.aim, dmg: 20, elem: 'dark', color: 0x9050d0, speed: 26, life: 0.5, size: 0.7, glyph: '♇', card: 'pPluto',
-      onHit: e => { e._pluto = G.time; } });
+      onHit: e => { e._pluto = G.time;
+        /* 3.35.5:被標記的怪腳下燒一個特效庫為這招畫的死印,2 秒內死了就屍爆(只改長相) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && !(e._plutoFx > G.time)) { e._plutoFx = G.time + 2;
+          ArcVfx.sheetFx('death_brand', e.x, 0.06, e.z, { size: (e.r || 0.5) * 2 + 1, flat: true, add: true, loop: true, life: 2,
+            track: () => (G.enemies.indexOf(e) >= 0 && e._pluto ? { x: e.x, z: e.z } : null) }); } } catch (_) {} } });
   },
 
   /* 占星組合 */
