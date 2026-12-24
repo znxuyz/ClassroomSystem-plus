@@ -407,6 +407,8 @@ Object.assign(ArcFx, {
   iLi(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3.5);
     const m = G.ringMark(pt.x, pt.z, 1.2, ARC_ELEM_COLOR.fire, 0.25);
+    /* 3.35.18:火印上噴出 00GameDevs 的獄炎火柱,噴起來的那一下對上 0.25 秒的傷害(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_hellfire_pillar', pt.x, 1.4, pt.z, { size: 4.2, life: 1.6, from: 0.4 }); } catch (_) {}
     /* 3.35.6:特效庫為這招畫的離卦火印,0.25 秒預警後在同一處炸開(只改長相) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('li_fire_seal', pt.x, 0.08, pt.z, { size: 3, flat: true, add: true, life: 0.8, from: 0.1 }); } catch (_) {}
     G.later.push({ t: 0.25, fn: () => {

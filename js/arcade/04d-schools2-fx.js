@@ -334,6 +334,8 @@ Object.assign(ArcFx, {
     gzFlow(G, c);
     const pt = arcTargetPoint(G, c.aim, 4);
     G.ringMark(pt.x, pt.z, 2.5, GZ_C.fire, 0.4);
+    /* 3.35.18:00GameDevs 的流星墜擊,砸下來的那一下對上 0.35 秒的傷害(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_meteor_strike', pt.x, 0.5, pt.z, { size: 7, life: 1.5, from: 0.3 }); } catch (_) {}
     G.later.push({ t: 0.35, fn: () => {
       G.aoe(pt.x, pt.z, 2.5, 40, { elem: 'fire', card: 'gzHeFire', color: ARC_ELEM_COLOR.fire });
       G.zone({ x: pt.x, z: pt.z, r: 2.2, life: 3, tick: 0.5, color: GZ_C.fire,
