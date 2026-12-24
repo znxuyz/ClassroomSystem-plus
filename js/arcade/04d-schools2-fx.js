@@ -132,21 +132,27 @@ Object.assign(ArcFx, {
   gzGeng(G, c) {
     gzFlow(G, c);
     const a = c.aim, C = { elem: 'phys', src: 'card', card: 'geng' };
+    /* 3.35.13:前兩段斬鋪特效庫為這招畫的劍弧(跟著你走),最後一段沿線鋪突刺(只改長相) */
+    const slash = () => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sword_arc_slash', G.p.x, 0.3, G.p.z, { size: 6.7, flat: true, add: true, life: 0.4, rot: a - Math.PI / 2,
+      track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {} };
+    slash();
     G.arcFx(G.p.x, G.p.z, a, 3.2, GZ_C.metal, 2.2);
     arcInFan(G, G.p.x, G.p.z, a, 3.2, 2.2).forEach(e => G.damage(e, 8, C));
     G.later.push({ t: 0.22, fn: () => {
+      slash();
       G.arcFx(G.p.x, G.p.z, a, 3.2, GZ_C.metal, 2.2);
       arcInFan(G, G.p.x, G.p.z, a, 3.2, 2.2).forEach(e => G.damage(e, 8, C));
     } });
     G.later.push({ t: 0.5, fn: () => {
       G.arcFx(G.p.x, G.p.z, a, 5, GZ_C.metal, 0.3);
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetLink) ArcVfx.sheetLink('sword_thrust', G.p.x, G.p.z, G.p.x + Math.sin(a) * 5, G.p.z + Math.cos(a) * 5, { y: 0.35, add: true, life: 0.5, a0: 0.03, a1: 0.97 }); } catch (_) {}
       arcInLine(G, G.p.x, G.p.z, a, 5, 1.4).forEach(e => { G.damage(e, 12, C); if (e.hp > 0) G.knock(e, a, 1.2); });
     } });
   },
   /* 莫邪迴旋飛劍(v2.9.8):兩把劍往外飛、繞回主角手上,去程和回程各打一次 */
   gzXin(G, c) {
     gzFlow(G, c);
-    [-1, 1].forEach(side => G.shoot({ ang: c.aim + side * 0.35, dmg: 7, elem: 'holy', color: 0xd8e8ff, speed: 13, pierce: 99, life: 1.8,
+    [-1, 1].forEach(side => { const b = G.shoot({ ang: c.aim + side * 0.35, dmg: 7, elem: 'holy', color: 0xd8e8ff, speed: 13, pierce: 99, life: 1.8,
       size: 0.8, glyph: '辛', card: 'xin', ignoreWalls: true, side,
       steer: (b, dt) => {
         b.age = (b.age || 0) + dt;
@@ -161,7 +167,11 @@ Object.assign(ArcFx, {
           if (Math.hypot(G.p.x - b.x, G.p.z - b.z) < 0.7) b.done = true;
         }
         b.vx = Math.sin(b.ang) * b.speed; b.vz = Math.cos(b.ang) * b.speed;
-      } }));
+      } });
+      /* 3.35.13:每把飛劍下面跟著一把特效庫為這招畫的旋轉飛劍,飛回來也跟著(只改長相) */
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('spinning_sword', b.x, 0.4, b.z, { size: 1.6, flat: true, add: true, loop: true, life: 1.8,
+        track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x, z: b.z } : null) }); } catch (_) {}
+    });
     G.addShield(10);
   },
   /* 北冥漩渦(v2.9.8):前方捲起漩渦把怪吸到中間,再爆開 16 點並弄濕(Boss 不會被吸) */
