@@ -187,8 +187,9 @@ const ArcFx = {
       const dx = e.x - G.p.x, dz = e.z - G.p.z;
       let da = Math.atan2(dx, dz) - c.aim;
       da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
-      if (Math.hypot(dx, dz) < 6 && da < 0.6) { G.status(e, 'charm', 1.5); G.puff(e.x, e.z, 0xffa0d0, 1); }
-    });
+      if (Math.hypot(dx, dz) < 6 && da < 0.6) { G.status(e, 'charm', 1.5); G.puff(e.x, e.z, 0xffa0d0, 1);
+        if ((c._cf = (c._cf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.2, life: 0.9, color: 0xffb0d8 }); } catch (_) {} }
+    });   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
   },
   decoy(G) { G.decoy(30, 3); },
 
@@ -210,6 +211,7 @@ const ArcFx = {
     G.p.moveTarget = null;
     G.puff(from.x, from.z, 0xc9a2f0, 1.5);
     G.puff(G.p.x, G.p.z, 0xc9a2f0, 1.5);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', from.x, 0.6, from.z, { size: 2.8, life: 0.9, color: 0xd8c0f8 }); } catch (_) {}   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
     G.emitCard('onDash', { x: from.x, z: from.z, ang: c.aim, dist: d });
     return from;
   },
@@ -218,6 +220,7 @@ const ArcFx = {
     G.p.slow.t = 0;
     G.addShield(4);
     G.puff(G.p.x, G.p.z, ARC_ELEM_COLOR.holy, 1.8);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_sacred_relic_descent', G.p.x, 1.2, G.p.z, { size: 3.6, life: 1.4, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
   },
 
   /* ═══ 組合技 ═══ */

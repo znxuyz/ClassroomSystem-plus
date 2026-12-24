@@ -681,6 +681,7 @@ Object.assign(ArcFx, {
   },
   acBronze(G) {
     G.buff('bronze', 5, { mod: { Armor: 5 }, icon: '♀' });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.6, G.p.z, { size: 4, add: true, life: 5, color: 0xf0c090, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
     /* 3.19.2:兩個青銅齒輪在 1.9 格外對轉,碰到的怪 10 點並推開(原本是黏在身上 1.2 格的光圈) */
     for (let k = 0; k < 2; k++) {
       G.orbitAdd({ group: 'bronzeGear', rad: 1.9, speed: 2.2, life: 5, color: 0xd08a50, size: 1.4, hitR: 0.75, knock: 1.2,
@@ -690,6 +691,7 @@ Object.assign(ArcFx, {
   acAmalgam(G, c) { ArcFx.alQuick(G, c, 6, 16, 'alAmalgam', 1); },
   acLunar(G) {
     G.aoe(G.p.x, G.p.z, 3, 20, { elem: 'ice', card: 'alLunar', color: 0xd8e8ff, onHit: e => G.status(e, 'freeze', 2) });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_ice_shatter', G.p.x, 0.6, G.p.z, { size: 6, life: 1.2, color: 0xeef0ff }); } catch (_) {}   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
   },
   acElectrum(G, c) {
     /* 金光順時針、銀光逆時針,跟著人繞身旁轉一圈;掃到的怪各吃一次 */

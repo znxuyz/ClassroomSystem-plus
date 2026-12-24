@@ -1,5 +1,5 @@
 // 測驗資料要用到時才解開;畫面上只公開前 OPEN 組當範例,其餘只告訴學生過或沒過。
-import { GROUPS } from './bank.js?v=20261224zq';
+import { GROUPS } from './bank.js?v=20261224zr';
 export const OPEN = 2;
 // 每一階段是一個地方。分數寫在每一題裡(1 到 10 分)
 export const STAGES = { S0: { name: '學園' }, S1: { name: '淺山森林' }, S2: { name: '霧林溪谷' }, S3: { name: '海岸濕地' }, S4: { name: '高山雲海' } };
