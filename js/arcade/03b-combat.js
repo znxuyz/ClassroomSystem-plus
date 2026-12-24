@@ -671,6 +671,9 @@ const ArcCombat = {
     /* 天賦「催化」:引爆 +20% */
     total *= 1 + G.stat('T_alch_Det');
     G.shock(e.x, e.z, e.r * 2.4, ARC_DOT[main].color);
+    /* 3.36.24:特效庫新畫的煉成引爆,染上這種持續傷害的顏色(同一瞬間最多 6 隻,只改長相) */
+    if (G._detT !== G.time) { G._detT = G.time; G._detN = 0; }
+    if (G._detN++ < 6) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dot_detonate', e.x, 0.9, e.z, { size: e.r * 2 + 2.4, life: 0.8, add: true, color: ARC_DOT[main].color }); } catch (_) {}
     G.damage(e, total, { elem: ARC_DOT[main].elem, src: 'det', noCrit: true });
     /* 銜尾蛇環:引爆打倒的話,牠身上的層數整包傳給最近的怪 */
     if (e.hp <= 0 && G.ownedRelic('arOuroboros')) {
@@ -908,6 +911,8 @@ const ArcCombat = {
     const x = e.x, z = e.z, r = full ? 1.8 : 1.3;
     G.shock(x, z, r, ARC_HIT_COLOR[mode]);
     G.puff(x, z, ARC_HIT_COLOR[mode], r * 1.4);
+    /* 3.36.24:特效庫新畫的卦象爆發,染上陰或陽的顏色;成卦更大(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('hex_burst', x, 0.9, z, { size: r * 2.6, life: 0.8, add: true, color: ARC_HIT_COLOR[mode] }); } catch (_) {}
     ArcUI.dmgNum(x, z, full ? '成卦!' : `${h.yang} 陽 ${h.yin} 陰`, full, mode, 'info');
     if (full) { G.bulletTime(0.5); if (G.run) G.run.hexFull = (G.run.hexFull || 0) + 1; }
     /* 無極歸元珠:成卦回 10 能量 */
