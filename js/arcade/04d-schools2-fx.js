@@ -215,8 +215,8 @@ Object.assign(ArcFx, {
   gzRat(G, c) {
     gzFlow(G, c);
     for (let i = 0; i < 3; i++) {
-      gzBeast(G, c.aim + (i - 1) * 0.35, { dmg: 8, elem: 'phys', color: GZ_C.water, speed: 15, homing: true, size: 0.8, glyph: '鼠', card: 'rat',
-        onHit: e => { if (G.rand() < 0.25) G.dropGold(e.x, e.z, 1); } });
+      gdTrail(G, gzBeast(G, c.aim + (i - 1) * 0.35, { dmg: 8, elem: 'phys', color: GZ_C.water, speed: 15, homing: true, size: 0.8, glyph: '鼠', card: 'rat',
+        onHit: e => { if (G.rand() < 0.25) G.dropGold(e.x, e.z, 1); } }), 'water_fish_bolt', 1.4);   // 3.36.10:靈鼠帶著特效庫的水靈飛彈(只改長相)
     }
   },
   gzOx(G, c) {
@@ -569,6 +569,7 @@ Object.assign(ArcFx, {
       const a = from, b = t;
       G.later.push({ t: j * 0.12, fn: () => {
         G.bolt(a.x, a.z, b.x, b.z, 0xd8e0ff);
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('quicksilver_splash', b.x, 0.5, b.z, { size: 2, life: 0.7 }); } catch (_) {}   // 3.36.10:每跳一下濺出特效庫的水銀花(只改長相)
         if (b.hp > 0) G.damage(b, dmg, { elem: 'water', src: 'card', card: id });
         if (healEach) G.heal(healEach);
       } });
