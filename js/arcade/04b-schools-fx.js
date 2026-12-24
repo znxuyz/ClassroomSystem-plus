@@ -483,11 +483,14 @@ Object.assign(ArcFx, {
   },
   icShift(G, c) {
     const pt = arcAhead(G, c.aim, 2.5);
+    /* 3.35.25:太極吸怪時地上轉 00GameDevs 的符文法陣,1.2 秒收束砸下時冒震波(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_arcane_matrix', pt.x, 0.4, pt.z, { size: 6.4, life: 1.3, color: 0xfff4d8 }); } catch (_) {}
     G.zone({ x: pt.x, z: pt.z, r: 3, life: 1.2, tick: 0.05, color: 0xf0f0f0, spin: 5,
       onTick: () => arcPull(G, pt.x, pt.z, 8, 0.45),
       end: () => {
         G.aoe(pt.x, pt.z, 3, 95, { elem: 'phys', card: 'iShift', color: 0xf0d27a, onHit: e => G.status(e, 'stun', 1) });
         G.shake = 0.4;
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', pt.x, 0.5, pt.z, { size: 6.4, life: 1.2 }); } catch (_) {}
       } });
   },
   icSteam(G, c) {
@@ -577,6 +580,8 @@ Object.assign(ArcFx, {
     const sx = G.p.x, sz = G.p.z, a = c.aim;
     G.dash(a, 4.5, 22, { dmg: 24, elem: 'thunder', card: 'iFeng', trail: (x, z) => G.puff(x, z, ARC_ELEM_COLOR.fire, 0.8) });
     const m = G.lineMark(sx, sz, a, 4.5, 1.2, ARC_ELEM_COLOR.fire, 2.2);
+    /* 3.35.25:突進留下的火路用 00GameDevs 的竄焰,沿路三團(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) [1, 2.4, 3.8].forEach((d, i) => ArcVfx.sheetFx('gd_flame_surge', sx + Math.sin(a) * d, 0.8, sz + Math.cos(a) * d, { size: 2.6, life: 1.4, from: i * 0.08 })); } catch (_) {}
     G.zone({ x: sx, z: sz, r: 0.01, life: 2.2, tick: 0.5, color: ARC_ELEM_COLOR.fire,
       onTick: () => arcInLine(G, sx, sz, a, 4.5, 1.2).forEach(e => G.damage(e, 5, { elem: 'fire', src: 'card', card: 'iFeng', noCrit: true })),
       end: () => G.removeMesh(m) });
@@ -933,6 +938,8 @@ Object.assign(ArcFx, {
       glyph: '♇', card: 'aPlutoScorp', onHit: e => {
         e._pluto = G.time;
         arcStack(G, e, 'poison', 3);
+        /* 3.35.25:死光打中時在怪身上爆 00GameDevs 的暗鏈爆(同一隻一次;看板圖,只改長相) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { if (!(e._psFx > G.time)) { e._psFx = G.time + 0.6; ArcVfx.sheetFx('gd_darkchain_detonation', e.x, 0.8, e.z, { size: (e.r || 0.5) * 2 + 2, life: 1 }); } } } catch (_) {}
       } }));
   },
   acSunThrone(G) {

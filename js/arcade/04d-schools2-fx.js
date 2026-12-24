@@ -350,7 +350,11 @@ Object.assign(ArcFx, {
   gcRatOx(G, c) {
     gzFlow(G, c);
     G.dash(c.aim, 6, 16, { dmg: 30, card: 'gzRatOx', elem: 'phys', trail: (x, z) => G.puff(x, z, 0xffd060, 0.9),
-      onHit: e => G.dropGold(e.x, e.z, 1) });
+      onHit: e => {
+        G.dropGold(e.x, e.z, 1);
+        /* 3.35.25:撞到的怪噴出 00GameDevs 的金色煙火,像金幣迸出來(看板圖,只改長相) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.6, life: 1, color: 0xffe0a0 }); } catch (_) {}
+      } });
   },
   gcTigerPig(G, c) {
     gzFlow(G, c);
