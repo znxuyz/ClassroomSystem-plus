@@ -221,7 +221,7 @@ Object.assign(ArcFx, {
     gzFlow(G, c);
     const add = Math.min(20, G._gzChain || 0);
     G.arcFx(G.p.x, G.p.z, c.aim, 3.6, GZ_C.wood, 1.9);
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', G.p.x + Math.sin(c.aim) * 1.8, 0.6, G.p.z + Math.cos(c.aim) * 1.8, { size: 4.4, life: 1, color: 0xd0ffb8 }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_azure_sweep', G.p.x + Math.sin(c.aim) * 1.8, 0.8, G.p.z + Math.cos(c.aim) * 1.8, { size: 4.2, life: 0.9, color: 0xd0ffb8 }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
     arcInFan(G, G.p.x, G.p.z, c.aim, 3.6, 1.6).forEach(e => {
       G.damage(e, 20 + add, { elem: 'phys', src: 'card', card: 'tiger' });
       if (e.hp > 0) G.status(e, 'weaken', 3, 0.25);
@@ -616,7 +616,7 @@ Object.assign(ArcFx, {
   alDistill(G) {
     G.aoe(G.p.x, G.p.z, 2.5, 10, { elem: 'water', card: 'distill', color: 0xd0f0ff, onHit: e => G.status(e, 'wet', 4, 0.3) });
     G.heal(6);
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', G.p.x, 0.8, G.p.z, { size: 5, life: 1.4, color: 0xe4f6ff }); } catch (_) {}   // 3.35.27:用 00GameDevs 錄成的看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_steam_jet', G.p.x, 1, G.p.z, { size: 4, life: 1.6 }); } catch (_) {}   // 3.35.39 換成蒸氣噴發;3.35.27:用 00GameDevs 錄成的看板圖(只改長相)
   },
   alSublime(G, c) {
     const from = ArcFx.blink(G, c);

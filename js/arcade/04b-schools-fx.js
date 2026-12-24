@@ -144,13 +144,13 @@ Object.assign(ArcFx, {
   tHermit(G) {
     G.p.stealth = 2;
     G.buff('hermit', 2, { icon: 'IX' });
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', G.p.x, 0.6, G.p.z, { size: 3.4, life: 1.1, color: 0xa898e0 }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_column', G.p.x, 1.1, G.p.z, { size: 3.6, life: 1.6, color: 0xb8a8f0 }); } catch (_) {}   // 3.35.39:隱身用 00GameDevs 的煙柱(只改長相)
     G.puff(G.p.x, G.p.z, 0x8070c0, 2);
   },
   /* 命運之輪(12/21):接下來 2 張牌段數擲兩次取高(原本會換一手新牌,使用者說學生不看牌,拿掉) */
   tWheel(G) {
     ArcCombat.tarotAdv = 2;
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_arcane_matrix', G.p.x, 0.4, G.p.z, { size: 3.4, life: 1.2, color: 0xffe080, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_rainbow_flame', G.p.x, 0.8, G.p.z, { size: 3.6, life: 1.4, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.buff('wheelSeg', 20, { icon: 'X', end: () => { ArcCombat.tarotAdv = 0; } });
     G.shock(G.p.x, G.p.z, 1.6, 0xffd060);
   },
@@ -512,7 +512,7 @@ Object.assign(ArcFx, {
     G.aoe(pt.x, pt.z, 2.6, 35, { elem: 'fire', card: 'iSteam', color: 0xffffff });
     /* 3.35.20:水火爆炸用 00GameDevs 的白熱炎爆,之後冒 00GameDevs 的煙團(看板圖,只改長相) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { ArcVfx.sheetFx('gd_fire_explosion', pt.x, 0.8, pt.z, { size: 4.4, life: 1.2 });
-      ArcVfx.sheetFx('gd_smoke_puff', pt.x, 0.9, pt.z, { size: 5.5, life: 3, alpha: 0.6, color: 0xeef4ff }); } } catch (_) {}
+      ArcVfx.sheetFx('gd_steam_jet', pt.x, 1, pt.z, { size: 4.6, life: 1.8 }); ArcVfx.sheetFx('gd_smoke_puff', pt.x, 0.9, pt.z, { size: 5.5, life: 3, alpha: 0.6, color: 0xeef4ff }); } } catch (_) {}   // 3.35.39 加 00GameDevs 的蒸氣噴發
     G.zone({ x: pt.x, z: pt.z, r: 2.6, life: 3, tick: 1, color: 0xe0f0ff, field: true,
       onEnemy: e => G.damage(e, 5, { elem: 'water', src: 'card', card: 'iSteam' }),
       onTick: z => { for (let i = 0; i < 4; i++) G.puff(z.x + (G.rand() - 0.5) * 4, z.z + (G.rand() - 0.5) * 4, 0xffffff, 0.8); } });
