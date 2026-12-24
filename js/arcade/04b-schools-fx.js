@@ -588,6 +588,8 @@ Object.assign(ArcFx, {
   },
   icJing(G) {
     G.buff('jing', 4, { icon: '䷯', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.9) });
+    /* 3.35.26:井水湧動時腳下鋪 00GameDevs 的霜域,染成井水藍,跟著你走 4 秒(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_frost_field', G.p.x, 0.3, G.p.z, { size: 5.6, life: 4, color: 0x9fd8ff, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
     /* 3.19.2:改成每秒從身邊推出一圈水波(0.8 → 3.4 格),水波經過的怪 6 點並推開 */
     const wave = { r: 0.8, hit: new Set() };
     G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 0.8, life: 4, tick: 0.05, color: ARC_ELEM_COLOR.water, spin: 4, jingWave: true, hint: ['o', 2.1, 1.6],

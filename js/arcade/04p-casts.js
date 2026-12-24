@@ -677,7 +677,10 @@ Object.assign(ArcFx, {
     const pt = arcAhead(G, c.aim, 1.4);
     G.decoy(60, 4, pt);
     G.spikeFx(pt.x, pt.z, 0xc8a050);
+    /* 3.35.26:土盾用 00GameDevs 的符網結界染成土黃,甩出水鞭時盾前湧起潮浪(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', pt.x, 0.6, pt.z, { size: 3.6, add: true, life: 4, color: 0xf0d8a0 }); } catch (_) {}
     G.later.push({ t: ArcCast.T.iShi[1], fn: () => {
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_tidal_surge', pt.x + Math.sin(c.aim) * 1.2, 0.5, pt.z + Math.cos(c.aim) * 1.2, { size: 4, life: 1.1 }); } catch (_) {}
       [-0.3, 0, 0.3].forEach(d => G.shoot({ x: pt.x, z: pt.z, ang: c.aim + d, dmg: 14, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 17,
         life: 0.5, size: 0.9, pierce: 99, glyph: '☵', card: 'iShi', onHit: e => G.knock(e, c.aim + d, 2) }));
     } });
@@ -800,6 +803,10 @@ Object.assign(ArcFx, {
     acTide(G, c) {
       G.shoot({ ang: c.aim, dmg: 55, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 13, life: 0.7, r: 1.5, size: 2.6,
         pierce: 99, card: 'aTide', onHit: e => G.knock(e, c.aim, 3) });
+      /* 3.35.26:巨浪用 00GameDevs 的怒潮,跟著浪頭往前推;死光每跳一個目標爆一下暗鏈(看板圖,只改長相) */
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { const t0w = G.time, x0 = G.p.x, z0 = G.p.z, aw = c.aim;
+        ArcVfx.sheetFx('gd_tidal_surge', x0 + Math.sin(aw) * 1.5, 0.5, z0 + Math.cos(aw) * 1.5, { size: 5.4, life: 0.9,
+          track: () => { const d = 1.5 + Math.min(0.7, G.time - t0w) * 13 * 0.6; return { x: x0 + Math.sin(aw) * d, z: z0 + Math.cos(aw) * d }; } }); } } catch (_) {}
       const t0 = ArcCast.T.aTide[1];
       G.later.push({ t: t0, fn: () => {
         const crest = arcAhead(G, c.aim, 5.5);
@@ -814,6 +821,7 @@ Object.assign(ArcFx, {
           G.later.push({ t: j * 0.12, fn: () => {
             G.bolt(a.x, a.z, t.x, t.z, 0x9050d0);
             G.aoe(t.x, t.z, 1.2, 20, { elem: 'dark', card: 'aTide', color: 0x9050d0 });
+            try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_darkchain_detonation', t.x, 0.8, t.z, { size: 2.8, life: 0.9 }); } catch (_) {}
           } });
           from = { x: t.x, z: t.z };
         }
