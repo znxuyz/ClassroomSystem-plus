@@ -78,7 +78,8 @@
     global_lightning_strike: [8, 5, 36, 320 / 512], mark_rune_detonate: [6, 7, 40, 1], trap_snap: [6, 6, 36, 1],
     dash_afterimage_trail: [4, 8, 30, 640 / 256],
     /* 3.34.3 第 38 批:旋風護身圈(循環)、雷圈脈衝 */
-    whirl_aura: [6, 6, 36, 1], thunder_pulse: [5, 6, 26, 1]
+    whirl_aura: [6, 6, 36, 1], thunder_pulse: [5, 6, 26, 1],
+    water_fish_bolt: [8, 3, 24, 320 / 192]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};
@@ -105,7 +106,7 @@
   const SH_VS = 'uniform vec4 uRect; varying vec2 vUv; void main(){ vUv = uRect.xy + uv * uRect.zw; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
   const SH_FS = 'uniform sampler2D tMap; uniform vec3 uCol; uniform float uOp; varying vec2 vUv; void main(){ vec4 c = texture2D(tMap, vUv); gl_FragColor = vec4(c.rgb * uCol, c.a * uOp); }';
   /* 在 (x, y, z) 播一次。o:size 世界大小、rot 轉角、color 染色、life 播多久、flat 平貼地上、top 蓋在最上面、alpha、from 從第幾成開始播(0~1)、
-     loop 循環播(每 frames/30 秒一輪,直到 life)、track 每一格叫一次拿 {x, z} 跟著走(回傳 null 就提早收掉) */
+     loop 循環播(每 frames/30 秒一輪,直到 life)、track 每一格叫一次拿 {x, z[, rot]} 跟著走(回傳 null 就提早收掉;rot 是畫面上的轉角) */
   function sheet(id, x, y, z, o) {
     o = o || {};
     if (low() && !LOW_SHEETS[id]) return false;
@@ -124,13 +125,14 @@
     m.renderOrder = o.top ? 30 : 5;
     if (o.flat) m.rotation.set(-Math.PI / 2, 0, o.rot || 0);
     const life = o.life || frames / 30;
+    let rotNow = o.rot || 0;
     shLive++;
     const it = V.add(m, life, (k) => {
-      if (o.track) { const p = o.track(); if (!p) { mat.uniforms.uOp.value = 0; return; } m.position.x = p.x; m.position.z = p.z; }
+      if (o.track) { const p = o.track(); if (!p) { mat.uniforms.uOp.value = 0; return; } m.position.x = p.x; m.position.z = p.z; if (p.rot != null) rotNow = p.rot; }
       const u = o.loop ? ((k * life * 30 / frames) % 1) : ((o.from || 0) + k * (1 - (o.from || 0)));
       const f = Math.min(frames - 1, Math.floor(u * frames)), cc = f % cols, rr = Math.floor(f / cols);
       mat.uniforms.uRect.value.set(cc / cols, 1 - (rr + 1) / rows, 1 / cols, 1 / rows);
-      if (!o.flat && V.G && V.G.camera) { m.quaternion.copy(V.G.camera.quaternion); if (o.rot) m.rotateZ(o.rot); }
+      if (!o.flat && V.G && V.G.camera) { m.quaternion.copy(V.G.camera.quaternion); if (rotNow) m.rotateZ(rotNow); }
     }, { end: () => { shLive = Math.max(0, shLive - 1); } });
     if (it && it.skipped) { shLive--; mat.dispose(); return false; }
     if (!o.flat && V.G && V.G.camera) { m.quaternion.copy(V.G.camera.quaternion); if (o.rot) m.rotateZ(o.rot); }

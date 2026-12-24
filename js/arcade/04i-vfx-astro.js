@@ -266,6 +266,16 @@
     });
     if (sign === 'cancer') V.dome(G.p.x, G.p.z, { r: 1.3, color: WATER, life: 1.2, op: 0.7 });
     if (sign === 'pisces') {
+      /* 3.34.4:兩條特效庫的追蹤水魚沿著同一條螺旋游出去,頭朝游的方向(只改長相;低畫質不載) */
+      const t0 = G.time;
+      for (let f = 0; f < 2; f++) {
+        try { if (V.sheetFx) V.sheetFx('water_fish_bolt', G.p.x, 1, G.p.z, { size: 0.9, add: true, loop: true, life: 1.2,
+          track: () => {
+            const k = Math.min(1, (G.time - t0) / 1.2), a = k * 9 + f * Math.PI, rr = 1 + k * 2.5;
+            const vx = Math.cos(a) * 9 * rr + Math.sin(a) * 2.5, vz = -Math.sin(a) * 9 * rr + Math.cos(a) * 2.5;
+            return { x: G.p.x + Math.sin(a) * rr, z: G.p.z + Math.cos(a) * rr, rot: Math.atan2(-vz, vx) };
+          } }); } catch (_) {}
+      }
       V.aura({ life: 1.2, every: 0.02, fn: (x, z, dt, k) => {
         for (let f = 0; f < 2; f++) {
           const a = k * 9 + f * Math.PI, rr = 1 + k * 2.5;
