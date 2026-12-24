@@ -128,7 +128,7 @@
        · 開場只先載常用的(命中、倒下、爆炸);選好流派時再預載這一派的卡牌與組合技用得到的圖
        · 其他第一次用到才載;總量超過畫質檔的上限就先丟最久沒用、現在沒在播的圖(之後用到再載)
        · 圖傳上顯示卡以後,畫布那一份就縮掉,不再多佔記憶體 */
-  const shBytes = {}, shLast = {}, shOn = {};
+  const shBytes = {}, shLast = {}, shOn = {}, shPool = [];
   let shUsed = 0;
   const shBudget = () => (V.tier === 'low' ? 24e6 : V.tier === 'mid' ? 80e6 : 160e6);
   const CORE = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1, hit_slash_x: 1, slash_fire: 1, slash_ice: 1, slash_thunder: 1, slash_dark: 1, holy_burst: 1, hit_shock: 1, explosion_big: 1, dark_burst: 1, tough_break: 1, super_break: 1, relic_gain: 1 };
@@ -195,9 +195,15 @@
     shLast[id] = (G && G.time) || 0;
     geo();
     const [cols, rows, frames, asp] = d;
-    const mat = new T.ShaderMaterial({ vertexShader: SH_VS, fragmentShader: SH_FS, transparent: true, depthWrite: false, depthTest: !o.top,
-      uniforms: { tMap: { value: t }, uRect: { value: new T.Vector4(0, 0, 1 / cols, 1 / rows) }, uCol: { value: col(o.color == null ? 0xffffff : o.color) }, uOp: { value: o.alpha == null ? 1 : o.alpha } } });
-    if (o.add) mat.blending = T.AdditiveBlending;
+    /* 3.36.29:材質用完放回池子重用,不再每張都新建、用完丟掉(丟光時顯示卡程式會被收掉,下一張又要重編,手機上會頓一下) */
+    const mat = shPool.pop() || shared(new T.ShaderMaterial({ vertexShader: SH_VS, fragmentShader: SH_FS, transparent: true, depthWrite: false,
+      uniforms: { tMap: { value: null }, uRect: { value: new T.Vector4() }, uCol: { value: new T.Color() }, uOp: { value: 1 } } }));
+    mat.uniforms.tMap.value = t;
+    mat.uniforms.uRect.value.set(0, 0, 1 / cols, 1 / rows);
+    mat.uniforms.uCol.value.setHex(o.color == null ? 0xffffff : o.color);
+    mat.uniforms.uOp.value = o.alpha == null ? 1 : o.alpha;
+    mat.depthTest = !o.top;
+    mat.blending = o.add ? T.AdditiveBlending : T.NormalBlending;
     const m = new T.Mesh(S.plane, mat);
     const sz = o.size || 1.5;
     m.scale.set(sz * asp, sz, 1);
@@ -213,8 +219,8 @@
       const f = Math.min(frames - 1, Math.floor(u * frames)), cc = f % cols, rr = Math.floor(f / cols);
       mat.uniforms.uRect.value.set(cc / cols, 1 - (rr + 1) / rows, 1 / cols, 1 / rows);
       if (!o.flat && V.G && V.G.camera) { m.quaternion.copy(V.G.camera.quaternion); if (rotNow) m.rotateZ(rotNow); }
-    }, { end: () => { shLive = Math.max(0, shLive - 1); shOn[id] = Math.max(0, (shOn[id] || 1) - 1); } });
-    if (it && it.skipped) { shLive--; shOn[id] = Math.max(0, (shOn[id] || 1) - 1); mat.dispose(); return false; }
+    }, { end: () => { shLive = Math.max(0, shLive - 1); shOn[id] = Math.max(0, (shOn[id] || 1) - 1); mat.uniforms.tMap.value = null; if (shPool.length < 40) shPool.push(mat); else mat.dispose(); } });
+    if (it && it.skipped) { shLive--; shOn[id] = Math.max(0, (shOn[id] || 1) - 1); mat.uniforms.tMap.value = null; shPool.push(mat); return false; }
     if (!o.flat && V.G && V.G.camera) { m.quaternion.copy(V.G.camera.quaternion); if (o.rot) m.rotateZ(o.rot); }
     return true;
   }
