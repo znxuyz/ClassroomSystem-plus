@@ -518,6 +518,8 @@ Object.assign(ArcFx, {
     const pt = arcTargetPoint(G, c.aim, 3.5);
     G.zone({ x: pt.x, z: pt.z, r: 2.6, life: 4, tick: 0.5, color: 0x9be060, spin: -1, field: true,
       onEnemy: e => { G.status(e, 'slow', 0.6, 0.8); G.damage(e, 8, { elem: 'poison', src: 'card', card: 'iGravity' }); } });
+    /* 3.35.15:地上開一個特效庫為這招畫的重力透鏡,方格被往中心拉彎(循環,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gravity_lens', pt.x, 0.08, pt.z, { size: 5.6, flat: true, add: true, loop: true, life: 4 }); } catch (_) {}
   },
   icSwamp(G) {
     G.enemies.slice().forEach(e => {

@@ -105,7 +105,9 @@
     /* 3.35.13 第 49 批(干支金系,俯視平貼):干將劍弧、干將突刺、莫邪飛劍 */
     sword_arc_slash: [6, 3, 14, 1], sword_thrust: [5, 4, 16, 4], spinning_sword: [10, 2, 16, 1],
     /* 3.35.14 第 50 批(俯視平貼):星星墜落、三足金烏、金星緞帶 */
-    falling_star: [6, 5, 30, 1], sun_crow_flame: [8, 3, 24, 1.25], venus_ribbon: [6, 4, 20, 3]
+    falling_star: [6, 5, 30, 1], sun_crow_flame: [8, 3, 24, 1.25], venus_ribbon: [6, 4, 20, 3],
+    /* 3.35.15 第 51 批(組合技,俯視平貼):絞刑鎖鏈、末日裂隙、重力透鏡 */
+    gallows_chains: [6, 5, 28, 1], doom_rift: [6, 5, 28, 1], gravity_lens: [6, 6, 36, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};

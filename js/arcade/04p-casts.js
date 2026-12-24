@@ -553,6 +553,9 @@ Object.assign(ArcFx, {
   /* 倒懸之鐮:自動二段,先倒吊定住,再十字鐮刀環掃 */
   tcGallows(G) {
     G.aoe(G.p.x, G.p.z, 3.5, 20, { elem: 'dark', card: 'tGallows', color: 0xa98cff, onHit: e => G.status(e, 'stun', 0.8) });
+    /* 3.35.15:身邊落下一圈特效庫為這招畫的絞刑鎖鏈,0.6 秒處決時一起收緊(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gallows_chains', G.p.x, 0.12, G.p.z, { size: 7.6, flat: true, add: true, life: 0.93,
+      track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
     G.later.push({ t: ArcCast.T.tGallows[1], fn: () => {
       for (let k = 0; k < 4; k++) G.arcFx(G.p.x, G.p.z, k * Math.PI / 2, 3.5, 0xb0a0ff, 1.7);
       G.aoe(G.p.x, G.p.z, 3.5, 40, { elem: 'dark', card: 'tGallows',
@@ -572,6 +575,8 @@ Object.assign(ArcFx, {
       } });
     });
     G.later.push({ t: 1.5, fn: () => { G.shock(G.p.x, G.p.z, 12, 0xfff2a0); G.shake = 0.45; } });
+    /* 3.35.15:結算前在身邊撕開一道特效庫為這招畫的末日裂隙,1.5 秒結算時正好合上炸開(只改長相) */
+    G.later.push({ t: 1.05, fn: () => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('doom_rift', G.p.x, 0.2, G.p.z, { size: 8, flat: true, add: true, life: 0.85, rot: G.rand() * Math.PI }); } catch (_) {} } });
   }
 });
 
