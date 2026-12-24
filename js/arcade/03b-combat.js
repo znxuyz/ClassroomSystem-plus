@@ -360,6 +360,11 @@ const ArcCombat = {
       if (G.rand() < Math.max(0, Math.min(1, G.stat('Crit_Damage') - 1.5))) extra = 2;
     }
     const n = (cx.segBy && cx.segBy[o.elem]) || cx.seg.n, total = n + extra;
+    /* 3.36.27:爆擊多出段數時,怪身上閃一張特效庫新畫的命運連斬(同一瞬間最多 6 隻,只改長相) */
+    if (crit) {
+      if (G._fsT !== G.time) { G._fsT = G.time; G._fsN = 0; }
+      if (G._fsN++ < 6) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('fate_slash', e.x, 1, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.8, add: true, color: 0xf2dcff }); } catch (_) {}
+    }
     /* 正義的天秤:擲到最少段數,這一招每段 +40% */
     const per = amt / cx.seg.avg * 1.1 * (cx.seg.scales ? 1.7 : 1);
     let first = 0;
