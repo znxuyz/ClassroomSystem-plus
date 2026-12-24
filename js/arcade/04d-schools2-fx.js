@@ -115,6 +115,8 @@ Object.assign(ArcFx, {
     G.aoe(pt.x, pt.z, 2, 22, { elem: 'phys', card: 'wu', color: GZ_C.earth, onHit: e => { if (G.rand() < 0.4) G.status(e, 'stun', 1); } });
     G.buff('buzhou', 4, { mod: { Armor: 3 }, icon: '戊' });
     G.shake = 0.2;
+    /* 3.35.12:砸落處壓出特效庫為這招畫的天柱隕坑(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('pillar_crater', pt.x, 0.08, pt.z, { size: 4.4, flat: true, life: 0.9, from: 0.12 }); } catch (_) {}
   },
   gzJi(G, c) {
     gzFlow(G, c);
@@ -122,6 +124,9 @@ Object.assign(ArcFx, {
       anim: (z, dt) => { z.r = Math.min(2.6, z.r + dt * 0.3); z.mesh.scale.setScalar(z.r * 2); },
       onEnemy: e => G.status(e, 'slow', 0.7, 0.3),
       onTick: z => { z.hp = (z.hp || 0) + 1; if (z.hp % 2 === 0) G.heal(2); } });
+    /* 3.35.12:腳下跟著一片特效庫為這招畫的息壤(循環,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('living_soil', G.p.x, 0.07, G.p.z, { size: 4.4, flat: true, loop: true, life: 4, alpha: 0.85,
+      track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
   },
   /* 干將三段劍(v2.9.8):橫斬 → 回斬 → 突刺,自動連出,主角移動時跟著主角 */
   gzGeng(G, c) {

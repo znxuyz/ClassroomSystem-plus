@@ -737,6 +737,8 @@ Object.assign(ArcFx, {
   pMercury(G, c) {
     const from = ArcFx.blink(G, Object.assign({}, c, { aim: c.aim }));
     G.aoe(from.x, from.z, 1.8, 12, { elem: 'ice', card: 'pMercury', color: ARC_ELEM_COLOR.ice, onHit: e => G.status(e, 'slow', 2, 0.4) });
+    /* 3.35.12:原地炸開特效庫為這招畫的水銀飛濺(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('quicksilver_splash', from.x, 0.1, from.z, { size: 4, flat: true, add: true, life: 0.8 }); } catch (_) {}
   },
   pVenus(G, c) {
     G.shoot({ ang: c.aim, dmg: 10, elem: 'holy', color: 0xff9ac8, speed: 22, pierce: 99, life: 0.5, size: 0.7, glyph: '♀', card: 'pVenus',
