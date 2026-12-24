@@ -481,7 +481,11 @@ const ArcCombat = {
         if (sc === 'rune') {
           /* 天賦「超擊破」:超擊破傷害 +30% */
           const x = Math.round(amt * 1.2 * (o.superK || 1) * (1 + (G.goldPower ? G.goldPower() : 0)) * (1 + G.stat('T_rune_Super')));
-          G.later.push({ t: 0.06, fn: () => G.damage(e, x, { elem: 'true', src: 'super', noCrit: true, _super: true }) });
+          G.later.push({ t: 0.06, fn: () => {
+            /* 3.36.23:超擊破閃一下特效庫新畫的金色 X 裂痕(同一隻 0.5 秒最多一次,只改長相) */
+            if (e.hp > 0 && (!e._sbT || G.time - e._sbT > 0.5)) { e._sbT = G.time; try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('super_break', e.x, 1, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.7, add: true }); } catch (_) {} }
+            G.damage(e, x, { elem: 'true', src: 'super', noCrit: true, _super: true });
+          } });
           G.emit('onSuper', e);
         }
       } else {
@@ -522,6 +526,8 @@ const ArcCombat = {
     if (rb) G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + rb);
     G.emit('onBreak', e, elem);
     G.shock(e.x, e.z, e.r * 2.6, ARC_HIT_COLOR[elem] || 0xffffff);
+    /* 3.36.23:護甲殼裂開飛散,染上這次擊破的屬性色(特效庫新畫的,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('tough_break', e.x, 1, e.z, { size: e.r * 2 + 2.8, life: 0.8, add: true, color: ARC_HIT_COLOR[elem] || 0xffffff }); } catch (_) {}
     const near = (r, fn) => G.enemies.slice().forEach(o => {
       if (o !== e && o.spawn <= 0 && o.hp > 0 && Math.hypot(o.x - e.x, o.z - e.z) < r + o.r) fn(o);
     });
