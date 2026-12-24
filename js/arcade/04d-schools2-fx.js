@@ -55,6 +55,8 @@ function gzFlow(G, c) {
   const col = ARC_GANZHI_CATS[cat] ? ARC_GANZHI_CATS[cat].color : 0xd8b060;
   G.ringMark(G.p.x, G.p.z, 1.3, col, 0.6);
   G.puff(G.p.x, G.p.z, col, 1.4);
+  /* 3.36.26:腳下亮一圈特效庫新畫的五行相生,染上這一招的五行色;每 5 連擊大一圈(只改長相) */
+  try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('wuxing_flow', G.p.x, 0.08, G.p.z, { size: chain % 5 === 0 ? 4.6 : 3.2, flat: true, add: true, life: 0.8, color: col, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
   return true;
 }
 
