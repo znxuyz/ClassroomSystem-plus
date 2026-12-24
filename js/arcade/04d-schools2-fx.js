@@ -307,6 +307,8 @@ Object.assign(ArcFx, {
     const pt = arcTargetPoint(G, c.aim, 4);
     for (let i = 0; i < 6; i++) G.spikeFx(pt.x + Math.sin(i) * 1.5, pt.z + Math.cos(i) * 1.5, GZ_C.earth);
     G.aoe(pt.x, pt.z, 3, 30, { elem: 'phys', card: 'gzHeEarth', color: GZ_C.earth, onHit: e => G.status(e, 'stun', 1) });
+    /* 3.35.20:山崩處揚起 00GameDevs 的揚塵震波(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', pt.x, 0.5, pt.z, { size: 6.4, life: 1.4 }); } catch (_) {}
     G.shake = 0.3;
   },
   gcHeMetal(G, c) {

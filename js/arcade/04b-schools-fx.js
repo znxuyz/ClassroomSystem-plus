@@ -489,6 +489,9 @@ Object.assign(ArcFx, {
   icSteam(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3);
     G.aoe(pt.x, pt.z, 2.6, 35, { elem: 'fire', card: 'iSteam', color: 0xffffff });
+    /* 3.35.20:水火爆炸用 00GameDevs 的白熱炎爆,之後冒 00GameDevs 的煙團(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { ArcVfx.sheetFx('gd_fire_explosion', pt.x, 0.8, pt.z, { size: 4.4, life: 1.2 });
+      ArcVfx.sheetFx('gd_smoke_puff', pt.x, 0.9, pt.z, { size: 5.5, life: 3, alpha: 0.6, color: 0xeef4ff }); } } catch (_) {}
     G.zone({ x: pt.x, z: pt.z, r: 2.6, life: 3, tick: 1, color: 0xe0f0ff, field: true,
       onEnemy: e => G.damage(e, 5, { elem: 'water', src: 'card', card: 'iSteam' }),
       onTick: z => { for (let i = 0; i < 4; i++) G.puff(z.x + (G.rand() - 0.5) * 4, z.z + (G.rand() - 0.5) * 4, 0xffffff, 0.8); } });
@@ -600,7 +603,7 @@ Object.assign(ArcFx, {
   },
   icDaguo(G, c) {
     const a = c.aim, start = arcAhead(G, a, 1.5);
-    G.zone({ x: start.x, z: start.z, r: 1.8, life: 3, tick: 0.5, color: ARC_ELEM_COLOR.poison, spin: 5, field: true,
+    const dz = G.zone({ x: start.x, z: start.z, r: 1.8, life: 3, tick: 0.5, color: ARC_ELEM_COLOR.poison, spin: 5, field: true,
       anim: (z, dt) => {
         const nx = z.x + Math.sin(a) * 2.4 * dt, nz = z.z + Math.cos(a) * 2.4 * dt;
         if (G.blocked(nx, nz, 0.5)) return;
@@ -609,6 +612,9 @@ Object.assign(ArcFx, {
       },
       onEnemy: e => G.damage(e, 6, { elem: 'poison', src: 'card', card: 'iDaguo' }),
       onTick: z => arcPull(G, z.x, z.z, 3, 0.4) });
+    /* 3.35.20:毒旋風換上 00GameDevs 的飛砂風旋,染成毒綠,跟著旋風往前走(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && dz) ArcVfx.sheetFx('gd_dust_devil', start.x, 1.2, start.z, { size: 4.2, life: 3, color: 0xb8f080,
+      track: () => (dz.life > 0 ? { x: dz.x, z: dz.z } : null) }); } catch (_) {}
   },
   icLiangyi(G) {
     const x = G.p.x, z = G.p.z, R = 4;

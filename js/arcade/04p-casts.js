@@ -776,6 +776,8 @@ Object.assign(ArcFx, {
             onHit: e => { if (e.hp > 0 && !e.boss) G.knock(e, Math.atan2(e.x - pt.x, e.z - pt.z), 2.2); } });
           G.puff(pt.x, pt.z, 0xffa060, 3.5);
           G.shake = 0.4;
+          /* 3.35.20:超新星炸開用 00GameDevs 的星焰爆破(看板圖,只改長相) */
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_starblade_explosion', pt.x, 1.2, pt.z, { size: 6, life: 1.6 }); } catch (_) {}
         } });
       for (let i = 0; i < 5; i++) {
         G.later.push({ t: 0.6 + i * 0.1, fn: () => G.shoot({ ang: Math.atan2(pt.x - G.p.x, pt.z - G.p.z) + (G.rand() - 0.5), dmg: 6,
