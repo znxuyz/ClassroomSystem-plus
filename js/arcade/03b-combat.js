@@ -1032,6 +1032,7 @@ const ArcCombat = {
           return;
         }
         G.bolt(G.p.x, G.p.z, t.x, t.z, col);
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('star_strike', t.x, 1, t.z, { size: (t.r || 0.5) * 2 + 1.8, life: 0.6, add: true, color: col }); } catch (_) {}   // 3.36.25:特效庫新畫的星芒追擊(只改長相)
         G.damage(t, 12, { elem: el, src: 'follow', noCrit: true });
         pierce(t, 12, el, col);
       } });
@@ -1051,6 +1052,7 @@ const ArcCombat = {
         const x = G.p.x, z = G.p.z;
         G.shock(x, z, R0, 0xffd84a);
         G.puff(x, z, 0xfff0a0, R0 + 1);
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_starblade_explosion', x, 1, z, { size: R0 * 2.2, life: 1.2 }); } catch (_) {}   // 3.36.25:超新星疊上 00GameDevs 的星刃爆裂(只改長相)
         ArcUI.dmgNum(x, z, '超新星!', true, 'fire', 'info');
         G.enemies.slice().forEach(e => {
           if (e.spawn > 0 || e.hp <= 0 || Math.hypot(e.x - x, e.z - z) > R0 + e.r) return;
