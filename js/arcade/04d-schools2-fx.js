@@ -356,6 +356,7 @@ Object.assign(ArcFx, {
     gzFlow(G, c);
     G.addShield(25);
     G.aoe(G.p.x, G.p.z, 5, 15, { elem: 'phys', card: 'gzTigerPig', color: GZ_C.wood, onHit: e => G.status(e, 'weaken', 4, 0.3) });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.6, G.p.z, { size: 5, add: true, life: 2.4, color: 0xd8ffc8, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.24:護盾用 00GameDevs 的符網結界(只改長相)
     G.shake = 0.2;
   },
   gcRabbitDog(G, c) {
@@ -387,11 +388,13 @@ Object.assign(ArcFx, {
     const pt = arcTargetPoint(G, c.aim, 4);
     G.zone({ x: pt.x, z: pt.z, r: 2.4, life: 4, tick: 0.5, color: ARC_ELEM_COLOR.poison,
       onEnemy: e => G.damage(e, 5, { elem: 'poison', src: 'card', card: 'gzSnakeMonkey' }) });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_venom_pool', pt.x, 0.3, pt.z, { size: 5.4, life: 4 }); } catch (_) {}   // 3.35.24:毒瘴用 00GameDevs 的沸泡毒陣(只改長相)
   },
   gcHorseGoat(G, c) {
     gzFlow(G, c);
     G.heal(15);
     G.aoe(G.p.x, G.p.z, 3, 24, { elem: 'holy', card: 'gzHorseGoat', color: 0xfff0a0 });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_sacred_relic_descent', G.p.x, 1.2, G.p.z, { size: 4.6, life: 1.8, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.24:聖光用 00GameDevs 的聖遺物降臨(只改長相)
   },
 
   /* ═════════ 三合局(大招) ═════════ */

@@ -557,6 +557,8 @@ Object.assign(ArcFx, {
   icDayou(G, c) {
     const pt = arcTargetPoint(G, c.aim, 4);
     const m = G.ringMark(pt.x, pt.z, 3, ARC_ELEM_COLOR.fire, 0.3);
+    /* 3.35.24:天火用 00GameDevs 的獄炎火柱,噴起來的那一下對上 0.3 秒的傷害(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_hellfire_pillar', pt.x, 1.6, pt.z, { size: 5.6, life: 1.5, from: 0.35 }); } catch (_) {}
     G.later.push({ t: 0.3, fn: () => {
       G.removeMesh(m);
       G.aoe(pt.x, pt.z, 3, 40, { elem: 'fire', card: 'iDayou', color: ARC_ELEM_COLOR.fire,
@@ -924,6 +926,7 @@ Object.assign(ArcFx, {
     const side = c.aim + Math.PI / 2;
     [-1, 1].forEach(k => G.decoy(20, 3, { x: from.x + Math.sin(side) * k * 0.8, z: from.z + Math.cos(side) * k * 0.8 }));
     G.aoe(from.x, from.z, 2, 20, { elem: 'ice', card: 'aMercGemini', color: ARC_ELEM_COLOR.ice, onHit: e => G.status(e, 'slow', 2, 0.4) });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_ice_shatter', from.x, 0.6, from.z, { size: 4.2, life: 1.2 }); } catch (_) {}   // 3.35.24:冰晶爆裂用 00GameDevs 的裂晶霜爆(只改長相)
   },
   acPlutoScorp(G, c) {
     [-0.25, 0, 0.25].forEach(d => G.shoot({ ang: c.aim + d, dmg: 24, elem: 'dark', color: 0x9050d0, speed: 26, life: 0.5, size: 0.7,

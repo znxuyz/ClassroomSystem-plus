@@ -692,6 +692,7 @@ Object.assign(ArcFx, {
       G.spikeFx(x, z, 0xb0a080);
       G.zone({ x, z, r: 2.4, life: 3, tick: 0.25, color: 0xb0a080, spin: -1.2, field: true,
         onEnemy: e => G.status(e, 'slow', 0.4, 0.8) });
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { ArcVfx.sheetFx('gd_shockwave', x, 0.5, z, { size: 4.4, life: 1.2 }); ArcVfx.sheetFx('gd_quicksand_seal', x, 0.3, z, { size: 5.4, life: 3 }); } } catch (_) {}   // 3.35.24:落地震波和重力場用 00GameDevs 的特效(只改長相)
       G.shake = 0.2;
     });
   }
