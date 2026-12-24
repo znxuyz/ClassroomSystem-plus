@@ -454,6 +454,8 @@ Object.assign(ArcFx, {
       const x = G.p.x, z = G.p.z;
       G.aoe(x, z, 2.2, 22, { elem: 'phys', card: 'emperor', color: 0xf2c85a, onHit: e => G.knock(e, Math.atan2(e.x - x, e.z - z), 2.5) });
       G.shake = 0.22;
+      /* 3.35.9:落地處裂出特效庫為這招畫的皇帝砸地(只改長相) */
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('emperor_slam', x, 0.08, z, { size: 4.8, flat: true, add: true, life: 0.9 }); } catch (_) {}
     });
   },
   /* 教皇 V:釘住目標,符燒完時炸開 */
@@ -464,6 +466,9 @@ Object.assign(ArcFx, {
     G.status(t, 'stun', 1.5);
     ArcCast.mark(G, t, { dur: 1.5, color: 0xfff2a0,
       boom: z => G.aoe(z.x, z.z, 1.6, 12, { elem: 'holy', card: 'hierophant', color: 0xfff2a0 }) });
+    /* 3.35.9:被釘住的怪腳下轉一個特效庫為這招畫的教皇封印,跟著怪走(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('papal_seal', t.x, 0.06, t.z, { size: (t.r || 0.5) * 2 + 1.2, flat: true, add: true, loop: true, life: 1.5,
+      track: () => (t.hp > 0 && G.enemies.indexOf(t) >= 0 ? { x: t.x, z: t.z } : null) }); } catch (_) {}
   },
   /* 戀人 VI:愛心打中後分成兩顆小愛心 */
   tLovers(G, c) {
@@ -477,6 +482,9 @@ Object.assign(ArcFx, {
     const amt = Math.max(10, (G.p.lastHurt || 0) * 1.5);
     ArcCast.line(G, c.aim, 10, 1.1, e => G.damage(e, amt, { elem: 'holy', src: 'card', card: 'justice', noCrit: true }));
     G.shake = 0.15;
+    /* 3.35.9:沿著這條線劈出特效庫為這招畫的審判之刃,碰到牆就短一點(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetLink) { const d = G._lineLen || 10;
+      ArcVfx.sheetLink('justice_blade', G.p.x, G.p.z, G.p.x + Math.sin(c.aim) * d, G.p.z + Math.cos(c.aim) * d, { y: 0.3, add: true, life: 0.65, a0: 0.03, a1: 0.97 }); } } catch (_) {}
   },
   /* 惡魔 XV:鎖鏈光束連住前方 1 秒,每 0.25 秒吸血 */
   tDevil(G, c) {

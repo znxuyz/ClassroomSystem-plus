@@ -93,7 +93,9 @@
     /* 3.35.6 第 43 批(易經三卦,俯視平貼):乾卦金輪、離卦火印、兌澤毒沼 */
     qian_disc: [10, 3, 24, 1], li_fire_seal: [8, 4, 28, 1], marsh_bubbles: [6, 6, 36, 1],
     /* 3.35.8 第 44 批(盧恩三招,俯視平貼):三段冰雹、信使風刃、保護符文牆 */
-    hail_burst: [6, 6, 36, 1], wind_crescent: [6, 4, 24, 1.5], rune_wall: [5, 6, 30, 4]
+    hail_burst: [6, 6, 36, 1], wind_crescent: [6, 4, 24, 1.5], rune_wall: [5, 6, 30, 4],
+    /* 3.35.9 第 45 批(塔羅三招,俯視平貼):皇帝砸地、教皇封印、正義審判之刃 */
+    emperor_slam: [6, 5, 26, 1], papal_seal: [10, 3, 30, 1], justice_blade: [4, 5, 20, 5]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};
