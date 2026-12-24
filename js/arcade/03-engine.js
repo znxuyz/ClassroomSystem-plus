@@ -2400,12 +2400,26 @@ const ArcGame = {
     const over = Math.max(0, p.hp + n - max);
     p.hp = Math.min(max, p.hp + n);
     this.puff(p.x, p.z, 0x80ff9a, 1.2);
+    /* 3.36.30:補到 5 點以上時身上飄起特效庫新畫的回復光點(0.8 秒最多一次,只改長相) */
+    if (n >= 5 && (!this._healFxT || this.time - this._healFxT > 0.8 || this.time < this._healFxT)) {
+      this._healFxT = this.time;
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('heal_rise', p.x, 1.1, p.z, { size: 2.8, life: 0.8, add: true, track: () => ({ x: p.x, z: p.z }) }); } catch (_) {}
+    }
     ArcUI.refresh();
     return over;
   },
 
   /* 天賦「厚盾」:每次獲得護盾 +15% */
-  addShield(n) { this.p.shield += n > 0 ? n * (1 + this.stat('T_ShieldGain')) : n; ArcUI.refresh(); },
+  addShield(n) {
+    this.p.shield += n > 0 ? n * (1 + this.stat('T_ShieldGain')) : n;
+    /* 3.36.30:得到護盾時張開一顆特效庫新畫的護盾泡泡(0.8 秒最多一次,只改長相) */
+    if (n > 0 && (!this._shFxT || this.time - this._shFxT > 0.8 || this.time < this._shFxT)) {
+      this._shFxT = this.time;
+      const p = this.p;
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('shield_up', p.x, 0.9, p.z, { size: 2.6, life: 0.8, add: true, track: () => ({ x: p.x, z: p.z }) }); } catch (_) {}
+    }
+    ArcUI.refresh();
+  },
 
   buff(id, dur, o) {
     this.p.buffs = this.p.buffs.filter(b => b.id !== id);
