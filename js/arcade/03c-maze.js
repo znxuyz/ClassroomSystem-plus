@@ -198,6 +198,8 @@ Object.assign(ArcGame, {
     } else { p.x = 0; p.z = ['portal', 'shop', 'event', 'camp'].includes(room.kind) ? 5 : 0; p.face = Math.PI; }
     p.moveTarget = null; p.dash = null;
     p.iframe = Math.max(p.iframe || 0, 0.8);
+    /* 3.36.32:走進新房間時,角色腳下閃一下特效庫新畫的進房傳送光(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('arrive_warp', p.x, 1.1, p.z, { size: 2.8, life: 0.65, add: true, track: () => ({ x: p.x, z: p.z }) }); } catch (_) {}
     this._camInit = false;
     const fight = room.kind === 'fight' || room.kind === 'boss';
     if (fight && !this.mz.done.has(id)) { this.startWave(room.d, resumed); return; }
