@@ -262,6 +262,8 @@ Object.assign(ArcFx, {
   hail(G, c) {
     const pt = arcTargetPoint(G, c.aim, 4);
     const R = [0.8, 1.05, 1.45], D = [6, 8, 12];
+    /* 3.35.8:特效庫為這招畫的三段冰雹,三次砸落跟著三段傷害的時間(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('hail_burst', pt.x, 0.08, pt.z, { size: 3, flat: true, add: true, life: 1.2 }); } catch (_) {}
     ArcCast.T.hagalaz.forEach((t, i) => G.later.push({ t, fn: () => {
       G.aoe(pt.x, pt.z, R[i], D[i], { elem: 'ice', card: 'hagalaz', tKey: 'hail' + i, tough: i === 2 ? 2 : 1,
         onHit: e => { if (i === 2) G.status(e, 'slow', 1.5, 0.3); } });
@@ -341,7 +343,10 @@ Object.assign(ArcFx, {
   /* 保護 ᛉ:前方立一道符文牆,擋子彈 4 秒 */
   aegis(G, c) {
     const pt = arcAhead(G, c.aim, 1.6);
-    ArcCast.wall(G, { x: pt.x, z: pt.z, ang: c.aim, len: 3.4, life: 4, color: 0xffe080 });
+    const wz = ArcCast.wall(G, { x: pt.x, z: pt.z, ang: c.aim, len: 3.4, life: 4, color: 0xffe080 });
+    /* 3.35.8:牆上鋪一條特效庫為這招畫的符文牆,沿著牆的方向(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('rune_wall', pt.x, 0.12, pt.z, { size: 0.95, flat: true, add: true, loop: true, life: 4, rot: c.aim,
+      track: () => (wz && wz.life > 0 ? { x: wz.x, z: wz.z } : null) }); } catch (_) {}
   },
   /* 太陽 ᛋ:三顆小太陽繞著身邊轉,怪一靠近就飛過去撞(待命追擊,3.10.6) */
   sunAura(G) {
@@ -353,8 +358,13 @@ Object.assign(ArcFx, {
   /* 信使 ᚨ:蓄力 0.35 秒,風波變大 */
   gust(G, c) {
     const a = c.aim;
-    ArcCast.charge(G, 0.35, () => G.shoot({ ang: a, dmg: 12, elem: 'wind', color: ARC_ELEM_COLOR.wind, speed: 15, life: 0.6, r: 1.4, size: 2.6,
-      pierce: 99, card: 'ansuz', glyph: 'ᚨ', cast: 'charged', onHit: e => G.knock(e, a, 2.5) }));
+    ArcCast.charge(G, 0.35, () => {
+      const b = G.shoot({ ang: a, dmg: 12, elem: 'wind', color: ARC_ELEM_COLOR.wind, speed: 15, life: 0.6, r: 1.4, size: 2.6,
+        pierce: 99, card: 'ansuz', glyph: 'ᚨ', cast: 'charged', onHit: e => G.knock(e, a, 2.5) });
+      /* 3.35.8:風波下面跟著一道特效庫為這招畫的風刃(只改長相) */
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('wind_crescent', b.x, 0.25, b.z, { size: 3, flat: true, add: true, loop: true, life: 0.65,
+        track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x - Math.sin(b.ang) * 0.9, z: b.z - Math.cos(b.ang) * 0.9, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
+    });
   },
   /* 命運突刺暴劫(大招):自動三段 —— 八方地刺、外圈地刺、中心巨刺擊飛 */
   fateSpikes(G) {
