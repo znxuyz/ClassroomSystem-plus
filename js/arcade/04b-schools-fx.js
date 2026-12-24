@@ -575,6 +575,7 @@ Object.assign(ArcFx, {
     for (let k = 0; k < 2; k++) {
       const o = G.orbitAdd({ rad: 1.6, speed: 3.2, phase: k * Math.PI, life: 5, color: k ? 0x222230 : 0xffffff, size: 0.9, group: 'twofish', path: 'seek', knock: 1.2 });
       o.onTouch = e => G.damage(e, dmg, { elem: 'holy', src: 'card', card: 'iTwo' });
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_vortex', o.x, 0.9, o.z, { size: 1.8, loop: true, life: o.life, color: k ? 0x6a6ab0 : 0xffffff, track: () => (G.orbit.indexOf(o) >= 0 ? { x: o.x, z: o.z } : null) }); } catch (_) {}   // 3.36.15:大招用特效庫看板圖(只改長相)
     }
   },
 

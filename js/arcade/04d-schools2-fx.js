@@ -424,6 +424,10 @@ Object.assign(ArcFx, {
     gzFlow(G, c);
     const el = c.def.el, id = c.def.id, color = GZ_C[el];
     const R = Math.max(G.W, G.H) * 1.2;
+    if (el === 'water') try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_tidal_surge', G.p.x, 0.5, G.p.z, { size: 12, life: 1.4, color: 0xa8e0ff }); } catch (_) {}   // 3.36.15:大招用特效庫看板圖(只改長相)
+    if (el === 'water') try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('rain_circle', G.p.x, 0.2, G.p.z, { size: 13, loop: true, life: 5, alpha: 0.7, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
+    if (el === 'wood') try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_healing_field', G.p.x, 0.3, G.p.z, { size: 10, loop: true, life: 5, color: 0xc8ffb0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
+    if (el === 'metal') try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('spinning_sword', G.p.x, 0.9, G.p.z, { size: 5.4, loop: true, life: 6, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
     if (el === 'water') {
       G.zone({ x: 0, z: 0, r: R, life: 5, tick: 1, color, spin: 0.3,
         onEnemy: e => { G.damage(e, 15, { elem: 'water', src: 'card', card: id }); G.status(e, 'wet', 1.2, 0.3); G.status(e, 'slow', 1.2, 0.5); },
@@ -443,6 +447,7 @@ Object.assign(ArcFx, {
           const t = foes.length ? G.pick(foes) : null;
           const x = t ? t.x : G.p.x + (G.rand() - 0.5) * 8, z = t ? t.z : G.p.z + (G.rand() - 0.5) * 8;
           G.bolt(x, z - 6, x, z, 0xffc040);
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_meteor_strike', x, 1, z, { size: 3.2, life: 0.9 }); } catch (_) {}
           G.aoe(x, z, 1.4, 40, { elem: 'fire', card: id, color: ARC_ELEM_COLOR.fire });
         } });
       }
@@ -463,15 +468,17 @@ Object.assign(ArcFx, {
     gzFlow(G, c);
     const id = c.def.id;
     if (id === 'gzQiHeaven') {
-      arcSpikeLine(G, G.p.x, G.p.z, c.aim, 9, 40, { color: GZ_C.wood, elem: 'phys', card: id });
+      arcSpikeLine(G, G.p.x, G.p.z, c.aim, 9, 40, { color: GZ_C.wood, elem: 'phys', card: id, sheet: 'gd_thorn_crown', every: 3, sheetSize: 2.6, sheetY: 0.6, sheetColor: 0xc8ffb0 });   // 3.36.15:大招用特效庫看板圖(只改長相)
       G.later.push({ t: 0.4, fn: () => {
         const pt = arcTargetPoint(G, c.aim, 4);
         G.spikeFx(pt.x, pt.z, GZ_C.earth);
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('emperor_slam', pt.x, 0.08, pt.z, { size: 5.6, flat: true, add: true, life: 0.9, color: 0xffe0b0 }); } catch (_) {}
         G.aoe(pt.x, pt.z, 2.6, 60, { elem: 'phys', card: id, color: GZ_C.earth, onHit: e => G.status(e, 'stun', 1.5) });
         G.shake = 0.3;
       } });
       G.later.push({ t: 0.8, fn: () => {
         G.arcFx(G.p.x, G.p.z, c.aim, 5, GZ_C.metal, 2.6);
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_sword_wave', G.p.x + Math.sin(c.aim) * 2.6, 1, G.p.z + Math.cos(c.aim) * 2.6, { size: 5.4, life: 0.9 }); } catch (_) {}
         arcInFan(G, G.p.x, G.p.z, c.aim, 5, 2.6).forEach(e => G.damage(e, 60, { elem: 'phys', src: 'card', card: id }));
         G.shake = 0.25;
       } });
@@ -746,6 +753,8 @@ Object.assign(ArcFx, {
     G.heal(Math.round(G.stat('Max_HP') * 0.3));
     G.addShield(30);
     G.ringMark(G.p.x, G.p.z, 2, 0xffd860, 0.8);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_sacred_relic_descent', G.p.x, 1.2, G.p.z, { size: 7, life: 1.4 }); } catch (_) {}   // 3.36.15:大招用特效庫看板圖(只改長相)
+    G.later.push({ t: 0.3, fn: () => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', G.p.x, 0.5, G.p.z, { size: 12, life: 0.9, color: 0xffe08a }); } catch (_) {} } });
     for (let k = 1; k <= 3; k++) G.later.push({ t: k * 0.15, fn: () => G.shock(G.p.x, G.p.z, k * 4, 0xffd860) });
     G.enemies.slice().forEach(e => { if (e.spawn <= 0) G.damage(e, 50, { elem: 'holy', src: 'card', card: 'alStone' }); });
     G.shake = 0.4;
@@ -797,6 +806,8 @@ Object.assign(ArcFx, {
     const pair = { group: 'alWedding', life: 6, rad: 1.5, speed: 2.4, size: 1, path: 'eight', knock: 1.2, hitR: 0.55, onTouch: () => {} };
     const sun = G.orbitAdd(Object.assign({ color: 0xffb040 }, pair));
     const moon = G.orbitAdd(Object.assign({ color: 0xd8e8ff }, pair));
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sun_crow_flame', sun.x, 1, sun.z, { size: 1.8, loop: true, life: 6, track: () => (G.orbit.indexOf(sun) >= 0 ? { x: sun.x, z: sun.z } : null) }); } catch (_) {}   // 3.36.15:大招用特效庫看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_vortex', moon.x, 1, moon.z, { size: 1.8, loop: true, life: 6, color: 0xd8e8ff, track: () => (G.orbit.indexOf(moon) >= 0 ? { x: moon.x, z: moon.z } : null) }); } catch (_) {}
     G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 0.01, life: 6, tick: 0.4, color: 0xffd860,
       onTick: z => {
         const isSun = (z.n = (z.n || 0) + 1) % 2 === 1;

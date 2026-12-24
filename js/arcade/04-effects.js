@@ -393,6 +393,8 @@ const ArcFx = {
     G.heal(G.stat('Max_HP'));
     G.enemies.slice().forEach(e => { if (e.spawn <= 0) G.damage(e, 50, { elem: 'holy', src: 'card', card: 'nirvana' }); });
     G.shock(G.p.x, G.p.z, 10, ARC_ELEM_COLOR.holy);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_revival_bloom', G.p.x, 0.8, G.p.z, { size: 6.4, life: 1.4 }); } catch (_) {}   // 3.36.15:大招用特效庫看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('holy_burst', G.p.x, 0.8, G.p.z, { size: 10, life: 1 }); } catch (_) {}
     G.shake = 0.3;
   }
 };

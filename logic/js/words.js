@@ -1,6 +1,6 @@
 // 小辭典:題目裡看不懂的詞,點一下就有說明和圖。圖用 SVG 畫。
-import { h } from './dom.js?v=20261224zzs';
-import { MORE, draw } from './words-more.js?v=20261224zzs';
+import { h } from './dom.js?v=20261224zzt';
+import { MORE, draw } from './words-more.js?v=20261224zzt';
 const B = '#2f4bd8', K = '#0b1220', G = '#e7b84a', S = '#dde3ec', N = '#14876b', R = '#c4392e';
 const t = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.s ?? 16}" fill="${o.c ?? K}" text-anchor="${o.a ?? 'middle'}" font-weight="${o.w ?? 500}">${s}</text>`;
 const box = (x, y, w, hh, f = '#fff', c = B) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="${f}" stroke="${c}" stroke-width="2.5"/>`;
