@@ -238,7 +238,7 @@ Object.assign(ArcFx, {
   /* 財富 ᚠ:金幣彈打中後彈向下一隻,最多彈 2 次 */
   goldBolt(G, c) {
     ArcCast.bounce(G, { ang: c.aim, dmg: 12, elem: 'phys', color: ARC_ELEM_COLOR.gold, glyph: 'ᚠ', card: 'fehu', coin: true,
-      onHit: e => { if (G.rand() < 0.15) G.dropGold(e.x, e.z, 1); } }, 2, 0.75, 6);
+      onHit: e => { if (G.rand() < 0.15) G.dropGold(e.x, e.z, 1); if ((c._bf = (c._bf || 0) + 1) <= 3) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2, life: 0.8, color: 0xffe0a0 }); } catch (_) {} } }, 2, 0.75, 6);   // 3.35.37:用 00GameDevs 錄成的看板圖(只改長相)
   },
   /* 收穫 ᛃ:荊棘先埋在地上,怪踩到才長出來 */
   thorns(G, c) {
@@ -313,10 +313,12 @@ Object.assign(ArcFx, {
   /* 野牛 ᚢ:衝過一排怪,身後再補一圈震波 */
   charge(G, c) {
     const horn = G.ownedRelic('uruzHorn');
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', G.p.x, 0.6, G.p.z, { size: 3.2, life: 1, color: 0xe8d0a8 }); } catch (_) {}   // 3.35.37:用 00GameDevs 錄成的看板圖(只改長相)
     ArcCast.pierce(G, c.aim, 5.5, 17, { dmg: 18, card: 'uruz', elem: 'phys',
       trail: (x, z) => G.puff(x, z, 0xc8a070, 0.8),
       end: (hits, from) => {
         G.later.push({ t: 0.12, fn: () => {
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', (from.x + G.p.x) / 2, 0.5, (from.z + G.p.z) / 2, { size: 4.4, life: 1 }); } catch (_) {}   // 3.35.37:用 00GameDevs 錄成的看板圖(只改長相)
           const a = c.aim, sa = Math.cos(a), ca = -Math.sin(a);
           hits.forEach(e => {
             if (e.hp <= 0) return;
