@@ -498,7 +498,7 @@ Object.assign(ArcFx, {
   icShift(G, c) {
     const pt = arcAhead(G, c.aim, 2.5);
     /* 3.35.25:太極吸怪時地上轉 00GameDevs 的符文法陣,1.2 秒收束砸下時冒震波(看板圖,只改長相) */
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_arcane_matrix', pt.x, 0.4, pt.z, { size: 6.4, life: 1.3, color: 0xfff4d8 }); } catch (_) {}
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { ArcVfx.sheetFx('gd_arcane_matrix', pt.x, 0.4, pt.z, { size: 6.4, life: 1.3, color: 0xfff4d8 }); ArcVfx.sheetFx('gd_rainbow_black_hole', pt.x, 1, pt.z, { size: 4.4, life: 1.3, from: 0.15 }); } } catch (_) {}   // 3.36.2:中心加 00GameDevs 的彩虹黑洞(只改長相)
     G.zone({ x: pt.x, z: pt.z, r: 3, life: 1.2, tick: 0.05, color: 0xf0f0f0, spin: 5,
       onTick: () => arcPull(G, pt.x, pt.z, 8, 0.45),
       end: () => {
