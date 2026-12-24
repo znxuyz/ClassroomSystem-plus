@@ -164,7 +164,7 @@
     };
     im.onerror = () => { shTex[id] = false; };
     /* 3.36.23:高畫質用原圖;中畫質(觸控裝置預設)用 0.7 倍的圖(assets/vfx/m/),記憶體約一半,一派的圖都裝得進上限 */
-    im.src = SHEET_BASE + (V.tier === 'high' ? '' : 'm/') + id + '.webp?v=2';
+    im.src = SHEET_BASE + (V.tier === 'high' ? '' : 'm/') + id + '.webp?v=3';
   }
   const preload = () => { for (const id in CORE) if (SH[id] && (!low() || LOW_SHEETS[id])) loadSheet(id); };
   /* 這一派的卡牌與組合技用得到哪些圖:讀它們特效函式裡寫的圖名 */
@@ -182,8 +182,9 @@
   };
   const setSchool0 = G.setSchool;
   if (typeof setSchool0 === 'function') G.setSchool = function (id) { const r = setSchool0.apply(this, arguments); try { warmSchool(this.S); } catch (e) { } return r; };
-  const SH_VS = 'uniform vec4 uRect; varying vec2 vUv; void main(){ vUv = uRect.xy + uv * uRect.zw; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
-  const SH_FS = 'uniform sampler2D tMap; uniform vec3 uCol; uniform float uOp; varying vec2 vUv; void main(){ vec4 c = texture2D(tMap, vUv); gl_FragColor = vec4(c.rgb * uCol, c.a * uOp); }';
+  /* 3.36.33:序列圖兩格之間淡入淡出(遊戲 60 格、圖多半 20~30 格,不補的話看得出一格一格跳),多讀一次貼圖,記憶體不變 */
+  const SH_VS = 'uniform vec4 uRect; uniform vec4 uRect2; varying vec2 vUv; varying vec2 vUv2; void main(){ vUv = uRect.xy + uv * uRect.zw; vUv2 = uRect2.xy + uv * uRect2.zw; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+  const SH_FS = 'uniform sampler2D tMap; uniform vec3 uCol; uniform float uOp; uniform float uMix; varying vec2 vUv; varying vec2 vUv2; void main(){ vec4 c = mix(texture2D(tMap, vUv), texture2D(tMap, vUv2), uMix); gl_FragColor = vec4(c.rgb * uCol, c.a * uOp); }';
   /* 在 (x, y, z) 播一次。o:size 世界大小、rot 轉角、color 染色、life 播多久、flat 平貼地上、top 蓋在最上面、alpha、from 從第幾成開始播(0~1)、
      loop 循環播(每 frames/30 秒一輪,直到 life)、track 每一格叫一次拿 {x, z[, rot]} 跟著走(回傳 null 就提早收掉;rot 是畫面上的轉角) */
   function sheet(id, x, y, z, o) {
@@ -197,9 +198,11 @@
     const [cols, rows, frames, asp] = d;
     /* 3.36.29:材質用完放回池子重用,不再每張都新建、用完丟掉(丟光時顯示卡程式會被收掉,下一張又要重編,手機上會頓一下) */
     const mat = shPool.pop() || shared(new T.ShaderMaterial({ vertexShader: SH_VS, fragmentShader: SH_FS, transparent: true, depthWrite: false,
-      uniforms: { tMap: { value: null }, uRect: { value: new T.Vector4() }, uCol: { value: new T.Color() }, uOp: { value: 1 } } }));
+      uniforms: { tMap: { value: null }, uRect: { value: new T.Vector4() }, uRect2: { value: new T.Vector4() }, uMix: { value: 0 }, uCol: { value: new T.Color() }, uOp: { value: 1 } } }));
     mat.uniforms.tMap.value = t;
-    mat.uniforms.uRect.value.set(0, 0, 1 / cols, 1 / rows);
+    mat.uniforms.uRect.value.set(0, 1 - 1 / rows, 1 / cols, 1 / rows);
+    mat.uniforms.uRect2.value.copy(mat.uniforms.uRect.value);
+    mat.uniforms.uMix.value = 0;
     mat.uniforms.uCol.value.setHex(o.color == null ? 0xffffff : o.color);
     mat.uniforms.uOp.value = o.alpha == null ? 1 : o.alpha;
     mat.depthTest = !o.top;
@@ -216,8 +219,11 @@
     const it = V.add(m, life, (k) => {
       if (o.track) { const p = o.track(); if (!p) { mat.uniforms.uOp.value = 0; return; } m.position.x = p.x; m.position.z = p.z; if (p.rot != null) { rotNow = p.rot; if (o.flat) m.rotation.set(-Math.PI / 2, 0, rotNow); } }
       const u = o.loop ? ((k * life * 30 / frames) % 1) : ((o.from || 0) + k * (1 - (o.from || 0)));
-      const f = Math.min(frames - 1, Math.floor(u * frames)), cc = f % cols, rr = Math.floor(f / cols);
+      const fp = u * frames, f = Math.min(frames - 1, Math.floor(fp)), cc = f % cols, rr = Math.floor(f / cols);
       mat.uniforms.uRect.value.set(cc / cols, 1 - (rr + 1) / rows, 1 / cols, 1 / rows);
+      const f2 = o.loop ? (f + 1) % frames : Math.min(frames - 1, f + 1), c2 = f2 % cols, r2 = Math.floor(f2 / cols);
+      mat.uniforms.uRect2.value.set(c2 / cols, 1 - (r2 + 1) / rows, 1 / cols, 1 / rows);
+      mat.uniforms.uMix.value = f2 === f ? 0 : Math.min(1, fp - f);
       if (!o.flat && V.G && V.G.camera) { m.quaternion.copy(V.G.camera.quaternion); if (rotNow) m.rotateZ(rotNow); }
     }, { end: () => { shLive = Math.max(0, shLive - 1); shOn[id] = Math.max(0, (shOn[id] || 1) - 1); mat.uniforms.tMap.value = null; if (shPool.length < 40) shPool.push(mat); else mat.dispose(); } });
     if (it && it.skipped) { shLive--; shOn[id] = Math.max(0, (shOn[id] || 1) - 1); mat.uniforms.tMap.value = null; shPool.push(mat); return false; }
