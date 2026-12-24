@@ -85,7 +85,9 @@
     /* 3.35.2:連鎖閃電一跳、鎖鏈連結 */
     chain_lightning_hop: [5, 3, 14, 512 / 192], tether_chain: [4, 11, 44, 640 / 256],
     /* 3.35.3 第 40 批(為這幾招畫的,俯視平貼):重力井、結晶鹽圈、寒冰射線 */
-    gravity_well: [6, 7, 40, 1], salt_crystal_ring: [6, 7, 40, 1], frost_beam: [4, 6, 24, 4]
+    gravity_well: [6, 7, 40, 1], salt_crystal_ring: [6, 7, 40, 1], frost_beam: [4, 6, 24, 4],
+    /* 3.35.4 第 41 批(干支水木三招,俯視平貼循環):纏龍藤、北冥漩渦、甘霖雨圈 */
+    vine_patch: [6, 7, 40, 1], abyss_whirlpool: [6, 6, 36, 1], rain_circle: [6, 5, 30, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};

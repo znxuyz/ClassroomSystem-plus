@@ -92,6 +92,8 @@ Object.assign(ArcFx, {
     const pt = arcTargetPoint(G, c.aim, 4);
     G.zone({ x: pt.x, z: pt.z, r: 1.8, life: 3, tick: 0.5, color: GZ_C.wood, spin: 0.6,
       onEnemy: e => { G.damage(e, 5, { elem: 'poison', src: 'card', card: 'yi' }); G.status(e, 'slow', 0.7, 0.5); } });
+    /* 3.35.4:地上鋪特效庫為這招畫的纏龍藤(循環,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('vine_patch', pt.x, 0.08, pt.z, { size: 4, flat: true, loop: true, life: 3, alpha: 0.9 }); } catch (_) {}
   },
   gzBing(G, c) {
     gzFlow(G, c);
@@ -167,6 +169,8 @@ Object.assign(ArcFx, {
         if (d > 0.35) G.knock(e, Math.atan2(z.x - e.x, z.z - e.z), Math.min(1.1, d * 0.45));
       },
       end: z => G.aoe(z.x, z.z, 2.2, 16, { elem: 'water', card: 'ren', color: GZ_C.water, onHit: e => G.status(e, 'wet', 4, 0.3) }) });
+    /* 3.35.4:吸怪的那段鋪特效庫為這招畫的北冥漩渦(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('abyss_whirlpool', pt.x, 0.08, pt.z, { size: 6, flat: true, add: true, loop: true, life: 0.8, alpha: 0.9 }); } catch (_) {}
   },
   gzGui(G, c) {
     gzFlow(G, c);
@@ -174,6 +178,8 @@ Object.assign(ArcFx, {
     G.zone({ x: pt.x, z: pt.z, r: 2.4, life: 4, tick: 0.5, color: GZ_C.water,
       onEnemy: e => { G.damage(e, 4, { elem: 'water', src: 'card', card: 'gui' }); G.status(e, 'wet', 1.2, 0.3); G.status(e, 'slow', 0.7, 0.3); },
       onTick: z => G.puff(z.x + (G.rand() - 0.5) * z.r * 2, z.z + (G.rand() - 0.5) * z.r * 2, GZ_C.water, 0.6) });
+    /* 3.35.4:地上鋪特效庫為這招畫的甘霖雨圈(循環,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('rain_circle', pt.x, 0.08, pt.z, { size: 5.4, flat: true, add: true, loop: true, life: 4, alpha: 0.9 }); } catch (_) {}
     G.heal(6);
   },
 
