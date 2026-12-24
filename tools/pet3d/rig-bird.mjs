@@ -13,6 +13,8 @@
      legMaxY, legMinZ                 腳:比 legMaxY 低、z 比 legMinZ 前面
      tailMaxY, tailMaxZ               尾巴:比 tailMaxY 低、z 比 tailMaxZ 後面
      headMinY                         頭:比這個高
+     headMaxX                         (可不寫)頭只算到離中線多遠;頭冠比肩膀寬、翅尖又比頭高的要寫(黑面琵鷺)
+     beakMinY, beakMinZ               (可不寫)長嘴垂到胸前:比 beakMinY 高、z 比 beakMinZ 前面的也算頭
      blend                            每一段交界的過渡寬度
 
    骨頭名字固定:hips chest head wingR1 wingR2 wingL1 wingL2 legR1 legR2 legL1 legL2 tail,
@@ -43,14 +45,17 @@ await rig(src, out, [
   const ax = Math.abs(x), R = x >= 0, w = {};
   const add = (k, a) => { if (a > 1e-4) w[k] = (w[k] || 0) + a; };
   // 翅膀:肩膀外側;低於 wingMinY 的(尾羽張開的部分)不算
-  const wing = sm(C.shoulder[0] - bl, C.shoulder[0] + bl, ax) * sm(C.wingMinY - bl, C.wingMinY + bl, y);
+  let top = sm(C.headMinY - bl, C.headMinY + bl, y);
+  if (C.headMaxX) top *= 1 - sm(C.headMaxX - bl, C.headMaxX + bl, ax);
+  const wing = (C.headMaxX ? 1 - top : 1) * sm(C.shoulder[0] - bl, C.shoulder[0] + bl, ax) * sm(C.wingMinY - bl, C.wingMinY + bl, y);
   const fore = sm(C.elbow[0] - bl, C.elbow[0] + bl, ax);
   // 腳:低、在前面;尾巴:低、在後面
   const low = 1 - wing;
   const leg = low * (1 - sm(C.legMaxY - bl, C.legMaxY + bl, y)) * sm(C.legMinZ - bl, C.legMinZ + bl, z);
   const shin = 1 - sm(C.knee[1] - bl, C.knee[1] + bl, y);
   const tail = low * (1 - leg) * (1 - sm(C.tailMaxY - bl, C.tailMaxY + bl, y)) * (1 - sm(C.tailMaxZ - bl, C.tailMaxZ + bl, z));
-  const head = (1 - wing) * sm(C.headMinY - bl, C.headMinY + bl, y);
+  if (C.beakMinZ != null) top = Math.max(top, sm(C.beakMinY - 0.01, C.beakMinY + 0.01, y) * sm(C.beakMinZ - 0.01, C.beakMinZ + 0.01, z));
+  const head = (1 - wing) * top;
   add(R ? 'wingR1' : 'wingL1', wing * (1 - fore));
   add(R ? 'wingR2' : 'wingL2', wing * fore);
   add(R ? 'legR1' : 'legL1', leg * (1 - shin));
