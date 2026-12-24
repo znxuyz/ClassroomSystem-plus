@@ -163,7 +163,7 @@
       } catch (e) { shTex[id] = false; }
     };
     im.onerror = () => { shTex[id] = false; };
-    im.src = SHEET_BASE + id + '.webp?v=1';
+    im.src = SHEET_BASE + id + '.webp?v=2';
   }
   const preload = () => { for (const id in CORE) if (SH[id] && (!low() || LOW_SHEETS[id])) loadSheet(id); };
   /* 這一派的卡牌與組合技用得到哪些圖:讀它們特效函式裡寫的圖名 */
