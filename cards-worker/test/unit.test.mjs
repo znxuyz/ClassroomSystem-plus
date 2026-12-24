@@ -145,3 +145,73 @@ test('排行榜成績:只留認得的欄位、負數算 0', () => {
   const s = cleanScore({ total: 5.7, clean: -3, sch: { rune: { f: 2, h: 10 }, astro: { f: 0, h: 0 }, x: { f: 1 } }, extra: 1 });
   assert.deepEqual(s, { total: 5, clean: 0, sch: { rune: { f: 2, h: 10 } } });
 });
+
+/* ---------- 地下城流派數據(網站 3.35.0):伺服器的合計要跟遊戲裡 ArcStats 算的一模一樣 ---------- */
+import { readFileSync as readFile } from 'node:fs';
+import vm from 'node:vm';
+import { aggregate as statAgg, summary as statSum, cleanStats } from '../src/arcade-stats.js';
+import { SCHOOLS } from '../src/arcade.js';
+
+function loadArcStats() {
+  const src = readFile(new URL('../../js/arcade/08c-stats.js', import.meta.url), 'utf8');
+  const ctx = vm.createContext({
+    ARC_TUNE_EPOCH: 'ep-now', ARC_TUNE_LOG: [{ id: 'ep-now' }, { id: 'ep-old' }],
+    ARC_SCHOOLS: SCHOOLS.map(id => ({ id, name: id })), console
+  });
+  vm.runInContext(src + '\n;this.ArcStats = ArcStats;', ctx);
+  return ctx.ArcStats;
+}
+
+function fakeStudents(n, seed) {
+  let x = seed;
+  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const s = {};
+    for (const id of SCHOOLS) {
+      if (rnd() < 0.35) continue;
+      const top = 1 + Math.floor(rnd() * 30), die = {}, clr = {}, dmg = {}, rpick = {};
+      for (let f = 1; f <= top; f++) { clr[f] = 1 + Math.floor(rnd() * 2); if (rnd() < 0.3) die[f] = 1; }
+      for (let k = 0; k < 14; k++) dmg[['c:', 'k:', 'u:', 'm:', 'r:'][k % 5] + id + k] = Math.floor(rnd() * 5000);
+      dmg['r:?'] = Math.floor(rnd() * 100);
+      for (let k = 0; k < 8; k++) rpick['relic' + k] = 1 + Math.floor(rnd() * 3);
+      const wv = 10 + Math.floor(rnd() * 200);
+      s[id] = { die, clr, wv, wt: Math.round(wv * (5 + rnd() * 20) * 10) / 10, clean: Math.floor(wv * rnd()),
+        hit: Math.floor(rnd() * 90000), dmg, rpick };
+    }
+    out.push(s);
+  }
+  return out;
+}
+
+test('流派數據:伺服器合計 = 遊戲裡 ArcStats.aggregate + pubSummary', () => {
+  const A = loadArcStats();
+  for (const [n, seed] of [[3, 1], [12, 7], [40, 99]]) {
+    const list = fakeStudents(n, seed);
+    const docs = list.map((s, i) => ({ studentId: 's' + i, stats: { by: { 'ep-now': s, 'ep-old': { rune: { clr: { 1: 9 } } } } } }));
+    const game = JSON.parse(JSON.stringify(A.pubSummary(A.aggregate(docs, 'ep-now', 5), 123)));
+    const server = statSum(statAgg(list.map(s => cleanStats({ ep: 'ep-now', s }).s), 'ep-now', 5), 123);
+    assert.deepEqual(server, game);
+  }
+});
+
+test('流派數據:清理學生送來的數字', () => {
+  const ok = cleanStats({ ep: 'auto-aim-3.27.1', s: {
+    rune: { die: { 3: 1, x: 5, '0': 2 }, clr: { 1: 2, 2: 2 }, wv: 10, wt: 80.5, clean: 12, hit: 300,
+      dmg: { 'c:fehu': 100, 'zz': 5, 'r:?': 3, '<b>': 1 }, rpick: { amber: 2, 'bad id': 1 }, extra: 1 },
+    fake: { clr: { 1: 1 } } } });
+  assert.deepEqual(Object.keys(ok.s), ['rune']);                  // 不認得的流派丟掉
+  assert.deepEqual(ok.s.rune.die, { 3: 1 });                       // 層數不是 1~1000 的丟掉
+  assert.deepEqual(ok.s.rune.dmg, { 'c:fehu': 100, 'r:?': 3 });
+  assert.deepEqual(ok.s.rune.rpick, { amber: 2 });
+  assert.equal(ok.s.rune.extra, undefined);
+  assert.equal(ok.s.rune.clean, 12);                               // 超過 600 秒那一波不算 wv,無傷照算
+  const no = s => assert.throws(() => cleanStats({ ep: 'e1', s: { rune: s } }), /不合理/);
+  no({ wv: 1e9 });
+  no({ wv: 1, wt: 5000 });                                         // 一波平均超過 600 秒
+  no({ clr: { 1: 99999 } });
+  no({ hit: 1e12 });
+  no({ wv: -1 });
+  no({ dmg: { 'c:a': 'abc' } });
+  assert.throws(() => cleanStats({ ep: '../x', s: {} }), /期別/);
+});

@@ -15,6 +15,7 @@
        /v1/trade、/v1/trade/cancel、/v1/trade/accept；GET /v1/market?kind=sale|trade
      GET  /v1/pack/Y1-01?classId=…     卡包的卡名（隱藏卡的名字要先擁有才給）
      地下城全校排行榜（src/arcade.js）：POST /v1/arcade/board 送自己的成績、GET /v1/arcade/board?classId=… 看全校
+     地下城流派數據（src/arcade-stats.js）：POST /v1/arcade/stats 送自己這一期的數字、GET /v1/arcade/stats?classId=…&ep=… 全校合計
      GET  /v1/art/Y1-01/027[b]?classId=…&v=…   卡圖（第二型態與隱藏卡要先擁有）
 
    卡圖與卡包資料放在 R2（binding ART）：
@@ -29,6 +30,7 @@ import { HttpError, int, checkClassId, login, whoInClass, firestoreSide, cardCfg
   packsNow, rememberName } from './core.js';
 import * as market from './market.js';
 import { postBoard, getBoard } from './arcade.js';
+import { postStats, getStats, pruneStats } from './arcade-stats.js';
 
 function cors(req, env) {
   const origin = req.headers.get('origin');
@@ -264,7 +266,8 @@ export default {
   /* 排程（wrangler.toml 的 crons）：時間到的拍賣結算、過期的上架收掉 */
   async scheduled(event, env, ctx) {
     const now = Date.now();
-    ctx.waitUntil(Promise.all([market.settleDue(env, now, 50), market.expireStale(env, now)]));
+    ctx.waitUntil(Promise.all([market.settleDue(env, now, 50), market.expireStale(env, now),
+      pruneStats(env, now).catch(e => console.error('流派數據清理', e))]));
   },
 
   async fetch(req, env, ctx) {
@@ -282,6 +285,8 @@ export default {
       else if (req.method === 'POST' && Object.hasOwn(MARKET, path)) out = await MARKET[path](req, env, ctx);
       else if (req.method === 'GET' && path === '/v1/arcade/board') out = await getBoard(req, env);
       else if (req.method === 'POST' && path === '/v1/arcade/board') out = await postBoard(req, env);
+      else if (req.method === 'GET' && path === '/v1/arcade/stats') out = await getStats(req, env);
+      else if (req.method === 'POST' && path === '/v1/arcade/stats') out = await postStats(req, env);
       else if (req.method === 'GET' && (m = /^\/v1\/art\/(Y[1-2]-(?:0[1-9]|1[0-2]))\/(\d{3}|X)(b?)$/.exec(path)))
         return await art(req, env, ctx, m, h);
       else if (req.method === 'GET' && (m = /^\/v1\/pack\/(Y[1-2]-(?:0[1-9]|1[0-2]))$/.exec(path)))

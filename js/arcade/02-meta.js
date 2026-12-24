@@ -58,6 +58,13 @@ const ArcMeta = {
       }
     }
     this.data = this.migrate(Object.assign(this.blank(), d || {}));
+    /* 流派數據(3.35.0):一進大廳就把這一期的數字送一次,伺服器的全校合計才收得齊(沒變就不送) */
+    if (classId && uid && typeof ArcStatsApi !== 'undefined') {
+      setTimeout(() => {
+        if (this._key && this._key.classId === classId && this._key.uid === uid)
+          ArcStatsApi.send(this.data, classId).catch(e => console.warn('[遊戲大廳] 流派數據送不上去:', e.code || e.message));
+      }, 8000);
+    }
     return this.data;
   },
 
@@ -178,6 +185,9 @@ const ArcMeta = {
     /* 全校排行榜(3.16.0):同一份成績也送到卡牌收藏的伺服器,沒變就不送(ArcBoardApi 自己記) */
     if (typeof ArcBoardApi !== 'undefined') ArcBoardApi.send(b, classId)
       .catch(e => console.warn('[遊戲大廳] 全校排行榜送不上去:', e.code || e.message));
+    /* 流派數據(3.35.0):自己這一期的數字送到同一台伺服器,伺服器整理全校合計 */
+    if (typeof ArcStatsApi !== 'undefined') ArcStatsApi.send(this.data, classId)
+      .catch(e => console.warn('[遊戲大廳] 流派數據送不上去:', e.code || e.message));
     const sig = JSON.stringify(b);
     if (!b || sig === this._boardSig) return;
     this._boardSig = sig;

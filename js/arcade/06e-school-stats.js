@@ -4,9 +4,13 @@
    · 概況:每個流派的選用率、到達層數(中位數)、每波平均秒數、無傷波比例
    · 流派細節:每一層的陣亡率、哪些牌 / 組合技 / 遺物打出最多傷害、大家常選的遺物
    · 調整紀錄:程式端的流派調整紀錄(01f-tune-log.js);老師自己記的不放這裡
-   資料是 classes/{班}/arcadeStats/pub —— 老師端算好的合計(ArcStats.pubSummary),
-   只有數字,沒有名字;不到 5 位同學玩過的流派只顯示「資料不足」。
-   學生模擬、單機:沒有全校的資料,只用自己的存檔算。
+   資料(3.35.0 起,使用者 12/24:「不需要老師開啟就會自動更新」):
+   · 主要來源:卡牌收藏的伺服器 GET /v1/arcade/stats(cards-worker/src/arcade-stats.js)隨時算好的全校合計。
+     每位學生自己這一期的數字用 ArcStatsApi.send 送上去(進大廳、存檔時、打開流派數據時)。
+   · 補位:classes/{班}/arcadeStats/pub —— 老師端開著時整理的那份(ArcStatsPub,舊做法,先留著)。
+     兩份都是這一期的,取「挑戰次數比較多」的那份(剛上線時伺服器還沒收齊)。伺服器連不上就只剩這份。
+   兩份格式一樣(ArcStats.pubSummary):只有數字,沒有名字;不到 5 位同學玩過的流派只顯示「資料不足」。
+   學生模擬(老師預覽):老師不在名冊上、伺服器不給讀,只讀補位那份。單機:只用自己的存檔算。
    視窗沿用圖鑑的外框,redraw() 的換法一樣。
 ============================================ */
 Object.assign(ArcLobby, {
@@ -52,13 +56,28 @@ Object.assign(ArcLobby, {
     if (!force && this._sstatsKey === cid && Date.now() - this._sstatsAt < 5 * 60000) return;
     this._sstatsLoading = true; this._sstatsFailed = false;
     try {
-      this._sstatsPub = await Cloud.loadArcadeStatsPub(cid);
+      const server = ArcStatsApi.on() ? (async () => {
+        await ArcStatsApi.send(ArcMeta.data, cid, true).catch(() => {});   // 自己的先算進去
+        return ArcStatsApi.get(cid);
+      })().catch(e => { console.warn('[遊戲大廳] 伺服器的流派數據讀不到,改讀老師端整理的', e.code || e.message); return null; }) : null;
+      const FAIL = {};
+      const [sv, pub] = await Promise.all([server, Cloud.loadArcadeStatsPub(cid).catch(() => FAIL)]);
+      if (!sv && pub === FAIL) throw new Error('流派數據讀不到');
+      this._sstatsPub = this.pickStatsSum(sv, pub === FAIL ? null : pub);
       this._sstatsKey = cid; this._sstatsAt = Date.now();
     } catch (e) {
       console.warn('[遊戲大廳] 流派數據讀不到', e.code || e.message);
       this._sstatsFailed = true;
     } finally { this._sstatsLoading = false; }
     if (this.sstats) this.redraw();
+  },
+
+  /* 伺服器的和老師端的:只算這一期的,兩份都有取挑戰次數多的(一樣多用伺服器的,比較新) */
+  pickStatsSum(sv, pub) {
+    const cur = x => x && x.ep === ARC_TUNE_EPOCH && x.s ? x : null;
+    const a = cur(sv), b = cur(pub);
+    if (a && b) return (b.total || 0) > (a.total || 0) ? b : a;
+    return a || b || pub || null;
   },
 
   /* 要畫的那一份合計:雲端的(這一期才算),沒有就用自己的存檔算 */
@@ -162,7 +181,7 @@ Object.assign(ArcLobby, {
     else if (!sum) {
       body = `<p class="arc-board-empty">${cloud && this._sstatsLoading ? '正在讀取…'
         : cloud && this._sstatsFailed ? '流派數據暫時讀不到,等一下再打開看看。'
-        : '這一期的數字還沒整理出來,老師打開系統後就會更新。'}</p>`;
+        : '這一期的數字還沒整理出來,等一下再打開看看。'}</p>`;
     } else body = k === 'school' ? this.sstatsSchoolHtml(sum) : this.sstatsSumHtml(sum);
     const note = k === 'log' ? ''
       : !cloud ? '這裡沒有全校的資料,只用你自己玩的紀錄算。'
@@ -185,3 +204,48 @@ Object.assign(ArcLobby, {
     </div>`;
   }
 });
+
+/* ---------- 跟卡牌收藏的伺服器講話(流派數據,3.35.0) ----------
+   送:自己存檔裡「這一期」的那一包(stats.by[ARC_TUNE_EPOCH]),跟上次送的一樣就不送;
+   打一場數字一直變,所以平常最快 2 分鐘送一次(最後一次會在 2 分鐘到時補送),打開流派數據時馬上送。
+   讀:GET /v1/arcade/stats?classId=…&ep=…,伺服器把全校這一期的合計算好給(格式同 ArcStats.pubSummary)。
+   用 CardApi(09-cards.js)的登入與網址;伺服器還沒部署(CARDS_API 空的)、學生模擬時不送也不讀。 */
+const ArcStatsApi = {
+  LS: 'arcStatsSent',
+  GAP: 2 * 60 * 1000,
+  _last: 0,
+  _timer: null,
+  on() { return typeof CardApi !== 'undefined' && !!CardApi.base() && !StudentApp.preview && typeof fetch === 'function'; },
+  key(cid) { return this.LS + ':' + cid + ':' + (((typeof Cloud !== 'undefined' && Cloud.uid) || '')); },
+  mine(d) {
+    const st = d && d.stats;
+    const s = st && st.by && st.by[ARC_TUNE_EPOCH];
+    return s && Object.keys(s).length ? { ep: ARC_TUNE_EPOCH, s } : null;
+  },
+  async send(d, cid, now) {
+    if (!this.on() || !cid) return false;
+    const m = this.mine(d);
+    if (!m) return false;
+    const sig = JSON.stringify(m);
+    let last = null;
+    try { last = localStorage.getItem(this.key(cid)); } catch (e) { /* 私密瀏覽 */ }
+    if (last === sig) return false;
+    const wait = this._last + this.GAP - Date.now();
+    if (!now && wait > 0) {
+      if (!this._timer) this._timer = setTimeout(() => {
+        this._timer = null;
+        this.send(typeof ArcMeta !== 'undefined' ? ArcMeta.data : d, cid, true)
+          .catch(e => console.warn('[遊戲大廳] 流派數據送不上去:', e.code || e.message));
+      }, wait);
+      return false;
+    }
+    if (this._timer) { clearTimeout(this._timer); this._timer = null; }
+    this._last = Date.now();
+    await CardApi.req('/v1/arcade/stats', Object.assign({ classId: cid }, m));
+    try { localStorage.setItem(this.key(cid), sig); } catch (e) { /* 存不了下次再送一次也沒關係 */ }
+    return true;
+  },
+  get(cid) {
+    return CardApi.req('/v1/arcade/stats?classId=' + encodeURIComponent(cid) + '&ep=' + encodeURIComponent(ARC_TUNE_EPOCH));
+  }
+};

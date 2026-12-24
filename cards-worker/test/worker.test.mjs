@@ -658,3 +658,54 @@ test('全校排行榜:不在名單上、沒登入、數字不合理都擋', asyn
   r = await call('POST', '/v1/arcade/board', await token('kid-uid', 'kid@school.tw'), { classId: 'c602', total: 1 });
   assert.equal(r.status, 403);            // 寫不進別班
 });
+
+/* ---------- 地下城流派數據(網站 3.35.0):伺服器整理全校合計 ---------- */
+test('流派數據:各班送自己的,讀到的是全校合計,不到 5 人只給人數', async () => {
+  resetFs();
+  const one = { die: { 2: 1 }, clr: { 1: 1 }, wv: 4, wt: 40, clean: 2, hit: 100, dmg: { 'c:fehu': 30 }, rpick: { amber: 1 } };
+  /* 5 位不同的學生(c601 s1~s3、c602 s9、s10),四位玩盧恩、一位只玩塔羅 */
+  Object.assign(fsDocs, {
+    'rosterIndex/k3@school.tw': { classes: { c601: { studentId: 's3' } } },
+    'rosterIndex/k10@school.tw': { classes: { c602: { studentId: 's10' } } }
+  });
+  const who = [['kid-uid', 'kid@school.tw', 'c601'], ['other-uid', 'other@school.tw', 'c601'], ['k3', 'k3@school.tw', 'c601'],
+    ['far-uid', 'far@school.tw', 'c602'], ['k10', 'k10@school.tw', 'c602']];
+  for (let i = 0; i < who.length; i++) {
+    const [uid, mail, cls] = who[i];
+    const s = i === 4 ? { tarot: one } : { rune: one, tarot: one };
+    const r = await call('POST', '/v1/arcade/stats', await token(uid, mail), { classId: cls, ep: 'ep-a', s });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+  }
+  /* 同一個人再送一次是更新 */
+  const kid = await token('kid-uid', 'kid@school.tw');
+  await call('POST', '/v1/arcade/stats', kid, { classId: 'c601', ep: 'ep-a', s: { rune: one, tarot: one } });
+  /* 別一期的不算進來 */
+  await call('POST', '/v1/arcade/stats', kid, { classId: 'c601', ep: 'ep-old', s: { rune: { clr: { 1: 50 } } } });
+  const r = await call('GET', '/v1/arcade/stats?classId=c602&ep=ep-a', await token('far-uid', 'far@school.tw'));
+  assert.equal(r.status, 200);
+  assert.equal(r.body.ep, 'ep-a');
+  assert.equal(r.body.minN, 5);
+  assert.deepEqual(r.body.s.rune, { n: 4 });                 // 4 人:只給人數
+  assert.equal(r.body.s.tarot.n, 5);
+  assert.equal(r.body.s.tarot.med, 2);
+  assert.deepEqual(r.body.s.tarot.fl, [[1, 0, 5], [2, 1, 5]]);
+  assert.deepEqual(r.body.s.tarot.sh, [['c:fehu', 1]]);
+  assert.equal(r.body.total, 18);                             // 4 人 × 盧恩 2 次 + 5 人 × 塔羅 2 次
+  const txt = JSON.stringify(r.body);
+  assert.ok(!/s1|s9|小明|kid|PROJECT|demo-proj/.test(txt));  // 沒有名字、學號、專案名
+});
+
+test('流派數據:不在名單上、沒登入、數字不合理、寫別班都擋', async () => {
+  resetFs();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  let r = await call('GET', '/v1/arcade/stats?classId=c601&ep=ep-a', await token('x', 'stranger@school.tw'));
+  assert.equal(r.status, 403);
+  r = await call('POST', '/v1/arcade/stats', null, { classId: 'c601', ep: 'ep-a', s: {} });
+  assert.equal(r.status, 401);
+  r = await call('POST', '/v1/arcade/stats', kid, { classId: 'c601', ep: 'ep-a', s: { rune: { wv: 1e9 } } });
+  assert.equal(r.status, 400);
+  r = await call('POST', '/v1/arcade/stats', kid, { classId: 'c602', ep: 'ep-a', s: {} });
+  assert.equal(r.status, 403);
+  r = await call('GET', '/v1/arcade/stats?classId=c601&ep=', kid);
+  assert.equal(r.status, 400);
+});
