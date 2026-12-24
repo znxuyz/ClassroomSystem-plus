@@ -1992,6 +1992,7 @@ const ArcGame = {
       ArcUI.bossBar(e);
       e.mesh.userData.enrage = true;
       this.puff(e.x, e.z, 0xff40a0, 6);
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_burst', e.x, 1, e.z, { size: 7, life: 1, color: 0xff80c0 }); } catch (_) {}   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
     }
     if (e.act) {
       e.act.t -= dt;
@@ -2029,6 +2030,7 @@ const ArcGame = {
         e.lineMark = mark;
         e.act = { t: 0.8, run: () => {}, end: () => {
           this.removeMesh(mark); e.lineMark = null;
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dash_afterimage_trail', e.x, 0.9, e.z, { size: 4.6, life: 0.6, color: 0xc0a0ff, rot: Math.atan2(-Math.cos(a) * 0.85, Math.sin(a)) }); } catch (_) {}   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
           let left = len;
           e.act = { t: 0.5, run: dt2 => {
             const step = Math.min(left, 17 * dt2);
@@ -2095,6 +2097,8 @@ const ArcGame = {
             marks.forEach(m => this.removeMesh(m));
             let a = a0;
             const beams = [0, Math.PI].map(o => this.beamMesh(e.x, e.z, a + o, LEN, HW * 2));
+            let beamOn = true;
+            [0, Math.PI].forEach(o => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', e.x + Math.sin(a + o) * LEN / 2, 0.55, e.z + Math.cos(a + o) * LEN / 2, { size: LEN / 4, flat: true, add: true, loop: true, life: 2.3, rot: a + o - Math.PI / 2, color: 0xff70c0, track: () => (beamOn && e.hp > 0 ? { x: e.x + Math.sin(a + o) * LEN / 2, z: e.z + Math.cos(a + o) * LEN / 2, rot: a + o - Math.PI / 2 } : null) }); } catch (_) {} });   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
             e.act = { t: 2.2, run: dt2 => {
               a += dt2 * 1.15;
               beams.forEach((b, i) => { b.rotation.y = a + i * Math.PI; b.position.set(e.x, 0.6, e.z); });
@@ -2104,7 +2108,7 @@ const ArcGame = {
                 const across = Math.abs(px * Math.cos(ba) - pz * Math.sin(ba));
                 if (along > 0 && along < LEN + this.p.r && across < HW + this.p.r) this.hurt(e.dmg * 0.9 * dmgK, { from: e });
               });
-            }, end: () => beams.forEach(b => this.removeMesh(b)) };
+            }, end: () => { beamOn = false; beams.forEach(b => this.removeMesh(b)); } };
           } };
           e.cd = 1.2;
         } else {
@@ -2138,6 +2142,7 @@ const ArcGame = {
   /* 樹根竄出:一圈地刺鋪滿整個預告圈,再補一道和判定一樣大的衝擊環 */
   rootFx(x, z, r, color) {
     this.spikeFx(x, z, color);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thorn_crown', x, 0.4, z, { size: r * 2.4, life: 1, color: 0xc8ffb0 }); } catch (_) {}   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
     for (let i = 0; i < 6; i++) {
       const a = i / 6 * Math.PI * 2 + 0.3;
       this.spikeFx(x + Math.sin(a) * r * 0.62, z + Math.cos(a) * r * 0.62, color);

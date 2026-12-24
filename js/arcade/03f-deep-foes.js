@@ -43,7 +43,7 @@ Object.assign(ArcGame, {
     const m = this.ringMark(x, z, r, 0xff5a6a, delay);
     this.later.push({ t: delay, fn: () => {
       this.removeMesh(m);
-      if (fx) fx(x, z); else this.shock(x, z, r, color);
+      if (fx) fx(x, z); else { this.shock(x, z, r, color); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', x, 0.4, z, { size: r * 2.6, life: 0.7, color }); } catch (_) {} }   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
       if (Math.hypot(this.p.x - x, this.p.z - z) < r + this.p.r) this.hurt(dmg, { from: { x, z } });
     } });
   },
@@ -148,6 +148,8 @@ Object.assign(ArcGame, {
       marks.forEach(m => this.removeMesh(m));
       let rot = 0;
       const beams = o.angs.map(a => { const b = this.beamMesh(e.x, e.z, a, LEN, HW * 2); b.material.color.setHex(o.color || 0xffe090); return b; });
+      let beamOn = true;
+      o.angs.forEach(a0 => { const at = () => a0 + rot; try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', e.x + Math.sin(at()) * LEN / 2, 0.55, e.z + Math.cos(at()) * LEN / 2, { size: LEN / 4, flat: true, add: true, loop: true, life: o.dur + 0.1, rot: at() - Math.PI / 2, color: o.color || 0xffe090, track: () => (beamOn && e.hp > 0 ? { x: e.x + Math.sin(at()) * LEN / 2, z: e.z + Math.cos(at()) * LEN / 2, rot: at() - Math.PI / 2 } : null) }); } catch (_) {} });   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
       const hit = {};
       e.act = { t: o.dur, run: dt2 => {
         const w = o.flip && e.act && e.act.t < o.dur / 2 ? -o.speed : o.speed;
@@ -160,7 +162,7 @@ Object.assign(ArcGame, {
           const across = Math.abs(px * Math.cos(ba) - pz * Math.sin(ba));
           if (along > 0 && along < LEN + this.p.r && across < HW + this.p.r) this.foeHit(hit, o.dmg, e);
         });
-      }, end: () => beams.forEach(b => this.removeMesh(b)) };
+      }, end: () => { beamOn = false; beams.forEach(b => this.removeMesh(b)); } };
     } };
   },
 
@@ -173,6 +175,7 @@ Object.assign(ArcGame, {
       let hitOnce = false;
       angs.forEach(a => {
         for (let t = 1; t < LEN; t += 2.2) this.puff(x + Math.sin(a) * t, z + Math.cos(a) * t, o.color || 0xe8eef2, 1.3);
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_steam_jet', x + Math.sin(a) * LEN / 2, 0.8, z + Math.cos(a) * LEN / 2, { size: Math.min(LEN, 8), life: 0.9, color: o.color || 0xe8eef2, rot: Math.atan2(-Math.cos(a) * 0.85, Math.sin(a)) }); } catch (_) {}   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
         const px = this.p.x - x, pz = this.p.z - z;
         const along = px * Math.sin(a) + pz * Math.cos(a);
         const across = Math.abs(px * Math.cos(a) - pz * Math.sin(a));
@@ -326,6 +329,7 @@ Object.assign(ArcGame, {
     e.lineMark = mark;
     e.act = { t: 0.8, run: () => {}, end: () => {
       this.removeMesh(mark); e.lineMark = null;
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dash_afterimage_trail', e.x, 0.9, e.z, { size: 4.6, life: 0.6, color: color || 0xffe0a0, rot: Math.atan2(-Math.cos(a) * 0.85, Math.sin(a)) }); } catch (_) {}   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
       let left = len;
       e.act = { t: 0.5, run: dt2 => {
         const step = Math.min(left, 17 * dt2);
