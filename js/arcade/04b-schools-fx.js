@@ -812,7 +812,8 @@ Object.assign(ArcFx, {
     for (let i = 0; i < n; i++) {
       G.later.push({ t: i * 0.07, fn: () => G.shoot({ ang: c.aim + (G.rand() - 0.5) * 0.35, dmg: 6, elem: 'fire', color: 0xff6040,
         speed: 16, size: 0.5, card: 'pMars', homing: true, turn: 4,
-        onHit: e => { if (badge) { G.aoe(e.x, e.z, 1.1, 4, { elem: 'fire', src: 'relic', color: 0xff6040 }); G.relicFired('marsBadge', true); } } }) });
+        onHit: e => { if ((c._rf = (c._rf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fire_explosion', e.x, 0.7, e.z, { size: 2, life: 0.8 }); } catch (_) {}   // 3.35.35:火箭命中的小炎爆(00GameDevs,最多 4 發;只改長相)
+          if (badge) { G.aoe(e.x, e.z, 1.1, 4, { elem: 'fire', src: 'relic', color: 0xff6040 }); G.relicFired('marsBadge', true); } } }) });
     }
   },
   /* 木星(12/15):巨大化期間,熱度滿了放完超新星不會歸零 */

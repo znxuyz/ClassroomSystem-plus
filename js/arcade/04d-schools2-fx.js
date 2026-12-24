@@ -509,7 +509,8 @@ Object.assign(ArcFx, {
       G.later.push({ t: i * 0.08, fn: () => {
         const e = L.length ? L[i % L.length] : null;
         const ang = e && e.hp > 0 ? Math.atan2(e.x - G.p.x, e.z - G.p.z) + (L.length < 3 ? (i - 1) * 0.06 : 0) : c.aim + (i - 1) * 0.12;
-        G.shoot({ ang, dmg: 10, elem: 'water', color: 0xd0e0f0, speed: 20, pierce: 1, size: 0.6, card: 'azoth' });
+        G.shoot({ ang, dmg: 10, elem: 'water', color: 0xd0e0f0, speed: 20, pierce: 1, size: 0.6, card: 'azoth',
+          onHit: e => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_ice_shatter', e.x, 0.6, e.z, { size: 2, life: 0.7, color: 0xe0ecf8 }); } catch (_) {} } });   // 3.35.35:用 00GameDevs 錄成的看板圖(只改長相)
       } });
     }
   },
@@ -540,7 +541,8 @@ Object.assign(ArcFx, {
   },
   alIron(G, c) {
     for (let i = 0; i < 7; i++) {
-      G.shoot({ ang: c.aim + (i - 3) * 0.1, dmg: 7, elem: 'phys', color: 0xc08070, speed: 17, size: 0.45, life: 0.6, card: 'iron' });
+      G.shoot({ ang: c.aim + (i - 3) * 0.1, dmg: 7, elem: 'phys', color: 0xc08070, speed: 17, size: 0.45, life: 0.6, card: 'iron',
+        onHit: e => { if ((c._if = (c._if || 0) + 1) <= 3) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_burst', e.x, 0.7, e.z, { size: 1.8, life: 0.6, color: 0xffc8a0, add: true }); } catch (_) {} } });   // 3.35.35:用 00GameDevs 錄成的看板圖(只改長相)
     }
   },
   alCopper(G) {
