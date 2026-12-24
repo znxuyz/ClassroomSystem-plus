@@ -118,7 +118,7 @@
     gd_golden_chain_rain: [7, 7, 48, 1], gd_ice_shatter: [7, 7, 48, 1], gd_energy_burst: [7, 7, 48, 1], gd_sacred_relic_descent: [7, 7, 48, 1],
     gd_arcane_matrix: [7, 7, 48, 1], gd_flame_surge: [7, 7, 48, 1], gd_darkchain_detonation: [7, 7, 48, 1], gd_fireworks_bloom: [7, 7, 48, 1], gd_frost_field: [7, 7, 48, 1], gd_dark_pillar_burst: [7, 7, 48, 1], gd_ice_pillar_skill: [7, 7, 48, 1],
     gd_lightning_fire_tornado: [7, 7, 48, 1], gd_thousand_slashes: [7, 7, 48, 1], gd_energy_blade_flying_slash: [7, 7, 48, 1], gd_dark_gravity_sphere: [7, 7, 48, 1], gd_energy_sword_wave: [6, 6, 31, 1],
-    gd_smoke_column: [7, 7, 48, 1], gd_steam_jet: [7, 7, 48, 1], gd_azure_sweep: [5, 4, 17, 1], gd_rainbow_flame: [7, 7, 48, 1], gd_spiral_gale: [7, 7, 48, 1], gd_shadow_glaive: [7, 7, 48, 1], gd_rainbow_black_hole: [7, 7, 48, 1], gd_plasma_bolt: [7, 7, 48, 1], gd_arcane_missile: [7, 7, 48, 1], gd_electric_magic_arrow_strike: [7, 7, 48, 1],
+    gd_smoke_column: [7, 7, 48, 1], gd_steam_jet: [7, 7, 48, 1], gd_azure_sweep: [5, 4, 17, 1], gd_rainbow_flame: [7, 7, 48, 1], gd_spiral_gale: [7, 7, 48, 1], gd_shadow_glaive: [7, 7, 48, 1], gd_rainbow_black_hole: [7, 7, 48, 1], gd_plasma_bolt: [7, 7, 48, 1], gd_starblade_cataclysm: [7, 7, 48, 1], gd_arcane_missile: [7, 7, 48, 1], gd_electric_magic_arrow_strike: [7, 7, 48, 1],
     orbit_rocks: [6, 6, 36, 1.2], sun_runes_orbit: [6, 7, 40, 1], laser_beam: [5, 5, 24, 4], coin_rain: [10, 5, 48, 0.667], heart_pop: [10, 4, 32, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
@@ -363,6 +363,8 @@
     const c = e.def.color, hot = hotOf(c), big = e.boss ? 3 : e.elite ? 1.7 : 1, k = Math.max(0.8, e.r * 2) * big;
     V.flash(e.x, 0.9, e.z, 0xffffff, 1.6 * k, 0.1, 'flare');
     sheet(e.boss ? 'explosion_big' : 'defeat_poof', e.x, 0.9, e.z, { size: (e.boss ? 3.2 : 1.6) * Math.sqrt(k), life: e.boss ? 1.2 : 0.8 });
+    /* 3.36.20:Boss 倒下再噴一陣特效庫新錄的星劍焚界金色星屑(只改長相) */
+    if (e.boss) sheet('gd_starblade_cataclysm', e.x, 1.2, e.z, { size: 7.5, life: 2.4, from: 0.1 });
     if (e.elite && !e.boss) sheet('dark_burst', e.x, 0.8, e.z, { size: 2.4 * Math.sqrt(k), life: 0.7, color: c });
     V.decal(e.x, e.z, { tex: 'ring', r: 1.1 * k, r0: 0.2, color: hot, life: 0.45, alpha: 0.85 });
     if (low()) return;
