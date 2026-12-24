@@ -126,6 +126,9 @@ const ArcCast = {
           if (o.onHit && e.hp > 0) o.onHit(e, z);
         });
       } });
+    /* 3.36.6:o.sheet 給了就沿著光束平貼一張光束圖,跟著光束轉向(只改長相) */
+    if (o.sheet && z) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(o.sheet, G.p.x, 0.5, G.p.z, { size: o.len / 4, flat: true, add: true, loop: true, life: o.dur, color: o.sheetColor,
+      track: () => (z.life > 0 ? { x: G.p.x + Math.sin(z.ang) * z.len / 2, z: G.p.z + Math.cos(z.ang) * z.len / 2, rot: z.ang - Math.PI / 2 } : null) }); } catch (_) {}
     return z;
   },
 
@@ -894,7 +897,7 @@ Object.assign(ArcFx, {
   /* 丁火(持續光束):燭龍睜眼吐出 1.5 秒火光,左右掃過前方 6 格,同一隻怪每 0.25 秒 5 點 */
   gzDing(G, c) {
     gzFlow(G, c);
-    ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1.5, len: 6, w: 1, dmg: 5, cd: 0.25, elem: 'fire', card: 'ding', color: GZ_C.fire, track: true });
+    ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1.5, len: 6, w: 1, dmg: 5, cd: 0.25, elem: 'fire', card: 'ding', color: GZ_C.fire, track: true, sheet: 'laser_beam', sheetColor: 0xffa050 });
   },
   /* 午火(穿身):天馬穿過一排怪衝 4.5 格,沿路 16 點,身後留下 2 秒火路;移速 +40% 3 秒 */
   gzHorse(G, c) {
