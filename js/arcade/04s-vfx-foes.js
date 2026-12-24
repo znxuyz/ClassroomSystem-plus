@@ -111,7 +111,7 @@
     /* 3.35.16 00GameDevs VFX Library(MIT,Copyright (c) 2026 00GameDevs (@00vchannel))的立體特效,特效庫用遊戲鏡頭角度錄成的看板圖 */
     gd_thunder_strike: [7, 7, 48, 1], gd_thorn_crown: [7, 7, 48, 1], gd_revival_bloom: [7, 7, 44, 1], gd_healing_field: [7, 7, 48, 1], gd_fire_explosion: [7, 7, 48, 1],
     gd_magic_barrier: [7, 7, 48, 1], gd_burning_ground: [7, 7, 48, 1], gd_binding_curse: [7, 7, 48, 1], gd_smoke_puff: [7, 7, 48, 1],
-    gd_meteor_strike: [7, 7, 48, 1], gd_hellfire_pillar: [7, 7, 48, 1]
+    gd_meteor_strike: [7, 7, 48, 1], gd_hellfire_pillar: [7, 7, 48, 1], gd_wind_vortex: [7, 7, 48, 1], gd_energy_vortex: [7, 7, 48, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};

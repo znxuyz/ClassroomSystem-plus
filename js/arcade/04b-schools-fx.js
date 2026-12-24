@@ -517,6 +517,9 @@ Object.assign(ArcFx, {
         if (t) G.bolt(t.x, t.z - 5, t.x, t.z, ARC_ELEM_COLOR.thunder);
       } });
     G.shake = 0.3;
+    /* 3.35.19:通天龍捲換上 00GameDevs 的捲葉風旋,疊一層符環渦流(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { ArcVfx.sheetFx('gd_wind_vortex', pt.x, 1.6, pt.z, { size: 6, life: 3.5, color: 0xd8ecff });
+      ArcVfx.sheetFx('gd_energy_vortex', pt.x, 0.6, pt.z, { size: 5, add: true, life: 3.5, alpha: 0.7 }); } } catch (_) {}
   },
   icGravity(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3.5);
@@ -824,8 +827,11 @@ Object.assign(ArcFx, {
       onTick: () => {
         for (let i = 0; i < 4; i++) {
           const x = (G.rand() * 2 - 1) * G.W, z = (G.rand() * 2 - 1) * G.H;
-          if (el === 'fire') G.puff(x, z, ARC_ELEM_COLOR.fire, 1.6);
-          else if (el === 'air') { const t = G.nearest(x, z, 5); if (t) { G.bolt(t.x, t.z - 5, t.x, t.z, ARC_ELEM_COLOR.thunder); G.damage(t, 10, { elem: 'thunder', src: 'card', card: c.def.id }); } }
+          if (el === 'fire') { G.puff(x, z, ARC_ELEM_COLOR.fire, 1.6);
+            /* 3.35.19:每秒挑 2 處在你附近 9 格內的噴出 00GameDevs 的獄炎火柱(看板圖,只改長相) */
+            if (i < 2 && Math.hypot(x - G.p.x, z - G.p.z) < 9) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_hellfire_pillar', x, 1.4, z, { size: 3.6, life: 1.4, from: 0.4 }); } catch (_) {} }
+          else if (el === 'air') { const t = G.nearest(x, z, 5); if (t) { G.bolt(t.x, t.z - 5, t.x, t.z, ARC_ELEM_COLOR.thunder);
+            if (i < 2) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thunder_strike', t.x, 1.1, t.z, { size: 3, add: true, life: 0.9, from: 0.15 }); } catch (_) {} G.damage(t, 10, { elem: 'thunder', src: 'card', card: c.def.id }); } }
           else if (el === 'earth') G.spikeFx(x, z, 0xb09060);
           else G.puff(x, z, ARC_ELEM_COLOR.water, 1.2);
         }
