@@ -564,7 +564,7 @@ Object.assign(ArcFx, {
     const D = [8, 8, 12];
     ArcCast.T.qian.forEach((t, i) => G.later.push({ t, fn: () => {
       /* 12/18:第三掌打到的怪身上是 3 陽 0 陰(含這一爻)時,這一掌再多打一次(×2) */
-      G.shoot({ ang: c.aim, dmg: D[i], elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1 + i * 0.2, r: 0.5 + i * 0.1, glyph: '☰', card: 'qian', cast: 'combo', stage: i,
+      const b = G.shoot({ ang: c.aim, dmg: D[i], elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1 + i * 0.2, r: 0.5 + i * 0.1, glyph: '☰', card: 'qian', cast: 'combo', stage: i,
         onHit: e => {
           const h = e.hex;
           if (i === 2 && h && h.yang === 3 && h.yin === 0 && e.hp > 0) {
@@ -573,6 +573,9 @@ Object.assign(ArcFx, {
           }
           if (e.hp > 0) G.knock(e, c.aim, i === 2 ? 2 : 0.5);
         } });
+      /* 3.35.6:每一掌下面跟著一面特效庫為這招畫的乾卦金輪,一掌比一掌大(只改長相) */
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('qian_disc', b.x, 0.3, b.z, { size: 1.2 + i * 0.3, flat: true, add: true, loop: true, life: 0.5,
+        track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x, z: b.z, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
     } }));
   },
   /* 坤 ☷:前方隆起一道黃土牆,擋子彈 4 秒 */
@@ -607,8 +610,12 @@ Object.assign(ArcFx, {
   iDui(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3);
     ArcCast.trap(G, { x: pt.x, z: pt.z, r: 1.4, life: 6, arm: 0.3, color: ARC_ELEM_COLOR.poison,
-      trigger: z => G.zone({ x: z.x, z: z.z, r: 1.9, life: 4, tick: 1, color: ARC_ELEM_COLOR.poison, field: true,
-        onEnemy: e => G.damage(e, 6, { elem: 'poison', src: 'card', card: 'dui' }) }) });
+      trigger: z => {
+        G.zone({ x: z.x, z: z.z, r: 1.9, life: 4, tick: 1, color: ARC_ELEM_COLOR.poison, field: true,
+          onEnemy: e => G.damage(e, 6, { elem: 'poison', src: 'card', card: 'dui' }) });
+        /* 3.35.6:毒囊爆開後地上鋪一池特效庫為這招畫的兌澤毒沼(循環,只改長相) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('marsh_bubbles', z.x, 0.07, z.z, { size: 4.2, flat: true, loop: true, life: 4, alpha: 0.85 }); } catch (_) {}
+      } });
   },
 
   /* 天崩地裂:一大塊岩石砸出去,打中或到盡頭裂成 5 塊碎石 */

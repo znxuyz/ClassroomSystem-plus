@@ -392,11 +392,8 @@ Object.assign(ArcFx, {
 
   /* ═════════ 易經卜卦 ═════════ */
   iQian(G, c) {
-    const b = G.shoot({ ang: c.aim, dmg: 20, elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1.3, r: 0.6, glyph: '☰', card: 'qian',
+    G.shoot({ ang: c.aim, dmg: 20, elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1.3, r: 0.6, glyph: '☰', card: 'qian',
       onHit: e => G.knock(e, c.aim, 1) });
-    /* 3.35.6:子彈下面跟著一面特效庫為這招畫的乾卦金輪(只改長相) */
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('qian_disc', b.x, 0.3, b.z, { size: 1.5, flat: true, add: true, loop: true, life: 0.5,
-      track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x, z: b.z, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
   },
   iKun(G, c) {
     const pt = arcAhead(G, c.aim, 1.6);
@@ -452,8 +449,6 @@ Object.assign(ArcFx, {
     const pt = arcTargetPoint(G, c.aim, 3);
     G.zone({ x: pt.x, z: pt.z, r: 1.9, life: 4, tick: 1, color: ARC_ELEM_COLOR.poison, field: true,
       onEnemy: e => G.damage(e, 6, { elem: 'poison', src: 'card', card: 'dui' }) });
-    /* 3.35.6:地上鋪一池特效庫為這招畫的兌澤毒沼(循環,只改長相) */
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('marsh_bubbles', pt.x, 0.07, pt.z, { size: 4.2, flat: true, loop: true, life: 4, alpha: 0.85 }); } catch (_) {}
   },
   /* 太極:回血加護盾;12/18:身邊 3 格內的怪各記一陰一陽 */
   iTaiji(G) {
