@@ -267,8 +267,8 @@ Object.assign(ArcFx, {
   },
   gzSnake(G, c) {
     gzFlow(G, c);
-    gzBeast(G, c.aim, { dmg: 10, elem: 'poison', color: ARC_ELEM_COLOR.poison, speed: 10, homing: true, glyph: '蛇', card: 'snake',
-      onHit: e => { arcStack(G, e, 'poison', 3); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_venom_pool', e.x, 0.3, e.z, { size: (e.r || 0.5) * 2 + 1.4, life: 2, track: () => (e.hp > 0 && G.enemies.indexOf(e) >= 0 ? { x: e.x, z: e.z } : null) }); } catch (_) {} } });   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
+    gdTrail(G, gzBeast(G, c.aim, { dmg: 10, elem: 'poison', color: ARC_ELEM_COLOR.poison, speed: 10, homing: true, glyph: '蛇', card: 'snake',
+      onHit: e => { arcStack(G, e, 'poison', 3); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_venom_pool', e.x, 0.3, e.z, { size: (e.r || 0.5) * 2 + 1.4, life: 2, track: () => (e.hp > 0 && G.enemies.indexOf(e) >= 0 ? { x: e.x, z: e.z } : null) }); } catch (_) {} } }), 'gd_arcane_missile', 1.8, 0xb0ff90);   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)   // 3.36.17:子彈本體跟著特效庫的飛彈(只改長相)
   },
   gzHorse(G, c) {
     gzFlow(G, c);
@@ -292,7 +292,7 @@ Object.assign(ArcFx, {
       G.later.push({ t: 0.25 + i * 0.3, fn: () => {
         const t = G.nearest(pt.x, pt.z, 7);
         const a = t ? Math.atan2(t.x - pt.x, t.z - pt.z) : c.aim;
-        G.shoot({ x: pt.x, z: pt.z, ang: a, dmg: 8, elem: 'phys', color: 0xffb0a0, size: 0.7, glyph: '桃', card: 'monkey' });
+        gdTrail(G, G.shoot({ x: pt.x, z: pt.z, ang: a, dmg: 8, elem: 'phys', color: 0xffb0a0, size: 0.7, glyph: '桃', card: 'monkey' }), 'gd_arcane_missile', 1.4, 0xffc8a0);   // 3.36.17:子彈本體跟著特效庫的飛彈(只改長相)
       } });
     }
   },

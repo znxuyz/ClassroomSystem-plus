@@ -624,6 +624,7 @@ Object.assign(ArcFx, {
           }
           if (e.hp > 0) G.knock(e, c.aim, i === 2 ? 2 : 0.5);
         } });
+      gdTrail(G, b, 'gd_plasma_bolt', 2 + i * 0.5, 0xffe0a0);   // 3.36.17:子彈本體跟著特效庫的飛彈(只改長相)
       /* 3.35.6:每一掌下面跟著一面特效庫為這招畫的乾卦金輪,一掌比一掌大(只改長相) */
       try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('qian_disc', b.x, 0.3, b.z, { size: 1.2 + i * 0.3, flat: true, add: true, loop: true, life: 0.5,
         track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x, z: b.z, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
@@ -1016,8 +1017,8 @@ Object.assign(ArcFx, {
         const tps = Object.keys(e.dot || {}).filter(tp => e.dot[tp].n);
         if (tps.length) arcStack(G, e, tps[Math.floor(G.rand() * tps.length)], 1);
       };
-      ArcCast.split(G, { ang: c.aim, dmg: 10, elem: 'holy', color: 0xff5050, speed: 12, size: 1, life: 0.55, glyph: '殖', card: 'multiply' }, 4,
-        { dmg: 9, elem: 'holy', color: 0xff5050, speed: 10, homing: true, life: 1.6, size: 0.6, spread: 3.2, card: 'multiply', atEnd: true, onHit: more });
+      gdTrail(G, ArcCast.split(G, { ang: c.aim, dmg: 10, elem: 'holy', color: 0xff5050, speed: 12, size: 1, life: 0.55, glyph: '殖', card: 'multiply' }, 4,
+        { dmg: 9, elem: 'holy', color: 0xff5050, speed: 10, homing: true, life: 1.6, size: 0.6, spread: 3.2, card: 'multiply', atEnd: true, onHit: more }), 'gd_plasma_bolt', 2, 0xff7070);   // 3.36.17:子彈本體跟著特效庫的飛彈(只改長相)
     },
     /* 投射(二段):紅色酊劑穿透 34 點,落點炸開 12 點 → 0.35 秒後同一點再噴一道火柱 14 點並推開 */
     alProject(G, c) {

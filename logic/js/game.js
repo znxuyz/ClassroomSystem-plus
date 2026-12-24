@@ -1,10 +1,10 @@
 // 學生端:步道地圖 + 作答(教會守護獸)畫面。學園的資料一律從 LOGIC 拿(見 main.js 和 js/student/11-logic.js)
-import { h, $, dialog, toast } from './dom.js?v=20261224zzu';
-import { Machine, RunError, tokens, grade } from './engine.js?v=20261224zzu';
-import { COURSE, COURSE_PROBLEMS as ALL, OPEN, STAGES, after } from './course.js?v=20261224zzu';
-import { WORDS, picture, link } from './words.js?v=20261224zzu';
-import * as BK from './blocks.js?v=20261224zzu';
-import { backdrop, land, spot, SPAN, host, pic, HERO, paw, icon } from './art.js?v=20261224zzu';
+import { h, $, dialog, toast } from './dom.js?v=20261224zzv';
+import { Machine, RunError, tokens, grade } from './engine.js?v=20261224zzv';
+import { COURSE, COURSE_PROBLEMS as ALL, OPEN, STAGES, after } from './course.js?v=20261224zzv';
+import { WORDS, picture, link } from './words.js?v=20261224zzv';
+import * as BK from './blocks.js?v=20261224zzv';
+import { backdrop, land, spot, SPAN, host, pic, HERO, paw, icon } from './art.js?v=20261224zzv';
 const { B } = BK, app = $('#app'), SK = SoundKit, HOME = window.LOGIC;
 
 const PET = HOME.pet.name;
