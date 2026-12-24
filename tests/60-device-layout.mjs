@@ -58,13 +58,13 @@ const SCREENS = [
     must: ['.arc-home-go', '.arc-home-rail-btn', '.arc-home-dock-btn'],
     /* .arc-home-head 的框比字大(撐滿上半部),比對裡面的字 */
     blocks: ['.arc-home-kicker', '.arc-home-floor', '.arc-home-stats', '.arc-home-go', '.arc-home-dock-btn', '.arc-home-rail-btn'] },
-  /* 3.34.2(使用者 12/24 要調整紀錄標出增強、削弱、調整):流派數據的調整紀錄頁,標籤不能跟日期、流派名疊在一起 */
+  /* 3.34.2(使用者 12/24 要調整紀錄標出增強、削弱、調整);3.34.3 改成每一筆底下一派一段、各派自己標:
+     流派數據的調整紀錄頁,標籤不能跟流派名、日期疊在一起,也不能擠成兩行 */
   { id: 'tunelog', name: '流派數據 · 調整紀錄', root: '.arc-home-prep.is-sstats',
     must: ['.arc-home-prep.is-sstats .arc-home-x', '.arc-home-prep.is-sstats .arc-home-tabs button'],
-    blocks: ['.arc-sstat-kind', '.arc-sstat-log-h b', '.arc-sstat-log-h > span:not(.arc-sstat-kinds)', '.arc-sstat-log-h small'],
-    inside: [['.arc-sstat-kind', '.arc-sstat-log li']],
-    oneLine: ['.arc-sstat-kind'],
-    center: [] },
+    blocks: ['.arc-sstat-kind', '.arc-sstat-part-sch', '.arc-sstat-log-h b', '.arc-sstat-log-h small'],
+    inside: [['.arc-sstat-kind', '.arc-sstat-part'], ['.arc-sstat-part', '.arc-sstat-log li', 'x']],
+    oneLine: ['.arc-sstat-kind', '.arc-sstat-part-sch'] },
   { id: 'fight', name: '戰鬥', root: '#arcRoot',
     must: ['.arc-hud-tr .arc-icon-btn'],
     /* .arc-joy 是看不見的觸控區(左下 45%),比對看得見的底盤 */

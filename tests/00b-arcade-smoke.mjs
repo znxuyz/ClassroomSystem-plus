@@ -645,7 +645,7 @@ const dex = run(`(() => {
         chk(h, '流派數據 ' + k);
         if (k === 'sum' && (!h.includes('資料不足') || !/\\d+%/.test(h))) bad.push('流派數據概況少了數字或「資料不足」');
         if (k === 'school' && (!h.includes('第 2 層') || !h.includes('其他遺物'))) bad.push('流派細節少了每層陣亡率或傷害占比');
-        if (k === 'log' && !h.includes(escapeHtml(ARC_TUNE_LOG[0].text).slice(0, 10))) bad.push('調整紀錄沒列出來');
+        if (k === 'log' && !h.includes(escapeHtml(ArcLobby.tuneParts(ARC_TUNE_LOG[0])[0].text).slice(0, 10))) bad.push('調整紀錄沒列出來');
       });
       ArcLobby.sstats = 'school'; ArcLobby.sstatsSchool = 'tarot';
       if (!ArcLobby.schoolStatsHtml().includes('要 5 位以上')) bad.push('不到 5 人的流派細節沒說資料不足');

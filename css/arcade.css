@@ -2054,6 +2054,15 @@ body.arc-open { overflow: hidden; }
 .arc-sstat-kind { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 5px; border-radius: 999px;
   font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; border: 1px solid currentColor; }
 .arc-sstat-kind .icon { flex: none; }
+/* 3.34.3:每一筆紀錄底下一派一段,各自標方向 */
+.arc-sstat-log-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--arc-muted); }
+.arc-sstat-part { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--arc-line); border-radius: 6px; background: rgba(255, 255, 255, 0.035); }
+.arc-sstat-part.is-all { border-left-color: rgba(255, 255, 255, 0.18); }
+.arc-sstat-part-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.arc-sstat-part-sch { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--arc-ink); white-space: nowrap; }
+.arc-sstat-part-ico { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; font-family: serif; }
+.arc-sstat-part-ico .arc-ico { width: 18px; height: 18px; }
+.arc-sstat-log .arc-sstat-part p { margin: 4px 0 0; }
 .arc-sstat-kind.is-up   { color: #7be3a4; background: rgba(123, 227, 164, 0.12); }
 .arc-sstat-kind.is-down { color: #ff8a9a; background: rgba(255, 138, 154, 0.12); }
 .arc-sstat-kind.is-adj  { color: var(--arc-gold); background: rgba(255, 208, 96, 0.12); }
