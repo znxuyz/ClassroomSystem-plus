@@ -825,6 +825,8 @@ Object.assign(ArcFx, {
     gzFlow(G, c);
     gzBeast(G, c.aim, { dmg: 20, elem: 'dark', color: 0x9a7ad8, speed: 13, homing: true, glyph: '犬', card: 'dog',
       onHit: e => {
+        /* 3.34.5:咬到的那一下多一張特效庫的撲咬(只改長相) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('spirit_fox_bite', e.x, 1, e.z, { size: 1.8, add: true, color: 0xd8c8ff }); } catch (_) {}
         G.status(e, 'vuln', 3, 0.2);
         if (e.hp <= 0) return;
         /* 12/15:咬痕爆炸隨連擊變大(每 1 連擊 +1 點、範圍 +0.04 格,最多 25) */

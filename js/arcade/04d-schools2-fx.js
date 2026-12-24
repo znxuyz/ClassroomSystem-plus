@@ -448,6 +448,8 @@ Object.assign(ArcFx, {
     G.aoe(pt.x, pt.z, 1.8, 22, { elem: 'fire', card: 'sulfur', color: 0xffd040 });
     G.zone({ x: pt.x, z: pt.z, r: 1.6, life: 2, tick: 0.5, color: 0xffa030,
       onEnemy: e => G.damage(e, 4, { elem: 'fire', src: 'card', card: 'sulfur' }) });
+    /* 3.34.5:火海上站一片特效庫的硫磺火(循環 2 秒,只改長相;低畫質不載) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sulfur_flames', pt.x, 0.8, pt.z, { size: 3.2, add: true, loop: true, life: 2, alpha: 0.9 }); } catch (_) {}
   },
   /* 3.27.0(使用者 12/23 施放方式規則):三發自動分給自動瞄準範圍內最近的三隻怪,沒有怪才照原本往前散射 */
   alAzoth(G, c) {

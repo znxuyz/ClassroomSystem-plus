@@ -79,7 +79,9 @@
     dash_afterimage_trail: [4, 8, 30, 640 / 256],
     /* 3.34.3 第 38 批:旋風護身圈(循環)、雷圈脈衝 */
     whirl_aura: [6, 6, 36, 1], thunder_pulse: [5, 6, 26, 1],
-    water_fish_bolt: [8, 3, 24, 320 / 192]
+    water_fish_bolt: [8, 3, 24, 320 / 192],
+    /* 3.34.5:硫磺火路(循環)、靈狐撲咬 */
+    sulfur_flames: [10, 4, 32, 1], spirit_fox_bite: [10, 2, 18, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};
