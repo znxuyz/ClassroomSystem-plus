@@ -87,6 +87,7 @@ Object.assign(ArcFx, {
   /* 愚者(12/15):下一張牌不是最少段就是最多段 */
   tFool(G) {
     ArcCombat.tarotAll = true;
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_arcane_matrix', G.p.x, 0.4, G.p.z, { size: 3.4, life: 1.2, color: 0xfff4d0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.buff('foolSeg', 20, { icon: '0', end: () => { ArcCombat.tarotAll = false; } });
     ArcUI.toast('愚者:下一張全有或全無');
     G.puff(G.p.x, G.p.z, 0xfff0c0, 1.4);
@@ -99,6 +100,7 @@ Object.assign(ArcFx, {
   /* 女祭司(12/15):接下來 3 次出牌最低段數 +1 */
   tPriestess(G) {
     ArcCombat.tarotMinUp = 3;
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_arcane_matrix', G.p.x, 0.4, G.p.z, { size: 3.4, life: 1.2, color: 0xc8d8ff, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.buff('priestessSeg', 20, { icon: 'II', end: () => { ArcCombat.tarotMinUp = 0; } });
     G.puff(G.p.x, G.p.z, 0xc8d8ff, 1.6);
   },
@@ -127,6 +129,7 @@ Object.assign(ArcFx, {
       onHit: e => { G.status(e, 'turn', 3); G.puff(e.x, e.z, 0xff9ac8, 1); } });
   },
   tChariot(G, c) {
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', G.p.x, 0.6, G.p.z, { size: 3.4, life: 1.1, color: 0xffc8b8 }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.dash(c.aim, 5, 16, { dmg: 25, card: 'chariot', elem: 'phys', trail: (x, z) => G.puff(x, z, 0xff8a7a, 0.8) });
     G.shake = 0.12;
   },
@@ -141,28 +144,32 @@ Object.assign(ArcFx, {
   tHermit(G) {
     G.p.stealth = 2;
     G.buff('hermit', 2, { icon: 'IX' });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', G.p.x, 0.6, G.p.z, { size: 3.4, life: 1.1, color: 0xa898e0 }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.puff(G.p.x, G.p.z, 0x8070c0, 2);
   },
   /* 命運之輪(12/21):接下來 2 張牌段數擲兩次取高(原本會換一手新牌,使用者說學生不看牌,拿掉) */
   tWheel(G) {
     ArcCombat.tarotAdv = 2;
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_arcane_matrix', G.p.x, 0.4, G.p.z, { size: 3.4, life: 1.2, color: 0xffe080, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.buff('wheelSeg', 20, { icon: 'X', end: () => { ArcCombat.tarotAdv = 0; } });
     G.shock(G.p.x, G.p.z, 1.6, 0xffd060);
   },
   /* 力量(12/15):4 秒內出的牌段數上限 +2 */
   tStrength(G) {
     ArcCombat.tarotMaxUntil = G.time + 4;
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_arcane_matrix', G.p.x, 0.4, G.p.z, { size: 3.4, life: 1.2, color: 0xffa898, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.buff('strength', 4, { icon: 'XI' });
     G.shock(G.p.x, G.p.z, 1.8, 0xff8a7a);
   },
   tHanged(G) {
     G.buff('hanged', 1.5, { dr: 0.8, root: true, icon: 'XII' });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_binding_curse', G.p.x, 0.4, G.p.z, { size: 3.6, life: 1.5, color: 0xd0c0ff, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.shock(G.p.x, G.p.z, 1.2, 0xa98cff);
   },
   tDeath(G, c) {
     G.arcFx(G.p.x, G.p.z, c.aim, 3.2, 0xb0a0ff, 2.4);
     arcInFan(G, G.p.x, G.p.z, c.aim, 3.2, 2.4).forEach(e => {
-      if (!e.boss && e.hp < e.maxHp * 0.15) { G.damage(e, e.hp + 99, { elem: 'true', src: 'card', card: 'death', noCrit: true }); return; }
+      if (!e.boss && e.hp < e.maxHp * 0.15) { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_darkchain_detonation', e.x, 0.8, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.9 }); } catch (_) {} G.damage(e, e.hp + 99, { elem: 'true', src: 'card', card: 'death', noCrit: true }); return; }   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
       G.damage(e, 40, { elem: 'dark', src: 'card', card: 'death' });
       if (e.hp > 0 && !e.boss && e.hp < e.maxHp * 0.15) G.damage(e, e.hp + 99, { elem: 'true', src: 'card', card: 'death', noCrit: true });
     });
@@ -173,6 +180,7 @@ Object.assign(ArcFx, {
     if (s <= 0) { ArcUI.toast('節制:身上沒有護盾可以轉換'); return; }
     G.p.shield = 0;
     G.heal(s);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_healing_field', G.p.x, 0.4, G.p.z, { size: 3.6, life: 1.4, color: 0x9ff0c0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
   },
   tDevil(G, c) {
     const t = G.inCone(c.aim, 7, 0.7) || G.nearest(G.p.x, G.p.z, 6);
@@ -230,6 +238,7 @@ Object.assign(ArcFx, {
   },
   tMoon(G) {
     G.buff('moon', 4, { miss: true, icon: '☾' });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_frost_field', G.p.x, 0.3, G.p.z, { size: 8, life: 4, color: 0xa8b0f0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.shock(G.p.x, G.p.z, 8, 0x8090d0);
   },
   tSun(G, c) {
@@ -240,12 +249,14 @@ Object.assign(ArcFx, {
     if (!t) return;
     const amt = Math.max(5, t.hp * (t.boss ? 0.075 : 0.15));
     G.bolt(t.x, t.z - 5, t.x, t.z, 0xfff2a0);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thunder_strike', t.x, 1.6, t.z, { size: (t.r || 0.5) * 2 + 3, life: 1, color: 0xfff4c0 }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.damage(t, amt, { elem: 'true', src: 'card', card: 'judgement', noCrit: true });
     G.shock(t.x, t.z, 1.2, 0xfff2a0);
   },
   tWorld(G) {
     G.bulletTime(1.5, 1);
     G.shock(G.p.x, G.p.z, 9, 0xffffff);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_arcane_matrix', G.p.x, 0.4, G.p.z, { size: 9, life: 1.5, color: 0xffffff }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     ArcUI.toast('世界:時間停止');
   },
 
