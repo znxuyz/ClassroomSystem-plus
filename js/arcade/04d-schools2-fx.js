@@ -69,6 +69,14 @@ function gzKeSave(G) {
 }
 
 /* 帶著字的召喚獸彈 */
+/* 3.36.9:子彈本體跟著一張 00GameDevs 錄成的飛彈看板圖,照飛行方向轉(只改長相) */
+function gdTrail(G, b, id, size, color) {
+  if (!b) return;
+  const dirOf = () => (b.vx != null && (b.vx || b.vz) ? Math.atan2(b.vx, b.vz) : b.ang);
+  const rotOf = () => { const a = dirOf(); return Math.atan2(-Math.cos(a) * 0.85, Math.sin(a)); };
+  try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(id, b.x, 0.9, b.z, { size, loop: true, life: (b.life || 1.5) + 0.1, color, rot: rotOf(),
+    track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x, z: b.z, rot: rotOf() } : null) }); } catch (_) {}
+}
 function gzBeast(G, ang, o) {
   return G.shoot(Object.assign({ ang, speed: 12, size: 1, life: 1.8, src: 'card' }, o));
 }
@@ -252,9 +260,9 @@ Object.assign(ArcFx, {
     const twin = (G._gzChain || 0) >= 10;
     const o = { dmg: 24, elem: 'thunder', color: 0x7fe0ff, speed: 11, pierce: 99, size: 1.7, r: 0.7, life: 1.8, glyph: '龍', card: 'dragon',
       onHit: e => { if ((c._df = (c._df || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thunder_strike', e.x, 1.4, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.8 }); } catch (_) {} } };   // 3.35.36:命中特效用 00GameDevs 錄成的看板圖(只改長相)
-    if (!twin) { gzBeast(G, c.aim, o); return; }
+    if (!twin) { gdTrail(G, gzBeast(G, c.aim, o), 'gd_plasma_bolt', 2.8); return; }
     ArcUI.dmgNum(G.p.x, G.p.z, '雙龍', false, 'thunder', 'info');
-    gzBeast(G, c.aim - 0.12, o);
+    gdTrail(G, gzBeast(G, c.aim - 0.12, o), 'gd_plasma_bolt', 2.8);
     G.later.push({ t: 0.15, fn: () => gzBeast(G, c.aim + 0.12, Object.assign({}, o, { color: 0xb0f0ff })) });
   },
   gzSnake(G, c) {
@@ -575,8 +583,9 @@ Object.assign(ArcFx, {
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_ice_shatter', pt.x, 0.6, pt.z, { size: 3.8, life: 1.2, color: 0xeef4ff }); } catch (_) {}   // 3.35.27:用 00GameDevs 錄成的看板圖(只改長相)
   },
   alGold(G, c) {
-    G.shoot({ ang: c.aim, dmg: 30, elem: 'holy', color: 0xffd860, speed: 20, pierce: 99, life: 0.7, size: 1, glyph: '☉', card: 'gold',
+    const gb = G.shoot({ ang: c.aim, dmg: 30, elem: 'holy', color: 0xffd860, speed: 20, pierce: 99, life: 0.7, size: 1, glyph: '☉', card: 'gold',
       onHit: e => { alGoldOnKill(G, e, 2); if ((c._gf = (c._gf || 0) + 1) <= 3) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.4, life: 0.9, color: 0xffe8a0 }); } catch (_) {} } });   // 3.35.36:命中特效用 00GameDevs 錄成的看板圖(只改長相)
+    gdTrail(G, gb, 'gd_electric_magic_arrow_strike', 2.6, 0xffe6a0);
   },
 
   /* ═════════ 黑化 ═════════ */
@@ -592,8 +601,9 @@ Object.assign(ArcFx, {
   },
   alPutrefy(G, c) {
     /* 中毒層數由 03b-combat.js 的 ARC_ALC_STACK.putrefy 疊(3 層) */
-    G.shoot({ ang: c.aim, dmg: 8, elem: 'poison', color: 0x7a5aa8, speed: 11, homing: true, size: 1, glyph: '腐', card: 'putrefy',
+    const pb = G.shoot({ ang: c.aim, dmg: 8, elem: 'poison', color: 0x7a5aa8, speed: 11, homing: true, size: 1, glyph: '腐', card: 'putrefy',
       onHit: e => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', e.x, 0.7, e.z, { size: 2.6, life: 1, color: 0xb090e0 }); } catch (_) {} } });   // 3.35.36:命中特效用 00GameDevs 錄成的看板圖(只改長相)
+    gdTrail(G, pb, 'gd_arcane_missile', 2.2, 0xd8b8ff);
   },
 
   /* ═════════ 白化 ═════════ */
