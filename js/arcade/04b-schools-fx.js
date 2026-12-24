@@ -770,6 +770,8 @@ Object.assign(ArcFx, {
     ArcCombat.heatKeep = G.time + 4;
     G.addShield(40);
     if (G.pHolder) G.pHolder.scale.setScalar(1.6);
+    /* 3.35.17:巨大化時身邊撐起 00GameDevs 的符網結界,跟著你走(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.6, G.p.z, { size: 4, add: true, life: 3, color: 0xd8c8ff, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
     G.buff('jupiter', 4, { mod: { Armor: 3 }, icon: '♃︎', end: () => {
       G.p.shield = Math.max(0, G.p.shield - 40);
       if (G.pHolder) G.pHolder.scale.setScalar(1);

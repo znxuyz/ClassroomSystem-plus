@@ -306,6 +306,9 @@ Object.assign(ArcFx, {
     t._cursed = true;
     ArcCast.mark(G, t, { dur: 5, color: ARC_ELEM_COLOR.dark,
       boom: z => G.aoe(z.x, z.z, 1.8, 14, { elem: 'dark', card: 'nauthiz' }) });
+    /* 3.35.17:詛咒打中時怪身上纏一圈 00GameDevs 的鉤咒縛陣,跟著怪走(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_binding_curse', t.x, 0.9, t.z, { size: 2.4, life: 2.4,
+      track: () => (t.hp > 0 && G.enemies.indexOf(t) >= 0 ? { x: t.x, z: t.z } : null) }); } catch (_) {}
   },
   /* 野牛 ᚢ:衝過一排怪,身後再補一圈震波 */
   charge(G, c) {
@@ -947,7 +950,10 @@ Object.assign(ArcFx, {
     alCalcine(G) {
       const [, t2] = ArcCast.T.alCalcine;
       G.aoe(G.p.x, G.p.z, 2.4, 16, { elem: 'fire', card: 'calcine', color: ARC_ELEM_COLOR.fire });
+      /* 3.35.17:腳下燒起 00GameDevs 的炎紋灼地,染回橘色(看板圖,只改長相) */
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_burning_ground', G.p.x, 0.3, G.p.z, { size: 5, add: true, life: t2 + 0.5, color: 0xffa060 }); } catch (_) {}
       G.later.push({ t: t2, fn: () => {
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', G.p.x, 0.8, G.p.z, { size: 6, life: 1.4, alpha: 0.7, color: 0x6a5a5a }); } catch (_) {}
         G.aoe(G.p.x, G.p.z, 3.4, 10, { elem: 'fire', card: 'calcine', color: 0x3a3030 });
         G.shake = 0.15;
       } });
