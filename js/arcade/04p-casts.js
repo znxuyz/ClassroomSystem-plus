@@ -278,12 +278,16 @@ Object.assign(ArcFx, {
   /* 冰 ᛁ:寒冰射線持續 1 秒,往前左右掃過 */
   iceRay(G, c) {
     const notch = G.ownedRelic('isaNotch');
-    ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1, len: 9, w: 0.9, dmg: 3, cd: 0.2, elem: 'ice', card: 'isa', color: ARC_ELEM_COLOR.ice,
+    const bz = ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1, len: 9, w: 0.9, dmg: 3, cd: 0.2, elem: 'ice', card: 'isa', color: ARC_ELEM_COLOR.ice,
       onHit: e => {
         const wasSlow = e.st.slow && e.st.slow.t > 0;
         G.status(e, 'slow', 2, 0.3);
         if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.4); G.relicFired('isaNotch'); }
       } });
+    /* 3.35.3:光束上鋪一條特效庫為這招畫的寒冰射線,跟著光束轉、碰到牆就縮短(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && bz) ArcVfx.sheetFx('frost_beam', G.p.x, 0.9, G.p.z, { size: 9.5 / 4, flat: true, add: true, loop: true, life: 1.05,
+      track: () => { if (!(bz.life > 0)) return null; const W = Math.max(1.2, bz.len || 9) / 0.95, off = 0.47 * W;
+        return { x: G.p.x + Math.sin(bz.ang) * off, z: G.p.z + Math.cos(bz.ang) * off, rot: bz.ang - Math.PI / 2 }; } }); } catch (_) {}
   },
   /* 匱乏 ᚾ:打上詛咒印記(攻擊減半 5 秒),印記結束或目標倒下時炸開 */
   curse(G, c) {

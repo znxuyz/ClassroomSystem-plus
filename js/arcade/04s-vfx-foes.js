@@ -83,7 +83,9 @@
     /* 3.34.5:硫磺火路(循環)、靈狐撲咬 */
     sulfur_flames: [10, 4, 32, 1], spirit_fox_bite: [10, 2, 18, 1],
     /* 3.35.2:連鎖閃電一跳、鎖鏈連結 */
-    chain_lightning_hop: [5, 3, 14, 512 / 192], tether_chain: [4, 11, 44, 640 / 256]
+    chain_lightning_hop: [5, 3, 14, 512 / 192], tether_chain: [4, 11, 44, 640 / 256],
+    /* 3.35.3 第 40 批(為這幾招畫的,俯視平貼):重力井、結晶鹽圈、寒冰射線 */
+    gravity_well: [6, 7, 40, 1], salt_crystal_ring: [6, 7, 40, 1], frost_beam: [4, 6, 24, 4]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};
@@ -132,7 +134,7 @@
     let rotNow = o.rot || 0;
     shLive++;
     const it = V.add(m, life, (k) => {
-      if (o.track) { const p = o.track(); if (!p) { mat.uniforms.uOp.value = 0; return; } m.position.x = p.x; m.position.z = p.z; if (p.rot != null) rotNow = p.rot; }
+      if (o.track) { const p = o.track(); if (!p) { mat.uniforms.uOp.value = 0; return; } m.position.x = p.x; m.position.z = p.z; if (p.rot != null) { rotNow = p.rot; if (o.flat) m.rotation.set(-Math.PI / 2, 0, rotNow); } }
       const u = o.loop ? ((k * life * 30 / frames) % 1) : ((o.from || 0) + k * (1 - (o.from || 0)));
       const f = Math.min(frames - 1, Math.floor(u * frames)), cc = f % cols, rr = Math.floor(f / cols);
       mat.uniforms.uRect.value.set(cc / cols, 1 - (rr + 1) / rows, 1 / cols, 1 / rows);

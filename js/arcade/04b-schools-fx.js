@@ -438,6 +438,8 @@ Object.assign(ArcFx, {
     const pt = arcTargetPoint(G, c.aim, 3.5);
     G.zone({ x: pt.x, z: pt.z, r: 2.2, life: 2.5, tick: 0.25, color: 0xb0a080, spin: -1, field: true,
       onEnemy: e => { G.status(e, 'slow', 0.4, 0.8); ArcCombat.touchYao(G, e, cx); } });
+    /* 3.35.3:地上鋪一張特效庫為這招畫的重力井(循環,只改長相;低畫質不載) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gravity_well', pt.x, 0.08, pt.z, { size: 4.8, flat: true, add: true, loop: true, life: 2.5, alpha: 0.85 }); } catch (_) {}
   },
   iDui(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3);

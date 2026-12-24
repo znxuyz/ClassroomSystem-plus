@@ -473,6 +473,9 @@ Object.assign(ArcFx, {
         G.status(e, 'slow', 0.7, 0.4);
         Object.keys(e.dot || {}).forEach(tp => { const d = e.dot[tp]; d.t = Math.min(ARC_DOT[tp].dur + 4, d.t + 0.5); });
       } });
+    /* 3.35.3:跟著主角走的結晶鹽圈(特效庫為這招畫的,循環,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('salt_crystal_ring', G.p.x, 0.08, G.p.z, { size: 4.4, flat: true, add: true, loop: true, life: 3, alpha: 0.85,
+      track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
   },
 
   /* ═════════ 七金屬 ═════════ */
