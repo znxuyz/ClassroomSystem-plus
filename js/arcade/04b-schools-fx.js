@@ -711,7 +711,7 @@ Object.assign(ArcFx, {
     if (sign === 'leo') G.enemies.forEach(e => {
       if (e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < r + e.r) G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.5);
     });
-    if (sign === 'sagittarius') G.shoot({ ang: c.aim, dmg: 10, elem: 'fire', color: ARC_ELEM_COLOR.fire, homing: true, size: 0.7, card: 'sagittarius' });
+    if (sign === 'sagittarius') gdTrail(G, G.shoot({ ang: c.aim, dmg: 10, elem: 'fire', color: ARC_ELEM_COLOR.fire, homing: true, size: 0.7, card: 'sagittarius' }), 'gd_plasma_bolt', 2, 0xffa060);   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
     /* 3.35.21:射手的火雨用 00GameDevs 的星穹箭雨、獅子的火環用捲焰風旋、牡羊用白熱炎爆(看板圖,只改長相) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) {
       if (sign === 'sagittarius') ArcVfx.sheetFx('gd_celestial_arrow_rain', pt.x, 0.8, pt.z, { size: 4.6 * Math.sqrt(k), life: 2.4, color: 0xffc8a0 });

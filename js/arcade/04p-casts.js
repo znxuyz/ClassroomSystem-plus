@@ -240,8 +240,8 @@ const ArcCast = {
 Object.assign(ArcFx, {
   /* 財富 ᚠ:金幣彈打中後彈向下一隻,最多彈 2 次 */
   goldBolt(G, c) {
-    ArcCast.bounce(G, { ang: c.aim, dmg: 12, elem: 'phys', color: ARC_ELEM_COLOR.gold, glyph: 'ᚠ', card: 'fehu', coin: true,
-      onHit: e => { if (G.rand() < 0.15) G.dropGold(e.x, e.z, 1); if ((c._bf = (c._bf || 0) + 1) <= 3) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2, life: 0.8, color: 0xffe0a0 }); } catch (_) {} } }, 2, 0.75, 6);   // 3.35.37:用 00GameDevs 錄成的看板圖(只改長相)
+    gdTrail(G, ArcCast.bounce(G, { ang: c.aim, dmg: 12, elem: 'phys', color: ARC_ELEM_COLOR.gold, glyph: 'ᚠ', card: 'fehu', coin: true,
+      onHit: e => { if (G.rand() < 0.15) G.dropGold(e.x, e.z, 1); if ((c._bf = (c._bf || 0) + 1) <= 3) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2, life: 0.8, color: 0xffe0a0 }); } catch (_) {} } }, 2, 0.75, 6), 'gd_electric_magic_arrow_strike', 2.2, 0xffe08a);   // 3.35.37:用 00GameDevs 錄成的看板圖(只改長相)   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
   },
   /* 收穫 ᛃ:荊棘先埋在地上,怪踩到才長出來 */
   thorns(G, c) {
@@ -459,16 +459,16 @@ Object.assign(ArcFx, {
   /* 魔術師 I:自動三段,火、冰、雷三顆元素球依序射出 */
   tMagician(G, c) {
     ARC_TRI_ELEM.forEach((el, i) => G.later.push({ t: ArcCast.T.magician[i], fn: () => {
-      G.shoot({ ang: c.aim + (i - 1) * 0.08, dmg: 8, elem: el, color: ARC_ELEM_COLOR[el], size: 0.8, glyph: 'I', card: 'magician', cast: 'combo', stage: i,
+      gdTrail(G, G.shoot({ ang: c.aim + (i - 1) * 0.08, dmg: 8, elem: el, color: ARC_ELEM_COLOR[el], size: 0.8, glyph: 'I', card: 'magician', cast: 'combo', stage: i,
         onHit: e => { if (el === 'ice') G.status(e, 'slow', 1.5, 0.3); G.puff(e.x, e.z, ARC_ELEM_COLOR[el], 1);
-          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(el === 'fire' ? 'gd_fire_explosion' : el === 'ice' ? 'gd_ice_shatter' : 'gd_energy_burst', e.x, 0.8, e.z, { size: 2.4, life: 0.8 }); } catch (_) {} } });   // 3.36.8:用特效庫的序列圖(只改長相)
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(el === 'fire' ? 'gd_fire_explosion' : el === 'ice' ? 'gd_ice_shatter' : 'gd_energy_burst', e.x, 0.8, e.z, { size: 2.4, life: 0.8 }); } catch (_) {} } }), 'gd_arcane_missile', 1.8);   // 3.36.8:用特效庫的序列圖(只改長相)   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
     } }));
     /* 12/15:三顆各自擲段數(03b-combat.js 的 segBy),三顆都 2 段以上再補一顆雷球 */
     const by = G._cx && G._cx.segBy;
     if (by && by.fire >= 2 && by.ice >= 2 && by.thunder >= 2) {
       G.later.push({ t: 0.56, fn: () => {
-        G.shoot({ ang: c.aim, dmg: 8, elem: 'thunder', color: ARC_ELEM_COLOR.thunder, size: 1, glyph: 'I', card: 'magician', cast: 'combo', stage: 2,
-          onHit: e => G.puff(e.x, e.z, ARC_ELEM_COLOR.thunder, 1.2) });
+        gdTrail(G, G.shoot({ ang: c.aim, dmg: 8, elem: 'thunder', color: ARC_ELEM_COLOR.thunder, size: 1, glyph: 'I', card: 'magician', cast: 'combo', stage: 2,
+          onHit: e => G.puff(e.x, e.z, ARC_ELEM_COLOR.thunder, 1.2) }), 'gd_plasma_bolt', 2, 0xc8f0ff);   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
       } });
     }
   },
@@ -496,10 +496,10 @@ Object.assign(ArcFx, {
   },
   /* 戀人 VI:愛心打中後分成兩顆小愛心 */
   tLovers(G, c) {
-    ArcCast.split(G, { ang: c.aim, dmg: 4, elem: 'holy', color: 0xff9ac8, size: 0.9, glyph: '♥', card: 'lovers',
+    gdTrail(G, ArcCast.split(G, { ang: c.aim, dmg: 4, elem: 'holy', color: 0xff9ac8, size: 0.9, glyph: '♥', card: 'lovers',
       onHit: e => { G.status(e, 'turn', 3); G.puff(e.x, e.z, 0xff9ac8, 1); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('heart_pop', e.x, 1.2, e.z, { size: 2, life: 1 }); } catch (_) {} } }, 2,
       { dmg: 3, elem: 'holy', color: 0xff9ac8, size: 0.55, card: 'lovers', spread: 1.4, speed: 10, life: 0.7, homing: null,
-        onHit: e => G.status(e, 'turn', 3) });
+        onHit: e => G.status(e, 'turn', 3) }), 'gd_arcane_missile', 1.8, 0xffa8d0);   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
   },
   /* 正義 VIII:往前一道正義光束,把受過的傷還給整排的怪 */
   tJustice(G, c) {
@@ -575,8 +575,8 @@ Object.assign(ArcFx, {
   },
   /* 靈魂死神:鐮刀飛出去再繞回手上,去回各打一次;打死回血 */
   tcReaper(G, c) {
-    ArcCast.boomerang(G, { ang: c.aim, dmg: 25, elem: 'dark', color: 0xc04080, speed: 14, size: 1.3, r: 0.8, glyph: '☠', card: 'tReaper', curve: 0,
-      onHit: e => { if (e.hp <= 0) G.heal(20); } }, 0.36);
+    gdTrail(G, ArcCast.boomerang(G, { ang: c.aim, dmg: 25, elem: 'dark', color: 0xc04080, speed: 14, size: 1.3, r: 0.8, glyph: '☠', card: 'tReaper', curve: 0,
+      onHit: e => { if (e.hp <= 0) G.heal(20); } }, 0.36), 'gd_shadow_glaive', 2.6, 0xff90c0);   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
   },
   /* 倒懸之鐮:自動二段,先倒吊定住,再十字鐮刀環掃 */
   tcGallows(G) {
@@ -1021,7 +1021,7 @@ Object.assign(ArcFx, {
     },
     /* 投射(二段):紅色酊劑穿透 34 點,落點炸開 12 點 → 0.35 秒後同一點再噴一道火柱 14 點並推開 */
     alProject(G, c) {
-      G.shoot({ ang: c.aim, dmg: 34, elem: 'fire', color: 0xff4040, speed: 14, pierce: 99, life: 0.9, size: 1.2, glyph: '投', card: 'project',
+      gdTrail(G, G.shoot({ ang: c.aim, dmg: 34, elem: 'fire', color: 0xff4040, speed: 14, pierce: 99, life: 0.9, size: 1.2, glyph: '投', card: 'project',
         onEnd: b => {
           G.aoe(b.x, b.z, 1.6, 12, { elem: 'fire', card: 'project', color: 0xff6040 });
           const x = b.x, z = b.z;
@@ -1030,7 +1030,7 @@ Object.assign(ArcFx, {
             try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fire_explosion', x, 0.8, z, { size: 4.6, life: 1.2 }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
             G.shake = 0.2;
           } });
-        } });
+        } }), 'gd_plasma_bolt', 2.6, 0xff8060);   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
     },
     /* 灰錫重錘(蓄力):先得 12 護盾,蓄力 0.45 秒後重錘砸下 2.4 格 44 點,減速 60% 3 秒 */
     acPewter(G, c) {

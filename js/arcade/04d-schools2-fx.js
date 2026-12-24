@@ -525,8 +525,8 @@ Object.assign(ArcFx, {
       G.later.push({ t: i * 0.08, fn: () => {
         const e = L.length ? L[i % L.length] : null;
         const ang = e && e.hp > 0 ? Math.atan2(e.x - G.p.x, e.z - G.p.z) + (L.length < 3 ? (i - 1) * 0.06 : 0) : c.aim + (i - 1) * 0.12;
-        G.shoot({ ang, dmg: 10, elem: 'water', color: 0xd0e0f0, speed: 20, pierce: 1, size: 0.6, card: 'azoth',
-          onHit: e => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_ice_shatter', e.x, 0.6, e.z, { size: 2, life: 0.7, color: 0xe0ecf8 }); } catch (_) {} } });   // 3.35.35:用 00GameDevs 錄成的看板圖(只改長相)
+        gdTrail(G, G.shoot({ ang, dmg: 10, elem: 'water', color: 0xd0e0f0, speed: 20, pierce: 1, size: 0.6, card: 'azoth',
+          onHit: e => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_ice_shatter', e.x, 0.6, e.z, { size: 2, life: 0.7, color: 0xe0ecf8 }); } catch (_) {} } }), 'gd_arcane_missile', 1.6, 0xd8ecff);   // 3.35.35:用 00GameDevs 錄成的看板圖(只改長相)   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
       } });
     }
   },
@@ -723,8 +723,8 @@ Object.assign(ArcFx, {
     arcSpinBeam(G, c.aim, 1, 10, 1.1, 4, 42, { color: 0xd8e8ff, elem: 'ice', card: 'alElectrum', sheet: 'laser_beam', sheetColor: 0xe0ecff });
   },
   acMidas(G, c) {
-    G.shoot({ ang: c.aim, dmg: 45, elem: 'holy', color: 0xffd040, speed: 16, pierce: 99, life: 1, size: 1.4, glyph: '金', card: 'alMidas',
-      onHit: e => { G.dropGold(e.x, e.z, 2); if ((c._mf = (c._mf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.6, life: 1, color: 0xffe0a0 }); } catch (_) {} } });   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
+    gdTrail(G, G.shoot({ ang: c.aim, dmg: 45, elem: 'holy', color: 0xffd040, speed: 16, pierce: 99, life: 1, size: 1.4, glyph: '金', card: 'alMidas',
+      onHit: e => { G.dropGold(e.x, e.z, 2); if ((c._mf = (c._mf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.6, life: 1, color: 0xffe0a0 }); } catch (_) {} } }), 'gd_electric_magic_arrow_strike', 3, 0xffe080);   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
   },
 
   /* ═════════ 同階段反應(2 張) ═════════ */
