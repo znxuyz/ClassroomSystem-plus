@@ -345,12 +345,13 @@ Object.assign(ArcFx, {
   /* 火炬 ᚲ:火球打中後裂成 3 顆小火球 */
   fireball(G, c) {
     const wick = G.ownedRelic('kenazWick');
-    ArcCast.split(G, { ang: c.aim, dmg: 15, elem: 'fire', color: ARC_ELEM_COLOR.fire, size: 1.05, glyph: 'ᚲ', card: 'kenaz',
+    const fb = ArcCast.split(G, { ang: c.aim, dmg: 15, elem: 'fire', color: ARC_ELEM_COLOR.fire, size: 1.05, glyph: 'ᚲ', card: 'kenaz',
       onHit: e => { if (wick) e._wick = G.time;
         /* 3.35.21:主火球打中時炸開 00GameDevs 的翻焰爆破(看板圖,只改長相) */
         try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_rolling_fireburst', e.x, 0.8, e.z, { size: 3, life: 1.1 }); } catch (_) {} } }, 3,
       { dmg: 6, elem: 'fire', color: ARC_ELEM_COLOR.fire, card: 'kenaz', speed: 10, life: 0.5, size: 0.5, spread: 1.3,
         onHit: e => { if (wick) e._wick = G.time; } });
+    if (typeof gdTrail === 'function') gdTrail(G, fb, 'gd_plasma_bolt', 2.4, 0xffa060);   // 3.36.11:特效庫看板圖(只改長相)
   },
   /* 保護 ᛉ:前方立一道符文牆,擋子彈 4 秒 */
   aegis(G, c) {
@@ -443,6 +444,7 @@ Object.assign(ArcFx, {
     ArcCast.leap(G, c.aim, 4, 0.38, 1.6, () => {
       G.aoe(G.p.x, G.p.z, 2.3, 14, { elem: 'holy', card: 'whiteHorse', onHit: e => G.status(e, 'stun', 1) });
       G.shake = 0.2;
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('holy_burst', G.p.x, 0.8, G.p.z, { size: 4.6, life: 0.9 }); } catch (_) {}   // 3.36.11:特效庫看板圖(只改長相)
     });
   }
 });
@@ -791,8 +793,9 @@ Object.assign(ArcFx, {
     },
     /* 日月同輝(迴旋):太陽輪貫穿出去 65 點,轉回來變成月輪再打一次 30 點 */
     acSunMoon(G, c) {
-      ArcCast.boomerang(G, { ang: c.aim, dmg: 65, elem: 'fire', color: 0xfff0c0, speed: 13, size: 1.8, r: 0.9, glyph: '☯', card: 'aSunMoon', life: 2.6, backSpeed: 18,
+      const sb = ArcCast.boomerang(G, { ang: c.aim, dmg: 65, elem: 'fire', color: 0xfff0c0, speed: 13, size: 1.8, r: 0.9, glyph: '☯', card: 'aSunMoon', life: 2.6, backSpeed: 18,
         onTurn: b => { b.dmg = 30; b.elem = 'dark'; } }, 0.55);
+      if (typeof gdTrail === 'function') gdTrail(G, sb, 'gd_rainbow_black_hole', 2.6);   // 3.36.11:特效庫看板圖(只改長相)
     },
     /* 重力超新星(二段):黑洞先把怪吸在一起,1.4 秒後炸成超新星 80 點並把怪往外震開 */
     acNova(G, c) {
@@ -909,7 +912,7 @@ Object.assign(ArcFx, {
   /* 戌土(印記):天狗追咬 20 點並易傷 3 秒;咬痕會在這隻怪下一次受傷時炸開 18 點(3 秒沒挨打就自己炸) */
   gzDog(G, c) {
     gzFlow(G, c);
-    gzBeast(G, c.aim, { dmg: 20, elem: 'dark', color: 0x9a7ad8, speed: 13, homing: true, glyph: '犬', card: 'dog',
+    const db = gzBeast(G, c.aim, { dmg: 20, elem: 'dark', color: 0x9a7ad8, speed: 13, homing: true, glyph: '犬', card: 'dog',
       onHit: e => {
         /* 3.34.5:咬到的那一下多一張特效庫的撲咬(只改長相) */
         try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('spirit_fox_bite', e.x, 1, e.z, { size: 1.8, add: true, color: 0xd8c8ff }); } catch (_) {}
@@ -929,6 +932,7 @@ Object.assign(ArcFx, {
           if (!z.trig && !z.lost && e.hp < hp0 - 0.5) { z.trig = true; z.life = Math.min(z.life, 0.001); }
         };
       } });
+    if (typeof gdTrail === 'function') gdTrail(G, db, 'gd_shadow_glaive', 2.2, 0xc8b0ff);   // 3.36.11:特效庫看板圖(只改長相)
   },
   /* 乙庚合・萬劍歸宗(反彈):8 把飛劍射向四面八方,撞到牆會彈回來 2 次,各 16 點穿透 */
   gcHeMetal(G, c) {
