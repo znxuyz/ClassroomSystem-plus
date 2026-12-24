@@ -697,6 +697,8 @@ Object.assign(ArcFx, {
     if (sign === 'cancer') G.addShield(4);
     if (sign === 'pisces') G.heal(4);
     G.shock(G.p.x, G.p.z, big ? 10 : R, ARC_ELEM_COLOR.water);
+    /* 3.35.22:水象的水波用 00GameDevs 的翻浪衝潮(看板圖,只改長相) */
+    if (sign !== 'scorpio') try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_tidal_surge', G.p.x, 0.5, G.p.z, { size: big ? 9 : 6.5, life: 1.3 }); } catch (_) {}
   },
   aAir(G, c, big) {
     const sign = c.def.sign;
@@ -722,6 +724,7 @@ Object.assign(ArcFx, {
         extra = Math.floor(poured / 10) * 6;
         ArcUI.dmgNum(G.p.x, G.p.z, '倒出熱度 ' + poured, false, 'water', 'info');
       }
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_wind_vortex', G.p.x, 1.2, G.p.z, { size: 4.4 + (extra ? 1 : 0), life: 1.3, color: 0xc8f0ff }); } catch (_) {}   // 3.35.22:水瓶的水風用 00GameDevs 的捲葉風旋(只改長相)
       G.aoe(G.p.x, G.p.z, 2.2 + (extra ? 0.6 : 0), 4 + extra, { elem: 'wind', card: 'aquarius', color: ARC_ELEM_COLOR.wind,
         onHit: e => G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 2) });
     }
@@ -737,6 +740,8 @@ Object.assign(ArcFx, {
         if (e.hp > 0 && G.rand() < stun) G.status(e, 'stun', 1);
       },
       onTick: z => G.spikeFx(z.x + (G.rand() - 0.5) * z.r, z.z + (G.rand() - 0.5) * z.r, 0xb09060) });
+    /* 3.35.22:土象的流沙地用 00GameDevs 的聚砂咒印(看板圖,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_quicksand_seal', pt.x, 0.3, pt.z, { size: 5.2 * (big ? 1.45 : 1), life: big ? 6 : 3 }); } catch (_) {}
     if (sign === 'virgo') G.heal(4);
     if (sign === 'capricorn') G.buff('capricorn', 4, { mod: { Armor: 2 }, icon: '♑︎' });
   },

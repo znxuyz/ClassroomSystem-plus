@@ -712,6 +712,9 @@ Object.assign(ArcFx, {
         G.status(e, 'wet', 5, 0.3);
         G.zone({ x: e.x, z: e.z, r: 0.01, life: 3, tick: 1, mech: true,
           onTick: () => { if (e.hp > 0) G.damage(e, 4, { elem: 'poison', src: 'card', card: 'scorpio', noCrit: true }); } });
+        /* 3.35.22:螫中的怪腳下冒 00GameDevs 的沸泡毒陣,跟著怪 3 秒(看板圖,只改長相) */
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_venom_pool', e.x, 0.3, e.z, { size: (e.r || 0.5) * 2 + 1.4, life: 3,
+          track: () => (e.hp > 0 && G.enemies.indexOf(e) >= 0 ? { x: e.x, z: e.z } : null) }); } catch (_) {}
         if (i === 2) G.damage(e, 8, { elem: 'poison', src: 'card', card: 'scorpio' });
       } }));
     },
@@ -732,6 +735,7 @@ Object.assign(ArcFx, {
         ArcCast.charge(G, ArcCast.T.taurus, () => {
           G.aoe(pt.x, pt.z, 2.6, 24, { elem: 'phys', card: 'taurus', onHit: e => G.status(e, 'stun', 0.6) });
           field(pt.x, pt.z);
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { ArcVfx.sheetFx('gd_shockwave', pt.x, 0.5, pt.z, { size: 5.6, life: 1.3 }); ArcVfx.sheetFx('gd_quicksand_seal', pt.x, 0.3, pt.z, { size: 5.2, life: 3 }); } } catch (_) {}   // 3.35.22 只改長相
           G.shake = 0.3;
         });
         return;
@@ -741,6 +745,7 @@ Object.assign(ArcFx, {
         trigger: z => {
           G.aoe(z.x, z.z, 1.9, 22, { elem: 'phys', card: 'capricorn', onHit: e => G.status(e, 'stun', 0.6) });
           field(z.x, z.z);
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { ArcVfx.sheetFx('gd_shockwave', z.x, 0.5, z.z, { size: 4.6, life: 1.3 }); ArcVfx.sheetFx('gd_quicksand_seal', z.x, 0.3, z.z, { size: 5.2, life: 3 }); } } catch (_) {}   // 3.35.22 只改長相
           G.shake = 0.2;
         } });
     },
