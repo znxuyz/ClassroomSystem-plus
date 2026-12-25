@@ -122,7 +122,7 @@ const PuzGame = {
     else if (this.view === 'home' && !this.modal && this._offs !== this.offs()) this.show();
   },
   build() {
-    PuzArt.loadCat();
+    PuzArt.loadArt();
     const r = this.root = document.createElement('section');
     r.className = 'pz-app gs-app';
     r.innerHTML = `<div class="pz-scene" aria-hidden="true"><img src="${ART_BASE}arcade/puz/home.webp" alt="" onerror="this.remove()"></div><div class="pz-stage"></div><div class="pz-over"></div><div class="pz-chrome"></div>`;

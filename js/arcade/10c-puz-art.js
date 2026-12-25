@@ -36,19 +36,23 @@ const PuzArt = (() => {
     <circle class="eye" cx="-7" cy="-12" r="1.9"/><circle class="eye" cx="7" cy="-12" r="1.9"/>
     <path class="nose" d="M-2-21h4l-2 2.5Z"/></g>`;
 
-  /* 棋盤上的石虎:三張圖(上、右、下,往左用右邊那張翻面)+ 腳邊一個箭頭標方向。
-     三張都載到才換上(html 加 puz-cat),載不到就是上面那隻程式畫的,規則和動作都一樣。 */
-  const LOOK = ['up', 'right', 'down', 'right'], lookSrc = d => `${ART_BASE}arcade/puz/cat-${LOOK[d]}.webp`;
-  function loadCat() {
-    if (loadCat.on) return;
-    loadCat.on = true;
-    Promise.all([0, 1, 2].map(d => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = lookSrc(d); })))
-      .then(() => document.documentElement.classList.add('puz-cat'), () => { loadCat.on = false; });
+  /* 棋盤上會動的角色:石虎、守衛各三張圖(上、右、下,往左用右邊那張翻面)+ 腳邊一個箭頭標方向;賽車是俯視圖,跟著轉。
+     一組的圖全部載到才換上(html 加 puz-cat / puz-guard / puz-car),載不到就是程式畫的,規則和動作都一樣。 */
+  const LOOK = ['up', 'right', 'down', 'right'], SETS = { cat: ['up', 'right', 'down'], guard: ['up', 'right', 'down'], car: ['0', '1'] };
+  const artSrc = (k, n) => `${ART_BASE}arcade/puz/${k}-${n}.webp`, loaded = {};
+  function loadArt() {
+    Object.entries(SETS).forEach(([k, ns]) => {
+      if (loaded[k]) return;
+      loaded[k] = true;
+      Promise.all(ns.map(n => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = artSrc(k, n); })))
+        .then(() => document.documentElement.classList.add('puz-' + k), () => { loaded[k] = false; });
+    });
   }
-  const look = d => { const [w, x, y] = [[56, 0, 5], [62, -5, 0], [56, 0, -5], [62, 5, 0]][d]; return `<image class="pm-look" href="${lookSrc(d)}" x="${-w / 2}" y="${-w / 2}" width="${w}" height="${w}" transform="translate(${x} ${y})${d === 3 ? ' scale(-1 1)' : ''}"/>`; };
-  const catAt = (c, attr = '') => `<g class="pm-mv" ${attr} style="transform:translate(${c.x * C + 32}px,${c.y * C + 32}px)">${look(c.d)}<g class="pm-spin" style="transform:rotate(${c.d * 90}deg)">${CAT}<path class="pm-face-to" d="M-9-23 0-32 9-23Z"/></g></g>`;
+  const look = (k, d) => { const [w, x, y] = [[56, 0, 5], [k === 'cat' ? 62 : 56, -5, 0], [56, 0, -5], [k === 'cat' ? 62 : 56, 5, 0]][d]; return `<image class="pm-look is-${k}" href="${artSrc(k, LOOK[d])}" x="${-w / 2}" y="${-w / 2}" width="${w}" height="${w}" transform="translate(${x} ${y})${d === 3 ? ' scale(-1 1)' : ''}"/>`; };
+  const actor = (k, body, c, attr = '') => `<g class="pm-mv" ${attr} style="transform:translate(${c.x * C + 32}px,${c.y * C + 32}px)">${look(k, c.d)}<g class="pm-spin is-${k}" style="transform:rotate(${c.d * 90}deg)"><g class="pm-drawn">${body}</g><path class="pm-face-to" d="M-9-23 0-32 9-23Z"/></g></g>`;
+  const catAt = (c, attr) => actor('cat', CAT, c, attr);
   /* 推箱子原地轉身:箭頭慢慢轉,圖直接換 */
-  const turnCat = (g, d) => { g.querySelector('.pm-look').outerHTML = look(((d % 4) + 4) % 4); };
+  const turnCat = (g, d) => { g.querySelector('.pm-look').outerHTML = look('cat', ((d % 4) + 4) % 4); };
 
   /* ---------- 推箱子 ---------- */
   function push(svg, l, s, opt = {}) {
@@ -143,5 +147,5 @@ const PuzArt = (() => {
 
   const DRAW = { push, duel, pen };
   const draw = (game, svg, l, s, opt) => DRAW[game](svg, l, s, opt);
-  return { OPS, C, icon, star, draw, monName, CAT, catAt, turnCat, loadCat };
+  return { OPS, C, icon, star, draw, monName, CAT, actor, catAt, turnCat, loadArt, artSrc };
 })();

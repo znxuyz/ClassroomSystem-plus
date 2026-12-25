@@ -1,6 +1,6 @@
 # 拼圖指揮隊 — 美術 Prompt 表
 
-背景與封面 11 張(第 1~3 節)**已經到齊並接進遊戲**(3.40.2),第 4 節的主角也已到齊(3.40.3)。
+背景與封面 11 張(第 1~3 節)**已經到齊並接進遊戲**(3.40.2),第 4 節的主角(3.40.3)、第 5 節的守衛和賽車(3.40.4)也都到齊。
 
 1. 每個灰框是一張圖的完整 prompt,整段貼進 Midjourney。
 2. 先做主畫面背景。滿意之後把它當 Style reference(`--sref`)生其他張,整組才像同一套。
@@ -13,6 +13,7 @@
 | 2 | 大廳卡片封面 | 1 | 16:9 | 1280 × 720 |
 | 3 | 九款遊戲封面 | 9 | 1:1 | 1024 × 1024 |
 | 4 | 主角石虎(正面、背面、側面) | 3 | 1:1 | 1024 × 1024 |
+| 5 | 守衛(正面、背面、側面)、賽車(橘、藍) | 5 | 1:1 | 1024 × 1024 |
 
 箭頭、數字、拼圖上的圖示不要讓 AI 畫(常常畫錯方向),由程式疊上去。
 
@@ -118,4 +119,38 @@ full body chibi leopard cat game character, orange brown fur with dark spots, tw
 
 ```
 full body chibi leopard cat game character, orange brown fur with dark spots, two white vertical stripes on the forehead, small rounded ears with a white spot on the back, thick ringed tail, big head and small body, walking on four legs, strict side profile facing right, slightly high angle, clean bold outline, bright flat cel shading, plain solid light grey background, no shadow on the ground, no props, single character centered, no text --niji 8 --ar 1:1
+```
+
+## 5. 守衛(3 張)、賽車(2 張)
+
+守衛的燈籠不要發光(看得到的範圍由程式畫成黃色格子)。賽車一定要正上方俯視,一張圖由程式轉四個方向。
+
+**`puz-guard-down`** 守衛正面
+
+```
+full body chibi night guard game character, deep blue uniform and blue cap with a small gold badge, round friendly face with sleepy eyes, holding a small unlit brass lantern close to the body, big head and small body, walking pose, seen from the front, facing the viewer, slightly high angle, upright and centered, clean bold outline, bright flat cel shading, plain solid light grey background, no shadow on the ground, no light beam, single character, no text --niji 8 --ar 1:1
+```
+
+**`puz-guard-up`** 守衛背面
+
+```
+full body chibi night guard game character, deep blue uniform and blue cap, holding a small unlit brass lantern close to the body, big head and small body, walking pose, seen from directly behind, back of the cap and uniform visible, face not visible, slightly high angle, upright and centered, clean bold outline, bright flat cel shading, plain solid light grey background, no shadow on the ground, no light beam, single character, no text --niji 8 --ar 1:1
+```
+
+**`puz-guard-right`** 守衛側面
+
+```
+full body chibi night guard game character, deep blue uniform and blue cap with a small gold badge, holding a small unlit brass lantern close to the body, big head and small body, walking pose, strict side profile facing right, slightly high angle, upright and centered, clean bold outline, bright flat cel shading, plain solid light grey background, no shadow on the ground, no light beam, single character, no text --niji 8 --ar 1:1
+```
+
+**`puz-car-0`** 橘車(1 號)
+
+```
+cute chibi toy racing car, bright orange body with a white stripe down the middle, dark windshield, four chunky black wheels visible, strict top-down view from directly above, front of the car pointing straight up, perfectly symmetrical, clean bold outline, bright flat cel shading, plain solid light grey background, no shadow, no driver, no road, single car centered, no text, no numbers --niji 8 --ar 1:1
+```
+
+**`puz-car-1`** 藍車(2 號)
+
+```
+cute chibi toy racing car, bright blue body with a white stripe down the middle, dark windshield, four chunky black wheels visible, strict top-down view from directly above, front of the car pointing straight up, perfectly symmetrical, clean bold outline, bright flat cel shading, plain solid light grey background, no shadow, no driver, no road, single car centered, no text, no numbers --niji 8 --ar 1:1
 ```

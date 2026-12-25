@@ -109,7 +109,7 @@
       U.sight(l, g, s.t).forEach(p => { h += `<rect class="pg-sight" x="${p.x * C + 3}" y="${p.y * C + 3}" width="58" height="58" rx="10"/>`; });
     });
     if (opt.walk) h += `<path class="pm-route" d="M${opt.walk.map(p => `${p.x * C + 32} ${p.y * C + 32}`).join('L')}"/>`;
-    l.guards.forEach((g, i) => { const a = U.guardAt(g, s.t); h += put(a.x, a.y, a.d, GUARD, 'g' + i); });
+    l.guards.forEach((g, i) => { const a = U.guardAt(g, s.t); h += A.actor('guard', GUARD, a, `data-k="g${i}"`); });
     h += A.catAt(s.cat, 'data-k="cat"');
     if (!opt.thumb) h += `<text class="pg-beat" x="10" y="24">第 ${s.t} 拍${s.key ? ' · 有鑰匙' : ''}</text>`;
     svg.innerHTML = h;
@@ -165,7 +165,7 @@
   }
 
   /* ---------- 賽車棋 ---------- */
-  const CAR = n => `<g class="pr-car is-${n}"><rect class="pr-wheel" x="-19" y="-19" width="8" height="14" rx="3"/><rect class="pr-wheel" x="11" y="-19" width="8" height="14" rx="3"/><rect class="pr-wheel" x="-19" y="8" width="8" height="14" rx="3"/><rect class="pr-wheel" x="11" y="8" width="8" height="14" rx="3"/><path class="pr-hull" d="M-8-26h16l6 14v32q0 6-6 6H-8q-6 0-6-6V-12Z"/><circle class="pr-seat" cy="6" r="9"/><text class="pr-n" y="11">${n}</text></g>`;
+  const CAR = n => `<g class="pr-car is-${n}"><image class="pm-look is-car" href="${A.artSrc('car', n - 1)}" x="-29" y="-29" width="58" height="58"/><g class="pm-drawn"><rect class="pr-wheel" x="-19" y="-19" width="8" height="14" rx="3"/><rect class="pr-wheel" x="11" y="-19" width="8" height="14" rx="3"/><rect class="pr-wheel" x="-19" y="8" width="8" height="14" rx="3"/><rect class="pr-wheel" x="11" y="8" width="8" height="14" rx="3"/><path class="pr-hull" d="M-8-26h16l6 14v32q0 6-6 6H-8q-6 0-6-6V-12Z"/></g><circle class="pr-seat" cy="6" r="9"/><text class="pr-n" y="11">${n}</text></g>`;
   function race(svg, l, s, opt = {}) {
     const w = l.map[0].length, h = l.map.length, at = (x, y) => l.map[y][x];
     svg.setAttribute('viewBox', `0 0 ${w * C} ${h * C}`);

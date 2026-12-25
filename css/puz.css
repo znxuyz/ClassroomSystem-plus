@@ -289,11 +289,13 @@
 .pz-app .pz-cat .ear, .is-puzzle .pz-cat .ear { fill: #ffe9d0; stroke: none; }
 .pz-app .pz-cat .band, .is-puzzle .pz-cat .band { stroke: #fff6e6; stroke-width: 3; }
 .pz-app .pz-cat .nose, .is-puzzle .pz-cat .nose { fill: #d0496b; stroke: none; }
-/* 石虎的圖:載到了才換上(js 的 loadCat) */
+/* 石虎、守衛、賽車的圖:載到了才換上(js 的 loadArt) */
 .pm-look, .pm-face-to { display: none; }
-.puz-cat .pm-look { display: inline; }
-.puz-cat .pm-spin .pz-cat { display: none; }
-.puz-cat .pz-app .pm-face-to { display: inline; fill: #7fe7f0; stroke: #120c22; stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
+.puz-cat .pm-look.is-cat, .puz-guard .pm-look.is-guard, .puz-car .pm-look.is-car { display: inline; }
+.puz-cat .is-cat .pm-drawn, .puz-guard .is-guard .pm-drawn, .puz-car .pr-car .pm-drawn { display: none; }
+.pz-app .pm-face-to { fill: #7fe7f0; stroke: #120c22; stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
+.pz-app .is-guard .pm-face-to { fill: #ffd76a; }
+.puz-cat .is-cat .pm-face-to, .puz-guard .is-guard .pm-face-to { display: inline; }
 .pm-mv.is-bump { animation: pz-shake 0.3s; }
 
 /* ---------- 對戰 ---------- */
