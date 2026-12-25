@@ -334,3 +334,15 @@
   .help-group.active[data-help-group="news"] { display: block; }
   .help-group[data-help-group="news"] > * + * { margin-top: 18px; }
 }
+
+/* 說明頁最下面的版權列(文字在 AppInfo.copyrightLine):只是讓人知道,退到最淡的一階 */
+.help-copy {
+  margin: var(--pad-lg) 0 0;
+  padding-top: var(--pad-sm);
+  border-top: 1px solid var(--paper-shadow);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-muted);
+}
+.help-copy a { color: var(--forest); }
+.help-copy a:hover { color: var(--forest-deep); }

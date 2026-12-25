@@ -80,6 +80,16 @@
 
 .gate-foot a { color: var(--forest-light); }
 
+/* 版權列:比上面的說明再退一階,只是讓人知道有這回事 */
+.gate-copy {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--ink-muted);
+}
+.gate-copy a { color: var(--forest-light); }
+
 #authGoogleBtn:disabled { opacity: .7; cursor: progress; }
 
 /* 登入視窗開了 5 秒還沒好時才出現 */
@@ -245,12 +255,15 @@
 }
 
 .gate-login .gate-foot,
+.gate-login .gate-copy,
 .gate-login .gate-reopen { color: var(--login-muted); }
 
 .gate-login .gate-foot a,
+.gate-login .gate-copy a,
 .gate-login .gate-reopen a { color: var(--login-link); }
 
 .gate-login .gate-foot a:hover,
+.gate-login .gate-copy a:hover,
 .gate-login .gate-reopen a:hover { color: var(--login-title); }
 
 /* 電腦和平板橫放:神獸在左、卡片在右 */

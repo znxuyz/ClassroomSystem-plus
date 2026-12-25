@@ -59,6 +59,7 @@ function showAuthView() {
           沒有網路也想用?<a href="#" onclick="useLocalMode(); return false;">切換為單機模式</a>
           <br><a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>(存了哪些資料、誰看得到)
         </div>
+        <div class="gate-copy">${typeof AppInfo !== 'undefined' ? AppInfo.copyrightLine() : ''}</div>
       </div>
     </div>
   `);
