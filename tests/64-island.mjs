@@ -108,14 +108,19 @@ ok('左上角一顆選單鈕,網站的選單平常收起來', isl.rail && isl.ra
 await page.waitForTimeout(3600);
 const go = await frame().evaluate(() => new Promise(r => {
   StudentIsland._teleport('rank');
-  setTimeout(() => {
-    const sh = document.querySelector('.isl-sheet');
+  /* CI 的軟體繪圖很慢,計時器會拖到;最多等 6 秒說明卡出來 */
+  const t0 = Date.now();
+  const wait = () => {
+    const s0 = document.querySelector('.isl-sheet');
+    if (!(s0 && s0.classList.contains('is-show')) && Date.now() - t0 < 6000) return setTimeout(wait, 100);
+    const sh = s0;
     const name = sh ? sh.querySelector('h3') && sh.querySelector('h3').textContent : '';
     const shown = sh && sh.classList.contains('is-show');
     const btn = sh && sh.querySelector('[data-do="enter"]');
     if (btn) btn.click();
     setTimeout(() => r({ name, shown, tab: StudentApp.tab, gone: !document.querySelector('.isl-app') }), 400);
-  }, 900);
+  };
+  setTimeout(wait, 600);
 }));
 ok('傳送石傳到排行榜石碑,門口跳出說明卡', go.shown && go.name === '排行榜石碑', go.name);
 ok('按「進去」就是原本的排行榜那一頁', go.tab === 'rank' && go.gone, go.tab);
@@ -134,10 +139,14 @@ ok('回來時站在剛才的門口,說明卡不會馬上又跳出來', !back.she
 /* 學習塔有兩樣:測驗、積木冒險 */
 const tower = await frame().evaluate(() => new Promise(r => {
   StudentIsland._teleport('tower');
-  setTimeout(() => {
+  const t0 = Date.now();
+  const wait = () => {
     const sh = document.querySelector('.isl-sheet');
-    r([...sh.querySelectorAll('[data-do="enter"]')].map(b => b.textContent.replace(/\d+/g, '').trim()));
-  }, 900);
+    const ok2 = sh && sh.classList.contains('is-show') && sh.querySelector('h3') && /學習塔/.test(sh.querySelector('h3').textContent);
+    if (!ok2 && Date.now() - t0 < 6000) return setTimeout(wait, 100);
+    r(sh ? [...sh.querySelectorAll('[data-do="enter"]')].map(b => b.textContent.replace(/\d+/g, '').trim()) : []);
+  };
+  setTimeout(wait, 600);
 }));
 ok('學習塔:測驗與積木冒險各一顆', tower.join('|') === '測驗|積木冒險', tower.join('|'));
 
