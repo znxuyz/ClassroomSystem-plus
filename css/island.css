@@ -114,7 +114,7 @@
   background: rgba(16, 28, 42, 0.97); box-shadow: var(--shadow-lg);
 }
 .isl-head { display: flex; align-items: center; gap: 10px; }
-.isl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.isl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-template-columns: repeat(auto-fill, minmax(min(150px, calc(50% - 4px)), 1fr)); gap: 8px; }
 .isl-btn.is-tp { flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 12px; min-height: 56px; gap: 2px; }
 .isl-btn.is-tp small { color: var(--isl-soft); font-weight: 400; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 

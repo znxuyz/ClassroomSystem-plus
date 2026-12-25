@@ -479,7 +479,12 @@ async function bootIsl(page, base) {
 }
 Object.assign(OPEN, {
   'isl-home': async page => { await page.evaluate(() => { document.querySelector('.isl-modal').hidden = true; StudentApp.setTab('island'); }); await page.waitForTimeout(800); },
-  'isl-sheet': async page => { await page.evaluate(() => StudentIsland._teleport('market')); await page.waitForTimeout(1000); },
+  /* 傳送之後隔一下才跳說明卡;軟體算圖的大畫面一幀很慢,等它真的出來再等滑上來的 200ms */
+  'isl-sheet': async page => {
+    await page.evaluate(() => StudentIsland._teleport('market'));
+    await page.waitForFunction(() => { const s = document.querySelector('.isl-sheet'); return s && s.classList.contains('is-show'); }, null, { timeout: 15000 });
+    await page.waitForTimeout(600);
+  },
   'isl-tp': async page => { await page.evaluate(() => document.querySelector('.isl-acts [data-do="stone"]').click()); await page.waitForTimeout(400); }
 });
 

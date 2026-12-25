@@ -150,4 +150,5 @@ const shut = await page.evaluate(() => {
 ok('關掉之後回到預設,不留 off.island', shut === '{}', shut);
 
 await close();
-process.exit(report('我的島', lines, errors) ? 0 : 1);
+/* 付費的圖不在公開的 repo(CLAUDE.md):雲端跑的時候守護獸插畫是 404,島上退回程式畫的小獸,那不是錯 */
+process.exit(report('我的島', lines, errors.filter(e => !/Failed to load resource: .*404/.test(e))) ? 0 : 1);
