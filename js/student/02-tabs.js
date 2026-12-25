@@ -655,6 +655,8 @@ Object.assign(StudentApp, {
     const cost = cur === 'star' ? Number(item.starPrice) : Number(item.price);
     const unit = cur === 'star' ? '★' : '點';
     if (cur === 'star' && !(cost > 0)) { toast('這項獎品不能用星星換'); return; }
+    /* 3.42.0:安全規則要價錢是 0 以上的數字,價錢沒設好的獎品先擋下來說清楚(不然送出去會被拒絕) */
+    if (!(cost >= 0)) { toast('這項獎品的價錢還沒設定好,請老師檢查一下'); return; }
 
     /* 不夠就直接跳框說清楚,不送出申請(以前按鈕是灰的、按了沒反應) */
     const have = cur === 'star'

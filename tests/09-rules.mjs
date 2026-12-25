@@ -237,12 +237,19 @@ ok('學生不能在自己的單子上填同學的學號(改到同學的守護獸
 // ── 獎品兌換申請:老師端照 studentId 扣點 ──
 ok('學生送得出自己的兌換申請',
    await req('PATCH', '/classes/C1/purchases/P_OK', 'kid0',
-             doc({ uid: 'KID0_UID', studentId: 's0', itemId: 'x', status: 'pending' })) === ALLOW);
+             doc({ uid: 'KID0_UID', studentId: 's0', itemId: 'x', requestedPrice: 10, status: 'pending' })) === ALLOW);
+/* 3.42.0:價錢要是 0 以上的數字 —— 負的價錢會讓卡牌收藏的可用積分變多、老師核可時反而加分 */
+s = await req('PATCH', '/classes/C1/purchases/P_NEG', 'kid0',
+              doc({ uid: 'KID0_UID', studentId: 's0', itemId: 'x', requestedPrice: -1000, status: 'pending' }));
+ok('學生不能送負價錢的兌換申請', s === DENY, 'HTTP ' + s);
+s = await req('PATCH', '/classes/C1/purchases/P_NOPRICE', 'kid0',
+              doc({ uid: 'KID0_UID', studentId: 's0', itemId: 'x', status: 'pending' }));
+ok('兌換申請一定要有價錢', s === DENY, 'HTTP ' + s);
 s = await req('PATCH', '/classes/C1/purchases/P_BAD', 'kid0',
-              doc({ uid: 'KID0_UID', studentId: 's1', itemId: 'x', status: 'pending' }));
+              doc({ uid: 'KID0_UID', studentId: 's1', itemId: 'x', requestedPrice: 10, status: 'pending' }));
 ok('學生不能用同學的學號兌換(花同學的點數)', s === DENY, 'HTTP ' + s);
 s = await req('PATCH', '/classes/C1/purchases/P_PAID', 'kid0',
-              doc({ uid: 'KID0_UID', studentId: 's0', itemId: 'x', status: 'paid' }));
+              doc({ uid: 'KID0_UID', studentId: 's0', itemId: 'x', requestedPrice: 10, status: 'paid' }));
 ok('學生不能自己把兌換設成已付', s === DENY, 'HTTP ' + s);
 
 // ── 積木冒險:學生交出來的作品 ──
