@@ -81,6 +81,20 @@ export function openPacks(now, start, ready, order) {
   return out;
 }
 
+/* 老師的卡包總覽：24 包各自「這一輪」的上架時間（正在開的、或下一次要開的）。
+   ready 沒列的包 ready=false：月份到了也不會開。 */
+export function packSchedule(now, start, ready, order) {
+  const k = monthIndex(now, start);
+  const seq = packOrder(order);
+  return seq.map(code => {
+    let i = seq.indexOf(code);
+    while (i + 2 < k) i += CYCLE;              // 已經下架的，看下一輪
+    const opensAt = monthStart(i, start), closesAt = monthStart(i + 3, start);
+    const ok = !ready || ready.includes(code);
+    return { code, n: packNumber(code), opensAt, closesAt, ready: ok, open: ok && i <= k && k < i + 3 };
+  });
+}
+
 export function tierOfNo(no) {
   if (no === 'X') return 'H';
   const n = Number(no);

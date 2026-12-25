@@ -1,7 +1,7 @@
 // 不用伺服器就能測的部分：卡包時程、機率、保底
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openPacks, packCode, packNumber, parseCard, monthIndex, packOrder } from '../src/packs.js';
+import { openPacks, packCode, packNumber, parseCard, monthIndex, packOrder, packSchedule } from '../src/packs.js';
 import { pullOne, pullMany, rollTier } from '../src/gacha.js';
 
 const tw = s => Date.parse(s + '+08:00');
@@ -83,6 +83,26 @@ test('wrangler.toml 的設定：12 月生肖瑞獸、1 月糖果王國、2 月�
   const at = d => openPacks(tw(d), v('START'), ready, order).map(p => p.code);
   assert.deepEqual(at('2026-12-18T12:00:00'), ['Y1-01']);
   assert.deepEqual(at('2027-01-15T12:00:00'), ['Y1-04', 'Y1-01']);
+  assert.deepEqual(at('2027-02-15T12:00:00'), ['Y1-02', 'Y1-04', 'Y1-01']);
+  assert.equal(ready.length, 24, '24 包的圖都到齊了，都要列進 READY_PACKS');
+});
+
+test('卡包總覽的時程：開著的、下一次開的、還沒準備好的', () => {
+  const order = ['Y1-01', 'Y1-04', 'Y1-02'];
+  const s = packSchedule(tw('2027-02-10T00:00:00'), '2026-12', ['Y1-01', 'Y1-02', 'Y1-04', 'Y1-03'], order);
+  assert.equal(s.length, 24);
+  const by = Object.fromEntries(s.map(p => [p.code, p]));
+  assert.deepEqual(s.slice(0, 4).map(p => p.code), ['Y1-01', 'Y1-04', 'Y1-02', 'Y1-03']);
+  assert.ok(by['Y1-01'].open && by['Y1-04'].open && by['Y1-02'].open);
+  assert.equal(by['Y1-03'].open, false);
+  assert.equal(by['Y1-03'].opensAt, tw('2027-03-01T00:00:00'));
+  assert.equal(by['Y1-01'].closesAt, tw('2027-03-01T00:00:00'));
+  assert.equal(by['Y1-05'].ready, false);
+  // Y1-01 下架之後，看的是下一輪（兩年後）
+  const later = packSchedule(tw('2027-03-10T00:00:00'), '2026-12', null, order);
+  assert.equal(later.find(p => p.code === 'Y1-01').opensAt, tw('2028-12-01T00:00:00'));
+  // 還沒到 START：第一輪
+  assert.equal(packSchedule(tw('2026-11-01T00:00:00'), '2026-12', null, order)[0].opensAt, tw('2026-12-01T00:00:00'));
 });
 
 function seeded(seed) {

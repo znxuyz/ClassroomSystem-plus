@@ -11,6 +11,8 @@
      POST /v1/teacher/ledger {classId, seqs}  老師：每位學生還沒入帳的加扣點
      GET  /v1/teacher/deals?classId&limit&before&beforeId&sid&kind  老師：交易紀錄（新的在前）
      POST /v1/teacher/revoke {classId, id}    老師：撤銷一筆交易
+     GET  /v1/teacher/packs?classId=…  老師：24 包的上架時間（卡包總覽）
+       卡包總覽看圖與卡名時，/v1/art、/v1/pack 加 as=teacher&classId=…：第二型態與隱藏卡導師不用擁有
      卡牌商店（src/market.js）：POST /v1/buyback、/v1/sale、/v1/sale/cancel、/v1/sale/buy、
        /v1/trade、/v1/trade/cancel、/v1/trade/accept；GET /v1/market?kind=sale|trade
      GET  /v1/pack/Y1-01?classId=…     卡包的卡名（隱藏卡的名字要先擁有才給）
@@ -24,9 +26,9 @@
 ============================================ */
 import { AuthError } from './auth.js';
 import { FsError, getDoc } from './firestore.js';
-import { parseCard } from './packs.js';
+import { parseCard, packSchedule } from './packs.js';
 import { pullMany, cryptoRng } from './gacha.js';
-import { HttpError, int, checkClassId, login, whoInClass, firestoreSide, cardCfg, ledgerSide, balanceOf,
+import { HttpError, int, checkClassId, login, whoInClass, firestoreSide, cardCfg, ledgerSide, balanceOf, list,
   packsNow, rememberName } from './core.js';
 import * as market from './market.js';
 import { postBoard, getBoard } from './arcade.js';
@@ -207,6 +209,27 @@ async function fromR2(env, ctx, key, ver) {
   return res;
 }
 
+/* 導師（?as=teacher&classId=）看卡包總覽：第二型態與隱藏卡不用擁有。
+   導師身分查過就記 10 分鐘（同一個 isolate），一包 36 張圖不必查 36 次 Firestore。 */
+const TEACH_OK = new Map();
+async function mustTeach(user, classId) {
+  const k = `${user.project}/${user.uid}/${classId}`, now = Date.now();
+  if ((TEACH_OK.get(k) || 0) > now) return;
+  const cls = await getDoc(user.project, 'classes/' + classId, user.token, ['teacherUid']);
+  if (!cls || cls.teacherUid !== user.uid) throw new HttpError(403, 'not_teacher', '只有這個班的導師可以看卡包總覽');
+  if (TEACH_OK.size > 500) TEACH_OK.clear();
+  TEACH_OK.set(k, now + 600e3);
+}
+const asTeacher = q => q.get('as') === 'teacher';
+
+/* ---------- GET /v1/teacher/packs?classId ----------
+   導師：24 包的上架時間（這一輪），和哪幾包的圖還沒準備好 */
+async function teacherPacks(req, env) {
+  const user = await login(req, env);
+  await mustTeach(user, checkClassId(new URL(req.url).searchParams.get('classId')));
+  return { now: Date.now(), packs: packSchedule(Date.now(), env.START || '2027-01', list(env.READY_PACKS), list(env.ORDER)) };
+}
+
 async function art(req, env, ctx, m, h) {
   const user = await login(req, env);
   const [, pack, no, side] = m;
@@ -215,7 +238,8 @@ async function art(req, env, ctx, m, h) {
   if (!info || (side && !DUAL.includes(info.tier))) throw new HttpError(404, 'no_art', '沒有這張圖');
   const q = new URL(req.url).searchParams;
   const secret = !!side || info.tier === 'H';
-  if (secret) {
+  if (secret && asTeacher(q)) await mustTeach(user, checkClassId(q.get('classId')));
+  else if (secret) {
     const me = await whoInClass(env, user, checkClassId(q.get('classId')));
     if (!(await ownsCard(env, me, card))) throw new HttpError(403, 'not_owned', '還沒有這張卡');
   }
@@ -237,9 +261,10 @@ async function packInfo(req, env, ctx, m) {
   const data = await r.json();
   const cards = { ...(data.cards || {}) };
   if (cards.X) {
-    const classId = new URL(req.url).searchParams.get('classId');
+    const q = new URL(req.url).searchParams, classId = q.get('classId');
     let own = false;
-    if (classId) {
+    if (classId && asTeacher(q)) { await mustTeach(user, checkClassId(classId)); own = true; }
+    else if (classId) {
       const me = await whoInClass(env, user, checkClassId(classId));
       own = await ownsCard(env, me, pack + '-X');
     }
@@ -279,6 +304,7 @@ export default {
       if (req.method === 'GET' && path === '/v1/state') out = await state(req, env, ctx);
       else if (req.method === 'POST' && path === '/v1/draw') out = await draw(req, env, cryptoRng);
       else if (req.method === 'POST' && path === '/v1/teacher/ledger') out = await teacherLedger(req, env);
+      else if (req.method === 'GET' && path === '/v1/teacher/packs') out = await teacherPacks(req, env);
       else if (req.method === 'GET' && path === '/v1/teacher/deals') out = await market.teacherDeals(req, env);
       else if (req.method === 'POST' && path === '/v1/teacher/revoke') out = await market.teacherRevoke(req, env);
       else if (req.method === 'GET' && path === '/v1/market') out = await market.browse(req, env, ctx);

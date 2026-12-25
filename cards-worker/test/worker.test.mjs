@@ -278,6 +278,29 @@ test('卡圖：一般卡登入就看得到，第二型態與隱藏卡要先擁�
   assert.equal((await get('/v1/art/Y1-01/Xb?classId=c601')).text, 'img-Xb');
 });
 
+test('卡包總覽：導師不用擁有就看得到第二型態、隱藏卡和時程；學生不行', async () => {
+  resetFs();
+  await db.prepare('DELETE FROM owned').run();
+  const kid = await token('kid-uid', 'kid@school.tw'), teacher = await token('teacher-uid', 'teacher@school.tw');
+  const get = async (p, tok) => {
+    const r = await mf.dispatchFetch('http://cards.test' + p, { headers: { authorization: 'Bearer ' + tok } });
+    return { status: r.status, text: await r.text() };
+  };
+  assert.equal((await get('/v1/art/Y1-01/027b?as=teacher&classId=c601', kid)).status, 403);   // 學生冒充導師
+  assert.equal((await get('/v1/art/Y1-01/Xb?as=teacher&classId=c601', teacher)).text, 'img-Xb');
+  assert.equal((await get('/v1/art/Y1-01/027b?as=teacher&classId=c601', teacher)).text, 'img-027b');
+  assert.equal((await get('/v1/art/Y1-01/X?as=teacher&classId=c602', teacher)).status, 403); // 不是那一班的導師
+  let r = await call('GET', '/v1/pack/Y1-01?as=teacher&classId=c601', teacher);
+  assert.equal(r.body.cards.X.name, '錯過的貓');
+  r = await call('GET', '/v1/pack/Y1-01?as=teacher&classId=c601', kid);
+  assert.equal(r.status, 403);
+  r = await call('GET', '/v1/teacher/packs?classId=c601', teacher);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.packs.length, 24);
+  assert.equal(r.body.packs[0].code, 'Y1-01');
+  assert.equal((await call('GET', '/v1/teacher/packs?classId=c601', kid)).status, 403);
+});
+
 test('卡包資料：隱藏卡的名字要擁有才給', async () => {
   resetFs();
   await db.prepare('DELETE FROM owned').run();

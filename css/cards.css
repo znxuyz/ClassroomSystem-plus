@@ -864,6 +864,31 @@
 }
 #cardDealsPanel[hidden] { display: none; }
 
+/* ============ 老師端:卡包總覽 ============ */
+#cardPreviewPanel[hidden] { display: none; }
+.cpv-field { flex: 1 1 320px; }
+.cpv-field select { width: 100%; max-width: 520px; }
+.cpv-sum { margin: 0 0 10px; color: var(--ink-soft); }
+.cpv-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px;
+}
+.cpv-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cpv-pic {
+  display: block; aspect-ratio: 2 / 3; border-radius: var(--r-tile); overflow: hidden;
+  background: var(--paper-warm); box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+a.cpv-pic:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-light), var(--shadow-sm); }
+.cpv-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cpv-pic.is-empty { display: grid; place-items: center; font-size: 12px; color: var(--ink-muted); box-shadow: none; }
+.cpv-meta { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--ink); min-width: 0; }
+.cpv-no { font-variant-numeric: tabular-nums; color: var(--ink-muted); font-size: 12px; flex: none; }
+.cpv-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpv-tier { flex: none; font-size: 12px; color: var(--ink-soft); }
+.cpv-flip { min-height: var(--control-h-sm); padding: 0 10px; font-size: 12px; align-self: flex-start; }
+
 /* 3.32.0 抽卡頁照視窗高度排(遊戲畫面規範 11.1):卡包大小從高度算,按鈕不會掉到畫面外 */
 .cg-pack-wrap { min-width: 110px; width: min(240px, 52vw, calc((var(--vh1, 1vh) * 100 - 390px) * .676)); }
 @media (max-height: 700px) {
