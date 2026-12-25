@@ -27,6 +27,14 @@
 
 - **合併方式(使用者 2026-12-17 指示):做完直接合併到 `main` 並推上去,不用開 PR。**
 
+## 1.1.1 我的島(2026-12-26,3.43.0,預設關著)
+
+- 學生從守護獸房間點門出去是自己的一座 3D 島(`js/student/12-island.js`、`css/island.css`),設施就是原本的功能,進去還是原本的 2D 頁面。
+  島的形狀跟著守護獸的系列(十種),設施位置每座島都一樣。設計文件 `docs/遊戲設計/守護獸島.md`。
+- 功能開關「我的島」是第一個「沒設定 = 關著」的一般功能:`FEATURE_DEFAULT_OFF`(`js/feature-toggles.js`),打開存 `off.island = false`。
+- 房間的門:`PetRoom.door`(themes 裡門那一面標 `userData.door`)、`PetRoom.doorRect()`,熱區 `#roomDoor`(`roomDoorHtml`)。
+- 測試 `tests/64-island.mjs`;載具 `tests/60-device-layout.mjs` 的 `ISL_SCREENS`。
+
 ## 1.1.2 卡牌收藏伺服器(2026-12-17,第 1 步)
 
 抽卡、買賣卡牌要用點數,所以**結果由伺服器決定**(`cards-worker/`,Cloudflare Workers + D1),

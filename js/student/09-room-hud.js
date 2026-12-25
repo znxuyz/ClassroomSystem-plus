@@ -91,8 +91,8 @@ Object.assign(StudentApp, {
 
      挑戰那一顆的紅點不能省:收起來的時候,
      學生只剩這裡會知道老師出了新的東西。 */
-  DOCK_ORDER: ['challenge', 'homework', 'arcade', 'achieve', 'store', 'rank', 'help'],
-  DOCK_ICON: { challenge: '📝', homework: '📚', arcade: '🎮', achieve: '🏆', store: '🎁', rank: '🏅',
+  DOCK_ORDER: ['island', 'challenge', 'homework', 'arcade', 'achieve', 'store', 'rank', 'help'],
+  DOCK_ICON: { island: '🏝️', challenge: '📝', homework: '📚', arcade: '🎮', achieve: '🏆', store: '🎁', rank: '🏅',
                help: '❓', quiz: '📄', war: '🐝', blocks: '🧩', logic: '🧠',
                shopRoom: '🪑', shopFruit: '🍎', shop: '🎀' },
   dockOpen: null,      // 展開的是哪一個下拉
@@ -212,7 +212,21 @@ Object.assign(StudentApp, {
       <button class="room-pc" id="roomPc" type="button"
               aria-label="點擊查看個人資料">
         <span class="room-pc-tag">點擊查看個人資料</span>
-      </button>${this.roomMailHtml()}`;
+      </button>${this.roomMailHtml()}${this.roomDoorHtml()}`;
+  },
+
+  /* 房間的門:老師打開「我的島」才有,點了開門出去(js/student/12-island.js) */
+  islandOpen() { return !this.featureOff('island') && typeof StudentIsland !== 'undefined'; },
+  roomDoorHtml() {
+    if (!this.islandOpen()) return '';
+    return `
+      <button class="room-pc room-door" id="roomDoor" type="button" aria-label="開門去我的島">
+        <span class="room-pc-tag">開門去我的島</span>
+      </button>`;
+  },
+  goIsland(fromDoor) {
+    if (fromDoor && typeof StudentIsland !== 'undefined') StudentIsland.fromDoor();
+    this.setTab('island');
   },
 
   /* 牆上的意見回饋信箱:跟電腦一樣是蓋在畫面上的熱區,點了開新分頁去 Google 表單 */
@@ -228,6 +242,7 @@ Object.assign(StudentApp, {
   syncRoomPc() {
     this.placeHot(document.getElementById('roomPc'), PetRoom.deskRect());
     this.placeHot(document.getElementById('roomMail'), PetRoom.mailRect());
+    this.placeHot(document.getElementById('roomDoor'), PetRoom.doorRect ? PetRoom.doorRect() : null);
   },
 
   placeHot(el, d) {

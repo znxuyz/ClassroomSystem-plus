@@ -28,8 +28,17 @@ const FEATURE_LIST = [
   { key: 'logic',  name: '邏輯挑戰', hint: '關掉之後,已經答對的紀錄和積分都還在' },
   { key: 'shop',   name: '商店',     fruit: 'shop', hint: '老師上架的獎品與技能果實' },
   { key: 'room',   name: '家具',     hint: '家具與房間風格的兌換;已經擺好的家具不受影響' },
-  { key: 'pet',    name: '守護獸',   fruit: 'pet', always: true }
+  { key: 'pet',    name: '守護獸',   fruit: 'pet', always: true },
+  { key: 'island', name: '我的島',   hint: '學生從守護獸房間開門走出去,是自己的一座島,島上的設施就是原本的功能(新功能,預設關著)' }
 ];
+
+/* 新功能預設關著(CLAUDE.md:新功能上線一律預設關閉)。這幾個是「沒設定 = 關著」,
+   打開時存 off[key] = false;其他舊功能照舊是「沒設定 = 開著」 */
+const FEATURE_DEFAULT_OFF = ['island'];
+function featureOffIn(cfg, key) {
+  const v = cfg && cfg.off ? cfg.off[key] : undefined;
+  return v === undefined ? FEATURE_DEFAULT_OFF.includes(key) : !!v;
+}
 
 /* 技能果實某個領域開著沒。skills = state.skills 或學生端的 classSkills */
 SkillEngine.areaOn = function (skills, area) {
@@ -73,8 +82,7 @@ const MAINT_ART = `
 Object.assign(StudentApp, {
   /* 整個功能有沒有被老師關掉。war / blocks / logic / shop / room */
   featureOff(key) {
-    const c = this.featureCfg;
-    return !!(c && c.off && c.off[key]);
+    return featureOffIn(this.featureCfg, key);
   },
 
   /* 這個遊戲是不是單獨關掉了(遊戲大廳開著,這一個在維護) */
@@ -92,7 +100,7 @@ Object.assign(StudentApp, {
 
   /* 這一格現在是不是維護中(tabState 與左邊選單用) */
   tabMaint(key) {
-    if (key === 'war' || key === 'blocks' || key === 'logic' || key === 'room') return this.featureOff(key);
+    if (key === 'war' || key === 'blocks' || key === 'logic' || key === 'room' || key === 'island') return this.featureOff(key);
     if (key === 'shopRoom') return this.featureOff('room');
     if (key === 'shop' || key === 'shopFruit') return this.featureOff('shop');
     if (key === 'arcade') return !(this.arcadeOn && this.arcadeOn());
@@ -112,7 +120,7 @@ Object.assign(StudentApp, {
 
   /* 每一格維護中時顯示的名字 */
   MAINT_NAME: { war: '蜂巢戰紀', blocks: '積木冒險', logic: '邏輯挑戰', shop: '商店', shopFruit: '商店',
-                shopRoom: '家具商店', arcade: '遊戲大廳' }
+                shopRoom: '家具商店', arcade: '遊戲大廳', island: '我的島' }
 });
 
 /* ---------- 把「維護中」接到各個分頁上 ----------
@@ -148,6 +156,7 @@ Object.assign(StudentApp, {
   wrap('renderBlocksTab', 'blocks');
   wrap('renderLogicTab', 'logic');
   wrap('renderArcadeTab', 'arcade');
+  wrap('renderIslandTab', 'island');
   wrap('renderShopTab', function () { return this.tab; });
 
   /* 遊戲大廳關著 / 這個遊戲在維護 → 不進全螢幕的遊戲畫面 */
@@ -207,7 +216,7 @@ Object.assign(StudentApp, {
    老師端:設定 → 功能開關
 ============================================ */
 const FeatureAdmin = {
-  off(key) { return !!((state.features || {}).off || {})[key]; },
+  off(key) { return featureOffIn(state.features, key); },
   fruitOn(area) { return SkillEngine.areaOn(state.skills, area); },
   gameOn(id) {
     const v = ((state.arcade || {}).off || {})[id];
@@ -245,7 +254,7 @@ function renderFeatureToggles() {
   });
 
   const learn = FEATURE_LIST.filter(f => ['war', 'quiz', 'blocks', 'logic'].includes(f.key));
-  const store = FEATURE_LIST.filter(f => ['shop', 'room', 'pet'].includes(f.key));
+  const store = FEATURE_LIST.filter(f => ['shop', 'room', 'pet', 'island'].includes(f.key));
   const group = list => list.map(f => f.always
     ? fruitRow(f, f.name)
     : row({ id: `ft-${f.key}`, label: f.name, hint: f.hint, on: !FeatureAdmin.off(f.key),
@@ -304,7 +313,9 @@ function featureSaved(name, on) {
 
 function applyFeatureToggle(key, on) {
   const off = { ...((state.features || {}).off || {}) };
-  if (on) delete off[key]; else off[key] = true;
+  if (on) { if (FEATURE_DEFAULT_OFF.includes(key)) off[key] = false; else delete off[key]; }
+  else if (FEATURE_DEFAULT_OFF.includes(key)) delete off[key];   // 回到預設(關著),舊資料不多一筆
+  else off[key] = true;
   state.features = { ...(state.features || {}), off };
   const f = FEATURE_LIST.find(x => x.key === key);
   featureSaved(f ? f.name : '功能', on);

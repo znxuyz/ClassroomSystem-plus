@@ -473,6 +473,12 @@ const StudentApp = {
       this.renderRoomPage(pending);
       return;
     }
+    /* 我的島(3.43.0):老師打開、有守護獸、這台畫得出 3D 才是全螢幕的島;
+       其他情況走下面一般的頁面(維護中、或說明為什麼還不能去) */
+    if (this.tab === 'island' && this.islandReady()) {
+      StudentIsland.page(this, pending);
+      return;
+    }
     if (this.arcadeFullPage && this.arcadeFullPage()) {
       this.renderArcadePage(pending);
       return;
@@ -503,6 +509,7 @@ const StudentApp = {
           ${this.tab === 'logic' ? this.renderLogicTab() : ''}
           ${this.tab === 'arcade' ? this.renderArcadeTab() : ''}
           ${this.tab === 'achieve' ? this.renderAchieveTab() : ''}
+          ${this.tab === 'island' ? this.renderIslandTab() : ''}
           ${this.tab === 'help' ? renderHelpFull('student', this.classRules) : ''}
         </div>
       </main>
@@ -562,6 +569,18 @@ const StudentApp = {
       });
     }
     /* 信箱同一套:拖著轉房間經過信箱,放開時不要跳出表單 */
+    /* 門同一套:拖著轉房間經過門,放開時不要出門 */
+    const door = document.getElementById('roomDoor');
+    if (door) {
+      let from = null;
+      door.addEventListener('pointerdown', e => { from = { x: e.clientX, y: e.clientY }; });
+      door.addEventListener('click', e => {
+        const moved = from ? Math.hypot(e.clientX - from.x, e.clientY - from.y) : 0;
+        from = null;
+        if (moved > 6) return;
+        this.goIsland(true);
+      });
+    }
     const mail = document.getElementById('roomMail');
     if (mail) {
       let from = null;
@@ -589,6 +608,19 @@ const StudentApp = {
       onChange: p => { BlockSim.setProgram(p); this.bkResult = null; this.bkSyncButtons(); }
     });
     BlockSim.mount('bkStuSim', keep);
+  },
+
+  /* 我的島畫不畫得出來:開著、選好守護獸、3D 載好了 */
+  islandReady() {
+    return !this.featureOff('island') && typeof StudentIsland !== 'undefined'
+      && !!(this.student && this.student.pet)
+      && typeof PetRoom !== 'undefined' && PetRoom.available() && typeof THREE !== 'undefined';
+  },
+  /* 我的島走到一般頁面時(維護中由 feature-toggles.js 包在外面):說為什麼還不能去 */
+  renderIslandTab() {
+    if (!(this.student && this.student.pet)) return this.pageEmpty('🏝️', '先選好守護獸', '選好守護獸之後,從房間開門出去就是你的島。');
+    if (typeof PetRoom !== 'undefined' && PetRoom.meta === null) return this.pageEmpty('🏝️', '島正在載入', '等一下下就好。');
+    return this.pageEmpty('🏝️', '這台電腦畫不出 3D 的島', '換一台電腦或平板試試看;島上的功能都可以從左邊的選單去。');
   },
 
   setTab(tab) {

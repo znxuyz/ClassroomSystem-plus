@@ -1458,7 +1458,7 @@ const RoomThemes = {
       emissiveMap: door.emissiveMap, emissive: door.emissiveMap ? new THREE.Color(1, 1, 1) : new THREE.Color(0, 0, 0),
       emissiveIntensity: door.emissiveMap ? 1.4 : 0 });
     P.box(G, 1.05, 0.06, 2.12, 2.0, -wy + 0.03, 1.06, pm.trim, { noCast: true });
-    this.plane(G, 1.05, 2.12, 2.0, -wy + 0.062, 1.06, dm, 'front');
+    this.plane(G, 1.05, 2.12, 2.0, -wy + 0.062, 1.06, dm, 'front').userData.door = true;   // 我的島:點門出去(PetRoom.doorRect)
     P.box(G, 1.25, 0.05, 0.12, 2.0, -wy + 0.025, 2.18, frameMat);
     P.box(G, 0.09, 0.05, 2.12, 1.4, -wy + 0.025, 1.06, frameMat);
     P.box(G, 0.09, 0.05, 2.12, 2.6, -wy + 0.025, 1.06, frameMat);

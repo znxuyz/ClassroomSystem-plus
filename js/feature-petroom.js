@@ -395,6 +395,8 @@ const PetRoom = {
     this.roomGroup = built.group;
     this.floor = built.floor;
     this.anim = built.anim;
+    this.door = null;
+    built.group.traverse(o => { if (o.userData.door) this.door = o; });
     this.scene.add(built.group);
     this.parts = Object.assign({ style: this.style }, RoomThemes.spec(this.style));
 
@@ -1097,6 +1099,22 @@ const PetRoom = {
   mailRect() {
     if (!this.mailbox || !this.camera || !this.el) return null;
     const T = THREE, bb = new T.Box3().setFromObject(this.mailbox);
+    const w = this.el.clientWidth, h = this.el.clientHeight;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const cx of [bb.min.x, bb.max.x]) for (const cy of [bb.min.y, bb.max.y]) for (const cz of [bb.min.z, bb.max.z]) {
+      const v = new T.Vector3(cx, cy, cz).project(this.camera);
+      if (v.z > 1 || v.z < -1) return null;
+      const sx = (v.x + 1) / 2 * w, sy = (1 - v.y) / 2 * h;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    if (x1 < 0 || x0 > w || y1 < 0 || y0 > h) return null;
+    return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
+  },
+
+  /* 門在畫面上的範圍(我的島的熱區用;js/student/09-room-hud.js) */
+  doorRect() {
+    if (!this.door || !this.camera || !this.el) return null;
+    const T = THREE, bb = new T.Box3().setFromObject(this.door);
     const w = this.el.clientWidth, h = this.el.clientHeight;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const cx of [bb.min.x, bb.max.x]) for (const cy of [bb.min.y, bb.max.y]) for (const cz of [bb.min.z, bb.max.z]) {

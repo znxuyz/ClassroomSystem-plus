@@ -45,6 +45,7 @@
 | 蜂巢戰紀 | `js/territory/`、`js/student/04-war.js`、`css/territory.css` | `docs/遊戲設計/蜂巢戰紀.md` |
 | 積木冒險 | `js/blocks/`、`js/student/06-blocks.js`、`css/blocks.css` | `docs/遊戲設計/積木冒險.md` |
 | 邏輯挑戰 | `logic/`、`js/student/11-logic.js`、`js/feature-logic.js`、`css/logic.css` | `docs/遊戲設計/邏輯挑戰.md` |
+| 我的島(守護獸島) | `js/student/12-island.js`、`css/island.css` | `docs/遊戲設計/守護獸島.md` |
 
 1. **動到上面任何一款遊戲的程式之前,先讀它的設計文件**(至少第 0 節「改之前先知道」和要改的那一節),
    再讀 `docs/遊戲設計/遊戲畫面規範.md`。

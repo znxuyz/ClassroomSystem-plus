@@ -20,6 +20,8 @@ Object.assign(StudentApp, {
      所以即使收著,「我還有兩件事沒做」這件事仍然看得到。 */
   NAV: [
     { key: 'pet',  name: '守護獸' },
+    /* 守護獸島(3.43.0,預設關著):房間開門出去的那座島。老師沒打開時是維護中 */
+    { key: 'island', name: '我的島' },
     { key: 'rank', name: '排行榜' },
     { key: 'challenge', name: '學習挑戰', items: [
       { key: 'quiz',   name: '測驗' },
