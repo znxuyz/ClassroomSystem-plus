@@ -1,6 +1,6 @@
 ---
 name: game-dev
-description: 守護獸學園的遊戲開發規則。動到任何遊戲(秘儀地城/地下城、卡牌收藏/抽卡、蜂巢戰紀/領地戰、積木冒險、邏輯挑戰,或遊戲大廳裡新增的遊戲)的程式、數值、畫面、特效、音效之前先讀這一份。Use before changing any game in this repo — js/arcade/, js/territory/, js/blocks/, cards-worker/, css/arcade.css, css/cards.css — or when adding a new game.
+description: 守護獸學園的遊戲開發規則。動到任何遊戲(秘儀地城/地下城、卡牌收藏/抽卡、拼圖指揮隊、蜂巢戰紀/領地戰、積木冒險、邏輯挑戰,或遊戲大廳裡新增的遊戲)的程式、數值、畫面、特效、音效之前先讀這一份。Use before changing any game in this repo — js/arcade/, js/territory/, js/blocks/, cards-worker/, css/arcade.css, css/cards.css — or when adding a new game.
 ---
 
 # 遊戲開發規則
@@ -15,6 +15,7 @@ description: 守護獸學園的遊戲開發規則。動到任何遊戲(秘儀地
    |---|---|
    | 秘儀地城(`js/arcade/01~08*`) | `docs/遊戲設計/秘儀地城.md` |
    | 卡牌收藏(`js/arcade/09*`、`cards-worker/`) | `docs/遊戲設計/卡牌收藏.md` |
+   | 拼圖指揮隊(`js/arcade/10*`) | `docs/遊戲設計/拼圖指揮隊.md` |
    | 蜂巢戰紀(`js/territory/`) | `docs/遊戲設計/蜂巢戰紀.md` |
    | 積木冒險(`js/blocks/`) | `docs/遊戲設計/積木冒險.md` |
    | 邏輯挑戰(`logic/`) | `docs/遊戲設計/邏輯挑戰.md` |

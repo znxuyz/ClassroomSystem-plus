@@ -164,6 +164,12 @@ const ArcUI = {
     this.$('arcEnText').textContent = `能量 ${Math.floor(p.energy)}`;
     const ult = this.ultCost(), enBar = this.$('arcEnFill').parentNode, enMark = enBar.querySelector('em');
     enBar.classList.toggle('is-ready', p.energy >= ult);
+    /* 3.36.31:能量剛好集滿可以放大招的那一下,身上竄起特效庫新畫的大招就緒光(只改長相) */
+    const ready = p.energy >= ult;
+    if (ready && this._ultWas === false && G.phase === 'fight') {
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('ult_ready', p.x, 1.1, p.z, { size: 3, life: 0.8, add: true, track: () => ({ x: p.x, z: p.z }) }); } catch (_) {}
+    }
+    this._ultWas = ready;
     if (enMark && enMark.dataset.ult !== String(ult)) { enMark.dataset.ult = ult; enMark.style.left = (ult / emax * 100) + '%'; enBar.title = `能量(大招要 ${ult})`; }
     const gp = G.opt.school === 'rune' ? Math.round(G.goldPower() * 100) : 0;
     this.$('arcGold').innerHTML = `<span>🪙 ${p.gold}</span>${gp ? `<small title="每 50 金幣符文傷害 +${Math.round((0.03 + G.stat('T_rune_Gold')) * 100)}%">符文 +${gp}%</small>` : ''}`;

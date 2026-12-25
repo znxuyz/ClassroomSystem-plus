@@ -264,6 +264,16 @@ await g.waitForSelector('.play');
 await g.waitForTimeout(400);
 const strict = await g.locator('.ready').count();
 ok('學生模擬:看得到畫面,不進全螢幕', strict === 0);
+/* 小辭典:每個詞都畫得出圖、點得開 */
+const dic = await g.evaluate(async () => {
+  const src = performance.getEntriesByType('resource').map(r => r.name).find(n => n.includes('/words.js'));
+  const { WORDS, picture, link } = await import(src);
+  return { n: Object.keys(WORDS).length, bad: Object.keys(WORDS).filter(w => {
+    const svg = picture(w).querySelector('svg'), hit = link(w, () => {}).filter(x => x.nodeType);
+    return !svg?.childElementCount || !WORDS[w].text.length || WORDS[w].text.some(s => !s) || hit.length !== 1 || hit[0].textContent !== w;
+  }) };
+});
+ok('小辭典每個詞都有說明和圖,也會變成藍字', dic.n > 190 && !dic.bad.length, dic.n + ' 個 ' + dic.bad.join('、'));
 ok('學生模擬不寫雲端', await page.evaluate(() => window.__saves.length) === 0);
 
 await close();

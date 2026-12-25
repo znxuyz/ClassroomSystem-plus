@@ -118,11 +118,30 @@
     gd_golden_chain_rain: [7, 7, 48, 1], gd_ice_shatter: [7, 7, 48, 1], gd_energy_burst: [7, 7, 48, 1], gd_sacred_relic_descent: [7, 7, 48, 1],
     gd_arcane_matrix: [7, 7, 48, 1], gd_flame_surge: [7, 7, 48, 1], gd_darkchain_detonation: [7, 7, 48, 1], gd_fireworks_bloom: [7, 7, 48, 1], gd_frost_field: [7, 7, 48, 1], gd_dark_pillar_burst: [7, 7, 48, 1], gd_ice_pillar_skill: [7, 7, 48, 1],
     gd_lightning_fire_tornado: [7, 7, 48, 1], gd_thousand_slashes: [7, 7, 48, 1], gd_energy_blade_flying_slash: [7, 7, 48, 1], gd_dark_gravity_sphere: [7, 7, 48, 1], gd_energy_sword_wave: [6, 6, 31, 1],
-    gd_smoke_column: [7, 7, 48, 1], gd_steam_jet: [7, 7, 48, 1], gd_azure_sweep: [5, 4, 17, 1], gd_rainbow_flame: [7, 7, 48, 1], gd_spiral_gale: [7, 7, 48, 1], gd_shadow_glaive: [7, 7, 48, 1], gd_rainbow_black_hole: [7, 7, 48, 1]
+    gd_smoke_column: [7, 7, 48, 1], gd_steam_jet: [7, 7, 48, 1], gd_azure_sweep: [5, 4, 17, 1], gd_rainbow_flame: [7, 7, 48, 1], gd_spiral_gale: [7, 7, 48, 1], gd_shadow_glaive: [7, 7, 48, 1], gd_rainbow_black_hole: [7, 7, 48, 1], gd_plasma_bolt: [7, 7, 48, 1], gd_starblade_cataclysm: [7, 7, 48, 1], tough_break: [6, 4, 24, 1], super_break: [6, 4, 24, 1], dot_detonate: [6, 4, 24, 1], hex_burst: [6, 4, 24, 1], star_strike: [6, 4, 20, 1], wuxing_flow: [6, 4, 24, 1], fate_slash: [6, 4, 24, 1], relic_gain: [6, 5, 30, 1], heal_rise: [6, 4, 24, 1], shield_up: [6, 4, 24, 1], ult_ready: [6, 4, 24, 1], arrive_warp: [6, 4, 20, 1], gd_arcane_missile: [7, 7, 48, 1], gd_electric_magic_arrow_strike: [7, 7, 48, 1],
+    orbit_rocks: [6, 6, 36, 1.2], sun_runes_orbit: [6, 7, 40, 1], laser_beam: [5, 5, 24, 4], coin_rain: [10, 5, 48, 0.667], heart_pop: [10, 4, 32, 1]
   };
   const LOW_SHEETS = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1 };
   const shTex = {};
   let shLive = 0;
+  /* 3.36.21:序列圖越來越多(全部解開約 300 MB),一次全載 iPad 會吃不消。改成:
+       · 開場只先載常用的(命中、倒下、爆炸);選好流派時再預載這一派的卡牌與組合技用得到的圖
+       · 其他第一次用到才載;總量超過畫質檔的上限就先丟最久沒用、現在沒在播的圖(之後用到再載)
+       · 圖傳上顯示卡以後,畫布那一份就縮掉,不再多佔記憶體 */
+  const shBytes = {}, shLast = {}, shOn = {}, shPool = [];
+  let shUsed = 0;
+  const shBudget = () => (V.tier === 'low' ? 24e6 : V.tier === 'mid' ? 80e6 : 160e6);
+  const CORE = { hit_spark: 1, defeat_poof: 1, smoke_puff: 1, hit_slash_x: 1, slash_fire: 1, slash_ice: 1, slash_thunder: 1, slash_dark: 1, holy_burst: 1, hit_shock: 1, explosion_big: 1, dark_burst: 1, tough_break: 1, super_break: 1, relic_gain: 1, heal_rise: 1, shield_up: 1, ult_ready: 1, arrive_warp: 1 };
+  function shEvict(need) {
+    const now = (G && G.time) || 0;
+    const ids = Object.keys(shTex).filter(k => shTex[k] && !shOn[k] && !CORE[k]).sort((a, b) => (shLast[a] || 0) - (shLast[b] || 0));
+    while (shUsed + need > shBudget() && ids.length) {
+      const k = ids.shift();
+      if (now - (shLast[k] || 0) < 2) continue;
+      try { shTex[k].dispose(); } catch (e) { }
+      delete shTex[k]; shUsed -= shBytes[k] || 0; delete shBytes[k];
+    }
+  }
   const shCap = () => (V.tier === 'low' ? 4 : V.tier === 'mid' ? 10 : 18);
   function loadSheet(id) {
     if (shTex[id] !== undefined || typeof Image === 'undefined') return;
@@ -130,20 +149,42 @@
     const im = new Image();
     im.onload = () => {
       try {
+        const bytes = im.width * im.height * 4;
+        shEvict(bytes);
         const c = V.canvas(im.width, im.height);
         c.getContext('2d').drawImage(im, 0, 0);
         const t = new T.CanvasTexture(c);
+        /* 傳上顯示卡以後就把畫布縮成 1×1,不再多佔一份記憶體(iPad 的畫布記憶體有上限) */
+        t.onUpdate = () => { try { if (typeof document !== 'undefined' && c.width > 1) { c.width = 1; c.height = 1; } } catch (e) { } };
+        shBytes[id] = bytes; shUsed += bytes;
         t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.magFilter = T.LinearFilter;
         t.wrapS = t.wrapT = T.ClampToEdgeWrapping;
         shTex[id] = t;
       } catch (e) { shTex[id] = false; }
     };
     im.onerror = () => { shTex[id] = false; };
-    im.src = SHEET_BASE + id + '.webp?v=1';
+    /* 3.36.23:高畫質用原圖;中畫質(觸控裝置預設)用 0.7 倍的圖(assets/vfx/m/),記憶體約一半,一派的圖都裝得進上限 */
+    im.src = SHEET_BASE + (V.tier === 'high' ? '' : 'm/') + id + '.webp?v=4';
   }
-  const preload = () => { for (const id in SH) if (!low() || LOW_SHEETS[id]) loadSheet(id); };
-  const SH_VS = 'uniform vec4 uRect; varying vec2 vUv; void main(){ vUv = uRect.xy + uv * uRect.zw; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
-  const SH_FS = 'uniform sampler2D tMap; uniform vec3 uCol; uniform float uOp; varying vec2 vUv; void main(){ vec4 c = texture2D(tMap, vUv); gl_FragColor = vec4(c.rgb * uCol, c.a * uOp); }';
+  const preload = () => { for (const id in CORE) if (SH[id] && (!low() || LOW_SHEETS[id])) loadSheet(id); };
+  /* 這一派的卡牌與組合技用得到哪些圖:讀它們特效函式裡寫的圖名 */
+  const warmSchool = S => {
+    if (!S || low() || typeof ArcFx === 'undefined') return;
+    const want = {};
+    [].concat(S.cards || [], S.combos || [], S.ults || []).forEach(c => {
+      const f = c && ArcFx[c.fx];
+      if (typeof f !== 'function') return;
+      const src = String(f);
+      for (const m of src.matchAll(/'([a-z0-9_]+)'/g)) if (SH[m[1]]) want[m[1]] = 1;
+    });
+    if (typeof ARC_DECKS !== 'undefined') { if (S === ARC_DECKS.alchemy) want.dot_detonate = 1; if (S === ARC_DECKS.iching) want.hex_burst = 1; if (S === ARC_DECKS.astro) { want.star_strike = 1; want.gd_starblade_explosion = 1; } if (S === ARC_DECKS.ganzhi) want.wuxing_flow = 1; if (S === ARC_DECKS.tarot) want.fate_slash = 1; }
+    Object.keys(want).slice(0, 34).forEach(loadSheet);
+  };
+  const setSchool0 = G.setSchool;
+  if (typeof setSchool0 === 'function') G.setSchool = function (id) { const r = setSchool0.apply(this, arguments); try { warmSchool(this.S); } catch (e) { } return r; };
+  /* 3.36.33:序列圖兩格之間淡入淡出(遊戲 60 格、圖多半 20~30 格,不補的話看得出一格一格跳),多讀一次貼圖,記憶體不變 */
+  const SH_VS = 'uniform vec4 uRect; uniform vec4 uRect2; varying vec2 vUv; varying vec2 vUv2; void main(){ vUv = uRect.xy + uv * uRect.zw; vUv2 = uRect2.xy + uv * uRect2.zw; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+  const SH_FS = 'uniform sampler2D tMap; uniform vec3 uCol; uniform float uOp; uniform float uMix; varying vec2 vUv; varying vec2 vUv2; void main(){ vec4 c = mix(texture2D(tMap, vUv), texture2D(tMap, vUv2), uMix); gl_FragColor = vec4(c.rgb * uCol, c.a * uOp); }';
   /* 在 (x, y, z) 播一次。o:size 世界大小、rot 轉角、color 染色、life 播多久、flat 平貼地上、top 蓋在最上面、alpha、from 從第幾成開始播(0~1)、
      loop 循環播(每 frames/30 秒一輪,直到 life)、track 每一格叫一次拿 {x, z[, rot]} 跟著走(回傳 null 就提早收掉;rot 是畫面上的轉角) */
   function sheet(id, x, y, z, o) {
@@ -152,11 +193,20 @@
     const t = shTex[id], d = SH[id];
     if (!t || !d) { if (t === undefined) loadSheet(id); return false; }
     if (shLive >= shCap()) return false;
+    shLast[id] = (G && G.time) || 0;
     geo();
     const [cols, rows, frames, asp] = d;
-    const mat = new T.ShaderMaterial({ vertexShader: SH_VS, fragmentShader: SH_FS, transparent: true, depthWrite: false, depthTest: !o.top,
-      uniforms: { tMap: { value: t }, uRect: { value: new T.Vector4(0, 0, 1 / cols, 1 / rows) }, uCol: { value: col(o.color == null ? 0xffffff : o.color) }, uOp: { value: o.alpha == null ? 1 : o.alpha } } });
-    if (o.add) mat.blending = T.AdditiveBlending;
+    /* 3.36.29:材質用完放回池子重用,不再每張都新建、用完丟掉(丟光時顯示卡程式會被收掉,下一張又要重編,手機上會頓一下) */
+    const mat = shPool.pop() || shared(new T.ShaderMaterial({ vertexShader: SH_VS, fragmentShader: SH_FS, transparent: true, depthWrite: false,
+      uniforms: { tMap: { value: null }, uRect: { value: new T.Vector4() }, uRect2: { value: new T.Vector4() }, uMix: { value: 0 }, uCol: { value: new T.Color() }, uOp: { value: 1 } } }));
+    mat.uniforms.tMap.value = t;
+    mat.uniforms.uRect.value.set(0, 1 - 1 / rows, 1 / cols, 1 / rows);
+    mat.uniforms.uRect2.value.copy(mat.uniforms.uRect.value);
+    mat.uniforms.uMix.value = 0;
+    mat.uniforms.uCol.value.setHex(o.color == null ? 0xffffff : o.color);
+    mat.uniforms.uOp.value = o.alpha == null ? 1 : o.alpha;
+    mat.depthTest = !o.top;
+    mat.blending = o.add ? T.AdditiveBlending : T.NormalBlending;
     const m = new T.Mesh(S.plane, mat);
     const sz = o.size || 1.5;
     m.scale.set(sz * asp, sz, 1);
@@ -165,19 +215,23 @@
     if (o.flat) m.rotation.set(-Math.PI / 2, 0, o.rot || 0);
     const life = o.life || frames / 30;
     let rotNow = o.rot || 0;
-    shLive++;
+    shLive++; shOn[id] = (shOn[id] || 0) + 1;
     const it = V.add(m, life, (k) => {
       if (o.track) { const p = o.track(); if (!p) { mat.uniforms.uOp.value = 0; return; } m.position.x = p.x; m.position.z = p.z; if (p.rot != null) { rotNow = p.rot; if (o.flat) m.rotation.set(-Math.PI / 2, 0, rotNow); } }
       const u = o.loop ? ((k * life * 30 / frames) % 1) : ((o.from || 0) + k * (1 - (o.from || 0)));
-      const f = Math.min(frames - 1, Math.floor(u * frames)), cc = f % cols, rr = Math.floor(f / cols);
+      const fp = u * frames, f = Math.min(frames - 1, Math.floor(fp)), cc = f % cols, rr = Math.floor(f / cols);
       mat.uniforms.uRect.value.set(cc / cols, 1 - (rr + 1) / rows, 1 / cols, 1 / rows);
+      const f2 = o.loop ? (f + 1) % frames : Math.min(frames - 1, f + 1), c2 = f2 % cols, r2 = Math.floor(f2 / cols);
+      mat.uniforms.uRect2.value.set(c2 / cols, 1 - (r2 + 1) / rows, 1 / cols, 1 / rows);
+      mat.uniforms.uMix.value = f2 === f ? 0 : Math.min(1, fp - f);
       if (!o.flat && V.G && V.G.camera) { m.quaternion.copy(V.G.camera.quaternion); if (rotNow) m.rotateZ(rotNow); }
-    }, { end: () => { shLive = Math.max(0, shLive - 1); } });
-    if (it && it.skipped) { shLive--; mat.dispose(); return false; }
+    }, { end: () => { shLive = Math.max(0, shLive - 1); shOn[id] = Math.max(0, (shOn[id] || 1) - 1); mat.uniforms.tMap.value = null; if (shPool.length < 40) shPool.push(mat); else mat.dispose(); } });
+    if (it && it.skipped) { shLive--; shOn[id] = Math.max(0, (shOn[id] || 1) - 1); mat.uniforms.tMap.value = null; shPool.push(mat); return false; }
     if (!o.flat && V.G && V.G.camera) { m.quaternion.copy(V.G.camera.quaternion); if (o.rot) m.rotateZ(o.rot); }
     return true;
   }
   V.sheetFx = sheet;
+  V.sheetStat = () => ({ used: Math.round(shUsed / 1e6), loaded: Object.keys(shTex).filter(k => shTex[k]).length, budget: Math.round(shBudget() / 1e6) });   // 除錯用:現在載了多少圖
   /* 兩點之間鋪一張「從左畫到右」的長條圖(連鎖一跳、鎖鏈):a0/a1 是圖裡起點和終點在寬度上的位置(0~1) */
   V.sheetLink = function (id, ax, az, bx, bz, o) {
     const d = SH[id]; if (!d) return false;
@@ -362,6 +416,8 @@
     const c = e.def.color, hot = hotOf(c), big = e.boss ? 3 : e.elite ? 1.7 : 1, k = Math.max(0.8, e.r * 2) * big;
     V.flash(e.x, 0.9, e.z, 0xffffff, 1.6 * k, 0.1, 'flare');
     sheet(e.boss ? 'explosion_big' : 'defeat_poof', e.x, 0.9, e.z, { size: (e.boss ? 3.2 : 1.6) * Math.sqrt(k), life: e.boss ? 1.2 : 0.8 });
+    /* 3.36.20:Boss 倒下再噴一陣特效庫新錄的星劍焚界金色星屑(只改長相) */
+    if (e.boss) sheet('gd_starblade_cataclysm', e.x, 1.2, e.z, { size: 7.5, life: 2.4, from: 0.1 });
     if (e.elite && !e.boss) sheet('dark_burst', e.x, 0.8, e.z, { size: 2.4 * Math.sqrt(k), life: 0.7, color: c });
     V.decal(e.x, e.z, { tex: 'ring', r: 1.1 * k, r0: 0.2, color: hot, life: 0.45, alpha: 0.85 });
     if (low()) return;

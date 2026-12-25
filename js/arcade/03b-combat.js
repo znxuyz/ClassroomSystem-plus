@@ -360,6 +360,11 @@ const ArcCombat = {
       if (G.rand() < Math.max(0, Math.min(1, G.stat('Crit_Damage') - 1.5))) extra = 2;
     }
     const n = (cx.segBy && cx.segBy[o.elem]) || cx.seg.n, total = n + extra;
+    /* 3.36.27:爆擊多出段數時,怪身上閃一張特效庫新畫的命運連斬(同一瞬間最多 6 隻,只改長相) */
+    if (crit) {
+      if (G._fsT !== G.time) { G._fsT = G.time; G._fsN = 0; }
+      if (G._fsN++ < 6) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('fate_slash', e.x, 1, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.8, add: true, color: 0xf2dcff }); } catch (_) {}
+    }
     /* 正義的天秤:擲到最少段數,這一招每段 +40% */
     const per = amt / cx.seg.avg * 1.1 * (cx.seg.scales ? 1.7 : 1);
     let first = 0;
@@ -481,7 +486,11 @@ const ArcCombat = {
         if (sc === 'rune') {
           /* 天賦「超擊破」:超擊破傷害 +30% */
           const x = Math.round(amt * 1.2 * (o.superK || 1) * (1 + (G.goldPower ? G.goldPower() : 0)) * (1 + G.stat('T_rune_Super')));
-          G.later.push({ t: 0.06, fn: () => G.damage(e, x, { elem: 'true', src: 'super', noCrit: true, _super: true }) });
+          G.later.push({ t: 0.06, fn: () => {
+            /* 3.36.23:超擊破閃一下特效庫新畫的金色 X 裂痕(同一隻 0.5 秒最多一次,只改長相) */
+            if (e.hp > 0 && (!e._sbT || G.time - e._sbT > 0.5)) { e._sbT = G.time; try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('super_break', e.x, 1, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.7, add: true }); } catch (_) {} }
+            G.damage(e, x, { elem: 'true', src: 'super', noCrit: true, _super: true });
+          } });
           G.emit('onSuper', e);
         }
       } else {
@@ -522,6 +531,8 @@ const ArcCombat = {
     if (rb) G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + rb);
     G.emit('onBreak', e, elem);
     G.shock(e.x, e.z, e.r * 2.6, ARC_HIT_COLOR[elem] || 0xffffff);
+    /* 3.36.23:護甲殼裂開飛散,染上這次擊破的屬性色(特效庫新畫的,只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('tough_break', e.x, 1, e.z, { size: e.r * 2 + 2.8, life: 0.8, add: true, color: ARC_HIT_COLOR[elem] || 0xffffff }); } catch (_) {}
     const near = (r, fn) => G.enemies.slice().forEach(o => {
       if (o !== e && o.spawn <= 0 && o.hp > 0 && Math.hypot(o.x - e.x, o.z - e.z) < r + o.r) fn(o);
     });
@@ -665,6 +676,9 @@ const ArcCombat = {
     /* 天賦「催化」:引爆 +20% */
     total *= 1 + G.stat('T_alch_Det');
     G.shock(e.x, e.z, e.r * 2.4, ARC_DOT[main].color);
+    /* 3.36.24:特效庫新畫的煉成引爆,染上這種持續傷害的顏色(同一瞬間最多 6 隻,只改長相) */
+    if (G._detT !== G.time) { G._detT = G.time; G._detN = 0; }
+    if (G._detN++ < 6) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dot_detonate', e.x, 0.9, e.z, { size: e.r * 2 + 2.4, life: 0.8, add: true, color: ARC_DOT[main].color }); } catch (_) {}
     G.damage(e, total, { elem: ARC_DOT[main].elem, src: 'det', noCrit: true });
     /* 銜尾蛇環:引爆打倒的話,牠身上的層數整包傳給最近的怪 */
     if (e.hp <= 0 && G.ownedRelic('arOuroboros')) {
@@ -902,6 +916,8 @@ const ArcCombat = {
     const x = e.x, z = e.z, r = full ? 1.8 : 1.3;
     G.shock(x, z, r, ARC_HIT_COLOR[mode]);
     G.puff(x, z, ARC_HIT_COLOR[mode], r * 1.4);
+    /* 3.36.24:特效庫新畫的卦象爆發,染上陰或陽的顏色;成卦更大(只改長相) */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('hex_burst', x, 0.9, z, { size: r * 2.6, life: 0.8, add: true, color: ARC_HIT_COLOR[mode] }); } catch (_) {}
     ArcUI.dmgNum(x, z, full ? '成卦!' : `${h.yang} 陽 ${h.yin} 陰`, full, mode, 'info');
     if (full) { G.bulletTime(0.5); if (G.run) G.run.hexFull = (G.run.hexFull || 0) + 1; }
     /* 無極歸元珠:成卦回 10 能量 */
@@ -1021,6 +1037,7 @@ const ArcCombat = {
           return;
         }
         G.bolt(G.p.x, G.p.z, t.x, t.z, col);
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('star_strike', t.x, 1, t.z, { size: (t.r || 0.5) * 2 + 1.8, life: 0.6, add: true, color: col }); } catch (_) {}   // 3.36.25:特效庫新畫的星芒追擊(只改長相)
         G.damage(t, 12, { elem: el, src: 'follow', noCrit: true });
         pierce(t, 12, el, col);
       } });
@@ -1040,6 +1057,7 @@ const ArcCombat = {
         const x = G.p.x, z = G.p.z;
         G.shock(x, z, R0, 0xffd84a);
         G.puff(x, z, 0xfff0a0, R0 + 1);
+        try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_starblade_explosion', x, 1, z, { size: R0 * 2.2, life: 1.2 }); } catch (_) {}   // 3.36.25:超新星疊上 00GameDevs 的星刃爆裂(只改長相)
         ArcUI.dmgNum(x, z, '超新星!', true, 'fire', 'info');
         G.enemies.slice().forEach(e => {
           if (e.spawn > 0 || e.hp <= 0 || Math.hypot(e.x - x, e.z - z) > R0 + e.r) return;

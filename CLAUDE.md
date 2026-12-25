@@ -31,6 +31,7 @@
 |---|---|---|
 | 守護神獸 · 秘儀地城 | `js/arcade/01~08*`、`css/arcade.css` | `docs/遊戲設計/秘儀地城.md` |
 | 守護獸卡牌收藏 | `js/arcade/09*`、`css/cards.css`、`cards-worker/` | `docs/遊戲設計/卡牌收藏.md` |
+| 拼圖指揮隊 | `js/arcade/10*`、`css/puz.css` | `docs/遊戲設計/拼圖指揮隊.md` |
 | 蜂巢戰紀 | `js/territory/`、`js/student/04-war.js`、`css/territory.css` | `docs/遊戲設計/蜂巢戰紀.md` |
 | 積木冒險 | `js/blocks/`、`js/student/06-blocks.js`、`css/blocks.css` | `docs/遊戲設計/積木冒險.md` |
 | 邏輯挑戰 | `logic/`、`js/student/11-logic.js`、`js/feature-logic.js`、`css/logic.css` | `docs/遊戲設計/邏輯挑戰.md` |

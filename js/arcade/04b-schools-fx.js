@@ -64,6 +64,9 @@ function arcSpinBeam(G, a0, dir, len, w, dur, dmg, o) {
   const m = G.lineMark(G.p.x, G.p.z, a0, len, w, o.color, dur);
   const hit = new Set();
   let t = 0;
+  /* o.sheet 給了就沿著光束平貼一張特效庫的光束圖,跟著轉(只改長相) */
+  if (o.sheet) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(o.sheet, G.p.x, 0.5, G.p.z, { size: len / 4, flat: true, add: true, loop: true, life: dur, color: o.sheetColor,
+    track: () => { const a = arcSpinAng(a0, dir, t, dur); return { x: G.p.x + Math.sin(a) * len / 2, z: G.p.z + Math.cos(a) * len / 2, rot: a - Math.PI / 2 }; } }); } catch (_) {}
   G.zone({ x: G.p.x, z: G.p.z, r: 0.01, life: dur, tick: 99, color: o.color, mech: true, follow: true,
     anim: (z, dt) => {
       t += dt;
@@ -244,6 +247,7 @@ Object.assign(ArcFx, {
   },
   tSun(G, c) {
     arcBeam(G, c.aim, 9, 1.1, 2.5, 0.5, 8, { color: 0xffb040, elem: 'fire', card: 'sun' });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', G.p.x + Math.sin(c.aim) * 4.5, 0.5, G.p.z + Math.cos(c.aim) * 4.5, { size: 9 / 4, flat: true, add: true, loop: true, life: 2.5, rot: c.aim - Math.PI / 2, color: 0xffc870, track: () => ({ x: G.p.x + Math.sin(c.aim) * 4.5, z: G.p.z + Math.cos(c.aim) * 4.5, rot: c.aim - Math.PI / 2 }) }); } catch (_) {}   // 3.36.4:用特效庫的序列圖(只改長相)
   },
   tJudgement(G) {
     const t = arcFattest(G);
@@ -528,6 +532,8 @@ Object.assign(ArcFx, {
     G.shake = 0.25;
   },
   icRush(G, c) {
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dash_afterimage_trail', G.p.x, 0.8, G.p.z, { size: 4.2, life: 0.6, color: 0xb8f0ff, rot: Math.atan2(-Math.cos(c.aim) * 0.85, Math.sin(c.aim)) }); } catch (_) {}   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
+    G.later.push({ t: 0.32, fn: () => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_lightning_fire_tornado', G.p.x, 1, G.p.z, { size: 3.6, life: 0.9, color: 0xc0f0ff }); } catch (_) {} } });
     G.dash(c.aim, 7, 24, { dmg: 40, elem: 'thunder', card: 'iRush', trail: (x, z) => G.puff(x, z, ARC_ELEM_COLOR.wind, 0.9) });
     G.shake = 0.15;
   },
@@ -553,8 +559,10 @@ Object.assign(ArcFx, {
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gravity_lens', pt.x, 0.08, pt.z, { size: 5.6, flat: true, add: true, loop: true, life: 4 }); } catch (_) {}
   },
   icSwamp(G) {
+    let sw = 0;
     G.enemies.slice().forEach(e => {
       if (e.spawn > 0) return;
+      if (sw++ < 8) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_venom_pool', e.x, 0.3, e.z, { size: (e.r || 0.5) * 2 + 2.4, life: 3, color: 0xc8e070 }); } catch (_) {}   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
       G.damage(e, 140, { elem: 'poison', src: 'card', card: 'iSwamp' });
       if (e.hp > 0) G.status(e, 'stun', 4);
       G.puff(e.x, e.z, 0x6a8a30, 1.4);
@@ -567,6 +575,7 @@ Object.assign(ArcFx, {
     for (let k = 0; k < 2; k++) {
       const o = G.orbitAdd({ rad: 1.6, speed: 3.2, phase: k * Math.PI, life: 5, color: k ? 0x222230 : 0xffffff, size: 0.9, group: 'twofish', path: 'seek', knock: 1.2 });
       o.onTouch = e => G.damage(e, dmg, { elem: 'holy', src: 'card', card: 'iTwo' });
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_vortex', o.x, 0.9, o.z, { size: 1.8, loop: true, life: o.life, color: k ? 0x6a6ab0 : 0xffffff, track: () => (G.orbit.indexOf(o) >= 0 ? { x: o.x, z: o.z } : null) }); } catch (_) {}   // 3.36.15:大招用特效庫看板圖(只改長相)
     }
   },
 
@@ -647,6 +656,8 @@ Object.assign(ArcFx, {
   icLiangyi(G) {
     const x = G.p.x, z = G.p.z, R = 4;
     G.aoe(x, z, R, 40, { elem: 'holy', card: 'iLiangyi', color: 0xf0f0f0 });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('holy_burst', x, 0.8, z, { size: 8, life: 0.9 }); } catch (_) {}   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', x, 0.5, z, { size: 8.4, loop: true, life: 6, alpha: 0.55, color: 0xf4f4ff }); } catch (_) {}
     G.zone({ x, z, r: R, life: 6, tick: 1, color: 0xe8e8f0, spin: 0.8, field: true,
       onEnemy: e => G.damage(e, 15, { elem: 'holy', src: 'card', card: 'iLiangyi' }),
       onTick: zz => { if (Math.hypot(G.p.x - zz.x, G.p.z - zz.z) < zz.r) G.heal(3); } });
@@ -658,6 +669,8 @@ Object.assign(ArcFx, {
     G.later.push({ t: 0.5, fn: () => {
       G.removeMesh(m);
       G.aoe(pt.x, pt.z, 4, 120, { elem: 'phys', card: 'iTaishan', color: 0xd8b070, onHit: e => G.status(e, 'stun', 2) });
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('emperor_slam', pt.x, 0.08, pt.z, { size: 8.6, flat: true, add: true, life: 1, color: 0xffe0b0 }); } catch (_) {}   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', pt.x, 0.5, pt.z, { size: 8.4, life: 0.9 }); } catch (_) {}
       for (let i = 0; i < 8; i++) {
         const k = i / 8 * Math.PI * 2;
         G.spikeFx(pt.x + Math.sin(k) * 3, pt.z + Math.cos(k) * 3, 0xb09060);
@@ -674,6 +687,8 @@ Object.assign(ArcFx, {
       },
       onTick: () => { for (let i = 0; i < 5; i++) G.puff((G.rand() * 2 - 1) * G.W, (G.rand() * 2 - 1) * G.H, ARC_ELEM_COLOR.water, 1); } });
     G.buff('fengyu', 5, { icon: '☴', tick: () => G.clearEnemyBullets(G.p.x, G.p.z, 1.9) });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('storm_vortex', G.p.x, 0.7, G.p.z, { size: 4, loop: true, life: 5, alpha: 0.85, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('rain_circle', G.p.x, 0.2, G.p.z, { size: 11, loop: true, life: 5, alpha: 0.7, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
     G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 1.9, life: 5, tick: 9, color: ARC_ELEM_COLOR.wind, spin: 5 });
     G.shake = 0.35;
   },
@@ -696,7 +711,7 @@ Object.assign(ArcFx, {
     if (sign === 'leo') G.enemies.forEach(e => {
       if (e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < r + e.r) G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 1.5);
     });
-    if (sign === 'sagittarius') G.shoot({ ang: c.aim, dmg: 10, elem: 'fire', color: ARC_ELEM_COLOR.fire, homing: true, size: 0.7, card: 'sagittarius' });
+    if (sign === 'sagittarius') gdTrail(G, G.shoot({ ang: c.aim, dmg: 10, elem: 'fire', color: ARC_ELEM_COLOR.fire, homing: true, size: 0.7, card: 'sagittarius' }), 'gd_plasma_bolt', 2, 0xffa060);   // 3.36.16:子彈本體跟著特效庫的飛彈(只改長相)
     /* 3.35.21:射手的火雨用 00GameDevs 的星穹箭雨、獅子的火環用捲焰風旋、牡羊用白熱炎爆(看板圖,只改長相) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) {
       if (sign === 'sagittarius') ArcVfx.sheetFx('gd_celestial_arrow_rain', pt.x, 0.8, pt.z, { size: 4.6 * Math.sqrt(k), life: 2.4, color: 0xffc8a0 });
@@ -832,6 +847,7 @@ Object.assign(ArcFx, {
     } });
   },
   pSaturn(G) {
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('orbit_rocks', G.p.x, 0.7, G.p.z, { size: 3.6, loop: true, life: 4, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.4:用特效庫的序列圖(只改長相)
     for (let k = 0; k < 4; k++) {
       const o = G.orbitAdd({ rad: 1.7, speed: 2.4, phase: k / 4 * Math.PI * 2, life: 4, color: 0xd8c090, size: 0.7, group: 'saturn', path: 'in', knock: 1.2 });
       o.onTouch = e => G.damage(e, 14, { elem: 'phys', src: 'card', card: 'pSaturn' });
@@ -923,6 +939,7 @@ Object.assign(ArcFx, {
   },
   acNine(G, c) {
     arcBeam(G, c.aim, 14, 1.6, 3, 0.5, 45, { color: 0xffe08a, elem: 'true', card: 'aNine' });
+    { const a = c.aim; try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', G.p.x + Math.sin(a) * 7, 0.5, G.p.z + Math.cos(a) * 7, { size: 14 / 4, flat: true, add: true, loop: true, life: 3, rot: a - Math.PI / 2, color: 0xffe08a, track: () => ({ x: G.p.x + Math.sin(a) * 7, z: G.p.z + Math.cos(a) * 7 }) }); } catch (_) {} }   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
     G.shake = 0.3;
   },
   /* v2.9.6 補的行星配對與大招 */
@@ -935,6 +952,7 @@ Object.assign(ArcFx, {
   },
   acGreatConj(G) {
     G.addShield(30);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('orbit_rocks', G.p.x, 0.8, G.p.z, { size: 4.6, loop: true, life: 5, color: 0xffe2a0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.4:用特效庫的序列圖(只改長相)
     if (G.pHolder) G.pHolder.scale.setScalar(1.6);
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.8, G.p.z, { size: 5.4, add: true, life: 5, color: 0xffe0a0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)
     G.buff('greatConj', 5, { mod: { Armor: 3 }, icon: '♃︎', end: () => {
@@ -966,6 +984,8 @@ Object.assign(ArcFx, {
   acSunThrone(G) {
     G.enemies.slice().forEach(e => { if (e.spawn <= 0) G.damage(e, 100, { elem: 'fire', src: 'card', card: 'aSunThrone' }); });
     G.shock(G.p.x, G.p.z, 12, 0xffb040);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sun_runes_orbit', G.p.x, 0.6, G.p.z, { size: 6.6, loop: true, life: 5, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
+    G.enemies.slice(0, 8).forEach(e => { if (e.spawn <= 0) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_hellfire_pillar', e.x, 1.2, e.z, { size: (e.r || 0.5) * 2 + 2.4, life: 1 }); } catch (_) {} });
     G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 3.2, life: 5, tick: 1, color: ARC_ELEM_COLOR.fire, spin: 1,
       onEnemy: e => G.damage(e, 12, { elem: 'fire', src: 'card', card: 'aSunThrone' }) });
     G.shake = 0.4;
@@ -977,6 +997,7 @@ Object.assign(ArcFx, {
       G.status(e, 'slow', 5, 0.5);
     });
     G.shock(G.p.x, G.p.z, 12, ARC_ELEM_COLOR.water);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_tidal_surge', G.p.x, 0.5, G.p.z, { size: 8, life: 1.2, color: 0xc8d0ff }); } catch (_) {}   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
     G.heal(20);
     let from = { x: G.p.x, z: G.p.z }, last = null;
     for (let j = 0; j < 10; j++) {

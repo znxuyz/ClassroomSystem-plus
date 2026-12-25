@@ -130,22 +130,26 @@ Object.assign(StudentApp, {
       ArcLobby.load().then(() => { if (this.tab === 'arcade') this.render(); });
       return this.pageEmpty('🎮', '正在打開遊戲大廳', '讀取你的冒險紀錄……');
     }
-    return ArcHub.html();     // 遊戲大廳:選一個遊戲(進了秘儀地城就是全螢幕的 renderArcadePage)
+    return ArcHub.html();     // 遊戲大廳:選一個遊戲(進了有 page 的遊戲就是全螢幕的 renderArcadePage)
   },
 
-  /* 進了某一個遊戲(arcadeGame)才是全螢幕。秘儀地城的主畫面和守護獸房間一樣:
-     整頁是 3D 地城,左邊那條選單平常收起來,只留左上角一顆小鈕(ArcLobby.toggleRail)。
-     在選單上點「遊戲大廳」會回到選遊戲的畫面(setTab 把 arcadeGame 清掉)。 */
+  /* 進了某一個遊戲(arcadeGame)才是全螢幕:遊戲在 ARC_GAMES 那一筆有 page(app, pending) 的走這條路,
+     由它自己把整頁畫進 #studentView。左邊那條選單平常收起來,只留左上角一顆小鈕(css/game-shell.css)。
+     在選單上點「遊戲大廳」會回到選遊戲的畫面(setTab 把 arcadeGame 清掉)。
+     卡牌收藏還是走一般頁面那條路(沒有 page)。 */
   arcadeGame: null,
+  arcadeGameDef() { return ARC_GAMES.find(g => g.id === this.arcadeGame && g.ready); },
   arcadeFullPage() {
-    return this.tab === 'arcade' && this.arcadeGame === 'dungeon'
-      && !!this.student && this.gameOwned('dungeon') && ArcLobby.ready();
+    if (this.tab !== 'arcade' || !this.arcadeGame) return false;
+    const g = this.arcadeGameDef();
+    return !!(g && g.page) && !!this.student && this.gameOwned(g.id) && ArcLobby.ready();
   },
+  renderArcadePage(pending) { this.arcadeGameDef().page(this, pending); },
 
-  renderArcadePage(pending) {
+  renderDungeonPage(pending) {
     const s = this.student;
     document.getElementById('studentView').innerHTML = `
-      <div class="arc-home ${ArcLobby.railOpen ? 'is-rail' : ''}">
+      <div class="arc-home gs-app ${ArcLobby.railOpen ? 'is-rail' : ''}">
         ${ArcLobby.pageHtml()}
         ${this.sideRailHtml(s, pending)}
         ${this.topRightHtml()}
@@ -154,7 +158,7 @@ Object.assign(StudentApp, {
     /* Esc 關掉操作說明 / 備戰視窗(只掛一次) */
     if (!this._arcEsc) {
       this._arcEsc = e => {
-        if (e.key !== 'Escape' || this.tab !== 'arcade' || ArcGame.running) return;
+        if (e.key !== 'Escape' || this.tab !== 'arcade' || this.arcadeGame !== 'dungeon' || ArcGame.running) return;
         if (ArcLobby.ctrlHelp) ArcLobby.closeCtrlHelp();
         else if (ArcLobby.prep) ArcLobby.closePrep();
         else if (ArcLobby.codex) ArcLobby.closeCodex();
@@ -170,7 +174,7 @@ Object.assign(StudentApp, {
 /* ---------- 遊戲大廳:選一個遊戲 ----------
    遊戲大廳是一個「放很多遊戲的地方」,秘儀地城只是其中一個。
    新遊戲加在 ARC_GAMES:id、名字、一句話、封面(cover 回傳 HTML)、
-   進度(progress)、怎麼進去(open)。ready:false 的會顯示成「準備中」。 */
+   進度(progress)、怎麼進去(open)、全螢幕畫面(page)。ready:false 的會顯示成「準備中」。 */
 const ARC_GAMES = [
   {
     id: 'dungeon', name: '守護神獸 · 秘儀地城', icon: '🗝️', ready: true,
@@ -192,6 +196,7 @@ const ARC_GAMES = [
       if (!(m.schools || []).length) return '還沒開始冒險';
       return `目前在第 ${m.tower.floor} 層 · 已通關 ${m.cleared || 0} 層`;
     },
+    page(app, pending) { app.renderDungeonPage(pending); },
     open() { StudentApp.arcadeGame = 'dungeon'; StudentApp.render(); }
   }
 ];
@@ -372,7 +377,7 @@ const ArcLobby = {
   redraw() {
     const home = document.querySelector('.arc-home');
     const stage = document.getElementById('arcHomeStage');
-    if (!home || !stage || !StudentApp.arcadeFullPage()) { StudentApp.render(); return; }
+    if (!home || !stage || StudentApp.arcadeGame !== 'dungeon' || !StudentApp.arcadeFullPage()) { StudentApp.render(); return; }
     const tmp = document.createElement('div');
     tmp.innerHTML = this.pageHtml();
     const pick = (root, sel) => [...root.children].find(el => el.matches(sel));
@@ -438,7 +443,7 @@ const ArcLobby = {
     return `
       <div class="arc-home-stage" id="arcHomeStage" aria-hidden="true"></div>
       <div class="arc-home-shade" aria-hidden="true"></div>
-      <button class="arc-home-rail-btn" id="arcRailBtn" aria-expanded="${this.railOpen}"
+      <button class="gs-rail-btn is-corner arc-home-rail-btn" id="arcRailBtn" aria-expanded="${this.railOpen}"
               onclick="ArcLobby.toggleRail()" title="選單" aria-label="選單">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"
           fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>

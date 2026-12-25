@@ -287,7 +287,7 @@ const ART_BASE = (ART_CDN && typeof location !== 'undefined' && /\.github\.io$/.
 
 /* 預設關著的遊戲:老師在「功能開關」打開之前,學生看到的是維護中、也買不到。
    (state.arcade.off[id] === false 才算打開) */
-const ARCADE_DEFAULT_OFF = ['cards'];
+const ARCADE_DEFAULT_OFF = ['cards', 'puzzle'];
 
 const ARCADE_DEFAULTS = { enabled: false, price: 100, prices: {} };
 

@@ -14,7 +14,7 @@
         每次都照 1~5 再檢查一次,另外 3D 畫布要填滿畫面、比例沒被拉長
 
    每一種尺寸、每一個畫面存一張截圖到 SHOTS_DIR(預設 tests/_shots/,沒進 git)。
-   畫面有兩組:地下城(SCREENS)與卡牌收藏的開包演出(CARD_SCREENS,3.32.0),各自開一次頁面。
+   畫面有三組:地下城(SCREENS)、卡牌收藏的開包演出(CARD_SCREENS,3.32.0)、拼圖指揮隊(PUZ_SCREENS,3.37.0),各自開一次頁面。
    GitHub Actions(.github/workflows/device-layout.yml)每次推上去都會跑這一套,
    截圖推到 layout-shots 分支,有任何一項沒過就整個流程變紅。
 
@@ -122,6 +122,30 @@ const CARD_SCREENS = [
   { id: 'cards-summary', name: '卡牌 · 總覽', root: '.cg-summary',
     must: ['.cg-done-foot .btn', '.cg-res'],
     blocks: ['.cg-summary h3', '.cg-res', '.cg-done-foot', '.cg-done-note'] }
+];
+
+/* 拼圖指揮隊(3.37.0):主畫面、選關、三款遊玩、程式最長的時候、說明、暫停、過關 */
+const PUZ_PLAY = { root: '.pz-app',
+  must: ['.pz-top .pz-sq', '.pz-tray .pz-pc', '.pz-info button', '.pz-go button'],
+  blocks: ['.pz-top', '.pz-board', '.pz-say', '.pz-info', '.pz-strip', '.pz-tray .pz-pc', '.pz-go button'],
+  inside: [['.pz-strip .pz-pc', '.pz-strip', 'x'], ['.pz-strip .pz-loop', '.pz-strip', 'x']],
+  oneLine: ['.pz-top h2'], fit: [{ sel: '.pz-play', minH: 330 }] };
+const PUZ_SCREENS = [
+  { id: 'puz-home', name: '拼圖 · 主畫面', root: '.pz-app',
+    must: ['.gs-rail-btn', '.pz-pick', '.pz-dock-row .pz-chip'],
+    blocks: ['.gs-rail-btn', '.pz-head h2', '.pz-pick', '.pz-chip', '.room-topright'],
+    fit: [{ sel: '.pz-stage', minH: 330 }] },
+  { id: 'puz-levels', name: '拼圖 · 選關', root: '.pz-app',
+    must: ['.gs-rail-btn', '.pz-head .pz-chip'],
+    blocks: ['.gs-rail-btn', '.pz-head h2', '.pz-head .pz-chip', '.pz-tabs', '.pz-chline', '.pz-card', '.room-topright'],
+    oneLine: ['.pz-card b', '.pz-tabs small'] },
+  { id: 'puz-push', name: '拼圖 · 推箱子', ...PUZ_PLAY },
+  { id: 'puz-long', name: '拼圖 · 程式很長', ...PUZ_PLAY },
+  { id: 'puz-duel', name: '拼圖 · 對戰', ...PUZ_PLAY },
+  { id: 'puz-pen', name: '拼圖 · 畫圖機', ...PUZ_PLAY },
+  ...[['help', '說明'], ['pause', '暫停'], ['win', '過關']].map(([k, n]) => ({ id: 'puz-' + k, name: '拼圖 · ' + n, root: '.pz-panel',
+    must: ['.pz-panel button'], blocks: ['.pz-panel button', '.pz-panel h3', '.pz-panel li'],
+    fit: [{ sel: '.pz-panel', minH: 330 }] }))
 ];
 
 /* ---------- 在頁面裡跑的檢查 ---------- */
@@ -371,6 +395,44 @@ Object.assign(OPEN, {
   }
 });
 
+async function bootPuz(page, base) {
+  await page.goto('about:blank');
+  await page.goto(base + '/index.html#preview');
+  await page.waitForFunction(() => typeof StudentPreviewFrame !== 'undefined' && typeof serializeState === 'function');
+  await page.evaluate(stubCloudSrc + fixtureSrc + checkSrc);
+  await page.evaluate(async () => {
+    localStorage.clear();
+    window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
+    state.arcade = { enabled: true, price: 0, prices: {}, off: { puzzle: false } };
+    StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'arcade' });
+    await ArcLobby.load();
+    PuzGame.data().seen = { push: 1, duel: 1, pen: 1 };
+    ArcHub.open('puzzle');
+  });
+  await page.waitForTimeout(500);
+}
+const puzLevel = (game, ch, k, prog) => async page => {
+  await page.evaluate(([game, ch, k, prog]) => {
+    PuzGame.game = game; PuzGame.ch = ch; PuzGame.openLevel(k);
+    PuzGame.change(() => { PuzGame.prog = prog; PuzGame.caret = { c: [], i: prog.length }; });
+  }, [game, ch, k, prog]);
+  await page.waitForTimeout(300);
+};
+const puzModal = k => async page => {
+  await page.evaluate(k => { PuzGame.closeModal(); PuzGame.result = { bits: 5, all: 7, n: 9, opened: true }; PuzGame.openModal(k); }, k);
+  await page.waitForTimeout(300);
+};
+Object.assign(OPEN, {
+  'puz-home': async page => { await page.evaluate(() => PuzGame.enter()); await page.waitForTimeout(300); },
+  'puz-levels': async page => { await page.evaluate(() => { PuzGame.game = 'push'; PuzGame.ch = 3; PuzGame.go('levels'); }); await page.waitForTimeout(300); },
+  'puz-push': puzLevel('push', 0, 1, ['F', 'R']),
+  /* 三層重複加一長串:最擠的樣子(不是解答) */
+  'puz-long': puzLevel('push', 4, 7, ['U', { n: 9, body: ['L', { n: 9, body: ['R', { n: 9, body: ['F', 'U'] }] }] }, 'L', 'L', 'R', 'R', 'F']),
+  'puz-duel': puzLevel('duel', 2, 6, ['A', { n: 3, body: ['G', 'C'] }]),
+  'puz-pen': puzLevel('pen', 3, 4, ['D', { n: 3, body: ['S', 'D'] }]),
+  'puz-help': puzModal('help'), 'puz-pause': puzModal('pause'), 'puz-win': puzModal('win')
+});
+
 /* ---------- 跑 ---------- */
 const only = process.argv[2] || '';
 const shots = process.env.SHOTS_DIR || new URL('./_shots/', import.meta.url).pathname;
@@ -384,7 +446,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, hasTouch: !!dev.touch, isMobile: !!dev.touch && dev.w < 900, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${dev.id}: ${e.message}`); });
-  for (const [bootFn, screens] of [[boot, SCREENS], [bootCards, CARD_SCREENS]]) try {
+  for (const [bootFn, screens] of [[boot, SCREENS], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS]]) try {
     await bootFn(page, base);
     for (const sc of screens) {
       try {
@@ -421,7 +483,7 @@ for (const rot of ROTATIONS.filter(d => !only || d.id.includes(only))) {
   const ctx = await browser.newContext({ viewport: { width: rot.a.w, height: rot.a.h }, hasTouch: true, isMobile: rot.mobile, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${rot.id}: ${e.message}`); });
-  for (const [bootFn, screens] of [[boot, [...SCREENS, HOME]], [bootCards, CARD_SCREENS]]) try {
+  for (const [bootFn, screens] of [[boot, [...SCREENS, HOME]], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS]]) try {
     await bootFn(page, base);
     for (const sc of screens) {
       try {

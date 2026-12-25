@@ -1,5 +1,6 @@
 // 小辭典:題目裡看不懂的詞,點一下就有說明和圖。圖用 SVG 畫。
-import { h } from './dom.js?v=20261224zzg';
+import { h } from './dom.js?v=20261225c';
+import { MORE, draw } from './words-more.js?v=20261225c';
 const B = '#2f4bd8', K = '#0b1220', G = '#e7b84a', S = '#dde3ec', N = '#14876b', R = '#c4392e';
 const t = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.s ?? 16}" fill="${o.c ?? K}" text-anchor="${o.a ?? 'middle'}" font-weight="${o.w ?? 500}">${s}</text>`;
 const box = (x, y, w, hh, f = '#fff', c = B) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="${f}" stroke="${c}" stroke-width="2.5"/>`;
@@ -80,9 +81,11 @@ const W = {
   直到: ['一直做，做到條件成立才停下來。', `<circle cx="110" cy="58" r="32" fill="none" stroke="${B}" stroke-width="5" stroke-dasharray="160 40"/>` + line(136, 74, 146, 60, B, 5) + t(110, 64, '重複') + line(156, 58, 196, 58) + t(236, 64, '停下來', { c: R, w: 700 })],
 };
 delete W.座號; delete W.直到;
-export const WORDS = W;
-const RE = new RegExp(Object.keys(W).sort((a, b) => b.length - a.length).join('|'), 'g');
-export const picture = (w) => { const d = h('div', { class: 'w-pic', role: 'img', 'aria-label': w + '的圖' }); d.innerHTML = `<svg viewBox="0 0 320 126" font-family="'Noto Sans TC',sans-serif">${W[w][1]}</svg>`; return d; };
+// 兩部分合起來用;同一個詞兩邊都有時,以這裡的為準
+export const WORDS = { ...MORE, ...Object.fromEntries(Object.entries(W).map(([w, [text, pic]]) => [w, { title: w.replace(/[「」]/g, ''), pic, text: [text] }])) };
+// 長的詞先比,「最大公因數」才不會只標到「因數」;英文要整個字才算
+const RE = new RegExp(Object.keys(WORDS).sort((a, b) => b.length - a.length).map((w) => (/^\w+$/.test(w) ? `\\b${w}\\b` : w.replace(/[\^[\]()]/g, '\\$&'))).join('|'), 'g');
+export const picture = (w) => { const { title, pic } = WORDS[w], d = h('div', { class: 'w-pic', role: 'img', 'aria-label': title + '的圖' }); if (Array.isArray(pic)) d.append(draw(pic)); else d.innerHTML = `<svg viewBox="0 0 320 126" font-family="'Noto Sans TC',sans-serif">${pic}</svg>`; return d; };
 // 把文字裡的詞換成藍色可以點的字;同一段文字裡每個詞只標第一次
 export function link(text, open) {
   const out = [], seen = new Set(); let at = 0;

@@ -197,7 +197,7 @@ const ArcFx = {
         if ((c._cf = (c._cf || 0) + 1) <= 4) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fireworks_bloom', e.x, 1, e.z, { size: 2.2, life: 0.9, color: 0xffb0d8 }); } catch (_) {} }
     });   // 3.35.29:用 00GameDevs 錄成的看板圖(只改長相)
   },
-  decoy(G) { G.decoy(30, 3); },
+  decoy(G) { G.decoy(30, 3); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', G.p.x, 0.6, G.p.z, { size: 3, life: 1, color: 0xd8d0f0 }); } catch (_) {} },   // 3.36.7:用 00GameDevs 錄成的看板圖(只改長相)
 
   /* ═══ 靈性循環 ═══ */
   /* 紅豆杉(12/21 使用者:不要補牌類效果):扣血換一圈暗傷和能量 */
@@ -234,6 +234,7 @@ const ArcFx = {
   goldRain(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3);
     let gold = 0;
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('coin_rain', pt.x, 2, pt.z, { size: 4.6, loop: true, life: 3 }); } catch (_) {}   // 3.36.8:用特效庫的序列圖(只改長相)
     G.zone({ x: pt.x, z: pt.z, r: 2.6, life: 3, tick: 0.2, color: ARC_ELEM_COLOR.gold,
       onTick: z => {
         const x = z.x + (G.rand() - 0.5) * 4, zz = z.z + (G.rand() - 0.5) * 4;
@@ -245,9 +246,13 @@ const ArcFx = {
   },
   wealthField(G) {
     G.zone({ x: G.p.x, z: G.p.z, r: 3.2, life: 6, tick: 9, wealth: true, ward: true, color: ARC_ELEM_COLOR.gold, spin: -0.8 });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.5, G.p.z, { size: 6.6, loop: true, life: 6, alpha: 0.6, color: 0xffe08a }); } catch (_) {}   // 3.36.12:盧恩組合技用特效庫看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('coin_rain', G.p.x, 1.6, G.p.z, { size: 4.4, life: 1.6 }); } catch (_) {}
   },
   earthDomain(G) {
     G.p.invuln = 2;
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_quicksand_seal', G.p.x, 0.3, G.p.z, { size: 11, life: 1.6, color: 0xffd890 }); } catch (_) {}   // 3.36.12:盧恩組合技用特效庫看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', G.p.x, 0.5, G.p.z, { size: 11, life: 0.9 }); } catch (_) {}
     G.aoe(G.p.x, G.p.z, 5.5, 80, { elem: 'phys', card: 'earthDomain', color: ARC_ELEM_COLOR.gold,
       onHit: e => G.status(e, 'stun', 3) });
     for (let i = 0; i < 10; i++) {
@@ -261,6 +266,8 @@ const ArcFx = {
     G.aoe(pt.x, pt.z, 2.9, 10, { elem: 'ice', card: 'absZero', color: ARC_ELEM_COLOR.ice,
       onHit: e => G.status(e, 'freeze', 2) });
     G.puff(pt.x, pt.z, ARC_ELEM_COLOR.ice, 4);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_ice_shatter', pt.x, 0.8, pt.z, { size: 6, life: 1 }); } catch (_) {}   // 3.36.12:盧恩組合技用特效庫看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_frost_field', pt.x, 0.3, pt.z, { size: 5.8, life: 2 }); } catch (_) {}
   },
   frostSpike(G, c) {
     arcSpikeLine(G, G.p.x, G.p.z, c.aim, 8, 15, { color: ARC_ELEM_COLOR.ice, elem: 'ice', card: 'frostSpike', sheet: 'gd_ice_pillar_skill', sheetSize: 2.4, sheetY: 1,   // 3.35.34:00GameDevs 冰柱
@@ -268,6 +275,7 @@ const ArcFx = {
   },
   blizzard(G, c) {
     const pt = arcTargetPoint(G, c.aim, 4);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_frost_field', pt.x, 0.3, pt.z, { size: 9.4, life: 5, loop: true, alpha: 0.85 }); } catch (_) {}   // 3.36.12:盧恩組合技用特效庫看板圖(只改長相)
     G.zone({ x: pt.x, z: pt.z, r: 4.6, life: 5, tick: 1, color: ARC_ELEM_COLOR.ice, spin: 1.5,
       onEnemy: e => {
         G.damage(e, 12, { elem: 'ice', src: 'card', card: 'blizzard' });
@@ -285,6 +293,8 @@ const ArcFx = {
     G.shake = 0.3;
   },
   fireChariot(G, c) {
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dash_afterimage_trail', G.p.x, 0.8, G.p.z, { size: 4, life: 0.6, color: 0xffa060, rot: Math.atan2(-Math.cos(c.aim) * 0.85, Math.sin(c.aim)) }); } catch (_) {}   // 3.36.12:盧恩組合技用特效庫看板圖(只改長相)
+    G.later.push({ t: 0.38, fn: () => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fire_explosion', G.p.x, 0.9, G.p.z, { size: 3.6, life: 0.8 }); } catch (_) {} } });
     G.dash(c.aim, 6.5, 17, { dmg: 30, elem: 'fire', card: 'fireChariot',
       trail: (x, z) => G.zone({ x, z, r: 0.8, life: 3, tick: 1, color: ARC_ELEM_COLOR.fire,
         onEnemy: e => G.damage(e, 8, { elem: 'fire', src: 'card', card: 'fireChariot' }) }) });
@@ -292,6 +302,8 @@ const ArcFx = {
   },
   sunShield(G) {
     G.buff('sunShield', 6, { icon: '☀' });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('holy_burst', G.p.x, 0.8, G.p.z, { size: 8, life: 0.9 }); } catch (_) {}   // 3.36.12:盧恩組合技用特效庫看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sun_runes_orbit', G.p.x, 0.6, G.p.z, { size: 3.6, loop: true, life: 6, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
     G.enemies.forEach(e => { if (Math.hypot(e.x - G.p.x, e.z - G.p.z) < 4.8) G.status(e, 'blind', 2); });
     G.shock(G.p.x, G.p.z, 4.8, ARC_ELEM_COLOR.holy);
   },
@@ -310,9 +322,11 @@ const ArcFx = {
   },
   berserk(G) {
     G.buff('berserk', 6, { atk: 0.7, speed: 0.3, icon: '⚔' });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_burst', G.p.x, 0.9, G.p.z, { size: 4, life: 0.9, color: 0xff7050, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.12:盧恩組合技用特效庫看板圖(只改長相)
     G.shock(G.p.x, G.p.z, 2.5, 0xff5030);
   },
   windTrail(G) {
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_wind_vortex', G.p.x, 0.7, G.p.z, { size: 4.6, loop: true, life: 4, alpha: 0.8, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.12:盧恩組合技用特效庫看板圖(只改長相)
     G.buff('windTrail', 4, { speed: 0.4, icon: '🌀', tick: dt => {
       if ((G._wt = (G._wt || 0) - dt) > 0) return;
       G._wt = 0.5;
@@ -348,7 +362,7 @@ const ArcFx = {
   },
   /* v2.9.6 補的三個組合技 */
   giantChain(G, c) {
-    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 8, 18, { color: 0xb8a070, elem: 'phys', card: 'giantChain',
+    arcSpikeLine(G, G.p.x, G.p.z, c.aim, 8, 18, { color: 0xb8a070, elem: 'phys', card: 'giantChain', sheet: 'pillar_crater', sheetSize: 2.4, sheetColor: 0xffe0b0,
       onHit: e => G.status(e, 'weaken', 4, 0.5) });
     G.shake = 0.15;
   },
@@ -372,12 +386,15 @@ const ArcFx = {
     G.addShield(15);
     G.p.energy = Math.min(G.stat('Energy_Max'), G.p.energy + 20);
     G.aoe(G.p.x, G.p.z, 3, 30, { elem: 'holy', card: 'dawnCycle', color: ARC_ELEM_COLOR.holy });
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_revival_bloom', G.p.x, 0.8, G.p.z, { size: 5, life: 1.6, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.36.8:用特效庫的序列圖(只改長相)
     ArcUI.refresh();
   },
   nirvana(G) {
     G.heal(G.stat('Max_HP'));
     G.enemies.slice().forEach(e => { if (e.spawn <= 0) G.damage(e, 50, { elem: 'holy', src: 'card', card: 'nirvana' }); });
     G.shock(G.p.x, G.p.z, 10, ARC_ELEM_COLOR.holy);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_revival_bloom', G.p.x, 0.8, G.p.z, { size: 6.4, life: 1.4 }); } catch (_) {}   // 3.36.15:大招用特效庫看板圖(只改長相)
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('holy_burst', G.p.x, 0.8, G.p.z, { size: 10, life: 1 }); } catch (_) {}
     G.shake = 0.3;
   }
 };

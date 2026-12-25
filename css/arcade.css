@@ -304,28 +304,7 @@
 
 .arc-home .arc-lobby-series { margin: 12px 0 0; font-size: 13px; color: var(--arc-ink); }
 
-/* 左邊那條選單:平常收起來,左上角一顆小鈕展開 */
-.arc-home .side-rail { display: none; top: calc(16px + 44px + 8px + env(safe-area-inset-top)); max-height: calc(100vh - 92px); max-height: calc(100dvh - 92px); }
-.arc-home.is-rail .side-rail { display: flex; animation: arc-rail-in var(--dur) var(--ease-out); }
-@keyframes arc-rail-in { from { opacity: 0; transform: translateY(-8px); } }
-.arc-home-rail-btn {
-  position: absolute;
-  z-index: 41;
-  top: calc(16px + env(safe-area-inset-top));
-  left: calc(16px + env(safe-area-inset-left));
-  width: 44px; height: 44px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: var(--r-tile);
-  border: 1px solid var(--arc-line);
-  background: rgba(18, 14, 30, 0.6);
-  color: var(--arc-ink);
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: background var(--dur-fast), border-color var(--dur-fast);
-}
-.arc-home-rail-btn:hover, .arc-home.is-rail .arc-home-rail-btn { background: rgba(60, 48, 96, 0.9); border-color: var(--arc-accent); }
-.arc-home-rail-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--arc-accent); }
+/* 左上角選單鈕、收起來的左選單在 css/game-shell.css(三款遊戲共用) */
 
 /* 左下角:備戰 */
 .arc-home-prep-btn {
@@ -857,6 +836,11 @@
   --arc-energy: #b48cff;
   --arc-gold: #ffd060;
   --arc-ult: #ff9a3a;
+  --gs-ink: #f3eefe;
+  --gs-line: rgba(190, 170, 255, 0.28);
+  --gs-accent: #7fe0f0;
+  --gs-glass: rgba(18, 14, 30, 0.6);
+  --gs-glass-hi: rgba(60, 48, 96, 0.9);
   --arc-accent: #7fe0f0;
   --arc-bg: #0d0b16;
   --arc-panel-solid: #120e1e;   /* 和 --arc-panel 同色但不透明:黏住的按鈕列底色(捲動時下面的字不會透上來) */

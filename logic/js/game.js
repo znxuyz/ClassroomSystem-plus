@@ -1,16 +1,16 @@
 // 學生端:步道地圖 + 作答(教會守護獸)畫面。學園的資料一律從 LOGIC 拿(見 main.js 和 js/student/11-logic.js)
-import { h, $, dialog, toast } from './dom.js?v=20261224zzg';
-import { Machine, RunError, tokens, grade } from './engine.js?v=20261224zzg';
-import { COURSE, COURSE_PROBLEMS as ALL, OPEN, STAGES, after } from './course.js?v=20261224zzg';
-import { WORDS, picture, link } from './words.js?v=20261224zzg';
-import * as BK from './blocks.js?v=20261224zzg';
-import { backdrop, land, spot, SPAN, host, pic, HERO, paw, icon } from './art.js?v=20261224zzg';
+import { h, $, dialog, toast } from './dom.js?v=20261225c';
+import { Machine, RunError, tokens, grade } from './engine.js?v=20261225c';
+import { COURSE, COURSE_PROBLEMS as ALL, OPEN, STAGES, after } from './course.js?v=20261225c';
+import { WORDS, picture, link } from './words.js?v=20261225c';
+import * as BK from './blocks.js?v=20261225c';
+import { backdrop, land, spot, SPAN, host, pic, HERO, paw, icon } from './art.js?v=20261225c';
 const { B } = BK, app = $('#app'), SK = SoundKit, HOME = window.LOGIC;
 
 const PET = HOME.pet.name;
 const worth = (p) => p.score;
 const seen = (p) => Math.max(me.hints[p.id] ?? 0, solved(p) ? usedOn(p) : 0), gain = (p) => after(p, seen(p));
-const word = (w) => win(w.replace(/[「」]/g, ''), [picture(w), h('p', { class: 'lead' }, WORDS[w][0])], 'word');
+const word = (w) => win(WORDS[w].title, [picture(w), ...WORDS[w].text.map((s) => h('p', { class: 'lead' }, s))], 'word');
 const rich = (text) => link(text, word);
 const inStage = (k) => ALL.filter((p) => p.id.startsWith(k));
 const groupOf = (p) => COURSE.find((g) => g.problems.includes(p));

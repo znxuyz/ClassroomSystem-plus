@@ -988,6 +988,12 @@ const ArcGame = {
       this.relicStatMod(R);
     }
     this.run.relics = this.relics.length;
+    /* 3.36.28:拿到(或升級)遺物時,腳下衝起一道特效庫新畫的光柱,染上遺物的稀有度色(只改長相) */
+    try {
+      const R2 = this.ownedRelic(id), tier = R2 ? arcRelicTier(def, R2.lv) : 1;
+      const c = (typeof ARC_RELIC_FX_COLOR !== 'undefined' && ARC_RELIC_FX_COLOR[tier]) || 0xffd060;
+      if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && this.p) ArcVfx.sheetFx('relic_gain', this.p.x, 1.25, this.p.z, { size: 3.4, life: 1.1, add: true, color: c, top: true, track: () => ({ x: this.p.x, z: this.p.z }) });
+    } catch (_) {}
     ArcUI.refresh();
   },
 
@@ -1992,6 +1998,7 @@ const ArcGame = {
       ArcUI.bossBar(e);
       e.mesh.userData.enrage = true;
       this.puff(e.x, e.z, 0xff40a0, 6);
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_energy_burst', e.x, 1, e.z, { size: 7, life: 1, color: 0xff80c0 }); } catch (_) {}   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
     }
     if (e.act) {
       e.act.t -= dt;
@@ -2029,6 +2036,7 @@ const ArcGame = {
         e.lineMark = mark;
         e.act = { t: 0.8, run: () => {}, end: () => {
           this.removeMesh(mark); e.lineMark = null;
+          try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dash_afterimage_trail', e.x, 0.9, e.z, { size: 4.6, life: 0.6, color: 0xc0a0ff, rot: Math.atan2(-Math.cos(a) * 0.85, Math.sin(a)) }); } catch (_) {}   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
           let left = len;
           e.act = { t: 0.5, run: dt2 => {
             const step = Math.min(left, 17 * dt2);
@@ -2095,6 +2103,8 @@ const ArcGame = {
             marks.forEach(m => this.removeMesh(m));
             let a = a0;
             const beams = [0, Math.PI].map(o => this.beamMesh(e.x, e.z, a + o, LEN, HW * 2));
+            let beamOn = true;
+            [0, Math.PI].forEach(o => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', e.x + Math.sin(a + o) * LEN / 2, 0.55, e.z + Math.cos(a + o) * LEN / 2, { size: LEN / 4, flat: true, add: true, loop: true, life: 2.3, rot: a + o - Math.PI / 2, color: 0xff70c0, track: () => (beamOn && e.hp > 0 ? { x: e.x + Math.sin(a + o) * LEN / 2, z: e.z + Math.cos(a + o) * LEN / 2, rot: a + o - Math.PI / 2 } : null) }); } catch (_) {} });   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
             e.act = { t: 2.2, run: dt2 => {
               a += dt2 * 1.15;
               beams.forEach((b, i) => { b.rotation.y = a + i * Math.PI; b.position.set(e.x, 0.6, e.z); });
@@ -2104,7 +2114,7 @@ const ArcGame = {
                 const across = Math.abs(px * Math.cos(ba) - pz * Math.sin(ba));
                 if (along > 0 && along < LEN + this.p.r && across < HW + this.p.r) this.hurt(e.dmg * 0.9 * dmgK, { from: e });
               });
-            }, end: () => beams.forEach(b => this.removeMesh(b)) };
+            }, end: () => { beamOn = false; beams.forEach(b => this.removeMesh(b)); } };
           } };
           e.cd = 1.2;
         } else {
@@ -2138,6 +2148,7 @@ const ArcGame = {
   /* 樹根竄出:一圈地刺鋪滿整個預告圈,再補一道和判定一樣大的衝擊環 */
   rootFx(x, z, r, color) {
     this.spikeFx(x, z, color);
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thorn_crown', x, 0.4, z, { size: r * 2.4, life: 1, color: 0xc8ffb0 }); } catch (_) {}   // 3.36.18:Boss 招式疊上特效庫看板圖(只改長相,判定不變)
     for (let i = 0; i < 6; i++) {
       const a = i / 6 * Math.PI * 2 + 0.3;
       this.spikeFx(x + Math.sin(a) * r * 0.62, z + Math.cos(a) * r * 0.62, color);
@@ -2389,12 +2400,26 @@ const ArcGame = {
     const over = Math.max(0, p.hp + n - max);
     p.hp = Math.min(max, p.hp + n);
     this.puff(p.x, p.z, 0x80ff9a, 1.2);
+    /* 3.36.30:補到 5 點以上時身上飄起特效庫新畫的回復光點(0.8 秒最多一次,只改長相) */
+    if (n >= 5 && (!this._healFxT || this.time - this._healFxT > 0.8 || this.time < this._healFxT)) {
+      this._healFxT = this.time;
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('heal_rise', p.x, 1.1, p.z, { size: 2.8, life: 0.8, add: true, track: () => ({ x: p.x, z: p.z }) }); } catch (_) {}
+    }
     ArcUI.refresh();
     return over;
   },
 
   /* 天賦「厚盾」:每次獲得護盾 +15% */
-  addShield(n) { this.p.shield += n > 0 ? n * (1 + this.stat('T_ShieldGain')) : n; ArcUI.refresh(); },
+  addShield(n) {
+    this.p.shield += n > 0 ? n * (1 + this.stat('T_ShieldGain')) : n;
+    /* 3.36.30:得到護盾時張開一顆特效庫新畫的護盾泡泡(0.8 秒最多一次,只改長相) */
+    if (n > 0 && (!this._shFxT || this.time - this._shFxT > 0.8 || this.time < this._shFxT)) {
+      this._shFxT = this.time;
+      const p = this.p;
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('shield_up', p.x, 0.9, p.z, { size: 2.6, life: 0.8, add: true, track: () => ({ x: p.x, z: p.z }) }); } catch (_) {}
+    }
+    ArcUI.refresh();
+  },
 
   buff(id, dur, o) {
     this.p.buffs = this.p.buffs.filter(b => b.id !== id);
