@@ -132,9 +132,9 @@ const PUZ_PLAY = { root: '.pz-app',
   oneLine: ['.pz-top h2'], fit: [{ sel: '.pz-play', minH: 330 }] };
 const PUZ_SCREENS = [
   { id: 'puz-home', name: '拼圖 · 主畫面', root: '.pz-app',
-    must: ['.gs-rail-btn', '.pz-pick', '.pz-dock-row .pz-chip'],
+    must: ['.gs-rail-btn'],            // 九張卡:手機要往下捲(平板、電腦一次看完,62-puzzle 會量)
     blocks: ['.gs-rail-btn', '.pz-head h2', '.pz-pick', '.pz-chip', '.room-topright'],
-    fit: [{ sel: '.pz-stage', minH: 330 }] },
+    fit: [{ sel: '.pz-stage', minH: 501, minW: 761 }] },
   { id: 'puz-levels', name: '拼圖 · 選關', root: '.pz-app',
     must: ['.gs-rail-btn', '.pz-head .pz-chip'],
     blocks: ['.gs-rail-btn', '.pz-head h2', '.pz-head .pz-chip', '.pz-tabs', '.pz-chline', '.pz-card', '.room-topright'],
@@ -143,6 +143,9 @@ const PUZ_SCREENS = [
   { id: 'puz-long', name: '拼圖 · 程式很長', ...PUZ_PLAY },
   { id: 'puz-duel', name: '拼圖 · 對戰', ...PUZ_PLAY },
   { id: 'puz-pen', name: '拼圖 · 畫圖機', ...PUZ_PLAY },
+  { id: 'puz-music', name: '拼圖 · 音樂盒', ...PUZ_PLAY },
+  { id: 'puz-farm', name: '拼圖 · 小農場(拼圖最多、有「如果」)', ...PUZ_PLAY },
+  { id: 'puz-race', name: '拼圖 · 賽車棋選對手', root: '.pz-panel' },
   ...[['help', '說明'], ['pause', '暫停'], ['win', '過關']].map(([k, n]) => ({ id: 'puz-' + k, name: '拼圖 · ' + n, root: '.pz-panel',
     must: ['.pz-panel button'], blocks: ['.pz-panel button', '.pz-panel h3', '.pz-panel li'],
     fit: [{ sel: '.pz-panel', minH: 330 }] }))
@@ -406,7 +409,7 @@ async function bootPuz(page, base) {
     state.arcade = { enabled: true, price: 0, prices: {}, off: { puzzle: false } };
     StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'arcade' });
     await ArcLobby.load();
-    PuzGame.data().seen = { push: 1, duel: 1, pen: 1 };
+    PuzGame.data().seen = Object.fromEntries(Object.keys(PuzGame.INFO).map(k => [k, 1]));
     ArcHub.open('puzzle');
   });
   await page.waitForTimeout(500);
@@ -429,6 +432,9 @@ Object.assign(OPEN, {
   /* 三層重複加一長串:最擠的樣子(不是解答) */
   'puz-long': puzLevel('push', 4, 7, ['U', { n: 9, body: ['L', { n: 9, body: ['R', { n: 9, body: ['F', 'U'] }] }] }, 'L', 'L', 'R', 'R', 'F']),
   'puz-duel': puzLevel('duel', 2, 6, ['A', { n: 3, body: ['G', 'C'] }]),
+  'puz-music': puzLevel('music', 2, 4, [{ n: 2, body: ['1', { n: 3, body: ['2'] }] }]),
+  'puz-farm': puzLevel('farm', 2, 7, [{ n: 3, body: [{ n: 3, body: ['F', { if: 'r', body: ['V'] }, { if: 'd', body: ['E'] }] }, 'U'] }]),
+  'puz-race': async page => { await page.evaluate(() => { PuzGame.closeModal(); PuzGame.game = 'race'; PuzGame.ch = 0; PuzGame.openLevel(7); }); await page.waitForTimeout(300); },
   'puz-pen': puzLevel('pen', 3, 4, ['D', { n: 3, body: ['S', 'D'] }]),
   'puz-help': puzModal('help'), 'puz-pause': puzModal('pause'), 'puz-win': puzModal('win')
 });

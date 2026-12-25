@@ -53,6 +53,7 @@
 .pz-head h2 { font-size: clamp(28px, calc(var(--vh1, 1vh) * 6), 48px); }
 .pz-head p { color: var(--pz-soft); }
 .pz-stage:has(.pz-picks) { display: flex; flex-direction: column; gap: 20px; }
+.pz-stage:has(.pz-picks) > * { flex-shrink: 0; }
 .pz-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: min(1080px, 100%); margin: auto; }
 .pz-pick {
   display: flex; flex-direction: column; overflow: hidden; text-align: left;
@@ -61,7 +62,7 @@
 }
 .pz-stage .pz-pick { padding: 0; }   /* 封面貼齊卡片的邊 */
 .pz-pick:hover { border-color: var(--pz-teal); transform: translateY(-3px); }
-.pz-pick-art { position: relative; display: flex; align-items: center; justify-content: center; height: clamp(80px, calc(var(--vh1, 1vh) * 28), 220px); background: #efcda0; }
+.pz-pick-art { position: relative; display: flex; align-items: center; justify-content: center; height: clamp(80px, calc(var(--vh1, 1vh) * 15), 170px); background: #efcda0; }
 .pz-pick-art svg { width: 84%; height: 84%; }
 .pz-pick.is-duel .pz-pick-art { background: #4a2d45; }
 .pz-pick.is-duel .pz-pick-art svg { width: 60%; }
@@ -262,6 +263,71 @@
 .pz-app .pp-bad { stroke: #d0301b; stroke-width: calc(9px * var(--u, 1)); }
 .pp-home { fill: none; stroke: #4d2a16; stroke-width: 3; }
 
+/* ---------- 新六款的拼圖顏色與「如果」 ---------- */
+.pz-app .pT, .pz-app .pM, .pz-app .pH, .pz-app .p0 { --c: var(--pz-pink); }
+.pz-app .pX, .pz-app .pK, .pz-app .pW { --c: var(--pz-violet); }
+.pz-app .pZ, .pz-app .pP, .pz-app .pO { --c: var(--pz-mint); }
+.pz-app .pV, .pz-app .pQ, .pz-app .pj { --c: var(--pz-coral); }
+.pz-app .pIf { --c: #b9e27a; }
+.pz-pc.pIf i, .pz-lh > i { font: 700 15px/26px var(--font-display); }
+.pz-loop.is-if { --c: #b9e27a; background: var(--c); }
+.pz-loop.is-if > .pz-lh { display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 56px; }
+.pz-loop.is-if.is-no > .pz-body { opacity: 0.35; }
+.pz-pick.is-tile .pz-pick-art, .pz-pick.is-music .pz-pick-art, .pz-pick.is-sort .pz-pick-art { background: #4a2d45; }
+.pz-pick.is-guard .pz-pick-art { background: #4c4467; }
+.pz-pick.is-farm .pz-pick-art, .pz-pick.is-race .pz-pick-art { background: #2f6b4a; }
+
+/* ---------- 花磚 ---------- */
+.pt-0 { fill: #f3e3c8; } .pt-1 { fill: #2f6fc4; }
+.pt-back { fill: #241420; stroke: #8a6a82; stroke-width: 2; }
+.pt-back.is-now { stroke: #ffd166; stroke-width: 4; } .pt-back.is-ok { stroke: #3fd0b8; stroke-width: 6; }
+.pz-app .pt-arr { stroke: #d6bfc4; stroke-width: 4; }
+
+/* ---------- 音樂盒 ---------- */
+.pu-col { fill: #f3e3c8; } .pu-col.b { fill: #eed8b6; }
+.pu-col.is-hot { fill: #ffd98a; } .pu-col.is-now { fill: #bfeee2; }
+.pu-note { fill: #b98d6a; } .pu-note.is-on { fill: #157f77; }
+.pz-app .pu-rest { stroke: #b98d6a; stroke-width: 5; }
+.pu-t { font-size: 17px; font-weight: 700; fill: #4d2a16; text-anchor: middle; }
+
+/* ---------- 躲守衛 ---------- */
+.pg-floor { fill: #d9d2ea; } .pg-floor.b { fill: #cfc7e3; }
+.pg-wall { fill: #4c4467; } .pz-app .pg-brick { stroke: #3a3352; stroke-width: 3; }
+.pg-exit { fill: #8f86ab; } .pg-exit.is-on { fill: #157f77; }
+.pg-et { fill: #fff; font: 700 19px var(--font-display); text-anchor: middle; }
+.pg-gate { fill: #9d93bd; } .pz-app .pg-bar { stroke: #2b2442; stroke-width: 6; }
+.pg-gt { fill: #1b0f18; font: 700 19px var(--font-display); text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 5; }
+.pz-app .pg-key { fill: none; stroke: #8a5a00; stroke-width: 6; }
+.pz-app .pg-route { stroke: #7a6fa0; stroke-width: 4; stroke-dasharray: 3 9; }
+.pg-sight { fill: rgba(255, 196, 46, 0.62); stroke: #d98a00; stroke-width: 3; }
+.pg-body { fill: #2f4fb5; stroke: #16245c; stroke-width: 3; } .pg-hat { fill: #1c3182; }
+.pz-app .pg-visor { fill: #0f1c50; stroke: none; } .pg-badge { fill: #ffd166; } .pz-app .pg-lamp { stroke: #16245c; stroke-width: 4; }
+.pg-beat { font-size: 18px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: #2b2442; stroke-width: 5; }
+
+/* ---------- 小農場、賽道的圍籬 ---------- */
+.pf-hedge { fill: #2f6b4a; } .pz-app .pf-leaf { stroke: #24543a; stroke-width: 4; }
+.pf-path { fill: #e8c293; } .pf-soil { fill: #8a5a3a; } .pf-soil.is-wet { fill: #6b4630; }
+.pz-app .pf-row { stroke: #6b4229; stroke-width: 4; }
+.pz-app .pf-crack { stroke: #c99a6e; stroke-width: 3; } .pz-app .pf-dry { stroke: #e3c65a; stroke-width: 5; } .pz-app .pf-drop { fill: #7cc4ff; stroke: #1c4f86; stroke-width: 2; }
+.pz-app .pf-carrot { fill: #ff8d3a; stroke: #7a3306; stroke-width: 2.5; } .pz-app .pf-top { stroke: #7fe07a; stroke-width: 5; }
+.pz-app .pf-good { fill: #63c46a; stroke: #1f5a2c; stroke-width: 2.5; }
+.pf-name { font-size: 22px; font-weight: 700; fill: #b79aae; text-anchor: middle; } .pf-name.is-on { fill: #fbeee2; }
+
+/* ---------- 排隊 ---------- */
+.ps-row { fill: #3c2538; } .ps-row.is-on { fill: #55374f; }
+.ps-name { font-size: 18px; font-weight: 700; fill: #fbeee2; }
+.ps-ptr { fill: rgba(63, 208, 184, 0.2); stroke: #3fd0b8; stroke-width: 4; }
+.ps-bar { fill: #d9973f; } .ps-h { font-size: 19px; font-weight: 700; fill: #fbeee2; text-anchor: middle; }
+
+/* ---------- 賽車棋 ---------- */
+.pr-road { fill: #6d6480; } .pr-f0 { fill: #fff; } .pr-f1 { fill: #20162b; }
+.pz-app .pr-start { stroke: #fff; stroke-width: 4; stroke-dasharray: 8 8; }
+.pz-app .pr-oil { fill: #17101d; stroke: #b48cff; stroke-width: 3; }
+.pr-car { --k: #ff8d3a; } .pr-car.is-2 { --k: #62b6ff; }
+.pz-app .pr-hull { fill: var(--k); stroke: #1b0f18; stroke-width: 3; } .pr-wheel { fill: #1b0f18; } .pr-seat { fill: #fff; }
+.pr-n { font: 700 14px var(--font-display); fill: #1b0f18; text-anchor: middle; }
+.pd-again.is-rage { stroke: #ff7a5c; }
+
 /* ---------- 大廳卡片封面 ---------- */
 .arc-cover.is-puzzle { background: linear-gradient(180deg, #43263b, #241420 62%, #efcda0 62%, #e8c293); }
 .arc-cover.is-puzzle svg { width: 100%; height: 100%; }
@@ -269,6 +335,18 @@
 .pz-cv > rect { fill: var(--c); } .is-puzzle .pz-cv path { stroke-width: 2.2; }
 .pz-cv.pN { --c: var(--pz-gold); } .pz-cv.pR { --c: var(--pz-pink); } .pz-cv.pA { --c: var(--pz-coral); }
 
+/* ---------- 平板、電腦:主畫面九張卡一次看完 ---------- */
+@media (min-width: 761px) and (min-height: 501px) {
+  .pz-head h2 { font-size: clamp(28px, calc(var(--vh1, 1vh) * 5), 44px); }
+  .pz-stage:has(.pz-picks) { gap: 12px; }
+  .pz-picks { gap: 12px; grid-auto-rows: clamp(134px, calc(var(--vh1, 1vh) * 22), 230px); }
+  .pz-pick { flex-direction: row; }
+  .pz-pick-art, .pz-pick.is-pen .pz-pick-art { flex: none; width: 36%; height: auto; }
+  .pz-pick-txt { gap: 4px; justify-content: center; }
+  .pz-pick strong { font-size: 20px; }
+  .pz-pick small { flex: 0 1 auto; font-size: 14px; line-height: 1.45; }
+  .pz-pick.is-duel .pz-pick-art svg { width: 84%; }
+}
 /* ---------- 手機直拿 ---------- */
 @media (max-width: 760px) and (min-height: 501px) {
   .pz-app { --m: 12px; }
@@ -294,7 +372,8 @@
   .pz-say { font-size: 15px; line-height: 1.45; }
   /* 重複裡面的重複:次數放到上面,不然三層就比小手機還寬 */
   .pz-loop .pz-loop { display: grid; grid-template-columns: minmax(0, 1fr) 22px; }
-  .pz-loop .pz-loop > .pz-lh { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; }
+  .pz-loop .pz-loop > .pz-lh { display: flex; flex-flow: row wrap; justify-content: flex-start; align-items: center; }
+  .pz-loop .is-if.pz-loop > .pz-lh { flex-direction: row; gap: 6px; }
   .pz-loop .pz-loop > .pz-body { grid-row: 2; margin-left: 0; }
   .pz-loop .pz-loop > .pz-end { grid-column: 2; grid-row: 1 / 3; }
 }

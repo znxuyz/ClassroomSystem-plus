@@ -5,22 +5,32 @@
    規則寫在 docs/遊戲設計/拼圖指揮隊.md 第 3 節,改這裡就要改那裡,
    而且要重跑 tests/62-puzzle.mjs(每一關還解不解得開)。
 
-   程式 = 陣列,元素是一個字母(一塊拼圖)或 { n: 次數, body: [...] }(重複)。
-   三款都是同一組介面:
+   推箱子、對戰、畫圖機在這裡;花磚、音樂盒、守衛、農場、排隊在 10a-puz-rules2.js;賽車棋在 10f-puz-race.js。
+
+   程式 = 陣列,元素是一個字母(一塊拼圖)、{ n: 次數, body: [...] }(重複)或 { if: 條件, body: [...] }(如果)。
+   每一款都是同一組介面:
      start(關卡) → 狀態
      step(關卡, 狀態, 拼圖) → { state, bump?, end?, ...給動畫用的 }   bump = 出錯、停在這一塊
      won(關卡, 狀態) / miss(關卡, 狀態)(沒過關時的一句話)
+     test(關卡, 狀態, 條件)              有「如果」的遊戲才有
+     next(關卡, 狀態) → 下一題的開始狀態或 null   同一份程式要連過好幾題的才有(狀態裡的 c = 第幾題)
 ============================================ */
 const PuzRules = (() => {
   /* ---------- 程式:大小、展開、深度 ---------- */
   const size = prog => prog.reduce((n, p) => n + (typeof p === 'string' ? 1 : 1 + size(p.body)), 0);
   const depth = p => typeof p === 'string' ? 0 : 1 + Math.max(0, ...p.body.map(depth));
-  /* 展開成一步一步;at 是這一塊在程式裡的位置,用來標出正在跑哪一塊 */
-  function* unroll(prog, base = []) {
+  /* 展開成一步一步;at 是這一塊在程式裡的位置,用來標出正在跑哪一塊。
+     「如果」走到的時候才問 test(條件)(所以一邊跑一邊展開,不能先全部展開),
+     會多給一筆 { cond, yes, at } 讓畫面知道有沒有進去。 */
+  function* unroll(prog, base = [], test = () => true) {
     for (let i = 0; i < prog.length; i++) {
       const p = prog[i], at = [...base, i];
       if (typeof p === 'string') yield { op: p, at };
-      else for (let k = 0; k < p.n; k++) yield* unroll(p.body, at);
+      else if (p.if) {
+        const yes = !!test(p.if);
+        yield { cond: p.if, yes, at };
+        if (yes) yield* unroll(p.body, at, test);
+      } else for (let k = 0; k < p.n; k++) yield* unroll(p.body, at, test);
     }
   }
 
@@ -120,20 +130,25 @@ const PuzRules = (() => {
   const HURT = { hit: 1, big: 3, rest: 0, wall: 0 };
   const DUEL_NAME = { hit: '揮拳', big: '大招', rest: '發呆', wall: '硬殼' };
   const move = (l, t) => { const a = l.intro || []; return t < a.length ? a[t] : l.loop[(t - a.length) % l.loop.length]; };
+  /* 第 4 章:血剩 rage.at 滴以下就換成 rage.loop,從換招的下一回合(s.r)開始算 */
+  const foeMove = (l, s) => s.r == null ? move(l, s.t) : l.rage.loop[(s.t - s.r) % l.rage.loop.length];
   const duel = {
     ops: ['A', 'G', 'C'],
-    start: l => ({ me: l.me, foe: l.foe, up: false, t: 0 }),
+    start: (l, c = 0) => ({ me: l.me, foe: l.foes ? l.foes[c] : l.foe, up: false, t: 0, r: null, c }),
     step(l, s, op) {
-      const f = move(l, s.t), n = { ...s, t: s.t + 1 }, out = { state: n, foeMove: f, op, dealt: 0, hurt: 0 };
+      const f = foeMove(l, s), n = { ...s, t: s.t + 1 }, out = { state: n, foeMove: f, op, dealt: 0, hurt: 0 };
       if (op === 'A') { out.dealt = f === 'wall' ? 0 : s.up ? 3 : 1; out.blocked = f === 'wall'; n.foe = Math.max(0, s.foe - out.dealt); n.up = false; }
       if (op === 'C') n.up = true;
       if (!n.foe) { out.end = true; return out; }
+      if (l.rage && s.r == null && n.foe <= l.rage.at) { n.r = n.t; out.rage = true; }
       out.hurt = op === 'G' ? 0 : HURT[f];
       n.me = Math.max(0, s.me - out.hurt);
       if (!n.me) out.bump = `守護獸倒下了,這一回合怪獸用了「${DUEL_NAME[f]}」`;
       return out;
     },
-    won: (l, s) => s.foe === 0,
+    won: (l, s) => s.foe === 0 && (!l.foes || s.c === l.foes.length - 1),
+    next: (l, s) => l.foes && s.foe === 0 && s.c + 1 < l.foes.length ? duel.start(l, s.c + 1) : null,
+    test: (l, s, k) => (k === 'low') === (s.r != null),          // low 換招了、high 還沒換招
     miss: (l, s) => `拼圖用完了,怪獸還有 ${s.foe} 滴血。`
   };
 
@@ -181,12 +196,18 @@ const PuzRules = (() => {
   function run(game, l, prog, limit = 600) {
     const g = GAMES[game];
     let s = g.start(l), n = 0;
-    for (const { op } of unroll(prog)) {
-      if (++n > limit) return { ok: false, why: '太長了', state: s };
-      const r = g.step(l, s, op);
-      s = r.state;
-      if (r.bump) return { ok: false, why: r.bump, state: s, steps: n };
-      if (r.end) break;
+    for (;;) {
+      for (const e of unroll(prog, [], k => g.test(l, s, k))) {
+        if (++n > limit) return { ok: false, why: '太長了', state: s };
+        if (e.cond) continue;
+        const r = g.step(l, s, e.op);
+        s = r.state;
+        if (r.bump) return { ok: false, why: r.bump, state: s, steps: n };
+        if (r.end) break;
+      }
+      const nx = g.next && g.next(l, s);
+      if (!nx) break;
+      s = nx;
     }
     return { ok: g.won(l, s), why: g.won(l, s) ? '' : g.miss(l, s), state: s, steps: n };
   }
@@ -214,6 +235,6 @@ const PuzRules = (() => {
     return null;
   }
 
-  return { GAMES, DX, DY, DUEL_NAME, size, depth, unroll, run, parse, at, move, goalOf, xy, firstPush };
+  return { GAMES, DX, DY, DUEL_NAME, size, depth, unroll, run, parse, at, move, foeMove, goalOf, xy, firstPush };
 })();
 if (typeof module !== 'undefined') module.exports = PuzRules;
