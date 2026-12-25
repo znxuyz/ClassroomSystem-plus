@@ -156,6 +156,7 @@ const PuzRace = {
       this.result.bits = bits;
       d.lv[l.id] = [old[0] | bits, old[1] ? Math.min(old[1], this.s.round) : this.s.round];
       if (d.lv[l.id].join() !== old.join()) ArcMeta.save(); else ArcMeta.saveLocal();
+      G.checkAch();
     }
     PuzAudio.sting(this.mode === 'cpu' && win === 2 ? 'defeat' : 'waveClear');
     G.openModal('raceEnd');

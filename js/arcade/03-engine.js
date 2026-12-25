@@ -84,6 +84,13 @@ const ArcGame = {
     cancelAnimationFrame(this._raf);
     this.unwire();
     if (this.actor) this.actor.dropPetModel();
+    /* 3.42.0:還在播的特效先收掉(它們的 end 才會跑:序列圖的「播放中」計數、HUD 字的貼圖),
+       太陽光的影子貼圖也放掉 —— 以前每開一局就留下一張 1024~2048 的影子貼圖在顯示卡裡 */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.G === this && ArcVfx.reset) ArcVfx.reset(); } catch (e) { }
+    try { if (this.sun && this.sun.dispose) this.sun.dispose(); } catch (e) { }
+    this.sun = null;
+    if (this.pSprite && this.pSprite.material && this.pSprite.material.map) { this.pSprite.material.map.dispose(); }
+    this.pSprite = null;
     if (this.scene) this.disposeTree(this.scene);
     this.scene = null;
     if (this.renderer && this.renderer.domElement.parentNode) {
@@ -94,6 +101,7 @@ const ArcGame = {
   disposeTree(o) {
     o.traverse(m => {
       if (m.isInstancedMesh) m.dispose();
+      if (m.isSkinnedMesh && m.skeleton && m.skeleton.dispose) m.skeleton.dispose();   // 每隻怪自己的骨架貼圖
       if (m.geometry && !m.geometry.userData.shared) m.geometry.dispose();
       if (m.material) [].concat(m.material).forEach(mt => { if (!mt.userData.shared) mt.dispose(); });
     });
@@ -119,6 +127,8 @@ const ArcGame = {
     s.add(this.world);
     this.fxLayer = new T.Group();
     s.add(this.fxLayer);
+    /* 敵人特效與特效庫序列圖那一層要等 three.js 載好才裝得上(04s-vfx-foes.js) */
+    if (typeof arcFoeVfxSetup === 'function') arcFoeVfxSetup();
     if (typeof ArcVfx !== 'undefined') ArcVfx.init(this);   // 特效引擎(粒子、法陣、光源)
     this.buildPlayer();
   },
@@ -205,18 +215,17 @@ const ArcGame = {
     return !!t && this.floorKind(f) === 'mini' && !!ARC_BOSSES[t] && !ARC_BOSSES[t].mini;
   },
 
-  /* 地板材質圖只載一次;第一次進遊戲就把四張都開始載 */
+  /* 地板材質圖每一張只載一次;3.42.0 起用到哪一區才載那一張(以前第一層就把十張全部開始載) */
   floorImg(n) {
-    if (typeof Image === 'undefined') return null;
-    if (!this._floorImgs) {
-      this._floorImgs = this.BANDS.map((_, k) => k + 1).map(i => {
-        const im = new Image();
-        im.crossOrigin = 'anonymous';
-        im.src = `${ART_BASE}arcade/floors/floor-${i}.webp`;
-        return im;
-      });
+    if (typeof Image === 'undefined' || !(n >= 1 && n <= this.BANDS.length)) return null;
+    this._floorImgs = this._floorImgs || [];
+    if (!this._floorImgs[n - 1]) {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.src = `${ART_BASE}arcade/floors/floor-${n}.webp`;
+      this._floorImgs[n - 1] = im;
     }
-    return this._floorImgs[n - 1] || null;
+    return this._floorImgs[n - 1];
   },
 
   buildFloor() {
@@ -391,7 +400,9 @@ const ArcGame = {
   blankRun(floor, school) {
     return { floor, wave: 1, kills: 0, bosses: 0, ults: 0, relics: 0, maxGold: 0, cleanWaves: 0, hurt: false,
              combosSeen: 0, combos: {}, gate10: 0, t0: Date.now(), shopBuys: 0, flow: 0, stones: 0, maxLv: 0,
-             school: school || 'rune', comboTotal: 0 };
+             school: school || 'rune', comboTotal: 0,
+             /* 3.42.0 給成就用:擊破、超擊破、引爆、成卦、追加攻擊、塔羅爆擊多出的段數、試煉成功、以物易物 */
+             breaks: 0, supers: 0, dets: 0, hexFull: 0, stars: 0, fates: 0, trials: 0, trades: 0 };
   },
 
   /* 換流派:牌庫、手牌整副換掉 */
@@ -495,7 +506,8 @@ const ArcGame = {
       relics: this.relics.map(R => ({ id: R.def.id, lv: R.lv, st: keep(R) })),
       run: { kills: r.kills, bosses: r.bosses, ults: r.ults, maxGold: r.maxGold, cleanWaves: r.cleanWaves, hurt: r.hurt,
              combos: Object.assign({}, r.combos), gate10: r.gate10, t0: r.t0, shopBuys: r.shopBuys, flow: r.flow,
-             stones: r.stones, maxLv: r.maxLv }
+             stones: r.stones, maxLv: r.maxLv, combosSeen: r.combosSeen,
+             breaks: r.breaks, supers: r.supers, dets: r.dets, hexFull: r.hexFull, stars: r.stars, fates: r.fates, trials: r.trials, trades: r.trades }
     };
   },
 
@@ -1160,15 +1172,6 @@ const ArcGame = {
   moveKey(e) { return (e && e.code && this.MOVE_CODES[e.code]) || null; },
   clearMoveKeys() { Object.values(this.MOVE_CODES).forEach(k => { this.keys[k] = false; }); },
 
-  groundAt(cx, cy) {
-    const T = THREE, r = this.renderer.domElement.getBoundingClientRect();
-    const v = new T.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
-    const ray = new T.Raycaster();
-    ray.setFromCamera(v, this.camera);
-    const t = -ray.ray.origin.y / ray.ray.direction.y;
-    if (!(t > 0)) return null;
-    return { x: ray.ray.origin.x + ray.ray.direction.x * t, z: ray.ray.origin.z + ray.ray.direction.z * t };
-  },
 
   resize() {
     if (!this.renderer || !this.host) return;
@@ -1324,13 +1327,6 @@ const ArcGame = {
   },
   /* 現在出手中(或在某一招的東西裡面)就回傳那一招,新生的東西記著它 */
   liveCast() { return this._cxLive ? this._cx || null : null; },
-
-  /* 立刻多補一張(Eihwaz)或補滿 */
-  drawNow(n) {
-    let left = n == null ? 99 : n;
-    this.hand.forEach(h => { if (!h.id && left > 0) { h.id = this.drawCard(); h.t = 0; left--; } });
-    ArcUI.refreshHand();
-  },
 
   tickHand(dt) {
     let changed = false;
@@ -2296,7 +2292,7 @@ const ArcGame = {
       const x = e.x, z = e.z;
       this.later.push({ t: 0.05, fn: () => this.aoe(x, z, 1.8, 40, { elem: 'dark', card: 'pPluto', color: 0x9050d0 }) });
     }
-    if (silent && e.type === 'bomber') { /* 自爆的不掉錢 */ } else {
+    if ((silent && e.type === 'bomber') || e.noLoot) { /* 自爆的、試煉時間到消失的不掉錢、不算擊敗 */ } else {
       this.run.kills++;
       this.p.energy = Math.min(this.stat('Energy_Max'), this.p.energy + ARC_ENERGY.kill);
       this.talOnKill();
@@ -3190,6 +3186,7 @@ const ArcGame = {
     if (!m) return;
     if (m.parent) m.parent.remove(m);
     m.traverse(c => {
+      if (c.isSkinnedMesh && c.skeleton && c.skeleton.dispose) c.skeleton.dispose();
       if (c.material && !c.material.userData.shared) [].concat(c.material).forEach(mt => mt.dispose());
       if (c.geometry && !c.geometry.userData.shared) c.geometry.dispose();
     });
@@ -3344,7 +3341,8 @@ const ArcGame = {
         const bin = atob(b64), buf = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
         new THREE.GLTFLoader().parse(buf.buffer, '', g => {
-          g.scene.traverse(m => { if (m.isMesh) m.castShadow = true; });
+          /* 3.42.0:模型的網格是每一隻共用的(clone 不複製網格),標成 shared:打倒一隻時才不會把整群的網格丟掉、下一格又重傳 */
+          g.scene.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.geometry) m.geometry.userData.shared = true; } });
           /* 有骨架的模型(Meshy 自動綁骨)會帶一段走路動作 */
           this._mon[k] = { scene: g.scene, box: this.modelBox(g.scene), clip: (g.animations || [])[0] || null };
         }, err => { console.warn('怪物模型載入失敗,用程式畫的', k, err); drop(k); });

@@ -129,6 +129,8 @@
 .ach-body b { font-size: 14px; color: var(--ink); }
 .ach-how { font-size: 13px; color: var(--ink-soft); }
 .ach-reward { font-size: 12px; color: var(--ink-muted); }
+/* 3.42.0:卡牌收藏、拼圖指揮隊的成就在名字後面標是哪一款 */
+.ach-game { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 18px; vertical-align: 1px; color: var(--ink-soft); background: var(--line); }
 .ach-card.is-got .ach-reward { color: var(--gold-ink); font-weight: 700; }
 .ach-prog { height: 6px; border-radius: var(--r-pill); background: var(--paper-shadow); overflow: hidden; margin-top: 2px; }
 .ach-prog.is-big { height: 8px; margin-bottom: 10px; }

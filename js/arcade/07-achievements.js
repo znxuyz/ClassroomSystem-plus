@@ -1,9 +1,11 @@
 /* ============================================
-   學生端 · 成就選單(遊戲大廳的 30 個成就)
+   學生端 · 成就選單(遊戲大廳的成就:秘儀地城 46、卡牌收藏 6、拼圖指揮隊 5)
 
    成就**不放在遊戲裡面**:學生從左邊選單的「成就」進來看,
    遊戲大廳只在結算時告訴他「解鎖了什麼」。
    老師在這個班打開遊戲大廳才看得到這一頁(和遊戲大廳同一個開關)。
+   3.42.0:卡牌收藏、拼圖指揮隊的成就(game: 'cards' / 'puzzle')只在那款遊戲開著時列出來
+   (已經拿到的照樣顯示),徽章右上角標是哪一款遊戲;這兩款不送星塵,獎勵那一行寫「紀念徽章」。
 
    徽章圖:ARC_ACH_ART 列出已經放進 assets/arcade/ 的檔名(ach-<id>.png);
    沒有圖的先用 emoji。圖到了把 id 加進來就會換上,不用改別的地方。
@@ -17,6 +19,13 @@ const ARC_ACH_ART = [
 const ARC_ACH_TIER = { 1: '入門', 2: '進階', 3: '傳說' };
 
 Object.assign(StudentApp, {
+  /* 要列出來的成就:遊戲關著(或還沒上架)的那一款,沒拿到的先不列(成就頁和分類鈕上的數字共用) */
+  arcAchList(got) {
+    got = got || new Set(((typeof ArcMeta !== 'undefined' && ArcMeta.data) || {}).achievements || []);
+    const gameOn = g => !g || g === 'dungeon' || !(this.gameOff && this.gameOff(g));
+    return ARC_ACHIEVEMENTS.filter(a => got.has(a.id) || gameOn(a.game));
+  },
+
   /* 成就頁「遊戲大廳」那一類(分類分頁在 js/student/10-badges.js) */
   renderArcadeAchieve() {
     const s = this.student;
@@ -27,7 +36,9 @@ Object.assign(StudentApp, {
     }
     const m = ArcMeta.data;
     const got = new Set(m.achievements || []);
-    const all = ARC_ACHIEVEMENTS;
+    const all = this.arcAchList(got);
+    const cardCtx = (typeof ArcAchCards !== 'undefined' && typeof CardGame !== 'undefined' && CardGame.st && !CardGame.st.demo) ? ArcAchCards.ctx(CardGame.st) : null;
+    const GAME_TAG = { cards: '卡牌收藏', puzzle: '拼圖指揮隊' };
     const earned = all.filter(a => got.has(a.id)).reduce((t, a) => t + a.dust, 0);
     const pct = Math.round(got.size / all.length * 100);
     const owned = this.gameOwned('dungeon');
@@ -40,7 +51,7 @@ Object.assign(StudentApp, {
     };
     const card = a => {
       const have = got.has(a.id);
-      const pr = !have && a.prog ? a.prog(m) : null;
+      const pr = !have && a.prog ? a.prog(m, cardCtx) : null;
       const bar = pr ? `
         <div class="ach-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${Math.min(pr[0], pr[1])}">
           <i style="width:${Math.min(100, Math.round(pr[0] / pr[1] * 100))}%"></i>
@@ -50,10 +61,10 @@ Object.assign(StudentApp, {
         <div class="ach-card ${have ? 'is-got' : ''}">
           ${badge(a)}
           <div class="ach-body">
-            <b>${escapeHtml(a.name)}</b>
+            <b>${escapeHtml(a.name)}${GAME_TAG[a.game] ? ` <small class="ach-game">${GAME_TAG[a.game]}</small>` : ''}</b>
             <span class="ach-how">${escapeHtml(a.text)}</span>
             ${bar}
-            <span class="ach-reward">${have ? '已解鎖 · ' : ''}✦ ${a.dust} 星塵</span>
+            <span class="ach-reward">${have ? '已解鎖 · ' : ''}${a.dust > 0 ? `✦ ${a.dust} 星塵` : '紀念徽章'}</span>
           </div>
         </div>`;
     };
@@ -72,7 +83,7 @@ Object.assign(StudentApp, {
         <div class="ach-hero-num"><strong>${got.size}</strong><span>/ ${all.length}</span></div>
         <div class="ach-hero-copy">
           <h2>成就</h2>
-          <p>在「守護神獸 · 秘儀地城」裡達成條件就會解鎖,每一個都會送星塵。</p>
+          <p>在遊戲大廳的遊戲裡達成條件就會解鎖。秘儀地城的成就會送星塵,卡牌收藏和拼圖指揮隊的是紀念徽章。</p>
           <div class="ach-prog is-big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
           <p class="ach-hero-note">已從成就拿到 ✦ ${earned} 星塵${owned ? '' : ' · 先到「遊戲大廳」開啟秘儀地城,就能開始收集'}</p>
           ${owned ? '' : `<button class="btn btn-accent" onclick="StudentApp.setTab('arcade')">去遊戲大廳</button>`}

@@ -115,14 +115,6 @@ Object.assign(ArcFx, {
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && b) ArcVfx.sheetFx('sun_crow_flame', b.x, 0.4, b.z, { size: 1.8, flat: true, add: true, loop: true, life: 2,
       track: () => (G.bullets.indexOf(b) >= 0 ? { x: b.x - Math.sin(b.ang) * 0.22, z: b.z - Math.cos(b.ang) * 0.22, rot: b.ang - Math.PI / 2 } : null) }); } catch (_) {}
   },
-  gzDing(G, c) {
-    gzFlow(G, c);
-    G.arcFx(G.p.x, G.p.z, c.aim, 4.5, GZ_C.fire, 1.5);
-    arcInFan(G, G.p.x, G.p.z, c.aim, 4.5, 1.2).forEach(e => {
-      G.damage(e, 14, { elem: 'fire', src: 'card', card: 'ding' });
-      arcStack(G, e, 'burn', 3);
-    });
-  },
   gzWu(G, c) {
     gzFlow(G, c);
     const pt = arcTargetPoint(G, c.aim, 4);
@@ -272,11 +264,6 @@ Object.assign(ArcFx, {
     gdTrail(G, gzBeast(G, c.aim, { dmg: 10, elem: 'poison', color: ARC_ELEM_COLOR.poison, speed: 10, homing: true, glyph: '蛇', card: 'snake',
       onHit: e => { arcStack(G, e, 'poison', 3); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_venom_pool', e.x, 0.3, e.z, { size: (e.r || 0.5) * 2 + 1.4, life: 2, track: () => (e.hp > 0 && G.enemies.indexOf(e) >= 0 ? { x: e.x, z: e.z } : null) }); } catch (_) {} } }), 'gd_arcane_missile', 1.8, 0xb0ff90);   // 3.35.33:用 00GameDevs 錄成的看板圖(只改長相)   // 3.36.17:子彈本體跟著特效庫的飛彈(只改長相)
   },
-  gzHorse(G, c) {
-    gzFlow(G, c);
-    G.dash(c.aim, 4, 18, { dmg: 16, card: 'horse', elem: 'fire', trail: (x, z) => G.puff(x, z, GZ_C.fire, 0.8) });
-    G.buff('horse', 3, { speed: 0.4, icon: '午' });
-  },
   gzGoat(G, c) {
     gzFlow(G, c);
     G.heal(10);
@@ -305,11 +292,6 @@ Object.assign(ArcFx, {
     G.aoe(G.p.x, G.p.z, 3, 10, { elem: 'holy', card: 'rooster', color: 0xffe080, onHit: e => G.status(e, 'stun', 0.8) });
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', G.p.x, 0.5, G.p.z, { size: 6, life: 1.2, color: 0xfff0b0 }); } catch (_) {}   // 3.35.28:用 00GameDevs 錄成的看板圖(只改長相)
   },
-  gzDog(G, c) {
-    gzFlow(G, c);
-    gzBeast(G, c.aim, { dmg: 20, elem: 'dark', color: 0x9a7ad8, speed: 13, homing: true, glyph: '犬', card: 'dog',
-      onHit: e => G.status(e, 'vuln', 3, 0.2) });
-  },
   gzPig(G, c) {
     gzFlow(G, c);
     G.addShield(18);
@@ -328,13 +310,6 @@ Object.assign(ArcFx, {
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', pt.x, 0.5, pt.z, { size: 6.4, life: 1.4 }); } catch (_) {}
     G.shake = 0.3;
   },
-  gcHeMetal(G, c) {
-    gzFlow(G, c);
-    for (let i = 0; i < 8; i++) {
-      G.shoot({ ang: c.aim + i * Math.PI / 4, dmg: 16, elem: 'phys', color: GZ_C.metal, speed: 16, pierce: 99, life: 0.9,
-        size: 0.8, glyph: '劍', card: 'gzHeMetal' });
-    }
-  },
   gcHeWater(G, c) {
     gzFlow(G, c);
     G.arcFx(G.p.x, G.p.z, c.aim, 6, GZ_C.water, 2.3);
@@ -344,11 +319,6 @@ Object.assign(ArcFx, {
       if (e.hp > 0) { G.status(e, 'wet', 5, 0.3); G.knock(e, Math.atan2(e.x - G.p.x, e.z - G.p.z), 2); }
     });
     G.shake = 0.2;
-  },
-  gcHeWood(G, c) {
-    gzFlow(G, c);
-    [-0.4, 0, 0.4].forEach(d => arcSpikeLine(G, G.p.x, G.p.z, c.aim + d, 7, 20,
-      { color: GZ_C.wood, elem: 'phys', card: 'gzHeWood', onHit: e => G.status(e, 'slow', 2, 0.5) }));
   },
   gcHeFire(G, c) {
     gzFlow(G, c);

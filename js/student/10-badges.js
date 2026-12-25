@@ -211,7 +211,7 @@ Object.assign(StudentApp, {
           學園 <span class="pet-series-count">${nSchool}</span></button>
         <button class="pet-series-tab ${cat === 'arcade' ? 'active' : ''}" role="tab"
                 aria-selected="${cat === 'arcade'}" onclick="StudentApp.setAchCat('arcade')">
-          遊戲大廳 <span class="pet-series-count">${ARC_ACHIEVEMENTS.length}</span></button>
+          遊戲大廳 <span class="pet-series-count">${this.arcAchList().length}</span></button>
       </div>` : '';
     return tabs + (cat === 'arcade' ? this.renderArcadeAchieve() : this.renderSchoolAchieve());
   },

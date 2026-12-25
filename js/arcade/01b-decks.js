@@ -401,9 +401,3 @@ function arcFindCombo(school, ids) {
   }) || null;
 }
 
-/* 組合表上要怎麼寫「要哪幾張」 */
-function arcComboLabel(school, c) {
-  const d = arcDeck(school);
-  if (c.need) return `任意${d.cats[c.need.cat].name} ×${c.need.n}`;
-  return c.cards.map(id => (d.cards.find(r => r.id === id) || {}).glyph || id).join(' + ');
-}

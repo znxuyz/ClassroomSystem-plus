@@ -20,7 +20,8 @@
 | K. 41~60 層 | 39 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 5(3.28.0 加的) |
 | K2. 61~80 層 | 38 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 4(3.29.0 加的) |
 | K3. 81~100 層 | 37 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 3(3.30.0 加的) |
-| **合計** | **603** | |
+| H2. 新成就徽章 | 27 | 地城 16、卡牌收藏 6、拼圖指揮隊 5(3.42.0 加的) |
+| **合計** | **630** | |
 
 > 易經只有 9 張插畫:牌庫 22 張裡同一張卦會重複出現(組合要「乾 ×2 + 坤」這種),重複的牌共用同一張圖。
 
@@ -3052,6 +3053,180 @@ a glowing red philosopher stone on a golden stand, round achievement medal artwo
 ```
 six different magic emblems arranged in a circle around a galaxy, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
 ```
+
+---
+
+## H2. 新成就徽章(27 張,圓形 1:1,3.42.0 加的)
+
+跟 H 一樣:圖會被裁成圓形、外圈顏色由程式畫(入門銅、進階藍、傳說金)、不用做上鎖版、圖裡不要有字。
+前 16 張是秘儀地城(41~100 層、流派覺醒、評價、六派招牌機制、試煉與以物易物),
+`cg` 開頭 6 張是卡牌收藏,`pz` 開頭 5 張是拼圖指揮隊。**圖還沒到之前成就頁照樣用 emoji**,收到一張接一張。
+做好之後檔名照標示,一樣丟給 Claude:裁圓縮成 256 放 guardian-art 的 `site/arcade/ach-<id>.png`,再把 id 加進 `ARC_ACH_ART`(`js/arcade/07-achievements.js`)。
+
+**`ach-f50.png`** 沉鐘之底 · 通關第 50 層(擊敗沉鐘守門者)
+
+```
+a huge cracked bronze bell resting at the bottom of a sunken underwater temple, teal light rays and rising bubbles, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-f70.png`** 孢林淨化 · 通關第 70 層(擊敗孢林守門者)
+
+```
+a glowing purple mushroom forest being cleansed by a beam of white light, poison spores turning into golden sparkles, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-f90.png`** 星門彼岸 · 通關第 90 層(擊敗星門守門者)
+
+```
+an ancient stone star gate archway opening onto a swirling starry galaxy, golden light pouring through, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-f100.png`** 起源之光 · 通關第 100 層(擊敗混沌守門者·真身)
+
+```
+a radiant white gold sunrise bursting out of a shattered dark chaos crystal, temple pillars glowing in the light, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-deep12.png`** 深淵獵首 · 41~100 層的 12 位新頭目各擊敗一次
+
+```
+a ring of small glowing monster trophies, a whale tail, a clockwork gear, a mushroom crown, a thunder drum, an owl feather and a prism dragon scale, around a crossed spear and sword, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-awaken1.png`** 覺醒之始 · 點亮流派覺醒第一階
+
+```
+a small sprout of light growing out of a mossy stone with six tiny colored magic sparks circling it, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-awaken4.png`** 六派全覺醒 · 流派覺醒四階全部點亮
+
+```
+six interlocking rings of colored magic light, red gold violet blue green and silver, around a blazing golden sun, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-gradeS.png`** 漂亮的一層 · 一層的結算評價拿到 S 以上
+
+```
+a shining silver ribbon rosette medal with a sparkling star burst in the middle, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-gradeSSS.png`** 完美評價 · 一層的結算評價拿到 SSS
+
+```
+a golden crown with three brilliant stars floating above it and rainbow light rays behind, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-super30.png`** 金裂超擊破 · 盧恩符文:一層裡打出 30 次超擊破
+
+```
+a heavy stone armor plate shattering with glowing golden cross shaped cracks and flying stone shards, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-det30.png`** 煉成引爆 · 煉金術:一層裡引爆 30 次
+
+```
+a round alchemy flask exploding in a colorful burst of green poison, orange fire and icy blue bubbles, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-hex5.png`** 六爻成卦 · 易經卜卦:一層裡湊滿 5 次三陰三陽
+
+```
+six stacked glowing bars, three solid gold bars and three broken silver bars, floating above a yin yang disc, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-star50.png`** 星芒追擊 · 西洋占星:一層裡追加攻擊 50 次
+
+```
+a volley of small shooting stars streaking from a crescent moon across a violet night sky, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-fate40.png`** 命運連斬 · 大阿爾克納:一層裡爆擊 40 次
+
+```
+a blank tarot card flying through the air leaving several bright crescent slash trails in purple and gold, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-trial1.png`** 試煉之門 · 在時間內打倒試煉之門的全部精英
+
+```
+a golden hourglass standing in front of a glowing carved stone gate with two broken elite monster helmets on the ground, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-trade1.png`** 以物易物 · 在以物易物攤換一次遺物
+
+```
+two hands exchanging two glowing magic relics under a small striped market stall awning, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-cg10.png`** 收藏起步 · 卡牌收藏:收集 10 種不同的卡
+
+```
+a small fan of colorful collectible cards with glowing neon circuit board card backs, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-cg50.png`** 卡冊滿滿 · 卡牌收藏:收集 50 種不同的卡
+
+```
+a thick open card album overflowing with shining collectible cards and sparkles, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-cgSSR.png`** 傳說降臨 · 卡牌收藏:擁有一張傳說卡
+
+```
+a single collectible card rising out of a torn open foil pack on a beam of golden light, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-cgUR.png`** 神話之證 · 卡牌收藏:擁有一張神話卡
+
+```
+one mythic collectible card floating in rainbow holographic light with a radiant halo behind it, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-cgH.png`** 隱藏真身 · 卡牌收藏:擁有一張隱藏卡
+
+```
+a mysterious collectible card half covered by a dark shadow veil, revealing the glowing silhouette of a guardian beast, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-cgSet.png`** 整包集滿 · 卡牌收藏:一個卡包的 30 張編號卡全部收齊
+
+```
+a complete neat grid of shining collectible cards in a glass display case with a golden seal, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-pz1.png`** 第一道指令 · 拼圖指揮隊:第一次過關
+
+```
+a cute Taiwanese leopard cat cub pushing a wooden arrow puzzle block forward on a small grid board, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-pz50.png`** 小小指揮官 · 拼圖指揮隊:累計過 50 關
+
+```
+a cute leopard cat wearing a tiny captain hat, waving a baton over a row of colorful puzzle command blocks, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-pzStar.png`** 三星指揮 · 拼圖指揮隊:10 關拿滿三顆星
+
+```
+three golden stars rising above a finished puzzle board made of interlocking command blocks, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-pzRace.png`** 賽車冠軍 · 拼圖指揮隊:賽車棋贏過電腦一次
+
+```
+a tiny toy race car crossing a checkered finish line on a board game track, a small winner flag waving, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-pzAll.png`** 九款全制霸 · 拼圖指揮隊:九款遊戲各至少過一關
+
+```
+nine small jigsaw puzzle pieces with different icons, a box, a monster, a pencil, a flower tile, a music note, a key, a sprout, height bars and a race car, fitted together into one golden badge, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+
+---
 
 ## I. 怪物肖像(11 張,綠幕 1:1)
 

@@ -256,6 +256,7 @@ const CardGame = {
     this.err = null;
     this.loading = CardApi.state().then(st => {
       this.st = st;
+      ArcAchCards.check(st);
       const codes = (st.packs || []).map(p => p.code);
       if (!codes.includes(this.pack)) this.pack = codes[0] || null;
       if (!this.bookPack) this.bookPack = this.pack || this.ownedPacks()[0] || null;
@@ -367,7 +368,6 @@ const CardGame = {
     const b = document.getElementById('cgRailBtn');
     if (b) b.setAttribute('aria-expanded', this.railOpen);
   },
-  leave() { this.railOpen = false; StudentApp.arcadeGame = null; StudentApp.render(); },
 
   /* ----- 抽卡頁 ----- */
   daysLeft(t) { return Math.max(0, Math.ceil((t - Date.now()) / 86400000)); },
@@ -500,6 +500,7 @@ const CardGame = {
       const own = this.owned();
       res.cards.forEach(c => { own[c.code] = (own[c.code] || 0) + 1; });
       st.owned = Object.entries(own).map(([card, count]) => ({ card, count, locked: this.lockedOf(card) }));
+      ArcAchCards.check(st);
       if (res.cards.some(c => c.tier === 'H')) {
         CardApi.forget(pack, 'X');
         await this.loadInfo(pack, true);      // 隱藏卡的名字現在可以看了
@@ -1228,6 +1229,8 @@ const CardGame = {
     }
   },
   closeLayer(quiet) {
+    /* 3.42.0:確認視窗用點外面或 Esc 關掉 = 取消(以前等答案的那一步會一直等下去) */
+    if (this._confirm) { const c = this._confirm; this._confirm = null; setTimeout(() => c(false), 0); }
     this.stopShow();
     this.show = null;
     if (this.layer) { this.layer.remove(); this.layer = null; }
@@ -1303,3 +1306,33 @@ ARC_GAMES.push({
     return cur === 'star' ? v : v + CardGame.unsyncedSpend();
   };
 })();
+
+/* ════════ 成就(3.42.0)════════
+   卡牌收藏的 6 個成就(ARC_ACHIEVEMENTS 裡 game: 'cards' 的)跟遊戲大廳其他成就記在同一份存檔(ArcMeta.data.achievements)。
+   看的是「現在擁有」的卡(伺服器 /v1/state 的 owned,count > 0),拿到一次就永久記住,之後賣掉也不會消失。
+   示範模式、老師的學生模擬不算。只給徽章,不送星塵(dust: 0)。 */
+const ArcAchCards = {
+  ctx(st) {
+    const kinds = new Set(), tiers = {}, per = {};
+    ((st && st.owned) || []).forEach(o => {
+      if (!o || !(o.count > 0)) return;
+      const sp = CardCodes.split(o.card);
+      if (!sp) return;
+      kinds.add(o.card);
+      tiers[CardCodes.tierOf(sp.no)] = 1;
+      if (sp.no !== 'X') per[sp.pack] = (per[sp.pack] || 0) + 1;
+    });
+    return { kinds: kinds.size, tiers, bestSet: Object.values(per).reduce((a, n) => Math.max(a, n), 0) };
+  },
+  check(st) {
+    try {
+      if (!st || st.demo || (typeof StudentApp !== 'undefined' && StudentApp.preview)) return;
+      if (typeof ArcMeta === 'undefined' || typeof ArcLobby === 'undefined') return;
+      const run = () => {
+        const got = ArcMeta.checkAch('cards', this.ctx(st));
+        if (got.length && typeof toast === 'function') toast(`🏆 解鎖成就「${got.map(a => a.name).join('」「')}」`);
+      };
+      if (ArcLobby.ready()) run(); else ArcLobby.load().then(run).catch(() => {});
+    } catch (e) { /* 成就出錯不影響抽卡 */ }
+  }
+};

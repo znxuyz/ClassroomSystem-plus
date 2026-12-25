@@ -1,0 +1,42 @@
+# 完整測試(tests/run.sh 全部 + CSS 變數檢查)
+# ──────────────────────────────────────────────
+# 雲端的 Claude 常常沒有瀏覽器可以跑 playwright 的那幾十套,
+# 所以推到任何一個開發分支(main 以外)就在這裡整套跑一次,綠了再合併到 main。
+# 也可以在 Actions 頁手動按「Run workflow」。網站是從 main 發布的,這個檢查擋不住已經推上 main 的版本。
+
+name: 完整測試
+
+on:
+  push:
+    branches-ignore: [main, layout-shots]
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'logic/**'
+      - 'vendor/**'
+      - 'tests/**'
+      - '.github/workflows/full-tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: full-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝 playwright 與 chromium
+        run: |
+          npm i --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: CSS 變數
+        run: bash tools/check-css-vars.sh
+      - name: 全部測試
+        run: bash tests/run.sh

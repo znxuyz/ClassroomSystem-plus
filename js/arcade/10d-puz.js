@@ -97,10 +97,20 @@ const PuzGame = {
   draftKey() { const k = ArcLobby.key(); return 'puz-draft:' + (k.classId || '-') + ':' + k.uid; },
   drafts() { try { return JSON.parse(localStorage.getItem(this.draftKey())) || {}; } catch (e) { return {}; } },
   saveDraft() {
-    if (this.game === 'race' || this.lead != null) return;
+    /* 3.42.0:過關之後(關掉過關視窗再改)不再存草稿 —— 不然下次打開就是做好的程式,「第一次執行就成功」白送(0.7) */
+    if (this.game === 'race' || this.lead != null || this.won) return;
     const d = this.drafts();
-    if (this.prog.length) d[this.level.id] = this.prog; else delete d[this.level.id];
+    if (this.prog.length) d[this.level.id] = this.prog; else { delete d[this.level.id]; this.tried(this.level.id, false); }
     try { localStorage.setItem(this.draftKey(), JSON.stringify(d)); } catch (e) { /* 存不了就只留在畫面上 */ }
+  },
+  /* 3.42.0:哪幾關的草稿已經執行過(本機)。失敗後離開、再打開同一關,留著的草稿就不算「第一次執行」;清空或過關就拿掉 */
+  triedKey() { return this.draftKey().replace('puz-draft:', 'puz-tried:'); },
+  triedSet() { try { return new Set(JSON.parse(localStorage.getItem(this.triedKey())) || []); } catch (e) { return new Set(); } },
+  tried(id, on) {
+    const t = this.triedSet();
+    if (on ? t.has(id) : !t.has(id)) return;
+    if (on) t.add(id); else t.delete(id);
+    try { localStorage.setItem(this.triedKey(), JSON.stringify([...t])); } catch (e) { /* 存不了就算了 */ }
   },
 
   /* ════════ 進出、重畫 ════════ */
@@ -117,7 +127,8 @@ const PuzGame = {
     if (this.view !== 'home' && this.barred(this.game)) { toast(`「${this.INFO[this.game].name}」正在維護中`); this.go('home'); }
     this.chrome.innerHTML = app.sideRailHtml(app.student, pending) + app.topRightHtml();
     const host = document.getElementById('studentView');
-    if (this.root.parentNode !== host) { host.innerHTML = ''; host.appendChild(this.root); this.show(); }
+    /* 3.42.0:程式正在跑(或一步一步停在半路)時只把節點接回去、不重畫:重畫會把棋盤放回起點,跑到一半的程式卻接著走,畫面和結果會對不上 */
+    if (this.root.parentNode !== host) { host.innerHTML = ''; host.appendChild(this.root); if (!this.busy || !this.stage.firstChild) this.show(); }
     /* 停在主畫面時老師打開或關掉一款:卡片跟著換 */
     else if (this.view === 'home' && !this.modal && this._offs !== this.offs()) this.show();
   },
@@ -244,13 +255,15 @@ const PuzGame = {
     if (k < 0) { this.data().seen[tag] = 1; ArcMeta.saveLocal(); }
     this.lead = k < 0 ? 0 : null;
     this.level = k < 0 ? c.lead : c.levels[k]; this.k = k;
-    this.tries = 0; this.fails = 0; this.hintLv = 0; this.past = []; this.sel = null; this.modal = null; this.last = null; this._hint = null;
+    this.tries = 0; this.fails = 0; this.hintLv = 0; this.past = []; this.sel = null; this.modal = null; this.last = null; this._hint = null; this.won = false; this._helpThenMode = false;
     this.prog = this.lead == null ? this.clean(this.drafts()[this.level.id]) : [];
+    /* 3.42.0:留下來的草稿已經執行過(失敗後回去再打開),就不算「第一次執行」 */
+    if (this.prog.length && this.triedSet().has(this.level.id)) this.tries = 1;
     this.caret = { c: [], i: this.prog.length };
     this.view = 'play';
     const d = this.data();
-    if (!d.seen[this.game]) { d.seen[this.game] = 1; ArcMeta.saveLocal(); this.modal = 'help'; }
-    if (this.game === 'race') { this.prog = []; PuzRace.l = this.level; PuzRace.s = PuzRace.begin(this.level); PuzRace.mode = 'cpu'; PuzRace.turn = 0; this.modal = 'mode'; }
+    if (!d.seen[this.game]) { d.seen[this.game] = 1; ArcMeta.saveLocal(); this.modal = 'help'; this._helpThenMode = this.game === 'race'; }
+    if (this.game === 'race') { this.prog = []; PuzRace.l = this.level; PuzRace.s = PuzRace.begin(this.level); PuzRace.mode = 'cpu'; PuzRace.turn = 0; if (this.modal !== 'help') this.modal = 'mode'; }
     this.show();
   },
   /* 草稿是本機的字串:格式不對、超過上限就不要 */
@@ -479,7 +492,7 @@ const PuzGame = {
       soundOn: () => { PuzAudio.toggle(); this.showModal(); },
       next: () => { const n = this.nextLevel(); if (n) { this.ch = n.c; this.openLevel(n.k); } else this.go('levels'); },
 /* 清空從頭排:拼圖留著就再按執行的話,「第一次執行就成功」等於白送 */
-      again: () => { this.modal = null; this.tries = 0; this.prog = []; this.past = []; this.sel = null; this.caret = { c: [], i: 0 }; this.showModal(); this.reset(); this.paint(); this.say(this.tip()); },
+      again: () => { this.modal = null; this.tries = 0; this.won = false; this.prog = []; this.past = []; this.sel = null; this.caret = { c: [], i: 0 }; this._hint = null; this.showModal(); this.reset(); this.paint(); this.say(this.tip()); },
       undo: () => { this.prog = JSON.parse(this.past.pop()); this.sel = null; this.caret = { c: [], i: this.prog.length }; this.saveDraft(); this.reset(); this.paint(); },
       del: () => this.change(() => this.removeAt(this.sel)),
       clear: () => this.change(() => { this.prog = []; this.sel = null; this.caret = { c: [], i: 0 }; }),
@@ -493,7 +506,9 @@ const PuzGame = {
   /* 最後一個已經開、還沒全過的章節 */
   lastOpen() {
     const cs = this.chapters(this.game);
-    const k = cs.findIndex((c, i) => this.open_(this.game, i) && this.passed(this.game, i) < c.levels.length);
+    /* 3.42.0:以前 findIndex 拿到的是「第一個」,做到第 2 章的人每次都被帶回第 1 章 */
+    let k = -1;
+    cs.forEach((c, i) => { if (this.open_(this.game, i) && this.passed(this.game, i) < c.levels.length) k = i; });
     return k < 0 ? 0 : k;
   },
   lastUndone() { const k = this.chapters(this.game)[this.ch].levels.findIndex(l => !(this.bits(l.id) & 1)); return Math.max(0, k); },
@@ -591,6 +606,7 @@ const PuzGame = {
     /* 畫面不在了(切分頁、進測驗)就停,不要在背景繼續跑 */
     const gone = () => { if (me !== this.token) return true; if (!this.live()) { this.stop(); return true; } return false; };
     this.busy = true; this.stepping = step; this.tries++; this.sel = null; this._hint = null;
+    if (this.game !== 'race' && this.lead == null && !this.won) this.tried(this.level.id, true);
     const d = this.data(); d.runs++;
     this.reset(); this.paint();
     this.say(step ? '按「下一步」,看每一塊做了什麼。' : '照著程式跑。');
@@ -675,13 +691,24 @@ const PuzGame = {
     /* 有進步才寫雲端,重玩一樣的成績只存本機 */
     if (rec[0] !== old[0] || rec[1] !== old[1]) ArcMeta.save(); else ArcMeta.saveLocal();
     this.fails = 0;
+    this.won = true; this.tried(l.id, false);
     /* 過關的程式不留草稿:下次打開從空的開始,重新想一次 */
     const dr = this.drafts(); delete dr[l.id];
     try { localStorage.setItem(this.draftKey(), JSON.stringify(dr)); } catch (e) { /* 存不了就算了 */ }
     this.result = { bits, all: rec[0], n, opened: this.ch + 1 < this.chapters(this.game).length && !hadNext && this.open_(this.game, this.ch + 1) };
+    this.checkAch();
     this.say('過關了。', 'good');
     PuzAudio.sting(bits === 7 ? 'floorClear' : 'waveClear');
     this.openModal('win');
+  },
+
+  /* 成就(3.42.0):過關、賽車棋贏電腦之後看一次 ARC_ACHIEVEMENTS 裡 game: 'puzzle' 的;只給徽章,不送星塵。學生模擬不算 */
+  checkAch() {
+    try {
+      if (StudentApp.preview || typeof ArcMeta === 'undefined' || !ArcMeta.checkAch) return;
+      const got = ArcMeta.checkAch('puzzle', null);
+      if (got.length) toast(`🏆 解鎖成就「${got.map(a => a.name).join('」「')}」`);
+    } catch (e) { /* 成就出錯不影響遊戲 */ }
   },
 
   /* ════════ 視窗 ════════ */
@@ -691,6 +718,8 @@ const PuzGame = {
     const was = this.modal;
     this.modal = null; PuzAudio.sfx('uiClose'); this.showModal();
     if (was === 'mode' || was === 'raceEnd') return this.go('levels');
+    /* 3.42.0:第一次玩賽車棋先看玩法,關掉玩法才選對手(以前玩法視窗被選對手蓋掉,看不到) */
+    if (was === 'help' && this._helpThenMode) { this._helpThenMode = false; return this.openModal('mode'); }
     if (was === 'led') return this.go('levels');
     if (was === 'win') { this.reset(); this.paint(); this.say(this.tip()); }
     if (this._back && this._back.isConnected) this._back.focus({ preventScroll: true });

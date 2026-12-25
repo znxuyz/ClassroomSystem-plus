@@ -853,6 +853,7 @@ const ArcUI = {
     if (!o || this._traded) return;
     G.removeRelic(this._tradeFrom);
     G.addRelic(o.id);
+    if (G.run) G.run.trades = (G.run.trades || 0) + 1;   // 成就「以物易物」
     this._traded = true; this._tradeOffer = null;
     this._shopRender();
   },

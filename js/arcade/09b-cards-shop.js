@@ -665,7 +665,7 @@ Object.assign(CardGame, {
   },
   confirm(title, text, okLabel, code) {
     return new Promise(res => {
-      this._confirm = v => { this._confirm = null; this.closeLayer(true); res(v); };
+      this._confirm = v => { this._confirm = null; if (this.layer) this.closeLayer(true); res(v); };
       this.dialog(`
         ${code ? `<div class="cg-ask-card">${this.mini(code, { big: true })}</div>` : ''}
         <div class="cg-ask-body">

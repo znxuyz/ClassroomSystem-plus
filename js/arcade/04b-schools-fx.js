@@ -95,11 +95,6 @@ Object.assign(ArcFx, {
     ArcUI.toast('愚者:下一張全有或全無');
     G.puff(G.p.x, G.p.z, 0xfff0c0, 1.4);
   },
-  tMagician(G, c) {
-    const el = G.pick(ARC_TRI_ELEM);
-    G.shoot({ ang: c.aim, dmg: 20, elem: el, color: ARC_ELEM_COLOR[el], size: 1, glyph: 'I', card: 'magician',
-      onHit: e => { if (el === 'ice') G.status(e, 'slow', 1.5, 0.3); G.puff(e.x, e.z, ARC_ELEM_COLOR[el], 1.2); } });
-  },
   /* 女祭司(12/15):接下來 3 次出牌最低段數 +1 */
   tPriestess(G) {
     ArcCombat.tarotMinUp = 3;
@@ -114,35 +109,10 @@ Object.assign(ArcFx, {
     /* 3.35.5:地上開一朵特效庫為這招畫的向日葵(只改長相) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sunflower_bloom', pt.x, 0.08, pt.z, { size: 1.7, flat: true, life: 1 }); } catch (_) {}
   },
-  tEmperor(G, c) {
-    const pt = arcAhead(G, c.aim, 1.4);
-    G.aoe(pt.x, pt.z, 2.2, 22, { elem: 'phys', card: 'emperor', color: 0xf2c85a,
-      onHit: e => G.knock(e, Math.atan2(e.x - pt.x, e.z - pt.z), 2.5) });
-    G.shake = 0.2;
-  },
-  tHierophant(G, c) {
-    const t = G.inCone(c.aim, 10, 0.6) || G.nearest(G.p.x, G.p.z, 8);
-    if (!t) return;
-    G.bolt(G.p.x, G.p.z, t.x, t.z, 0xfff2a0);
-    G.status(t, 'stun', 1.5);
-    G.ringMark(t.x, t.z, t.r * 1.5, 0xfff2a0, 1.5);
-  },
-  tLovers(G, c) {
-    G.shoot({ ang: c.aim, dmg: 4, elem: 'holy', color: 0xff9ac8, size: 0.9, glyph: '♥', card: 'lovers', pierce: 1,
-      onHit: e => { G.status(e, 'turn', 3); G.puff(e.x, e.z, 0xff9ac8, 1); } });
-  },
   tChariot(G, c) {
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_smoke_puff', G.p.x, 0.6, G.p.z, { size: 3.4, life: 1.1, color: 0xffc8b8 }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.dash(c.aim, 5, 16, { dmg: 25, card: 'chariot', elem: 'phys', trail: (x, z) => G.puff(x, z, 0xff8a7a, 0.8) });
     G.shake = 0.12;
-  },
-  tJustice(G, c) {
-    const amt = Math.max(10, (G.p.lastHurt || 0) * 1.5);
-    const t = G.inCone(c.aim, 10, 0.7) || G.nearest(G.p.x, G.p.z, 9);
-    if (!t) { ArcUI.toast('正義:附近沒有可以反彈的對象'); return; }
-    G.bolt(G.p.x, G.p.z, t.x, t.z, 0xfff2a0);
-    G.damage(t, amt, { elem: 'holy', src: 'card', card: 'justice', noCrit: true });
-    G.shock(t.x, t.z, 1.4, 0xfff2a0);
   },
   tHermit(G) {
     G.p.stealth = 2;
@@ -185,15 +155,6 @@ Object.assign(ArcFx, {
     G.p.shield = 0;
     G.heal(s);
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_healing_field', G.p.x, 0.4, G.p.z, { size: 3.6, life: 1.4, color: 0x9ff0c0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
-  },
-  tDevil(G, c) {
-    const t = G.inCone(c.aim, 7, 0.7) || G.nearest(G.p.x, G.p.z, 6);
-    if (t) {
-      G.bolt(t.x, t.z, G.p.x, G.p.z, 0xc04060);
-      G.damage(t, 15, { elem: 'dark', src: 'card', card: 'devil' });
-      G.heal(15);
-    }
-    G.buff('devil', 3, { dr: -0.3, icon: 'XV' });
   },
   /* 3.27.0(使用者 12/23 施放方式規則):全場落雷改成每隻怪腳下先出雷圈,由近到遠一道一道劈(傷害不變) */
   tTower(G) {
@@ -265,15 +226,6 @@ Object.assign(ArcFx, {
     ArcUI.toast('世界:時間停止');
   },
 
-  /* 塔羅組合 */
-  tcScepter(G, c) {
-    const el = G.pick(ARC_TRI_ELEM);
-    const pt = arcAhead(G, c.aim, 1.4);
-    G.aoe(pt.x, pt.z, 3.4, 40, { elem: el, card: 'tScepter', color: ARC_ELEM_COLOR[el],
-      onHit: e => G.knock(e, Math.atan2(e.x - pt.x, e.z - pt.z), 3) });
-    G.later.push({ t: 0.12, fn: () => G.shock(pt.x, pt.z, 4.2, ARC_ELEM_COLOR[el]) });
-    G.shake = 0.25;
-  },
   tcGarden(G) {
     G.aoe(G.p.x, G.p.z, 3.6, 5, { elem: 'holy', card: 'tGarden', color: 0xb0f080, onHit: e => G.status(e, 'stun', 2) });
     /* 3.35.23:定身用 00GameDevs 的金鏈驟雨,鎖鏈落在你身邊(看板圖,只改長相) */
@@ -288,29 +240,10 @@ Object.assign(ArcFx, {
     G.buff('genesis', 6, { speed: 0.2, icon: '✶' });
     G.shock(G.p.x, G.p.z, 3, 0xf2c85a);
   },
-  tcIron(G, c) {
-    G.p.invuln = Math.max(G.p.invuln, 0.7);
-    G.dash(c.aim, 7, 28, { dmg: 60, card: 'tIron', elem: 'phys', trail: (x, z) => G.puff(x, z, 0xd0d0e0, 0.9) });
-    G.shake = 0.2;
-  },
   tcHidden(G) {
     G.p.stealth = 2;
     G.buff('hidden', 2, { icon: 'IX', end: () => { ArcCombat.tarotBreak = true; ArcUI.dmgNum(G.p.x, G.p.z, '下一招最多段', false, 'holy', 'info'); } });
     G.puff(G.p.x, G.p.z, 0x8070c0, 2);
-  },
-  tcKarma(G) {
-    G.aoe(G.p.x, G.p.z, 6, 120, { elem: 'holy', card: 'tKarma', color: 0xff8a7a });
-    G.enemies.forEach(e => { if (!e.boss && e.hp > 0) G.status(e, 'turn', 3); });
-    G.buff('karma', 5, { icon: '⚖' });
-    G.shake = 0.35;
-  },
-  tcReaper(G, c) {
-    G.arcFx(G.p.x, G.p.z, c.aim, 3.8, 0xc04080, 2.8);
-    arcInFan(G, G.p.x, G.p.z, c.aim, 3.8, 2.8).forEach(e => {
-      G.damage(e, 50, { elem: 'dark', src: 'card', card: 'tReaper' });
-      if (e.hp <= 0) G.heal(20);
-    });
-    G.shake = 0.2;
   },
   tcBalance(G) {
     G.addShield(10);
@@ -367,15 +300,6 @@ Object.assign(ArcFx, {
     G.p.pierceN = 3;
     G.buff('priestess', 20, { icon: 'II', end: () => { G.p.pierceN = 0; } });
   },
-  tcCrown(G) {
-    G.addShield(30);
-    G.aoe(G.p.x, G.p.z, 5, 90, { elem: 'holy', card: 'tCrown', color: 0xffe070, onHit: e => G.status(e, 'stun', 2) });
-    for (let i = 0; i < 2; i++) {
-      const a = i * Math.PI + G.rand();
-      G.later.push({ t: 0.3, fn: () => G.dropHeart(G.p.x + Math.sin(a) * 1.5, G.p.z + Math.cos(a) * 1.5) });
-    }
-    G.shake = 0.35;
-  },
   tcVow(G, c) {
     G.arcFx(G.p.x, G.p.z, c.aim, 4.2, 0xff9ac8, 2);
     arcInFan(G, G.p.x, G.p.z, c.aim, 4.2, 2).forEach(e => {
@@ -391,39 +315,8 @@ Object.assign(ArcFx, {
     G.buff('reverse', 6, { atk: 0.6, icon: 'X' });
     G.shake = 0.3;
   },
-  tcGallows(G) {
-    G.buff('hanged', 1, { dr: 0.8, root: true, icon: 'XII' });
-    G.later.push({ t: 1, fn: () => {
-      for (let k = 0; k < 4; k++) G.arcFx(G.p.x, G.p.z, k * Math.PI / 2, 3.5, 0xb0a0ff, 1.7);
-      G.aoe(G.p.x, G.p.z, 3.5, 55, { elem: 'dark', card: 'tGallows',
-        onHit: e => { if (!e.boss && e.hp < e.maxHp * 0.2) G.damage(e, e.hp + 99, { elem: 'true', src: 'card', card: 'tGallows', noCrit: true }); } });
-      G.shake = 0.2;
-    } });
-  },
-  tcDoom(G) {
-    G.bulletTime(1.5, 1);
-    G.shock(G.p.x, G.p.z, 9, 0x8090d0);
-    G.later.push({ t: 1.5, fn: () => {
-      G.enemies.slice().forEach(e => {
-        if (e.spawn > 0) return;
-        G.damage(e, Math.max(5, e.hp * (e.boss ? 0.15 : 0.3)), { elem: 'true', src: 'card', card: 'tDoom', noCrit: true });
-        if (e.hp > 0) G.damage(e, 60, { elem: 'dark', src: 'card', card: 'tDoom' });
-      });
-      G.shock(G.p.x, G.p.z, 12, 0xfff2a0);
-      G.shake = 0.45;
-    } });
-  },
 
   /* ═════════ 易經卜卦 ═════════ */
-  iQian(G, c) {
-    G.shoot({ ang: c.aim, dmg: 20, elem: 'phys', color: 0xf0d27a, speed: 15, life: 0.45, size: 1.3, r: 0.6, glyph: '☰', card: 'qian',
-      onHit: e => G.knock(e, c.aim, 1) });
-  },
-  iKun(G, c) {
-    const pt = arcAhead(G, c.aim, 1.6);
-    G.decoy(50, 4, pt);
-    G.spikeFx(pt.x, pt.z, 0xc8a050);
-  },
   iLi(G, c) {
     const pt = arcTargetPoint(G, c.aim, 3.5);
     const m = G.ringMark(pt.x, pt.z, 1.2, ARC_ELEM_COLOR.fire, 0.25);
@@ -449,9 +342,6 @@ Object.assign(ArcFx, {
         if (e.hp > 0) G.knock(e, c.aim, 3);
       } });
   },
-  iZhen(G, c) {
-    G.dash(c.aim, 3.5, 20, { dmg: 18, elem: 'thunder', card: 'zhen', trail: (x, z) => G.puff(x, z, ARC_ELEM_COLOR.thunder, 0.7) });
-  },
   /* 巽(12/15):旋風期間所有怪的卦象倒數停住;12/18:旋風碰到的怪記一陰 */
   iXun(G) {
     const cx = G._cx;
@@ -473,11 +363,6 @@ Object.assign(ArcFx, {
     /* 3.35.3:地上鋪一張特效庫為這招畫的重力井(循環,只改長相;低畫質不載) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gravity_well', pt.x, 0.08, pt.z, { size: 4.8, flat: true, add: true, loop: true, life: 2.5, alpha: 0.85 }); } catch (_) {}
   },
-  iDui(G, c) {
-    const pt = arcTargetPoint(G, c.aim, 3);
-    G.zone({ x: pt.x, z: pt.z, r: 1.9, life: 4, tick: 1, color: ARC_ELEM_COLOR.poison, field: true,
-      onEnemy: e => G.damage(e, 6, { elem: 'poison', src: 'card', card: 'dui' }) });
-  },
   /* 太極:回血加護盾;12/18:身邊 3 格內的怪各記一陰一陽 */
   iTaiji(G) {
     G.heal(6);
@@ -491,14 +376,6 @@ Object.assign(ArcFx, {
     });
   },
 
-  /* 易經組合 */
-  icSplit(G, c) {
-    for (let i = 0; i < 7; i++) {
-      const a = c.aim - 0.5 + i / 6;
-      G.shoot({ ang: a, dmg: 9, elem: 'phys', color: 0xd8b070, speed: 15, life: 0.5, size: 0.6, card: 'iSplit' });
-    }
-    G.shake = 0.15;
-  },
   icShift(G, c) {
     const pt = arcAhead(G, c.aim, 2.5);
     /* 3.35.25:太極吸怪時地上轉 00GameDevs 的符文法陣,1.2 秒收束砸下時冒震波(看板圖,只改長相) */
@@ -520,16 +397,6 @@ Object.assign(ArcFx, {
     G.zone({ x: pt.x, z: pt.z, r: 2.6, life: 3, tick: 1, color: 0xe0f0ff, field: true,
       onEnemy: e => G.damage(e, 5, { elem: 'water', src: 'card', card: 'iSteam' }),
       onTick: z => { for (let i = 0; i < 4; i++) G.puff(z.x + (G.rand() - 0.5) * 4, z.z + (G.rand() - 0.5) * 4, 0xffffff, 0.8); } });
-  },
-  icDual(G, c) {
-    const pt = arcTargetPoint(G, c.aim, 4);
-    G.zone({ x: pt.x, z: pt.z, r: 4.5, life: 4, tick: 0.5, color: 0xff9a7a, spin: 1.2, field: true,
-      onEnemy: (e, z) => G.damage(e, 16, { elem: (z.n = (z.n || 0) + 1) % 2 ? 'fire' : 'ice', src: 'card', card: 'iDual' }),
-      onTick: z => {
-        G.puff(z.x + (G.rand() - 0.5) * 7, z.z + (G.rand() - 0.5) * 7, ARC_ELEM_COLOR.ice, 0.8);
-        G.puff(z.x + (G.rand() - 0.5) * 7, z.z + (G.rand() - 0.5) * 7, ARC_ELEM_COLOR.fire, 0.8);
-      } });
-    G.shake = 0.25;
   },
   icRush(G, c) {
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dash_afterimage_trail', G.p.x, 0.8, G.p.z, { size: 4.2, life: 0.6, color: 0xb8f0ff, rot: Math.atan2(-Math.cos(c.aim) * 0.85, Math.sin(c.aim)) }); } catch (_) {}   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
@@ -592,13 +459,6 @@ Object.assign(ArcFx, {
       G.shake = 0.2;
     } });
   },
-  icShi(G, c) {
-    const pt = arcAhead(G, c.aim, 1.4);
-    G.decoy(60, 4, pt);
-    G.spikeFx(pt.x, pt.z, 0xc8a050);
-    [-0.3, 0, 0.3].forEach(d => G.shoot({ ang: c.aim + d, dmg: 14, elem: 'water', color: ARC_ELEM_COLOR.water, speed: 17,
-      life: 0.5, size: 0.9, pierce: 99, glyph: '☵', card: 'iShi', onHit: e => G.knock(e, c.aim + d, 2) }));
-  },
   icFeng(G, c) {
     const sx = G.p.x, sz = G.p.z, a = c.aim;
     G.dash(a, 4.5, 22, { dmg: 24, elem: 'thunder', card: 'iFeng', trail: (x, z) => G.puff(x, z, ARC_ELEM_COLOR.fire, 0.8) });
@@ -629,14 +489,6 @@ Object.assign(ArcFx, {
         G.damage(e, 6, { elem: 'water', src: 'card', card: 'iJing' });
         if (e.hp > 0 && G.enemies.includes(e)) G.knockStun(e, 1.2);
       }) });
-  },
-  icDaxu(G, c) {
-    const pt = arcTargetPoint(G, c.aim, 3.5);
-    G.aoe(pt.x, pt.z, 1.8, 30, { elem: 'phys', card: 'iDaxu', color: 0xf0d27a });
-    G.spikeFx(pt.x, pt.z, 0xb0a080);
-    G.zone({ x: pt.x, z: pt.z, r: 2.4, life: 3, tick: 0.25, color: 0xb0a080, spin: -1.2, field: true,
-      onEnemy: e => G.status(e, 'slow', 0.4, 0.8) });
-    G.shake = 0.15;
   },
   icDaguo(G, c) {
     const a = c.aim, start = arcAhead(G, a, 1.5);

@@ -14,8 +14,14 @@
    畫質:低畫質只加不花粒子的亮邊和外框;粒子數一律經過 V.N(依畫質檔打折)。
    每一個入口都包 try/catch:特效出錯也不會讓遊戲停下來。
 ============================================ */
-(function () {
-  if (typeof ArcVfx === 'undefined' || typeof ArcGame === 'undefined' || typeof THREE === 'undefined') return;
+/* 3.42.0:three.js 是進遊戲時才載的(PetRoom.loadThree),網頁剛載完時還沒有 THREE。
+   以前這一支在載入當下就判斷「沒有 THREE 就整支不裝」,所以正式網站上這一整層(特效庫序列圖、
+   敵人預告與子彈長相、記憶體上限)其實都沒裝上 —— 測試先載了 three.js 才沒抓到。
+   現在改成一個裝一次的函式:有 THREE 就馬上裝,沒有就等 ArcGame.buildScene 在 ArcVfx.init 之前叫它。 */
+function arcFoeVfxSetup() {
+  if (arcFoeVfxSetup.done) return true;
+  if (typeof ArcVfx === 'undefined' || typeof ArcGame === 'undefined' || typeof THREE === 'undefined') return false;
+  arcFoeVfxSetup.done = true;
   const V = ArcVfx, G = ArcGame, T = THREE;
   const low = () => V.tier === 'low' || (G && G.low);
   const safe = fn => function () { try { return fn.apply(this, arguments); } catch (e) { return undefined; } };
@@ -518,4 +524,6 @@
     } catch (e) { }
     return out;
   };
-})();
+  return true;
+}
+arcFoeVfxSetup();

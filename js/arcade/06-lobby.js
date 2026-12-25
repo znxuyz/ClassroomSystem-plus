@@ -120,8 +120,6 @@ Object.assign(StudentApp, {
     if (ArcadeShop.owns(this.student, gameId)) return true;
     return this.pendingBuys().some(p => ArcadeShop.gameOf(p.itemId) === gameId);
   },
-  /* 舊名字留著:秘儀地城(成就頁用) */
-  arcadeOwned() { return this.gameOwned('dungeon'); },
 
   renderArcadeTab() {
     const s = this.student;
@@ -998,7 +996,11 @@ const ArcLobby = {
   },
   buyAwaken() {
     const i = ArcMeta.awakenLv();
-    if (ArcMeta.buyAwaken()) { toast(`✦ ${ARC_AWAKEN_NAME[i]}!六個流派都變強了`); this.redraw(); }
+    if (ArcMeta.buyAwaken()) {
+      const got = ArcMeta._awakenGot || [];
+      toast(`✦ ${ARC_AWAKEN_NAME[i]}!六個流派都變強了` + (got.length ? ` · 🏆 解鎖成就「${got.map(a => a.name).join('」「')}」` : ''));
+      this.redraw();
+    }
   },
   awakenRefundOk() {
     ArcMeta.data.awakenRefund = 0;

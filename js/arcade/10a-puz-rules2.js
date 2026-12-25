@@ -215,7 +215,8 @@
     for (;;) {
       const slips = [], where = l.maps && l.maps.length > 1 ? `第 ${s.c + 1} 塊農場,` : l.rows && l.rows.length > 1 ? `第 ${s.c + 1} 隊,` : '';
       for (const e of P.unroll(prog, [], k => g.test(l, s, k))) {
-        if (++n > 600) return null;
+        /* 3.42.0:太長不是「走得通」(以前回 null,提示會說走得通,執行卻說太長) */
+        if (++n > 600) return { s, at: e.at, say: '這份程式太長了,走不完。重複的次數或層數少一點。', long: true };
         if (e.cond) continue;
         const r = g.step(l, s, e.op), cell = s.cat && { x: s.cat.x, y: s.cat.y };
         if (r.bump) return game === 'guard' ? { s: r.state, at: e.at, say: `${r.bump}。往前想:早一點走、晚一點走,還是換一條路?` }

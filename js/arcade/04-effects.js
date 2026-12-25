@@ -52,63 +52,12 @@ function arcSpikeLine(G, x, z, a, n, dmg, o) {
 
 const ArcFx = {
   /* ═══ 物質豐盛 ═══ */
-  goldBolt(G, c) {
-    G.shoot({ ang: c.aim, dmg: 12, elem: 'phys', color: ARC_ELEM_COLOR.gold, glyph: 'ᚠ', card: 'fehu', coin: true,
-      onHit: e => { if (G.rand() < 0.15) G.dropGold(e.x, e.z, 1); } });
-  },
-  thorns(G, c) {
-    const pt = arcTargetPoint(G, c.aim, 3.5);
-    G.zone({ x: pt.x, z: pt.z, r: 1.7, life: 3, tick: 1, color: 0x9be070,
-      onEnemy: e => G.damage(e, 5, { elem: 'phys', src: 'card', card: 'jera' }),
-      onTick: z => { for (let i = 0; i < 3; i++) G.spikeFx(z.x + (G.rand() - 0.5) * 2.2, z.z + (G.rand() - 0.5) * 2.2, 0x5a8a3a); } });
-  },
   ward(G) {
     G.zone({ x: G.p.x, z: G.p.z, r: 2.8, life: 5, tick: 9, ward: true, color: 0xffd060, spin: 0.6 });
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_magic_barrier', G.p.x, 0.6, G.p.z, { size: 6, add: true, life: 5, color: 0xffe8a0 }); } catch (_) {}   // 3.35.31:用 00GameDevs 錄成的看板圖(只改長相)
   },
 
   /* ═══ 環境挑戰 ═══ */
-  hail(G, c) {
-    const pts = [];
-    const near = G.enemies.filter(e => e.spawn <= 0 && Math.hypot(e.x - G.p.x, e.z - G.p.z) < 9);
-    for (let i = 0; i < 3; i++) {
-      const t = near.length ? near[Math.floor(G.rand() * near.length)] : null;
-      const base = t ? t : arcAhead(G, c.aim, 3.5);
-      pts.push({ x: base.x + (G.rand() - 0.5) * 1.2, z: base.z + (G.rand() - 0.5) * 1.2 });
-    }
-    pts.forEach((pt, i) => {
-      const m = G.ringMark(pt.x, pt.z, 0.9, ARC_ELEM_COLOR.ice, 0.35 + i * 0.1);
-      G.later.push({ t: 0.35 + i * 0.1, fn: () => {
-        G.removeMesh(m);
-        G.aoe(pt.x, pt.z, 0.9, 8, { elem: 'ice', card: 'hagalaz', color: ARC_ELEM_COLOR.ice });
-        G.puff(pt.x, pt.z, ARC_ELEM_COLOR.ice, 1.4);
-        if (G.ownedRelic('hailCore')) {
-          for (let k = 0; k < 3; k++) {
-            G.shoot({ x: pt.x, z: pt.z, ang: k / 3 * Math.PI * 2 + G.rand(), speed: 8, life: 0.4, dmg: 5,
-                      elem: 'ice', color: ARC_ELEM_COLOR.ice, size: 0.45, src: 'relic' });
-          }
-        }
-      } });
-    });
-  },
-  iceRay(G, c) {
-    const notch = G.ownedRelic('isaNotch');
-    G.shoot({ ang: c.aim, dmg: 10, elem: 'ice', color: ARC_ELEM_COLOR.ice, speed: 24, pierce: 99, life: 0.6,
-      size: 0.7, glyph: 'ᛁ', card: 'isa',
-      onHit: e => {
-        const wasSlow = e.st.slow && e.st.slow.t > 0;
-        G.status(e, 'slow', 2, 0.3);
-        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.4); }
-      } });
-  },
-  curse(G, c) {
-    const t = G.inCone(c.aim, 10, 0.6);
-    if (!t) { G.puff(G.p.x, G.p.z, ARC_ELEM_COLOR.dark, 1.4); return; }
-    G.bolt(G.p.x, G.p.z, t.x, t.z, ARC_ELEM_COLOR.dark);
-    G.status(t, 'weaken', 5, 0.5);
-    G.damage(t, 6, { elem: 'dark', src: 'card', card: 'nauthiz' });
-    t._cursed = true;
-  },
   spikes(G, c) {
     /* 3.34.1(施放方式規則,地刺擊飛):被刺到的怪暈 0.6 秒(照控制抗性;Boss 改成緩速) */
     arcSpikeLine(G, G.p.x, G.p.z, c.aim, 7, 15, { color: 0xc8b090, card: 'thurisaz', onHit: e => G.status(e, 'stun', 0.6),
@@ -126,30 +75,6 @@ const ArcFx = {
   },
 
   /* ═══ 行動力量 ═══ */
-  charge(G, c) {
-    const horn = G.ownedRelic('uruzHorn');
-    const shards = [];
-    G.dash(c.aim, 5, 16, { dmg: 20, card: 'uruz', elem: 'phys',
-      onHit: e => { if (horn) shards.push({ x: e.x, z: e.z }); },
-      trail: (x, z) => G.puff(x, z, 0xc8a070, 0.8),
-      end: () => shards.forEach(s => {
-        for (let k = 0; k < 3; k++) G.shoot({ x: s.x, z: s.z, ang: G.rand() * Math.PI * 2, speed: 9, life: 0.35,
-          dmg: 8, color: 0xc8a070, size: 0.45, src: 'relic' });
-      }) });
-    G.shake = 0.12;
-  },
-  fireball(G, c) {
-    const wick = G.ownedRelic('kenazWick');
-    G.shoot({ ang: c.aim, dmg: 18, elem: 'fire', color: ARC_ELEM_COLOR.fire, size: 1.05, glyph: 'ᚲ', card: 'kenaz',
-      onHit: e => { G.puff(e.x, e.z, ARC_ELEM_COLOR.fire, 1.6); if (wick) e._wick = G.time; } });
-  },
-  aegis(G) {
-    G.p.blockers = (G.p.blockers || 0) + 1;
-    const s = G.orbitAdd({ rad: 0, speed: 0, life: 4, color: 0xffe080, size: 2.2, group: 'aegis' });
-    s.mesh.material.opacity = 0.35;
-    G.buff('algiz', 4, { icon: 'ᛉ', end: () => { G.p.blockers = 0; s.dead = true; },
-      tick: () => { if (!G.p.blockers) { s.dead = true; } } });
-  },
   slash(G, c) {
     const R = 2.8, W = 1.7;
     G.arcFx(G.p.x, G.p.z, c.aim, R, 0xffc060, W);
@@ -165,16 +90,8 @@ const ArcFx = {
     });
     G.shake = 0.15;
   },
-  sunAura(G) {
-    G.zone({ follow: true, x: G.p.x, z: G.p.z, r: 2.3, life: 3, tick: 0.5, color: ARC_ELEM_COLOR.fire, spin: 2,
-      onEnemy: e => G.damage(e, 6, { elem: 'fire', src: 'card', card: 'sowilo' }) });
-  },
 
   /* ═══ 人際溝通 ═══ */
-  gust(G, c) {
-    G.shoot({ ang: c.aim, dmg: 8, elem: 'wind', color: ARC_ELEM_COLOR.wind, speed: 14, life: 0.55, r: 1.0, size: 1.8,
-      pierce: 99, card: 'ansuz', glyph: 'ᚨ', onHit: e => G.knock(e, c.aim, 2) });
-  },
   haste(G) { G.buff('raidho', 3, { speed: 0.3, icon: 'ᚱ' }); try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_wind_vortex', G.p.x, 0.6, G.p.z, { size: 2.8, life: 1.1, color: 0xd8fff0, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {} },   // 3.35.31:用 00GameDevs 錄成的看板圖(只改長相)
   hook(G, c) {
     const t = G.inCone(c.aim, 9, 0.6);
@@ -285,13 +202,6 @@ const ArcFx = {
       onTick: z => { for (let i = 0; i < 8; i++) G.puff(z.x + (G.rand() - 0.5) * 8, z.z + (G.rand() - 0.5) * 8, 0xe0f4ff, 0.6); } });
     G.shake = 0.2;
   },
-  fateSpikes(G) {
-    for (let i = 0; i < 8; i++) {
-      arcSpikeLine(G, G.p.x, G.p.z, i / 8 * Math.PI * 2, 7, 30, { color: 0xc0a0ff, card: 'fateSpikes',
-        onHit: e => { G.status(e, 'stun', 0.6); } });
-    }
-    G.shake = 0.3;
-  },
   fireChariot(G, c) {
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('dash_afterimage_trail', G.p.x, 0.8, G.p.z, { size: 4, life: 0.6, color: 0xffa060, rot: Math.atan2(-Math.cos(c.aim) * 0.85, Math.sin(c.aim)) }); } catch (_) {}   // 3.36.12:盧恩組合技用特效庫看板圖(只改長相)
     G.later.push({ t: 0.38, fn: () => { try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_fire_explosion', G.p.x, 0.9, G.p.z, { size: 3.6, life: 0.8 }); } catch (_) {} } });
@@ -306,19 +216,6 @@ const ArcFx = {
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('sun_runes_orbit', G.p.x, 0.6, G.p.z, { size: 3.6, loop: true, life: 6, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}
     G.enemies.forEach(e => { if (Math.hypot(e.x - G.p.x, e.z - G.p.z) < 4.8) G.status(e, 'blind', 2); });
     G.shock(G.p.x, G.p.z, 4.8, ARC_ELEM_COLOR.holy);
-  },
-  ragnarok(G, c) {
-    const R = 5.5, W = 2.3;
-    G.arcFx(G.p.x, G.p.z, c.aim, R, 0xff9a3a, W);
-    G.later.push({ t: 0.08, fn: () => G.arcFx(G.p.x, G.p.z, c.aim, R * 0.8, 0xfff0a0, W) });
-    G.enemies.slice().forEach(e => {
-      if (e.spawn > 0) return;
-      const dx = e.x - G.p.x, dz = e.z - G.p.z;
-      let da = Math.atan2(dx, dz) - c.aim;
-      da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
-      if (Math.hypot(dx, dz) < R + e.r && da < W / 2 + 0.2) G.damage(e, 220, { elem: 'fire', src: 'card', card: 'ragnarok', crit: true });
-    });
-    G.shake = 0.45;
   },
   berserk(G) {
     G.buff('berserk', 6, { atk: 0.7, speed: 0.3, icon: '⚔' });
@@ -338,47 +235,11 @@ const ArcFx = {
       });
     } });
   },
-  stormSym(G) {
-    for (let k = 0; k < 3; k++) {
-      G.later.push({ t: k * 0.18, fn: () => {
-        let from = { x: G.p.x, z: G.p.z };
-        const seen = new Set();
-        for (let j = 0; j <= 6; j++) {
-          const t = G.nearest(from.x, from.z, j === 0 ? 12 : 6, e => !seen.has(e));
-          if (!t) break;
-          seen.add(t);
-          G.bolt(from.x, from.z, t.x, t.z, ARC_ELEM_COLOR.thunder);
-          G.damage(t, 45, { elem: 'thunder', src: 'card', card: 'stormSym' });
-          from = { x: t.x, z: t.z };
-        }
-      } });
-    }
-    G.shake = 0.25;
-  },
-  whiteHorse(G, c) {
-    ArcFx.blink(G, c);
-    G.heal(15);
-    G.aoe(G.p.x, G.p.z, 2.3, 10, { elem: 'holy', card: 'whiteHorse', color: 0xffffff, onHit: e => G.status(e, 'stun', 1) });
-  },
   /* v2.9.6 補的三個組合技 */
   giantChain(G, c) {
     arcSpikeLine(G, G.p.x, G.p.z, c.aim, 8, 18, { color: 0xb8a070, elem: 'phys', card: 'giantChain', sheet: 'pillar_crater', sheetSize: 2.4, sheetColor: 0xffe0b0,
       onHit: e => G.status(e, 'weaken', 4, 0.5) });
     G.shake = 0.15;
-  },
-  joyGift(G, c) {
-    const front = arcAhead(G, c.aim, 1.3);
-    const foes = arcInFan(G, G.p.x, G.p.z, c.aim, 7, 1.8);
-    foes.forEach((e, i) => {
-      G.bolt(G.p.x, G.p.z, e.x, e.z, ARC_ELEM_COLOR.wind);
-      if (!e.boss) {
-        const ox = front.x + (i % 3 - 1) * 0.5, oz = front.z + (Math.floor(i / 3) % 3 - 1) * 0.5;
-        G.moveCircle(e, ox - e.x, oz - e.z);
-      }
-      G.damage(e, 10, { elem: 'phys', src: 'card', card: 'joyGift' });
-      if (e.hp > 0) G.status(e, 'charm', 2);
-    });
-    G.puff(front.x, front.z, 0xffd0e8, 1.6);
   },
   dawnCycle(G) {
     G.p.hp = Math.max(1, G.p.hp - Math.ceil(G.p.hp * 0.05));

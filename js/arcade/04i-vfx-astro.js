@@ -174,7 +174,6 @@
   /* 星軌:地上一圈細細的軌道 */
   const orbitLine = (x, z, r, o) => V.decal(x, z, Object.assign({ tex: 'ring', r, r0: r * 0.92, color: SILVER, life: 1, alpha: 0.5, hold: true }, o || {}));
 
-  const signOf = (G, ctx) => (ctx.def && ctx.def.sign) || null;
 
   /* ═════════ 流派風格 ═════════ */
   V.THEMES.astro = {
@@ -596,7 +595,6 @@
   const jet = (x, z, h, color) => V.wall(x, z, { r0: 0.2, r1: 0.4, h, color: color || FIRE, hot: 0xffe0a0, life: 0.4, rise: 0.08, twist: 2, scroll: 4, op: 0.55, hShrink: true });
   const fireZone2 = { circle: false, init: (z) => V.mark(z.x, z.z, { map: 'scorch', r: z.r, color: 0x1a0804, alpha: 0.5, normal: true, life: z.life, grow: 0.3 }) };
   const firePuff = (x, z) => { jet(x, z, 1.4); V.burst(x, 0.2, z, { n: 3, cell: 'twinkle', color: 0xffffff, color1: FIRE, speed: 1.5, up: 2, size: 0.3, life: 0.5 }); };
-  const ownEnemies = (r, x, z) => V.G.enemies.filter(e => e.spawn <= 0 && Math.hypot(e.x - x, e.z - z) <= r);
   const tide = (x, z, r, col, o) => {
     o = o || {};
     V.wall(x, z, { r0: 0.6, r1: r, h: o.h || 1.4, top: 0.5, color: col, hot: 0xe8f6ff, life: o.life || 0.6, op: 0.45, scroll: -3, pow: 2 });

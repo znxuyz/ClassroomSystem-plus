@@ -260,8 +260,32 @@ const ArcMeta = {
     const i = this.awakenLv();
     this.data.dust -= ARC_AWAKEN_COST[i];
     this.data.awaken = i + 1;
+    this._awakenGot = this.checkAch('dungeon', {}, true, ['awaken1', 'awaken4']);   // 成就「覺醒之始」「六派全覺醒」(其他的照舊在每層結束時看)
     this.save();
     return true;
+  },
+
+  /* ---------- 成就(3.42.0 抽出來,三款遊戲共用) ----------
+     kind:'dungeon' / 'cards' / 'puzzle'(ARC_ACHIEVEMENTS 的 game,沒寫是 dungeon);ctx 給 check 的第一個參數。
+     拿到的記進 achievements、送星塵(卡牌收藏與拼圖指揮隊的 dust 是 0);回傳這次拿到的。
+     noSave:呼叫的人自己會存(結算、買覺醒);only:只看這幾個 id。 */
+  checkAch(kind, ctx, noSave, only) {
+    const d = this.data;
+    if (!d) return [];
+    d.achievements = d.achievements || [];
+    const got = [];
+    ARC_ACHIEVEMENTS.forEach(a => {
+      if ((a.game || 'dungeon') !== kind || d.achievements.includes(a.id) || (only && !only.includes(a.id))) return;
+      let ok = false;
+      try { ok = !!a.check(ctx || {}, d); } catch (e) { ok = false; }
+      if (!ok) return;
+      d.achievements.push(a.id);
+      d.dust = (d.dust || 0) + (a.dust || 0);
+      d.dustTotal = (d.dustTotal || 0) + (a.dust || 0);
+      got.push(a);
+    });
+    if (got.length && !noSave) this.save();
+    return got;
   },
 
   /* 花在天賦樹上的星塵 */
@@ -361,11 +385,13 @@ const ArcMeta = {
     d.counts.gate10 = (d.counts.gate10 || 0) + (run.gate10 || 0);
     d.dust += dust;
     d.dustTotal = (d.dustTotal || 0) + dust;
-    const got = [];
-    ARC_ACHIEVEMENTS.forEach(a => {
-      if (d.achievements.includes(a.id)) return;
-      if (a.check(run, d)) { d.achievements.push(a.id); d.dust += a.dust; d.dustTotal += a.dust; got.push(a); }
-    });
+    /* 3.42.0:41~100 層的新頭目打倒過哪幾位(成就「深淵獵首」);結算評價(成就「漂亮的一層」「完美評價」) */
+    if (run.cleared) {
+      const bt = ArcGame.bossType ? ArcGame.bossType(run.floor) : null;
+      if (bt && typeof ARC_DEEP_BOSSES !== 'undefined' && ARC_DEEP_BOSSES.includes(bt)) (d.deepBoss = d.deepBoss || {})[bt] = 1;
+    }
+    if (run.grade == null) try { run.grade = typeof ArcSettle !== 'undefined' && ArcSettle.model ? ArcSettle.model(run).grade.g : null; } catch (e) { run.grade = null; }
+    const got = this.checkAch('dungeon', run, true);
     this.save();
     return { dust, relicDust: Math.round(relicDust * (guardian ? ARC_GUARDIAN_BONUS : 1)), got, ticket };
   }

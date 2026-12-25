@@ -57,7 +57,7 @@ export async function firestoreSide(user, me) {
   ]);
   if (!roster || !mine) throw new HttpError(409, 'not_ready', '班級資料還沒準備好，請老師先打開一次系統');
   const pendPoints = pend.filter(p => p.currency !== 'star')
-    .reduce((a, p) => a + (Number(p.requestedPrice) || 0), 0);
+    .reduce((a, p) => a + Math.max(0, Number(p.requestedPrice) || 0), 0);   // 3.42.0:負的價錢不能拿來加錢
   return { roster, mine, pend, pendPoints };
 }
 

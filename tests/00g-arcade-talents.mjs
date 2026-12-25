@@ -60,7 +60,7 @@ const g = run(`(() => {
   /* 流派覺醒 */
   d.cleared = 9; out.aw0 = ArcMeta.canAwaken();
   d.cleared = 10; out.aw1 = ArcMeta.canAwaken();
-  const b0 = d.dust; ArcMeta.buyAwaken(); out.awCost = b0 - d.dust;
+  const b0 = d.dust; ArcMeta.buyAwaken(); out.awCost = b0 - d.dust + (ArcMeta._awakenGot || []).reduce((t, a) => t + a.dust, 0);   // 3.42.0:第一階會解鎖成就「覺醒之始」(+50 星塵)
   out.aw2Gate = ArcMeta.canAwaken();
   d.cleared = 30; out.aw2 = ArcMeta.buyAwaken();
   const st = ArcMeta.startStats();

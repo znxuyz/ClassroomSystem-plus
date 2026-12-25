@@ -285,6 +285,7 @@ Object.assign(ArcGame, {
     if (!left.length) {
       this.trial = null;
       this.phase = 'reward';
+      if (this.run) this.run.trials = (this.run.trials || 0) + 1;   // 成就「試煉之門」
       ArcUI.banner('試煉成功', '選一件金色以上的遺物');
       let offer = this.relicOffer(3, null, { minTier: 3 });
       if (!offer.length) offer = this.relicOffer(3);
@@ -292,7 +293,7 @@ Object.assign(ArcGame, {
       return;
     }
     if (T.t <= 0) {
-      left.forEach(e => { e.hp = 0; this.kill(e, true); });
+      left.forEach(e => { e.hp = 0; e.noLoot = true; this.kill(e, true); });   // 3.42.0:時間到消失的不給錢、能量、遺物觸發,也不算擊敗
       this.trial = null;
       this.phase = 'explore';
       ArcUI.banner('時間到', '這次沒拿到獎勵,沒有懲罰');

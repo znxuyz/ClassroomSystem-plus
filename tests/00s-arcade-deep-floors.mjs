@@ -320,8 +320,10 @@ const res = await run(`(async () => {
     out.trialWin = { offered: offered ? offered.map(o => arcRelicTier(ARC_RELICS.find(d => d.id === o.id), o.lv)).join(',') : null, phase: G.phase, trial: !!G.trial };
     G.startTrial(); offered = null;
     const tf2 = G.trial.foes.slice();
+    const k0 = G.run.kills, pk0 = (G.pickups || []).length;
     step(31, '試煉時間到');
-    out.trialLose = { offered, phase: G.phase, foes: tf2.filter(e => G.enemies.includes(e)).length, trial: !!G.trial };
+    out.trialLose = { offered, phase: G.phase, foes: tf2.filter(e => G.enemies.includes(e)).length, trial: !!G.trial,
+      kills: G.run.kills - k0, drops: (G.pickups || []).length - pk0, trials: G.run.trials };
     ArcUI.relicChoice = rc0;
 
     /* 會說話的書、許願水晶 */
@@ -432,6 +434,7 @@ const tw2 = r.trialWin || {};
 ok('試煉之門:兩隻精英都倒 → 選金色以上的遺物,回到探索', tw2.offered && tw2.offered.split(',').every(t => +t >= 3) && tw2.phase === 'explore' && !tw2.trial, JSON.stringify(tw2));
 const tl = r.trialLose || {};
 ok('試煉之門:30 秒到了精英消失、沒有獎勵,回到探索', !tl.offered && tl.phase === 'explore' && tl.foes === 0 && !tl.trial, JSON.stringify(tl));
+ok('試煉之門:時間到消失的精英不算擊敗、不掉金幣與愛心;成功一次記在 run.trials(3.42.0)', tl.kills === 0 && tl.drops <= 0 && tl.trials === 1, JSON.stringify(tl));
 const bk = r.book || {};
 ok('會說話的書:三個答案,只有一個對,答對 +60 金幣', bk.n === 3 && bk.right === 1, JSON.stringify(bk));
 const ws = r.wish || {};

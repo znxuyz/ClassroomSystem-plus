@@ -75,11 +75,17 @@ const PetRoom = {
 
   available() { return !!this.meta; },
 
+  /* 3.42.0:結果記住、測試用的 context 立刻還回去。以前每次進大廳、按出發都開一個新的不還,
+     iPad 同時開的 context 有上限,超過時系統會把最舊的(常常是房間或地城正在用的)收掉 */
   webgl() {
+    if (this._gl != null) return this._gl;
     try {
       const c = document.createElement('canvas');
-      return !!(c.getContext('webgl2') || c.getContext('webgl'));
-    } catch (e) { return false; }
+      const gl = c.getContext('webgl2') || c.getContext('webgl');
+      this._gl = !!gl;
+      try { const x = gl && typeof gl.getExtension === 'function' ? gl.getExtension('WEBGL_lose_context') : null; if (x && x.loseContext) x.loseContext(); } catch (e) { }
+    } catch (e) { this._gl = false; }
+    return this._gl;
   },
 
   loadThree() {
@@ -482,6 +488,9 @@ const PetRoom = {
     if (location.protocol === 'file:') { fallback(); return; }
     new THREE.TextureLoader().load(src, t => {
       t.encoding = THREE.sRGBEncoding;
+      /* 3.42.0:換圖(守護獸進化、換一位學生)時把舊的貼圖放掉 */
+      const old = this.pet.material.map;
+      if (old && old !== t) old.dispose();
       this.pet.material.map = t;
       this.pet.material.needsUpdate = true;
       this._petAspect = (t.image && t.image.width / t.image.height) || 1;

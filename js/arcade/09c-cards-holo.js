@@ -248,7 +248,8 @@ void main(){
     ok() {
       if (this.disabled) return false;
       if (support === null) {
-        try { const c = document.createElement('canvas'); support = !!c.getContext('webgl2'); } catch (e) { support = false; }
+        /* 3.42.0:試完就把這個測試用的 context 還回去(iPad 同時開的 context 有上限,舊的會被系統收掉) */
+        try { const c = document.createElement('canvas'), gl = c.getContext('webgl2'); support = !!gl; try { const x = gl && typeof gl.getExtension === 'function' ? gl.getExtension('WEBGL_lose_context') : null; if (x && x.loseContext) x.loseContext(); } catch (_) { } } catch (e) { support = false; }
       }
       return support;
     },

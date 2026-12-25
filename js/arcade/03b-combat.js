@@ -362,6 +362,7 @@ const ArcCombat = {
     const n = (cx.segBy && cx.segBy[o.elem]) || cx.seg.n, total = n + extra;
     /* 3.36.27:爆擊多出段數時,怪身上閃一張特效庫新畫的命運連斬(同一瞬間最多 6 隻,只改長相) */
     if (crit) {
+      if (G.run) G.run.fates = (G.run.fates || 0) + 1;   // 成就「命運連斬」
       if (G._fsT !== G.time) { G._fsT = G.time; G._fsN = 0; }
       if (G._fsN++ < 6) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('fate_slash', e.x, 1, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.8, add: true, color: 0xf2dcff }); } catch (_) {}
     }
@@ -492,6 +493,7 @@ const ArcCombat = {
             G.damage(e, x, { elem: 'true', src: 'super', noCrit: true, _super: true });
           } });
           G.emit('onSuper', e);
+          if (G.run) G.run.supers = (G.run.supers || 0) + 1;   // 成就「超擊破」
         }
       } else {
         e.tough.v -= amt;
@@ -675,6 +677,7 @@ const ArcCombat = {
     if (G.ownedRelic('arCrucible')) { total *= 1.2; G.relicFired('arCrucible'); }
     /* 天賦「催化」:引爆 +20% */
     total *= 1 + G.stat('T_alch_Det');
+    if (G.run) G.run.dets = (G.run.dets || 0) + 1;   // 成就「煉成引爆」
     G.shock(e.x, e.z, e.r * 2.4, ARC_DOT[main].color);
     /* 3.36.24:特效庫新畫的煉成引爆,染上這種持續傷害的顏色(同一瞬間最多 6 隻,只改長相) */
     if (G._detT !== G.time) { G._detT = G.time; G._detN = 0; }
@@ -1024,6 +1027,7 @@ const ArcCombat = {
         const alive = targets.filter(e => e.hp > 0 && G.enemies.indexOf(e) >= 0);
         const t = alive.length ? alive[i % alive.length] : G.nearest(G.p.x, G.p.z, 10);
         if (!t) return;
+        if (G.run) G.run.stars = (G.run.stars || 0) + 1;   // 成就「星芒追擊」
         /* 太陽:追加攻擊變成會炸開的火球 */
         if (G.time < this.sunFire) {
           G.bolt(G.p.x, G.p.z, t.x, t.z, ARC_HIT_COLOR.fire);
