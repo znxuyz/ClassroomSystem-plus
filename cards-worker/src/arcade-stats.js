@@ -23,6 +23,7 @@ const ID_RE = /^[A-Za-z0-9_.-]{1,64}$/;
 const MAX_BODY = 64 * 1024;
 const LIM = { floor: 1000, perFloor: 5000, wv: 200000, secs: 600, hit: 1e9, dmg: 1e13, dmgKeys: 400, pick: 20000, pickKeys: 300 };
 const KEEP_DAYS = 180;
+const MAX_EPS = 12;
 
 const bad = what => new HttpError(400, 'bad_stats', '流派數據不合理:' + what);
 const count = (v, max, what) => {
@@ -87,6 +88,14 @@ function median(arr) {
   return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 }
 
+/* 3.42.3:一位學生最多能把合計推多少(數字是學生的遊戲自己記的,上面只擋得了明顯不合理的):
+   每一層的陣亡/通過、每一件遺物的次數,每人最多算 CAP_FLOOR / CAP_PICK;無傷波數不超過波數;
+   單次最高取「第一名」和「第二名的 3 倍」比較小的那個(一個人亂填的大數字不會變成大家看到的最高)。
+   改這裡要連 js/arcade/08c-stats.js 的 aggregate 一起改(unit.test.mjs 會比對兩邊)。 */
+const CAP_FLOOR = 30, CAP_PICK = 30;
+const capMap = (o, cap) => { const r = {}; for (const k in (o || {})) { const n = Math.min(cap, +o[k] || 0); if (n > 0) r[k] = n; } return r; };
+const robustMax = hits => { const h = hits.slice().sort((a, b) => b - a); return h.length >= 2 ? Math.min(h[0], h[1] * 3) : (h[0] || 0); };
+
 /* list = [ { 流派: 一包數字 }, … ](每位學生這一期的 s) */
 export function aggregate(list, ep, minN, schools) {
   minN = minN == null ? MIN_N : minN;
@@ -94,26 +103,28 @@ export function aggregate(list, ep, minN, schools) {
   const out = {};
   let total = 0;
   schools.forEach(id => {
-    out[id] = { id, students: 0, outcomes: 0, die: {}, clr: {}, wv: 0, wt: 0, clean: 0, dmg: {}, rpick: {}, reach: [], hit: 0 };
+    out[id] = { id, students: 0, outcomes: 0, die: {}, clr: {}, wv: 0, wt: 0, clean: 0, dmg: {}, rpick: {}, reach: [], hit: 0, hits: [] };
   });
   (list || []).forEach(E => {
     if (!E) return;
     Object.keys(E).forEach(sid => {
       const A = out[sid], S = E[sid];
       if (!A || !S) return;
-      const outs = sum(S.die) + sum(S.clr);
+      const die = capMap(S.die, CAP_FLOOR), clr = capMap(S.clr, CAP_FLOOR);
+      const outs = sum(die) + sum(clr);
       if (!outs && !S.wv) return;
       A.students++;
       A.outcomes += outs;
       total += outs;
-      merge(A.die, S.die); merge(A.clr, S.clr); merge(A.dmg, S.dmg); merge(A.rpick, S.rpick);
-      A.wv += S.wv || 0; A.wt += S.wt || 0; A.clean += S.clean || 0;
-      if ((S.hit || 0) > A.hit) A.hit = S.hit;
+      merge(A.die, die); merge(A.clr, clr); merge(A.dmg, S.dmg); merge(A.rpick, capMap(S.rpick, CAP_PICK));
+      A.wv += S.wv || 0; A.wt += S.wt || 0; A.clean += Math.min(+S.clean || 0, +S.wv || 0);
+      if ((S.hit || 0) > 0) A.hits.push(+S.hit);
       const fl = Object.keys(S.die || {}).concat(Object.keys(S.clr || {})).map(Number).filter(isFinite);
       if (fl.length) A.reach.push(Math.max.apply(null, fl));
     });
   });
   Object.values(out).forEach(A => {
+    A.hit = robustMax(A.hits); delete A.hits;
     A.enough = A.students >= minN;
     A.pick = total ? A.outcomes / total : 0;
     A.medianFloor = median(A.reach);
@@ -158,6 +169,10 @@ export async function postStats(req, env) {
   const user = await login(req, env);
   const me = await whoInClass(env, user, checkClassId(body && body.classId));
   const { ep, s } = cleanStats(body);
+  /* 3.42.3:一位學生最多留 MAX_EPS 期(期別是學生送的字串,不擋的話可以一直開新的列) */
+  const have = await env.DB.prepare('SELECT COUNT(*) AS n FROM arcade_stats WHERE ckey=? AND sid=? AND ep<>?')
+    .bind(me.ckey, me.sid, ep).first();
+  if (have && have.n >= MAX_EPS) throw new HttpError(429, 'too_many_eps', '流派數據的期別太多');
   await env.DB.prepare('INSERT INTO arcade_stats (ckey, sid, ep, data, at) VALUES (?,?,?,?,?) '
     + 'ON CONFLICT (ckey, sid, ep) DO UPDATE SET data=excluded.data, at=excluded.at')
     .bind(me.ckey, me.sid, ep, JSON.stringify(s), Date.now()).run();

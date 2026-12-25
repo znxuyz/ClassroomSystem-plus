@@ -731,4 +731,13 @@ test('流派數據:不在名單上、沒登入、數字不合理、寫別班都�
   assert.equal(r.status, 403);
   r = await call('GET', '/v1/arcade/stats?classId=c601&ep=', kid);
   assert.equal(r.status, 400);
+  /* 3.42.3:一個人最多 12 期,再開新的期別就擋;已經有的期別照樣可以更新 */
+  let okN = 0, blocked = 0;
+  for (let i = 0; i < 14; i++) {
+    r = await call('POST', '/v1/arcade/stats', kid, { classId: 'c601', ep: 'cap-' + i, s: {} });
+    if (r.status === 200) okN++; else if (r.status === 429) blocked++;
+  }
+  assert.ok(okN <= 12 && blocked >= 2, `ok ${okN} blocked ${blocked}`);
+  r = await call('POST', '/v1/arcade/stats', kid, { classId: 'c601', ep: 'cap-0', s: {} });
+  assert.equal(r.status, 200);
 });

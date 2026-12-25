@@ -247,8 +247,30 @@ const CardGame = {
      cardSeq 對不上 = 老師已經入帳了,這個數字已經算進 currentPoints,不能再扣一次。 */
   unsyncedSpend() {
     const st = this.st, s = StudentApp.student;
-    if (!st || st.demo || !s || st.cardSeq !== (Number(s.cardSeq) || 0)) return 0;
+    if (!s || (st && st.demo)) return 0;
+    const seq = Number(s.cardSeq) || 0;
+    /* 3.42.3:還沒讀過卡牌狀態(這次還沒打開卡牌收藏),或老師入帳後 cardSeq 對不上(之後抽的卡還沒算進去),
+       就在背景重讀一次;讀好之前先當 0,讀好後重畫商店或遊戲大廳。以前這兩種情況一直當 0,可用積分會顯示太多 */
+    if (!st || st.cardSeq !== seq) { this.refreshSoon(); return 0; }
     return Math.max(0, -(Number(st.unsynced) || 0));
+  },
+  /* 背景重讀卡牌狀態(一分鐘最多一次;卡牌收藏沒開、學生模擬裡不讀) */
+  refreshSoon() {
+    const A = StudentApp;
+    if (this.loading || A.preview || typeof CARDS_API === 'undefined' || !CARDS_API) return;
+    if ((A.gameOff && A.gameOff('cards')) || !(A.gameOwned && A.gameOwned('cards'))) return;
+    const now = Date.now();
+    if (this._refAt && now - this._refAt < 60000) return;
+    this._refAt = now;
+    const before = this.unsyncedOf(this.st);
+    this.load(true).then(() => {
+      if (this.err || this.unsyncedOf(this.st) === before) return;
+      if (A.tab === 'shop' || (A.tab === 'arcade' && !A.arcadeGame)) A.render();
+    }).catch(() => {});
+  },
+  unsyncedOf(st) {
+    const s = StudentApp.student;
+    return st && s && st.cardSeq === (Number(s.cardSeq) || 0) ? Math.max(0, -(Number(st.unsynced) || 0)) : 0;
   },
 
   load(force) {

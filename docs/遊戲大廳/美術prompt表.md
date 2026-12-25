@@ -2982,7 +2982,7 @@ a runestone, a tarot card, a bagua disc and an astrolabe joined in a circle of l
 a glowing lava heart crystal deep in a volcanic cavern, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
 ```
 
-**`ach-gate3.png`** 守門者剋星 · 擊敗 3 位混沌守門者(第 10、20、30 層)
+**`ach-gate3.png`** 守門者剋星 · 擊敗守門者 3 次(每 10 層的最後一關,41 層以後的也算)
 
 ```
 three broken stone keys crossed together, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
@@ -3117,31 +3117,31 @@ a shining silver ribbon rosette medal with a sparkling star burst in the middle,
 a golden crown with three brilliant stars floating above it and rainbow light rays behind, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
 ```
 
-**`ach-super30.png`** 金裂超擊破 · 盧恩符文:一層裡打出 30 次超擊破
+**`ach-super30.png`** 金裂超擊破 · 盧恩符文:一層裡打出 40 次超擊破
 
 ```
 a heavy stone armor plate shattering with glowing golden cross shaped cracks and flying stone shards, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
 ```
 
-**`ach-det30.png`** 煉成引爆 · 煉金術:一層裡引爆 30 次
+**`ach-det30.png`** 煉成引爆 · 煉金術:一層裡引爆 40 次
 
 ```
 a round alchemy flask exploding in a colorful burst of green poison, orange fire and icy blue bubbles, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
 ```
 
-**`ach-hex5.png`** 六爻成卦 · 易經卜卦:一層裡湊滿 5 次三陰三陽
+**`ach-hex5.png`** 六爻成卦 · 易經卜卦:一層裡湊滿 3 次三陰三陽
 
 ```
 six stacked glowing bars, three solid gold bars and three broken silver bars, floating above a yin yang disc, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
 ```
 
-**`ach-star50.png`** 星芒追擊 · 西洋占星:一層裡追加攻擊 50 次
+**`ach-star50.png`** 星芒追擊 · 西洋占星:一層裡追加攻擊 150 次
 
 ```
 a volley of small shooting stars streaking from a crescent moon across a violet night sky, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
 ```
 
-**`ach-fate40.png`** 命運連斬 · 大阿爾克納:一層裡爆擊 40 次
+**`ach-fate40.png`** 命運連斬 · 大阿爾克納:一層裡爆擊 80 次
 
 ```
 a blank tarot card flying through the air leaving several bright crescent slash trails in purple and gold, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1

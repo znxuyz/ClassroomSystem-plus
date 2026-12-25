@@ -247,6 +247,17 @@ test('流派數據:伺服器合計 = 遊戲裡 ArcStats.aggregate + pubSummary',
   }
 });
 
+test('流派數據:一個人亂填,合計不會被他拉走(3.42.3)', () => {
+  const norm = { die: { 1: 1 }, clr: { 2: 1 }, wv: 10, wt: 100, clean: 5, hit: 300 };
+  const list = [1, 2, 3, 4].map(() => ({ rune: norm }));
+  list.push({ rune: { die: { 1: 5000 }, clr: { 2: 1 }, wv: 10, wt: 100, clean: 9999, hit: 999999999, rpick: { amber: 20000 } } });
+  const A = statAgg(list, 'e', 5).bySchool.rune;
+  assert.equal(A.die[1], 4 + 30);                               // 每人每層最多算 30 次
+  assert.equal(A.rpick.amber, 30);                               // 每人每件遺物最多 30 次
+  assert.ok(A.cleanRate <= 1);                                   // 無傷波數不超過波數
+  assert.equal(A.hit, 900);                                      // 第一名和第二名 ×3 取小的
+});
+
 test('流派數據:清理學生送來的數字', () => {
   const ok = cleanStats({ ep: 'auto-aim-3.27.1', s: {
     rune: { die: { 3: 1, x: 5, '0': 2 }, clr: { 1: 2, 2: 2 }, wv: 10, wt: 80.5, clean: 12, hit: 300,

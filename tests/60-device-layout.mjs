@@ -101,6 +101,20 @@ const SCREENS = [
     /* 3.19.2:捲到一半時,黏在底部的按鈕列要整條不透明、蓋得住下面的字(使用者在手機橫拿看到按鈕疊在字上) */
     sticky: { scroller: '.arc-panel.arc-settle', bar: '.arc-st-foot' },
     oneLine: ['.arc-st-parts > div', '.arc-st-stat > div > span', '.arc-st-gl'],
+    center: [['.arc-st-ic svg', '.arc-st-ic']] },
+  /* 3.42.3:第 100 層通關的結局(標題、按鈕比較長,外加結局的那一條) */
+  { id: 'settle100', name: '結算 · 第 100 層結局', root: '#arcModal',
+    must: ['.arc-st-foot .arc-btn'],
+    /* 路線的框比畫出來的東西大(上面是空的,「打到第幾間」矮螢幕時放在那裡),比對路線上看得見的東西 */
+    blocks: ['.arc-st-head', '.arc-st-roomlbl', '.arc-st-dot', '.arc-st-node.is-home svg', '.arc-st-tag', '.arc-st-num', '.arc-st-node.is-end .arc-ico', '.arc-st-elite', '.arc-st-under', '.arc-st-cols', '.arc-st-stat', '.arc-st-bar', '.arc-st-grade', '.arc-st-gl', '.arc-st-parts', '.arc-st-chip', '.arc-st-relic'],
+    /* 遺物:左右可以到路線的邊(第 10 間在最右邊),上下不能超出遺物區 */
+    inside: [['.arc-st-relic', '.arc-st-route', 'x'], ['.arc-st-relic', '.arc-st-under', 'y'], ['.arc-st-tag', '.arc-st-track'], ['.arc-st-stat span', '.arc-st-stat']],
+    /* 3.30.0(使用者 12/23:結算盡量不要滾動才能看全部):手機直拿、手機橫拿也要一頁看完。
+       遺物 .arc-st-relic 也放進 blocks:同一間拿好幾件不能疊在一起 */
+    fit: [{ sel: '.arc-panel.arc-settle', minH: 330 }],
+    /* 3.19.2:捲到一半時,黏在底部的按鈕列要整條不透明、蓋得住下面的字(使用者在手機橫拿看到按鈕疊在字上) */
+    sticky: { scroller: '.arc-panel.arc-settle', bar: '.arc-st-foot' },
+    oneLine: ['.arc-st-parts > div', '.arc-st-stat > div > span', '.arc-st-gl'],
     center: [['.arc-st-ic svg', '.arc-st-ic']] }
 ];
 
@@ -359,6 +373,20 @@ const OPEN = {
       ArcSettle.skip();
     });
     await page.waitForTimeout(1200);
+  },
+  settle100: async page => {
+    await page.evaluate(() => {
+      ArcUI.closeModal();
+      const G = ArcGame, rel = ARC_RELICS.filter(d => !d.up).slice(0, 10);
+      const run = Object.assign(G.blankRun(100, 'rune'), { cleared: true, wavesDone: 10, ults: 30, cleanWaves: 4, secs: 2400 });
+      run.st = Object.assign(ArcRunStats.blank(), { mob: 260, elite: 30, boss: 210, dmg: 912345, taken: 2400, heal: 300, shield: 2200,
+        casts: 380, cards: 600, combos: 140, best: 18000, bestKey: 'u:aSunReturn', gold: 900, play: 2300 });
+      run.st.picks = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((room, i) => ({ id: rel[i].id, lv: 0, room }));
+      const got = ARC_ACHIEVEMENTS.filter(a => ['f100', 'deep12'].includes(a.id));
+      ArcSettle.show(run, { dust: 1420, relicDust: 120, got, ticket: false });
+      ArcSettle.skip();
+    });
+    await page.waitForTimeout(1200);
   }
 };
 
@@ -525,7 +553,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   await ctx.close();
 }
 /* ---------- 轉向:玩到一半轉成橫的、再轉回來 ---------- */
-const CANVAS = { lobby: '.arc-home-canvas', tunelog: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', settle: '.arc-canvas', home: '.arc-home-canvas' };
+const CANVAS = { lobby: '.arc-home-canvas', tunelog: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', settle: '.arc-canvas', settle100: '.arc-canvas', home: '.arc-home-canvas' };
 const HOME = { id: 'home', name: '打完回大廳', root: '.arc-home', must: SCREENS[0].must, blocks: SCREENS[0].blocks };
 OPEN.home = async page => {
   await page.evaluate(() => { ArcUI.closeModal(); ArcLobby.exit(); });

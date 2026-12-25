@@ -2360,6 +2360,9 @@ body.arc-open { overflow: hidden; }
 .arc-st-school .arc-ico { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 6px #000); }
 .arc-st-title { font-family: var(--font-display); font-weight: 900; font-size: clamp(20px, calc(var(--tu) * 4.2), 36px); line-height: 1.1; }
 .arc-st-head.is-fail .arc-st-title { color: #ffb4c0; }
+/* 3.42.3:第 100 層通關的結局:標題金色漸層、標題列一圈金光 */
+.arc-st-head.is-finale .arc-st-title { background: linear-gradient(90deg, #fff4d0, #ffd27a 45%, #fff4d0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.arc-st-head.is-finale { box-shadow: 0 0 0 1px rgba(255, 210, 122, 0.5), 0 0 32px rgba(255, 210, 122, 0.25); border-radius: 14px; }
 .arc-st-sub { font-size: clamp(12px, calc(var(--tu) * 1.9), 14px); color: var(--arc-muted); margin-top: 2px; }
 .arc-st-dust { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--arc-gold); white-space: nowrap; }
 .arc-st-dust svg { width: clamp(20px, calc(var(--tu) * 3.4), 30px); height: auto; }
@@ -2569,6 +2572,7 @@ body.arc-open { overflow: hidden; }
   .arc-st-stat > div > span { font-size: 11px; }
   .arc-st-chips { gap: 4px; margin-top: 4px; }
   .arc-st-chip { flex-basis: 100%; padding: 3px 10px; gap: 8px; }
+  .arc-st-chips.is-many .arc-st-chip { flex-basis: calc(50% - 2px); padding: 3px 8px; gap: 6px; }
   .arc-st-chip b { font-size: 13px; }
   .arc-st-chip small { display: none; }
   .arc-st-chip > svg, .arc-st-chip > .arc-ico { width: 20px; height: 20px; }

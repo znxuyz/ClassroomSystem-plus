@@ -363,6 +363,8 @@ function arcRelicTier(def, lv) {
 const arcSF = (m, id) => ((m.schoolFloors || {})[id] || 0);
 const arcSchool10 = id => ({ check: (r, m) => arcSF(m, id) >= 10, prog: m => [Math.min(10, arcSF(m, id)), 10] });
 const arcCleared = n => ({ check: (r, m) => (m.cleared || 0) >= n, prog: m => [Math.min(n, m.cleared || 0), n] });
+/* 「一層裡做到 n 次」:這一層的 run[key];進度條看 meta.achBest[key](一層裡最多做過幾次,settleFloor 記) */
+const arcPerFloor = (key, n) => ({ check: r => (r[key] || 0) >= n, prog: m => [Math.min(n, ((m.achBest || {})[key]) || 0), n] });
 const ARC_ACHIEVEMENTS = [
   { id: 'first',   tier: 1, icon: '🚪', name: '踏入地城',   text: '完成第一次挑戰(通關或力竭都算)', dust: 20, check: (r, m) => (m.attempts || 0) >= 1 },
   { id: 'f3',      tier: 1, icon: '⚔️', name: '騎士殞落',   text: '通關第 3 層(擊敗霧影騎士)',      dust: 30,  ...arcCleared(3) },
@@ -385,7 +387,7 @@ const ARC_ACHIEVEMENTS = [
     check: (r, m) => ['rune', 'tarot', 'iching', 'astro'].every(id => arcSF(m, id) >= 10),
     prog: m => [['rune', 'tarot', 'iching', 'astro'].filter(id => arcSF(m, id) >= 10).length, 4] },
   { id: 'f25',     tier: 3, icon: '🌋', name: '深淵之心',   text: '通關第 25 層',                    dust: 250, ...arcCleared(25) },
-  { id: 'gate3',   tier: 3, icon: '🗝️', name: '守門者剋星', text: '擊敗 3 位混沌守門者(第 10、20、30 層)', dust: 150,
+  { id: 'gate3',   tier: 3, icon: '🗝️', name: '守門者剋星', text: '擊敗守門者 3 次(每 10 層的最後一關,41 層以後的也算)', dust: 150,
     check: (r, m) => ((m.counts || {}).gate10 || 0) >= 3, prog: m => [Math.min(3, (m.counts || {}).gate10 || 0), 3] },
   { id: 'kill300', tier: 2, icon: '☠️', name: '萬鬼辟易',   text: '一層裡擊敗 200 隻',               dust: 90,  check: r => r.kills >= 200 },
   { id: 'relic15', tier: 2, icon: '🧰', name: '遺物獵人',   text: '一層裡同時帶著 12 件遺物',        dust: 80,  check: r => r.relics >= 12 },
@@ -420,11 +422,14 @@ const ARC_ACHIEVEMENTS = [
     check: (r, m) => (m.awaken || 0) >= 4, prog: m => [Math.min(4, m.awaken || 0), 4] },
   { id: 'gradeS',  tier: 2, icon: '🎖️', name: '漂亮的一層', text: '一層的結算評價拿到 S 以上',      dust: 80,  check: r => ['S', 'SS', 'SSS'].includes(r.grade) },
   { id: 'gradeSSS',tier: 3, icon: '👑', name: '完美評價',   text: '一層的結算評價拿到 SSS',          dust: 200, check: r => r.grade === 'SSS' },
-  { id: 'super30', tier: 2, icon: '💥', name: '金裂超擊破', text: '盧恩符文:一層裡打出 30 次超擊破', dust: 60,  check: r => (r.supers || 0) >= 30 },
-  { id: 'det30',   tier: 2, icon: '🧪', name: '煉成引爆',   text: '煉金術:一層裡引爆 30 次',         dust: 60,  check: r => (r.dets || 0) >= 30 },
-  { id: 'hex5',    tier: 2, icon: '☯️', name: '六爻成卦',   text: '易經卜卦:一層裡湊滿 5 次三陰三陽', dust: 60,  check: r => (r.hexFull || 0) >= 5 },
-  { id: 'star50',  tier: 2, icon: '💫', name: '星芒追擊',   text: '西洋占星:一層裡追加攻擊 50 次',   dust: 60,  check: r => (r.stars || 0) >= 50 },
-  { id: 'fate40',  tier: 2, icon: '🃏', name: '命運連斬',   text: '大阿爾克納:一層裡爆擊 40 次',     dust: 60,  check: r => (r.fates || 0) >= 40 },
+  /* 3.42.3 門檻照模擬調過(node tools/sim-floor.mjs:機器人每一派各打一整層第 15 層,換算成學生約 350 次出牌):
+     超擊破約 60、引爆約 60、成卦約 1.5、追加攻擊約 280、塔羅爆擊約 115。id 是 3.42.0 取的,不能改(跟次數對不上也一樣)。
+     meta.achBest 記每一項「一層裡最多幾次」,成就頁畫進度條 */
+  { id: 'super30', tier: 2, icon: '💥', name: '金裂超擊破', text: '盧恩符文:一層裡打出 40 次超擊破', dust: 60,  ...arcPerFloor('supers', 40) },
+  { id: 'det30',   tier: 2, icon: '🧪', name: '煉成引爆',   text: '煉金術:一層裡引爆 40 次',         dust: 60,  ...arcPerFloor('dets', 40) },
+  { id: 'hex5',    tier: 2, icon: '☯️', name: '六爻成卦',   text: '易經卜卦:一層裡湊滿 3 次三陰三陽', dust: 60,  ...arcPerFloor('hexFull', 3) },
+  { id: 'star50',  tier: 2, icon: '💫', name: '星芒追擊',   text: '西洋占星:一層裡追加攻擊 150 次',  dust: 60,  ...arcPerFloor('stars', 150) },
+  { id: 'fate40',  tier: 2, icon: '🃏', name: '命運連斬',   text: '大阿爾克納:一層裡爆擊 80 次',     dust: 60,  ...arcPerFloor('fates', 80) },
   { id: 'trial1',  tier: 2, icon: '⏳', name: '試煉之門',   text: '在時間內打倒試煉之門的全部精英',   dust: 80,  check: r => (r.trials || 0) >= 1 },
   { id: 'trade1',  tier: 1, icon: '🔄', name: '以物易物',   text: '在以物易物攤換一次遺物',          dust: 30,  check: r => (r.trades || 0) >= 1 },
 
