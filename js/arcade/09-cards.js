@@ -13,6 +13,7 @@
    老師的「學生模擬」沒有學生的登入,改用 CardDemo:在這台電腦上
    照同樣的機率與保底抽,不扣點、不存檔 —— 讓老師看得到畫面。
    開著哪幾包、還剩幾天照 09-cards-schedule.js(跟伺服器同一份 24 包輪流時程)。
+   卡名與卡圖跟老師那一頁借導師的登入,以導師身分拿真的(CardApi.teacherGet);拿不到才是「示範卡」。
 ============================================ */
 
 const CARD_TIERS = {
@@ -96,8 +97,13 @@ const CardApi = {
      同一張只問一次;瀏覽器自己也會快取(伺服器回 private, max-age)。 */
   _art: new Map(),
   art(pack, no, side, ver) {
-    if (this.demo()) return Promise.resolve(null);
     const key = `${pack}/${no}${side || ''}`;
+    if (this.demo() && !this._art.has(key)) {
+      /* 學生模擬:跟學生一樣,第二型態與隱藏卡要「示範抽到」才看得到;圖用導師身分拿 */
+      if ((side || no === 'X') && !(CardDemo.owned[`${pack}-${no}`] > 0)) return Promise.resolve(null);
+      this._art.set(key, this.teacherGet(`/v1/art/${key}`, { v: ver || 1 })
+        .then(async r => (r ? URL.createObjectURL(await r.blob()) : null)).catch(() => null));
+    }
     if (!this._art.has(key)) {
       const secret = side || no === 'X';
       const q = [`v=${ver || 1}`].concat(secret ? ['classId=' + encodeURIComponent(this.classId())] : []).join('&');
@@ -115,6 +121,26 @@ const CardApi = {
     return this._art.get(key);
   },
   artNow: new Map(),       // 已經拿到的圖(重畫時直接放上去,不閃)
+
+  /* 老師的學生模擬沒有學生的登入:跟老師那一頁(父視窗的 StudentPreviewHost,js/student/07-preview.js)
+     借導師的登入憑證,以導師身分(as=teacher,跟「卡包總覽」同一條路)拿真的卡名與卡圖。
+     拿不到(沒登入、不是這班導師、離線、沒有伺服器網址)就回 null,畫面退回示範卡。 */
+  async teacherToken() {
+    try {
+      const host = window.parent !== window && window.parent.StudentPreviewHost;
+      return host && typeof host.cardToken === 'function' ? await host.cardToken() : null;
+    } catch (e) { return null; }
+  },
+  async teacherGet(path, extra) {
+    if (!this.base() || !StudentApp.preview) return null;
+    const tok = await this.teacherToken();
+    if (!tok) return null;
+    const q = new URLSearchParams({ as: 'teacher', classId: this.classId(), ...(extra || {}) });
+    try {
+      const r = await fetch(`${this.base()}${path}?${q}`, { headers: { authorization: 'Bearer ' + tok } });
+      return r.ok ? r : null;
+    } catch (e) { return null; }
+  },
   forget(pack, no) {       // 剛抽到隱藏卡/傳說:之前問過「沒有」的要重問
     ['', 'b'].forEach(s => { this._art.delete(`${pack}/${no}${s}`); });
   }
@@ -146,6 +172,14 @@ const CardDemo = {
     };
   },
   async pack(code) {
+    /* 真的卡名(導師身分拿);隱藏卡跟學生一樣,示範抽到之前是問號 */
+    const r = await CardApi.teacherGet('/v1/pack/' + code);
+    const j = r && await r.json().catch(() => null);
+    if (j && j.cards) {
+      const cards = { ...j.cards };
+      if (!this.owned[code + '-X']) cards.X = { tier: 'H', name: '？？？', zh: '抽到才知道是誰' };
+      return { ...j, cards, real: true };
+    }
     const [name, dual] = CARD_PACK_NAMES[code] || [code, ''];
     const cards = {};
     CardCodes.all().forEach(no => {

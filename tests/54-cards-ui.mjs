@@ -366,6 +366,60 @@ const shop = await frame().evaluate(() => {
 ok('還沒入帳的卡牌花費算進商店的待扣點數', shop[0] === 30, String(shop[0]));
 ok('老師入帳之後就不再重複扣', shop[1] === 0, String(shop[1]));
 
+/* 2026-12-25:學生模擬跟老師那一頁借導師的登入,以導師身分拿真的卡名與卡圖(這裡把伺服器換成假的) */
+const real = await frame().evaluate(async () => {
+  const P = CardDemo.packs()[0].code, calls = [];
+  const png = await (await fetch('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')).blob();
+  const orig = window.fetch, origTok = CardApi.teacherToken;
+  window.fetch = async (u, o) => {
+    const url = String(u);
+    if (!CardApi.base() || !url.startsWith(CardApi.base())) return orig(u, o);
+    calls.push(url + ' | ' + ((o && o.headers && o.headers.authorization) || ''));
+    if (url.includes('/v1/pack/')) {
+      const code = url.split('/v1/pack/')[1].split('?')[0], cards = {};
+      CardCodes.all().forEach(no => { cards[no] = { tier: CardCodes.tierOf(no), name: no === 'X' ? '真身秘密' : '真名' + no }; });
+      return new Response(JSON.stringify({ code, name: '伺服器包名', dual: '覺醒', ver: 3, cards }), { status: 200 });
+    }
+    if (url.includes('/v1/art/')) return new Response(png, { status: 200, headers: { 'content-type': 'image/png' } });
+    return new Response('{}', { status: 404 });
+  };
+  const reset = () => { CardApi._art.clear(); CardApi.artNow.clear(); CardGame.info = {}; };
+  try {
+    CardApi.teacherToken = async () => 'TEACHER';
+    reset();
+    CardDemo.owned = { [P + '-001']: 1, [P + '-027']: 1 };
+    await CardGame.load(true);
+    CardGame.bookPack = P;
+    CardGame.setView('book');
+    await new Promise(r => setTimeout(r, 800));
+    const grid = document.querySelector('.cg-book-grid');
+    const out = {
+      P, base: !!CardApi.base(),
+      names: [...grid.querySelectorAll('.cg-card-plate strong')].map(e => e.textContent),
+      imgs: grid.querySelectorAll('.cg-card-art img').length,
+      secretLeak: document.body.textContent.includes('真身秘密'),
+      calls: calls.slice()
+    };
+    /* 拿不到導師登入:退回示範卡 */
+    CardApi.teacherToken = async () => null;
+    reset();
+    await CardGame.load(true);
+    CardGame.setView('book');
+    await new Promise(r => setTimeout(r, 500));
+    out.fallback = [...document.querySelectorAll('.cg-book-grid .cg-card-plate strong')].map(e => e.textContent)[0];
+    out.fallbackImgs = document.querySelectorAll('.cg-book-grid .cg-card-art img').length;
+    return out;
+  } finally {
+    window.fetch = orig; CardApi.teacherToken = origTok; reset();
+  }
+});
+ok('學生模擬:用導師身分拿到真的卡名與卡圖', real.base && real.names[0] === '真名001' && real.imgs >= 30, JSON.stringify({ n: real.names.slice(0, 2), imgs: real.imgs }));
+ok('學生模擬:要求都帶 as=teacher、班級和導師的憑證', real.calls.length > 0
+   && real.calls.every(c => /as=teacher/.test(c) && /classId=/.test(c) && /Bearer TEACHER$/.test(c)), real.calls.slice(0, 2).join(' / '));
+ok('學生模擬:隱藏卡和第二型態沒抽到就不拿,名字也是問號', !real.secretLeak
+   && !real.calls.some(c => /\/v1\/art\/[^/]+\/(X|\d{3}b)\?/.test(c)), real.calls.filter(c => /\/(X|\d{3}b)\?/.test(c)).join(' / '));
+ok('學生模擬:拿不到導師登入就退回示範卡', real.fallback === '示範卡 001' && real.fallbackImgs === 0, `${real.fallback} ${real.fallbackImgs}`);
+
 /* 三種寬度 */
 const widths = {};
 for (const w of [390, 1024, 1440]) {

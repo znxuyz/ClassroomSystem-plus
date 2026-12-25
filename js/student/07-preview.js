@@ -360,3 +360,18 @@ if (typeof window !== 'undefined') {
 function renderPreviewView() {
   StudentPreview.render();
 }
+
+/* ============================================
+   三、借導師的登入給 iframe 裡的卡牌收藏
+   ────────────────────────────────────────────
+   iframe 不連雲端(上面一、),所以卡牌收藏拿不到卡名與卡圖。
+   它會來問父視窗(老師這一頁)要導師的登入憑證,以導師身分(as=teacher)
+   跟卡牌伺服器拿真的卡名與卡圖(js/arcade/09-cards.js 的 CardApi.teacherGet)。
+   只有同網域的 iframe 拿得到;伺服器那邊還會再查是不是這一班的導師。
+============================================ */
+window.StudentPreviewHost = {
+  cardToken() {
+    const u = typeof Cloud !== 'undefined' && Cloud.auth && Cloud.auth.currentUser;
+    return u && (typeof isCloudMode !== 'function' || isCloudMode()) ? u.getIdToken() : null;
+  }
+};
