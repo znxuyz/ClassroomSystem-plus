@@ -296,7 +296,7 @@ const CardGame = {
           + `--t:${(9 + r(4) * 10).toFixed(1)}s;--d:${(-r(5) * 15).toFixed(1)}s;--dx:${((r(6) - 0.5) * 120).toFixed(0)}px"></i>`;
       }).join('');
     }
-    return `<section class="cg-app is-${this.view}${this.railOpen ? ' is-rail' : ''} gfx-${this.gfx()}">
+    return `<section class="cg-app gs-app is-${this.view}${this.railOpen ? ' is-rail' : ''} gfx-${this.gfx()}">
       <div class="cg-bg" aria-hidden="true"><i class="cg-cone"></i><i class="cg-floor"></i><span class="cg-dust">${this._dust}</span></div>
       ${head}
       <div class="cg-main">${body}</div>
@@ -310,7 +310,7 @@ const CardGame = {
       aria-selected="${this.view === k}" onclick="CardGame.setView('${k}')">${label}</button>`;
     return `<header class="cg-head">
       <div class="cg-head-l">
-        <button class="cg-rail-btn" id="cgRailBtn" aria-expanded="${!!this.railOpen}"
+        <button class="gs-rail-btn cg-rail-btn" id="cgRailBtn" aria-expanded="${!!this.railOpen}"
                 onclick="CardGame.toggleRail()" title="選單" aria-label="選單">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"
             fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>

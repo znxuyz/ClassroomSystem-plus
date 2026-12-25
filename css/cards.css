@@ -35,6 +35,11 @@
   --cg-glass: rgba(22, 19, 30, .8);
   --cg-line: rgba(232, 196, 106, .22);
   --cg-line-hi: rgba(232, 196, 106, .55);
+  --gs-ink: var(--cg-on-night);
+  --gs-line: var(--cg-line);
+  --gs-accent: var(--cg-gold);
+  --gs-glass: rgba(12, 11, 18, .6);
+  --gs-glass-hi: rgba(48, 40, 34, .92);
   /* 卡包的鋁箔(紅金) */
   --cg-foil-1: #7a1424;
   --cg-foil-2: #b8323a;
@@ -104,28 +109,21 @@
 .cg-head {
   position: absolute; z-index: 5; left: 0; right: 0; top: 0;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  padding: calc(14px + env(safe-area-inset-top)) 16px 0; pointer-events: none;
+  padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left)); pointer-events: none;
 }
 .cg-head > * { pointer-events: auto; }
 .cg-head-l, .cg-head-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
-/* 左上角:收起來的選單(和秘儀地城同一招)。學生端的左邊選單本來就在頁面上,
-   卡牌收藏開著的時候先藏起來,按這顆才浮到展示間上面 */
-.cg-rail-btn, .cg-sound-btn {
+/* 左上角的選單鈕和收起來的左選單在 css/game-shell.css(三款遊戲共用) */
+.cg-sound-btn {
   width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center;
   border-radius: var(--r-tile); border: 1px solid var(--cg-line); background: rgba(12, 11, 18, .6); color: var(--cg-on-night);
   cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast);
 }
-.cg-rail-btn:hover, .cg-app.is-rail .cg-rail-btn, .cg-sound-btn:hover { background: rgba(232, 196, 106, .14); border-color: var(--cg-line-hi); }
-.cg-rail-btn:focus-visible, .cg-sound-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--cg-gold); }
+.cg-sound-btn:hover { background: rgba(232, 196, 106, .14); border-color: var(--cg-line-hi); }
+.cg-sound-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--cg-gold); }
 /* 右上角的喇叭鈕(09d-cards-audio.js):關著的時候淡一點,開著的時候是金色 */
 .cg-sound-btn { color: var(--cg-muted); }
 .cg-sound-btn[aria-pressed="true"] { color: var(--cg-gold); }
-body:has(.cg-app) .side-rail { display: none; }
-body:has(.cg-app.is-rail) .side-rail {
-  display: flex; z-index: 46; top: calc(16px + 44px + 8px + env(safe-area-inset-top)); max-height: calc(100vh - 92px); max-height: calc(var(--vh1, 1vh) * 100 - 92px);
-  animation: cg-rail-in var(--dur) var(--ease-out);
-}
-@keyframes cg-rail-in { from { opacity: 0; transform: translateY(-8px); } }
 .cg-chip {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill);
   border: 1px solid var(--cg-line); background: rgba(12, 11, 18, .6); color: var(--cg-on-night);
@@ -595,7 +593,10 @@ body:has(.cg-app.is-rail) .side-rail {
 .cg-holo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cg-view-stage:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--cg-on-night); }
 .cg-view-card {
-  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
   position: relative; width: min(320px, 70vw); border-radius: 12px;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   isolation: isolate;   /* 彩虹箔只跟卡片自己混色,不要透出後面的頁面 */

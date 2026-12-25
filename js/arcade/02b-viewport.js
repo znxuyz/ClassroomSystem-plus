@@ -83,7 +83,7 @@ const ArcViewport = {
   },
 
   gameOpen() {
-    return !!document.querySelector('.arc-root, .arc-home, .arc-hub, .cg-app');
+    return !!document.querySelector('.arc-root, .arc-home, .arc-hub, .cg-app, .pz-app');
   }
 };
 

@@ -1,0 +1,76 @@
+/* ============================================
+   遊戲大廳 · 共用外殼(遊戲畫面規範第 2 節)
+   ────────────────────────────────────────────
+   秘儀地城、卡牌收藏、拼圖指揮隊共用的那幾樣:左上角選單鈕、收起來的左選單、
+   視窗的底、✕、左下角的入口鈕。長相只在這裡改,不要在各自的 css 再抄一份。
+
+   用法:遊戲的最外層加 class="gs-app",展開選單時多一個 is-rail;
+   在自己的容器上把這幾個角色指到自己的色票:
+     --gs-ink 文字   --gs-line 細框   --gs-glass 玻璃底   --gs-glass-hi 玻璃底(指到、展開)
+     --gs-accent 強調(展開時的框、焦點環)
+   要排在各遊戲的 css 前面載入,遊戲自己的規則才蓋得過去。
+============================================ */
+
+/* ---------- 左上角選單鈕(規範 2.2) ---------- */
+.gs-rail-btn {
+  width: 44px; height: 44px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-tile);
+  border: 1px solid var(--gs-line);
+  background: var(--gs-glass);
+  color: var(--gs-ink);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.gs-rail-btn:hover, .gs-app.is-rail .gs-rail-btn { background: var(--gs-glass-hi); border-color: var(--gs-accent); }
+.gs-rail-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--gs-accent); }
+/* 直接貼在畫面左上角的(卡牌收藏的在自己的頁首裡,不用這個) */
+.gs-rail-btn.is-corner {
+  position: absolute; z-index: 41;
+  top: calc(16px + env(safe-area-inset-top));
+  left: calc(16px + env(safe-area-inset-left));
+}
+
+/* ---------- 網站的左選單:平常收起來,展開時在選單鈕下面 ----------
+   選單在外殼裡面的(地城、拼圖指揮隊)用第一組;在外殼外面的(卡牌收藏)用 :has 那一組。
+   分開寫:不認得 :has 的舊瀏覽器會把整條規則丟掉。 */
+.gs-app .side-rail { display: none; }
+.gs-app.is-rail .side-rail {
+  display: flex; z-index: 46;
+  top: calc(16px + 44px + 8px + env(safe-area-inset-top));
+  max-height: calc(100vh - 92px); max-height: calc(var(--vh1, 1vh) * 100 - 92px);
+  animation: gs-rail-in var(--dur) var(--ease-out);
+}
+body:has(.gs-app) .side-rail { display: none; }
+body:has(.gs-app.is-rail) .side-rail {
+  display: flex; z-index: 46;
+  top: calc(16px + 44px + 8px + env(safe-area-inset-top));
+  max-height: calc(100vh - 92px); max-height: calc(var(--vh1, 1vh) * 100 - 92px);
+  animation: gs-rail-in var(--dur) var(--ease-out);
+}
+@keyframes gs-rail-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ---------- 視窗(規範第 4 節):底、✕ ---------- */
+.gs-modal {
+  position: absolute; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  background: rgba(6, 4, 12, 0.55);
+  backdrop-filter: blur(2px);
+}
+.gs-x {
+  width: 44px; height: 44px; flex: none; margin-left: auto;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06); color: var(--gs-ink);
+  cursor: pointer; transition: transform var(--dur) var(--ease-out), background var(--dur-fast);
+}
+.gs-x:hover { background: rgba(255, 255, 255, 0.12); transform: rotate(90deg); }
+.gs-x:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--gs-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-app.is-rail .side-rail { animation: none; }
+  .gs-x:hover { transform: none; }
+}
