@@ -205,5 +205,36 @@
   };
 
   Object.assign(P.GAMES, { tile, music, guard, farm, sort });
+
+  /* ════════ 提示用:這份程式從哪裡開始出錯 ════════
+     把程式跑一遍,回傳 { s 出錯當下的狀態, at 哪一塊拼圖(可能沒有), say, cell / pair 要標的地方 };過得了關就回 null。
+     只看學生自己排的程式,不會透露正確的排法。 */
+  P.fault = (game, l, prog) => {
+    const g = P.GAMES[game];
+    let s = g.start(l), n = 0;
+    for (;;) {
+      const slips = [], where = l.maps && l.maps.length > 1 ? `第 ${s.c + 1} 塊農場,` : l.rows && l.rows.length > 1 ? `第 ${s.c + 1} 隊,` : '';
+      for (const e of P.unroll(prog, [], k => g.test(l, s, k))) {
+        if (++n > 600) return null;
+        if (e.cond) continue;
+        const r = g.step(l, s, e.op), cell = s.cat && { x: s.cat.x, y: s.cat.y };
+        if (r.bump) return game === 'guard' ? { s: r.state, at: e.at, say: `${r.bump}。往前想:早一點走、晚一點走,還是換一條路?` }
+          : { s, at: e.at, cell, pair: s.i, say: `${where}做到紅色這一塊的時候,${r.bump}。` };
+        if (game === 'farm' && r.moved && 'edr'.includes(s.cells[cell.y * s.w + cell.x])) slips.push({ s, at: e.at, cell, i: cell.y * s.w + cell.x, say: `${where}石虎走過亮起來的這一格,沒有${{ e: '播種', d: '澆水', r: '收成' }[s.cells[cell.y * s.w + cell.x]]}就離開了。` });
+        if (game === 'sort' && r.swap && s.a[s.i] < s.a[s.i + 1]) slips.push({ s, at: e.at, pair: s.i, say: `${where}亮起來的這兩隻本來就對了,紅色這一塊又把牠們換掉。` });
+        s = r.state;
+        if (r.end) break;
+      }
+      const nx = g.next && g.next(l, s);
+      if (nx) { s = nx; continue; }
+      if (g.won(l, s)) return null;
+      /* 離開之後有再回來做完的不算錯 */
+      const f = slips.find(x => game !== 'farm' || s.cells[x.i] === x.s.cells[x.i]);
+      if (f) return f;
+      if (game === 'farm') { const i = s.cells.findIndex(c => 'edr'.includes(c)); return { s, cell: { x: i % s.w, y: (i / s.w) | 0 }, say: `${where}程式做完了,石虎還沒走到亮起來的這一格。` }; }
+      if (game === 'sort') { const i = s.a.findIndex((v, k) => v > s.a[k + 1]); return { s, pair: i, say: `${where}程式做完了,亮起來的這兩隻還是左邊比較高。` }; }
+      return { s, say: g.miss(l, s) };
+    }
+  };
   if (typeof module !== 'undefined') module.exports = P;
 })();

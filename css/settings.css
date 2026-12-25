@@ -247,6 +247,7 @@
 .ft-row:hover { background: var(--paper-warm); border-color: var(--moss); }
 .ft-row:focus-within { box-shadow: 0 0 0 3px var(--paper-shadow); }
 .ft-row.is-sub { margin-left: 28px; }
+.ft-row.is-part { margin-left: 56px; }   /* 一個遊戲裡面的每一款 */
 .ft-row.is-disabled { cursor: not-allowed; }
 .ft-row.is-disabled .ft-name { color: var(--ink-muted); }
 
@@ -290,4 +291,5 @@
 
 @media (max-width: 560px) {
   .ft-row.is-sub { margin-left: 14px; }
+  .ft-row.is-part { margin-left: 28px; }
 }

@@ -29,6 +29,22 @@ ok('沒有兩關是同一題', new Set(same).size === 232, all.filter((l, i) => 
 ok('最多塊數都比目標多', all.every(l => !l.t || l.max > l.t), all.filter(l => l.max <= l.t).map(l => l.id).join(' '));
 ok('關卡檔裡沒有解答欄位', !/\b(str|ans|answer|sol|prog)\s*:/.test(['10b-puz-levels.js', '10b2-puz-levels2.js'].map(n => readFileSync(new URL('../js/arcade/' + n, import.meta.url), 'utf8')).join('')));
 
+const tips = flat('guard').map(l => l.tip);
+ok('躲守衛 32 關的說明都不一樣', new Set(tips).size === 32);
+/* 「如果」的帶著做:照著步驟點出來的程式真的會過關 */
+const IFS = { r: 'r', g: 'gt', '[': 'high', ']': 'low' };
+const leads = Object.keys(L).flatMap(g => L[g].filter(c => c.lead).map(c => [g, c]));
+ok('有「如果」的三款都有帶著做,照做會過關,也沒有算進關卡', leads.length === 3 && leads.every(([g, c]) => {
+  const prog = [], st = [prog];
+  for (const s of c.lead.steps) {
+    if (s.end) { st.pop(); continue; }
+    if (!s.put) continue;
+    const o = s.put === 'N' ? { n: 3, body: [] } : IFS[s.put] ? { if: IFS[s.put], body: [] } : s.put;
+    st[st.length - 1].push(o); if (o.body) st.push(o.body);
+  }
+  return P.run(g, c.lead, prog).ok && P.size(prog) === c.lead.t && [...c.lead.steps].every(s => !s.put || c.ops.includes(s.put)) && !c.levels.some(l => l.id === c.lead.id);
+}));
+
 /* ---------- 2. 規則 ---------- */
 const go = (map, face, s) => P.run('push', { map, face }, [...s]);
 ok('推箱子進目標就過關', go(['######', '#@$.o#', '######'], 1, 'FF').ok);
@@ -74,6 +90,13 @@ for (const l of flat('race').map((x, i) => L.race[0].levels[i])) {
 }
 ok('八張賽道兩邊到終點一樣遠', !far.length, far.join(' '));
 ok('電腦對電腦,大部分賽道在回合上限內分出結果', rounds.filter(Boolean).length >= 6, rounds.join(' '));
+
+/* 提示:自己排的程式從哪裡開始出錯 */
+const f1 = P.fault('farm', { maps: [['#####', '#@ge#', '#####'], ['#####', '#@eg#', '#####']] }, [X(2, 'F', IF('g', 'L', 'R'))]);
+const f2 = P.fault('farm', { maps: [['#####', '#@ee#', '#####']] }, ['F', 'F', 'P']), f3 = P.fault('farm', { maps: [['#####', '#@ee#', '#####']] }, ['F', 'L', 'F']);
+ok('提示標得出農場從哪裡開始出錯(沒走到、走過沒做、撞圍籬)', f1.cell.x === 3 && !f1.at && f2.cell.x === 2 && f2.at.join() === '1' && f3.at.join() === '2', JSON.stringify([f1.say, f2.say, f3.say]));
+const f4 = P.fault('sort', { rows: ['21', '12'] }, ['Q']), f5 = P.fault('sort', { rows: ['132'] }, [IF('gt', 'Q')]);
+ok('提示標得出排隊從哪裡開始出錯(換錯、還沒換);過得了關就沒有錯', f4.s.c === 1 && f4.at.join() === '0' && f5.pair === 1 && P.fault('sort', { rows: ['21', '12'] }, [IF('gt', 'Q')]) === null, JSON.stringify([f4.say, f5.say]));
 
 /* ---------- 3. 每一關都做得到 ---------- */
 /* n 塊以內能排出的所有程式,展開成字串(去重) */
@@ -303,9 +326,28 @@ const more = await F().evaluate(async () => {
   const r = {}, G = PuzGame, zz = G.wait, tick = n => zz.call(G, n);
   ArcHub.open('puzzle'); await tick(200);
   Object.keys(G.INFO).forEach(k => { G.data().seen[k] = 1; });
+  /* 每一款自己的開關:沒打開的六款是維護中,學生點不進去;學生模擬可以試 */
+  const cards = () => [...document.querySelectorAll('.pz-pick')], offs = () => cards().filter(c => c.classList.contains('is-off')).map(c => c.dataset.g).join();
+  G.go('home'); r.off = offs(); cards()[3].click(); r.tryIt = G.view; G.go('home');
+  StudentApp.preview = false; G.show(); cards()[3].click(); r.shut = G.view; r.label = cards()[3].textContent;
+  StudentApp.arcadeCfg.off['puzzle.tile'] = false; StudentApp.render(); r.opened = offs(); cards()[3].click(); r.go = G.view;
+  StudentApp.arcadeCfg.off['puzzle.tile'] = true; StudentApp.render(); r.kicked = G.view;
+  StudentApp.preview = true; G.show();
   G.wait = () => tick(0);
   const done = async () => { for (let i = 0; i < 500 && G.busy; i++) await tick(10); };
+  /* 帶著做:第一次進有「如果」的章節先帶一次,只有該點的那一塊能點,做完回到原本選的那一關 */
+  const L2 = PUZ_LEVELS.sort[1].lead, had = JSON.stringify(G.data().lv);
+  G.game = 'sort'; G.ch = 1; G.openLevel(1); r.lead = G.level.id;
+  document.querySelector('.pz-tray [data-new="Q"]').click(); r.only = G.prog.length;
+  for (const s of L2.steps) if (s.put) document.querySelector(`.pz-tray [data-new="${s.put}"]`).click();
+  G.act('run'); await done(); r.led = G.modal; r.noRec = JSON.stringify(G.data().lv) === had;
+  document.querySelector('[data-do="leadGo"]').click(); r.after = G.level.id;
+  G.data().seen['if-farm'] = G.data().seen['if-duel'] = 1;
   G.game = 'sort'; G.ch = 1; G.openLevel(0); G.act('clear');
+  /* 第二段提示:標出從哪裡開始出錯 */
+  G.change(() => { G.prog = ['Q']; }); G.fails = 3; G.paint(); G.act('hint'); G.act('hint');
+  r.fault = !!document.querySelector('.pz-strip .pQ.is-wrong') && !!document.querySelector('.pz-board .pm-pick') && /第 2 隊/.test(document.querySelector('.pz-say').textContent);
+  G.act('clear');
   document.querySelector('.pz-tray [data-new="g"]').click(); document.querySelector('.pz-tray [data-new="Q"]').click();
   r.prog = JSON.stringify(G.prog); r.box = !!document.querySelector('.pz-loop.is-if .pQ'); r.n = document.querySelector('.pz-count b').textContent;
   r.clean = JSON.stringify(G.clean(JSON.parse(r.prog))) === r.prog && !G.clean([{ if: 'e', body: [] }]).length;
@@ -332,6 +374,10 @@ const more = await F().evaluate(async () => {
   G.closeModal(); G.wait = zz; G.say = say;
   return r;
 });
+ok('每一款自己的開關:後來加的六款預設維護中,學生進不去、學生模擬可以試', more.off === 'tile,music,guard,farm,sort,race' && more.tryIt === 'levels' && more.shut === 'home' && /維護中/.test(more.label), JSON.stringify([more.off, more.tryIt, more.shut]));
+ok('打開一款就能玩那一款;玩到一半被關掉會回主畫面', more.opened === 'music,guard,farm,sort,race' && more.go === 'levels' && more.kicked === 'home', JSON.stringify([more.opened, more.go, more.kicked]));
+ok('帶著做:第一次自動帶、只能點該點的、不記星星、做完回到選的那一關', more.lead === 's2-0' && more.only === 0 && more.led === 'led' && more.noRec && more.after === 's2-2', JSON.stringify([more.lead, more.only, more.led, more.noRec, more.after]));
+ok('第二段提示:出錯的拼圖變紅、棋盤標出位置、說是第幾隊', more.fault);
 ok('「如果」拼圖:點進去放在框裡、算 2 塊、草稿檢查會擋別款的條件', more.prog === '[{"if":"gt","body":["Q"]}]' && more.box && more.n === '2' && more.clean, JSON.stringify([more.prog, more.n, more.clean]));
 ok('同一份程式做完一題換下一題,全部做完才過關', more.two && more.win);
 ok('每一關都畫得出來、三段提示都不會壞', !more.bad.length, more.bad.join(' '));

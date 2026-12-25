@@ -224,8 +224,8 @@ function renderFeatureToggles() {
   const games = (typeof ARC_GAMES !== 'undefined' ? ARC_GAMES : []).filter(g => g.ready);
 
   /* 一列 = 一個開關。sub 是掛在上一列底下的(那個功能的技能果實、某一個遊戲) */
-  const row = ({ id, label, hint, on, sub, disabled, onchange }) => `
-    <label class="ft-row ${sub ? 'is-sub' : ''} ${disabled ? 'is-disabled' : ''}" for="${id}">
+  const row = ({ id, label, hint, on, sub, part, disabled, onchange }) => `
+    <label class="ft-row ${sub ? 'is-sub' : ''} ${part ? 'is-part' : ''} ${disabled ? 'is-disabled' : ''}" for="${id}">
       <input type="checkbox" id="${id}" ${on ? 'checked' : ''} ${disabled ? 'disabled' : ''}
              onchange="${onchange}" />
       <span class="ft-text">
@@ -251,6 +251,17 @@ function renderFeatureToggles() {
     : row({ id: `ft-${f.key}`, label: f.name, hint: f.hint, on: !FeatureAdmin.off(f.key),
             onchange: `applyFeatureToggle('${f.key}', this.checked)` })
       + (f.fruit ? fruitRow(f, f.name) : '')).join('');
+
+  /* 一個遊戲裡面的每一款(拼圖指揮隊):掛在那個遊戲底下 */
+  const partRows = g => (g.parts ? g.parts() : []).map(p => {
+    const id = `${g.id}.${p.id}`, up = arcadeOn && FeatureAdmin.gameOn(g.id);
+    return row({
+      id: `ftGame-${g.id}-${p.id}`, label: p.name, sub: true, part: true,
+      hint: up ? p.hint : `${g.name}關著的時候,每一款都是維護中`,
+      on: up && FeatureAdmin.gameOn(id), disabled: !up,
+      onchange: `applyFeatureGame('${id}', this.checked)`
+    });
+  }).join('');
 
   box.innerHTML = `
     <div class="quiz-mode-hint">
@@ -280,7 +291,7 @@ function renderFeatureToggles() {
           hint: arcadeOn ? '' : '遊戲大廳關著的時候,每個遊戲都是維護中',
           on: arcadeOn && FeatureAdmin.gameOn(g.id), disabled: !arcadeOn,
           onchange: `applyFeatureGame('${g.id}', this.checked)`
-        })).join('')}
+        }) + partRows(g)).join('')}
       </div>
     </div>`;
 }
@@ -324,6 +335,7 @@ function applyFeatureGame(id, on) {
   else off[id] = true;
   state.arcade = { ...ARCADE_DEFAULTS, ...(state.arcade || {}), off };
   if (typeof ArcadeShop !== 'undefined') ArcadeShop.syncShelf(state.arcade);   // 預設關著的遊戲,打開才上架
-  const g = ARC_GAMES.find(x => x.id === id);
-  featureSaved(g ? `「${g.name}」` : '遊戲', on);
+  const [gid, pid] = id.split('.'), g = ARC_GAMES.find(x => x.id === gid);
+  const p = pid && g && g.parts ? g.parts().find(x => x.id === pid) : g;
+  featureSaved(p ? `「${p.name}」` : '遊戲', on);
 }

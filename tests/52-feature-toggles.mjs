@@ -166,6 +166,19 @@ const game = await frame().evaluate(() => {
 ok('遊戲大廳開著、秘儀地城關掉 → 那張卡寫維護中', game.card && game.label === '維護中');
 ok('點了不會進去', !game.entered && !game.full, String(game.entered));
 
+/* 一個遊戲裡面的每一款(拼圖指揮隊) */
+const parts = await page.evaluate(() => {
+  const box = id => document.getElementById('ftGame-puzzle' + id), r = {};
+  r.before = box('-push').disabled;
+  applyFeatureGame('puzzle', true);
+  r.old = box('-push').checked && box('-duel').checked && box('-pen').checked; r.fresh = box('-tile').checked;
+  box('-tile').click(); r.on = state.arcade.off['puzzle.tile'] === false && box('-tile').checked;
+  box('-push').click(); r.shut = state.arcade.off['puzzle.push'] === true && !box('-push').checked;
+  applyFeatureGame('puzzle.push', true); delete state.arcade.off['puzzle.tile']; delete state.arcade.off.puzzle;
+  return r;
+});
+ok('拼圖指揮隊每一款各一個開關:原本三款照舊開著,後來加的要手動開', parts.before && parts.old && !parts.fresh && parts.on && parts.shut, JSON.stringify(parts));
+
 const back = await page.evaluate(() => {
   applyFeatureGame('dungeon', true);
   applyFeatureFruit('war', true);

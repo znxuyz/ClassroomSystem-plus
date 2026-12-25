@@ -86,6 +86,10 @@ const PuzGame = {
   /* 一章過四分之三就開下一章(8 關過 6、6 關過 5、4 關過 3);老師試玩全部打開 */
   need(game, c) { return Math.ceil(this.chapters(game)[c].levels.length * .75); },
   open_(game, c) { return c === 0 || !!StudentApp.preview || this.passed(game, c - 1) >= this.need(game, c - 1); },
+  /* 這一款老師還沒打開(設定 → 功能開關)。學生模擬裡照樣進得去,方便老師先試 */
+  shut(game) { return StudentApp.gameOff('puzzle.' + game); },
+  offs() { return Object.keys(this.INFO).filter(g => this.shut(g)).join(); },
+  barred(game) { return !StudentApp.preview && this.shut(game); },
   tally(game) {
     const all = this.chapters(game).flatMap(c => c.levels);
     return { done: all.filter(l => this.bits(l.id) & 1).length, all: all.length, stars: all.reduce((n, l) => n + this.stars(l.id), 0) };
@@ -93,7 +97,7 @@ const PuzGame = {
   draftKey() { const k = ArcLobby.key(); return 'puz-draft:' + (k.classId || '-') + ':' + k.uid; },
   drafts() { try { return JSON.parse(localStorage.getItem(this.draftKey())) || {}; } catch (e) { return {}; } },
   saveDraft() {
-    if (this.game === 'race') return;
+    if (this.game === 'race' || this.lead != null) return;
     const d = this.drafts();
     if (this.prog.length) d[this.level.id] = this.prog; else delete d[this.level.id];
     try { localStorage.setItem(this.draftKey(), JSON.stringify(d)); } catch (e) { /* 存不了就只留在畫面上 */ }
@@ -110,14 +114,17 @@ const PuzGame = {
     const who = this.draftKey();
     if (this._who !== who) { this.stop(); this._who = who; this.view = 'home'; this.modal = null; this.level = null; this.root = null; }
     if (!this.root) this.build();
+    if (this.view !== 'home' && this.barred(this.game)) { toast(`「${this.INFO[this.game].name}」正在維護中`); this.go('home'); }
     this.chrome.innerHTML = app.sideRailHtml(app.student, pending) + app.topRightHtml();
     const host = document.getElementById('studentView');
     if (this.root.parentNode !== host) { host.innerHTML = ''; host.appendChild(this.root); this.show(); }
+    /* 停在主畫面時老師打開或關掉一款:卡片跟著換 */
+    else if (this.view === 'home' && !this.modal && this._offs !== this.offs()) this.show();
   },
   build() {
     const r = this.root = document.createElement('section');
     r.className = 'pz-app gs-app';
-    r.innerHTML = '<div class="pz-stage"></div><div class="pz-over"></div><div class="pz-chrome"></div>';
+    r.innerHTML = `<div class="pz-scene" aria-hidden="true"><img src="${ART_BASE}arcade/intro/intro-gate.webp" alt="" onerror="this.remove()"></div><div class="pz-stage"></div><div class="pz-over"></div><div class="pz-chrome"></div>`;
     this.stage = r.querySelector('.pz-stage'); this.over = r.querySelector('.pz-over'); this.chrome = r.querySelector('.pz-chrome');
     r.addEventListener('click', e => this.click(e));
     r.addEventListener('pointerdown', e => this.dragStart(e));
@@ -152,7 +159,7 @@ const PuzGame = {
     r.classList.toggle('is-play', this.view === 'play');
     r.classList.toggle('is-low', this.low());
     this.toggleRail(false);
-    if (this.view === 'home') { this.stage.innerHTML = this.homeHtml(); this.stage.querySelectorAll('[data-art]').forEach(v => { const l = this.chapters(v.dataset.art)[0].levels[v.dataset.art === 'sort' ? 1 : 0]; PuzArt.draw(v.dataset.art, v, l, PuzRules.GAMES[v.dataset.art].start(l), { thumb: true }); }); }
+    if (this.view === 'home') { this._offs = this.offs(); this.stage.innerHTML = this.homeHtml(); this.stage.querySelectorAll('[data-art]').forEach(v => { const l = this.chapters(v.dataset.art)[0].levels[v.dataset.art === 'sort' ? 1 : 0]; PuzArt.draw(v.dataset.art, v, l, PuzRules.GAMES[v.dataset.art].start(l), { thumb: true }); }); }
     else if (this.view === 'levels') { this.stage.innerHTML = this.levelsHtml(); this.thumbs(); }
     else this.mountPlay();
     this.showModal();
@@ -163,18 +170,20 @@ const PuzGame = {
   homeHtml() {
     const cards = Object.keys(this.INFO).map(g => {
       const i = this.INFO[g], t = this.tally(g);
-      return `<button class="pz-pick is-${g}" data-do="game" data-g="${g}">
-        <span class="pz-pick-art">${this.pickArt(g)}</span>
+      const off = this.shut(g), bar = this.barred(g);
+      return `<button class="pz-pick is-${g}${off ? ' is-off' : ''}" data-do="game" data-g="${g}" ${bar ? 'aria-disabled="true"' : ''}>
+        <span class="pz-pick-art">${this.pickArt(g)}${off ? '<b class="pz-pick-off">維護中</b>' : ''}</span>
         <span class="pz-pick-txt"><strong>${i.name}</strong><small>${i.how}</small>
-          <span class="pz-pick-prog"><i style="--p:${(t.done / t.all * 100).toFixed(1)}%"></i></span>
-          <em>過了 ${t.done} / ${t.all} 關 · ${t.stars} 顆星</em></span></button>`;
+          ${off ? `<em>${bar ? '老師打開之後就能玩' : '學生看到的是維護中,這裡可以先試玩'}</em></span></button>` : `<span class="pz-pick-prog"><i style="--p:${(t.done / t.all * 100).toFixed(1)}%"></i></span>
+          <em>過了 ${t.done} / ${t.all} 關 · ${t.stars} 顆星</em></span></button>`}`;
     }).join('');
+    const sum = Object.keys(this.INFO).map(g => this.tally(g)), add = k => sum.reduce((n, t) => n + t[k], 0);
     return `${this.RAIL}
-      <header class="pz-head"><h2>拼圖指揮隊</h2><p>先在腦中走一遍,再按執行。</p></header>
+      <header class="pz-head"><p class="pz-kicker">先在腦中走一遍,再按執行</p><h2>拼圖指揮隊</h2><p>過了 <b>${add('done')}</b> 關 · <b>${add('stars')}</b> 顆星</p></header>
       <div class="pz-picks">${cards}</div>
       <div class="pz-dock-row">
-        <button class="pz-chip" data-do="help">${PuzArt.icon(this.ICO.help, 22)}<span>怎麼玩</span></button>
-        <button class="pz-chip" data-do="sound">${PuzAudio.icon()}<span>聲音</span></button>
+        <button class="pz-dockbtn" data-do="help"><i>${PuzArt.icon(this.ICO.help, 22)}</i><span><strong>怎麼玩</strong><small>規則和三顆星</small></span></button>
+        <button class="pz-dockbtn" data-do="sound"><i>${PuzAudio.icon()}</i><span><strong>聲音</strong><small>${PuzAudio.on() ? '開著' : '關著'}</small></span></button>
       </div>`;
   },
   pickArt(g) {
@@ -194,10 +203,10 @@ const PuzGame = {
       <div class="pz-levels">
         <div class="pz-tabs" role="tablist" aria-label="章節">${cs.map((x, k) => `<button role="tab" data-do="ch" data-k="${k}" aria-selected="${k === this.ch}" class="${k === this.ch ? 'is-on' : ''}">
           <b>第 ${k + 1} 章</b><small>${this.open_(this.game, k) ? x.name : '還沒開'}</small></button>`).join('')}</div>
-        <p class="pz-chline"><strong>${c.name}</strong><span>${ok ? `這一章練:${c.teach}` : `第 ${this.ch} 章再過 ${left} 關就會打開`}</span></p>
+        <p class="pz-chline"><strong>${c.name}</strong><span>${ok ? `這一章練:${c.teach}` : `第 ${this.ch} 章再過 ${left} 關就會打開`}</span>${ok && c.lead ? '<button class="pz-chip" data-do="lead">帶著做:如果</button>' : ''}</p>
         <div class="pz-cards">${c.levels.map((l, k) => {
           const s = this.stars(l.id), best = (this.data().lv[l.id] || [])[1];
-          return `<button class="pz-card" data-do="level" data-k="${k}" ${ok ? '' : 'disabled'} aria-label="第 ${k + 1} 關 ${l.name},${ok ? `${s} 顆星` : '還沒開'}">
+          return `<button class="pz-card${s === 3 ? ' is-full' : ''}" data-do="level" data-k="${k}" ${ok ? '' : 'disabled'} aria-label="第 ${k + 1} 關 ${l.name},${ok ? `${s} 顆星` : '還沒開'}">
             <span class="pz-card-map">${ok ? '<svg data-thumb aria-hidden="true"></svg>' : PuzArt.icon(this.ICO.lock, 30)}</span>
             <b>${k + 1}. ${l.name}</b>
             <span class="pz-stars">${[0, 1, 2].map(n => PuzArt.star(n < s)).join('')}${best ? `<small>${best} ${this.game === 'race' ? '輪' : '塊'}</small>` : ''}</span></button>`;
@@ -217,11 +226,19 @@ const PuzGame = {
   prog: [], caret: { c: [], i: 0 }, sel: null, past: [],
   tries: 0, fails: 0, hintLv: 0, busy: false, token: 0, stepping: false, release: null, state: null, last: null,
 
+  /* k = -1:這一章的「帶著做」(chapter.lead)。lead 是做到第幾步,不是帶著做就是 null */
+  lead: null, leadTo: 0,
   openLevel(k) {
     this.stop();
-    this.level = this.chapters(this.game)[this.ch].levels[k]; this.k = k;
+    const c = this.chapters(this.game)[this.ch], tag = 'if-' + this.game;
+    /* 第一次進有「如果」的章節,先帶著做一次再回到選的那一關 */
+    if (k >= 0) this.leadTo = k;
+    if (k >= 0 && c.lead && !this.data().seen[tag] && !c.levels.some(l => this.bits(l.id))) k = -1;
+    if (k < 0) { this.data().seen[tag] = 1; ArcMeta.saveLocal(); }
+    this.lead = k < 0 ? 0 : null;
+    this.level = k < 0 ? c.lead : c.levels[k]; this.k = k;
     this.tries = 0; this.fails = 0; this.hintLv = 0; this.past = []; this.sel = null; this.modal = null; this.last = null; this._hint = null;
-    this.prog = this.clean(this.drafts()[this.level.id]);
+    this.prog = this.lead == null ? this.clean(this.drafts()[this.level.id]) : [];
     this.caret = { c: [], i: this.prog.length };
     this.view = 'play';
     const d = this.data();
@@ -244,11 +261,11 @@ const PuzGame = {
     const l = this.level;
     this.stage.innerHTML = `<div class="pz-play">
       <header class="pz-top"><button class="pz-sq" data-do="levels" aria-label="回到選關" title="回到選關">${PuzArt.icon(this.ICO.back, 22)}</button>
-        <div><h2>${l.name}</h2><p>${this.INFO[this.game].name} ${this.ch + 1}-${this.k + 1}${this.game === 'duel' ? ` · 對手:${PuzArt.monName(l.mon)}` : ''}</p></div>
+        <div><h2>${l.name}</h2><p>${this.INFO[this.game].name}${this.lead == null ? ` ${this.ch + 1}-${this.k + 1}` : ''}${this.game === 'duel' ? ` · 對手:${PuzArt.monName(l.mon)}` : ''}</p></div>
         ${this.game === 'music' ? '<button class="pz-chip" data-do="listen">聽範例</button>' : ''}<button class="pz-sq" data-do="pause" aria-label="暫停" title="暫停">${PuzArt.icon(this.ICO.pause, 22)}</button></header>
       <div class="pz-board"><svg role="img" aria-label="${this.INFO[this.game].sub},${l.name}"></svg></div>
       <p class="pz-say" role="status"></p>
-      <div class="pz-dock">
+      <div class="pz-dock${this.lead == null ? '' : ' is-lead'}">
         <div class="pz-info"><span class="pz-count"></span>
           <button data-do="hint" hidden>${PuzArt.icon(this.ICO.bulb, 18)}提示</button><button data-do="undo">復原</button><button data-do="del">拿掉</button><button data-do="clear">清空</button></div>
         <div class="pz-strip" role="group" aria-label="程式"></div>
@@ -258,7 +275,10 @@ const PuzGame = {
     this.svg = this.$('.pz-board svg'); this.strip = this.$('.pz-strip');
     this.reset(); this.say(this.tip()); this.paint();
   },
-  tip() { return this.game === 'race' ? PuzRace.tip() : this.level.tip; },
+  /* 帶著做:現在這一步要點什麼 */
+  step_() { return this.lead == null ? null : this.level.steps[this.lead]; },
+  leadNext() { this.lead++; this.paint(); this.say(this.tip()); },
+  tip() { return this.lead != null ? this.step_().say : this.game === 'race' ? PuzRace.tip() : this.level.tip; },
   /* ms:有給就把 data-k 一樣的東西從舊位置滑到新位置(轉彎走近的那一邊) */
   drawBoard(opt, ms) {
     const old = new Map(), ang = t => { const m = /rotate\(([-\d.]+)deg/.exec(t); return m ? Number(m[1]) : null; };
@@ -318,6 +338,12 @@ const PuzGame = {
     btn('step').textContent = busy && this.stepping ? '下一步' : '一步一步';
     /* 要先整份執行過一次才能逐步看:不然會變成排一塊看一塊,跳過規劃 */
     btn('step').disabled = busy ? !this.stepping : !this.tries || !n;
+    const go = this.step_();
+    if (go) {
+      btn('run').disabled = !busy && !go.run; btn('run').classList.toggle('is-point', !!go.run && !busy);
+      this.root.querySelectorAll('.pz-tray .pz-pc').forEach(b => { const on = b.dataset.new === go.put; b.disabled = busy || !on; b.classList.toggle('is-point', on && !busy); });
+      if (go.end) { const e = [...this.strip.querySelectorAll('.pz-end')].filter(x => x.dataset.end === this.caret.c.join())[0]; if (e) e.classList.add('is-point'); }
+    }
     btn('step').title = this.tries ? '' : '先整份執行過一次,才能一步一步看';
   },
   change(fn) {
@@ -363,7 +389,7 @@ const PuzGame = {
     return out;
   },
   dragStart(e) {
-    if (this.view !== 'play' || this.modal || this.busy || e.button || this.drag || !e.target.closest('.pz-dock') || e.target.closest('[data-n],.pz-end')) return;
+    if (this.view !== 'play' || this.modal || this.busy || this.lead != null || e.button || this.drag || !e.target.closest('.pz-dock') || e.target.closest('[data-n],.pz-end')) return;
     const fresh = e.target.closest('[data-new]'), old = e.target.closest('[data-p]');
     if ((fresh && fresh.disabled) || (!fresh && !old)) return;
     this.drag = { fresh, el: old, path: old && old.dataset.p.split(',').map(Number), x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
@@ -413,6 +439,12 @@ const PuzGame = {
     if (this.view !== 'play' || this.modal || this.busy || !t.closest('.pz-dock') || performance.now() - this.lastDrag < 80) return;
     const num = s => s.split(',').map(Number), end = a => a[a.length - 1];
     const nb = t.closest('[data-new]'), st = t.closest('[data-n]'), en = t.closest('.pz-end'), head = t.closest('[data-head]'), pc = t.closest('.pz-pc[data-p]'), body = t.closest('.pz-body');
+    const go = this.step_();
+    if (go) {
+      if (nb && nb.dataset.new === go.put) { this.change(() => this.insert(this.make(go.put), this.caret.c, this.caret.i)); this.sel = null; this.leadNext(); }
+      else if (en && go.end) { const p = num(en.dataset.end); this.sel = null; this.caret = { c: p.slice(0, -1), i: end(p) + 1 }; this.leadNext(); }
+      return;
+    }
     if (nb) { if (!nb.disabled) this.change(() => this.insert(this.make(nb.dataset.new), this.caret.c, this.caret.i)); return; }
     if (st) {
       const p = num(head.dataset.head), it = this.list(p.slice(0, -1))[end(p)];
@@ -431,9 +463,9 @@ const PuzGame = {
     const D = {
       rail: () => this.toggleRail(),
       home: () => this.go('home'), levels: () => this.go('levels'),
-      game: () => { this.game = el.dataset.g; this.ch = this.lastOpen(); this.go('levels'); },
+      game: () => { if (this.barred(el.dataset.g)) { toast(`「${this.INFO[el.dataset.g].name}」正在維護中,老師打開之後就能玩`); return; } this.game = el.dataset.g; this.ch = this.lastOpen(); this.go('levels'); },
       ch: () => { this.ch = Number(el.dataset.k); this.show(); const t = this.$('.pz-tabs .is-on'); if (t) t.focus({ preventScroll: true }); },
-      level: () => this.openLevel(Number(el.dataset.k)),
+      level: () => this.openLevel(Number(el.dataset.k)), lead: () => { this.leadTo = this.lastUndone(); this.openLevel(-1); }, leadGo: () => this.openLevel(this.leadTo),
       help: () => this.openModal('help'), sound: () => this.openModal('sound'), pause: () => { this.stop(); this.reset(); this.paint(); this.openModal('pause'); },
       close: () => this.closeModal(),
       fast: () => { try { localStorage.setItem('puz-fast', this.fast() ? '0' : '1'); } catch (e) { /* 存不了就算了 */ } this.showModal(); },
@@ -457,6 +489,7 @@ const PuzGame = {
     const k = cs.findIndex((c, i) => this.open_(this.game, i) && this.passed(this.game, i) < c.levels.length);
     return k < 0 ? 0 : k;
   },
+  lastUndone() { const k = this.chapters(this.game)[this.ch].levels.findIndex(l => !(this.bits(l.id) & 1)); return Math.max(0, k); },
   nextLevel() {
     const cs = this.chapters(this.game);
     if (this.k + 1 < cs[this.ch].levels.length) return { c: this.ch, k: this.k + 1 };
@@ -479,7 +512,7 @@ const PuzGame = {
       return;
     }
     if (this.modal) return this.trap(e);
-    if (this.view !== 'play' || this.busy || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (this.view !== 'play' || this.busy || this.lead != null || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const op = ['push', 'guard', 'farm'].includes(this.game) ? { ArrowUp: 'F', ArrowLeft: 'L', ArrowRight: 'R', ArrowDown: 'U' }[e.key] : null;
     if (op) { e.preventDefault(); this.change(() => this.insert(op, this.caret.c, this.caret.i)); }
     if ((e.key === 'Backspace' || e.key === 'Delete') && this.sel) { e.preventDefault(); this.act('del'); }
@@ -497,6 +530,16 @@ const PuzGame = {
   hint() {
     const c = this.chapters(this.game)[this.ch];
     this.hintLv = Math.min(3, this.hintLv + 1);
+    /* 自己排的程式從哪裡開始出錯:棋盤停在出錯的那一刻,那一塊拼圖變紅 */
+    if (this.hintLv > 1 && this.prog.length && (['farm', 'sort'].includes(this.game) || (this.game === 'guard' && this.hintLv === 2))) {
+      const f = PuzRules.fault(this.game, this.level, this.prog);
+      this._hint = null; this.reset(); this.paint();
+      if (!f) return this.say('這份程式走得通,按「執行」看看。', 'good');
+      this.state = f.s; this.drawBoard(f.cell ? { cell: f.cell } : f.pair != null ? { pair: f.pair } : {});
+      const el = f.at && this.strip.querySelector(`[data-p="${f.at.join()}"]`);
+      if (el) el.classList.add('is-wrong');
+      return this.say(f.say, 'bad');
+    }
     if (this.hintLv === 1) this.say(c.hint);
     else if (this.game === 'push') {
       const h = this._first && this._first.id === this.level.id ? this._first.h : PuzRules.firstPush(this.level);
@@ -557,8 +600,8 @@ const PuzGame = {
         if (++n > 600) return this.fail(at, '這份程式太長了,走不完。');
         if (cond) {
           if (!yes && el) el.classList.add('is-no');
-          if (step) this.say(`如果${PuzArt.condOf(cond).name}?${yes ? '是,做框裡面的。' : '不是,跳過去。'}`);
-          await this.wait(ms * .7); if (gone()) return;
+          if (step || this.lead != null) this.say(`如果${PuzArt.condOf(cond).name}?${yes ? '是,做框裡面的。' : '不是,跳過去。'}`);
+          await this.wait(this.lead != null ? 1100 : ms * .7); if (gone()) return;
           continue;
         }
         const r = G.step(this.level, this.state, op);
@@ -616,6 +659,7 @@ const PuzGame = {
     this.say(msg, 'bad'); PuzAudio.sfx('denied');
   },
   win() {
+    if (this.lead != null) { this.say('做對了。', 'good'); PuzAudio.sting('waveClear'); return this.openModal('led'); }
     const l = this.level, d = this.data(), n = PuzRules.size(this.prog), old = d.lv[l.id] || [0, 0], hadNext = this.open_(this.game, this.ch + 1);
     const bits = 1 | (n <= l.t ? 2 : 0) | (this.tries === 1 ? 4 : 0);
     const rec = [old[0] | bits, old[1] ? Math.min(old[1], n) : n];
@@ -640,16 +684,17 @@ const PuzGame = {
     const was = this.modal;
     this.modal = null; PuzAudio.sfx('uiClose'); this.showModal();
     if (was === 'mode' || was === 'raceEnd') return this.go('levels');
+    if (was === 'led') return this.go('levels');
     if (was === 'win') { this.reset(); this.paint(); this.say(this.tip()); }
     if (this._back && this._back.isConnected) this._back.focus({ preventScroll: true });
   },
   showModal() {
     this.stage.inert = !!this.modal;
     if (!this.modal) { this.over.innerHTML = ''; return; }
-    const F = { help: () => this.helpHtml(), pause: () => this.pauseHtml(), win: () => this.winHtml(), sound: () => this.soundHtml(), ...PuzRace.MODALS };
+    const F = { help: () => this.helpHtml(), pause: () => this.pauseHtml(), win: () => this.winHtml(), led: () => ['會用「如果」了', `<p>${this.level.done}</p><div class="pz-row"><button class="pz-line" data-do="lead">再看一次</button><button class="pz-big" data-first data-do="leadGo">換我排第 ${this.leadTo + 1} 關</button></div>`], sound: () => this.soundHtml(), ...PuzRace.MODALS };
     const [title, body, cls] = F[this.modal]();
     this.over.innerHTML = `<div class="gs-modal"><div class="pz-panel is-${this.modal} ${cls || ''}" role="dialog" aria-modal="true" aria-labelledby="pzMt">
-      <header><h3 id="pzMt">${title}</h3><button class="gs-x" data-do="close" aria-label="關閉">${PuzArt.icon(this.ICO.x, 20)}</button></header>${body}</div></div>`;
+      <header><h3 id="pzMt">${title}</h3><button class="gs-x" data-do="close" aria-label="關閉">${PuzArt.icon(this.ICO.x, 20)}</button></header><div class="pz-panel-body">${body}</div></div></div>`;
     const f = this.over.querySelector('[data-first]') || this.over.querySelector('.pz-big') || this.over.querySelector('.gs-x');
     if (f) f.focus({ preventScroll: true });
   },
@@ -695,15 +740,17 @@ ARC_GAMES.push({
   tags: ['推箱子', '對戰', '音樂', '雙人', '邏輯'],
   blurb: '把前進、左轉、重複這些拼圖排成一排,指揮石虎推箱子、躲守衛、種菜、彈音樂,一共九款。先在腦中想好再執行!',
   shelfNote: '開啟遊戲大廳的「拼圖指揮隊」(推箱子、守護獸對戰、畫圖機、花磚工廠、音樂盒、躲守衛、小農場、排隊小隊長、賽車棋,共九款)。',
+  /* 每一款自己的開關(設定 → 功能開關) */
+  parts() { return Object.entries(PuzGame.INFO).map(([id, i]) => ({ id, name: i.name, hint: i.sub })); },
   cover() {
-    return `<div class="arc-cover is-puzzle" aria-hidden="true"><svg viewBox="0 0 320 180">
+    return `<div class="arc-cover is-puzzle" aria-hidden="true"><img class="arc-cover-bg" src="${ART_BASE}arcade/intro/intro-gate.webp" alt="" loading="lazy" onerror="this.remove()"><svg viewBox="0 0 320 180">
       ${['F', 'N', 'R', 'A'].map((o, i) => `<g class="pz-cv p${o}" transform="translate(${40 + i * 62} 26) rotate(${[-6, 4, -3, 6][i]} 26 26)"><rect width="52" height="52" rx="10"/><g transform="translate(12 12) scale(1.16)"><path d="${PuzArt.OPS[o].d}"/></g></g>`).join('')}
       <g transform="translate(112 118) rotate(90) scale(1.35)">${PuzArt.CAT}</g>
       <g transform="translate(186 118)"><rect class="pm-crate" x="-26" y="-26" width="52" height="50" rx="5"/><path class="pm-lath" d="M-26-9h52M-26 8h52"/><rect class="pm-label" x="-9" y="-14" width="18" height="24" rx="2"/><path class="pm-up" d="M0 5v-13M-5-3l5-5 5 5"/></g></svg></div>`;
   },
   progress() {
     if (!ArcMeta.data) return '';
-    const t = Object.keys(PuzGame.INFO).map(g => PuzGame.tally(g)), n = t.reduce((a, x) => a + x.done, 0);
+    const t = Object.keys(PuzGame.INFO).filter(g => !PuzGame.shut(g)).map(g => PuzGame.tally(g)), n = t.reduce((a, x) => a + x.done, 0);
     return n ? `過了 ${n} / ${t.reduce((a, x) => a + x.all, 0)} 關 · ${t.reduce((a, x) => a + x.stars, 0)} 顆星` : '還沒開始';
   },
   page(app, pending) { PuzGame.page(app, pending); },

@@ -100,7 +100,7 @@
       if (c === '=') { const open = U.gateOpen(s.t); h += put(x, y, 0, `<rect class="pg-gate" x="-32" y="-32" width="64" height="64"/>${open ? '<path class="pg-bar" d="M-26-26v52M26-26v52"/>' : '<path class="pg-bar" d="M-22-26v52M-8-26v52M8-26v52M22-26v52"/>'}<text class="pg-gt" y="6">${open ? '開' : '關'}${2 - s.t % 2}</text>`); }
     }
     h += walls(m.w, m.h, (x, y) => at(x, y) === '#', STONE);
-    if (m.key && !s.key) h += put(m.key.x, m.key.y, 0, '<circle class="pg-key" cx="-9" r="10"/><path class="pg-key" d="M1 0h20M14 0v8M21 0v8"/>');
+    if (m.key && !s.key) h += put(m.key.x, m.key.y, 0, '<circle class="pg-key is-back" cx="-9" r="10"/><path class="pg-key is-back" d="M1 0h20M14 0v8M21 0v8"/><circle class="pg-key" cx="-9" r="10"/><path class="pg-key" d="M1 0h20M14 0v8M21 0v8"/>');
     l.guards.forEach((g, i) => {
       /* 路線:走過的每一格連起來 */
       const pts = [[g.x, g.y]]; let x = g.x, y = g.y;
@@ -141,7 +141,7 @@
     svg.innerHTML = Array.from({ length: n }, (_, i) => {
       const st = i === s.c ? s : G.farm.start(l, i), done = i < s.c;
       const cells = done ? st.cells.map(c => 'edr'.includes(c) ? 'g' : c) : st.cells;
-      return `<g transform="translate(${i % cols * (w + gap)} ${((i / cols) | 0) * (h + top)})">${n > 1 ? `<text class="pf-name${i === s.c ? ' is-on' : ''}" x="${w / 2}" y="28">第 ${i + 1} 塊農場${done ? ' 完成' : ''}</text>` : ''}<g transform="translate(0 ${top})">${field(l, l.maps[i], cells, st.cat, 'cat' + i, i !== s.c)}</g></g>`;
+      return `<g transform="translate(${i % cols * (w + gap)} ${((i / cols) | 0) * (h + top)})">${n > 1 ? `<text class="pf-name${i === s.c ? ' is-on' : ''}" x="${w / 2}" y="28">第 ${i + 1} 塊農場${done ? ' 完成' : ''}</text>` : ''}<g transform="translate(0 ${top})">${field(l, l.maps[i], cells, st.cat, 'cat' + i, i !== s.c)}${opt.cell && i === s.c ? `<rect class="pm-pick" x="${opt.cell.x * C + 3}" y="${opt.cell.y * C + 3}" width="58" height="58" rx="8"/>` : ''}</g></g>`;
     }).join('');
   }
 
@@ -154,6 +154,7 @@
       const a = i < s.c ? [...r].map(Number).sort() : i === s.c ? s.a : [...r].map(Number), on = i === s.c;
       return `<g transform="translate(${(i % cols) * rw} ${((i / cols) | 0) * rh})"><rect class="ps-row${on ? ' is-on' : ''}" x="4" y="4" width="${rw - 8}" height="${rh - 8}" rx="12"/>
         <text class="ps-name" x="16" y="${rh / 2 + 4}">${rows.length > 1 ? `第 ${i + 1} 隊` : ''}</text>
+        ${on && opt.pair != null ? `<rect class="pm-pick" x="${80 + opt.pair * cw}" y="13" width="${cw * 2 - 8}" height="${rh - 26}" rx="8"/>` : ''}
         ${on && !opt.thumb ? `<g class="pm-mv" data-k="ptr" style="transform:translate(${76 + s.i * cw}px,0px)"><rect class="ps-ptr" x="0" y="9" width="${cw * 2}" height="${rh - 18}" rx="10"/></g>` : ''}
         ${a.map((v, x) => {
           const z = 44 + v * 12;

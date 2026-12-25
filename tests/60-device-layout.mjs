@@ -133,7 +133,7 @@ const PUZ_PLAY = { root: '.pz-app',
 const PUZ_SCREENS = [
   { id: 'puz-home', name: '拼圖 · 主畫面', root: '.pz-app',
     must: ['.gs-rail-btn'],            // 九張卡:手機要往下捲(平板、電腦一次看完,62-puzzle 會量)
-    blocks: ['.gs-rail-btn', '.pz-head h2', '.pz-pick', '.pz-chip', '.room-topright'],
+    blocks: ['.gs-rail-btn', '.pz-head h2', '.pz-pick', '.pz-dockbtn', '.room-topright'],
     fit: [{ sel: '.pz-stage', minH: 501, minW: 761 }] },
   { id: 'puz-levels', name: '拼圖 · 選關', root: '.pz-app',
     must: ['.gs-rail-btn', '.pz-head .pz-chip'],
@@ -145,10 +145,11 @@ const PUZ_SCREENS = [
   { id: 'puz-pen', name: '拼圖 · 畫圖機', ...PUZ_PLAY },
   { id: 'puz-music', name: '拼圖 · 音樂盒', ...PUZ_PLAY },
   { id: 'puz-farm', name: '拼圖 · 小農場(拼圖最多、有「如果」)', ...PUZ_PLAY },
+  { id: 'puz-lead', name: '拼圖 · 帶著做「如果」', ...PUZ_PLAY, must: ['.pz-top .pz-sq', '.pz-tray .pz-pc', '.pz-go .pz-big'] },
   { id: 'puz-race', name: '拼圖 · 賽車棋選對手', root: '.pz-panel' },
   ...[['help', '說明'], ['pause', '暫停'], ['win', '過關']].map(([k, n]) => ({ id: 'puz-' + k, name: '拼圖 · ' + n, root: '.pz-panel',
     must: ['.pz-panel button'], blocks: ['.pz-panel button', '.pz-panel h3', '.pz-panel li'],
-    fit: [{ sel: '.pz-panel', minH: 330 }] }))
+    fit: [{ sel: '.pz-panel-body', minH: 330 }] }))
 ];
 
 /* ---------- 在頁面裡跑的檢查 ---------- */
@@ -406,10 +407,10 @@ async function bootPuz(page, base) {
   await page.evaluate(async () => {
     localStorage.clear();
     window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
-    state.arcade = { enabled: true, price: 0, prices: {}, off: { puzzle: false } };
+    state.arcade = { enabled: true, price: 0, prices: {}, off: { puzzle: false, 'puzzle.tile': false, 'puzzle.music': false, 'puzzle.guard': false } };
     StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'arcade' });
     await ArcLobby.load();
-    PuzGame.data().seen = Object.fromEntries(Object.keys(PuzGame.INFO).map(k => [k, 1]));
+    PuzGame.data().seen = Object.fromEntries(Object.keys(PuzGame.INFO).flatMap(k => [[k, 1], ['if-' + k, 1]]));
     ArcHub.open('puzzle');
   });
   await page.waitForTimeout(500);
@@ -434,6 +435,13 @@ Object.assign(OPEN, {
   'puz-duel': puzLevel('duel', 2, 6, ['A', { n: 3, body: ['G', 'C'] }]),
   'puz-music': puzLevel('music', 2, 4, [{ n: 2, body: ['1', { n: 3, body: ['2'] }] }]),
   'puz-farm': puzLevel('farm', 2, 7, [{ n: 3, body: [{ n: 3, body: ['F', { if: 'r', body: ['V'] }, { if: 'd', body: ['E'] }] }, 'U'] }]),
+  'puz-lead': async page => {
+    await page.evaluate(() => {
+      PuzGame.game = 'duel'; PuzGame.ch = 3; PuzGame.openLevel(-1);
+      ['N', '[', 'A'].forEach(o => document.querySelector(`.pz-tray [data-new="${o}"]`).click());
+    });
+    await page.waitForTimeout(300);
+  },
   'puz-race': async page => { await page.evaluate(() => { PuzGame.closeModal(); PuzGame.game = 'race'; PuzGame.ch = 0; PuzGame.openLevel(7); }); await page.waitForTimeout(300); },
   'puz-pen': puzLevel('pen', 3, 4, ['D', { n: 3, body: ['S', 'D'] }]),
   'puz-help': puzModal('help'), 'puz-pause': puzModal('pause'), 'puz-win': puzModal('win')
