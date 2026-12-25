@@ -9,7 +9,7 @@
   —— 直接 commit 並 push 到 `main`,不必每次問。
 - 改畫面之前先讀 `ui-design` skill;改完照它最後的清單跑測試。
 - **改遊戲之前先讀 `docs/遊戲設計/<遊戲>.md`,改完在同一個 commit 更新它**;新遊戲畫面照 `docs/遊戲設計/遊戲畫面規範.md`(使用者 2026-12-19 指示,規則在 `CLAUDE.md`)。
-- **版權(3.38.1)**:頁尾版權列的字在 `AppInfo.copyrightLine()`(`js/00c-app-info.js`),登入頁(`.gate-copy`)和說明頁最下面(`.help-copy`)共用,署名「蔡忠宏老師 開發設計」;說明頁在 `copyright.html`。付費的圖與 3D 只授權在本站使用、不在 MIT 範圍,換了生成工具或素材放法要一起改這頁和 README「授權」那段。
+- **版權(3.38.1)**:頁尾版權列的字在 `AppInfo.copyrightLine()`(`js/00c-app-info.js`),登入頁(`.gate-copy`)和說明頁最下面(`.help-copy`)共用,署名「蔡忠宏老師 開發設計」;說明頁在 `copyright.html`。**3.40.1 起程式碼改成保留所有權利(`LICENSE`),非營利教學使用要註明出處並先取得授權**;付費的圖與 3D 只授權在本站使用、不在任何授權範圍。改條款要一起改 `LICENSE`、這頁、README「授權」那段和 `copyrightLine`。
 - 測試:`bash tests/run.sh`(49 套,約十幾分鐘)+ `bash tools/check-css-vars.sh`。**不要只跑單一套就說沒問題。**
 
 ## 1. 這是什麼
