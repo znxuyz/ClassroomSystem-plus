@@ -38,6 +38,13 @@ const ArcSettle = {
   /* 第 i 個點(0 = 起點,10 = 第 10 間)在路線上的位置 % */
   nx(i) { return 2 + i * 9.6; },
   fmt(n) { return Math.round(n || 0).toLocaleString('en-US'); },
+  /* 成就一個一格;兩個以上合成一格,手機上結算才放得下(3.42.3) */
+  achChips(got) {
+    if (!got.length) return [];
+    if (got.length === 1) { const a = got[0]; return [`<div class="arc-st-chip">${this.svg('trophy')}<div><b>解鎖成就:${escapeHtml(a.name)}</b><small>+${a.dust} 星塵 · 到左邊的「成就」看全部</small></div></div>`]; }
+    const dust = got.reduce((t, a) => t + (a.dust || 0), 0);
+    return [`<div class="arc-st-chip">${this.svg('trophy')}<div><b>解鎖 ${got.length} 個成就:${got.map(a => escapeHtml(a.name)).join('、')}</b><small>+${dust} 星塵 · 到左邊的「成就」看全部</small></div></div>`];
+  },
   mmss(s) {
     s = Math.round(s || 0);
     const h = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, '0');
@@ -81,9 +88,13 @@ const ArcSettle = {
     const sch = (typeof ARC_SCHOOLS !== 'undefined' ? ARC_SCHOOLS : []).find(s => s.id === m.school);
     const info = typeof ArcLobby !== 'undefined' && ArcLobby.petInfo ? (ArcLobby.petInfo() || {}) : {};
     const petSrc = info.guardSrc || info.nowSrc || '';
-    const title = m.ok ? `第 ${m.floor} 層通關!` : m.quit ? `第 ${m.floor} 層 · 已結算` : `第 ${m.floor} 層 · 守護神獸力竭了`;
-    const sub = m.ok ? '這一層的遺物化成了星塵。下一層重新收集,也可以換流派。'
-                     : `下次從第 ${m.floor} 層的第 1 間重新開始,回大廳就能換流派。`;
+    /* 3.42.3:第 100 層通關是整座塔的結局(以前跟一般樓層一樣,直接「前往第 101 層」)。
+       之後的樓層照舊往下(區域從沉沒水殿循環、怪照樣變強),畫面上叫「無盡之塔」 */
+    const finale = m.ok && m.floor === 100;   // 3.42.3 第 100 層結局:金色標題列,按鈕進入無盡之塔
+    const title = finale ? '第 100 層通關!抵達起源之光' : m.ok ? `第 ${m.floor} 層通關!` : m.quit ? `第 ${m.floor} 層 · 已結算` : `第 ${m.floor} 層 · 守護神獸力竭了`;
+    const sub = finale ? '整座塔走完了!再往下是無盡之塔,怪物會一直變強。'
+      : m.ok ? '這一層的遺物化成了星塵。下一層重新收集,也可以換流派。'
+             : `下次從第 ${m.floor} 層的第 1 間重新開始,回大廳就能換流派。`;
     /* 路線 */
     let nodes = '';
     for (let i = 0; i <= 10; i++) {
@@ -124,12 +135,13 @@ const ArcSettle = {
       m.bossType && m.ok && S.boss ? `<div class="arc-st-chip">${U.iconImg(`${ART_BASE}arcade/monsters/mon-${m.bossType}.webp`, '👹')}<div><b>${escapeHtml(m.bossName)} ${this.mmss(S.boss)}</b><small>Boss 擊敗時間</small></div></div>` : '',
       res.ticket ? `<div class="arc-st-chip">${I('ticket')}<div><b>得到一張流派解鎖券!</b><small>回大廳就能開啟新的流派</small></div></div>` : '',
       m.ok && res.relicDust ? `<div class="arc-st-chip">${I('star')}<div><b>遺物換來 ${res.relicDust} 星塵</b><small>已經算進右上角的星塵</small></div></div>` : '',
-      ...(res.got || []).map(a => `<div class="arc-st-chip">${I('trophy')}<div><b>解鎖成就:${escapeHtml(a.name)}</b><small>+${a.dust} 星塵 · 到左邊的「成就」看全部</small></div></div>`)
-    ].filter(Boolean).join('');
+      ...this.achChips(res.got || [])
+    ].filter(Boolean);
+    const chipCls = chips.length >= 3 ? ' is-many' : '';   // 3 格以上手機直拿兩格一排
     const g = m.grade;
     return `
       <button class="arc-btn arc-st-skip" type="button" onclick="ArcSettle.skip()">跳過</button>
-      <div class="arc-st-head ${m.ok ? '' : 'is-fail'}">
+      <div class="arc-st-head ${m.ok ? '' : 'is-fail'}${finale ? ' is-finale' : ''}">
         ${sch ? `<span class="arc-st-school">${U.schoolIcon(sch)}</span>` : ''}
         <div><div class="arc-st-title">${title}</div><div class="arc-st-sub">${sub}</div></div>
         <div class="arc-st-dust">${I('star')}<b data-v="${res.dust || 0}">0</b><small>星塵${ArcGame.opt && ArcGame.opt.guardian ? '(守護神獸 ×1.2)' : ''}</small></div>
@@ -162,7 +174,7 @@ const ArcSettle = {
             ${stat('ults', 'star', 'var(--arc-ult)', '大招', m.ults)}
             ${stat('gold', 'coin', 'var(--arc-gold)', '撿到金幣', S.gold)}
           </div>
-          ${chips ? `<div class="arc-st-chips">${chips}</div>` : ''}
+          ${chips.length ? `<div class="arc-st-chips${chipCls}">${chips.join('')}</div>` : ''}
         </div>
         <div class="arc-st-box arc-st-side">
           <div class="arc-st-grade g-${g.g}">${g.g}</div>
@@ -172,7 +184,7 @@ const ArcSettle = {
       </div>
       <div class="arc-panel-foot arc-st-foot">
         <button class="arc-btn" onclick="ArcSettle.stop();ArcLobby.exit()">回遊戲大廳</button>
-        ${m.ok ? `<button class="arc-btn is-main" onclick="ArcSettle.stop();ArcGame.nextFloor()">前往第 ${m.floor + 1} 層</button>`
+        ${m.ok ? `<button class="arc-btn is-main" onclick="ArcSettle.stop();ArcGame.nextFloor()">${finale ? '進入無盡之塔(第 101 層)' : `前往第 ${m.floor + 1} 層`}</button>`
                : `<button class="arc-btn is-main" onclick="ArcSettle.stop();ArcLobby.again()">重新開始第 ${m.floor} 層</button>`}
       </div>`;
   },

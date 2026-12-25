@@ -249,7 +249,7 @@ ok('第 6~10 間第一次倒下:回到存檔點(5 間打完)', r.b1Modal === 'fa
 ok('第 6~10 間第二次倒下:強制結算,存檔點也清掉', r.b2Settled);
 ok('離開並結算先確認,Esc 回暫停', r.askModal === 'settle' && r.escBack === 'pause', JSON.stringify({ a: r.askModal, e: r.escBack }));
 ok('離開並結算:結算、存檔清掉、主按鈕是重新開始這一層', r.quit && r.quit.quit && !r.quit.cleared && r.quitCleared && r.quitHtml, JSON.stringify(r.quit));
-ok('一間都沒打完就離開不給樓層星塵(打完 2 間 = 13)', JSON.stringify(r.failDust) === '[0,13,7]', JSON.stringify(r.failDust));
+ok('失敗結算:一間都沒打完就是 0(離開或倒下都一樣);打完 2 間 = 2×3 + 7×2÷10 ≈ 7(3.42.3)', JSON.stringify(r.failDust) === '[0,7,0]', JSON.stringify(r.failDust));
 ok('騎士衝撞:預告線寬 = 判定寬', r.knightW === true);
 ok('騎士衝撞:預告線長 = 衝得到的距離 + 身體前緣', r.knightLen === true);
 ok('騎士衝撞:真的衝到預告線的盡頭就停', r.knightMoved === true);

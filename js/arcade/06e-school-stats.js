@@ -137,11 +137,13 @@ Object.assign(ArcLobby, {
     }
     const fl = (S.fl || []).map(([f, r, n]) => this.sstatsBar(`第 ${f} 層`, r, `${n} 次`)).join('');
     const sh = (S.sh || []).map(([k, p]) => this.sstatsBar(escapeHtml(ArcStats.keyName(k, id)), p)).join('');
-    const rpMax = Math.max(1, ...(S.rp || []).map(x => x[1]));
-    const rp = (S.rp || []).map(([rid, n]) => {
+    /* 3.42.3:只列遊戲裡真的有的遺物(id 是學生送來的,認不得的不顯示) */
+    const rpList = (S.rp || []).filter(([rid]) => ARC_RELICS.some(x => x.id === rid));
+    const rpMax = Math.max(1, ...rpList.map(x => x[1]));
+    const rp = rpList.map(([rid, n]) => {
       const d = ARC_RELICS.find(x => x.id === rid);
-      return `<li class="arc-sstat-relic">${d ? `<span class="arc-sstat-relic-ico">${ArcUI.relicIcon(d)}</span>` : ''}
-          <span>${escapeHtml(d ? d.name : rid)}</span><b>${n}<small>次</small></b>
+      return `<li class="arc-sstat-relic"><span class="arc-sstat-relic-ico">${ArcUI.relicIcon(d)}</span>
+          <span>${escapeHtml(d.name)}</span><b>${n}<small>次</small></b>
           <span class="arc-sstat-bar-t"><i style="width:${Math.round(n / rpMax * 100)}%"></i></span></li>`;
     }).join('');
     return `${chips}

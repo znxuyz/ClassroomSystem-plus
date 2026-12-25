@@ -36,14 +36,16 @@ const r = JSON.parse(await run(`(async () => {
   /* 一層:各種招牌機制都打到門檻,評價 SSS */
   const G = ArcGame;
   const run = Object.assign(G.blankRun(50, 'rune'), { cleared: true, floor: 50, relicList: [], kills: 10,
-    supers: 30, dets: 30, hexFull: 5, stars: 50, fates: 40, trials: 1, trades: 1, grade: 'SSS' });
+    supers: 40, dets: 40, hexFull: 3, stars: 150, fates: 80, trials: 1, trades: 1, grade: 'SSS' });
   const res = ArcMeta.settleFloor(run, false, {});
   out.got = res.got.map(a => a.id).sort().join(',');
   out.deep = Object.keys(d.deepBoss || {}).join(',');
+  out.best = JSON.stringify(d.achBest);
+  out.prog = A.find(a => a.id === 'star50').prog(d).join('/');
   /* 差一點就不算 */
   d.achievements = [];
   const run2 = Object.assign(G.blankRun(6, 'rune'), { cleared: false, floor: 6, wavesDone: 3, relicList: [],
-    supers: 29, dets: 29, hexFull: 4, stars: 49, fates: 39, trials: 0, trades: 0, grade: 'A' });
+    supers: 39, dets: 39, hexFull: 2, stars: 149, fates: 79, trials: 0, trades: 0, grade: 'A' });
   out.near = ArcMeta.settleFloor(run2, false, {}).got.map(a => a.id).filter(id => ['super30','det30','hex5','star50','fate40','trial1','trade1','gradeS','gradeSSS'].includes(id)).join(',');
   /* 評價沒給的話自己算 */
   const run3 = Object.assign(G.blankRun(7, 'rune'), { cleared: false, floor: 7, wavesDone: 0, relicList: [] });
@@ -105,6 +107,21 @@ const r = JSON.parse(await run(`(async () => {
     StudentApp.preview = pv;
   } catch (e) { out.err.push('lastOpen :: ' + e.message); }
 
+  /* 第 100 層通關的結局 */
+  try {
+    const mk = f => { const r = Object.assign(G.blankRun(f, 'rune'), { cleared: true, wavesDone: 10, relicList: [] }); r.st = ArcRunStats.blank(); return ArcSettle.html(ArcSettle.model(r, { dust: 1, got: [] })); };
+    const h100 = mk(100), h99 = mk(99);
+    out.finale = [/抵達起源之光/.test(h100), h100.includes('進入無盡之塔(第 101 層)'), /is-finale/.test(h100), /無盡之塔|is-finale/.test(h99), /前往第 100 層/.test(h99)].join(',');
+  } catch (e) { out.err.push('finale :: ' + e.message); }
+  /* 大招不算組合技 */
+  try {
+    const st = ArcRunStats.blank(); G.run = G.blankRun(5, 'rune'); G.run.st = st;
+    G.emit('onCast', { kind: 'combo', def: { id: 'x', ult: true }, cards: ['a', 'b'] });
+    G.emit('onCast', { kind: 'combo', def: { id: 'y' }, cards: ['a', 'b'] });
+    out.ultCombo = [st.casts, st.combos].join(',');
+  } catch (e) { out.err.push('ultCombo :: ' + e.message); }
+  out.failDust = [ArcMeta.failDust(0, 90), ArcMeta.failDust(1, 90), ArcMeta.failDust(10, 90)].join(',');
+
   out.setup = typeof arcFoeVfxSetup === 'function' && arcFoeVfxSetup.done === true && typeof ArcVfx.sheetFx === 'function';
   return JSON.stringify(out);
 })()`));
@@ -117,6 +134,7 @@ ok('卡牌收藏、拼圖指揮隊的成就不送星塵', r.dustOther.length ===
 ok('一層打到門檻:招牌機制、試煉、以物易物、評價、第 50 層都解鎖',
   ['super30','det30','hex5','star50','fate40','trial1','trade1','gradeS','gradeSSS','f50'].every(id => r.got.split(',').includes(id)), r.got);
 ok('第 50 層通關記下沉鐘守門者(深淵獵首)', r.deep === 'bellwarden', r.deep);
+ok('一層裡最多做過幾次記在 achBest,進度條看它', r.best === '{"supers":40,"dets":40,"hexFull":3,"stars":150,"fates":80}' && r.prog === '150/150', `${r.best} ${r.prog}`);
 ok('差一點的不算', r.near === '', r.near);
 ok('沒給評價時結算自己算', r.gradeAuto);
 ok('快照與讀回帶著新的計數(含 combosSeen)', r.snap === '3,4,1,5,6,1,1,7,2', r.snap);
@@ -127,6 +145,9 @@ ok('卡牌:示範模式不算,真的才算', r.cardsDemo === 0 && r.cardsReal ==
 ok('拼圖:過關數不含賽車、三星(含賽車)、賽車、幾款', r.puz === '16,9,2,9', r.puz);
 ok('拼圖:第一次過關、賽車冠軍、九款全制霸', r.puzGot === 'pz1,pzAll,pzRace', r.puzGot);
 ok('拼圖:選遊戲回到最後一個自己打開的章節;老師模擬全開時還是第 1 章', r.last0 === 0 && r.last1 === 1 && r.lastPreview === 0, `${r.last0} ${r.last1} ${r.lastPreview}`);
+ok('第 100 層通關有結局:標題、無盡之塔按鈕、金色樣式;第 99 層照舊', r.finale === 'true,true,true,false,true', r.finale);
+ok('大招不算進組合技(評價的招式不再算兩次)', r.ultCombo === '2,1', r.ultCombo);
+ok('失敗星塵跟打到第幾間成正比:第 90 層 0 間 0、1 間 12、10 間 120', r.failDust === '0,12,120', r.failDust);
 ok('敵人特效層裝好了(有 three.js 就馬上裝)', r.setup);
 const eng = readFileSync(new URL('../js/arcade/03-engine.js', import.meta.url), 'utf8');
 ok('buildScene 在 ArcVfx.init 之前叫 arcFoeVfxSetup(正式網站 three.js 是進遊戲才載的)', /arcFoeVfxSetup\(\);\s*\n\s*if \(typeof ArcVfx !== 'undefined'\) ArcVfx\.init\(this\)/.test(eng));

@@ -346,13 +346,15 @@ const ArcMeta = {
   /* ---------- 一層結束 ----------
      通關:通關獎勵 + 遺物換星塵(固定遺物 稀有度 × 4、可升級遺物 等級 × 5),塔往下一層;
      失敗結算(3.14.0:同一段倒下第二次、或自己按「離開並結算」):
-       每打完一間 3 星塵 + 樓層數(自己離開而一間都沒打完的不給樓層數,免得進來就走刷星塵);
+       每打完一間 3 星塵 + 樓層數 × 打完的間數 ÷ 10(四捨五入)。
+       3.42.3 以前是「+ 整個樓層數」,深層第 1 間連倒兩次就拿到整層的樓層數(第 90 層 90),可以一直刷;
+       現在跟打到哪裡成正比,一間都沒打完就是 0(不管是倒下還是自己離開);
        存檔清掉,這一層從頭開始,回大廳可以換流派。o.back 給了才退回那份存檔(舊的呼叫法)。
      guardian:這位學生已經是守護神獸 → 星塵 ×1.2 */
   /* 失敗結算的星塵(還沒乘守護神獸 ×1.2) */
-  failDust(wavesDone, floor, quit) {
-    const n = wavesDone || 0;
-    return n * 3 + (quit && !n ? 0 : (floor || 0));
+  failDust(wavesDone, floor) {
+    const n = Math.max(0, Math.min(10, wavesDone || 0));
+    return n * 3 + Math.round((floor || 0) * n / 10);
   },
 
   settleFloor(run, guardian, o) {
@@ -390,6 +392,9 @@ const ArcMeta = {
       const bt = ArcGame.bossType ? ArcGame.bossType(run.floor) : null;
       if (bt && typeof ARC_DEEP_BOSSES !== 'undefined' && ARC_DEEP_BOSSES.includes(bt)) (d.deepBoss = d.deepBoss || {})[bt] = 1;
     }
+    /* 3.42.3:六派招牌機制一層裡最多做過幾次(成就頁的進度條) */
+    d.achBest = d.achBest || {};
+    ['supers', 'dets', 'hexFull', 'stars', 'fates'].forEach(k => { if ((run[k] || 0) > (d.achBest[k] || 0)) d.achBest[k] = run[k]; });
     if (run.grade == null) try { run.grade = typeof ArcSettle !== 'undefined' && ArcSettle.model ? ArcSettle.model(run).grade.g : null; } catch (e) { run.grade = null; }
     const got = this.checkAch('dungeon', run, true);
     this.save();
