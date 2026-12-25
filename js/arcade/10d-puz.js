@@ -122,6 +122,7 @@ const PuzGame = {
     else if (this.view === 'home' && !this.modal && this._offs !== this.offs()) this.show();
   },
   build() {
+    PuzArt.loadCat();
     const r = this.root = document.createElement('section');
     r.className = 'pz-app gs-app';
     r.innerHTML = `<div class="pz-scene" aria-hidden="true"><img src="${ART_BASE}arcade/puz/home.webp" alt="" onerror="this.remove()"></div><div class="pz-stage"></div><div class="pz-over"></div><div class="pz-chrome"></div>`;
@@ -619,7 +620,7 @@ const PuzGame = {
             return this.fail(at, `${r.bump}。停在紅色的那一塊,看看問題出在它,還是出在前面。`);
           }
           const cat = this.$('[data-cat]'), jobs = [this.wait(ms)];
-          if (r.turn) { this.turns += r.turn; const sp = cat.firstElementChild; sp.style.transition = this.still() ? 'none' : `transform ${ms}ms`; sp.style.transform = `rotate(${this.turns * 90}deg)`; PuzAudio.sfx('uiTab'); }
+          if (r.turn) { this.turns += r.turn; const sp = cat.querySelector('.pm-spin'); sp.style.transition = this.still() ? 'none' : `transform ${ms}ms`; sp.style.transform = `rotate(${this.turns * 90}deg)`; PuzArt.turnCat(cat, this.turns); PuzAudio.sfx('uiTab'); }
           if (r.catPath) { jobs.push(this.follow(cat, r.catPath, ms)); if (r.box == null) PuzAudio.sfx('uiTab'); }
           if (r.box != null) { PuzAudio.sfx('gzElEarth'); jobs.push(this.follow(this.$(`[data-b="${r.box}"]`), r.boxPath, ms * .8)); }
           this.state = r.state;

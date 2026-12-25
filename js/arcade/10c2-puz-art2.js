@@ -110,7 +110,7 @@
     });
     if (opt.walk) h += `<path class="pm-route" d="M${opt.walk.map(p => `${p.x * C + 32} ${p.y * C + 32}`).join('L')}"/>`;
     l.guards.forEach((g, i) => { const a = U.guardAt(g, s.t); h += put(a.x, a.y, a.d, GUARD, 'g' + i); });
-    h += put(s.cat.x, s.cat.y, s.cat.d, A.CAT, 'cat');
+    h += A.catAt(s.cat, 'data-k="cat"');
     if (!opt.thumb) h += `<text class="pg-beat" x="10" y="24">第 ${s.t} 拍${s.key ? ' · 有鑰匙' : ''}</text>`;
     svg.innerHTML = h;
   }
@@ -132,7 +132,7 @@
       out += `<rect class="pf-soil${c === 'g' ? ' is-wet' : ''}" x="${x * C + 1}" y="${y * C + 1}" width="62" height="62" rx="6"/>` + put(x, y, 0, CROP[c]);
     }
     out += walls(w, h, (x, y) => at(x, y) === '#', HEDGE);
-    return out + (ghost ? `<g opacity=".55">${put(cat.x, cat.y, cat.d, A.CAT)}</g>` : put(cat.x, cat.y, cat.d, A.CAT, k));
+    return out + (ghost ? `<g opacity=".55">${A.catAt(cat)}</g>` : A.catAt(cat, `data-k="${k}"`));
   }
   function farm(svg, l, s, opt = {}) {
     const n = opt.thumb ? 1 : l.maps.length, w = l.maps[0][0].length * C, h = l.maps[0].length * C, gap = 40, top = n > 1 ? 40 : 0, cols = colsFor(n, w + gap, h + top, opt.view);

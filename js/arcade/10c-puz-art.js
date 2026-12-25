@@ -36,6 +36,20 @@ const PuzArt = (() => {
     <circle class="eye" cx="-7" cy="-12" r="1.9"/><circle class="eye" cx="7" cy="-12" r="1.9"/>
     <path class="nose" d="M-2-21h4l-2 2.5Z"/></g>`;
 
+  /* 棋盤上的石虎:三張圖(上、右、下,往左用右邊那張翻面)+ 腳邊一個箭頭標方向。
+     三張都載到才換上(html 加 puz-cat),載不到就是上面那隻程式畫的,規則和動作都一樣。 */
+  const LOOK = ['up', 'right', 'down', 'right'], lookSrc = d => `${ART_BASE}arcade/puz/cat-${LOOK[d]}.webp`;
+  function loadCat() {
+    if (loadCat.on) return;
+    loadCat.on = true;
+    Promise.all([0, 1, 2].map(d => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = lookSrc(d); })))
+      .then(() => document.documentElement.classList.add('puz-cat'), () => { loadCat.on = false; });
+  }
+  const look = d => { const [w, x, y] = [[56, 0, 5], [62, -5, 0], [56, 0, -5], [62, 5, 0]][d]; return `<image class="pm-look" href="${lookSrc(d)}" x="${-w / 2}" y="${-w / 2}" width="${w}" height="${w}" transform="translate(${x} ${y})${d === 3 ? ' scale(-1 1)' : ''}"/>`; };
+  const catAt = (c, attr = '') => `<g class="pm-mv" ${attr} style="transform:translate(${c.x * C + 32}px,${c.y * C + 32}px)">${look(c.d)}<g class="pm-spin" style="transform:rotate(${c.d * 90}deg)">${CAT}<path class="pm-face-to" d="M-9-23 0-32 9-23Z"/></g></g>`;
+  /* 推箱子原地轉身:箭頭慢慢轉,圖直接換 */
+  const turnCat = (g, d) => { g.querySelector('.pm-look').outerHTML = look(((d % 4) + 4) % 4); };
+
   /* ---------- 推箱子 ---------- */
   function push(svg, l, s, opt = {}) {
     const m = PuzRules.parse(l), solid = (x, y) => PuzRules.at(m, x, y) === '#';
@@ -63,7 +77,7 @@ const PuzArt = (() => {
       h += `<g class="pm-mv pm-box" data-b="${i}" style="transform:translate(${b.x * C + 32}px,${b.y * C + 32}px)"><rect class="pm-shade" x="-22" y="-18" width="48" height="46" rx="5"/><rect class="pm-crate" x="-24" y="-24" width="48" height="46" rx="5"/><path class="pm-lath" d="M-24-9h48M-24 7h48"/><rect class="pm-label" x="-9" y="-14" width="18" height="24" rx="2"/><path class="pm-up" d="M0 5v-13M-5-3l5-5 5 5"/></g>`;
     });
     if (opt.box) h += mid(opt.box, `<rect class="pm-pick" x="-29" y="-29" width="58" height="58" rx="8"/><g transform="rotate(${opt.d * 90})"><path class="pm-arrow" d="M0 62V38M-9 47l9-9 9 9"/></g>`);
-    h += `<g class="pm-mv" data-cat style="transform:translate(${s.cat.x * C + 32}px,${s.cat.y * C + 32}px)"><g class="pm-spin" style="transform:rotate(${s.cat.d * 90}deg)">${CAT}</g></g>`;
+    h += catAt(s.cat, 'data-cat');
     svg.innerHTML = h;
   }
 
@@ -129,5 +143,5 @@ const PuzArt = (() => {
 
   const DRAW = { push, duel, pen };
   const draw = (game, svg, l, s, opt) => DRAW[game](svg, l, s, opt);
-  return { OPS, C, icon, star, draw, monName, CAT };
+  return { OPS, C, icon, star, draw, monName, CAT, catAt, turnCat, loadCat };
 })();
