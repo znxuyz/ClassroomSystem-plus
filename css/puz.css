@@ -397,6 +397,12 @@
   .pz-pick small { flex: 0 1 auto; font-size: 14px; line-height: 1.45; }
   .pz-pick.is-duel .pz-pick-art svg { width: 84%; }
 }
+/* 矮一點的平板、筆電(瀏覽器扣掉網址列只剩 600 左右) */
+@media (min-width: 761px) and (min-height: 501px) and (max-height: 680px) {
+  .pz-app .pz-kicker { display: none; }
+  .pz-stage:has(.pz-picks) { gap: 8px; }
+  .pz-dockbtn { height: 48px; } .pz-dockbtn i { width: 34px; height: 34px; }
+}
 /* ---------- 手機直拿 ---------- */
 @media (max-width: 760px) and (min-height: 501px) {
   .pz-app { --m: 12px; }
