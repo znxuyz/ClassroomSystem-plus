@@ -87,6 +87,38 @@ test('wrangler.toml 的設定：12 月生肖瑞獸、1 月糖果王國、2 月�
   assert.equal(ready.length, 24, '24 包的圖都到齊了，都要列進 READY_PACKS');
 });
 
+test('前端那一份時程（老師的學生模擬用）跟 wrangler.toml、packs.js 一樣', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const vm = await import('node:vm');
+  const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const v = k => (new RegExp(`^${k} = "([^"]*)"`, 'm').exec(toml) || [])[1];
+  const src = readFileSync(new URL('../../js/arcade/09-cards-schedule.js', import.meta.url), 'utf8');
+  const fe = vm.runInNewContext(src + '\n;({ CARD_SCHEDULE, CARD_PACK_NAMES, CardSchedule })', {});
+  const cfg = fe.CARD_SCHEDULE;
+  assert.equal(cfg.start, v('START'), 'js/arcade/09-cards-schedule.js 的 start 要跟 wrangler.toml 的 START 一樣');
+  assert.equal(cfg.order.join(','), v('ORDER'), 'order 要跟 ORDER 一樣');
+  assert.equal(cfg.ready.join(','), v('READY_PACKS'), 'ready 要跟 READY_PACKS 一樣');
+  const ready = v('READY_PACKS').split(','), order = v('ORDER').split(',');
+  // 從開始前一個月起，每個月月初、月中、月底前一分鐘都比一次，跑超過兩輪
+  for (let k = -1; k < 52; k++) {
+    for (const t of [packMonth(v('START'), k), packMonth(v('START'), k) + 15 * 864e5, packMonth(v('START'), k + 1) - 60e3]) {
+      assert.deepEqual(JSON.parse(JSON.stringify(fe.CardSchedule.open(t))), openPacks(t, v('START'), ready, order), `第 ${k} 個月`);
+    }
+  }
+  // 卡包名稱與雙形態主題，跟上傳到 R2 的 packs/*.json 一樣
+  const dir = new URL('../../docs/卡牌收藏/卡圖倉庫範本/packs/', import.meta.url);
+  const files = readdirSync(dir).filter(f => /^Y\d-\d{2}\.json$/.test(f));
+  assert.equal(files.length, 24);
+  for (const f of files) {
+    const j = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
+    assert.deepEqual([...fe.CARD_PACK_NAMES[j.code]], [j.name, j.dual], j.code);
+  }
+});
+const packMonth = (start, k) => {
+  const [y, m] = start.split('-').map(Number), total = y * 12 + (m - 1) + k;
+  return Date.UTC(Math.floor(total / 12), total % 12, 1) - 8 * 3600e3;
+};
+
 test('卡包總覽的時程：開著的、下一次開的、還沒準備好的', () => {
   const order = ['Y1-01', 'Y1-04', 'Y1-02'];
   const s = packSchedule(tw('2027-02-10T00:00:00'), '2026-12', ['Y1-01', 'Y1-02', 'Y1-04', 'Y1-03'], order);

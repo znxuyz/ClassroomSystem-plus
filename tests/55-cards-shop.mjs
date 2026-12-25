@@ -34,6 +34,9 @@ const wait = ms => frame().evaluate(m => new Promise(r => setTimeout(r, m)), ms)
 await frame().evaluate(async () => {
   StudentApp.dockOpen = StudentApp.groupOf('arcade'); StudentApp.setTab('arcade');
   await new Promise(r => setTimeout(r, 400));
+  /* 商店測試固定用 Y1-03(本月新包)和 Y1-02,跟現在幾月無關(真正的時程在 54-cards-ui 測) */
+  CardDemo.packs = () => [{ code: 'Y1-03', n: 3, isNew: true, closesAt: Date.now() + 66 * 864e5 },
+    { code: 'Y1-02', n: 2, isNew: false, closesAt: Date.now() + 38 * 864e5 }];
   CardDemo.owned = { 'Y1-03-001': 3, 'Y1-03-013': 1, 'Y1-03-030': 1, 'Y1-03-027': 1 };
   ArcHub.open('cards');
   await new Promise(r => setTimeout(r, 300));

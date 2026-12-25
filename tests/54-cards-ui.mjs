@@ -65,6 +65,10 @@ const d = await frame().evaluate(async () => {
   return {
     title: (document.querySelector('.cg-title') || {}).textContent,
     packs: document.querySelectorAll('.cg-pack').length,
+    /* 2026-12-25:學生模擬的卡包照 24 包輪流時程(09-cards-schedule.js),跟伺服器同一套 */
+    chips: [...document.querySelectorAll('.cg-pack')].map(e => e.textContent.replace(/\s+/g, ' ').trim()),
+    want: CardSchedule.open(Date.now()).map(p => ({ code: p.code, name: CARD_PACK_NAMES[p.code][0],
+      days: Math.max(0, Math.ceil((p.closesAt - Date.now()) / 864e5)) })),
     pity: document.querySelectorAll('.cg-rates-pop .cg-pity-row').length,
     btns: [...document.querySelectorAll('.cg-draw-btn')].map(b => b.textContent.replace(/\s+/g, ' ').trim()),
     bal: (document.querySelector('.cg-balance strong') || {}).textContent,
@@ -102,7 +106,20 @@ ok('右上角喇叭鈕可以開關聲音,只換那一顆鈕(44px)', d.sound && d
    && d.sound.sameApp && d.sound.w >= 44 && d.sound.h >= 44, JSON.stringify(d.sound));
 ok('中間的卡包看得到(不透明、有高度、正面卡圖亮著)', d.pack && d.pack.op === '1' && d.pack.artOp === '1' && d.pack.h > 150, JSON.stringify(d.pack));
 ok('點進去是抽卡頁', d.title === '守護獸卡牌收藏', d.title);
-ok('看得到開著的卡包;三條保底收在左下角', d.packs === 3 && d.pity === 3, JSON.stringify(d));
+ok('看得到開著的卡包;三條保底收在左下角', d.packs >= 1 && d.packs === d.want.length && d.pity === 3, JSON.stringify(d));
+ok('卡包照 24 包輪流時程:代號、名稱、還剩幾天都對', d.chips.length === d.want.length
+   && d.want.every((w, i) => d.chips[i].includes(w.code) && d.chips[i].includes(w.name) && d.chips[i].includes(`還剩 ${w.days} 天`)),
+   JSON.stringify({ chips: d.chips, want: d.want }));
+const sched = await frame().evaluate(() => {
+  const tw = s => Date.parse(s + '+08:00'), at = s => CardSchedule.open(tw(s)).map(p => p.code).join(',');
+  const dec = CardSchedule.open(tw('2026-12-25T21:00:00'))[0];
+  return { dec: at('2026-12-25T21:00:00'), decClose: dec.closesAt === tw('2027-03-01T00:00:00'),
+    jan: at('2027-01-01T00:00:00'), feb: at('2027-02-10T00:00:00'), mar: at('2027-03-01T00:00:00'),
+    before: at('2026-11-30T23:59:00'), names: Object.keys(CARD_PACK_NAMES).length };
+});
+ok('時程:12 月生肖瑞獸、1 月糖果王國、2 月煙火龍族、3 月春櫻花精,生肖瑞獸 3/1 下架',
+   sched.dec === 'Y1-01' && sched.decClose && sched.jan === 'Y1-04,Y1-01' && sched.feb === 'Y1-02,Y1-04,Y1-01'
+   && sched.mar === 'Y1-03,Y1-02,Y1-04' && sched.before === '' && sched.names === 24, JSON.stringify(sched));
 ok('單抽 5 點、十連 45 點', d.btns[0].includes('5 點') && d.btns[1].includes('45 點'), d.btns.join(' | '));
 ok('顯示可用積分', d.bal === '120', d.bal);
 

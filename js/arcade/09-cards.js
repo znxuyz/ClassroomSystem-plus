@@ -12,6 +12,7 @@
 
    老師的「學生模擬」沒有學生的登入,改用 CardDemo:在這台電腦上
    照同樣的機率與保底抽,不扣點、不存檔 —— 讓老師看得到畫面。
+   開著哪幾包、還剩幾天照 09-cards-schedule.js(跟伺服器同一份 24 包輪流時程)。
 ============================================ */
 
 const CARD_TIERS = {
@@ -122,7 +123,6 @@ const CardApi = {
 /* ---------- 學生模擬用的示範伺服器(只在這台電腦,不扣點、不存檔) ---------- */
 const CardDemo = {
   owned: {}, pity: {}, spent: 0,
-  NAMES: { 'Y1-01': ['生肖瑞獸', '覺醒'], 'Y1-02': ['煙火龍族', '覺醒'], 'Y1-03': ['春櫻花精', '成長'] },
   RATES: [['H', 0.002], ['N', 0.518], ['R', 0.30], ['SR', 0.12], ['SSR', 0.05], ['UR', 0.01]],
   RANK: { H: 0, N: 0, R: 1, SR: 2, SSR: 3, UR: 4 },
 
@@ -131,11 +131,8 @@ const CardDemo = {
     const n = (v, d) => Math.max(1, Math.round(Number(v)) || d);
     return { open: true, unlocked: true, unlockPrice: 0, single: n(c.single, 5), ten: n(c.ten, 45) };
   },
-  packs() {
-    const d = new Date(Date.now() + 8 * 3600e3);
-    const end = k => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + k, 1) - 8 * 3600e3;
-    return ['Y1-03', 'Y1-02', 'Y1-01'].map((code, i) => ({ code, n: 3 - i, isNew: i === 0, closesAt: end(3 - i) }));
-  },
+  /* 跟伺服器同一份 24 包輪流時程(js/arcade/09-cards-schedule.js):學生這個月看到哪幾包,這裡就是哪幾包 */
+  packs() { return CardSchedule.open(Date.now()); },
   async state() {
     const s = StudentApp.student || {};
     return {
@@ -149,7 +146,7 @@ const CardDemo = {
     };
   },
   async pack(code) {
-    const [name, dual] = this.NAMES[code] || [code, ''];
+    const [name, dual] = CARD_PACK_NAMES[code] || [code, ''];
     const cards = {};
     CardCodes.all().forEach(no => {
       const t = CardCodes.tierOf(no);

@@ -44,19 +44,21 @@ Object.assign(CardDemo, {
     if (this.others) return;
     const day = 86400e3, now = Date.now();
     const who = [{ name: '示範同學甲', className: '602' }, { name: '示範同學乙', className: '603' }];
+    /* 示範的卡用這個月真的開著的包(A = 本月新包、B = 前一包,只開一包時兩個一樣) */
+    const open = this.packs(), A = (open[0] || { code: 'Y1-01' }).code, B = (open[1] || open[0] || { code: A }).code;
     this.others = {
       sale: [
-        { id: 'd-s1', card: 'Y1-03-022', price: 6, seller: who[0], expiresAt: now + 5 * day },
-        { id: 'd-s2', card: 'Y1-03-013', price: 2, seller: who[1], expiresAt: now + 2 * day },
-        { id: 'd-s3', card: 'Y1-02-027', price: 15, seller: who[0], expiresAt: now + 6 * day }
+        { id: 'd-s1', card: `${A}-022`, price: 6, seller: who[0], expiresAt: now + 5 * day },
+        { id: 'd-s2', card: `${A}-013`, price: 2, seller: who[1], expiresAt: now + 2 * day },
+        { id: 'd-s3', card: `${B}-027`, price: 15, seller: who[0], expiresAt: now + 6 * day }
       ],
       trade: [
-        { id: 'd-t1', card: 'Y1-03-028', wants: ['Y1-03-001', 'Y1-03-002', 'Y1-03-013'], seller: who[1], expiresAt: now + 4 * day },
-        { id: 'd-t2', card: 'Y1-03-005', wants: ['Y1-03-027'], seller: who[0], expiresAt: now + 3 * day }
+        { id: 'd-t1', card: `${A}-028`, wants: [`${A}-001`, `${A}-002`, `${A}-013`], seller: who[1], expiresAt: now + 4 * day },
+        { id: 'd-t2', card: `${A}-005`, wants: [`${A}-027`], seller: who[0], expiresAt: now + 3 * day }
       ],
       auction: [
-        { id: 'd-a1', card: 'Y1-03-030', startPrice: 20, topBid: 34, bids: 3, minBid: 35, seller: who[1], endsAt: now + 2 * day + 5 * 3600e3 },
-        { id: 'd-a2', card: 'Y1-02-X', startPrice: 30, topBid: 0, bids: 0, minBid: 30, seller: who[0], endsAt: now + 47 * 60e3 }
+        { id: 'd-a1', card: `${A}-030`, startPrice: 20, topBid: 34, bids: 3, minBid: 35, seller: who[1], endsAt: now + 2 * day + 5 * 3600e3 },
+        { id: 'd-a2', card: `${B}-X`, startPrice: 30, topBid: 0, bids: 0, minBid: 30, seller: who[0], endsAt: now + 47 * 60e3 }
       ]
     };
   },
