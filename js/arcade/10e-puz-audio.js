@@ -12,12 +12,16 @@ const PuzAudio = (() => {
   let unlocked = false, playing = null;
   const on = () => !!(K && safe(() => K.isOn()));
   const sfx = (n, o) => { if (K && unlocked && on()) safe(() => K.sfx(n, o)); };
+  /* 音樂盒:彈音階第 v 個音(1 = Do) */
+  const STEP = [0, 0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
+  if (K) safe(() => K.define({ puzNote: (t, o) => K.kit.I('marimba', t, 60 + STEP[o.v], o.dur || .4, .8) }));
+  const note = (v, dur) => sfx('puzNote', { v: Math.min(12, v), dur });
   const sting = n => { if (K && unlocked && on()) safe(() => K.sting(n)); };
 
   function tick() {
     if (!K || !unlocked) return;
     const other = typeof ArcAudio !== 'undefined' && ArcAudio._music && ArcAudio._music();
-    const live = typeof PuzGame !== 'undefined' && PuzGame.live() && on() && !document.hidden;
+    const live = typeof PuzGame !== 'undefined' && PuzGame.live() && on() && !document.hidden && !(PuzGame.game === 'music' && PuzGame.view === 'play');   // 音樂盒要聽旋律,背景音樂停掉
     if (live && !other) {
       const id = PuzGame.view === 'play' ? 'camp' : 'shop';
       if (playing !== id) { playing = id; safe(() => K.music(id)); }
@@ -43,13 +47,13 @@ const PuzAudio = (() => {
     /* 一般按鈕小喀一聲;拼圖、執行自己會響 */
     document.addEventListener('click', e => {
       const b = e.target && e.target.closest && e.target.closest('.pz-app button');
-      if (b && !b.dataset.new && !['run', 'step', 'close', 'help', 'sound', 'pause'].includes(b.dataset.do)) sfx('click');
+      if (b && !b.dataset.new && !['run', 'step', 'close', 'help', 'sound', 'pause', 'listen'].includes(b.dataset.do)) sfx('click');
     }, true);
   }
   setInterval(() => safe(tick), 1500);
 
   return {
-    on, sfx, sting, toggle, _tick: tick,
+    on, sfx, note, sting, toggle, _tick: tick,
     icon: () => PuzArt.icon(on() ? ON : OFF, 22),
     vols: () => { const c = (K && safe(() => K.cfg())) || {}; return { music: c.music == null ? .5 : c.music, sfx: c.sfx == null ? .8 : c.sfx }; },
     vol: (k, v) => { if (K) safe(() => K.setVol(k, Math.max(0, Math.min(100, Number(v) || 0)) / 100)); }

@@ -36,6 +36,24 @@ const PuzArt = (() => {
     <circle class="eye" cx="-7" cy="-12" r="1.9"/><circle class="eye" cx="7" cy="-12" r="1.9"/>
     <path class="nose" d="M-2-21h4l-2 2.5Z"/></g>`;
 
+  /* 棋盤上會動的角色:石虎、守衛各三張圖(上、右、下,往左用右邊那張翻面)+ 腳邊一個箭頭標方向;賽車是俯視圖,跟著轉。
+     一組的圖全部載到才換上(html 加 puz-cat / puz-guard / puz-car),載不到就是程式畫的,規則和動作都一樣。 */
+  const LOOK = ['up', 'right', 'down', 'right'], SETS = { cat: ['up', 'right', 'down'], guard: ['up', 'right', 'down'], car: ['0', '1'] };
+  const artSrc = (k, n) => `${ART_BASE}arcade/puz/${k}-${n}.webp`, loaded = {};
+  function loadArt() {
+    Object.entries(SETS).forEach(([k, ns]) => {
+      if (loaded[k]) return;
+      loaded[k] = true;
+      Promise.all(ns.map(n => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = artSrc(k, n); })))
+        .then(() => document.documentElement.classList.add('puz-' + k), () => { loaded[k] = false; });
+    });
+  }
+  const look = (k, d) => { const [w, x, y] = [[56, 0, 5], [k === 'cat' ? 62 : 56, -5, 0], [56, 0, -5], [k === 'cat' ? 62 : 56, 5, 0]][d]; return `<image class="pm-look is-${k}" href="${artSrc(k, LOOK[d])}" x="${-w / 2}" y="${-w / 2}" width="${w}" height="${w}" transform="translate(${x} ${y})${d === 3 ? ' scale(-1 1)' : ''}"/>`; };
+  const actor = (k, body, c, attr = '') => `<g class="pm-mv" ${attr} style="transform:translate(${c.x * C + 32}px,${c.y * C + 32}px)">${look(k, c.d)}<g class="pm-spin is-${k}" style="transform:rotate(${c.d * 90}deg)"><g class="pm-drawn">${body}</g><path class="pm-face-to" d="M-9-23 0-32 9-23Z"/></g></g>`;
+  const catAt = (c, attr) => actor('cat', CAT, c, attr);
+  /* 推箱子原地轉身:箭頭慢慢轉,圖直接換 */
+  const turnCat = (g, d) => { g.querySelector('.pm-look').outerHTML = look('cat', ((d % 4) + 4) % 4); };
+
   /* ---------- 推箱子 ---------- */
   function push(svg, l, s, opt = {}) {
     const m = PuzRules.parse(l), solid = (x, y) => PuzRules.at(m, x, y) === '#';
@@ -63,7 +81,7 @@ const PuzArt = (() => {
       h += `<g class="pm-mv pm-box" data-b="${i}" style="transform:translate(${b.x * C + 32}px,${b.y * C + 32}px)"><rect class="pm-shade" x="-22" y="-18" width="48" height="46" rx="5"/><rect class="pm-crate" x="-24" y="-24" width="48" height="46" rx="5"/><path class="pm-lath" d="M-24-9h48M-24 7h48"/><rect class="pm-label" x="-9" y="-14" width="18" height="24" rx="2"/><path class="pm-up" d="M0 5v-13M-5-3l5-5 5 5"/></g>`;
     });
     if (opt.box) h += mid(opt.box, `<rect class="pm-pick" x="-29" y="-29" width="58" height="58" rx="8"/><g transform="rotate(${opt.d * 90})"><path class="pm-arrow" d="M0 62V38M-9 47l9-9 9 9"/></g>`);
-    h += `<g class="pm-mv" data-cat style="transform:translate(${s.cat.x * C + 32}px,${s.cat.y * C + 32}px)"><g class="pm-spin" style="transform:rotate(${s.cat.d * 90}deg)">${CAT}</g></g>`;
+    h += catAt(s.cat, 'data-cat');
     svg.innerHTML = h;
   }
 
@@ -72,14 +90,20 @@ const PuzArt = (() => {
   const monName = id => (typeof ARC_ENEMIES !== 'undefined' && ARC_ENEMIES[id] && ARC_ENEMIES[id].name) || NAMES[id] || '怪獸';
   const pips = (x, y, n, max, c) => Array.from({ length: max }, (_, i) =>
     `<circle class="pd-pip ${i < n ? c : ''}" cx="${x + (i % 8 - (Math.min(max, 8) - 1) / 2) * 17}" cy="${y + (i >> 3) * 17}" r="6"/>`).join('');
+  /* 換招後的那一排 */
+  const row2 = (loop, now, safe) => {
+    const w = Math.min(92, 580 / loop.length), X = 300 - loop.length * w / 2;
+    return `<rect class="pd-again is-rage" x="${X - 3}" y="330" width="${loop.length * w}" height="70" rx="14"/>` + loop.map((a, i) => `<g transform="translate(${X + i * w} 338)"><rect class="pd-mv mv-${a}${i === now ? ' is-now' : ''}${safe && (a === 'rest' || a === 'wall') ? ' is-safe' : ''}" x="3" width="${w - 12}" height="54" rx="10"/><text class="pd-mt" x="${w / 2 - 3}" y="34">${PuzRules.DUEL_NAME[a]}</text></g>`).join('');
+  };
   /* safe:提示用,標出可以放心出手的回合 */
   function duel(svg, l, s, opt = {}) {
     const all = [...(l.intro || []), ...l.loop], n = all.length, w = Math.min(92, 580 / n), X = 300 - n * w / 2, i0 = (l.intro || []).length;
-    const t = s.t - 1, now = t < 0 ? -1 : t < i0 ? t : i0 + (t - i0) % l.loop.length;   // 亮的是剛做完的那一回合
+    const foe = l.foes ? l.foes[s.c] : l.foe, H = l.rage ? 410 : 336, rg = l.rage, raged = s.r != null;
+    const t = s.t - 1, now = raged && t >= s.r ? -1 : t < 0 ? -1 : t < i0 ? t : i0 + (t - i0) % l.loop.length;   // 亮的是剛做完的那一回合
     const last = opt.last || {};
     const pet = opt.pet || '';
-    svg.setAttribute('viewBox', '0 0 600 336');
-    svg.innerHTML = `<rect class="pd-arena" width="600" height="336" rx="16"/>
+    svg.setAttribute('viewBox', `0 0 600 ${H}`);
+    svg.innerHTML = `<rect class="pd-arena" width="600" height="${H}" rx="16"/>
       <ellipse class="pd-mat" cx="140" cy="164" rx="96" ry="20"/><ellipse class="pd-mat" cx="460" cy="164" rx="96" ry="20"/>
       ${s.up ? '<circle class="pd-aura" cx="140" cy="104" r="72"/>' : ''}
       <g class="pd-act ${last.op ? 'me-' + last.op : ''}${last.hurt ? ' is-hurt' : ''}">${pet
@@ -90,13 +114,14 @@ const PuzArt = (() => {
         <g data-alt style="display:none" transform="translate(460 108)"><path class="pd-mon" d="M-62 48C-70-20-40-62 0-62S70-20 62 48Q46 36 31 50T0 48T-31 50T-62 48Z"/><path class="pd-horn" d="M-34-50-46-82-14-60ZM34-50 46-82 14-60Z"/><circle class="pd-mw" cx="-20" cy="-14" r="14"/><circle class="pd-mw" cx="20" cy="-14" r="14"/><circle class="pd-mb" cx="-25" cy="-13" r="6"/><circle class="pd-mb" cx="15" cy="-13" r="6"/></g>
         <image href="${ART_BASE}arcade/monsters/mon-${l.mon}.webp" x="378" y="14" width="164" height="160" preserveAspectRatio="xMidYMax meet"/></g>
       ${last.foeMove === 'wall' ? '<path class="pd-shield is-foe" d="M378 58q-34 46 0 100"/>' : ''}
-      ${pips(140, 194, s.me, l.me, 'is-me')}${pips(460, 194, s.foe, l.foe, 'is-foe')}
+      ${pips(140, 194, s.me, l.me, 'is-me')}${pips(460, 194, s.foe, foe, 'is-foe')}
       <text class="pd-hp" x="22" y="34">${s.me} 滴</text><text class="pd-hp is-r" x="578" y="34">${s.foe} 滴</text>
       ${last.hurt ? `<text class="pd-num" x="228" y="60">−${last.hurt}</text>` : last.op === 'C' ? '<text class="pd-num is-c" x="228" y="60">蓄力</text>' : ''}
       ${last.dealt ? `<text class="pd-num" x="372" y="60">−${last.dealt}</text>` : last.blocked ? '<text class="pd-num is-c" x="352" y="40">擋住了</text>' : ''}
-      <text class="pd-cap" x="300" y="244">${i0 ? '先做前面的,再一直重複框起來的' : '怪獸一直重複這一輪'}</text>
+      <text class="pd-cap" x="300" y="244">${l.foes ? `第 ${s.c + 1} 隻,共 ${l.foes.length} 隻。` : ''}${rg ? `血剩 ${rg.at} 滴以下,就換成下面那一排` : i0 ? '先做前面的,再一直重複框起來的' : '怪獸一直重複這一輪'}</text>
       <rect class="pd-again" x="${X + i0 * w - 3}" y="254" width="${l.loop.length * w}" height="70" rx="14"/>
-      ${all.map((a, i) => `<g transform="translate(${X + i * w} 262)"><rect class="pd-mv mv-${a}${i === now ? ' is-now' : ''}${opt.safe && (a === 'rest' || a === 'wall') ? ' is-safe' : ''}" x="3" width="${w - 12}" height="54" rx="10"/><text class="pd-mt" x="${w / 2 - 3}" y="34">${PuzRules.DUEL_NAME[a]}</text></g>`).join('')}`;
+      ${all.map((a, i) => `<g transform="translate(${X + i * w} 262)"><rect class="pd-mv mv-${a}${i === now ? ' is-now' : ''}${opt.safe && (a === 'rest' || a === 'wall') ? ' is-safe' : ''}" x="3" width="${w - 12}" height="54" rx="10"/><text class="pd-mt" x="${w / 2 - 3}" y="34">${PuzRules.DUEL_NAME[a]}</text></g>`).join('')}
+      ${rg ? row2(rg.loop, raged && t >= s.r ? (t - s.r) % rg.loop.length : -1, opt.safe) : ''}`;
     /* 圖載不到:換成程式畫的 */
     svg.querySelectorAll('image').forEach(im => im.addEventListener('error', () => {
       const alt = im.parentNode.querySelector('[data-alt]');
@@ -122,5 +147,5 @@ const PuzArt = (() => {
 
   const DRAW = { push, duel, pen };
   const draw = (game, svg, l, s, opt) => DRAW[game](svg, l, s, opt);
-  return { OPS, C, icon, star, draw, monName, CAT };
+  return { OPS, C, icon, star, draw, monName, CAT, actor, catAt, turnCat, loadArt, artSrc };
 })();
