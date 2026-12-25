@@ -56,7 +56,7 @@
 .pz-stage:has(.pz-picks) > * { flex-shrink: 0; }
 .pz-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: min(1080px, 100%); margin: auto; }
 .pz-pick {
-  display: flex; flex-direction: column; overflow: hidden; text-align: left;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; overflow: hidden; text-align: left;
   border: 2px solid var(--pz-line); border-radius: var(--r-card); background: var(--pz-panel);
   transition: border-color var(--dur-fast), transform var(--dur) var(--ease-out);
 }
@@ -368,6 +368,10 @@
   .pz-info button { padding: 0 8px; }
   .pz-tray { gap: 9px; justify-content: center; }
   .pz-tray .pz-pc { width: 54px; height: 56px; }
+  /* 程式列矮一點、拼圖多的時候一排六塊,棋盤才看得清楚 */
+  .pz-strip { max-height: calc(var(--vh1, 1vh) * 22); }
+  .pz-tray.is-many { gap: 7px; }
+  .pz-tray.is-many .pz-pc { width: 47px; height: 52px; }
   .pz-go .pz-big { flex: 1; }
   .pz-say { font-size: 15px; line-height: 1.45; }
   /* 重複裡面的重複:次數放到上面,不然三層就比小手機還寬 */

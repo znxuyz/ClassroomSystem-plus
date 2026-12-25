@@ -286,6 +286,18 @@ ok('拖進來、插在前面、拖出去拿掉', d1 === 'F' && d2 === 'RF' && d3
 const esc = await F().evaluate(() => { const out = []; for (let i = 0; i < 4; i++) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); out.push(PuzGame.modal || PuzGame.view); if (i === 1) PuzGame.go('levels'); } return out.join(); });
 ok('Esc 一層一層退', esc === 'pause,play,home,home', esc);
 
+/* 最小的手機、拼圖最多的那一關、程式列撐到最高:棋盤還要看得清楚 */
+await page.setViewportSize({ width: 360, height: 640 });
+const boardH = await page.evaluate(() => { const f = document.querySelector('iframe[src*="preview"], iframe'); f.style.cssText = 'position:fixed;inset:0;width:360px;height:640px;transform:none;z-index:99999'; return true; }) && await F().evaluate(async () => {
+  await new Promise(r => setTimeout(r, 400));
+  PuzGame.data().seen.farm = 1; ArcHub.open('puzzle'); await new Promise(r => setTimeout(r, 300));
+  PuzGame.game = 'farm'; PuzGame.ch = 2; PuzGame.openLevel(7);
+  PuzGame.change(() => { PuzGame.prog = [{ n: 3, body: [{ n: 3, body: ['F', { if: 'r', body: ['V'] }, { if: 'd', body: ['E'] }] }, 'U'] }]; });
+  return [innerWidth, innerHeight, Math.round(document.querySelector('.pz-board').getBoundingClientRect().height)];
+});
+ok('小手機(360×640)最擠的一關,棋盤至少 130 高', boardH[0] === 360 && boardH[1] === 640 && boardH[2] >= 130, boardH.join());
+await page.setViewportSize({ width: 1280, height: 800 });
+
 /* 「如果」拼圖、換下一題、賽車棋 */
 const more = await F().evaluate(async () => {
   const r = {}, G = PuzGame, zz = G.wait, tick = n => zz.call(G, n);

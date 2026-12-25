@@ -252,7 +252,7 @@ const PuzGame = {
         <div class="pz-info"><span class="pz-count"></span>
           <button data-do="hint" hidden>${PuzArt.icon(this.ICO.bulb, 18)}提示</button><button data-do="undo">復原</button><button data-do="del">拿掉</button><button data-do="clear">清空</button></div>
         <div class="pz-strip" role="group" aria-label="程式"></div>
-        <div class="pz-tray" role="group" aria-label="可以用的拼圖">${this.ops().map(o => { const c = PuzArt.CONDS[o], p = c || PuzArt.OPS[o]; return `<button class="pz-pc ${c ? 'pIf' : 'p' + o}" data-new="${o}" ${c ? `aria-label="如果${c.name}"` : ''}>${c ? '<i>如果</i>' : PuzArt.icon(p.d)}<b>${p.name}</b></button>`; }).join('')}</div>
+        <div class="pz-tray${this.ops().length > 10 ? ' is-many' : ''}" role="group" aria-label="可以用的拼圖">${this.ops().map(o => { const c = PuzArt.CONDS[o], p = c || PuzArt.OPS[o]; return `<button class="pz-pc ${c ? 'pIf' : 'p' + o}" data-new="${o}" ${c ? `aria-label="如果${c.name}"` : ''}>${c ? '<i>如果</i>' : PuzArt.icon(p.d)}<b>${p.name}</b></button>`; }).join('')}</div>
         <div class="pz-go"><button class="pz-line" data-do="step">一步一步</button><button class="pz-big" data-do="run">執行</button></div>
       </div></div>`;
     this.svg = this.$('.pz-board svg'); this.strip = this.$('.pz-strip');
