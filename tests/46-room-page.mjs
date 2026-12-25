@@ -650,6 +650,30 @@ const m13 = await f().evaluate(async () => {
 });
 ok('台灣長鬃山羊守護神獸是 3D 的(Meshy 四足骨架,有 walk、run、特效)', m13.model && m13.key === 'serow-guardian' && m13.fx &&
    /walk/.test(m13.acts) && /run/.test(m13.acts), JSON.stringify(m13));
+const m14 = await f().evaluate(async () => {
+  // 黑面琵鷺:自己綁的鳥骨架;停著收翅、飛的時候翅膀張開、長腳往後伸
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  PetRoom.setPetImage('assets/pets/spoonbill-guardian.png');
+  for (let i = 0; i < 60 && !PetRoom.petModel; i++) await wait(100);
+  const out = { model: !!PetRoom.petModel, key: PetRoom._modelKey, fx: !!PetRoom.petFx,
+                wings: PetRoom._bird ? PetRoom._bird.wings.length : 0 };
+  if (PetRoom._bird) {
+    const k = PetRoom._bird, B = {}, V = n => B[n].getWorldPosition(new THREE.Vector3());
+    PetRoom.petModel.traverse(b => { if (b.isBone) B[b.name] = b; });
+    const w0 = PetRoom._walking, at = fly => {
+      k.fly = fly; k.ph = 0; PetRoom._walking = !!fly; PetRoom.driveBird(0, 0);
+      PetRoom.petModel.updateMatrixWorld(true);
+      return { span: V('wingR2').distanceTo(V('wingL2')), leg: B.legR1.quaternion.angleTo(k.legs[0][0].L) };
+    };
+    const rest = at(0), fly = at(1);
+    PetRoom._walking = w0; k.fly = 0;
+    Object.assign(out, { rest, fly });
+  }
+  PetRoom.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('黑面琵鷺守護神獸(自己綁的鳥骨架)停著收翅、飛的時候張開翅膀、腳往後伸', m14.model && m14.key === 'spoonbill-guardian' && m14.fx &&
+   m14.wings === 2 && m14.fly.span > m14.rest.span * 1.5 && m14.rest.leg < 0.01 && m14.fly.leg > 0.5, JSON.stringify(m14));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];

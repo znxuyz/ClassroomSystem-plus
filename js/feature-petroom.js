@@ -522,6 +522,12 @@ const PetRoom = {
     'magpie-guardian': { h: 1.0, fx: 'starGuardian', bird: {
       wings: [['wingR1', 'wingR2'], ['wingL1', 'wingL2']],
       legs: [['legR1', 'legR2'], ['legL1', 'legL2']] } },
+    /* 黑面琵鷺:Meshy 沒綁骨架,跟藍鵲一樣用 rig-bird.mjs 自己綁。
+       legFly:飛的時候 [大腿, 小腿] 往後轉幾度(預設 [55, -45] 是短腳鳥;琵鷺腳長,要整條往後伸直);
+       face:停下來微微側身,才看得到湯匙嘴的形狀 */
+    'spoonbill-guardian': { h: 1.25, fx: 'rainbowGuardian', face: 0.45, bird: { legFly: [40, 35],
+      wings: [['wingR1', 'wingR2'], ['wingL1', 'wingL2']],
+      legs: [['legR1', 'legR2'], ['legL1', 'legL2']] } },
     /* 穿山甲:Meshy 沒綁骨架,骨架是 tools/pet3d/rig-quad.mjs 做的;走路由程式轉骨頭 */
     'pangolin-guardian': { h: 0.7, fx: 'earthGuardian', quad: {
       legs: [['legFR1', 'legFR2'], ['legFL1', 'legFL2'], ['legBR1', 'legBR2'], ['legBL1', 'legBL2']],
@@ -695,7 +701,7 @@ const PetRoom = {
       const twist = new T.Quaternion().setFromAxisAngle(out, (cfg.twist == null ? 85 : cfg.twist) * D);
       return { sh, fore, sx, fold, twist, twistI: twist.clone().invert() };
     }).filter(Boolean);
-    this._bird = { wings, legs: (cfg.legs || []).map(p => p.map(ctl)), fly: 0, ph: 0, flyH: cfg.flyH || 0.55,
+    this._bird = { wings, legs: (cfg.legs || []).map(p => p.map(ctl)), fly: 0, ph: 0, flyH: cfg.flyH || 0.55, legFly: cfg.legFly || [55, -45],
                    q: [new T.Quaternion(), new T.Quaternion(), new T.Quaternion()], e: new T.Euler(),
                    id: new T.Quaternion() };
   },
@@ -724,8 +730,8 @@ const PetRoom = {
     });
     // 飛的時候腳往後收
     k.legs.forEach(([thigh, shin]) => {
-      set(thigh, Q(55 * fly, 0, 0, qc));
-      set(shin, Q(-45 * fly, 0, 0, qc));
+      set(thigh, Q(k.legFly[0] * fly, 0, 0, qc));
+      set(shin, Q(k.legFly[1] * fly, 0, 0, qc));
     });
     return { y: fly * k.flyH + fly * Math.sin(k.ph) * 0.04, pitch: fly * 0.3 };
   },

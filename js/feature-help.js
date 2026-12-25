@@ -964,6 +964,7 @@ function renderHelpFull(which, rules) {
         <div class="help-group ${i === 0 ? 'active' : ''}" data-help-group="${g.key}">
           ${renderHelpSections(g.secs)}
         </div>`).join('')}
+      ${typeof AppInfo !== 'undefined' && AppInfo.copyrightLine ? `<p class="help-copy">${AppInfo.copyrightLine()}</p>` : ''}
     </div>
     </div>`;
 }
