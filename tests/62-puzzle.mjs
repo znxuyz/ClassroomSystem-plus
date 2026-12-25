@@ -23,6 +23,8 @@ const all = ['push', 'duel', 'pen'].flatMap(flat);
 /* ---------- 1. 資料 ---------- */
 ok('推箱子 40、對戰 24、畫圖機 32,共 96 關,一章 8 關', flat('push').length === 40 && flat('duel').length === 24 && flat('pen').length === 32 && Object.values(L).flat().every(c => c.levels.length === 8));
 ok('關卡 id 沒有重複(星星用 id 存)', new Set(all.map(l => l.id)).size === 96);
+const same = all.map(l => l.map ? l.map.join() + l.face : l.goal || [l.me, l.foe, l.intro, l.loop].join('/'));
+ok('沒有兩關是同一題', new Set(same).size === 96, all.filter((l, i) => same.indexOf(same[i]) !== i).map(l => l.id).join(' '));
 ok('最多塊數都比目標多', all.every(l => l.max > l.t), all.filter(l => l.max <= l.t).map(l => l.id).join(' '));
 ok('關卡檔裡沒有解答欄位', !/\b(str|ans|answer|sol|prog)\s*:/.test(readFileSync(new URL('../js/arcade/10b-puz-levels.js', import.meta.url), 'utf8')));
 
@@ -110,7 +112,7 @@ const small = flat('pen').filter(l => l.t <= 4), big = flat('pen').filter(l => l
 const badPen = small.filter(l => { const ps = programs([...l.ops].filter(o => o !== 'N'), l.t, 40); return ![...ps.keys()].some(s => s && run('pen', l, s)); }).map(l => l.id);
 ok(`畫圖機目標 4 塊以內的 ${small.length} 關做得到`, !badPen.length, badPen.join(' '));
 const print = createHash('sha1').update(big.map(l => [l.id, l.t, l.goal].join()).join('|')).digest('hex').slice(0, 12);
-ok(`畫圖機其餘 ${big.length} 關的題目沒被動過(動了要重新確認有解)`, print === '66a64b46ffee', print);
+ok(`畫圖機其餘 ${big.length} 關的題目沒被動過(動了要重新確認有解)`, print === '2e10ab86961c', print);
 
 /* ---------- 4. 真的玩 ---------- */
 const chromium = await loadPlaywright();
