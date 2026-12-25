@@ -18,6 +18,11 @@ on:
       - 'tests/**'
       - '.github/workflows/full-tests.yml'
   workflow_dispatch:
+    inputs:
+      only:
+        description: '只跑編號開頭是這個的那幾套(空白 = 全部),例如 62'
+        required: false
+        default: ''
 
 concurrency:
   group: full-tests-${{ github.ref }}
@@ -39,4 +44,4 @@ jobs:
       - name: CSS 變數
         run: bash tools/check-css-vars.sh
       - name: 全部測試
-        run: bash tests/run.sh
+        run: bash tests/run.sh "${{ inputs.only }}"

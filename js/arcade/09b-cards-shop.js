@@ -665,7 +665,8 @@ Object.assign(CardGame, {
   },
   confirm(title, text, okLabel, code) {
     return new Promise(res => {
-      this._confirm = v => { this._confirm = null; if (this.layer) this.closeLayer(true); res(v); };
+      /* 先開視窗再登記:開視窗會先關掉舊的那一層,關的時候會把「還在等的確認」當成取消(closeLayer) */
+      const done = (v, closing) => { this._confirm = null; if (!closing && this.layer) this.closeLayer(true); res(v); };
       this.dialog(`
         ${code ? `<div class="cg-ask-card">${this.mini(code, { big: true })}</div>` : ''}
         <div class="cg-ask-body">
@@ -676,6 +677,7 @@ Object.assign(CardGame, {
             <button class="btn btn-accent" onclick="CardGame._confirm(true)">${escapeHtml(okLabel || '確定')}</button>
           </div>
         </div>`);
+      this._confirm = done;
       const ok = this.layer.querySelector('.cg-ask-foot .btn-accent');
       if (ok) ok.focus();
     });

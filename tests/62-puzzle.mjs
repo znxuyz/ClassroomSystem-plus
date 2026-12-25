@@ -260,6 +260,7 @@ await click('[data-do="run"]');
 await page.waitForTimeout(2200);
 const w1 = await F().evaluate(() => ({ m: PuzGame.modal, st: PuzGame.stars('p1-1') }));
 ok('第二次才成功:兩顆星(少「第一次就成功」)', w1.m === 'win' && w1.st === 2, JSON.stringify(w1));
+console.log('DEBUG', JSON.stringify(w1), JSON.stringify(bump), await F().evaluate(() => JSON.stringify({ busy: PuzGame.busy, prog: PuzGame.prog, tries: PuzGame.tries, say: document.querySelector('.pz-say').textContent, modal: PuzGame.modal })));
 await click('[data-do="again"]');
 ok('重新排一次會清空,不能拿剛才的答案換星星', await F().evaluate(() => PuzGame.prog.length === 0 && !PuzGame.modal));
 await put('FF'); await click('[data-do="run"]');

@@ -1230,7 +1230,7 @@ const CardGame = {
   },
   closeLayer(quiet) {
     /* 3.42.0:確認視窗用點外面或 Esc 關掉 = 取消(以前等答案的那一步會一直等下去) */
-    if (this._confirm) { const c = this._confirm; this._confirm = null; setTimeout(() => c(false), 0); }
+    if (this._confirm) { const c = this._confirm; this._confirm = null; c(false, true); }
     this.stopShow();
     this.show = null;
     if (this.layer) { this.layer.remove(); this.layer = null; }
