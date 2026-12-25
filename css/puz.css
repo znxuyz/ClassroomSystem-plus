@@ -292,6 +292,11 @@
   .pz-tray .pz-pc { width: 54px; height: 56px; }
   .pz-go .pz-big { flex: 1; }
   .pz-say { font-size: 15px; line-height: 1.45; }
+  /* 重複裡面的重複:次數放到上面,不然三層就比小手機還寬 */
+  .pz-loop .pz-loop { display: grid; grid-template-columns: minmax(0, 1fr) 22px; }
+  .pz-loop .pz-loop > .pz-lh { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; }
+  .pz-loop .pz-loop > .pz-body { grid-row: 2; margin-left: 0; }
+  .pz-loop .pz-loop > .pz-end { grid-column: 2; grid-row: 1 / 3; }
 }
 /* ---------- 矮螢幕(手機橫拿):左邊棋盤、右邊排拼圖 ---------- */
 @media (max-height: 500px) {
