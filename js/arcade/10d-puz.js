@@ -506,9 +506,11 @@ const PuzGame = {
   /* 最後一個已經開、還沒全過的章節 */
   lastOpen() {
     const cs = this.chapters(this.game);
-    /* 3.42.0:以前 findIndex 拿到的是「第一個」,做到第 2 章的人每次都被帶回第 1 章 */
+    /* 3.42.0:以前 findIndex 拿到的是「第一個」,做到第 2 章的人每次都被帶回第 1 章。
+       「開了」只看自己的進度(老師的學生模擬全部打開,不算),所以模擬裡還是從第 1 章開始 */
+    const earned = i => i === 0 || this.passed(this.game, i - 1) >= this.need(this.game, i - 1);
     let k = -1;
-    cs.forEach((c, i) => { if (this.open_(this.game, i) && this.passed(this.game, i) < c.levels.length) k = i; });
+    cs.forEach((c, i) => { if (earned(i) && this.passed(this.game, i) < c.levels.length) k = i; });
     return k < 0 ? 0 : k;
   },
   lastUndone() { const k = this.chapters(this.game)[this.ch].levels.findIndex(l => !(this.bits(l.id) & 1)); return Math.max(0, k); },

@@ -91,6 +91,20 @@ const r = JSON.parse(await run(`(async () => {
   out.puz = [p.done, p.full, p.race, p.games].join(',');
   out.puzGot = ArcMeta.checkAch('puzzle', null).map(a => a.id).sort().join(',');
 
+  /* 拼圖:選遊戲時回到最後一個「自己打開」、還沒全過的章節 */
+  try {
+    PuzGame.game = 'push';
+    const ch = PUZ_LEVELS.push;
+    d.puz = { v: 1, lv: {}, seen: {}, runs: 0, first: 0 };
+    out.last0 = PuzGame.lastOpen();
+    ch[0].levels.forEach(l => { d.puz.lv[l.id] = [1, 9]; });
+    out.last1 = PuzGame.lastOpen();
+    const pv = StudentApp.preview; StudentApp.preview = true;
+    d.puz.lv = {};
+    out.lastPreview = PuzGame.lastOpen();
+    StudentApp.preview = pv;
+  } catch (e) { out.err.push('lastOpen :: ' + e.message); }
+
   out.setup = typeof arcFoeVfxSetup === 'function' && arcFoeVfxSetup.done === true && typeof ArcVfx.sheetFx === 'function';
   return JSON.stringify(out);
 })()`));
@@ -112,6 +126,7 @@ ok('卡牌:10 種、50 種沒到、傳說、神話、整包', r.cards === 'cg10,
 ok('卡牌:示範模式不算,真的才算', r.cardsDemo === 0 && r.cardsReal === 4, `${r.cardsDemo} ${r.cardsReal}`);
 ok('拼圖:過關數不含賽車、三星(含賽車)、賽車、幾款', r.puz === '16,9,2,9', r.puz);
 ok('拼圖:第一次過關、賽車冠軍、九款全制霸', r.puzGot === 'pz1,pzAll,pzRace', r.puzGot);
+ok('拼圖:選遊戲回到最後一個自己打開的章節;老師模擬全開時還是第 1 章', r.last0 === 0 && r.last1 === 1 && r.lastPreview === 0, `${r.last0} ${r.last1} ${r.lastPreview}`);
 ok('敵人特效層裝好了(有 three.js 就馬上裝)', r.setup);
 const eng = readFileSync(new URL('../js/arcade/03-engine.js', import.meta.url), 'utf8');
 ok('buildScene 在 ArcVfx.init 之前叫 arcFoeVfxSetup(正式網站 three.js 是進遊戲才載的)', /arcFoeVfxSetup\(\);\s*\n\s*if \(typeof ArcVfx !== 'undefined'\) ArcVfx\.init\(this\)/.test(eng));
