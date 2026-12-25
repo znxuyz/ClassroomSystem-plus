@@ -1,6 +1,6 @@
 # 拼圖指揮隊 — 美術 Prompt 表
 
-**現在不缺圖就能玩**:背景用地下城開場的 `intro-gate.webp`,封面與棋盤是程式畫的。下面 11 張是加分用,可以分批交,沒交的照現在的樣子。
+背景與封面 11 張(第 1~3 節)**已經到齊並接進遊戲**(3.40.1)。還沒有的是第 4 節的主角,沒有也能玩。
 
 1. 每個灰框是一張圖的完整 prompt,整段貼進 Midjourney。
 2. 先做主畫面背景。滿意之後把它當 Style reference(`--sref`)生其他張,整組才像同一套。
@@ -12,6 +12,7 @@
 | 1 | 主畫面背景 | 1 | 16:9 | 1920 × 1080 |
 | 2 | 大廳卡片封面 | 1 | 16:9 | 1280 × 720 |
 | 3 | 九款遊戲封面 | 9 | 1:1 | 1024 × 1024 |
+| 4 | 主角石虎(正面、背面、側面) | 3 | 1:1 | 1024 × 1024 |
 
 箭頭、數字、拼圖上的圖示不要讓 AI 畫(常常畫錯方向),由程式疊上去。
 
@@ -91,4 +92,30 @@ five cute fantasy animals of different heights standing in a line from short to 
 
 ```
 two small toy racing cars, one orange and one blue, side by side on a moonlit stone race track with a checkered finish line, dark green hedges, dark violet night atmosphere, soft purple glow from below, small gold sparkles, painterly fantasy game art, cute but mysterious, single clear subject centered, dark empty edges, no text, no letters, no numbers, no arrows --niji 8 --ar 1:1
+```
+
+## 4. 主角石虎(3 張)
+
+棋盤上的石虎現在是程式畫的俯視圖。換成這三張之後:往下走用正面、往上走用背面、往左右走用側面(往左由程式翻面),腳邊再由程式加一個小箭頭標方向。
+
+- 三張要像**同一隻**:先做正面,滿意後把它和大廳封面那隻一起當參考圖,再生背面和側面。
+- 棋盤上只有 40~60 像素大,線條要粗、顏色要亮、身體不要被切到。
+- 背景要素色,去背才乾淨。
+
+**`puz-cat-front.png`** 正面(往下走)
+
+```
+full body chibi leopard cat game character, orange brown fur with dark spots, two white vertical stripes on the forehead, small rounded ears with a white spot on the back, thick ringed tail, big head and small body, walking on four legs, seen from the front, facing the viewer, slightly high angle, clean bold outline, bright flat cel shading, plain solid light grey background, no shadow on the ground, no props, single character centered, no text --niji 8 --ar 1:1
+```
+
+**`puz-cat-back.png`** 背面(往上走)
+
+```
+full body chibi leopard cat game character, orange brown fur with dark spots, two white vertical stripes on the forehead, small rounded ears with a white spot on the back, thick ringed tail, big head and small body, walking on four legs, seen from directly behind, back of the head and tail visible, face not visible, slightly high angle, clean bold outline, bright flat cel shading, plain solid light grey background, no shadow on the ground, no props, single character centered, no text --niji 8 --ar 1:1
+```
+
+**`puz-cat-side.png`** 側面(往右走)
+
+```
+full body chibi leopard cat game character, orange brown fur with dark spots, two white vertical stripes on the forehead, small rounded ears with a white spot on the back, thick ringed tail, big head and small body, walking on four legs, strict side profile facing right, slightly high angle, clean bold outline, bright flat cel shading, plain solid light grey background, no shadow on the ground, no props, single character centered, no text --niji 8 --ar 1:1
 ```

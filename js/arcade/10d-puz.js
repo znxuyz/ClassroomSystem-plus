@@ -124,7 +124,7 @@ const PuzGame = {
   build() {
     const r = this.root = document.createElement('section');
     r.className = 'pz-app gs-app';
-    r.innerHTML = `<div class="pz-scene" aria-hidden="true"><img src="${ART_BASE}arcade/intro/intro-gate.webp" alt="" onerror="this.remove()"></div><div class="pz-stage"></div><div class="pz-over"></div><div class="pz-chrome"></div>`;
+    r.innerHTML = `<div class="pz-scene" aria-hidden="true"><img src="${ART_BASE}arcade/puz/home.webp" alt="" onerror="this.remove()"></div><div class="pz-stage"></div><div class="pz-over"></div><div class="pz-chrome"></div>`;
     this.stage = r.querySelector('.pz-stage'); this.over = r.querySelector('.pz-over'); this.chrome = r.querySelector('.pz-chrome');
     r.addEventListener('click', e => this.click(e));
     r.addEventListener('pointerdown', e => this.dragStart(e));
@@ -159,7 +159,7 @@ const PuzGame = {
     r.classList.toggle('is-play', this.view === 'play');
     r.classList.toggle('is-low', this.low());
     this.toggleRail(false);
-    if (this.view === 'home') { this._offs = this.offs(); this.stage.innerHTML = this.homeHtml(); this.stage.querySelectorAll('[data-art]').forEach(v => { const l = this.chapters(v.dataset.art)[0].levels[v.dataset.art === 'sort' ? 1 : 0]; PuzArt.draw(v.dataset.art, v, l, PuzRules.GAMES[v.dataset.art].start(l), { thumb: true }); }); }
+    if (this.view === 'home') { this._offs = this.offs(); this.stage.innerHTML = this.homeHtml(); }
     else if (this.view === 'levels') { this.stage.innerHTML = this.levelsHtml(); this.thumbs(); }
     else this.mountPlay();
     this.showModal();
@@ -172,7 +172,7 @@ const PuzGame = {
       const i = this.INFO[g], t = this.tally(g);
       const off = this.shut(g), bar = this.barred(g);
       return `<button class="pz-pick is-${g}${off ? ' is-off' : ''}" data-do="game" data-g="${g}" ${bar ? 'aria-disabled="true"' : ''}>
-        <span class="pz-pick-art">${this.pickArt(g)}${off ? '<b class="pz-pick-off">維護中</b>' : ''}</span>
+        <span class="pz-pick-art"><img class="pz-pick-img" src="${ART_BASE}arcade/puz/${g}.webp" alt="" onerror="PuzGame.noArt(this, '${g}')">${off ? '<b class="pz-pick-off">維護中</b>' : ''}</span>
         <span class="pz-pick-txt"><strong>${i.name}</strong><small>${i.how}</small>
           ${off ? `<em>${bar ? '老師打開之後就能玩' : '學生看到的是維護中,這裡可以先試玩'}</em></span></button>` : `<span class="pz-pick-prog"><i style="--p:${(t.done / t.all * 100).toFixed(1)}%"></i></span>
           <em>過了 ${t.done} / ${t.all} 關 · ${t.stars} 顆星</em></span></button>`}`;
@@ -185,6 +185,12 @@ const PuzGame = {
         <button class="pz-dockbtn" data-do="help"><i>${PuzArt.icon(this.ICO.help, 22)}</i><span><strong>怎麼玩</strong><small>規則和三顆星</small></span></button>
         <button class="pz-dockbtn" data-do="sound"><i>${PuzAudio.icon()}</i><span><strong>聲音</strong><small>${PuzAudio.on() ? '開著' : '關著'}</small></span></button>
       </div>`;
+  },
+  /* 封面圖載不到:換成程式畫的 */
+  noArt(img, g) {
+    const box = img.parentNode;
+    img.outerHTML = this.pickArt(g);
+    box.querySelectorAll('[data-art]').forEach(v => { const l = this.chapters(v.dataset.art)[0].levels[v.dataset.art === 'sort' ? 1 : 0]; PuzArt.draw(v.dataset.art, v, l, PuzRules.GAMES[v.dataset.art].start(l), { thumb: true }); });
   },
   pickArt(g) {
     if (g === 'push') return `<svg viewBox="0 0 192 96"><g transform="translate(46 52) rotate(90) scale(1.25)">${PuzArt.CAT}</g><g transform="translate(108 52)"><rect class="pm-crate" x="-24" y="-24" width="48" height="46" rx="5"/><path class="pm-lath" d="M-24-9h48M-24 7h48"/><rect class="pm-label" x="-9" y="-14" width="18" height="24" rx="2"/><path class="pm-up" d="M0 5v-13M-5-3l5-5 5 5"/></g><rect class="pm-goal is-dark" x="142" y="28" width="46" height="46" rx="6"/></svg>`;
@@ -743,7 +749,7 @@ ARC_GAMES.push({
   /* 每一款自己的開關(設定 → 功能開關) */
   parts() { return Object.entries(PuzGame.INFO).map(([id, i]) => ({ id, name: i.name, hint: i.sub })); },
   cover() {
-    return `<div class="arc-cover is-puzzle" aria-hidden="true"><img class="arc-cover-bg" src="${ART_BASE}arcade/intro/intro-gate.webp" alt="" loading="lazy" onerror="this.remove()"><svg viewBox="0 0 320 180">
+    return `<div class="arc-cover is-puzzle" aria-hidden="true"><img class="arc-cover-bg" src="${ART_BASE}arcade/puz/cover.webp" alt="" onerror="this.nextElementSibling.style.display = ''; this.remove()"><svg style="display:none" viewBox="0 0 320 180">
       ${['F', 'N', 'R', 'A'].map((o, i) => `<g class="pz-cv p${o}" transform="translate(${40 + i * 62} 26) rotate(${[-6, 4, -3, 6][i]} 26 26)"><rect width="52" height="52" rx="10"/><g transform="translate(12 12) scale(1.16)"><path d="${PuzArt.OPS[o].d}"/></g></g>`).join('')}
       <g transform="translate(112 118) rotate(90) scale(1.35)">${PuzArt.CAT}</g>
       <g transform="translate(186 118)"><rect class="pm-crate" x="-26" y="-26" width="52" height="50" rx="5"/><path class="pm-lath" d="M-26-9h52M-26 8h52"/><rect class="pm-label" x="-9" y="-14" width="18" height="24" rx="2"/><path class="pm-up" d="M0 5v-13M-5-3l5-5 5 5"/></g></svg></div>`;
