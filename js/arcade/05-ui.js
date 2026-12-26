@@ -192,7 +192,7 @@ const ArcUI = {
   iconImg(src, fallback) {
     return `<img class="arc-ico" src="${src}" alt="" loading="lazy" data-e="${escapeHtml(fallback)}" onerror="this.outerHTML=this.dataset.e">`;
   },
-  /* 商店、營火、事件視窗最上面的場景插畫(美術prompt表 J);圖載不到就退回原本的 emoji */
+  /* 商店、營火、事件視窗最上面的場景插畫(docs/美術提示詞/秘儀地城/地城場景.md);圖載不到就退回原本的 emoji */
   sceneArt(name, fallback) {
     return `<div class="arc-scene-art"><img src="${ART_BASE}arcade/scenes/${name}.webp" alt="" data-e="${escapeHtml(fallback)}"
       onerror="this.parentNode.outerHTML='<div class=&quot;arc-event-icon&quot;>'+this.dataset.e+'</div>'"></div>`;
