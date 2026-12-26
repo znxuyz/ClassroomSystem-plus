@@ -629,14 +629,26 @@ const IslandBuilds = (() => {
   function extras(ctx) {
     const { I, P, T, H } = ctx, b = B(141);
     // 廣場的長椅、花圃
-    for (const [x, y, ry] of [[-3.2, -9.6, 0.5], [3.2, -9.6, -0.5], [-4.6, -16.6, 2.6], [4.6, -16.6, -2.6]]) { b.at(x, H(x, y), -y); bench(b, 0, 0, ry); b.end(); }
-    for (const [x, y] of [[-5.9, -10.4], [5.9, -10.4]]) { b.at(x, H(x, y), -y); b.add(K().bcyl(0.75, 0.82, 0.35, 12, 0.04), P.stone, { y: 0.15 }); b.add(K().cyl(0.68, 0.68, 0.06, 12), 0x4a3a2a, { y: 0.32 });
+    for (const [x, y, ry] of [[-1.5, -18.3, Math.PI - 0.27], [1.5, -18.3, Math.PI + 0.27]]) { b.at(x, H(x, y), -y); bench(b, 0, 0, ry); b.end(); ctx.reg('bench', x, y, null, { onPlaza: Math.hypot(x, y + 13) < 5.6 }); }
+    for (const [x, y] of [[-3.0, -17.9], [3.0, -17.9]]) { ctx.reg('flowerbed', x, y, null, { onPlaza: true }); b.at(x, H(x, y), -y); b.add(K().bcyl(0.75, 0.82, 0.35, 12, 0.04), P.stone, { y: 0.15 }); b.add(K().cyl(0.68, 0.68, 0.06, 12), 0x4a3a2a, { y: 0.32 });
       for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, r = i ? 0.45 : 0; b.add(K().blob(600 + i, 3, 0, 0.8), 0x4f8a3e, { x: Math.cos(a) * r, y: 0.45, z: Math.sin(a) * r, s: 0.22 }); b.add(K().sph(0.08, 6, 4), WHITE_FL[i % 5], { x: Math.cos(a) * r, y: 0.62, z: Math.sin(a) * r, sy: 0.6 }); } b.end(); }
     // 路燈:沿著主要的路
-    const lamps = [[-1.6, -4.6], [1.6, 3.5], [-1.5, 10.5], [-5.2, 4.3], [5.2, 4.3], [-6.2, -0.6], [5.6, -0.8], [12.2, -0.6], [-12.8, -1.4], [11.8, -7.2], [2.4, -19.2]];
-    for (const [x, y] of lamps) { if (ctx.rnAt(x, y) > 0.95 || (ctx.riverD && ctx.riverD(x, y) < 2.0)) continue; b.at(x, H(x, y), -y); lampPost(b, 0, 0, 2.1, { light: P.window }); b.end(); }
+    // 路燈:沿著主要的路,每 6 公尺左右一盞、左右交替,放在路邊外 0.45 m;碰到設施、入口、溪、橋、廣場就跳過
+    const lamps = [], ok = (x, y) => ctx.rnAt(x, y) < 0.93 && !ctx.blocked(x, y, 0.4) && (!ctx.riverD || ctx.riverD(x, y) > 2.4) && Math.hypot(x, y + 13) > 6.4
+      && ctx.FAC.every(f => Math.hypot(x - f.ax, y - f.ay) > 1.8) && lamps.every(([a, c]) => Math.hypot(a - x, c - y) > 4.5);
+    IslandWorld.pathCurves(ctx).forEach((cv, ci) => {
+      if (!cv.main) return; let side = ci % 2 ? 1 : -1, acc = 3;
+      for (let k = 1; k < cv.pts.length - 1; k++) {
+        acc += Math.hypot(cv.pts[k][0] - cv.pts[k - 1][0], cv.pts[k][1] - cv.pts[k - 1][1]); if (acc < 6) continue;
+        if (cv.bridge && k >= cv.bridge.k0 - 3 && k <= cv.bridge.k1 + 3) continue;
+        const a = cv.pts[k - 1], c = cv.pts[k + 1], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1, o = cv.w / 2 + 0.45;
+        const x = cv.pts[k][0] - dy / l * o * side, y = cv.pts[k][1] + dx / l * o * side;
+        if (ok(x, y)) { lamps.push([x, y]); acc = 0; side = -side; }
+      }
+    });
+    for (const [x, y] of lamps) { ctx.reg('lamp', x, y); b.at(x, H(x, y), -y); lampPost(b, 0, 0, 2.1, { light: P.window }); b.end(); }
     // 中央路口的路標
-    { const x = 1.1, y = -1.0; b.at(x, H(x, y), -y); b.add(K().bcyl(0.09, 0.1, 2.4, 8, 0.02), P.woodDark, { y: 1.2 });
+    { const x = 1.3, y = -3.3; ctx.reg('signpost', x, y); b.at(x, H(x, y), -y); b.add(K().bcyl(0.09, 0.1, 2.4, 8, 0.02), P.woodDark, { y: 1.2 });
       [[0.3, 0x3a8ad8, 'N'], [-0.6, 0xd84a3a, 'E'], [2.3, 0x3ab06a, 'W']].forEach(([ry, c], i) => { b.at(0, 1.9 - i * 0.3, 0, ry); b.add(K().bbox(1.0, 0.22, 0.05, 0.015), P.wood, { x: 0.45 }); b.add(K().cone(0.13, 0.2, 3), P.wood, { x: 1.03, rz: -Math.PI / 2, sz: 0.25 }); b.add(K().bbox(0.7, 0.06, 0.02, 0), c, { x: 0.45, z: 0.03 }); b.end(); });
       b.add(K().sph(0.11, 8, 6), 0xf2c04a, { y: 2.45 }); b.end(); }
     const grp = b.build(T.id); I.world.add(grp);
@@ -679,12 +691,12 @@ const IslandBuilds = (() => {
   }
 
   /* ================= 各系列的地標(每座島不一樣的那一處風景) =================
-     SPOTS:A (−12, −11) 西南空地、C (7, 4) 中東、D (−7, 5) 中西;山頂在 S.mtn。 */
+     SPOTS:A (−12, −11) 西南空地、C (7, 4) 中東、D (−12.2, 9.4) 學習塔與石陣中間;山頂在 S.mtn。 */
   function landmarks(ctx) {
     const { I, S, P, T, H } = ctx, id = I.seriesId, m = S.mtn, b = B(161), lin = K().lin;
     I.floaters = []; I.aurora = null;
-    const SP = { A: [-12, -11], C: [7, 4], D: [-7, 5] };
-    const at = (x, y, ry = 0, dy = 0) => b.at(x, H(x, y) + dy, -y, ry);
+    const SP = { A: [-12, -11], C: [7, 4], D: [-12.2, 9.4] };
+    const at = (x, y, ry = 0, dy = 0) => { ctx.reg('landmark', x, y, null, { id: 'landmark:' + id + '@' + x.toFixed(1) + ',' + y.toFixed(1) }); return b.at(x, H(x, y) + dy, -y, ry); };
     const floatGroup = (fn, x, y, z, ph) => { const fb = B(170 + I.floaters.length); fn(fb); const g = fb.build(T.id); g.position.set(x, y, z); g.userData.base = y; g.userData.ph = ph; I.world.add(g); I.floaters.push(g); collectHalos(ctx, g); return g; };
     const stoneC = P.stone, darkW = P.woodDark;
     if (id === 'taiwan') {   // 西南空地的涼亭
@@ -705,8 +717,10 @@ const IslandBuilds = (() => {
       b.add(K().cyl(r / 2, r / 2, 0.1, 20), dk, { y: 0.07, z: r / 2 }).add(K().cyl(r / 2, r / 2, 0.1, 20), lt, { y: 0.07, z: -r / 2 }).add(K().cyl(0.3, 0.3, 0.12, 12), lt, { y: 0.09, z: r / 2 }).add(K().cyl(0.3, 0.3, 0.12, 12), dk, { y: 0.09, z: -r / 2 });
       for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; b.add(K().bbox(0.62, 0.22, 0.3, 0.04), stoneC, { x: Math.cos(a) * (r + 0.2), y: 0.1, z: Math.sin(a) * (r + 0.2), ry: -a, tone: 0.06 }); }
       b.end();
-      // 牌樓(往家的路上)
-      at(-4.2, -6.2, 0.5);
+      // 牌樓:跨在家西邊那條路上(柱子在路的兩邊,和路垂直)
+      { const cv = IslandWorld.pathCurves(ctx)[0], k = Math.round(cv.pts.length * 0.5), q = cv.pts[k], a = cv.pts[k - 1], c = cv.pts[k + 1], tx = c[0] - a[0], ty = c[1] - a[1], tl = Math.hypot(tx, ty);
+        const nx = -ty / tl, ny = tx / tl; for (const sx of [-1.2, 1.2]) ctx.reg('landmark', q[0] + nx * sx, q[1] + ny * sx, 0.3, { id: 'landmark:china-gate-post' + sx });
+        b.at(q[0], H(q[0], q[1]), -q[1], Math.atan2(ny, nx)); }
       for (const sx of [-1.2, 1.2]) { b.add(K().bcyl(0.13, 0.15, 2.8, 10, 0.02), 0xc23b2f, { x: sx, y: 1.4 }); b.add(K().bcyl(0.24, 0.26, 0.3, 10, 0.03), stoneC, { x: sx, y: 0.15 }); }
       b.add(K().bbox(3.0, 0.22, 0.26, 0.03), 0xc23b2f, { y: 2.5 }).add(K().bbox(1.2, 0.45, 0.1, 0.02), 0x2a3a4a, { y: 2.85 }).add(K().bbox(0.9, 0.3, 0.02, 0), 0xe8c050, { y: 2.85, z: 0.06 });
       b.at(0, 3.0, 0); K().gableRoof(b, 3.4, 0.7, 0.4, { color: 0x3a5a4a, dark: 0x2a4a3a, over: 0.25, rows: 2, th: 0.07, gable: false }); b.end();
@@ -798,6 +812,7 @@ const IslandBuilds = (() => {
     if (id === 'zodiac') {   // 十二星座石、觀星台
       for (let i = 0; i < 12; i++) {
         const a = -Math.PI / 2 + (i + 0.5) / 12 * TAU * 0.86 + 0.44, x = m.x + Math.cos(a) * 6.4, y = m.y + Math.sin(a) * 6.4;
+        if ((ctx.riverD && ctx.riverD(x, y) < 2.2) || IslandWorld.pathDist(ctx, x, y) < 0.5 || ctx.blocked(x, y, 0.4)) continue;   // 落在溪、路、設施上的那幾顆不放
         at(x, y, -a + Math.PI / 2); b.add(K().bbox(0.5, 1.5, 0.3, 0.05), 0x8a88b8, { y: 0.75 }); b.add(star(0.14, 0.03), 0xfff2b0, { y: 1.15, z: 0.17, glow: true }); b.add(K().sph(0.12, 8, 6), 0xfff2b0, { y: 1.68, glow: true }); b.halo(0, 1.68, 0, 1.2, 0xfff2b0); b.end();
       }
       at(...SP.A);
@@ -824,30 +839,28 @@ const IslandBuilds = (() => {
     grp.traverse(o => { if (o.userData && o.userData.halos && o.userData.halos.length) { for (const h of o.userData.halos) ctx.I.halos.push({ p: h.p.clone().applyMatrix4(grp.matrixWorld), s: h.s, c: h.c }); o.userData.halos = []; } });
   }
   /* 路和溪交叉的地方架一座拱橋 */
+  /* 橋:位置、角度、長度都從路過溪的那一點算(IslandWorld.straightBridge 已經把那一段路拉直、垂直跨過溪),
+     橋面從岸上這一頭接到另一頭(兩端的高度各自貼地),中間拱起 0.45 m */
   function bridges(ctx) {
-    const { I, T, H, P } = ctx; if (!ctx.riverPts) return;
-    const rp = ctx.riverPts, curves = IslandWorld.pathCurves(ctx), b = B(181), done = [];
-    for (const cv of curves) {
-      let best = null;
-      for (let k = 1; k < cv.pts.length - 1; k++) {
-        const [x, y] = cv.pts[k]; let d = 1e9;
-        for (let i = 0; i < rp.length; i += 2) d = Math.min(d, Math.hypot(rp[i][0] - x, rp[i][1] - y));
-        if (d < 0.7 && (!best || d < best.d)) best = { d, k, x, y };
-      }
-      if (!best || done.some(p => Math.hypot(p[0] - best.x, p[1] - best.y) < 3)) continue;
-      done.push([best.x, best.y]);
-      const a = cv.pts[best.k - 1], c = cv.pts[best.k + 1], ang = Math.atan2(c[0] - a[0], c[1] - a[1]);
-      const h = Math.max(H(a[0], a[1]), H(c[0], c[1]), H(best.x, best.y) + 0.5);
-      b.at(best.x, h - 0.05, -best.y, ang);
-      const L = 3.6, n = 13;
-      for (let i = 0; i < n; i++) { const t = i / (n - 1), z = (t - 0.5) * L, y = Math.sin(t * Math.PI) * 0.45; b.add(K().bbox(1.5, 0.08, L / n * 0.92, 0.015), [P.wood, mixC(P.wood, 0x000000, 0.1)][i % 2], { y: y + 0.06, z, rx: Math.cos(t * Math.PI) * 0.35, tone: 0.06 }); }
+    const { I, T, P } = ctx; if (!ctx.riverPts) return;
+    const b = B(181);
+    for (const cv of IslandWorld.pathCurves(ctx)) {
+      const br = cv.bridge; if (!br) continue;
+      ctx.reg('bridge', br.x, br.y, 0, { id: 'bridge@' + br.x.toFixed(1) + ',' + br.y.toFixed(1) });
+      const L = br.len, n = Math.max(11, Math.round(L / 0.3)), hm = (br.hA + br.hB) / 2;
+      b.at(br.x, hm, -br.y, Math.PI - br.ang);   // 本地 +z = 島上 (sin ang, cos ang),也就是從 E1 走到 E2
+      const deckY = t => (br.hA - hm) + (br.hB - br.hA) * t + Math.sin(t * Math.PI) * 0.45;   // 相對於中點的高度
+      const slopeAt = t => ((br.hB - br.hA) + 0.45 * Math.PI * Math.cos(t * Math.PI)) / L;
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; b.add(K().bbox(1.5, 0.08, L / n * 0.94, 0.015), [P.wood, mixC(P.wood, 0x000000, 0.1)][i % 2], { y: deckY(t) + 0.06, z: (t - 0.5) * L, rx: -Math.atan(slopeAt(t)), tone: 0.06 }); }
       for (const sx of [-0.72, 0.72]) {
-        for (let i = 0; i <= 4; i++) { const t = i / 4, z = (t - 0.5) * L * 0.95, y = Math.sin(t * Math.PI) * 0.45; b.add(K().bbox(0.09, 0.62, 0.09, 0.015), P.woodDark, { x: sx, y: y + 0.36, z }); }
-        for (let i = 0; i < 8; i++) { const t0 = i / 8, t1 = (i + 1) / 8, z0 = (t0 - 0.5) * L * 0.95, z1 = (t1 - 0.5) * L * 0.95, y0 = Math.sin(t0 * Math.PI) * 0.45, y1 = Math.sin(t1 * Math.PI) * 0.45; b.add(K().bbox(0.07, 0.07, Math.hypot(z1 - z0, y1 - y0) + 0.02, 0.01), P.woodDark, { x: sx, y: (y0 + y1) / 2 + 0.64, z: (z0 + z1) / 2, rx: -Math.atan2(y1 - y0, z1 - z0) }); }
+        for (let i = 0; i <= 5; i++) { const t = 0.02 + i / 5 * 0.96; b.add(K().bbox(0.09, 0.62, 0.09, 0.015), P.woodDark, { x: sx, y: deckY(t) + 0.36, z: (t - 0.5) * L }); }
+        for (let i = 0; i < 10; i++) { const t0 = 0.02 + i / 10 * 0.96, t1 = 0.02 + (i + 1) / 10 * 0.96, z0 = (t0 - 0.5) * L, z1 = (t1 - 0.5) * L, y0 = deckY(t0), y1 = deckY(t1); b.add(K().bbox(0.07, 0.07, Math.hypot(z1 - z0, y1 - y0) + 0.02, 0.01), P.wood, { x: sx, y: (y0 + y1) / 2 + 0.64, z: (z0 + z1) / 2, rx: -Math.atan2(y1 - y0, z1 - z0) }); }
       }
+      // 兩頭的石頭橋墩(落在岸上)
+      for (const t of [0, 1]) b.add(K().bbox(1.8, 0.4, 0.55, 0.05), P.stone || 0x9a9488, { y: deckY(t) - 0.12, z: (t - 0.5) * L, flat: true });
       b.end();
     }
-    const grp = b.build(T.id); I.world.add(grp);
+    I.world.add(b.build(T.id));
   }
   /* 溪的源頭:山壁上的小瀑布 */
   function waterfall(ctx) {

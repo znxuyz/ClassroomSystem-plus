@@ -67,9 +67,26 @@ const StudentIsland = (() => {
   ];
   const FID = Object.fromEntries(FAC.map(f => [f.id, f]));
   const HUB = { x: 0, y: -2 };
-  const PATHS = [[0,-8,0,-2],[0,-10,0,-13],[0,-13,-6.5,-14],[0,-13,6.5,-14],[0,-13,0,-19],[0,-13,3.4,-10.6],
-    [0,-2,0,16.5],[0,-2,-10,11.5],[0,-2,10,11.6],[0,-2,-9,0],[-9,0,-17,-4],[-9,0,-15,3.4],[0,-2,9,-1],[9,-1,17,-3.8],[9,-1,15,5.2],[9,-1,13,-11]];
-  const SPOTS = { A: [-12, -11], C: [7, 4], D: [-7, 5] };   // 地標可以放的空地(離路和設施都夠遠)
+  /* 路網(3.46 起是折線):每一條都從廣場或路口接到設施的「入口」,從建築正面走進去,不穿過任何建築。
+     廣場上的設施(家、傳送石)走廣場;家的後面(北邊)由西側繞過去接到島中間的路口 HUB。
+     main = 主要道路(鋪石板、路燈)。改了這裡要跑 StudentIsland._check() 看有沒有新問題。 */
+  const PATHS = [
+    { main: true, pts: [-4.6, -11.4, -5.1, -7.6, -3.1, -3.5, 0, -2] },        // 廣場 → 繞過家的西邊 → HUB
+    { pts: [0, -17.4, 0, -19.3] },                                            // 廣場 → 碼頭
+    { pts: [-3.8, -16.6, -5.4, -17.4, -6.5, -16.6] },                         // 廣場 → 兌換市集正面
+    { pts: [3.8, -16.6, 5.3, -17.1, 6.5, -16.2] },                            // 廣場 → 排行榜石碑正面
+    { main: true, pts: [0, -2, 0, 16.2] },                                    // HUB → 地下城洞窟
+    { main: true, pts: [0, -2, -10, 11.4] },                                  // HUB → 學習塔(過溪)
+    { main: true, pts: [0, -2, 10, 11.6] },                                   // HUB → 蜂巢
+    { main: true, pts: [0, -2, -9, 0] },                                      // HUB → 西邊路口
+    { pts: [-9, 0, -13.4, -6.0, -17, -6.4] },                                 // 西邊路口 → 交作品佈告欄正面
+    { pts: [-9, 0, -10.2, 3.9, -13.2, 3.0, -15, 3.4] },                       // 西邊路口 → 過溪 → 邏輯挑戰石陣正面
+    { main: true, pts: [0, -2, 9, -1] },                                      // HUB → 東邊路口
+    { pts: [9, -1, 13.2, -4.8, 16.3, -4.7, 17, -3.8] },                       // 東邊路口 → 卡牌收藏館正面
+    { pts: [9, -1, 15, 5.2] },                                                // 東邊路口 → 典藏展示間
+    { pts: [9, -1, 9.6, -11.4, 10.6, -13.9, 13, -13.4] }                      // 東邊路口 → 拼圖工坊正面
+  ];
+  const SPOTS = { A: [-12, -11], C: [7, 4], D: [-12.2, 9.4] };   // D 原本 (−7, 5) 在溪上,3.46 移到學習塔與石陣中間的空地   // 地標可以放的空地(離路和設施都夠遠)
 
   /* ---------------- 十個系列各一座島(PET_SERIES 的 id) ---------------- */
   const STYLE = {
@@ -250,12 +267,14 @@ const StudentIsland = (() => {
     if (I.river) h -= 0.8 * sstep(1.6, 0.35, riverD(x, y)) * sstep(1.0, 0.9, rn);
     return h;
   }
-  function H(x, y, raw) {
+  function H(x, y, raw, noRoad) {
     let h = Hbase(x, y);
     if (I.pads) for (const p of I.pads) {
       const d = Math.hypot(x - p.x, y - p.y); if (d > p.r + 2.2) continue;
       h += (p.h - h) * sstep(p.r + 2.2, p.r, d);
     }
+    // 路經過的地抹平:路面高度在平台裡就是平台的高度,出了平台最陡 30%(IslandWorld.roadProfile)
+    if (!noRoad && I.roadReady) { const r = IslandWorld.roadAt(I.roadCtx, x, y); if (r) h += (r.h - h) * sstep(1.5, 0.3, r.d); }
     if (!raw) h += (I.plazaH - h) * sstep(7.2, 5.6, Math.hypot(x, y + 13));   // 家門口的廣場是平的
     return h;
   }
@@ -281,6 +300,7 @@ const StudentIsland = (() => {
       if (segDist(x, y, f.x, f.y, f.ax, f.ay - 1.6) < 1.6 + r) return true;   // 門口到路上這一段留空
       // 高的樹不要種在設施正前方(鏡頭從南邊看過來會被擋住)
       if (tall && y < f.y && y > f.y - 9 && Math.abs(x - f.x) < 2.2 + (f.y - y) * 0.28) return true;
+      if (tall && I.camSpots) { const c = I.camSpots[f.id]; if (c && segDist(x, y, c[0], c[1], f.ax, f.ay) < 1.6 + r * 0.5) return true; }   // 特寫鏡頭看門口的那條線上不種高的樹
     }
     return false;
   }
@@ -336,9 +356,20 @@ const StudentIsland = (() => {
     P.sunGlow = S.dusk ? 0xffb070 : 0xfff2d0;
     return P;
   }
+  /* 設施特寫的鏡頭位置(南邊偏一點,高度跟著地面);檢查視線也用這個 */
+  function camSpot(id, dist = 1) {
+    const f = FID[id], pad = (I.pads || []).find(p => p.id === id), y0 = id === 'dock' ? 0.6 : pad ? pad.h : H(f.x, f.y);
+    const R = { tower: 12, cave: 11, gallery: 9.5, cards: 9.5, hive: 9, dock: 11, home: 9, logic: 8.5 }[id] || 7.5;
+    const side = { gallery: -0.5, cards: 0.45, puzzle: 0.4, hive: -0.25, logic: -0.35, homework: -0.3, stone: -0.55, rank: 0.45, market: -0.4, dock: -0.85 }[id] || 0.3;
+    const d = R * dist, cx = f.x + d * side, cy = f.y - d, ch = Math.max(y0, H(cx, cy)) + 2.2 + d * 0.28;
+    return { pos: [cx, cy, ch], look: [f.x, id === 'dock' ? f.y + 3 : f.y, y0 + f.lh * 0.42] };
+  }
   function ctx() {
     return { I, S: I.S, P: I.P, T: I.T, H, rnAt, shoreAt, FAC, FID, PATHS, R0, river: I.river, riverD: I.river ? riverD : null, riverBed: (x, y) => H(x, y),
-      cliffAt, beachAt, forest, blocked, slope, L: I.L };
+      cliffAt, beachAt, forest, blocked, slope, L: I.L, FOOT,
+      reg: (kind, x, y, r, o) => { (I.reg = I.reg || []).push(Object.assign({ kind, x, y, r, id: kind + '#' + I.reg.length }, o)); },
+      camFac: id => camSpot(id).pos, nav: navRoute, walkable,
+      padAt: (x, y) => { if (Math.hypot(x, y + 13) < 5.6) return I.plazaH; for (const p of I.pads || []) if (Math.hypot(x - p.x, y - p.y) < p.r) return p.h; return null; } };
   }
   function build() {
     const S = I.S = STYLE[I.seriesId];
@@ -364,15 +395,22 @@ const StudentIsland = (() => {
     I.river = S.river === false ? null : (S.river || RIVER);
     I.L = Math.max(...I.shore) * 1.12 + 4;
     computePads();
-    I.plazaH = H(0, -13, true);
+    I.plazaH = I.homeY - 0.12;   // 廣場比家的地基低一點點(家有石頭地基與台階),兩邊接得上
+    for (const p of I.pads) if (p.id === 'market' || p.id === 'rank' || p.id === 'stone') p.h = I.plazaH;   // 廣場邊上的設施和廣場一樣高
+    I.reg = []; I.roadReady = false; I._curves = null; I._pdf = null;
     const C = ctx();
+    C.H0 = (x, y) => H(x, y, false, true);
+    I.roadCtx = C; IslandWorld.ensureDF(C); I.roadReady = true;   // 先算好路面高度,之後的 H() 都帶著抹平的路
+    buildNav(C);
+    I.camSpots = Object.fromEntries(FAC.map(f => [f.id, camSpot(f.id).pos]));
     const flora = IslandNature.plan(C);
+    for (const [kind, list] of Object.entries(flora.out)) for (const it of list) C.reg(kind, it[0], it[1], null, { s: it[4] || 1, h0: it[2] });
     C.aoList = flora.ao.concat(FAC.filter(f => f.id !== 'dock').map(f => ({ box: true, x: f.x, y: f.y, w: FOOT[f.id] * 1.5, d: FOOT[f.id] * 1.5, f: 1.4, k: 0.28 })));
     IslandWorld.buildTerrain(C); IslandWorld.buildSea(C); IslandWorld.buildSky(C);
     IslandWorld.buildPaths(C); IslandWorld.buildPlaza(C); IslandWorld.buildRiver(C);
     IslandNature.build(C, flora);
     I.halos = []; I.smoke = [];
-    buildFacilities(C); IslandBuilds.landmarks(C); buildStars();
+    buildFacilities(C); IslandBuilds.landmarks(C); buildObst(); buildStars();
     buildPet();
     IslandWorld.buildHalos(C, I.halos);
     IslandWorld.buildLife(C, { smoke: I.smoke });
@@ -470,12 +508,77 @@ const StudentIsland = (() => {
     pet.group.rotation.y = pet.face;
     if (pet.shadow) pet.shadow.position.set(pet.x, h + 0.04, -pet.y);
   }
+  /* ---------- 走路:沿著路網走(3.46 起) ----------
+     路網 = 每一條路的點 + 路口(端點接到別條路)+ 廣場(圓心 0, −13,裡面任兩點可以直走)。
+     走去設施:先直走到最近、走得過去的路點,沿著路走到離目標最近的路點,再走到門口。 */
+  const PLAZA = { x: 0, y: -13, r: 5.6 };
+  function buildNav(C) {
+    const nodes = [], adj = [], add = (x, y) => { nodes.push([x, y]); adj.push([]); return nodes.length - 1; }, link = (a, b) => { const d = Math.hypot(nodes[a][0] - nodes[b][0], nodes[a][1] - nodes[b][1]); adj[a].push([b, d]); adj[b].push([a, d]); };
+    const plaza = add(PLAZA.x, PLAZA.y), curves = IslandWorld.pathCurves(C), ids = [];
+    curves.forEach((cv, ci) => { const row = cv.pts.map(([x, y]) => add(x, y)); for (let k = 1; k < row.length; k++) link(row[k - 1], row[k]); ids.push(row); });
+    // 路口:每條路的兩端接到別條路最近的點
+    ids.forEach((row, ci) => [row[0], row[row.length - 1]].forEach(e => {
+      let best = -1, bd = 0.9;
+      ids.forEach((r2, cj) => { if (cj === ci) return; for (const n of r2) { const d = Math.hypot(nodes[n][0] - nodes[e][0], nodes[n][1] - nodes[e][1]); if (d < bd) { bd = d; best = n; } } });
+      if (best >= 0) link(e, best);
+    }));
+    // 廣場:廣場裡的路點都接到廣場中心;廣場上的設施入口也是
+    for (let n = 1; n < nodes.length; n++) if (Math.hypot(nodes[n][0] - PLAZA.x, nodes[n][1] - PLAZA.y) < PLAZA.r) link(n, plaza);
+    I.nav = { nodes, adj };
+  }
+  function nearestNode(x, y, needClear) {
+    const { nodes } = I.nav; let best = -1, bd = 1e9;
+    for (let n = 0; n < nodes.length; n++) { const d = Math.hypot(nodes[n][0] - x, nodes[n][1] - y); if (d < bd && (!needClear || clearLine(x, y, nodes[n][0], nodes[n][1]))) { bd = d; best = n; } }
+    return best;
+  }
+  function clearLine(ax, ay, bx, by) { const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 0.35); for (let k = 1; k < n; k++) if (!walkable(ax + (bx - ax) * k / n, ay + (by - ay) * k / n)) return false; return true; }
+  function navRoute(x0, y0, x, y) {
+    if (!I.nav) return [[x0, y0], [x, y]];
+    if (Math.hypot(x - x0, y - y0) < 6 && clearLine(x0, y0, x, y)) return [[x0, y0], [x, y]];
+    const a = nearestNode(x0, y0, true), b = nearestNode(x, y, false); if (a < 0 || b < 0) return null;
+    const { nodes, adj } = I.nav, dist = new Float64Array(nodes.length).fill(Infinity), prev = new Int32Array(nodes.length).fill(-1), done = new Uint8Array(nodes.length);
+    dist[a] = 0;
+    for (;;) {   // Dijkstra(節點幾百個,直接掃)
+      let u = -1, bd = Infinity; for (let n = 0; n < nodes.length; n++) if (!done[n] && dist[n] < bd) { bd = dist[n]; u = n; }
+      if (u < 0 || u === b) break; done[u] = 1;
+      for (const [v, w] of adj[u]) if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u; }
+    }
+    if (!isFinite(dist[b])) return null;
+    const seq = []; for (let n = b; n >= 0; n = prev[n]) seq.unshift(nodes[n]);
+    return [[x0, y0], ...seq, [x, y]];
+  }
+  /* 這一點守護獸站不站得上去:不在設施裡(門口一公尺內可以)、不在溪裡(橋上可以)、不撞到樹幹石頭地標 */
+  function walkable(x, y) {
+    if (rnAt(x, y) > 0.97) return false;
+    for (const f of FAC) { if (f.id === 'dock' || f.id === 'stone') continue; if (Math.hypot(x - f.x, y - f.y) < FOOT[f.id] - 0.35 && Math.hypot(x - f.ax, y - f.ay) > 1.0) return false; }
+    if (I.river && riverD(x, y) < 0.8 && !onBridge(x, y)) return false;
+    const g = I.obst; if (!g) return true;
+    const cx = Math.floor(x / 2), cy = Math.floor(y / 2);
+    for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) for (const o of g.get(i + ',' + j) || []) if (Math.hypot(x - o[0], y - o[1]) < o[2]) return false;
+    return true;
+  }
+  /* 擋路的東西(樹幹、石頭、地標、路燈、長椅、花圃)放進 2 m 一格的格子,走路每一幀查得快 */
+  function buildObst() {
+    const g = new Map();
+    for (const o of I.reg || []) {
+      const k = IslandCheck.KIND[o.kind]; if (!k || k.low || k.road === 'on') continue;
+      const r = (o.r != null ? o.r : k.r) * (o.s && k.c <= 1 ? o.s : 1) + 0.15, key = Math.floor(o.x / 2) + ',' + Math.floor(o.y / 2);
+      if (!g.has(key)) g.set(key, []); g.get(key).push([o.x, o.y, r]);
+    }
+    I.obst = g;
+  }
+  function onBridge(x, y) {
+    if (!I.ctx) return false;
+    for (const cv of IslandWorld.pathCurves(I.ctx)) { const b = cv.bridge; if (!b) continue; const ex = Math.sin(b.ang) * b.len / 2, ey = Math.cos(b.ang) * b.len / 2; if (segDist(x, y, b.x - ex, b.y - ey, b.x + ex, b.y + ey) < 0.75) return true; }
+    return false;
+  }
   function walkTo(x, y, onArrive) {
     const pet = I.pet;
     if (rnAt(x, y) > 0.93) { const th = Math.atan2(y, x), r = shoreAt(th) * 0.9; x = Math.cos(th) * r; y = Math.sin(th) * r; }
     let crosses = false;   // 直直走會碰到海(海灣、峽灣)就先繞到島中間
     for (let i = 1; i < 16; i++) { const t = i / 16; if (rnAt(pet.x + (x - pet.x) * t, pet.y + (y - pet.y) * t) > 0.93) { crosses = true; break; } }
-    pet.way = crosses ? [[HUB.x, HUB.y], [x, y]] : [[x, y]];
+    const r = navRoute(pet.x, pet.y, x, y);
+    pet.way = r ? r.slice(1) : crosses ? [[HUB.x, HUB.y], [x, y]] : [[x, y]];
     pet.arrive = onArrive || null;
     hideSheet();
   }
@@ -487,7 +590,12 @@ const StudentIsland = (() => {
     if (!pet.way.length) { pet.walk = 0; return; }
     const [tx, ty] = pet.way[0], dx = tx - pet.x, dy = ty - pet.y, d = Math.hypot(dx, dy), step = SPEED * dt;
     if (d <= step) { pet.x = tx; pet.y = ty; pet.way.shift(); if (!pet.way.length && pet.arrive) { const f = pet.arrive; pet.arrive = null; f(); } }
-    else { pet.x += dx / d * step; pet.y += dy / d * step; pet.face = Math.atan2(dx, -dy); }
+    else {
+      const nx = pet.x + dx / d * step, ny = pet.y + dy / d * step;
+      if (!(kx || ky) || walkable(nx, ny)) { pet.x = nx; pet.y = ny; }
+      else if (walkable(nx, pet.y)) pet.x = nx; else if (walkable(pet.x, ny)) pet.y = ny;   // 鍵盤走路撞到東西:沿著邊滑過去
+      pet.face = Math.atan2(dx, -dy);
+    }
     if (rnAt(pet.x, pet.y) > 0.95) { const th = Math.atan2(pet.y, pet.x), r = shoreAt(th) * 0.95; pet.x = Math.cos(th) * r; pet.y = Math.sin(th) * r; }
     pet.walk += dt * 11;
   }
@@ -927,19 +1035,23 @@ const StudentIsland = (() => {
     /* 截圖測試用:把鏡頭固定在某個位置(島上座標 x, y, 高度) */
     _camFix(p, l) { I.camFix = p ? { pos: new THREE.Vector3(p[0], p[2], -p[1]), look: new THREE.Vector3(l[0], l[2], -l[1]) } : null; I.camAnim = null; if (I.still) frame(0.016); },
     /* 截圖測試用:從正前方(南邊)看某個設施的特寫,高度跟著地面 */
-    _camFac(id, dist = 1) {
-      const f = FID[id], pad = (I.pads || []).find(p => p.id === id), y0 = id === 'dock' ? 0.6 : pad ? pad.h : H(f.x, f.y);
-      const R = { tower: 12, cave: 11, gallery: 9.5, cards: 9.5, hive: 9, dock: 11, home: 9, logic: 8.5 }[id] || 7.5;
-      const side = { gallery: -0.5, cards: 0.45, puzzle: 0.4, hive: -0.25, logic: -0.35, homework: -0.3, stone: -0.55, rank: 0.45, market: -0.4, dock: -0.85 }[id] || 0.3;
-      const d = R * dist, cx = f.x + d * side, cy = f.y - d, ch = Math.max(y0, H(cx, cy)) + 2.2 + d * 0.28;
-      this._camFix([cx, cy, ch], [f.x, id === 'dock' ? f.y + 3 : f.y, y0 + f.lh * 0.42]);
+    _camFac(id, dist = 1) { const c = camSpot(id, dist); this._camFix(c.pos, c.look); },
+    /* 場景空間檢查:回傳問題清單(js/student/12e-island-check.js) */
+    _check() { return I.ctx ? IslandCheck.run(I.ctx) : []; },
+    /* 除錯畫面:道路中心線、保留範圍、入口、橋頭、河岸、包圍圈、問題點 */
+    _debugView(on) {
+      if (I.dbg) { I.world.remove(I.dbg); I.dbg.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); I.dbg = null; }
+      if (on && I.ctx) { I.dbg = IslandCheck.view(I.ctx, IslandCheck.run(I.ctx)); I.world.add(I.dbg); }
+      if (I.still) frame(0.016);
     },
+    _reg: () => I.reg,
+    _paths: () => I.ctx ? IslandWorld.pathCurves(I.ctx).map(c => ({ pts: c.pts, w: c.w, h: c.h, bridge: c.bridge || null })) : [],
     /* 截圖測試用:停掉連續動畫,只在叫 _camFix 時畫一幀(雲端的軟體算圖一幀要好幾秒) */
     _still(v) { I.still = !!v; if (v) frame(0.016); },
     _setTier(id) { setTier(id); },
     _world: () => I.world,
     _info() { const r = I.renderer.info.render; return { calls: r.calls, tris: r.triangles, geos: I.renderer.info.memory.geometries, tex: I.renderer.info.memory.textures }; },
     _teleport(id) { teleport(FID[id]); },
-    _shore: () => I.shore, _rnAt: (x, y) => rnAt(x, y)
+    _shore: () => I.shore, _rnAt: (x, y) => rnAt(x, y), _H: (x, y) => H(x, y)
   };
 })();

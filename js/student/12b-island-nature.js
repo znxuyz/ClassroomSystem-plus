@@ -196,12 +196,12 @@ const IslandNature = (() => {
       const slope = ctx.slope(x, y), coast = sstep(0.86, 0.97, rn), r1 = R(), r2 = R(), r3 = R();
       const cl = ctx.cliffAt(Math.atan2(y, x));
       if (rn > 0.985) {   // 海邊:礁石;懸崖外面立著幾根海蝕柱
-        if (r1 < 0.05 * dens && h < 0.5 && h > -1.6) put('bigRock', [x, y, h - 0.35, r2 * TAU, 0.6 + r3 * 0.9]);
+        if (r1 < 0.05 * dens && h < 0.5 && h > -1.6 && pd > 1.1 && !ctx.blocked(x, y, 1.0) && Math.abs(x) > 2.2) put('bigRock', [x, y, h - 0.35, r2 * TAU, 0.6 + r3 * 0.9]);
         else if (cl > 0.5 && rn > 1.015 && rn < 1.1 && r1 > 1 - 0.035 * dens) put('stack', [x, y, h - 0.3, r2 * TAU, 0.9 + r3 * 0.7]);
         continue;
       }
-      if (slope > 1.1 && h > -0.3 && r1 < (0.07 + 0.22 * cl) * Math.max(0.5, dens)) { put('cliffRock', [x, y, h - 0.5, r2 * TAU, 0.8 + r3 * 0.9]); continue; }   // 懸崖、陡坡上的岩塊
-      const free = (r, tall) => !ctx.blocked(x, y, r, tall) && pd > r * 0.8 && rd > 1.2 + r * 0.5;
+      if (slope > 1.1 && h > -0.3 && r1 < (0.07 + 0.22 * cl) * Math.max(0.5, dens) && pd > 1.1 && rd > 2.4 && !ctx.blocked(x, y, 0.9)) { put('cliffRock', [x, y, h - 0.5, r2 * TAU, 0.8 + r3 * 0.9]); continue; }   // 懸崖、陡坡上的岩塊
+      const free = (r, tall) => !ctx.blocked(x, y, r, tall) && pd > r * 0.8 && rd > 1.4 + r * 0.6;
       // 樹
       if (h > 0.7 && slope < 1.0 && r1 < (0.05 + 0.28 * forest + 0.05 * sstep(4, 6, h)) * dens && free(1.3, true)) {
         let kind;
@@ -216,17 +216,18 @@ const IslandNature = (() => {
       }
       if (h < 0.5) continue;
       // 灌木 / 開花灌木
-      if (r1 < (0.05 + 0.12 * forest) * dens && free(0.7) && slope < 1.1) { put(R() < 0.3 ? 'flowerBush' : 'bush', [x, y, h - 0.04, r2 * TAU, 0.8 + r3 * 0.6]); ao.push({ x, y, r: 0.2, f: 0.9, k: 0.15 }); continue; }
+      if (r1 < (0.05 + 0.12 * forest) * dens && free(0.85) && slope < 1.1) { put(R() < 0.3 ? 'flowerBush' : 'bush', [x, y, h - 0.04, r2 * TAU, 0.8 + r3 * 0.6]); ao.push({ x, y, r: 0.2, f: 0.9, k: 0.15 }); continue; }
       // 石頭
-      if (r1 > 0.97 - 0.04 * sstep(0.7, 1.3, slope) && free(0.5)) { put('rock', [x, y, h - 0.08, r2 * TAU, 0.5 + r3 * 0.9]); continue; }
+      if (r1 > 0.97 - 0.04 * sstep(0.7, 1.3, slope) && free(0.75)) { put('rock', [x, y, h - 0.08, r2 * TAU, 0.5 + r3 * 0.9]); continue; }
       // 枯木、蕨、蘑菇(林子裡)
-      if (forest > 0.45 && r1 > 0.93 && free(0.6)) { put(r2 < 0.3 ? 'log' : r2 < 0.75 ? 'fern' : 'shroom', [x, y, h - 0.02, r3 * TAU, 0.8 + R() * 0.5]); continue; }
+      if (forest > 0.45 && r1 > 0.93 && free(0.85)) { put(r2 < 0.3 ? 'log' : r2 < 0.75 ? 'fern' : 'shroom', [x, y, h - 0.02, r3 * TAU, 0.8 + R() * 0.5]); continue; }
       // 草叢、野花(中高畫質)
+      const lowOk = (xx, yy) => IslandWorld.pathDist(ctx, xx, yy) > 0.08 && !ctx.blocked(xx, yy, 0.12) && (!ctx.riverD || ctx.riverD(xx, yy) > 1.45);   // 草花:只長在路邊以外、不長進溪床與設施
       if (T.grass && slope < 1.0 && !ctx.blocked(x, y, 0.1) && pd > 0.15) {
         const nG = Math.round(T.grass * (1.2 + forest * 0.6)) + (r2 < 0.4 ? 1 : 0);
-        for (let i = 0; i < nG; i++) { const xx = x + (R() - 0.5) * cell, yy = y + (R() - 0.5) * cell; if (IslandWorld.pathDist(ctx, xx, yy) < 0.1) continue; put('grass', [xx, yy, ctx.H(xx, yy) - 0.02, R() * TAU, 0.8 + R() * 0.7]); }
+        for (let i = 0; i < nG; i++) { const xx = x + (R() - 0.5) * cell, yy = y + (R() - 0.5) * cell; if (!lowOk(xx, yy)) continue; put('grass', [xx, yy, ctx.H(xx, yy) - 0.02, R() * TAU, 0.8 + R() * 0.7]); }
         const patch = IslandWorld.vnoise(x * 0.25 + 30, y * 0.25 - 12);
-        if (patch > 0.62 && forest < 0.5 && R() < 0.75) for (let i = 0; i < 2; i++) { const xx = x + (R() - 0.5) * cell, yy = y + (R() - 0.5) * cell; put('flower', [xx, yy, ctx.H(xx, yy) - 0.02, R() * TAU, 0.9 + R() * 0.5, 0, 0, (ctx.P.flowers || [0xff8fb0, 0xffd166, 0xb28cff, 0xffffff, 0xff9f5a])[Math.floor(patch * 37 + i) % 5]]); }
+        if (patch > 0.62 && forest < 0.5 && R() < 0.75) for (let i = 0; i < 2; i++) { const xx = x + (R() - 0.5) * cell, yy = y + (R() - 0.5) * cell; if (!lowOk(xx, yy)) continue; put('flower', [xx, yy, ctx.H(xx, yy) - 0.02, R() * TAU, 0.9 + R() * 0.5, 0, 0, (ctx.P.flowers || [0xff8fb0, 0xffd166, 0xb28cff, 0xffffff, 0xff9f5a])[Math.floor(patch * 37 + i) % 5]]); }
       }
     }
     return { out, ao };

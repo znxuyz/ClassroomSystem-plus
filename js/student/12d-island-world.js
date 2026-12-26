@@ -29,46 +29,127 @@ const IslandWorld = (() => {
   /* ================= 路:每一段是一條微彎的曲線 ================= */
   function pathCurves(ctx) {
     if (ctx.I._curves && ctx.I._curvesFor === ctx.I.seriesId) return ctx.I._curves;
-    const out = ctx.PATHS.map((p, i) => {
-      const [ax, ay, bx, by] = p, len = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / len, ny = (bx - ax) / len;
-      const off = (hash(i * 3.1, 7.7) - 0.5) * Math.min(1.6, len * 0.12);
-      const pts = [], n = Math.max(4, Math.ceil(len / 0.45));
-      for (let k = 0; k <= n; k++) {
-        const t = k / n, w = Math.sin(t * Math.PI);   // 兩端固定在設施門口,中間往旁邊彎
-        pts.push([ax + (bx - ax) * t + nx * off * w + nx * Math.sin(t * Math.PI * 2) * off * 0.25 * w, ay + (by - ay) * t + ny * off * w + ny * Math.sin(t * Math.PI * 2) * off * 0.25 * w]);
+    const out = ctx.PATHS.map((path, i) => {
+      const pl = path.pts || path, ctrl = [];
+      for (let k = 0; k < pl.length; k += 2) ctrl.push([pl[k], pl[k + 1]]);
+      let pts = [];
+      if (ctrl.length === 2) {   // 兩點:中間往旁邊彎一點,兩端固定在門口
+        const [[ax, ay], [bx, by]] = ctrl, len = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / len, ny = (bx - ax) / len;
+        const off = (hash(i * 3.1, 7.7) - 0.5) * Math.min(1.6, len * 0.12), n = Math.max(4, Math.ceil(len / 0.45));
+        for (let k = 0; k <= n; k++) { const t = k / n, w = Math.sin(t * Math.PI); pts.push([ax + (bx - ax) * t + nx * off * w * (1 + Math.sin(t * Math.PI * 2) * 0.25), ay + (by - ay) * t + ny * off * w * (1 + Math.sin(t * Math.PI * 2) * 0.25)]); }
+      } else {   // 三點以上:Catmull-Rom 曲線經過每一個控制點(繞過建築、從正面走到門口)
+        for (let j = 0; j < ctrl.length - 1; j++) {
+          const p0 = ctrl[Math.max(0, j - 1)], p1 = ctrl[j], p2 = ctrl[j + 1], p3 = ctrl[Math.min(ctrl.length - 1, j + 2)];
+          const n = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 0.45));
+          for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; pts.push([0, 1].map(c => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3))); }
+        }
+        pts.push(ctrl[ctrl.length - 1]);
       }
-      return { pts, w: 1.15 + 0.2 * hash(i, 1.3), main: i < 6 || len > 9 };
+      const cv = { pts, w: 1.15 + 0.2 * hash(i, 1.3), main: !!path.main };
+      if (ctx.river) straightBridge(ctx, cv);
+      return cv;
     });
     ctx.I._curves = out; ctx.I._curvesFor = ctx.I.seriesId;
     return out;
   }
+  /* 路過溪:在交點把路拉直,垂直跨過溪(溪床半寬 1.6 m,兩頭各多 0.5 m 落在岸上),橋的位置與角度就從這裡來 */
+  const BANK = 1.6, ABUT = 0.55;
+  function straightBridge(ctx, cv) {
+    const p = cv.pts, rv = ctx.river;
+    let hit = null;
+    for (let i = 0; i < p.length - 1 && !hit; i++) for (let j = 0; j < rv.length - 1; j++) {
+      const r = segX(p[i], p[i + 1], rv[j], rv[j + 1]); if (r) { hit = { x: r[0], y: r[1], i, j }; break; }
+    }
+    if (!hit || ctx.rnAt(hit.x, hit.y) > 0.95) return;
+    const [ra, rb] = [rv[hit.j], rv[hit.j + 1]], rl = Math.hypot(rb[0] - ra[0], rb[1] - ra[1]);
+    let nx = -(rb[1] - ra[1]) / rl, ny = (rb[0] - ra[0]) / rl;
+    const pdx = p[hit.i + 1][0] - p[hit.i][0], pdy = p[hit.i + 1][1] - p[hit.i][1];
+    if (nx * pdx + ny * pdy < 0) { nx = -nx; ny = -ny; }
+    const hs = BANK + ABUT, app = 1.0, E1 = [hit.x - nx * hs, hit.y - ny * hs], E2 = [hit.x + nx * hs, hit.y + ny * hs];
+    const far = hs + app + 0.9;
+    let iA = hit.i; while (iA > 0 && Math.hypot(p[iA][0] - hit.x, p[iA][1] - hit.y) < far) iA--;
+    let iB = hit.i + 1; while (iB < p.length - 1 && Math.hypot(p[iB][0] - hit.x, p[iB][1] - hit.y) < far) iB++;
+    const mid = [], add = (a, b) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.45)); for (let k = 1; k <= n; k++) mid.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); };
+    const A1 = [E1[0] - nx * app, E1[1] - ny * app], B1 = [E2[0] + nx * app, E2[1] + ny * app];
+    add(p[iA], A1); add(A1, E1); const k0 = iA + mid.length; add(E1, E2); const k1 = iA + mid.length; add(E2, B1); add(B1, p[iB]);
+    cv.pts = p.slice(0, iA + 1).concat(mid.slice(0, -1), p.slice(iB));
+    const H0 = ctx.H0 || ctx.H;
+    const hb = (H0(E1[0], E1[1]) + H0(E2[0], E2[1])) / 2;   // 橋面水平:兩頭的岸用路面抹到同一個高度
+    cv.bridge = { x: hit.x, y: hit.y, ang: Math.atan2(nx, ny), len: hs * 2, hA: hb, hB: hb, k0, k1 };
+  }
+  function segX(a, b, c, d) {
+    const r1 = b[0] - a[0], r2 = b[1] - a[1], s1 = d[0] - c[0], s2 = d[1] - c[1], den = r1 * s2 - r2 * s1;
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((c[0] - a[0]) * s2 - (c[1] - a[1]) * s1) / den, u = ((c[0] - a[0]) * r2 - (c[1] - a[1]) * r1) / den;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + r1 * t, a[1] + r2 * t] : null;
+  }
+  /* 路面的高度:沿著路把地形抹平(移動平均 + 最陡 30%),路經過台地、山坡就不會一階一階;橋上那一段不抹(溪床不填) */
+  function roadProfile(ctx, cv) {
+    const H0 = ctx.H0 || ctx.H, p = cv.pts, n = p.length, h = p.map(q => H0(q[0], q[1]));
+    const pin = p.map(q => ctx.padAt ? ctx.padAt(q[0], q[1]) : null);   // 在設施平台、廣場上:路面就是那裡的高度
+    const fixA = h[0], fixB = h[n - 1], br = cv.bridge;
+    if (br) for (let k = br.k0; k <= br.k1; k++) h[k] = br.hA + (br.hB - br.hA) * (k - br.k0) / Math.max(1, br.k1 - br.k0);
+    for (let pass = 0; pass < 3; pass++) {
+      const o = h.slice();
+      for (let k = 1; k < n - 1; k++) { if (br && k >= br.k0 && k <= br.k1) continue; let sum = 0, c = 0; for (let j = Math.max(0, k - 4); j <= Math.min(n - 1, k + 4); j++) { sum += o[j]; c++; } h[k] = sum / c; }
+      h[0] = fixA; h[n - 1] = fixB;
+      for (let k = 0; k < n; k++) if (pin[k] != null) h[k] = pin[k];
+    }
+    const g = 0.24, ds = k => Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]);
+    const inB = k => (br && k >= br.k0 && k <= br.k1) || pin[k] != null;   // 橋上、平台上的高度不動
+    for (let it = 0; it < 8; it++) {   // 兩個方向來回幾次,釘住的點(橋、平台)兩邊都不超過最陡坡度
+      for (let k = 1; k < n; k++) if (!inB(k)) h[k] = Math.max(Math.min(h[k], h[k - 1] + g * ds(k)), h[k - 1] - g * ds(k));
+      for (let k = n - 2; k >= 0; k--) if (!inB(k)) h[k] = Math.max(Math.min(h[k], h[k + 1] + g * ds(k + 1)), h[k + 1] - g * ds(k + 1));
+    }
+    return h;
+  }
   /* 到路邊的距離:先烤成一張 0.25 m 的距離圖(地形每個頂點都要問,直接算太慢) */
   const DF_RES = 0.25, DF_MAX = 3;
   function distField(L, segs) {
-    const N = Math.ceil(2 * L / DF_RES) + 1, f = new Float32Array(N * N).fill(DF_MAX);
-    for (const [ax, ay, bx, by, hw] of segs) {
+    const N = Math.ceil(2 * L / DF_RES) + 1, f = new Float32Array(N * N).fill(DF_MAX), fr = new Float32Array(N * N).fill(DF_MAX), hh = new Float32Array(N * N).fill(NaN);
+    for (const [ax, ay, bx, by, hw, ha, hb, nob] of segs) {
       const x0 = Math.max(0, Math.floor((Math.min(ax, bx) - DF_MAX - hw + L) / DF_RES)), x1 = Math.min(N - 1, Math.ceil((Math.max(ax, bx) + DF_MAX + hw + L) / DF_RES));
       const y0 = Math.max(0, Math.floor((Math.min(ay, by) - DF_MAX - hw + L) / DF_RES)), y1 = Math.min(N - 1, Math.ceil((Math.max(ay, by) + DF_MAX + hw + L) / DF_RES));
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
       for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
-        const d = segDist(-L + i * DF_RES, -L + j * DF_RES, ax, ay, bx, by) - hw, k = j * N + i; if (d < f[k]) f[k] = d;
+        const px = -L + i * DF_RES, py = -L + j * DF_RES, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2));
+        const d = Math.hypot(px - ax - dx * t, py - ay - dy * t) - hw, k = j * N + i;
+        if (d < f[k]) f[k] = d;
+        if (!nob && d < fr[k]) { fr[k] = d; hh[k] = ha + (hb - ha) * t; }   // 路面高度只看「不是橋」的那幾段
       }
     }
-    return { f, N, L };
+    return { f, fr, hh, N, L };
   }
-  function sampleDF(df, x, y) {
-    const u = (x + df.L) / DF_RES, v = (y + df.L) / DF_RES, i = Math.floor(u), j = Math.floor(v);
-    if (i < 0 || j < 0 || i >= df.N - 1 || j >= df.N - 1) return DF_MAX;
-    const fu = u - i, fv = v - j, f = df.f, N = df.N, k = j * N + i;
-    return (f[k] * (1 - fu) + f[k + 1] * fu) * (1 - fv) + (f[k + N] * (1 - fu) + f[k + N + 1] * fu) * fv;
+  function sampleDF(df, x, y, arr) {
+    const a = arr || df.f, u = (x + df.L) / DF_RES, v = (y + df.L) / DF_RES, i = Math.floor(u), j = Math.floor(v);
+    if (i < 0 || j < 0 || i >= df.N - 1 || j >= df.N - 1) return arr ? NaN : DF_MAX;
+    const fu = u - i, fv = v - j, N = df.N, k = j * N + i;
+    return (a[k] * (1 - fu) + a[k + 1] * fu) * (1 - fv) + (a[k + N] * (1 - fu) + a[k + N + 1] * fu) * fv;
   }
-  function pathDist(ctx, x, y) {
+  function ensureDF(ctx) {
     const I = ctx.I;
     if (!I._pdf || I._pdfFor !== I.seriesId) {
       const segs = [];
-      for (const c of pathCurves(ctx)) for (let i = 0; i < c.pts.length - 1; i++) segs.push([c.pts[i][0], c.pts[i][1], c.pts[i + 1][0], c.pts[i + 1][1], c.w * 0.5]);
+      for (const c of pathCurves(ctx)) {
+        const h = roadProfile(ctx, c), br = c.bridge;
+        c.h = h;
+        for (let i = 0; i < c.pts.length - 1; i++) segs.push([c.pts[i][0], c.pts[i][1], c.pts[i + 1][0], c.pts[i + 1][1], c.w * 0.5, h[i], h[i + 1], br && i >= br.k0 && i < br.k1]);
+      }
       I._pdf = distField(ctx.L, segs); I._pdfFor = I.seriesId;
     }
-    return sampleDF(I._pdf, x, y);
+    return I._pdf;
+  }
+  /* 到路邊的距離(先烤成一張 0.25 m 的距離圖,地形每個頂點都要問,直接算太慢) */
+  function pathDist(ctx, x, y) { return sampleDF(ensureDF(ctx), x, y); }
+  /* 這一點附近的路面高度與到路邊的距離(H() 用來把路經過的地抹平);離路太遠回傳 null */
+  function roadAt(ctx, x, y) {
+    const df = ctx.I._pdf; if (!df || ctx.I._pdfFor !== ctx.I.seriesId) return null;
+    const d = sampleDF(df, x, y, df.fr); if (!(d <= 1.6)) return null;
+    const u = (x + df.L) / DF_RES, v = (y + df.L) / DF_RES, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+    if (i < 0 || j < 0 || i >= df.N - 1 || j >= df.N - 1) return null;
+    let sw = 0, sh = 0;   // 四個格點的路面高度做雙線性內插(沒有路面的格點不算)
+    for (const [di, dj, w] of [[0, 0, (1 - fu) * (1 - fv)], [1, 0, fu * (1 - fv)], [0, 1, (1 - fu) * fv], [1, 1, fu * fv]]) { const h = df.hh[(j + dj) * df.N + i + di]; if (!isNaN(h)) { sw += w; sh += w * h; } }
+    return sw > 0.01 ? { d, h: sh / sw } : null;
   }
 
   /* ================= 地面的顏色 ================= */
@@ -294,9 +375,10 @@ const IslandWorld = (() => {
           col.push(c.r, c.g, c.b); nor.push(0, 1, 0);
         }
       }
-      for (let k = 0; k < p.length - 1; k++) for (let s = 0; s < 4; s++) {
+      const br = cv.bridge;
+      for (let k = 0; k < p.length - 1; k++) { if (br && k >= br.k0 && k < br.k1) continue; for (let s = 0; s < 4; s++) {
         const a = base + k * 5 + s, b = a + 1, c = a + 5, d = c + 1; idx.push(a, c, b, b, c, d);
-      }
+      } }
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -312,6 +394,7 @@ const IslandWorld = (() => {
       for (let k = 1; k < p.length - 1; k++) {
         const a = p[k - 1], b = p[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, ang = Math.atan2(dx, dy);
         if (Math.hypot(p[k][0], p[k][1] + 13) < 5.8) continue;
+        if (cv.bridge && k >= cv.bridge.k0 - 1 && k <= cv.bridge.k1 + 1) continue;
         if (cv.main && k % 2 === 0) for (const u of [-0.24, 0.24]) {
           const x = p[k][0] + nx * (u + (hash(k, ci) - 0.5) * 0.12), y = p[k][1] + ny * (u + (hash(ci, k) - 0.5) * 0.12);
           if (ctx.rnAt(x, y) < 0.97 && hash(k * 1.7, ci + u) > 0.18) slabs.push([x, y, ang + (hash(k, u) - 0.5) * 0.5, 0.32 + hash(u, k) * 0.12]);
@@ -557,5 +640,5 @@ const IslandWorld = (() => {
     if (I.seaMat) { I.seaMat.uniforms.camP.value.copy(I.camera.position); }
   }
 
-  return { pathCurves, pathDist, buildTerrain, buildSea, buildSky, buildPaths, buildPlaza, buildRiver, buildHalos, buildLife, tick, inst, vnoise, fbm, hash };
+  return { pathCurves, pathDist, roadAt, ensureDF, buildTerrain, buildSea, buildSky, buildPaths, buildPlaza, buildRiver, buildHalos, buildLife, tick, inst, vnoise, fbm, hash };
 })();

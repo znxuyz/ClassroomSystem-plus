@@ -9,6 +9,7 @@
    1. 三種畫質都蓋得起來、畫面不是空白、沒有錯誤
    2. 13 個名牌都在;看得到的名牌彼此不重疊
    3. draw call / 三角形數在預算內(高 < 220 / 75 萬、中 < 180、低 < 140)
+   4. 十種島的場景空間檢查(StudentIsland._check())都是 0 個問題;台灣島拍一張除錯畫面
 ============================================ */
 import { mkdirSync } from 'node:fs';
 import { loadPlaywright, stubCloudSrc, fixtureSrc, report } from './lib.mjs';
@@ -107,6 +108,11 @@ for (const tier of ['high', 'mid', 'low']) {
 for (const pet of ['bear', 'qilin', 'pegasus', 'unicorn', 'cthulhu', 'fenrir', 'trex', 'undine', 'aries', 'rose']) {
   const page = await open(960, 600, pet, 'mid');
   await view(page, V.over); await shot(page, `series-${pet}`);
+  /* 場景空間檢查(js/student/12e-island-check.js):擋路、壓到設施、入口不淨空、在溪裡、路穿過設施、
+     入口沒有路、斷頭路、橋的角度與橋頭、設施懸空、入口被擋住、守護獸沿著路走不走得到 */
+  const iss = await page.evaluate(() => StudentIsland._check());
+  ok(`${pet} 的島:場景空間檢查沒有問題`, iss.length === 0, iss.slice(0, 5).map(i => `${i.type} ${i.id} (${i.x.toFixed(1)}, ${i.y.toFixed(1)})`).join(';') || '0 個');
+  if (pet === 'bear') { await page.evaluate(() => StudentIsland._debugView(true)); await view(page, [[0, -1.5, 70], [0, -1, 0]]); await shot(page, 'debug-top'); await view(page, [[-9, -1, 22], [-9, 2, 0]]); await shot(page, 'debug-west'); }
   await page.close();
 }
 /* 手機直拿 */
