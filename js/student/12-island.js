@@ -727,9 +727,11 @@ const StudentIsland = (() => {
     }
     return {};
   }
+  /* 外面可以掛的事件(DEMO 用來在說明卡出來時把鏡頭飛過去):sheet(id) / unsheet() */
+  const hooks = {};
   function showSheet(f) {
     if (f.id === 'stone') { openModal('tp'); return; }
-    I.sheetFac = f;
+    I.sheetFac = f; if (hooks.sheet) hooks.sheet(f.id);
     const s = facState(f), sh = I.root.querySelector('.isl-sheet');
     const btns = f.pick
       ? f.pick.map(([k, n]) => { const t = app().tabState(k, I.pending); return `<button class="isl-btn is-main" type="button" data-do="enter" data-tab="${k}" ${t.live ? '' : 'disabled'}>${n}${t.badge ? `<span class="isl-badge">${t.badge}</span>` : ''}</button>`; }).join('')
@@ -739,7 +741,7 @@ const StudentIsland = (() => {
       <div class="isl-row">${btns}<button class="isl-btn" type="button" data-do="dismiss">先不要</button></div>`;
     sh.classList.add('is-show');
   }
-  function hideSheet() { const sh = I.root && I.root.querySelector('.isl-sheet'); if (sh) sh.classList.remove('is-show'); I.sheetFac = null; }
+  function hideSheet() { const sh = I.root && I.root.querySelector('.isl-sheet'); if (sh) sh.classList.remove('is-show'); if (I.sheetFac && hooks.unsheet) hooks.unsheet(); I.sheetFac = null; }
   function enter(f, tab) {
     const A = app();
     hideSheet();
@@ -997,7 +999,7 @@ const StudentIsland = (() => {
   }
 
   return {
-    FAC, STYLE, TIERS,
+    FAC, STYLE, TIERS, hooks,
     /* 學生端 render() 會一直呼叫(老師加分、名冊更新):只把畫面接回去、換選單,不重蓋島 */
     page(A, pending) {
       if (!I.root) buildRoot();
@@ -1028,6 +1030,25 @@ const StudentIsland = (() => {
     },
     /* 從房間的門出來(播開門) */
     fromDoor() { I.fromDoor = true; },
+    /* 鏡頭飛到某個設施的特寫(點建築 → 鏡頭移過去 → 名牌與進入提示);done 在飛到時呼叫。
+       飛到之後停在那裡,直到 flyBack()。prefers-reduced-motion 直接切過去 */
+    flyTo(id, dur = 1.1, done) {
+      if (!I.camPos || !FID[id]) return;
+      const c = camSpot(id, 0.78), P = new THREE.Vector3(c.pos[0], c.pos[2], -c.pos[1]), L = new THREE.Vector3(c.look[0], c.look[2], -c.look[1]);
+      const p0 = I.camPos.clone(), l0 = I.camLook.clone(); I.camFix = null;
+      I.saved = { pos: p0, look: l0, mode: I.camMode }; I.flyAt = { pos: P.clone(), look: L.clone() };
+      if (still()) { I.camPos.copy(P); I.camLook.copy(L); I.camFix = { pos: P, look: L }; if (done) done(); return; }
+      I.camAnim = { t: 0, dur, f: t => { const k = ease(t); I.camPos.lerpVectors(p0, P, k); I.camLook.lerpVectors(l0, L, k); }, done: () => { I.camFix = { pos: P, look: L }; if (done) done(); } };
+    },
+    /* 從特寫回到離開前的鏡頭(位置與視角);沒有存過就回到跟著守護獸 */
+    flyBack(dur = 0.9) {
+      if (!I.camPos) return;
+      const from = I.flyAt || { pos: I.camPos.clone(), look: I.camLook.clone() }, sv = I.saved; I.camFix = null; I.saved = null; I.flyAt = null;
+      if (!sv || still()) { I.camAnim = null; if (sv) { I.camPos.copy(sv.pos); I.camLook.copy(sv.look); } return; }
+      I.camAnim = { t: 0, dur, f: t => { const k = ease(t); I.camPos.lerpVectors(from.pos, sv.pos, k); I.camLook.lerpVectors(from.look, sv.look, k); }, done: () => {} };
+    },
+    /* 守護獸走到設施門口(沿著路),到了呼叫 done */
+    walkToFac(id, done) { const f = FID[id]; if (f) walkTo(f.ax, f.ay, done); },
     live,
     /* 測試用:現在的島與守護獸的位置 */
     debug() { return { series: I.seriesId, tier: I.tierId, inRoom: I.inRoom, x: I.pet.x, y: I.pet.y, sheet: I.sheetFac && I.sheetFac.id, modal: I.modal, tags: (I.tagEls || []).length }; },

@@ -30,3 +30,7 @@ cards-worker/.wrangler/
 /assets/skill
 tests/_shots/
 __pycache__/
+
+# 學生端遊戲世界 DEMO 用的圖(付費美術,從 guardian-art 複製進來,不 commit)
+/demo/student-world-v2/art/
+/build/
