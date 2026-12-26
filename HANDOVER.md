@@ -39,7 +39,8 @@
   島的形狀跟著守護獸的系列(十種),設施位置每座島都一樣。設計文件 `docs/遊戲設計/守護獸島.md`。
 - 功能開關「我的島」是第一個「沒設定 = 關著」的一般功能:`FEATURE_DEFAULT_OFF`(`js/feature-toggles.js`),打開存 `off.island = false`。
 - 房間的門:`PetRoom.door`(themes 裡門那一面標 `userData.door`)、`PetRoom.doorRect()`,熱區 `#roomDoor`(`roomDoorHtml`)。
-- 測試 `tests/64-island.mjs`;載具 `tests/60-device-layout.mjs` 的 `ISL_SCREENS`。
+- 測試 `tests/64-island.mjs`;載具 `tests/60-device-layout.mjs` 的 `ISL_SCREENS`;美術截圖與效能預算 `tests/65-island-shots.mjs`。
+- 3.45.0 美術重製:模型全是程式產生的(`js/student/12a~12d-island-*.js`),島的 renderer 用 sRGB + ACES,顏色一律經 `IslandKit.lin()`;不要動全站的 `ColorManagement`。
 
 ## 1.1.2 卡牌收藏伺服器(2026-12-17,第 1 步)
 

@@ -1,10 +1,10 @@
 // 邏輯挑戰的入口。這一頁放在學園的 iframe 裡(js/student/11-logic.js),只有點進「邏輯挑戰」才會載入。
-import { h, $, toast } from './dom.js?v=20261226f';
+import { h, $, toast } from './dom.js?v=20261226g';
 const home = window.LOGIC;
 if (!home) $('#app').replaceChildren(h('p', { class: 'wait' }, '請從守護獸學園的「學習挑戰 → 邏輯挑戰」進來。'));
 else {
   try {
-    const game = await import('./game.js?v=20261226f');
+    const game = await import('./game.js?v=20261226g');
     // 學園那邊有新資料(積分入帳、讀到自己的紀錄)就叫一聲
     home.changed = (text) => { game.refresh(); if (text) toast(text); };
     home.close = game.close;

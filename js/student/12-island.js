@@ -930,7 +930,7 @@ const StudentIsland = (() => {
     _camFac(id, dist = 1) {
       const f = FID[id], pad = (I.pads || []).find(p => p.id === id), y0 = id === 'dock' ? 0.6 : pad ? pad.h : H(f.x, f.y);
       const R = { tower: 12, cave: 11, gallery: 9.5, cards: 9.5, hive: 9, dock: 11, home: 9, logic: 8.5 }[id] || 7.5;
-      const side = { gallery: -0.5, cards: 0.45, puzzle: 0.4, hive: -0.25, logic: -0.35, homework: -0.3, stone: 0.5, rank: 0.45, market: -0.4 }[id] || 0.3;
+      const side = { gallery: -0.5, cards: 0.45, puzzle: 0.4, hive: -0.25, logic: -0.35, homework: -0.3, stone: -0.55, rank: 0.45, market: -0.4, dock: -0.85 }[id] || 0.3;
       const d = R * dist, cx = f.x + d * side, cy = f.y - d, ch = Math.max(y0, H(cx, cy)) + 2.2 + d * 0.28;
       this._camFix([cx, cy, ch], [f.x, id === 'dock' ? f.y + 3 : f.y, y0 + f.lh * 0.42]);
     },
