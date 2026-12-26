@@ -21,7 +21,8 @@
 | K2. 61~80 層 | 38 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 4(3.29.0 加的) |
 | K3. 81~100 層 | 37 | 地板 2、3D 建模用圖 8 隻 × 3、肖像 8、場景 3(3.30.0 加的) |
 | H2. 新成就徽章 | 27 | 地城 16、卡牌收藏 6、拼圖指揮隊 5(3.42.0 加的) |
-| **合計** | **630** | |
+| H3. 等級外框與新成就徽章 | 16 | 外框插畫 12(銅銀金鑽石 + 8 款傳說)、新成就徽章 4(3.44.0 加的) |
+| **合計** | **646** | |
 
 > 易經只有 9 張插畫:牌庫 22 張裡同一張卦會重複出現(組合要「乾 ×2 + 坤」這種),重複的牌共用同一張圖。
 
@@ -3058,7 +3059,7 @@ six different magic emblems arranged in a circle around a galaxy, round achievem
 
 ## H2. 新成就徽章(27 張,圓形 1:1,3.42.0 加的)
 
-跟 H 一樣:圖會被裁成圓形、外圈顏色由程式畫(入門銅、進階藍、傳說金)、不用做上鎖版、圖裡不要有字。
+跟 H 一樣:圖會被裁成圓形、外框由程式畫(3.44.0 起是五級外框,見 H3)、不用做上鎖版、圖裡不要有字。
 前 16 張是秘儀地城(41~100 層、流派覺醒、評價、六派招牌機制、試煉與以物易物),
 `cg` 開頭 6 張是卡牌收藏,`pz` 開頭 5 張是拼圖指揮隊。**圖還沒到之前成就頁照樣用 emoji**,收到一張接一張。
 做好之後檔名照標示,一樣丟給 Claude:裁圓縮成 256 放 guardian-art 的 `site/arcade/ach-<id>.png`,再把 id 加進 `ARC_ACH_ART`(`js/arcade/07-achievements.js`)。
@@ -3223,6 +3224,121 @@ a tiny toy race car crossing a checkered finish line on a board game track, a sm
 
 ```
 nine small jigsaw puzzle pieces with different icons, a box, a monster, a pencil, a flower tile, a music note, a key, a sprout, height bars and a race car, fitted together into one golden badge, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+
+---
+
+## H3. 成就等級外框與新成就徽章(16 張,3.44.0 加的)
+
+3.44.0 起成就分五級(銅、銀、金、鑽石、傳說),每一級有外框,傳說級每個成就各一款。**現在遊戲裡的外框是程式畫的,已經可以用**;要到手繪的質感,就照下面生外框插畫,收到後去背、切層,在 `TierFrame.PAINTED`(`js/feature-tier-frames.js`)登記就換上,動畫和三檔畫質照舊。
+
+### 新成就徽章(4 張,圓形 1:1)
+
+跟 H 一樣:圖會被裁成圓形、外框由程式畫、不用做上鎖版、圖裡不要有字。前 3 張放 guardian-art `site/arcade/ach-<id>.png` 並加進 `ARC_ACH_ART`;最後一張是學園徽章,放 `site/badges/badge-help30.png` 並加進 `BADGE_ART`(`js/feature-badges.js`)。圖到之前用 emoji。
+
+**`ach-pz150.png`** 百關總指揮 · 拼圖指揮隊:累計過 150 關 · 金
+理由：拼圖目前最高只到銀，補一個要練很久的
+
+```
+a huge glowing treasure map spread out with many puzzle pieces snapping together into a path, a tiny commander flag on top, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-cgSet2.png`** 雙冊收藏家 · 卡牌收藏:兩個卡包的 30 張編號卡都收齊 · 傳說
+理由：兩包全收齊含神話，比一包難很多
+
+```
+two thick ornate card albums standing side by side, glowing cards fanning out of both, gold stars bursting behind, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`ach-tower120.png`** 無盡之塔 · 秘儀地城:通關第 120 層 · 傳說
+理由：第 100 層之後的無盡之塔，給最強的人一個新目標
+
+```
+an endless spiral tower rising into a starry sky above clouds, glowing portal at the top, round achievement medal artwork filling the whole circle, one bold centered emblem, rich colors, soft magical glow, painterly fantasy game badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+**`badge-help30.png`** 班上的小天使 · 「主動幫助同學」累計 30 次 · 鑽石
+理由：熱心助人的下一階，鼓勵一直幫忙
+
+```
+a small fluffy guardian spirit with tiny angel wings holding hands with a friend, warm sunlight and floating hearts, bright cozy classroom feeling, round achievement medal artwork filling the whole circle, one bold centered emblem, rich warm colors, soft glow, painterly storybook badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+### 外框插畫(12 張,綠幕 1:1)
+
+每張出 4 張挑 1 張，背景和中間的洞都是純綠色，我會去背。檔名照標示。
+
+**`frame-t1.png`** 銅 學園卷軸
+
+```
+a warm bronze metal ring with small rivets, a rolled parchment scroll wrapping the lower half with curled ends, a small blue school crest shield with a white paw print at the bottom, a white quill pen tucked at the upper right, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-t2.png`** 銀 六派刻印
+
+```
+a polished silver ring engraved with runic chevrons, six small round dark-blue inset plates evenly spaced around it each holding a glowing magic school sigil (rune letter, six-point star, yin-yang, sun circle, chinese character jia, mercury alchemy symbol), each plate with a thin colored glow, a tiny rune stone pendant hanging at the lower right, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-t3.png`** 金 星塵卡牌
+
+```
+a shining gold ring with engraved dots, a sweeping trail of golden stardust and tiny stars over the upper left, three small fanned collectible cards with star backs tucked at the lower right, a gold star coin at the lower left, small gold filigree curls, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-t4.png`** 鑽石 守門者傳送門
+
+```
+a swirling violet and cyan dungeon portal ring with spiral light streaks, four carved stone keystones at top bottom left right each with a small glowing sigil, six colored gems between them, a crown of ice crystals on the top keystone, soft blue glow, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-L-f100.png`** 傳說 起源之光
+
+```
+a radiant dawn-gold ring with short sun rays, two twisting rainbow ribbons wrapping it, a glowing sun gem crown at the top, a faint golden magic circle with six sigils around it, a small pink cloud at the lower left, a cute cream-colored guardian spirit with tiny golden horns peeking over the lower right edge with its paws on the ring, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-L-deep12.png`** 傳說 深淵龍
+
+```
+a deep abyss teal ring with twelve small glowing marks, a sleek teal sea dragon coiling around the ring from lower left to upper right with its head resting on the top right, glowing yellow eye, small fin spikes, faint cyan magic circle with sigils, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-L-gradeSSS.png`** 傳說 桂冠王冠
+
+```
+a gleaming gold ring with two golden laurel branches rising from the bottom, a small jeweled crown on top, six little stars along the top, a red ribbon banner at the bottom (leave the banner blank), short golden sunburst rays behind, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-L-cgH.png`** 傳說 暗影之眼
+
+```
+a dark violet shadow ring with an iridescent cyan thread, wisps of purple smoke on the left, a mysterious glowing eye ornament on top, two hidden face-down cards with a question-mark motif at the lower right (no letters), faint lilac magic circle, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-L-exp600.png`** 傳說 守護獸
+
+```
+a warm honey-gold ring crowned with green leaves and small pink berries across the top, a cute cream-colored guardian spirit with tiny golden horns hugging the bottom of the ring with both paws, a ring of tiny paw prints and stars around it, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-L-war5.png`** 傳說 蜂巢將軍
+
+```
+a golden honeycomb ring made of hexagon cells, honey drips at the bottom, a small blue general's banner flag at the upper left, a small gold crown on top, a cute round bee mascot at the right, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-L-tower120.png`** 傳說 無盡之塔
+
+```
+a deep indigo night-sky ring full of tiny stars, a slender spiral stone tower rising from the top of the ring with a glowing portal at its tip, soft clouds wrapping the lower half, small floating stone steps circling the ring, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
+```
+
+**`frame-L-cgSet2.png`** 傳說 雙冊收藏家
+
+```
+a rich gold and royal purple ring, two small ornate open card albums resting on the lower left and lower right, three glowing collectible cards fanning above the top of the ring, little gold stars and sparkles around it, circular avatar frame for a mobile fantasy game, a thick ornamented ring with an empty round hole in the center, the decorations hug the ring and stay close to it, overall frame no wider than 1.4 times the hole, thick dark outline, vivid saturated colors, soft cel shading with painted highlights, slight top-left light, cute fantasy style for children, centered, front view, the hole in the center and the whole background are solid flat pure green #00FF00, perfectly uniform, no green inside the frame itself, no glow spilling onto the background, no text, no letters, no numbers --niji 8 --ar 1:1 --no gradient background, vignette, text
 ```
 
 

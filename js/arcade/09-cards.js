@@ -1344,7 +1344,8 @@ const ArcAchCards = {
       tiers[CardCodes.tierOf(sp.no)] = 1;
       if (sp.no !== 'X') per[sp.pack] = (per[sp.pack] || 0) + 1;
     });
-    return { kinds: kinds.size, tiers, bestSet: Object.values(per).reduce((a, n) => Math.max(a, n), 0) };
+    return { kinds: kinds.size, tiers, bestSet: Object.values(per).reduce((a, n) => Math.max(a, n), 0),
+      fullSets: Object.values(per).filter(n => n >= 30).length };
   },
   check(st) {
     try {

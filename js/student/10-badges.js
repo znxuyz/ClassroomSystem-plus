@@ -164,7 +164,7 @@ Object.assign(StudentApp, {
       return `
         <button type="button" class="bw-chip ${on ? 'is-on' : ''}" aria-pressed="${on}"
                 onclick="StudentApp.bwToggle('${id}')">
-          <span class="ach-badge tier-${b.tier || 1}" aria-hidden="true">${Badges.faceHtml(b)}</span>
+          ${TierFrame.html(b.tier, Badges.faceHtml(b), { id: b.id, tag: 'span' })}
           <span class="bw-chip-name">${escapeHtml(b.name)}</span>
           ${on ? `<span class="bw-chip-n">${draft.indexOf(id) + 1}</span>` : ''}
         </button>`;
@@ -241,7 +241,7 @@ Object.assign(StudentApp, {
         <small class="ach-prog-num">${cur} / ${b.need}</small>` : '';
       return `
         <div class="ach-card ${have ? 'is-got' : ''}">
-          <div class="ach-badge tier-${b.tier}" aria-hidden="true">${Badges.faceHtml(b, secret)}</div>
+          ${TierFrame.html(b.tier, Badges.faceHtml(b, secret), { id: b.id })}
           <div class="ach-body">
             <b>${secret ? '???' : escapeHtml(b.name)}</b>
             <span class="ach-how">${secret ? '隱藏徽章,達成了才知道是什麼' : escapeHtml(b.text)}</span>

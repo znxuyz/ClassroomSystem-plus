@@ -26,7 +26,7 @@ const r = JSON.parse(await run(`(async () => {
   const out = { err: [] };
   const A = ARC_ACHIEVEMENTS;
   out.ids = A.map(a => a.id);
-  out.bad = A.filter(a => !a.id || !a.name || !a.text || !a.icon || ![1, 2, 3].includes(a.tier) || typeof a.check !== 'function').map(a => a.id);
+  out.bad = A.filter(a => !a.id || !a.name || !a.text || !a.icon || ![1, 2, 3, 4, 5].includes(a.tier) || typeof a.check !== 'function').map(a => a.id);
   out.dustOther = A.filter(a => a.game && a.dust !== 0).map(a => a.id);
   out.games = A.reduce((o, a) => { const g = a.game || 'dungeon'; o[g] = (o[g] || 0) + 1; return o; }, {});
 
@@ -127,9 +127,9 @@ const r = JSON.parse(await run(`(async () => {
 })()`));
 
 ok('原本 30 個成就的 id 與順序沒變', r.ids.slice(0, 30).join(',') === OLD, r.ids.slice(0, 30).join(','));
-ok('一共 57 個、id 不重複', r.ids.length === 57 && new Set(r.ids).size === 57, String(r.ids.length));
+ok('一共 60 個、id 不重複', r.ids.length === 60 && new Set(r.ids).size === 60, String(r.ids.length));
 ok('每一個都有 tier、icon、名字、說明、check', r.bad.length === 0, r.bad.join(','));
-ok('三款遊戲:地城 46、卡牌 6、拼圖 5', r.games.dungeon === 46 && r.games.cards === 6 && r.games.puzzle === 5, JSON.stringify(r.games));
+ok('三款遊戲:地城 47、卡牌 7、拼圖 6', r.games.dungeon === 47 && r.games.cards === 7 && r.games.puzzle === 6, JSON.stringify(r.games));
 ok('卡牌收藏、拼圖指揮隊的成就不送星塵', r.dustOther.length === 0, r.dustOther.join(','));
 ok('一層打到門檻:招牌機制、試煉、以物易物、評價、第 50 層都解鎖',
   ['super30','det30','hex5','star50','fate40','trial1','trade1','gradeS','gradeSSS','f50'].every(id => r.got.split(',').includes(id)), r.got);

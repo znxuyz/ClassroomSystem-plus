@@ -1544,7 +1544,8 @@ const RoomThemes = {
     g.textBaseline = 'middle';
     g.font = 'bold 34px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
     g.fillText('我的徽章', W / 2, 40);
-    const tierCol = { 1: '#e0845a', 2: '#5aa6e0', 3: '#f2c14e' };
+    /* 3.44.0:五級外框(js/feature-tier-frames.js);外框圖還沒讀好時先畫一圈等級色 */
+    const tierCol = { 1: '#c98a5a', 2: '#a9b8c8', 3: '#f2c14e', 4: '#7fd0f0', 5: '#e07ad0' };
     const list = (items || []).slice(0, 6);
     if (!list.length) {
       g.globalAlpha = 0.85;
@@ -1553,11 +1554,15 @@ const RoomThemes = {
       g.globalAlpha = 1;
       return;
     }
+    const redraw = () => { if (typeof PetRoom !== 'undefined' && PetRoom.setBadgeWall) PetRoom.setBadgeWall(PetRoom.badgeItems); };
     list.forEach((b, i) => {
       const col = i % 3, row = Math.floor(i / 3);
-      const cx = W / 6 + col * W / 3, cy = 140 + row * 150, r = 50;
-      g.beginPath(); g.arc(cx, cy, r + 6, 0, Math.PI * 2);
-      g.fillStyle = tierCol[b.tier] || tierCol[1]; g.fill();
+      const cx = W / 6 + col * W / 3, cy = 118 + row * 152, r = 40, fr = r / 0.6875;
+      const frame = typeof TierFrame !== 'undefined' ? TierFrame.image(b.tier, b.id, redraw) : null;
+      if (!frame) {
+        g.beginPath(); g.arc(cx, cy, r + 6, 0, Math.PI * 2);
+        g.fillStyle = tierCol[Math.min(5, Math.max(1, b.tier || 1))] || tierCol[1]; g.fill();
+      }
       g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2);
       g.fillStyle = '#fffaf0'; g.fill();
       const img = this.badgeImg(b);
@@ -1568,14 +1573,15 @@ const RoomThemes = {
         g.restore();
       } else {
         g.fillStyle = '#000';
-        g.font = '54px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        g.font = '44px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
         g.fillText(b.icon || '⭐', cx, cy + 3);
       }
+      if (frame) g.drawImage(frame, cx - fr, cy - fr, fr * 2, fr * 2);
       g.fillStyle = ink;
       g.font = 'bold 22px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
       let name = b.name || '';
       while (name.length > 1 && g.measureText(name).width > W / 3 - 16) name = name.slice(0, -1);
-      g.fillText(name, cx, cy + r + 24);
+      g.fillText(name, cx, cy + fr + 14);
     });
   },
 
