@@ -12,9 +12,12 @@
 ============================================ */
 
 const ARC_ACH_ART = [
-  'alchemy1', 'allFour', 'allSix', 'astro1', 'clean3', 'combo15', 'dust1k', 'f10', 'f15', 'f25',
-  'f3', 'f5', 'first', 'forge3', 'ganzhi1', 'gate3', 'iching1', 'kill100', 'kill1k', 'kill300',
-  'noHit', 'relic15', 'relic8', 'rich', 'rune1', 'runs10', 'stone3', 'tarot1', 'ult10', 'wuxing'
+  'alchemy1', 'allFour', 'allSix', 'astro1', 'awaken1', 'awaken4', 'cg10', 'cg50', 'cgH', 'cgSet',
+  'cgSSR', 'cgUR', 'clean3', 'combo15', 'deep12', 'det30', 'dust1k', 'f10', 'f100', 'f15',
+  'f25', 'f3', 'f5', 'f50', 'f70', 'f90', 'fate40', 'first', 'forge3', 'ganzhi1',
+  'gate3', 'gradeS', 'gradeSSS', 'hex5', 'iching1', 'kill100', 'kill1k', 'kill300', 'noHit', 'pz1',
+  'pz50', 'pzAll', 'pzRace', 'pzStar', 'relic15', 'relic8', 'rich', 'rune1', 'runs10', 'star50',
+  'stone3', 'super30', 'tarot1', 'trade1', 'trial1', 'ult10', 'wuxing'
 ];
 const ARC_ACH_TIER = { 1: '入門', 2: '進階', 3: '傳說' };
 
