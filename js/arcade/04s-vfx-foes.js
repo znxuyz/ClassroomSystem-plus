@@ -170,7 +170,7 @@ function arcFoeVfxSetup() {
     };
     im.onerror = () => { shTex[id] = false; };
     /* 3.36.23:高畫質用原圖;中畫質(觸控裝置預設)用 0.7 倍的圖(assets/vfx/m/),記憶體約一半,一派的圖都裝得進上限 */
-    im.src = SHEET_BASE + (V.tier === 'high' ? '' : 'm/') + id + '.webp?v=8';
+    im.src = SHEET_BASE + (V.tier === 'high' ? '' : 'm/') + id + '.webp?v=9';
   }
   const preload = () => { for (const id in CORE) if (SH[id] && (!low() || LOW_SHEETS[id])) loadSheet(id); };
   /* 這一派的卡牌與組合技用得到哪些圖:讀它們特效函式裡寫的圖名 */
