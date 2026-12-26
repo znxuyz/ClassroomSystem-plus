@@ -41,10 +41,22 @@ const IslandNature = (() => {
       for (let i = 0; i < 4; i++) b.add(K().blob(70 + v * 4 + i, 3, 1, 1.3), i % 2 ? P.leafB : P.leafA, { y: 1.5 + i * 0.75, s: 0.85 - i * 0.14, grad: 0.35, tone: 0.06 });
       return b.geometry(); },
     pine: (v, P, snow) => { const b = new (K().Builder)(30 + v); b.ao = 0.3; trunk(b, 1.2, 0.15, P.bark || 0x5e4430, { seed: v, bend: 0.03 });
-      const L = 4; for (let i = 0; i < L; i++) {
-        const r = 1.25 - i * 0.24, h = 1.15 - i * 0.12, g = K().G(`pinecone${v},${i}`, () => { const c = new THREE.ConeGeometry(1, 1, 9, 2); const p = c.attributes.position; for (let k = 0; k < p.count; k++) { const y = p.getY(k); if (y < 0.1) { const a = Math.atan2(p.getZ(k), p.getX(k)), w = 1 + 0.18 * Math.sin(a * 9 + v + i); p.setX(k, p.getX(k) * w); p.setZ(k, p.getZ(k) * w); p.setY(k, y - 0.08 * (0.5 + 0.5 * Math.sin(a * 9))); } } c.deleteAttribute('uv'); return c; });
-        b.add(g, snow && i === L - 1 ? 0xf4f8fb : (i % 2 ? P.needleB : P.needleA), { y: 1.35 + i * 0.62, sx: r, sy: h, sz: r, grad: 0.4, flat: true, tone: 0.05, ry: i * 0.6 });
-        if (snow) b.add(g, 0xf4f8fb, { y: 1.35 + i * 0.62 + h * 0.18, sx: r * 0.7, sy: h * 0.62, sz: r * 0.7, flat: true, ry: i * 0.6 + 0.2, tone: 0.02 });
+      const L = 5; for (let i = 0; i < L; i++) {
+        const r = 1.3 - i * 0.22, h = 1.05 - i * 0.1, g = K().G(`pinecone${v},${i}`, () => {
+          // 一層層下垂的針葉裙:邊緣有鋸齒、往下垂,法線一半跟著圓錐側面,看起來柔一點
+          const c = new THREE.ConeGeometry(1, 1, 14, 3, true); const p = c.attributes.position;
+          for (let k = 0; k < p.count; k++) { const y = p.getY(k), a = Math.atan2(p.getZ(k), p.getX(k)), t = (0.5 - y);
+            const w = 1 + 0.16 * Math.sin(a * 7 + v * 2 + i) * t, dr = t * t * 0.14 * (1 + Math.sin(a * 14 + i));
+            p.setX(k, p.getX(k) * w); p.setZ(k, p.getZ(k) * w); p.setY(k, y - dr); }
+          c.deleteAttribute('uv'); const n = c.toNonIndexed(); n.computeVertexNormals();
+          const nn = n.attributes.normal, pp = n.attributes.position, vv = new THREE.Vector3();
+          for (let k = 0; k < nn.count; k++) { vv.set(pp.getX(k), 0.55, pp.getZ(k)).normalize(); vv.lerp(new THREE.Vector3(nn.getX(k), nn.getY(k), nn.getZ(k)), 0.45).normalize(); nn.setXYZ(k, vv.x, vv.y, vv.z); }
+          // 底面封起來(從下面看不會是空心)
+          const bot = new THREE.CircleGeometry(1, 14); bot.rotateX(Math.PI / 2); bot.translate(0, -0.5, 0); const bn = bot.toNonIndexed();
+          return K().mergeRaw([n, bn]);
+        });
+        b.add(g, snow && i === L - 1 ? 0xf4f8fb : (i % 2 ? P.needleB : P.needleA), { y: 1.3 + i * 0.55, sx: r, sy: h, sz: r, grad: 0.45, tone: 0.05, ry: i * 0.6 });
+        if (snow) b.add(g, 0xf4f8fb, { y: 1.3 + i * 0.55 + h * 0.2, sx: r * 0.68, sy: h * 0.6, sz: r * 0.68, ry: i * 0.6 + 0.2, tone: 0.02 });
       } return b.geometry(); },
     palm: (v, P) => { const b = new (K().Builder)(40 + v); b.ao = 0.25; const n = 7; let x = 0;
       for (let i = 0; i < n; i++) { const t = i / n, nx = Math.pow(t + 1 / n, 2) * 0.9; b.add(K().cyl(0.11 - t * 0.03, 0.13 - t * 0.03, 0.46, 7), i % 2 ? (P.palmBark || 0x9a7a58) : (P.palmBark2 || 0x86684a), { x: (x + nx) / 2, y: i * 0.44 + 0.23, rz: -0.35 * (t + 0.1) }); x = nx; }
@@ -228,9 +240,10 @@ const IslandNature = (() => {
         if (!geo) continue;
         const wind = T.id !== 'low' && WIND[kind] && WIND[kind][0] ? WIND[kind] : null;
         const thin = ['palm', 'cycad', 'fernTree', 'fern', 'bamboo'].includes(kind);
-        const im = IslandWorld.inst(ctx, geo, sub, 0xffffff, { wind, side: thin ? THREE.DoubleSide : undefined, flat: ['rock', 'bigRock', 'crystal'].includes(kind), grain: kind === 'grass' ? 0 : 0.12, scale: 3, rough: kind === 'crystal' ? 0.35 : 0.9 }, ['grass', 'flower'].includes(kind) ? 0.12 : 0.08);
-        if (im && ['grass', 'flower', 'shroom'].includes(kind)) im.castShadow = false;
-        if (im) { im.name = 'flora-' + kind; calls++; }
+        const many = ['grass', 'flower'].includes(kind);
+        const im = IslandWorld.inst(ctx, geo, sub, 0xffffff, { wind, side: thin ? THREE.DoubleSide : undefined, flat: ['rock', 'bigRock', 'crystal'].includes(kind), grain: kind === 'grass' ? 0 : 0.12, scale: 3, rough: kind === 'crystal' ? 0.35 : 0.9 }, many ? 0.12 : 0.08, many ? 18 : 0);
+        if (im) ctx.I.world.children.forEach(o => { if (o.isInstancedMesh && !o.name) { o.name = 'flora-' + kind; if (['grass', 'flower', 'shroom'].includes(kind)) o.castShadow = false; } });
+        if (im) calls++;
         if (!['grass', 'flower', 'reed'].includes(kind)) I.disposables.push(geo);
       }
     }

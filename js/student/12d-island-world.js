@@ -325,18 +325,31 @@ const IslandWorld = (() => {
   }
 
   /* InstancedMesh 小工具:list = [x, y, h, rotY, sx, sy, sz] */
-  function inst(ctx, geo, list, color, mopt, tone = 0.1) {
+  function inst(ctx, geo, list, color, mopt, tone = 0.1, chunk) {
     if (!list.length) return null;
+    // 很多棵的(草、花)切成一塊塊 16 m 的區,鏡頭看不到的那幾塊整塊不畫
+    if (chunk && ctx.T.id !== 'low' && list.length > 200) {
+      const cells = new Map();
+      for (const it of list) { const k = Math.floor(it[0] / chunk) + ',' + Math.floor(it[1] / chunk); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(it); }
+      let last = null; for (const sub of cells.values()) last = inst(ctx, geo, sub, color, mopt, tone, 0) || last;
+      return last;
+    }
     const { I, T } = ctx;
     const g = geo.clone(); if (!g.attributes.color) { const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(1); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
     const m = K().material('inst', Object.assign({ tier: T.id }, mopt || {}));
     const im = new THREE.InstancedMesh(g, m, list.length), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), ax = new THREE.Vector3(0, 1, 0);
     const base = K().lin(color);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, smax = 0;
     list.forEach((it, i) => {
       q.setFromAxisAngle(ax, it[3] || 0); s.set(it[4] || 1, it[5] || it[4] || 1, it[6] || it[4] || 1);
       M4.compose(v.set(it[0], it[2], -it[1]), q, s); im.setMatrixAt(i, M4);
       const c = it[7] != null ? K().lin(it[7]) : base.clone(); c.multiplyScalar(1 + (hash(i * 1.3, it[0]) - 0.5) * 2 * tone); im.setColorAt(i, c);
+      x0 = Math.min(x0, it[0]); x1 = Math.max(x1, it[0]); y0 = Math.min(y0, it[2]); y1 = Math.max(y1, it[2]); z0 = Math.min(z0, -it[1]); z1 = Math.max(z1, -it[1]); smax = Math.max(smax, s.x, s.y, s.z);
     });
+    // r147 的 InstancedMesh 用「一棵」的範圍判斷在不在畫面裡;改成全部那些棵的範圍,才不會轉個鏡頭整片樹不見
+    g.computeBoundingSphere();
+    const r0 = g.boundingSphere ? g.boundingSphere.radius * smax : 3;
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + r0 + 0.5);
     im.castShadow = T.shadow; im.receiveShadow = T.shadow;
     I.world.add(im); I.disposables.push(g);
     return im;
@@ -388,28 +401,30 @@ const IslandWorld = (() => {
       for (let k = 0; k < n; k++) pts.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]);
     }
     pts.push(rv[rv.length - 1]);
-    const pos = [], uv = [], idx = []; let s = 0, lastH = 99;
+    while (pts.length > 4 && ctx.rnAt(...pts[pts.length - 1]) > 1.0) pts.pop();   // 溪流到海邊就停(不要一片溪水蓋在海上)
+    const pos = [], uv = [], fd = [], idx = []; let s = 0, lastH = 99;
     for (let k = 0; k < pts.length; k++) {
       const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
       const w = (0.9 + 1.1 * k / pts.length) * (ctx.S.riverW || 1);
       let h = ctx.riverBed(pts[k][0], pts[k][1]) + 0.32; h = Math.min(h, lastH); lastH = h;
-      if (ctx.rnAt(pts[k][0], pts[k][1]) > 0.985) h = Math.min(h, 0.05);
+      if (ctx.rnAt(pts[k][0], pts[k][1]) > 0.97) h = Math.min(h, 0.12);
       if (k) s += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
-      for (const u of [-1, 0, 1]) { pos.push(pts[k][0] + nx * u * w / 2, h, -(pts[k][1] + ny * u * w / 2)); uv.push(u, s); }
+      const endF = Math.min(1, (pts.length - 1 - k) / 4);   // 最後幾公尺慢慢變透明,融進海裡
+      for (const u of [-1, 0, 1]) { pos.push(pts[k][0] + nx * u * w / 2, h, -(pts[k][1] + ny * u * w / 2)); uv.push(u, s); fd.push(endF); }
     }
     for (let k = 0; k < pts.length - 1; k++) for (let c = 0; c < 2; c++) { const a = k * 3 + c, b = a + 1, d = a + 3, e = d + 1; idx.push(a, d, b, b, d, e); }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('fade', new THREE.Float32BufferAttribute(fd, 1)); g.setIndex(idx);
     const lin = K().lin;
     const m = new THREE.ShaderMaterial({
       uniforms: { t: K().U.time, c1: { value: lin(P.shallow || 0x6fe0d8) }, c2: { value: lin(P.water) }, fogC: { value: lin(P.haze || P.sky) } },
-      vertexShader: 'varying vec2 vU;varying float vF;void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vF=-mv.z;gl_Position=projectionMatrix*mv;}',
-      fragmentShader: `uniform float t;uniform vec3 c1,c2,fogC;varying vec2 vU;varying float vF;${K().NOISE}
+      vertexShader: 'attribute float fade;varying vec2 vU;varying float vF;varying float vFd;void main(){vU=uv;vFd=fade;vec4 mv=modelViewMatrix*vec4(position,1.);vF=-mv.z;gl_Position=projectionMatrix*mv;}',
+      fragmentShader: `uniform float t;uniform vec3 c1,c2,fogC;varying vec2 vU;varying float vF;varying float vFd;${K().NOISE}
         void main(){float e=abs(vU.x);vec3 c=mix(c2,c1,e*0.8);
         float fl=isl_n3(vec3(vU.x*2.0,vU.y*1.2-t*1.6,t*0.3));float st=smoothstep(0.62,0.82,fl);c=mix(c,vec3(0.95,1.0,1.0),st*0.45);
         float edge=smoothstep(0.7,0.98,e+(isl_n3(vec3(vU.y*3.0-t*2.0,e,1.))-0.5)*0.2);c=mix(c,vec3(1.0),edge*0.75);
-        c=mix(c,fogC,smoothstep(110.,250.,vF));gl_FragColor=vec4(c,mix(0.82,0.95,edge));}`,
+        c=mix(c,fogC,smoothstep(110.,250.,vF));float fade=vFd;gl_FragColor=vec4(c,mix(0.82,0.95,edge)*fade);}`,
       transparent: true, depthWrite: false
     });
     m.polygonOffset = true; m.polygonOffsetFactor = -3; m.polygonOffsetUnits = -3;
@@ -464,6 +479,24 @@ const IslandWorld = (() => {
     const birds = new THREE.InstancedMesh(bg, bm, nB); birds.frustumCulled = false;
     I.world.add(birds); I.disposables.push(bg, bm);
     I.birds = { mesh: birds, list: Array.from({ length: nB }, (_, i) => ({ r: 18 + hash(i, 1) * 22, h: 11 + hash(i, 2) * 8, sp: (0.12 + hash(i, 3) * 0.1) * (i % 3 ? 1 : -1), ph: hash(i, 4) * TAU, cx: (hash(i, 5) - 0.5) * 16, cy: (hash(i, 6) - 0.5) * 10 - 4, s: 0.9 + hash(i, 7) * 0.5 })) };
+    // 蝴蝶:花圃與草地上飛來飛去(翅膀在 shader 裡拍)
+    {
+      const nF = T.id === 'high' ? 12 : 6, fg = new THREE.BufferGeometry();
+      const fv = [0, 0, 0, -0.16, 0.0, 0.1, -0.13, 0, -0.1,  0, 0, 0, 0.13, 0, -0.1, 0.16, 0.0, 0.1,  0, 0, 0, -0.1, 0, -0.06, -0.08, 0, -0.17,  0, 0, 0, 0.08, 0, -0.17, 0.1, 0, -0.06];
+      fg.setAttribute('position', new THREE.Float32BufferAttribute(fv, 3));
+      const fm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: false });
+      fm.onBeforeCompile = sh => {
+        sh.uniforms.islTime = K().U.time;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float islTime;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ip = instanceMatrix[3][0] * 3.1 + instanceMatrix[3][2] * 1.7;\nfloat fl = sin(islTime * 16.0 + ip);\ntransformed.y += abs(position.x) * 1.6 * fl;\ntransformed.x *= 0.55 + 0.45 * abs(cos(islTime * 16.0 + ip));');
+      };
+      const flies = new THREE.InstancedMesh(fg, fm, nF); flies.frustumCulled = false;
+      const cols = [0xffd166, 0xff8fb0, 0x8fd0ff, 0xffffff, 0xffa060, 0xc8a0ff];
+      const homes = [[-5.9, -10.4], [5.9, -10.4], [10, 11.5], [-4, -5], [4, -4], [-12, -11], [7, 4], [-7, 5], [14, -6], [-14, 9], [3, 8], [-9, -15]];
+      for (let i = 0; i < nF; i++) flies.setColorAt(i, K().lin(cols[i % cols.length]));
+      I.world.add(flies); I.disposables.push(fg, fm);
+      I.flies = { mesh: flies, list: Array.from({ length: nF }, (_, i) => { const [x, y] = homes[i % homes.length]; return { x, y, h: ctx.H(x, y), r: 0.8 + hash(i, 31) * 1.4, sp: 0.5 + hash(i, 32) * 0.6, ph: hash(i, 33) * TAU }; }) };
+    }
     // 炊煙、飄的光點/葉子:Points
     const smokes = (opts && opts.smoke) || [];
     if (smokes.length) {
@@ -498,6 +531,7 @@ const IslandWorld = (() => {
   function tick(ctx, dt, time) {
     const I = ctx.I;
     if (I.clouds) for (const c of I.clouds) { c.position.x += dt * c.userData.drift; if (c.position.x > 190) c.position.x = -190; }
+    if (!_M.m) { _M.m = new THREE.Matrix4(); _M.q = new THREE.Quaternion(); _M.v = new THREE.Vector3(); _M.s = new THREE.Vector3(); _M.e = new THREE.Euler(); }
     if (I.birds) {
       if (!_M.m) { _M.m = new THREE.Matrix4(); _M.q = new THREE.Quaternion(); _M.v = new THREE.Vector3(); _M.s = new THREE.Vector3(); _M.e = new THREE.Euler(); }
       I.birds.list.forEach((b, i) => {
@@ -507,6 +541,13 @@ const IslandWorld = (() => {
         _M.m.compose(_M.v.set(x, y, z), _M.q, _M.s.set(b.s, b.s, b.s)); I.birds.mesh.setMatrixAt(i, _M.m);
       });
       I.birds.mesh.instanceMatrix.needsUpdate = true;
+    }
+    if (I.flies) {
+      I.flies.list.forEach((f, i) => {
+        const a = f.ph + time * f.sp, x = f.x + Math.cos(a) * f.r + Math.sin(a * 2.3) * 0.3, z = -(f.y + Math.sin(a * 1.3) * f.r), y = f.h + 0.7 + Math.sin(time * 2.1 + i) * 0.25 + Math.abs(Math.sin(a * 3)) * 0.3;
+        _M.e.set(0, -a + Math.PI / 2, 0); _M.q.setFromEuler(_M.e); _M.m.compose(_M.v.set(x, y, z), _M.q, _M.s.set(1, 1, 1)); I.flies.mesh.setMatrixAt(i, _M.m);
+      });
+      I.flies.mesh.instanceMatrix.needsUpdate = true;
     }
     if (I.seaMat) { I.seaMat.uniforms.camP.value.copy(I.camera.position); }
   }

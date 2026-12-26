@@ -127,7 +127,7 @@ const StudentIsland = (() => {
   ];
   const touch = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
   function savedTier() {
-    try { const v = localStorage.getItem('island-gfx'); if (TIERS.some(t => t.id === v)) return v; } catch (e) { /* 無痕模式 */ }
+    try { const v = localStorage.getItem('island-gfx'); if (TIERS.some(t => t.id === v)) { I.tierManual = true; return v; } } catch (e) { /* 無痕模式 */ }
     const low = typeof PetRoom !== 'undefined' && PetRoom.savedLow && PetRoom.savedLow();
     return low ? 'low' : touch() ? 'mid' : 'high';
   }
@@ -294,7 +294,7 @@ const StudentIsland = (() => {
   function ensureRenderer(aa) {
     if (I.renderer && I.rAA === aa) return false;
     const T = THREE, old = I.renderer;
-    if (old) { old.dispose(); if (old.domElement.parentNode) old.domElement.remove(); }
+    if (old) { old.dispose(); if (old.domElement.parentNode) old.domElement.remove(); if (I.sun && I.sun.shadow.map) { I.sun.shadow.map.dispose(); I.sun.shadow.map = null; } }
     I.rAA = aa;
     I.renderer = new T.WebGLRenderer({ antialias: aa, powerPreference: 'high-performance' });
     I.renderer.domElement.className = 'isl-canvas';
@@ -403,7 +403,7 @@ const StudentIsland = (() => {
     I.disposables = [];
     I.world.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isMesh && o.geometry && o.userData.own !== false) { try { o.geometry.dispose(); } catch (e) { /* 共用的 */ } } });
     if (I.pet.sprite && I.pet.sprite.material.map) I.pet.sprite.material.map.dispose();
-    I.birds = null; I.clouds = null; I.seaMat = null; I.haloMat = null;
+    I.birds = null; I.flies = null; I.clouds = null; I.seaMat = null; I.haloMat = null;
   }
 
   /* ---------------- 設施(模型在 12c-island-builds.js) ---------------- */
@@ -680,7 +680,7 @@ const StudentIsland = (() => {
     const b = I.root.querySelector('.gs-rail-btn'); if (b) b.setAttribute('aria-expanded', I.railOpen);
   }
   function setTier(id) {
-    I.tierId = id;
+    I.tierId = id; I.tierManual = true;
     try { localStorage.setItem('island-gfx', id); } catch (e) { /* 無痕模式 */ }
     build();
     const b = I.root.querySelector('[data-do="gfx"]'); if (b) b.textContent = `畫質:${I.T.name}`;
@@ -789,14 +789,29 @@ const StudentIsland = (() => {
     const loop = now => {
       if (!live()) { I.raf = 0; I.keys = {}; return; }
       I.raf = requestAnimationFrame(loop);
-      if (document.hidden) return;
+      if (document.hidden || I.still) return;
       if (!I.last) I.last = now;
       let dt = (now - I.last) / 1000;
       if (I.T.fps < 60 && dt < 1 / I.T.fps - 0.004) return;   // 省電:30 fps
-      I.last = now; dt = Math.min(dt, 0.12); I.time += dt;
+      I.last = now; perf(dt); dt = Math.min(dt, 0.12); I.time += dt;
       frame(dt);
     };
     I.raf = requestAnimationFrame(loop);
+  }
+  /* 自動降畫質:學生沒自己選過畫質時,蓋好島 1.5 秒後量 4 秒,平均一幀超過 45 ms 就降一級(提示一次) */
+  function perf(dt) {
+    if (I.tierManual || !I.T || I.T.id === 'low' || I.camAnim || I.inRoom) return;
+    const P = I.perfM || (I.perfM = { skip: 1.5, t: 0, n: 0 });
+    if (P.skip > 0) { P.skip -= dt; return; }
+    P.t += dt; P.n++;
+    if (P.t < 4) return;
+    const avg = P.t / P.n; I.perfM = { skip: 1.5, t: 0, n: 0 };
+    if (avg > 0.045) {
+      const i = TIERS.findIndex(x => x.id === I.T.id), next = TIERS[Math.max(0, i - 1)];
+      I.tierId = next.id; build();
+      const b = I.root.querySelector('[data-do="gfx"]'); if (b) b.textContent = `畫質:${I.T.name}`;
+      hint(`畫面有點卡,先換成「${I.T.name}」畫質(右下角可以自己改)`, 3200);
+    }
   }
   function frame(dt) {
     const pet = I.pet, time = I.time;
@@ -884,7 +899,7 @@ const StudentIsland = (() => {
       const s = A.student, sid = seriesOf(s), who = (A.classInfo || {}).studentId + '|' + (s && s.pet);
       I.petImg = s ? PetEngine.getImageSrc(s) : '';
       const fresh = !I.world || I.seriesId !== sid || I.who !== who;
-      if (fresh) { I.seriesId = sid; I.who = who; build(); }
+      if (fresh) { I.seriesId = sid; I.who = who; build(); I.perfM = null; }
       I.chrome.innerHTML = A.sideRailHtml(s, pending) + A.topRightHtml();
       const host = document.getElementById('studentView');
       if (I.root.parentNode !== host) {
@@ -910,7 +925,9 @@ const StudentIsland = (() => {
     debug() { return { series: I.seriesId, tier: I.tierId, inRoom: I.inRoom, x: I.pet.x, y: I.pet.y, sheet: I.sheetFac && I.sheetFac.id, modal: I.modal, tags: (I.tagEls || []).length }; },
     _goFac(id) { goFac(FID[id]); },
     /* 截圖測試用:把鏡頭固定在某個位置(島上座標 x, y, 高度) */
-    _camFix(p, l) { I.camFix = p ? { pos: new THREE.Vector3(p[0], p[2], -p[1]), look: new THREE.Vector3(l[0], l[2], -l[1]) } : null; I.camAnim = null; },
+    _camFix(p, l) { I.camFix = p ? { pos: new THREE.Vector3(p[0], p[2], -p[1]), look: new THREE.Vector3(l[0], l[2], -l[1]) } : null; I.camAnim = null; if (I.still) frame(0.016); },
+    /* 截圖測試用:停掉連續動畫,只在叫 _camFix 時畫一幀(雲端的軟體算圖一幀要好幾秒) */
+    _still(v) { I.still = !!v; if (v) frame(0.016); },
     _setTier(id) { setTier(id); },
     _world: () => I.world,
     _info() { const r = I.renderer.info.render; return { calls: r.calls, tris: r.triangles, geos: I.renderer.info.memory.geometries, tex: I.renderer.info.memory.textures }; },

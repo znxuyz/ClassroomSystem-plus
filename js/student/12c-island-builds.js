@@ -623,7 +623,7 @@ const IslandBuilds = (() => {
       for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, r = i ? 0.45 : 0; b.add(K().blob(600 + i, 3, 0, 0.8), 0x4f8a3e, { x: Math.cos(a) * r, y: 0.45, z: Math.sin(a) * r, s: 0.22 }); b.add(K().sph(0.08, 6, 4), WHITE_FL[i % 5], { x: Math.cos(a) * r, y: 0.62, z: Math.sin(a) * r, sy: 0.6 }); } b.end(); }
     // 路燈:沿著主要的路
     const lamps = [[-1.6, -4.6], [1.6, 3.5], [-1.5, 10.5], [-5.2, 4.3], [5.2, 4.3], [-6.2, -0.6], [5.6, -0.8], [12.2, -0.6], [-12.8, -1.4], [11.8, -7.2], [2.4, -19.2]];
-    for (const [x, y] of lamps) { if (ctx.rnAt(x, y) > 0.95) continue; b.at(x, H(x, y), -y); lampPost(b, 0, 0, 2.1, { light: P.window }); b.end(); }
+    for (const [x, y] of lamps) { if (ctx.rnAt(x, y) > 0.95 || (ctx.riverD && ctx.riverD(x, y) < 2.0)) continue; b.at(x, H(x, y), -y); lampPost(b, 0, 0, 2.1, { light: P.window }); b.end(); }
     // 中央路口的路標
     { const x = 1.1, y = -1.0; b.at(x, H(x, y), -y); b.add(K().bcyl(0.09, 0.1, 2.4, 8, 0.02), P.woodDark, { y: 1.2 });
       [[0.3, 0x3a8ad8, 'N'], [-0.6, 0xd84a3a, 'E'], [2.3, 0x3ab06a, 'W']].forEach(([ry, c], i) => { b.at(0, 1.9 - i * 0.3, 0, ry); b.add(K().bbox(1.0, 0.22, 0.05, 0.015), P.wood, { x: 0.45 }); b.add(K().cone(0.13, 0.2, 3), P.wood, { x: 1.03, rz: -Math.PI / 2, sz: 0.25 }); b.add(K().bbox(0.7, 0.06, 0.02, 0), c, { x: 0.45, z: 0.03 }); b.end(); });

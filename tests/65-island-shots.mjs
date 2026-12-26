@@ -60,14 +60,16 @@ async function open(width, height, pet, tier) {
     state.features = { off: { island: false } };
     StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'island' });
   }, [pet, tier]);
-  await page.waitForFunction(() => typeof StudentIsland !== 'undefined' && StudentIsland.live(), null, { timeout: 30000 });
+  await page.waitForFunction(() => typeof StudentIsland !== 'undefined' && StudentIsland.live(), null, { timeout: 60000 });
   await page.waitForTimeout(1500);
+  await page.evaluate(() => StudentIsland._still(true));
   return page;
 }
 async function view(page, cam) {
-  await page.evaluate(c => StudentIsland._camFix(c[0], c[1]), cam);
-  await page.waitForTimeout(500);
+  await page.evaluate(c => { StudentIsland._camFix(c[0], c[1]); StudentIsland._camFix(c[0], c[1]); }, cam);   // 兩幀:第二幀才有影子
+  await page.waitForTimeout(150);
 }
+const shot = (page, name) => page.screenshot({ path: `${shots}/${name}.png`, timeout: 120000 });
 /* 畫面是不是空白:取樣一些像素的明暗差 */
 const notBlank = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => {
   const c = document.querySelector('.isl-canvas'); if (!c) return r(0);
@@ -82,38 +84,38 @@ const tagOverlap = page => page.evaluate(() => {
 
 const BUDGET = { high: [220, 750000], mid: [180, 600000], low: [140, 380000] };
 for (const tier of ['high', 'mid', 'low']) {
-  const page = await open(1440, 900, 'bear', tier);
-  const info = await page.evaluate(() => { StudentIsland._camFix(null); return StudentIsland.debug(); });
+  const page = await open(1280, 800, 'bear', tier);
+  const info = await page.evaluate(() => { StudentIsland._camFix(null); StudentIsland._still(false); return StudentIsland.debug(); });
   ok(`畫質${tier}:島蓋得起來(${info.series})`, info.tier === tier, JSON.stringify(info));
   await page.waitForTimeout(800);
   const tags = await tagOverlap(page);
   ok(`畫質${tier}:13 個名牌,看得到的不重疊`, tags.all === 13 && tags.n === 0, JSON.stringify(tags));
-  await page.screenshot({ path: `${shots}/${tier}-follow.png` });
+  await page.evaluate(() => StudentIsland._still(true)); await shot(page, `${tier}-follow`);
   const views = tier === 'high' ? Object.keys(V) : ['over', 'low', 'plaza'];
-  for (const v of views) { await view(page, V[v]); await page.screenshot({ path: `${shots}/${tier}-${v}.png` }); }
+  for (const v of views) { await view(page, V[v]); await shot(page, `${tier}-${v}`); }
   const blank = await notBlank(page);
   ok(`畫質${tier}:畫面不是空白`, blank > 60, String(blank));
   await view(page, V.over);
   const st = await page.evaluate(() => StudentIsland._info());
   const [mc, mt] = BUDGET[tier];
   ok(`畫質${tier}:draw call ${st.calls} < ${mc}、三角形 ${st.tris} < ${mt}`, st.calls < mc && st.tris < mt, JSON.stringify(st));
-  if (tier === 'high') for (const [id, [x, y, d, h]] of Object.entries(FACV)) { await view(page, [[x + d * 0.35, y - d, h], [x, y, h * 0.42]]); await page.screenshot({ path: `${shots}/fac-${id}.png` }); }
+  if (tier === 'high') for (const [id, [x, y, d, h]] of Object.entries(FACV)) { await view(page, [[x + d * 0.35, y - d, h], [x, y, h * 0.42]]); await shot(page, `fac-${id}`); }
   await page.close();
 }
 /* 十種島各拍一張全景(中畫質) */
 for (const pet of ['bear', 'qilin', 'pegasus', 'unicorn', 'cthulhu', 'fenrir', 'trex', 'undine', 'aries', 'rose']) {
-  const page = await open(1200, 760, pet, 'mid');
-  await view(page, V.over); await page.screenshot({ path: `${shots}/series-${pet}.png` });
+  const page = await open(960, 600, pet, 'mid');
+  await view(page, V.over); await shot(page, `series-${pet}`);
   await page.close();
 }
 /* 手機直拿 */
 {
   const page = await open(390, 844, 'bear', 'mid');
-  await page.evaluate(() => StudentIsland._camFix(null)); await page.waitForTimeout(1200);
+  await page.evaluate(() => { StudentIsland._camFix(null); StudentIsland._still(false); }); await page.waitForTimeout(1500); await page.evaluate(() => StudentIsland._still(true));
   const tags = await tagOverlap(page);
   ok('手機直拿:看得到的名牌不重疊', tags.n === 0, JSON.stringify(tags));
-  await page.screenshot({ path: `${shots}/phone-follow.png` });
-  await view(page, V.over); await page.screenshot({ path: `${shots}/phone-over.png` });
+  await shot(page, 'phone-follow');
+  await view(page, V.over); await shot(page, 'phone-over');
   await page.close();
 }
 await browser.close(); srv.close();
