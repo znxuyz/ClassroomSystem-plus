@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""從提示詞 JSON（docs/卡牌收藏/提示詞/*.json）做出卡包資料 packs/Y1-01.json。
+"""從提示詞 JSON（docs/美術提示詞/卡牌收藏/*.json）做出卡包資料 packs/Y1-01.json。
 
-    python3 tools/build_packs.py 提示詞/第1年1-3月.json
+    python3 tools/build_packs.py ../../美術提示詞/卡牌收藏/第1年1-3月.json
 
 卡包資料只放伺服器要的：卡名、一句說明、等級。提示詞不放進去。
 """

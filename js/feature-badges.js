@@ -30,7 +30,7 @@
 /* 3.44.0 起五級,名字和外框都在 js/feature-tier-frames.js(TIER_NAMES / TierFrame) */
 const BADGE_TIER = TIER_NAMES;
 
-/* 已經放進 assets/badges/ 的徽章圖(badge-<id>.png)。prompt 在 docs/美術prompt/學園徽章生成prompt.md。
+/* 已經放進 assets/badges/ 的徽章圖(badge-<id>.png)。prompt 在 docs/美術提示詞/學園/學園徽章.md。
    沒列在這裡的照樣用 emoji —— 圖可以分批交,收到一張就把 id 加進來。 */
 const BADGE_ART = [
   'att20', 'blk1', 'blk10', 'day10', 'early', 'exp300', 'exp600', 'first', 'full1', 'full5',
