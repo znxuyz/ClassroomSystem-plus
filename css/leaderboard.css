@@ -477,8 +477,6 @@
   background: var(--paper-warm);
   font-size: 13px;
 }
-.tb-icon.tier-2 { border-color: var(--sky); }
-.tb-icon.tier-3 { border-color: var(--gold); }
 .tb-none { font-size: 12px; color: var(--ink-muted); }
 .tb-last { font-size: 13px; white-space: nowrap; }
 .tb-last small { display: block; color: var(--ink-muted); font-size: 11px; }

@@ -1,0 +1,72 @@
+/* ============================================
+   成就等級外框(js/feature-tier-frames.js,3.44.0)
+   外框盒子 = --tf;中間的徽章圖占 68.75%(四邊各留 15.625%)
+   畫質 html[data-tf]:low 一張靜態圖;mid 分層、只有鑽石和傳說會動;high 全部會動
+============================================ */
+.ach-badge.tf {
+  --tf: 78px;
+  position: relative;
+  flex: 0 0 var(--tf);
+  width: var(--tf);
+  height: var(--tf);
+  margin: -9px -7px -9px -9px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  box-shadow: none;
+  display: block;
+}
+.ach-badge.tf > * { position: absolute; pointer-events: none; }
+.ach-badge.tf > img { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.tf .tf-face {
+  left: 15.6%;
+  top: 15.6%;
+  width: 68.8%;
+  height: 68.8%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fffdf7, #e9e0cc);
+}
+.tf .tf-face img { width: 100%; height: 100%; object-fit: cover; }
+.tf .tf-face span { font-size: calc(var(--tf) * 0.3); line-height: 1; }
+.tf-t4 .tf-face { background: radial-gradient(circle at 35% 30%, #fbfeff, #d6e2fb); }
+.tf-t5 .tf-face { background: radial-gradient(circle at 35% 30%, #fffaf2, #f3dcef); }
+
+/* 一張圖或分層 */
+.tf .tf-one { display: none; }
+.tf.tf-flat .tf-one, [data-tf="low"] .tf .tf-one { display: block; }
+.tf.tf-flat .tf-lay, [data-tf="low"] .tf .tf-lay { display: none; }
+.tf .tf-bl { opacity: 0; }
+
+/* 放的地方 */
+.bw-chip .ach-badge.tf { --tf: 70px; flex-basis: var(--tf); width: var(--tf); height: var(--tf); margin: -8px; }
+.tb-icon.tf { --tf: 36px; display: inline-block; width: var(--tf); height: var(--tf); margin: -3px -2px; vertical-align: middle; }
+.tb-icon.tf .tf-face span { font-size: 11px; }
+
+/* 動畫:只動 transform / opacity */
+@keyframes tf-spin { to { transform: rotate(360deg); } }
+@keyframes tf-pulse { 50% { opacity: 0.5; } }
+@keyframes tf-flick { 0%, 100% { opacity: 1; transform: scale(1); } 30% { opacity: 0.55; transform: scale(1.015); } 55% { opacity: 0.9; transform: scale(0.995); } 80% { opacity: 0.6; transform: scale(1.01); } }
+@keyframes tf-blink { 0%, 92%, 100% { opacity: 0; } 94%, 97% { opacity: 1; } }
+.tf .tf-mg, .tf .tf-fx { transform-origin: 50% 50%; }
+
+[data-tf="mid"] .tf-t4 .tf-mg, [data-tf="mid"] .tf-t5 .tf-mg { animation: tf-spin 40s linear infinite; }
+[data-tf="mid"] .tf-t5 .tf-fx { animation: tf-flick 1.8s ease-in-out infinite; }
+
+[data-tf="high"] .tf .tf-fx { animation: tf-flick 1.4s ease-in-out infinite; }
+[data-tf="high"] .tf .tf-mg { animation: tf-spin 26s linear infinite; }
+[data-tf="high"] .tf .tf-bk { animation: tf-pulse 2.8s ease-in-out infinite; }
+[data-tf="high"] .tf .tf-bl { animation: tf-blink 4.5s linear infinite; }
+
+/* 還沒拿到:灰的、不會動(灰階本身在 arcade.css / leaderboard.css 的 :not(.is-got)) */
+.ach-card:not(.is-got) .tf *, .tb-card:not(.is-got) .tf * { animation: none !important; }
+.ach-card:not(.is-got) .tf .tf-fx, .ach-card:not(.is-got) .tf .tf-bl,
+.tb-card:not(.is-got) .tf .tf-fx, .tb-card:not(.is-got) .tf .tf-bl { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tf * { animation: none !important; }
+  .tf .tf-bl { display: none; }
+}

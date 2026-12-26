@@ -19,7 +19,8 @@ const ARC_ACH_ART = [
   'pz50', 'pzAll', 'pzRace', 'pzStar', 'relic15', 'relic8', 'rich', 'rune1', 'runs10', 'star50',
   'stone3', 'super30', 'tarot1', 'trade1', 'trial1', 'ult10', 'wuxing'
 ];
-const ARC_ACH_TIER = { 1: '入門', 2: '進階', 3: '傳說' };
+/* 3.44.0 起照難度分五級(銅銀金鑽石傳說),每一級的外框在 js/feature-tier-frames.js */
+const ARC_ACH_TIER = TIER_NAMES;
 
 Object.assign(StudentApp, {
   /* 要列出來的成就:遊戲關著(或還沒上架)的那一款,沒拿到的先不列(成就頁和分類鈕上的數字共用) */
@@ -50,7 +51,7 @@ Object.assign(StudentApp, {
       const art = ARC_ACH_ART.includes(a.id)
         ? `<img src="${ART_BASE}arcade/ach-${a.id}.png" alt="" loading="lazy">`
         : `<span>${a.icon}</span>`;
-      return `<div class="ach-badge tier-${a.tier || 1}" aria-hidden="true">${art}</div>`;
+      return TierFrame.html(a.tier, art, { id: a.id });
     };
     const card = a => {
       const have = got.has(a.id);
@@ -71,8 +72,9 @@ Object.assign(StudentApp, {
           </div>
         </div>`;
     };
-    const groups = [1, 2, 3].map(t => {
-      const list = all.filter(a => (a.tier || 1) === t);
+    const groups = [1, 2, 3, 4, 5].map(t => {
+      const list = all.filter(a => TierFrame.tier(a.tier) === t);
+      if (!list.length) return '';
       const n = list.filter(a => got.has(a.id)).length;
       return `
         <section class="student-section">

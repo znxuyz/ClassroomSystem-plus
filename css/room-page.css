@@ -537,9 +537,6 @@ a.room-mail:focus-visible {
 .bw-chip:hover { border-color: var(--paper-shadow); }
 .bw-chip.is-on { border-color: var(--gold); background: var(--paper); box-shadow: var(--shadow-sm); }
 .bw-chip .ach-badge { flex-basis: auto; width: 52px; height: 52px; }
-.bw-chip.is-on .ach-badge.tier-1 { border-color: var(--sunset); }
-.bw-chip.is-on .ach-badge.tier-2 { border-color: var(--sky); }
-.bw-chip.is-on .ach-badge.tier-3 { border-color: var(--gold); }
 .bw-chip-name { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.3; }
 .bw-chip-n {
   position: absolute;

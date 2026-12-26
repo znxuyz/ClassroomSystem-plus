@@ -358,7 +358,7 @@ function arcRelicTier(def, lv) {
        cleanFloor、combosSeen/comboTotal、school、flow、stones、maxLv;
      meta 是累計:cleared(通關到第幾層)、schoolFloors(各流派通關幾層)、totalKills、attempts、dustTotal。
    prog(meta):累計型成就的進度 [現在, 目標],成就頁畫進度條用;
-   tier:1 入門 / 2 進階 / 3 傳說(徽章外框的顏色)。
+   tier:照難度 1 銅 / 2 銀 / 3 金 / 4 鑽石 / 5 傳說(3.44.0 起;外框在 js/feature-tier-frames.js,傳說級可以有專屬框)。
    順序就是成就頁的排列順序,新的只能加在最後(已拿到的用 id 記)。 */
 const arcSF = (m, id) => ((m.schoolFloors || {})[id] || 0);
 const arcSchool10 = id => ({ check: (r, m) => arcSF(m, id) >= 10, prog: m => [Math.min(10, arcSF(m, id)), 10] });
@@ -378,7 +378,7 @@ const ARC_ACHIEVEMENTS = [
   { id: 'relic8',  tier: 1, icon: '🎒', name: '收藏家',     text: '一層裡同時帶著 8 件遺物',         dust: 40,  check: r => r.relics >= 8 },
   { id: 'rich',    tier: 1, icon: '💰', name: '北境富豪',   text: '一層裡身上同時有 300 金幣',       dust: 40,  check: r => r.maxGold >= 300 },
   { id: 'noHit',   tier: 1, icon: '🛡️', name: '毫髮無傷',   text: '一層裡有 3 間戰鬥房完全沒受傷',         dust: 30,  check: r => (r.cleanWaves || 0) >= 3 },
-  { id: 'combo15', tier: 2, icon: '🔗', name: '組合大師',   text: '一層裡用過該流派全部的組合',      dust: 80,  check: r => r.comboTotal && r.combosSeen >= r.comboTotal },
+  { id: 'combo15', tier: 3, icon: '🔗', name: '組合大師',   text: '一層裡用過該流派全部的組合',      dust: 80,  check: r => r.comboTotal && r.combosSeen >= r.comboTotal },
   { id: 'tarot1',  tier: 2, icon: '✶', name: '命運翻開',   text: '用大阿爾克納累計通關 10 層',      dust: 60,  ...arcSchool10('tarot') },
   { id: 'iching1', tier: 2, icon: '☯', name: '卦象成陣',   text: '用易經卜卦累計通關 10 層',        dust: 60,  ...arcSchool10('iching') },
   { id: 'astro1',  tier: 2, icon: '☉', name: '星河行者',   text: '用西洋占星累計通關 10 層',        dust: 60,  ...arcSchool10('astro') },
@@ -392,7 +392,7 @@ const ARC_ACHIEVEMENTS = [
   { id: 'kill300', tier: 2, icon: '☠️', name: '萬鬼辟易',   text: '一層裡擊敗 200 隻',               dust: 90,  check: r => r.kills >= 200 },
   { id: 'relic15', tier: 2, icon: '🧰', name: '遺物獵人',   text: '一層裡同時帶著 12 件遺物',        dust: 80,  check: r => r.relics >= 12 },
   { id: 'forge3',  tier: 2, icon: '⚒️', name: '鍛造大師',   text: '一層裡把一件可升級遺物升到 III',  dust: 60,  check: r => (r.maxLv || 0) >= 3 },
-  { id: 'clean3',  tier: 3, icon: '💠', name: '無瑕之舞',   text: '一整層 10 間戰鬥房完全沒受傷就通關',    dust: 150, check: r => r.cleared && r.cleanFloor },
+  { id: 'clean3',  tier: 4, icon: '💠', name: '無瑕之舞',   text: '一整層 10 間戰鬥房完全沒受傷就通關',    dust: 150, check: r => r.cleared && r.cleanFloor },
   { id: 'runs10',  tier: 1, icon: '🎟️', name: '地城常客',   text: '累計挑戰 20 次',                  dust: 50,  check: (r, m) => (m.attempts || 0) >= 20,
     prog: m => [Math.min(20, m.attempts || 0), 20] },
   { id: 'dust1k',  tier: 3, icon: '✨', name: '星塵收藏家', text: '累計獲得 1000 星塵',              dust: 100, check: (r, m) => (m.dustTotal || 0) >= 1000,
@@ -401,7 +401,7 @@ const ARC_ACHIEVEMENTS = [
   { id: 'alchemy1',tier: 2, icon: '⚗️', name: '煉金學徒',   text: '用煉金術累計通關 10 層',          dust: 60,  ...arcSchool10('alchemy') },
   { id: 'wuxing',  tier: 2, icon: '☯', name: '五行流轉',   text: '一層裡觸發 30 次五行相生',        dust: 80,  check: r => (r.flow || 0) >= 30 },
   { id: 'stone3',  tier: 3, icon: '🔴', name: '賢者之石',   text: '一層裡煉成 3 次賢者之石',         dust: 120, check: r => (r.stones || 0) >= 3 },
-  { id: 'allSix',  tier: 3, icon: '🌌', name: '六道歸一',   text: '六個流派各通關 10 層',            dust: 300,
+  { id: 'allSix',  tier: 4, icon: '🌌', name: '六道歸一',   text: '六個流派各通關 10 層',            dust: 300,
     check: (r, m) => ARC_SCHOOLS.every(s => arcSF(m, s.id) >= 10),
     prog: m => [ARC_SCHOOLS.filter(s => arcSF(m, s.id) >= 10).length, 6] },
 
@@ -410,37 +410,37 @@ const ARC_ACHIEVEMENTS = [
      game: 'cards' 在卡牌收藏讀完卡冊、抽完卡時檢查(check 的第一個參數是 ArcAchCards.ctx() 的整理);
      game: 'puzzle' 在拼圖指揮隊過關、賽車棋贏電腦時檢查(第一個參數不用,讀 meta.puz)。
      卡牌收藏和拼圖指揮隊的成就 dust: 0 —— 那兩款遊戲不發點數(拼圖指揮隊.md 0.1),只給徽章。 */
-  { id: 'f50',     tier: 2, icon: '🔔', name: '沉鐘之底',   text: '通關第 50 層(擊敗沉鐘守門者)',    dust: 300, ...arcCleared(50) },
-  { id: 'f70',     tier: 3, icon: '🍄', name: '孢林淨化',   text: '通關第 70 層(擊敗孢林守門者)',    dust: 400, ...arcCleared(70) },
-  { id: 'f90',     tier: 3, icon: '🌠', name: '星門彼岸',   text: '通關第 90 層(擊敗星門守門者)',    dust: 500, ...arcCleared(90) },
-  { id: 'f100',    tier: 3, icon: '🌅', name: '起源之光',   text: '通關第 100 層(擊敗混沌守門者·真身)', dust: 800, ...arcCleared(100) },
-  { id: 'deep12',  tier: 3, icon: '🐉', name: '深淵獵首',   text: '41~100 層的 12 位新頭目各擊敗一次', dust: 400,
+  { id: 'f50',     tier: 4, icon: '🔔', name: '沉鐘之底',   text: '通關第 50 層(擊敗沉鐘守門者)',    dust: 300, ...arcCleared(50) },
+  { id: 'f70',     tier: 4, icon: '🍄', name: '孢林淨化',   text: '通關第 70 層(擊敗孢林守門者)',    dust: 400, ...arcCleared(70) },
+  { id: 'f90',     tier: 4, icon: '🌠', name: '星門彼岸',   text: '通關第 90 層(擊敗星門守門者)',    dust: 500, ...arcCleared(90) },
+  { id: 'f100',    tier: 5, icon: '🌅', name: '起源之光',   text: '通關第 100 層(擊敗混沌守門者·真身)', dust: 800, ...arcCleared(100) },
+  { id: 'deep12',  tier: 5, icon: '🐉', name: '深淵獵首',   text: '41~100 層的 12 位新頭目各擊敗一次', dust: 400,
     check: (r, m) => arcDeepBossN(m) >= ARC_DEEP_BOSSES.length, prog: m => [arcDeepBossN(m), ARC_DEEP_BOSSES.length] },
-  { id: 'awaken1', tier: 1, icon: '🌱', name: '覺醒之始',   text: '點亮流派覺醒第一階',              dust: 50,
+  { id: 'awaken1', tier: 2, icon: '🌱', name: '覺醒之始',   text: '點亮流派覺醒第一階',              dust: 50,
     check: (r, m) => (m.awaken || 0) >= 1, prog: m => [Math.min(1, m.awaken || 0), 1] },
-  { id: 'awaken4', tier: 3, icon: '🌞', name: '六派全覺醒', text: '流派覺醒四階全部點亮',            dust: 300,
+  { id: 'awaken4', tier: 4, icon: '🌞', name: '六派全覺醒', text: '流派覺醒四階全部點亮',            dust: 300,
     check: (r, m) => (m.awaken || 0) >= 4, prog: m => [Math.min(4, m.awaken || 0), 4] },
-  { id: 'gradeS',  tier: 2, icon: '🎖️', name: '漂亮的一層', text: '一層的結算評價拿到 S 以上',      dust: 80,  check: r => ['S', 'SS', 'SSS'].includes(r.grade) },
-  { id: 'gradeSSS',tier: 3, icon: '👑', name: '完美評價',   text: '一層的結算評價拿到 SSS',          dust: 200, check: r => r.grade === 'SSS' },
+  { id: 'gradeS',  tier: 3, icon: '🎖️', name: '漂亮的一層', text: '一層的結算評價拿到 S 以上',      dust: 80,  check: r => ['S', 'SS', 'SSS'].includes(r.grade) },
+  { id: 'gradeSSS',tier: 5, icon: '👑', name: '完美評價',   text: '一層的結算評價拿到 SSS',          dust: 200, check: r => r.grade === 'SSS' },
   /* 3.42.3 門檻照模擬調過(node tools/sim-floor.mjs:機器人每一派各打一整層第 15 層,換算成學生約 350 次出牌):
      超擊破約 60、引爆約 60、成卦約 1.5、追加攻擊約 280、塔羅爆擊約 115。id 是 3.42.0 取的,不能改(跟次數對不上也一樣)。
      meta.achBest 記每一項「一層裡最多幾次」,成就頁畫進度條 */
-  { id: 'super30', tier: 2, icon: '💥', name: '金裂超擊破', text: '盧恩符文:一層裡打出 40 次超擊破', dust: 60,  ...arcPerFloor('supers', 40) },
-  { id: 'det30',   tier: 2, icon: '🧪', name: '煉成引爆',   text: '煉金術:一層裡引爆 40 次',         dust: 60,  ...arcPerFloor('dets', 40) },
-  { id: 'hex5',    tier: 2, icon: '☯️', name: '六爻成卦',   text: '易經卜卦:一層裡湊滿 3 次三陰三陽', dust: 60,  ...arcPerFloor('hexFull', 3) },
-  { id: 'star50',  tier: 2, icon: '💫', name: '星芒追擊',   text: '西洋占星:一層裡追加攻擊 150 次',  dust: 60,  ...arcPerFloor('stars', 150) },
-  { id: 'fate40',  tier: 2, icon: '🃏', name: '命運連斬',   text: '大阿爾克納:一層裡爆擊 80 次',     dust: 60,  ...arcPerFloor('fates', 80) },
+  { id: 'super30', tier: 3, icon: '💥', name: '金裂超擊破', text: '盧恩符文:一層裡打出 40 次超擊破', dust: 60,  ...arcPerFloor('supers', 40) },
+  { id: 'det30',   tier: 3, icon: '🧪', name: '煉成引爆',   text: '煉金術:一層裡引爆 40 次',         dust: 60,  ...arcPerFloor('dets', 40) },
+  { id: 'hex5',    tier: 3, icon: '☯️', name: '六爻成卦',   text: '易經卜卦:一層裡湊滿 3 次三陰三陽', dust: 60,  ...arcPerFloor('hexFull', 3) },
+  { id: 'star50',  tier: 3, icon: '💫', name: '星芒追擊',   text: '西洋占星:一層裡追加攻擊 150 次',  dust: 60,  ...arcPerFloor('stars', 150) },
+  { id: 'fate40',  tier: 3, icon: '🃏', name: '命運連斬',   text: '大阿爾克納:一層裡爆擊 80 次',     dust: 60,  ...arcPerFloor('fates', 80) },
   { id: 'trial1',  tier: 2, icon: '⏳', name: '試煉之門',   text: '在時間內打倒試煉之門的全部精英',   dust: 80,  check: r => (r.trials || 0) >= 1 },
   { id: 'trade1',  tier: 1, icon: '🔄', name: '以物易物',   text: '在以物易物攤換一次遺物',          dust: 30,  check: r => (r.trades || 0) >= 1 },
 
   { id: 'cg10',    game: 'cards', tier: 1, icon: '🎴', name: '收藏起步', text: '卡牌收藏:收集 10 種不同的卡', dust: 0,
     check: c => c.kinds >= 10, prog: (m, c) => c ? [Math.min(10, c.kinds), 10] : null },
-  { id: 'cg50',    game: 'cards', tier: 2, icon: '📚', name: '卡冊滿滿', text: '卡牌收藏:收集 50 種不同的卡', dust: 0,
+  { id: 'cg50',    game: 'cards', tier: 3, icon: '📚', name: '卡冊滿滿', text: '卡牌收藏:收集 50 種不同的卡', dust: 0,
     check: c => c.kinds >= 50, prog: (m, c) => c ? [Math.min(50, c.kinds), 50] : null },
-  { id: 'cgSSR',   game: 'cards', tier: 1, icon: '🌟', name: '傳說降臨', text: '卡牌收藏:擁有一張傳說卡', dust: 0, check: c => !!c.tiers.SSR },
-  { id: 'cgUR',    game: 'cards', tier: 2, icon: '🔱', name: '神話之證', text: '卡牌收藏:擁有一張神話卡', dust: 0, check: c => !!c.tiers.UR },
-  { id: 'cgH',     game: 'cards', tier: 3, icon: '🎭', name: '隱藏真身', text: '卡牌收藏:擁有一張隱藏卡', dust: 0, check: c => !!c.tiers.H },
-  { id: 'cgSet',   game: 'cards', tier: 3, icon: '🏛️', name: '整包集滿', text: '卡牌收藏:一個卡包的 30 張編號卡全部收齊', dust: 0,
+  { id: 'cgSSR',   game: 'cards', tier: 2, icon: '🌟', name: '傳說降臨', text: '卡牌收藏:擁有一張傳說卡', dust: 0, check: c => !!c.tiers.SSR },
+  { id: 'cgUR',    game: 'cards', tier: 3, icon: '🔱', name: '神話之證', text: '卡牌收藏:擁有一張神話卡', dust: 0, check: c => !!c.tiers.UR },
+  { id: 'cgH',     game: 'cards', tier: 5, icon: '🎭', name: '隱藏真身', text: '卡牌收藏:擁有一張隱藏卡', dust: 0, check: c => !!c.tiers.H },
+  { id: 'cgSet',   game: 'cards', tier: 4, icon: '🏛️', name: '整包集滿', text: '卡牌收藏:一個卡包的 30 張編號卡全部收齊', dust: 0,
     check: c => c.bestSet >= 30, prog: (m, c) => c ? [Math.min(30, c.bestSet), 30] : null },
 
   { id: 'pz1',     game: 'puzzle', tier: 1, icon: '🧩', name: '第一道指令', text: '拼圖指揮隊:第一次過關', dust: 0,
@@ -451,8 +451,15 @@ const ARC_ACHIEVEMENTS = [
     check: (x, m) => arcPuz(m).full >= 10, prog: m => [Math.min(10, arcPuz(m).full), 10] },
   { id: 'pzRace',  game: 'puzzle', tier: 1, icon: '🏁', name: '賽車冠軍',   text: '拼圖指揮隊:賽車棋贏過電腦一次', dust: 0,
     check: (x, m) => arcPuz(m).race >= 1 },
-  { id: 'pzAll',   game: 'puzzle', tier: 3, icon: '🏆', name: '九款全制霸', text: '拼圖指揮隊:九款遊戲各至少過一關', dust: 0,
-    check: (x, m) => arcPuz(m).games >= 9, prog: m => [Math.min(9, arcPuz(m).games), 9] }
+  { id: 'pzAll',   game: 'puzzle', tier: 2, icon: '🏆', name: '九款全制霸', text: '拼圖指揮隊:九款遊戲各至少過一關', dust: 0,
+    check: (x, m) => arcPuz(m).games >= 9, prog: m => [Math.min(9, arcPuz(m).games), 9] },
+
+  /* 3.44.0 新增(五級分級時補的):徽章圖還沒到,先用 emoji */
+  { id: 'tower120', tier: 5, icon: '🗼', name: '無盡之塔',   text: '通關第 120 層(無盡之塔)',          dust: 1000, ...arcCleared(120) },
+  { id: 'cgSet2',  game: 'cards', tier: 5, icon: '📖', name: '雙冊收藏家', text: '卡牌收藏:兩個卡包的 30 張編號卡都收齊', dust: 0,
+    check: c => (c.fullSets || 0) >= 2, prog: (m, c) => c ? [Math.min(2, c.fullSets || 0), 2] : null },
+  { id: 'pz150',   game: 'puzzle', tier: 3, icon: '🧭', name: '百關總指揮', text: '拼圖指揮隊:累計過 150 關', dust: 0,
+    check: (x, m) => arcPuz(m).done >= 150, prog: m => [Math.min(150, arcPuz(m).done), 150] }
 ];
 
 /* 41~100 層的 12 位新頭目(成就「深淵獵首」;通關那一層就算打倒了,記在 meta.deepBoss) */

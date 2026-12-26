@@ -27,7 +27,7 @@ const reg = await page.evaluate(() => {
   return {
     n: ids.length,
     unique: new Set(ids).size === ids.length,
-    valid: SCHOOL_BADGES.every(b => groups.has(b.g) && [1, 2, 3].includes(b.tier)
+    valid: SCHOOL_BADGES.every(b => groups.has(b.g) && [1, 2, 3, 4, 5].includes(b.tier)
       && b.icon && b.name && b.text && b.key && b.need > 0 && (b.by === 't' || b.by === 's')),
     noReward: SCHOOL_BADGES.every(b => !('dust' in b) && !('points' in b))
   };
@@ -133,7 +133,7 @@ ok('沒開遊戲大廳的班也看得到「成就」', u.live === true);
 ok('沒開遊戲大廳時不出現分類分頁', u.tabs === 0);
 ok('開了之後分成「學園 / 遊戲大廳」兩類', u.tabs2.length === 2
    && /學園/.test(u.tabs2[0]) && /遊戲大廳/.test(u.tabs2[1]), u.tabs2.join(' | '));
-ok('學園那一頁的數字和拿到的卡片一致', Number(u.hero) === u.got && u.got >= 8 && u.cards === 35,
+ok('學園那一頁的數字和拿到的卡片一致', Number(u.hero) === u.got && u.got >= 8 && u.cards === 36,
    `${u.hero} / ${u.cards}`);
 ok('**隱藏徽章沒拿到前不洩漏名字**', !u.secretLeak && u.secretShown);
 
@@ -231,7 +231,7 @@ const tv = await page.evaluate(async () => {
   setTeacherBadgeView('badge');
   return out;
 });
-ok('老師端「數據成果 → 徽章」看得到全班', tv.visible && tv.cards === 35, `${tv.cards} 張`);
+ok('老師端「數據成果 → 徽章」看得到全班', tv.visible && tv.cards === 36, `${tv.cards} 張`);
 ok('每個徽章幾個人拿到、點開是誰', /^1 \/ 3/.test(tv.hand) && tv.who.includes('學生0'), `${tv.hand} · ${tv.who}`);
 ok('依學生:每人一列', tv.rows === 3, tv.first.slice(0, 40));
 ok('學生房間裡拿到的也算進總覽', tv.s1 === 1);

@@ -1,6 +1,6 @@
 # 學園徽章 — Midjourney Prompt
 
-學生端「成就 → 學園」與房間的**徽章牆**用的 35 張徽章圖。
+學生端「成就 → 學園」與房間的**徽章牆**用的 36 張徽章圖(3.44.0 加了 `help30`,在最後)。等級改成五級(銅、銀、金、鑽石、傳說),外框由程式畫,見 `docs/遊戲大廳/美術prompt表.md` H3。
 遊戲大廳那 30 個成就的 prompt 在 `docs/遊戲大廳/美術prompt表.md` 的 H 段(同一種格式)。
 
 現在每個徽章用的是 emoji。**圖可以分批交**:有圖的換成圖,還沒有的照樣用 emoji,不會壞。
@@ -272,4 +272,14 @@ a hand gently patting a fluffy spirit creature on the head with little floating 
 
 ```
 a cute little songbird singing on a branch at dawn with the sun rising behind, round achievement medal artwork filling the whole circle, one bold centered emblem, bright warm colors, soft golden glow, cute painterly game badge for elementary school children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
+```
+
+---
+
+## 3.44.0 新增(1 張)
+
+**`badge-help30.png`** 🫂 班上的小天使 · 「主動幫助同學」累計 30 次 · 鑽石
+
+```
+a small fluffy guardian spirit with tiny angel wings holding hands with a friend, warm sunlight and floating hearts, bright cozy classroom feeling, round achievement medal artwork filling the whole circle, one bold centered emblem, rich warm colors, soft glow, painterly storybook badge for children, no frame, no ring border, no text, no letters, no numbers --niji 8 --ar 1:1
 ```

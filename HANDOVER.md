@@ -27,6 +27,12 @@
 
 - **合併方式(使用者 2026-12-17 指示):做完直接合併到 `main` 並推上去,不用開 PR。**
 
+## 1.1.0 成就等級外框(2026-12-26,3.44.0)
+
+- 所有成就(遊戲大廳 60 + 學園徽章 36)照難度分 1 銅 / 2 銀 / 3 金 / 4 鑽石 / 5 傳說,**使用者 12/26:成就系統裡的成就都要套用等級外框,請記住**。新成就也要給 tier(1~5)。
+- 外框元件 `js/feature-tier-frames.js`(`TierFrame.html(tier, 中間, { id })`)、`css/tier-frames.css`;圖 `assets/frames/*.svg` 是程式畫的(`tools/tier-frames/`),不是付費美術,可以放這個倉庫。傳說級各有專屬框,新的傳說成就要在 `TierFrame.LEGEND` 與產生器加一款(沒加就用起源之光)。
+- 之後換手繪插畫:`TierFrame.PAINTED` 登記(檔頭有寫法),prompt 在 `docs/遊戲大廳/美術prompt表.md` H3。設計與分級見 `docs/遊戲設計/秘儀地城.md` 第 10 節。測試 `tests/00v-tier-frames.mjs`。
+
 ## 1.1.1 我的島(2026-12-26,3.43.0,預設關著)
 
 - 學生從守護獸房間點門出去是自己的一座 3D 島(`js/student/12-island.js`、`css/island.css`),設施就是原本的功能,進去還是原本的 2D 頁面。
