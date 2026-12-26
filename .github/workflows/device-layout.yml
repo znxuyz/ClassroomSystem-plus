@@ -17,6 +17,7 @@ on:
       - 'css/**'
       - 'js/**'
       - 'tests/60-device-layout.mjs'
+      - 'tests/65-island-shots.mjs'
       - 'tests/lib.mjs'
       - '.github/workflows/device-layout.yml'
   workflow_dispatch:
@@ -43,6 +44,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: 各尺寸開一次
         run: node tests/60-device-layout.mjs
+        env:
+          SHOTS_DIR: ${{ github.workspace }}/shots
+      - name: 我的島 · 美術截圖(三種畫質、多角度、十種島)
+        if: always()
+        run: node tests/65-island-shots.mjs
         env:
           SHOTS_DIR: ${{ github.workspace }}/shots
       - name: 截圖推到 layout-shots 分支
