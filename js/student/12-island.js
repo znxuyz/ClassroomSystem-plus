@@ -236,7 +236,7 @@ const StudentIsland = (() => {
     }
     const bw = beachAt(th);
     let h = 0.25 + 0.95 * sstep(1.0, 1 - bw - 0.05, rn);
-    h = h * (1 - cl) + cl * (-0.6 + 3.1 * sstep(1.0, 0.972, rn));   // 懸崖直接 2.5 m 高
+    h = h * (1 - cl) + cl * (-0.6 + 3.1 * sstep(1.0, 0.955, rn));   // 懸崖直接 2.5 m 高
     const k = sstep(1.0, 0.86, rn), m = S.mtn;
     let add = gauss(x, y, 0, -8, 4.2) * 1.3 + m.h * 1.18 * gauss(x, y, m.x, m.y, m.r * 0.58) + (fbm(x * 0.11, y * 0.11) - 0.42) * 1.8;
     if (S.bumps) for (const b of S.bumps) add += b.a * Math.exp(-((x - b.x) ** 2) / (2 * b.sx * b.sx) - ((y - b.y) ** 2) / (2 * b.sy * b.sy));
@@ -300,7 +300,7 @@ const StudentIsland = (() => {
     I.renderer.domElement.className = 'isl-canvas';
     I.renderer.outputEncoding = T.sRGBEncoding;           // 只有島的 renderer,全站的 ColorManagement 不動
     I.renderer.toneMapping = T.ACESFilmicToneMapping;
-    I.renderer.toneMappingExposure = 1.05;
+    I.renderer.toneMappingExposure = 1.0;
     if (!I.scene) {
       I.scene = new T.Scene();
       I.camera = new T.PerspectiveCamera(40, 1, 0.1, 1200);
@@ -323,11 +323,11 @@ const StudentIsland = (() => {
   function palette(S) {
     const p = S.pal, P = Object.assign({}, p);
     P.light = S.dusk ? 0xffc08a : 0xfff2dc;
-    P.shallow = p.shallow || mixHex(p.water, S.dusk || S.glow ? 0x6ad8d0 : 0x9ff7e8, S.dusk || S.glow ? 0.3 : 0.45);
+    P.shallow = p.shallow || mixHex(p.water, S.dusk || S.glow ? 0x4ab0c0 : 0x9ff7e8, S.dusk || S.glow ? 0.25 : 0.45);
     P.deep = mixHex(p.deep, p.water, 0.28);
     P.skyTop = p.skyTop || mixHex(p.sky, 0x3d7fd0, S.dusk ? 0.25 : 0.42);
     P.haze = p.haze || mixHex(p.sky, 0xffffff, 0.42);
-    P.slab = p.slab || mixHex(p.plaza, 0xffffff, 0.12); P.slabDark = p.slabDark || mixHex(p.plaza, 0x5a5048, 0.25);
+    P.slab = p.slab || mixHex(p.plaza, 0x8a8070, 0.18); P.slabDark = p.slabDark || mixHex(p.plaza, 0x4a4238, 0.38);
     P.dirt = p.dirt || mixHex(p.path, 0x7a5a3a, 0.35); P.seabed = p.seabed || mixHex(p.sand, p.water, 0.25);
     P.stone = p.stone || mixHex(p.rock, 0xb4aea4, 0.35); P.pebble = p.pebble || mixHex(p.rock, 0xd4ccbc, 0.5);
     P.meadow = p.meadow || mixHex(p.grass2, 0xd8d070, 0.35); P.forest = p.forest || mixHex(p.grass, 0x1a3a22, 0.4);
@@ -926,6 +926,14 @@ const StudentIsland = (() => {
     _goFac(id) { goFac(FID[id]); },
     /* 截圖測試用:把鏡頭固定在某個位置(島上座標 x, y, 高度) */
     _camFix(p, l) { I.camFix = p ? { pos: new THREE.Vector3(p[0], p[2], -p[1]), look: new THREE.Vector3(l[0], l[2], -l[1]) } : null; I.camAnim = null; if (I.still) frame(0.016); },
+    /* 截圖測試用:從正前方(南邊)看某個設施的特寫,高度跟著地面 */
+    _camFac(id, dist = 1) {
+      const f = FID[id], pad = (I.pads || []).find(p => p.id === id), y0 = id === 'dock' ? 0.6 : pad ? pad.h : H(f.x, f.y);
+      const R = { tower: 12, cave: 11, gallery: 9.5, cards: 9.5, hive: 9, dock: 11, home: 9, logic: 8.5 }[id] || 7.5;
+      const side = { gallery: -0.5, cards: 0.45, puzzle: 0.4, hive: -0.25, logic: -0.35, homework: -0.3, stone: 0.5, rank: 0.45, market: -0.4 }[id] || 0.3;
+      const d = R * dist, cx = f.x + d * side, cy = f.y - d, ch = Math.max(y0, H(cx, cy)) + 2.2 + d * 0.28;
+      this._camFix([cx, cy, ch], [f.x, id === 'dock' ? f.y + 3 : f.y, y0 + f.lh * 0.42]);
+    },
     /* 截圖測試用:停掉連續動畫,只在叫 _camFix 時畫一幀(雲端的軟體算圖一幀要好幾秒) */
     _still(v) { I.still = !!v; if (v) frame(0.016); },
     _setTier(id) { setTier(id); },

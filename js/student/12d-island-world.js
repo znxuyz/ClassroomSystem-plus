@@ -89,7 +89,8 @@ const IslandWorld = (() => {
     c.lerp(C(P.dirt || 0xa88a62), 0.55 * sstep(0.74, 0.86, vnoise(x * 0.3 + 40, y * 0.3 - 13)));
     // 坡度大 → 岩壁(加一層層的地層紋)
     const rockC = C(P.rock).multiplyScalar(0.9 + 0.2 * (0.5 + 0.5 * Math.sin(h * 5.5 + vnoise(x * 0.4, y * 0.4) * 3)));
-    c.lerp(rockC, sstep(0.75, 1.25, slope));
+    c.lerp(rockC, sstep(0.6, 1.05, slope));
+    const clf = ctx.cliffAt(th); if (clf > 0.05 && rn > 0.88) c.lerp(rockC, clf * sstep(0.9, 0.955, rn) * sstep(-0.6, 0.4, h));   // 懸崖的岩壁
     const m = S.mtn, dm = Math.hypot(x - m.x, y - m.y);
     c.lerp(C(P.rock), 0.6 * sstep(4.5, 6.5, h) * sstep(m.r + 2, m.r - 2, dm));
     c.lerp(C(S.snowPeak ? 0xf4f8fb : P.peak), sstep(7.0, 8.6, h + n2 * 0.6));
@@ -286,7 +287,8 @@ const IslandWorld = (() => {
         const nx = -dy / l, ny = dx / l, w = cv.w * (0.92 + 0.16 * vnoise(k * 0.4, ci * 3)) * (k === 0 || k === p.length - 1 ? 0.85 : 1);
         for (let s = 0; s <= 4; s++) {
           const u = s / 4 - 0.5, ox = nx * u * w, oy = ny * u * w, x = p[k][0] + ox, y = p[k][1] + oy;
-          if (ctx.rnAt(x, y) > 1.0) { pos.push(x, -9, -y); } else pos.push(x, ctx.H(x, y) + lift + (0.5 - Math.abs(u)) * 0.03, -y);
+          const inPlaza = Math.hypot(x, y + 13) < 5.6;   // 廣場上面是石板,路藏在底下
+          if (ctx.rnAt(x, y) > 1.0) { pos.push(x, -9, -y); } else pos.push(x, ctx.H(x, y) + (inPlaza ? -0.15 : lift + (0.5 - Math.abs(u)) * 0.03), -y);
           const edge = Math.abs(u) * 2, c = cBase.clone().lerp(cEdge, sstep(0.45, 1, edge));
           c.multiplyScalar(0.9 + 0.18 * vnoise(x * 1.3, y * 1.3)); c.convertSRGBToLinear();
           col.push(c.r, c.g, c.b); nor.push(0, 1, 0);
@@ -309,6 +311,7 @@ const IslandWorld = (() => {
       const p = cv.pts;
       for (let k = 1; k < p.length - 1; k++) {
         const a = p[k - 1], b = p[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, ang = Math.atan2(dx, dy);
+        if (Math.hypot(p[k][0], p[k][1] + 13) < 5.8) continue;
         if (cv.main && k % 2 === 0) for (const u of [-0.24, 0.24]) {
           const x = p[k][0] + nx * (u + (hash(k, ci) - 0.5) * 0.12), y = p[k][1] + ny * (u + (hash(ci, k) - 0.5) * 0.12);
           if (ctx.rnAt(x, y) < 0.97 && hash(k * 1.7, ci + u) > 0.18) slabs.push([x, y, ang + (hash(k, u) - 0.5) * 0.5, 0.32 + hash(u, k) * 0.12]);
@@ -372,10 +375,12 @@ const IslandWorld = (() => {
         s.absarc(0, 0, rr1, a0, a1, false); s.lineTo(Math.cos(a1) * rr0, Math.sin(a1) * rr0); s.absarc(0, 0, rr0, a1, a0, true);
         const g = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 1, curveSegments: 3 });
         g.rotateX(-Math.PI / 2); g.deleteAttribute('uv');
-        b.add(g, (i + ri) % 5 === 0 ? (P.slabDark || 0xa69c8c) : (P.slab || 0xc8c0b0), { y: -0.07, tone: 0.1 });
+        b.add(g, (i * 7 + ri * 3) % 5 === 0 ? (P.slabDark || 0xa69c8c) : (P.slab || 0xc8c0b0), { y: -0.07 - hash(i, ri) * 0.025, tone: 0.16 });
       }
       r0 = r1;
     });
+    // 外圈的路緣石(比較深的石頭,一塊一塊)
+    for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; b.add(K().bbox(0.78, 0.2, 0.34, 0.05), i % 3 ? (P.slabDark || 0xa69c8c) : (P.curb || 0x8a8274), { x: Math.cos(a) * 5.45, y: -0.02, z: Math.sin(a) * 5.45, ry: -a + Math.PI / 2, tone: 0.1 }); }
     // 中間的羅盤星徽(北方指向地下城)
     for (let i = 0; i < 8; i++) {
       const a = i / 8 * TAU, L2 = i % 2 ? 0.55 : 0.85, s = new THREE.Shape();

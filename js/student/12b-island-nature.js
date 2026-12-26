@@ -148,6 +148,14 @@ const IslandNature = (() => {
       b.add(K().rock(100 + v), P.moss || mixC(P.grass, 0x2a3a1a, 0.2), { y: 0.52, sx: 0.55, sy: 0.12, sz: 0.48, flat: true, tone: 0.1 }); return b.geometry(); },
     bigRock: (v, P) => { const b = new (K().Builder)(220 + v); b.ao = 0.3; b.add(K().rock(110 + v, 1), P.stone || P.rock, { y: 0.4, sx: 1.6, sy: 1.1, sz: 1.3, flat: true, grad: 0.35, tone: 0.05 });
       b.add(K().rock(120 + v), mixC(P.stone || P.rock, 0x000000, 0.12), { x: 1.1, y: 0.1, z: 0.4, s: 0.7, flat: true, grad: 0.3 }); return b.geometry(); },
+    cliffRock: (v, P) => { const b = new (K().Builder)(240 + v); b.ao = 0.2;   // 一層層的岩塊(地層)
+      const rc = mixC(P.rock, P.stone || P.rock, 0.4);
+      b.add(K().rock(130 + v * 3, 1), rc, { y: 0.55, sx: 1.3, sy: 0.85, sz: 1.0, ry: v, flat: true, grad: 0.35, tone: 0.06 });
+      b.add(K().rock(131 + v * 3, 1), mixC(rc, 0x000000, 0.12), { x: 0.8, y: 0.3, z: 0.3, sx: 0.7, sy: 0.6, sz: 0.6, ry: v * 2, flat: true, grad: 0.3 });
+      return b.geometry(); },
+    stack: (v, P) => { const b = new (K().Builder)(250 + v); b.ao = 0.15;
+      for (let i = 0; i < 4; i++) b.add(K().rock(140 + v * 4 + i, 1), i % 2 ? mixC(P.stone || P.rock, 0x000000, 0.12) : (P.stone || P.rock), { y: 0.5 + i * 0.85, sx: 0.95 - i * 0.12, sy: 0.55, sz: 0.85 - i * 0.1, ry: i * 1.1, flat: true, grad: 0.2 });
+      b.add(K().blob(160 + v, 3, 1, 0.5), P.grass, { y: 3.6, s: 0.6, sy: 0.25 }); return b.geometry(); },
     log: (v) => { const b = new (K().Builder)(230 + v); b.ao = 0.3; b.add(K().cyl(0.16, 0.18, 1.6, 8), 0x7a5a3e, { y: 0.15, rz: Math.PI / 2, ry: v, grad: 0.2 });
       for (const s of [-1, 1]) b.add(K().cyl(0.15, 0.15, 0.02, 8), 0xc8a878, { x: s * 0.8 * Math.cos(v), y: 0.15, z: -s * 0.8 * Math.sin(v), rz: Math.PI / 2, ry: v });
       b.add(K().hemi(0.08, 6, 3), 0xc8a070, { x: 0.2, y: 0.28, z: 0.05 }); return b.geometry(); },
@@ -186,10 +194,13 @@ const IslandNature = (() => {
       if (rn > 1.04) continue;
       const h = ctx.H(x, y), forest = ctx.forest(x, y), pd = IslandWorld.pathDist(ctx, x, y), rd = ctx.riverD ? ctx.riverD(x, y) : 99;
       const slope = ctx.slope(x, y), coast = sstep(0.86, 0.97, rn), r1 = R(), r2 = R(), r3 = R();
-      if (rn > 0.985) {   // 海邊:礁石
+      const cl = ctx.cliffAt(Math.atan2(y, x));
+      if (rn > 0.985) {   // 海邊:礁石;懸崖外面立著幾根海蝕柱
         if (r1 < 0.05 * dens && h < 0.5 && h > -1.6) put('bigRock', [x, y, h - 0.35, r2 * TAU, 0.6 + r3 * 0.9]);
+        else if (cl > 0.5 && rn > 1.015 && rn < 1.1 && r1 > 1 - 0.035 * dens) put('stack', [x, y, h - 0.3, r2 * TAU, 0.9 + r3 * 0.7]);
         continue;
       }
+      if (slope > 1.1 && h > -0.3 && r1 < (0.07 + 0.22 * cl) * Math.max(0.5, dens)) { put('cliffRock', [x, y, h - 0.5, r2 * TAU, 0.8 + r3 * 0.9]); continue; }   // 懸崖、陡坡上的岩塊
       const free = (r, tall) => !ctx.blocked(x, y, r, tall) && pd > r * 0.8 && rd > 1.2 + r * 0.5;
       // 樹
       if (h > 0.7 && slope < 1.0 && r1 < (0.05 + 0.28 * forest + 0.05 * sstep(4, 6, h)) * dens && free(1.3, true)) {
@@ -223,7 +234,7 @@ const IslandNature = (() => {
 
   /* ---------- 蓋出來 ---------- */
   const WIND = { broad: [0.035, 1.2], poplar: [0.03, 1.0], pine: [0.02, 1.2], snowpine: [0.02, 1.2], palm: [0.045, 1.6], bamboo: [0.04, 0.6], blossom: [0.035, 1.2], olive: [0.03, 1.0], mush: [0, 0], coral: [0.02, 0.4], crystal: [0, 0], cycad: [0.04, 1.2], fernTree: [0.04, 1.8], birch: [0.035, 1.4],
-    bush: [0.05, 0.2], flowerBush: [0.05, 0.2], grass: [0.9, 0.0], flower: [0.6, 0.05], fern: [0.15, 0.1], shroom: [0, 0], rock: [0, 0], bigRock: [0, 0], log: [0, 0], reed: [0.25, 0.1] };
+    cliffRock: [0, 0], stack: [0, 0], bush: [0.05, 0.2], flowerBush: [0.05, 0.2], grass: [0.9, 0.0], flower: [0.6, 0.05], fern: [0.15, 0.1], shroom: [0, 0], rock: [0, 0], bigRock: [0, 0], log: [0, 0], reed: [0.25, 0.1] };
   function build(ctx, pl) {
     const { I, T, P } = ctx;
     const pal = Object.assign({ leafA: P.crownA, leafB: P.crownB, needleA: P.crownA, needleB: P.crownB, bark: 0x6e5038 }, P);
@@ -241,7 +252,7 @@ const IslandNature = (() => {
         const wind = T.id !== 'low' && WIND[kind] && WIND[kind][0] ? WIND[kind] : null;
         const thin = ['palm', 'cycad', 'fernTree', 'fern', 'bamboo'].includes(kind);
         const many = ['grass', 'flower'].includes(kind);
-        const im = IslandWorld.inst(ctx, geo, sub, 0xffffff, { wind, side: thin ? THREE.DoubleSide : undefined, flat: ['rock', 'bigRock', 'crystal'].includes(kind), grain: kind === 'grass' ? 0 : 0.12, scale: 3, rough: kind === 'crystal' ? 0.35 : 0.9 }, many ? 0.12 : 0.08, many ? 18 : 0);
+        const im = IslandWorld.inst(ctx, geo, sub, 0xffffff, { wind, side: thin ? THREE.DoubleSide : undefined, flat: ['rock', 'bigRock', 'crystal', 'cliffRock', 'stack'].includes(kind), grain: kind === 'grass' ? 0 : 0.12, scale: 3, rough: kind === 'crystal' ? 0.35 : 0.9 }, many ? 0.12 : 0.08, many ? 18 : 0);
         if (im) ctx.I.world.children.forEach(o => { if (o.isInstancedMesh && !o.name) { o.name = 'flora-' + kind; if (['grass', 'flower', 'shroom'].includes(kind)) o.castShadow = false; } });
         if (im) calls++;
         if (!['grass', 'flower', 'reed'].includes(kind)) I.disposables.push(geo);

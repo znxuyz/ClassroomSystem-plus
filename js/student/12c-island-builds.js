@@ -277,8 +277,8 @@ const IslandBuilds = (() => {
   /* ================= 碼頭:棧橋、繫船柱、燈塔、告示牌、小船 ================= */
   function dock(ctx, g) {
     const { I, P, T } = ctx, b = B(51), wood = P.wood, dark = P.woodDark;
-    // 告示牌(在岸上)
-    b.at(0, 0.62, -0.5);
+    // 告示牌(在岸上,棧橋入口的左邊:從家門口看海灣不要被它擋住)
+    b.at(-1.9, 0.62, -0.3, 0.35);
     for (const sx of [-0.85, 0.85]) b.add(K().bbox(0.14, 2.4, 0.14, 0.02), dark, { x: sx, y: 1.0 });
     b.add(K().bbox(1.6, 1.1, 0.08, 0.02), 0x8a6040, { y: 1.45 }).add(K().bbox(1.45, 0.95, 0.04, 0.01), 0xd8b888, { y: 1.45, z: 0.04 });
     [[0xffffff, -0.42, 1.62, 0.1], [0xfff0a0, 0.25, 1.68, -0.08], [0xd8f0ff, 0.42, 1.25, 0.12], [0xffd8e0, -0.3, 1.18, -0.05]].forEach(([c, x, y, r]) => { b.add(K().bbox(0.48, 0.38, 0.015, 0), c, { x, y, z: 0.07, rz: r }); b.add(K().sph(0.03, 6, 4), 0xd84a3a, { x, y: y + 0.15, z: 0.09 }); });
@@ -549,10 +549,21 @@ const IslandBuilds = (() => {
       cells.push([x, z, Math.max(0.4, 3.6 - d * 1.15 + hash(q, r) * 0.4)]);
     }
     cells.forEach(([x, z, h], i) => {
-      b.add(K().cyl(0.6, 0.6, h, 6), i % 3 ? honey : honey2, { x, y: 0.38 + h / 2, z, ry: Math.PI / 6, grad: 0.25, flat: true, tone: 0.05 });
-      b.add(K().cyl(0.52, 0.56, 0.08, 6), wax, { x, y: 0.38 + h + 0.03, z, ry: Math.PI / 6, flat: true });
-      b.add(K().cyl(0.36, 0.36, 0.02, 6), 0x8a5a14, { x, y: 0.38 + h + 0.075, z, ry: Math.PI / 6, flat: true });
+      // 每一格:倒角的六角柱(邊緣有亮邊)、頂上一圈蜂蠟、中間凹下去的巢室
+      b.add(K().bcyl(0.56, 0.58, h, 6, 0.07), i % 3 ? honey : honey2, { x, y: 0.38 + h / 2, z, ry: Math.PI / 6, grad: 0.3, flat: true, tone: 0.06 });
+      b.add(K().bcyl(0.5, 0.54, 0.09, 6, 0.03), wax, { x, y: 0.38 + h + 0.02, z, ry: Math.PI / 6, flat: true });
+      b.add(K().cyl(0.34, 0.3, 0.05, 6), 0x7a4a0e, { x, y: 0.38 + h + 0.05, z, ry: Math.PI / 6, flat: true });
+      if (i % 2 === 0) b.add(K().cyl(0.26, 0.26, 0.02, 6), 0xffb428, { x, y: 0.38 + h + 0.06, z, ry: Math.PI / 6, glow: true });   // 裝滿蜂蜜的那幾格
+      // 側面一排小巢室(浮雕)
+      if (h > 1.2) for (let k = 0; k < 3; k++) { const a = (i * 1.7 + k * 2.1), yy = 0.38 + h * (0.3 + k * 0.22); b.add(K().cyl(0.11, 0.11, 0.05, 6), mixC(honey2, 0x000000, 0.25), { x: x + Math.cos(a) * 0.55, y: yy, z: z + Math.sin(a) * 0.55, rx: Math.PI / 2, ry: -a + Math.PI / 2, flat: true }); }
     });
+    // 木頭支架:四根柱子、斜撐、上面一圈橫梁(把巢架起來的樣子)
+    for (const [x, z] of [[-1.75, -1.55], [1.75, -1.55], [-1.75, 1.55], [1.75, 1.55]]) {
+      b.add(K().bbox(0.16, 3.4, 0.16, 0.025), dark, { x, y: 2.05, z });
+      b.add(K().bbox(0.1, 1.3, 0.1, 0.015), dark, { x: x * 0.82, y: 3.2, z: z * 0.82, rz: Math.sign(x) * 0.6, rx: -Math.sign(z) * 0.5 });
+    }
+    for (const [w, d, x, z] of [[3.6, 0.12, 0, -1.55], [3.6, 0.12, 0, 1.55], [0.12, 3.2, -1.75, 0], [0.12, 3.2, 1.75, 0]]) b.add(K().bbox(w, 0.14, d, 0.02), dark, { x, y: 3.7, z });
+    b.add(K().cyl(0.012, 0.012, 1.1, 4), 0x3a3430, { x: 1.2, y: 3.15, z: 1.55 }); b.at(1.2, 2.45, 1.55); K().lamp(b, { light: 0xffc46a, size: 1.4 }); b.end();
     // 入口
     b.add(K().torus(0.42, 0.1, 6, 6), mixC(honey2, 0x000000, 0.2), { y: 0.95, z: 1.62, ry: 0, rz: Math.PI / 6 }).add(K().cyl(0.4, 0.4, 0.1, 6), 0x3a2008, { y: 0.95, z: 1.6, rx: Math.PI / 2 });
     b.halo(0, 0.95, 1.8, 1.4, 0xffb030);

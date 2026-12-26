@@ -71,11 +71,12 @@ async function view(page, cam) {
 }
 const shot = (page, name) => page.screenshot({ path: `${shots}/${name}.png`, timeout: 120000 });
 /* 畫面是不是空白:取樣一些像素的明暗差 */
-const notBlank = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => {
+const notBlank = page => page.evaluate(() => new Promise(r => {
+  StudentIsland._still(true);   // 畫一幀,馬上讀(WebGL 的畫面只在同一段程式裡讀得到)
   const c = document.querySelector('.isl-canvas'); if (!c) return r(0);
   const g = document.createElement('canvas'); g.width = 64; g.height = 40; const x = g.getContext('2d'); x.drawImage(c, 0, 0, 64, 40);
-  const d = x.getImageData(0, 0, 64, 40).data; let mn = 255, mx = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; mn = Math.min(mn, v); mx = Math.max(mx, v); } r(mx - mn);
-})));
+  const d = x.getImageData(0, 0, 64, 40).data; let mn = 765, mx = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; mn = Math.min(mn, v); mx = Math.max(mx, v); } r(mx - mn);
+}));
 const tagOverlap = page => page.evaluate(() => {
   const r = [...document.querySelectorAll('.isl-tag:not(.is-hidden)')].map(b => b.getBoundingClientRect()).filter(b => b.width && b.left > -1000);
   let n = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i], b = r[j]; if (a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2) n++; }
@@ -99,7 +100,7 @@ for (const tier of ['high', 'mid', 'low']) {
   const st = await page.evaluate(() => StudentIsland._info());
   const [mc, mt] = BUDGET[tier];
   ok(`畫質${tier}:draw call ${st.calls} < ${mc}、三角形 ${st.tris} < ${mt}`, st.calls < mc && st.tris < mt, JSON.stringify(st));
-  if (tier === 'high') for (const [id, [x, y, d, h]] of Object.entries(FACV)) { await view(page, [[x + d * 0.35, y - d, h], [x, y, h * 0.42]]); await shot(page, `fac-${id}`); }
+  if (tier === 'high') for (const id of Object.keys(FACV)) { await page.evaluate(id => { StudentIsland._camFac(id); StudentIsland._camFac(id); }, id); await shot(page, `fac-${id}`); }
   await page.close();
 }
 /* 十種島各拍一張全景(中畫質) */
