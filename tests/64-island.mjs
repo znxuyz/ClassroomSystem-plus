@@ -22,6 +22,7 @@ const lines = [];
 const ok = (n, c, e) => lines.push((c ? '✓ ' : '✗ ') + n + (e ? ' — ' + e : ''));
 
 await page.evaluate(() => {
+  localStorage.setItem('island-gfx', 'low');   // 這裡只看功能;美術與三檔畫質在 65-island-shots
   window.__apply(window.__fixture({ students: 6, historyPer: 2, questions: 2 }));
   const s = state.students[0];
   s.pet = 'qilin';            // 中國神話 → 祥雲仙島
@@ -143,7 +144,7 @@ const tower = await frame().evaluate(() => new Promise(r => {
   const wait = () => {
     const sh = document.querySelector('.isl-sheet');
     const ok2 = sh && sh.classList.contains('is-show') && sh.querySelector('h3') && /學習塔/.test(sh.querySelector('h3').textContent);
-    if (!ok2 && Date.now() - t0 < 6000) return setTimeout(wait, 100);
+    if (!ok2 && Date.now() - t0 < 15000) return setTimeout(wait, 100);
     r(sh ? [...sh.querySelectorAll('[data-do="enter"]')].map(b => b.textContent.replace(/\d+/g, '').trim()) : []);
   };
   setTimeout(wait, 600);

@@ -38,17 +38,38 @@
 /* ---------- 設施的名牌:跟著 3D 位置走,點了直接走過去 ---------- */
 .isl-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
 .isl-tags.is-off .isl-tag { display: none; }
+/* 名牌是世界裡的木牌(石頭類的設施是石牌):有厚度、有釘子、下面一根小柱子插在地上。
+   顏色寫死在這裡(不跟著網站主題),因為它們是島上的「東西」,不是介面。 */
 .isl-tag {
-  position: absolute; left: 0; top: 0; transform: translate(-9999px, 0);
-  pointer-events: auto; min-height: 32px; padding: 4px 12px;
-  border-radius: var(--r-pill); border: 1px solid var(--isl-line);
-  background: var(--isl-glass); color: var(--isl-ink);
-  font: 600 13px/1.4 var(--font-body); white-space: nowrap; cursor: pointer;
-  will-change: transform; transition: background var(--dur-fast), color var(--dur-fast);
+  --tag-a: #c4935e;
+  --tag-b: #8e6238;
+  --tag-edge: #5b3a1e;
+  --tag-ink: #fff7e6;
+  --tag-shadow: rgba(58, 30, 10, 0.65);
+  position: absolute; left: 0; top: 0; transform: translate(-9999px, 0); transform-origin: 50% 100%;
+  pointer-events: auto; min-height: 34px; padding: 4px 12px 4px 9px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: var(--r-tile); border: 2px solid var(--tag-edge);
+  background: linear-gradient(180deg, var(--tag-a) 0%, var(--tag-b) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 238, 205, 0.5), inset 0 -2px 0 rgba(0, 0, 0, 0.18), 0 3px 0 var(--tag-edge), 0 7px 12px rgba(0, 0, 0, 0.28);
+  color: var(--tag-ink); text-shadow: 0 1px 0 var(--tag-shadow);
+  font: 700 14px/1.3 var(--font-body); letter-spacing: 0.02em; white-space: nowrap; cursor: pointer;
+  will-change: transform, opacity; transition: opacity 180ms ease, filter var(--dur-fast), box-shadow var(--dur-fast);
 }
-.isl-tag:hover { background: var(--isl-glass-hi); }
-.isl-tag.is-near { background: var(--isl-acc); color: var(--isl-on); border-color: transparent; }
-.isl-tag:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--isl-acc); }
+.isl-tag svg { flex: none; filter: drop-shadow(0 1px 0 var(--tag-shadow)); }
+/* 下面那根小柱子 */
+.isl-tag::after {
+  content: ''; position: absolute; left: 50%; top: 100%; width: 5px; height: 9px; margin-left: -2.5px;
+  background: linear-gradient(90deg, var(--tag-edge), var(--tag-b)); border-radius: 0 0 2px 2px;
+}
+.isl-tag.is-stone { --tag-a: #d9d4ca; --tag-b: #a8a297; --tag-edge: #6c675e; --tag-ink: #2a2620; --tag-shadow: rgba(255, 255, 255, 0.45); }
+.isl-tag:hover, .isl-tag.is-hover { filter: brightness(1.1); }
+.isl-tag.is-near {
+  --tag-a: #ffe08a; --tag-b: #f2b23c; --tag-edge: #9a5e10; --tag-ink: #3a2408; --tag-shadow: rgba(255, 250, 220, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 0 #9a5e10, 0 0 0 3px rgba(255, 228, 140, 0.55), 0 0 22px rgba(255, 200, 80, 0.75);
+}
+.isl-tag.is-hidden { opacity: 0; pointer-events: none; }
+.isl-tag:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--isl-acc), 0 3px 0 var(--tag-edge); }
 
 /* ---------- 按鈕 ---------- */
 .isl-btn {

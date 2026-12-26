@@ -497,6 +497,7 @@ async function bootIsl(page, base) {
   await page.evaluate(stubCloudSrc + fixtureSrc + checkSrc);
   await page.evaluate(() => {
     localStorage.clear();
+    localStorage.setItem('island-gfx', 'low');   // 這裡只看版面;島的美術在 65-island-shots 用三種畫質拍
     window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
     state.students[0].pet = 'bear';
     state.features = { off: { island: false } };
