@@ -531,6 +531,9 @@ const SCN_SCREENS = [
   { id: 'scn-arcade', name: '建築內部 · 遊戲大廳(傳送門)', root: '#sceneArcade',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneArcade .sa-plaque'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneArcade .sa-gate:not(.is-off) .sa-plaque', '#sceneArcade .sa-gate:not(.is-off) .sa-prog', '#sceneArcade .sa-arrow:not([hidden])', '#sceneArcade .sa-notice:not([hidden])', '#sceneArcade .sa-closed'] },
+  { id: 'scn-help', name: '建築內部 · 說明(冒險手冊)', root: '.student-main',
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '.help-nav-btn', '.help-panels'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main'] },
   { id: 'scn-achieve', name: '建築內部 · 成就(展示館)', root: '#sceneAchieve',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneAchieve .sh-badge'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneAchieve .sh-badge:not(.is-out):not(.is-part)', '#sceneAchieve .sh-head:not(.is-out)', '#sceneAchieve .sh-easel:not([hidden]):not(.is-out)', '#sceneAchieve .sh-arrow:not([hidden])', '#sceneAchieve .sh-tabs.is-chips'] },
@@ -577,7 +580,7 @@ const arcadeTab = async page => { await page.evaluate(() => { StudentApp.arcadeC
   await page.waitForFunction(() => document.querySelectorAll('#sceneArcade .sa-gate').length >= 2, null, { timeout: 12000 }); await page.waitForTimeout(700); };
 const achTab = async page => { await page.evaluate(() => StudentApp.setTab('achieve'));
   await page.waitForFunction(() => document.querySelectorAll('#sceneAchieve .sh-badge').length >= 2, null, { timeout: 12000 }); await page.waitForTimeout(700); };
-Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': rankTab, 'scn-arcade': arcadeTab, 'scn-achieve': achTab, 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
+Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': rankTab, 'scn-arcade': arcadeTab, 'scn-achieve': achTab, 'scn-help': scnTab('help'), 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
   'scn-fruit-card': async page => { await shopTab('shopFruit')(page); await page.evaluate(() => document.querySelector('#sceneUi .shp-tag').click()); await page.waitForTimeout(400); } });
 
 /* ---------- 成就頁(3.44.0 等級外框):外框不跑出卡片、卡片不重疊、沒有水平捲軸 ---------- */

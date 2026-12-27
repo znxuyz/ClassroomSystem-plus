@@ -513,3 +513,90 @@ body.scene-native .student-view > :not(.student-main) { pointer-events: auto; }
 .sh-card-body .ach-card { margin: 0; }
 @media (max-width: 760px) { .sh-head { padding: 4px 10px 5px; } .sh-easel { font-size: 14px; padding: 6px 12px; } }
 @media (prefers-reduced-motion: reduce) { .sh-art { transition: none; } }
+
+/* ============================================
+   3.52.0 說明 · 冒險手冊(look 'book',js/student/13-scenes.js)
+   使用者 12/27:說明不用硬做 3D,做成大型的冒險手冊。
+   書桌是畫的(#sceneBg .scn-desk),手冊就是原本那一頁:左頁目錄(分類)、右頁內文,各自捲。
+   窄的螢幕(直拿、手機)只攤一頁:目錄變成上面一排書籤。
+============================================ */
+body.scene-book #sceneBg { background: #2a1810; }
+body.scene-book #sceneBg::after { background: radial-gradient(ellipse at 55% 40%, transparent 45%, rgba(8, 4, 2, 0.55) 100%); }
+.scn-desk { position: absolute; inset: 0; overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 50% at 58% 38%, rgba(255, 200, 120, 0.28), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 22px, rgba(0, 0, 0, 0.07) 22px 23px, rgba(255, 230, 190, 0.03) 23px 41px, rgba(0, 0, 0, 0.05) 41px 42px),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 180px, rgba(0, 0, 0, 0.18) 180px 183px),
+    linear-gradient(170deg, #6e432a, #4a2a18 60%, #33190e); }
+.scn-desk i { position: absolute; display: block; pointer-events: none; }
+/* 桌燈照下來的一圈光 */
+.scn-lamp { right: -6%; top: -18%; width: 52vmax; height: 52vmax; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 150, 0.32), rgba(255, 190, 110, 0.08) 45%, transparent 70%); }
+/* 角落一張捲起來的地圖、一枝羽毛筆(書蓋不到的地方才看得到) */
+.scn-map { left: calc(var(--rail-w, 158px) - 40px); bottom: -40px; width: 300px; height: 190px; transform: rotate(-9deg); border-radius: 6px;
+  background: radial-gradient(circle at 70% 40%, rgba(120, 80, 40, 0.18) 0 18px, transparent 19px), repeating-linear-gradient(35deg, transparent 0 26px, rgba(120, 80, 40, 0.12) 26px 28px), linear-gradient(#e9d6a6, #cdb27a);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(120, 80, 40, 0.35); }
+.scn-quill { right: 3%; bottom: 6%; width: 16px; height: 240px; transform: rotate(32deg); border-radius: 50% 50% 4px 4px / 80% 80% 4px 4px;
+  background: linear-gradient(90deg, #efe7d8, #fffdf8 45%, #d9cfbd 55%, #f4ede0); box-shadow: 4px 8px 12px rgba(0, 0, 0, 0.35); }
+.scn-quill::after { content: ''; position: absolute; left: 7px; bottom: -40px; width: 2px; height: 48px; background: #3a2a1a; }
+
+body.scene-book #studentView .student-main {
+  top: var(--scn-top); left: var(--scn-left); right: 22px; bottom: 18px; width: auto; max-height: none; height: auto; overflow: hidden;
+  border-radius: 10px; padding: 12px;
+  background: linear-gradient(135deg, #7a2430, #521620 55%, #3e0f16);   /* 皮革封面 */
+  box-shadow: 0 0 0 2px #2a0a0e, inset 0 0 0 3px #c9973a, inset 0 0 0 5px #521620, inset 0 0 0 6px rgba(201, 151, 58, 0.6), 0 18px 40px rgba(0, 0, 0, 0.55);
+  --help-ink: #2b2118;
+}
+body.scene-book #studentView .student-main .student-pane { height: 100%; padding: 0; }
+body.scene-book .help-layout { display: grid; grid-template-columns: minmax(230px, 30%) minmax(0, 1fr); gap: 0; height: 100%; }
+/* 左頁:目錄 */
+body.scene-book .help-nav { position: relative; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 4px; align-items: stretch; margin: 0; height: 100%; overflow: auto;
+  padding: 26px 24px 24px 26px; border-radius: 6px 0 0 6px; background:
+    linear-gradient(90deg, rgba(120, 80, 40, 0.0) 80%, rgba(120, 80, 40, 0.22)),
+    radial-gradient(120% 90% at 30% 10%, #fdf6e2, #efdfba);
+  box-shadow: inset -1px 0 0 rgba(90, 60, 30, 0.35); counter-reset: ch; top: auto; }
+body.scene-book .help-nav::before { content: '冒險手冊'; display: block; margin: 0 0 4px; font-family: 'Huninn', var(--font-display, sans-serif); font-size: 26px; font-weight: 700; color: #5a2a1a; letter-spacing: 0.08em; }
+body.scene-book .help-nav-btn { counter-increment: ch; justify-content: flex-start; gap: 10px; min-height: 46px; padding: 0 12px; border: 0; border-bottom: 1px dashed rgba(120, 80, 40, 0.35); border-radius: 4px;
+  background: transparent; color: #3a2a1a; font-size: 16px; font-weight: 700; text-align: left; white-space: nowrap; }
+body.scene-book .help-nav-btn::before { content: counter(ch); flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: #e9d6a6; color: #6b4128; font-size: 13px; box-shadow: inset 0 0 0 1.5px #b08a4a; }
+body.scene-book .help-nav-btn:hover { background: rgba(201, 151, 58, 0.14); }
+body.scene-book .help-nav-btn.active { background: linear-gradient(90deg, rgba(201, 151, 58, 0.3), transparent); color: #7a2430; }
+body.scene-book .help-nav-btn.active::before { background: #7a2430; color: #fff3d0; box-shadow: none; }
+body.scene-book .help-nav .nav-ind { display: none; }
+/* 右頁:內文 */
+body.scene-book .help-panels { height: 100%; overflow: auto; overscroll-behavior: contain; padding: 30px clamp(22px, 4vw, 56px) 34px clamp(26px, 3.5vw, 48px); border-radius: 0 6px 6px 0;
+  background: linear-gradient(90deg, rgba(120, 80, 40, 0.24), rgba(120, 80, 40, 0) 6%), radial-gradient(120% 90% at 70% 10%, #fdf6e2, #efdfba);
+  scrollbar-width: thin; scrollbar-color: #c9a26a transparent; }
+body.scene-book .help-group { max-width: 980px; }
+body.scene-book .help-sec { background: transparent; border: 0; border-bottom: 1px solid rgba(120, 80, 40, 0.25); border-radius: 0; box-shadow: none; padding: 4px 0 18px; margin: 0 0 18px; }
+body.scene-book .help-sec-title { font-size: 20px; color: #5a2a1a; }
+body.scene-book .help-list { font-size: 16px; line-height: 1.85; color: var(--help-ink); }
+body.scene-book .help-note { background: rgba(255, 255, 255, 0.45); }
+body.scene-book .help-copy { border-top-color: rgba(120, 80, 40, 0.25); }
+/* 書籤緞帶 */
+body.scene-book #studentView .student-main::after { content: ''; position: absolute; top: 0; right: 64px; width: 22px; height: 64px; background: linear-gradient(#b8323e, #8a1e2a);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); pointer-events: none; }
+@media (min-width: 1560px) { body.scene-book .help-group.active { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; } }
+
+/* 窄的螢幕:只攤一頁,目錄是上面一排書籤 */
+@media (max-width: 900px), (max-aspect-ratio: 23/20) {
+  body.scene-book #studentView .student-main { top: var(--scn-top); left: var(--scn-left); right: 12px; bottom: 12px; padding: 8px; max-height: none; }
+  body.scene-book .help-layout { display: flex; flex-direction: column; }
+  body.scene-book .help-nav { flex-direction: row; flex: none; height: auto; overflow-x: auto; overflow-y: hidden; gap: 6px; padding: 10px 12px; border-radius: 6px 6px 0 0; scrollbar-width: none;
+    background: linear-gradient(#efdfba, #e6d2a6); box-shadow: inset 0 -1px 0 rgba(90, 60, 30, 0.35); }
+  body.scene-book .help-nav::before { display: none; }
+  body.scene-book .help-nav-btn { flex: none; min-height: 44px; border: 0; border-radius: 8px 8px 0 0; padding: 0 12px; font-size: 15px; background: rgba(255, 255, 255, 0.35); }
+  body.scene-book .help-nav-btn.active { background: #fdf6e2; box-shadow: 0 -2px 0 #7a2430 inset; }
+  body.scene-book .help-nav-btn::before { width: 22px; height: 22px; font-size: 12px; }
+  body.scene-book .help-panels { flex: 1; min-height: 0; padding: 18px 18px 24px; border-radius: 0 0 6px 6px; background: radial-gradient(120% 90% at 70% 10%, #fdf6e2, #efdfba); }
+  body.scene-book #studentView .student-main::after { display: none; }
+}
+/* 手機橫拿:「回到島上」疊在標題下面,手冊從它下面開始 */
+@media (max-height: 520px) and (min-aspect-ratio: 23/20) {
+  body.scene-book #studentView .student-main { top: 106px; bottom: 8px; }
+}
+@media (max-width: 760px) {
+  body.scene-book .help-list { font-size: 15px; line-height: 1.75; }
+  body.scene-book .help-sec-title { font-size: 18px; }
+  .scn-map, .scn-quill { display: none; }
+}

@@ -31,7 +31,7 @@ const SceneShell = (() => {
     shop:      { look: '3d',    name: '獎品',     scene: 'prize', shop: 'normal' },
     rank:      { look: '3d',    name: '排行榜',   scene: 'rank', native: 'rank' },   // 3.49.0:榮耀廣場(js/student/13f-scene-rank.js),場景本身就是排行榜
     arcade:    { look: '3d',    name: '遊戲大廳', scene: 'arcade', native: 'arcade' }, // 3.50.0:傳送門大廳(js/student/13g-scene-arcade.js)
-    help:      { look: '3d',    name: '說明',     scene: 'help' }
+    help:      { look: 'book',  name: '說明',     scene: 'help' }   // 3.52.0:攤開在書桌上的冒險手冊(css/scenes.css 的 scene-book),不是 3D 房間
   };
   let bg = null, ui = null, cur = '', stage = null, shopKey = '', natFail = {};
 
@@ -58,7 +58,7 @@ const SceneShell = (() => {
     if (bg) { bg.remove(); bg = null; }
     if (ui) { ui.remove(); ui = null; }
     shopKey = '';
-    document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d', 'scene-shop', 'scene-native');
+    document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d', 'scene-shop', 'scene-native', 'scene-book');
     delete document.body.dataset.scene;
   }
 
@@ -117,6 +117,7 @@ const SceneShell = (() => {
       stage = typeof SceneRoom3D !== 'undefined' ? SceneRoom3D.mount(bg, m.scene) : null;
       if (!stage) look = 'paint';     // 畫不出 3D(沒有 WebGL):退回插畫
     }
+    if (look === 'book') bg.innerHTML = '<div class="scn-desk"><i class="scn-lamp"></i><i class="scn-map"></i><i class="scn-quill"></i></div>';   // 書桌是畫的,手冊就是那一頁
     if (look === 'paint') stage = ScenePaint.mount(bg, m.scene);
     bg.dataset.look = look;
     document.body.classList.add('has-scene');
@@ -125,6 +126,7 @@ const SceneShell = (() => {
     document.body.classList.toggle('scene-3d', look === '3d' || look === 'shop' || look === 'native');
     document.body.classList.toggle('scene-shop', look === 'shop');
     document.body.classList.toggle('scene-native', look === 'native');
+    document.body.classList.toggle('scene-book', look === 'book');
     cur = key;
   }
 
@@ -139,6 +141,7 @@ const SceneShell = (() => {
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>回到島上</button>`;
     main.before(el);   // 3.48.0:標題和場景裡的東西在面板外面(面板在右邊,場景在左邊)
     if (MAP[key].native && stage && stage.native) return;   // 場景本身就是那一頁,不用另外一排
+    if (MAP[key].look === 'book') return;   // 手冊沒有場景裡的東西
     /* 場景裡可以點的東西(3.47.0,js/student/13c-scene-spots.js):從下面那一頁長出來 */
     const row = document.createElement('div');
     row.className = 'scn-stage';

@@ -80,7 +80,7 @@ const after = await grab();
 
 /* 3.48.0:技能果實、家具裝飾、獎品是整間店(3D 的貨架就是那一頁,js/student/13d-scene-shop.js) */
 /* 3.49.0:排行榜是榮耀廣場(場景本身就是排行榜,js/student/13f-scene-rank.js) */
-const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: 'native', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: '3d' };
+const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: 'native', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: 'book' };
 const NAME = { quiz: '測驗', blocks: '積木冒險', homework: '作業', war: '蜂巢戰紀', achieve: '成就', shopRoom: '家具裝飾', shopFruit: '技能果實', shop: '獎品', rank: '排行榜', arcade: '遊戲大廳', help: '說明' };
 const webgl = await frame().evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } });
 const seen = live.filter(t => after[t].tab === t);
