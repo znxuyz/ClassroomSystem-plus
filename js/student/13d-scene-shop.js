@@ -109,6 +109,20 @@ const SceneShop = (() => {
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(kind === 'tile' ? 3 : 2, kind === 'tile' ? 3 : 2);
     return (plank[kind] = t);
   }
+  /* 牆紙:果實店是溫室的深綠藤蔓花紋,其他是米色條紋小花 */
+  const wallp = {};
+  function wallTex(kind) {
+    const fr = kind === 'fruit';
+    if (wallp[fr]) return wallp[fr];
+    const t = canvasTex(256, 256, (c, w, h) => {
+      c.fillStyle = fr ? '#2f4a46' : '#e2c995'; c.fillRect(0, 0, w, h);
+      c.fillStyle = fr ? 'rgba(140,200,150,.08)' : 'rgba(255,255,255,.18)'; for (let x = 0; x < w; x += 64) c.fillRect(x, 0, 28, h);
+      c.fillStyle = fr ? 'rgba(150,220,160,.16)' : 'rgba(170,110,60,.16)';
+      for (let y = 32; y < h; y += 64) for (let x = 46; x < w; x += 64) { c.beginPath(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; c.ellipse(x + Math.cos(a) * 6, y + Math.sin(a) * 6, 6, 3.5, a, 0, 7); } c.fill(); }
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return (wallp[fr] = t);
+  }
   let halo0 = null;
   const haloTex = () => halo0 || (halo0 = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 8, 64, 64, 62); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.45, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }));
   /* 玻璃罩:中間透明、邊緣亮(看得到是一顆罩子,也不擋住裡面的果實) */
@@ -122,7 +136,8 @@ const SceneShop = (() => {
   }
 
   /* ---------- 場景 ---------- */
-  const CELL = { fruit: [1.3, 1.45], room: [1.5, 1.5], style: [1.9, 1.8], normal: [1.3, 1.45] };
+  /* 一格的寬與高。高度要讓下面一排的東西頂端和上面那排的名牌價牌之間還留一點空(3.57.0 加高,原本 1.45~1.8 會疊在一起) */
+  const CELL = { fruit: [1.3, 1.85], room: [1.5, 2.0], style: [1.9, 2.25], normal: [1.3, 1.85] };
   const COLS = { fruit: 3, room: 3, style: 2, normal: 3 };
 
   function mount(host, ui, opt) {
@@ -171,8 +186,6 @@ const SceneShop = (() => {
         // 分類木牌
         const sign = new T.Mesh(new T.PlaneGeometry(2.8, 0.7), new T.MeshBasicMaterial({ map: signTex(sec.title, sec.icon), transparent: true, toneMapped: false }));
         sign.position.set(0, h + 0.85, -0.45); u.add(sign);
-        // 地板一塊
-        const fl = new T.Mesh(new T.PlaneGeometry(w + 0.7, 16), K.std(0xffffff, { map: plankTex(kind === 'fruit' ? 'tile' : 'floor') })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, 7); u.add(fl);
         // 每一筆商品
         sec.items.forEach((it, i) => {
           const c = i % COLS[k], r = Math.floor(i / COLS[k]);
@@ -236,15 +249,27 @@ const SceneShop = (() => {
       });
       if (!secs.length) {   // 一筆都沒有:空貨架與一句說明
         const u = new T.Group(); world.add(u);
-        const back = new T.Mesh(new T.BoxGeometry(5, 3.6, 0.2), K.std(0x6b4128)); back.position.set(0, 1.8, -0.6); u.add(back);
-        [0.6, 1.9].forEach(y => { const b = new T.Mesh(new T.BoxGeometry(4.8, 0.1, 1.0), K.std(0x9a6338)); b.position.set(0, y, -0.1); u.add(b); });
-        const fl = new T.Mesh(new T.PlaneGeometry(40, 8), K.std(0xffffff, { map: plankTex(kind === 'fruit' ? 'tile' : 'floor') })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, 2); u.add(fl);
+        /* 3.57.0:空櫃子也是一座像樣的木櫃(木紋背板、屋簷、立柱、兩層板),不是一塊平平的咖啡色板子 */
+        const back = new T.Mesh(new T.BoxGeometry(5, 3.6, 0.2), K.std(0xffffff, { map: plankTex(kind === 'fruit' ? 'fruit' : 'room') })); back.position.set(0, 1.8, -0.6); u.add(back);
+        const eave = new T.Mesh(new T.BoxGeometry(5.5, 0.22, 1.3), K.std(kind === 'fruit' ? 0x3f7a3a : 0x6b4128)); eave.position.set(0, 3.65, 0); u.add(eave);
+        [-1, 1].forEach(sx => { const p = new T.Mesh(new T.BoxGeometry(0.16, 3.6, 1.0), K.std(0x5a3520)); p.position.set(sx * 2.5, 1.8, -0.1); u.add(p); });
+        [0.6, 1.9].forEach(y => { const b = new T.Mesh(new T.BoxGeometry(4.8, 0.1, 1.0), K.std(kind === 'fruit' ? 0x9a6338 : 0xc9925a)); b.position.set(0, y, -0.1); u.add(b);
+          const lip = new T.Mesh(new T.BoxGeometry(4.8, 0.05, 0.05), K.std(0xd9b24a, { metalness: 0.6, roughness: 0.35 })); lip.position.set(0, y + 0.02, 0.41); u.add(lip); });
         units.push({ sec: { title: '' }, x: 0, w: 5, h: 3.6, g: u, empty: true });
       }
       // 遠處的牆與燈
       const total = Math.max(8, x + 6);
-      const wall = new T.Mesh(new T.PlaneGeometry(total + 30, 14), K.std(wallC)); wall.position.set(total / 2 - 3, 6, -1.2); world.add(wall);
-      for (let i = 0; i < Math.ceil(total / 4); i++) { const l = new T.Mesh(new T.SphereGeometry(0.12, 10, 8), K.glow(0xffd890)); l.position.set(i * 4, 5.2, 0.6); world.add(l); }
+      /* 3.57.0:整間店是一個房間 —— 一整片地板一路鋪到畫面外(原本每座貨架底下各一小塊,旁邊露出黑底),
+         牆有壁紙、下半截護牆板、腰線和踢腳板,不再是一片平平的米色 */
+      const RW = total + 40, cxw = total / 2 - 3;
+      const floorTex = plankTex(kind === 'fruit' ? 'tile' : 'floor').clone(); floorTex.needsUpdate = true; floorTex.repeat.set(RW / 4, 20);
+      const floor = new T.Mesh(new T.PlaneGeometry(RW, 80), K.std(0xffffff, { map: floorTex })); floor.rotation.x = -Math.PI / 2; floor.position.set(cxw, 0, 38); world.add(floor);
+      const paper = wallTex(kind).clone(); paper.needsUpdate = true; paper.repeat.set(RW / 3, 10);
+      const wall = new T.Mesh(new T.PlaneGeometry(RW, 34), K.std(0xffffff, { map: paper })); wall.position.set(cxw, 16, -1.2); world.add(wall);
+      const wainTex = plankTex(kind === 'fruit' ? 'fruit' : 'room').clone(); wainTex.needsUpdate = true; wainTex.repeat.set(RW / 2.5, 1); wainTex.rotation = Math.PI / 2;
+      const wain = new T.Mesh(new T.PlaneGeometry(RW, 1.3), K.std(kind === 'fruit' ? 0xb8a890 : 0xd0b090, { map: wainTex })); wain.position.set(cxw, 0.65, -1.19); world.add(wain);
+      [[1.33, 0.09, 0x6b4128], [0.08, 0.16, 0x4a2c18]].forEach(([y, hh, c]) => { const b = new T.Mesh(new T.BoxGeometry(RW, hh, 0.08), K.std(c)); b.position.set(cxw, y, -1.15); world.add(b); });
+      /* (3.57.0 拿掉原本飄在半空中的一排燈泡:看起來像幾顆白點,不像燈) */
       fitCam(); labels(); hud();
     }
 
@@ -261,6 +286,8 @@ const SceneShop = (() => {
       const needW = view.n * (uw + 0.7), needH = uh + 0.6;
       const vfov = cam.fov * Math.PI / 180, dH = (needH / 2) / Math.tan(vfov / 2) * (f.H / ah), dW = (needW / 2) / Math.tan(vfov / 2) * (f.H / aw);
       view.dist = Math.max(dH, dW) + 0.3; view.cy = uh / 2 - 0.1;
+      /* 霧跟著鏡頭距離走:手機直拿鏡頭退得很遠,原本固定 18~44 的霧會把整間店蓋暗 */
+      if (scene.fog) { scene.fog.near = view.dist + 6; scene.fog.far = view.dist + 30; }
       R.setSize(f.W, f.H, false); cam.aspect = f.W / f.H;
       // 可用區域的中心不在畫面正中間(左邊有選單、上面有牌子):用 viewOffset 把畫面推過去
       cam.setViewOffset(f.W, f.H, -(f.left / 2), -(f.top - f.bottom) / 2, f.W, f.H);
