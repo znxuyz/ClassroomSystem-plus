@@ -14,7 +14,7 @@
         每次都照 1~5 再檢查一次,另外 3D 畫布要填滿畫面、比例沒被拉長
 
    每一種尺寸、每一個畫面存一張截圖到 SHOTS_DIR(預設 tests/_shots/,沒進 git)。
-   畫面有四組:地下城(SCREENS)、卡牌收藏的開包演出(CARD_SCREENS,3.32.0)、拼圖指揮隊(PUZ_SCREENS,3.37.0)、我的島(ISL_SCREENS,3.43.0)、成就頁的等級外框(ACH_SCREENS,3.44.0),各自開一次頁面。
+   畫面有四組:地下城(SCREENS)、卡牌收藏的開包演出(CARD_SCREENS,3.32.0)、拼圖指揮隊(PUZ_SCREENS,3.37.0)、我的島(ISL_SCREENS,3.43.0)、島上的建築內部(SCN_SCREENS,3.46.0)、成就頁的等級外框(ACH_SCREENS,3.44.0),各自開一次頁面。
    GitHub Actions(.github/workflows/device-layout.yml)每次推上去都會跑這一套,
    截圖推到 layout-shots 分支,有任何一項沒過就整個流程變紅。
 
@@ -517,6 +517,37 @@ Object.assign(OPEN, {
   'isl-tp': async page => { await page.evaluate(() => document.querySelector('.isl-acts [data-do="stone"]').click()); await page.waitForTimeout(400); }
 });
 
+/* ---------- 島上的建築內部(3.46.0):場景是背景,原本那一頁在紙面板上;標題、回到島上、右上角兩顆鈕不重疊 ---------- */
+const SCN_SCREENS = [
+  { id: 'scn-quiz', name: '建築內部 · 測驗(2.5D)', root: '.student-main',
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.student-pane'] },
+  { id: 'scn-rank', name: '建築內部 · 排行榜(3D)', root: '.student-main',
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.student-pane'] },
+  { id: 'scn-achieve', name: '建築內部 · 成就(3D)', root: '.student-main',
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.student-pane'] }
+];
+async function bootScn(page, base) {
+  await page.goto('about:blank');
+  await page.goto(base + '/index.html#preview');
+  await page.waitForFunction(() => typeof StudentPreviewFrame !== 'undefined' && typeof serializeState === 'function');
+  await page.evaluate(stubCloudSrc + fixtureSrc + checkSrc);
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('island-gfx', 'low');
+    window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
+    state.students[0].pet = 'bear';
+    state.features = { off: { island: false, scenes: false } };
+    StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'quiz' });
+  });
+  await page.waitForFunction(() => typeof SceneShell !== 'undefined' && !!document.getElementById('sceneBg'), null, { timeout: 15000 });
+  await page.waitForTimeout(400);
+}
+const scnTab = tab => async page => { await page.evaluate(t => StudentApp.setTab(t), tab); await page.waitForFunction(() => !!document.querySelector('.scn-ribbon'), null, { timeout: 8000 }); await page.waitForTimeout(500); };
+Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': scnTab('rank'), 'scn-achieve': scnTab('achieve') });
+
 /* ---------- 成就頁(3.44.0 等級外框):外框不跑出卡片、卡片不重疊、沒有水平捲軸 ---------- */
 const ACH_SCREENS = [
   { id: 'ach-school', name: '成就 · 學園(等級外框)', root: '.ach-card',
@@ -571,7 +602,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, hasTouch: !!dev.touch, isMobile: !!dev.touch && dev.w < 900, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${dev.id}: ${e.message}`); });
-  for (const [bootFn, screens] of [[boot, SCREENS], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootAch, ACH_SCREENS]]) try {
+  for (const [bootFn, screens] of [[boot, SCREENS], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootScn, SCN_SCREENS], [bootAch, ACH_SCREENS]]) try {
     await bootFn(page, base);
     for (const sc of screens) {
       try {
@@ -608,7 +639,7 @@ for (const rot of ROTATIONS.filter(d => !only || d.id.includes(only))) {
   const ctx = await browser.newContext({ viewport: { width: rot.a.w, height: rot.a.h }, hasTouch: true, isMobile: rot.mobile, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${rot.id}: ${e.message}`); });
-  for (const [bootFn, screens] of [[boot, [...SCREENS, HOME]], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootAch, ACH_SCREENS]]) try {
+  for (const [bootFn, screens] of [[boot, [...SCREENS, HOME]], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootScn, SCN_SCREENS], [bootAch, ACH_SCREENS]]) try {
     await bootFn(page, base);
     for (const sc of screens) {
       try {

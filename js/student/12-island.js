@@ -50,20 +50,21 @@ const StudentIsland = (() => {
   /* ---------------- 設施:每座島都在同一個位置 ----------------
      go:進去是哪一頁(StudentApp 的 tab),game:遊戲大廳裡的哪一個遊戲,
      pick:進去前先選(學習塔有兩樣)。ax/ay 是門口(走到這裡就跳出說明)。 */
+  /* 名牌一律用原本的功能名稱(使用者 12/27:學生才看得懂);建築的樣子不變。orig 是說明卡上的小字 */
   const FAC = [
-    { id: 'home',     name: '家',           orig: '守護獸的房間',                 x: 0, y: -8, ax: 0, ay: -10.9, lh: 4.6, go: 'pet' },
+    { id: 'home',     name: '守護獸',           orig: '回到守護獸的房間',                 x: 0, y: -8, ax: 0, ay: -10.9, lh: 4.6, go: 'pet' },
     { id: 'stone',    name: '傳送石',       orig: '點一下就能傳送到每一個設施門口', x: 3.4, y: -10.6, ax: 3.4, ay: -12.2, lh: 3.0 },
-    { id: 'market',   name: '兌換市集',     orig: '兌換:家具裝飾、技能果實、獎品', x: -6.5, y: -14, ax: -6.5, ay: -16.6, lh: 3.6, go: 'store' },
-    { id: 'rank',     name: '排行榜石碑',   orig: '排行榜',                       x: 6.5, y: -14, ax: 6.5, ay: -16.2, lh: 4.4, go: 'rank' },
-    { id: 'dock',     name: '碼頭告示',     orig: '說明與版本更新',               x: 0, y: -19.6, ax: 0, ay: -18.2, lh: 3.2, go: 'help' },
-    { id: 'cards',    name: '卡牌收藏館',   orig: '守護獸卡牌收藏',               x: 17, y: -1, ax: 17, ay: -3.8, lh: 4.4, game: 'cards' },
-    { id: 'gallery',  name: '典藏展示間',   orig: '成就',                         x: 15, y: 8, ax: 15, ay: 5.2, lh: 4.6, go: 'achieve' },
-    { id: 'puzzle',   name: '拼圖工坊',     orig: '拼圖指揮隊',                   x: 13, y: -11, ax: 13, ay: -13.4, lh: 3.8, game: 'puzzle' },
-    { id: 'homework', name: '交作品佈告欄', orig: '作業',                         x: -17, y: -4, ax: -17, ay: -6.4, lh: 3.6, go: 'homework' },
-    { id: 'logic',    name: '邏輯挑戰石陣', orig: '邏輯挑戰',                     x: -15, y: 6, ax: -15, ay: 3.4, lh: 3.2, go: 'logic' },
-    { id: 'tower',    name: '學習塔',       orig: '測驗、積木冒險',               x: -10, y: 14, ax: -10, ay: 11.4, lh: 7.0, pick: [['quiz', '測驗'], ['blocks', '積木冒險']] },
-    { id: 'hive',     name: '蜂巢',         orig: '蜂巢戰紀',                     x: 10, y: 14, ax: 10, ay: 11.6, lh: 5.2, go: 'war' },
-    { id: 'cave',     name: '地下城洞窟',   orig: '守護神獸 · 秘儀地城',           x: 0, y: 19, ax: 0, ay: 16.2, lh: 5.4, game: 'dungeon' }
+    { id: 'market',   name: '兌換',     orig: '家具裝飾、技能果實、獎品', x: -6.5, y: -14, ax: -6.5, ay: -16.6, lh: 3.6, go: 'store' },
+    { id: 'rank',     name: '排行榜',   orig: '個人榜、小組榜、星星榜',                       x: 6.5, y: -14, ax: 6.5, ay: -16.2, lh: 4.4, go: 'rank' },
+    { id: 'dock',     name: '說明',     orig: '使用說明與版本更新',               x: 0, y: -19.6, ax: 0, ay: -18.2, lh: 3.2, go: 'help' },
+    { id: 'cards',    name: '守護獸卡牌收藏',   orig: '遊戲大廳',               x: 17, y: -1, ax: 17, ay: -3.8, lh: 4.4, game: 'cards' },
+    { id: 'gallery',  name: '成就',   orig: '學園徽章與遊戲大廳成就',                         x: 15, y: 8, ax: 15, ay: 5.2, lh: 4.6, go: 'achieve' },
+    { id: 'puzzle',   name: '拼圖指揮隊',     orig: '遊戲大廳',                   x: 13, y: -11, ax: 13, ay: -13.4, lh: 3.8, game: 'puzzle' },
+    { id: 'homework', name: '作業', orig: '老師開放繳交的作業',                         x: -17, y: -4, ax: -17, ay: -6.4, lh: 3.6, go: 'homework' },
+    { id: 'logic',    name: '邏輯挑戰', orig: '學習挑戰',                     x: -15, y: 6, ax: -15, ay: 3.4, lh: 3.2, go: 'logic' },
+    { id: 'tower',    name: '測驗、積木冒險',       orig: '學習挑戰',               x: -10, y: 14, ax: -10, ay: 11.4, lh: 7.0, pick: [['quiz', '測驗'], ['blocks', '積木冒險']] },
+    { id: 'hive',     name: '蜂巢戰紀',         orig: '學習挑戰',                     x: 10, y: 14, ax: 10, ay: 11.6, lh: 5.2, go: 'war' },
+    { id: 'cave',     name: '守護神獸 · 秘儀地城',   orig: '遊戲大廳',           x: 0, y: 19, ax: 0, ay: 16.2, lh: 5.4, game: 'dungeon' }
   ];
   const FID = Object.fromEntries(FAC.map(f => [f.id, f]));
   const HUB = { x: 0, y: -2 };

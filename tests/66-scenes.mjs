@@ -1,0 +1,152 @@
+/* ============================================
+   島上的建築內部(3.46.0;js/student/13-scenes.js)
+   ────────────────────────────────────────────
+   使用者 12/27 的混合版:測驗、積木冒險、蜂巢戰紀、作業用 2.5D 插畫,
+   其他用 3D 室內;名稱用原本的功能名稱;規則與設定不變,只有外觀和進入路徑。
+   這一套盯住的:
+
+   1. **新功能預設關著**:設定 → 功能開關有「島上的建築內部」,沒設定 = 關著,不多寫一筆。
+   2. 關著時(就算我的島開著)功能頁沒有場景。
+   3. 打開之後:每一頁的背景是對的那一種(2.5D / 3D),標題是原本的功能名稱,有「回到島上」。
+   4. **裡面那一頁和沒有場景時一模一樣**(同一份 HTML) —— 規則和設定沒被動到。
+   5. 老師加分、名冊更新會一直 render:背景不能每次重建(同一個元素、同一個 canvas)。
+   6. 積木冒險打開題目、回守護獸房間、到島上:沒有背景。
+   7. 從島上走進建築有轉場;「回到島上」回得去。
+   8. 關掉之後回到預設,不留 off.scenes。
+============================================ */
+import { loadPlaywright, openApp, prepare, report } from './lib.mjs';
+
+const chromium = await loadPlaywright();
+const { page, errors, close } = await openApp(chromium, { width: 1440, height: 1000, http: true });
+await prepare(page);
+
+const lines = [];
+const ok = (n, c, e) => lines.push((c ? '✓ ' : '✗ ') + n + (e ? ' — ' + e : ''));
+
+await page.evaluate(() => {
+  localStorage.setItem('island-gfx', 'low');
+  window.__apply(window.__fixture({ students: 6, historyPer: 2, questions: 2 }));
+  const s = state.students[0];
+  s.pet = 'qilin'; s.totalPoints = 120;
+  showApp();
+});
+
+/* ---------- 1. 老師端:預設關著 ---------- */
+const board = await page.evaluate(() => {
+  navGoItem('settings', 'settings', 'setFeature');
+  const box = document.getElementById('ft-scenes');
+  return { has: !!box, checked: box && box.checked, features: JSON.stringify(state.features) };
+});
+ok('功能開關有「島上的建築內部」', board.has);
+ok('**新功能預設關著**', board.has && !board.checked);
+ok('預設不多寫一筆設定', board.features === '{"off":{}}', board.features);
+
+await page.evaluate(() => { applyFeatureToggle('island', true); StudentPreview.studentId = state.students[0].id; navGoItem('preview', 'preview', ''); });
+await page.waitForTimeout(2600);
+const frame = () => page.frames().find(f => f !== page.mainFrame());
+await page.evaluate(() => StudentPreview.setDevice('desktop'));
+await page.waitForTimeout(1500);
+
+/* 每一頁:場景關著時的那一頁 HTML,之後拿來比 */
+const TABS = ['quiz', 'blocks', 'homework', 'war', 'achieve', 'shopRoom', 'shopFruit', 'shop', 'rank', 'arcade', 'help'];
+const grab = () => frame().evaluate(tabs => new Promise(r => {
+  const out = {}; let i = 0;
+  const next = () => {
+    if (i >= tabs.length) return r(out);
+    const t = tabs[i++]; StudentApp.setTab(t);
+    setTimeout(() => {
+      const p = document.querySelector('#studentView .student-pane');
+      out[t] = { tab: StudentApp.tab, html: p ? p.innerHTML.replace(/ ?no-anim/g, '').replace(/class="podium *"/g, 'class="podium"').replace(/\s+/g, ' ') : null,   // 頒獎台第二次進來不重播動畫,那不是規則
+
+                 bg: !!document.getElementById('sceneBg'), look: (document.getElementById('sceneBg') || {}).dataset ? document.getElementById('sceneBg').dataset.look : '',
+                 ribbon: (document.querySelector('.scn-ribbon') || {}).textContent || '', back: !!document.querySelector('.scn-back') };
+      next();
+    }, 500);
+  };
+  next();
+}), TABS);
+
+const before = await grab();
+const live = TABS.filter(t => before[t].tab === t);
+ok('關著時(我的島開著)功能頁都沒有場景', live.every(t => !before[t].bg), live.filter(t => before[t].bg).join(','));
+
+/* ---------- 3. 打開 ---------- */
+const on = await page.evaluate(() => { applyFeatureToggle('scenes', true); StudentPreview.push(); return JSON.stringify(state.features.off); });
+ok('打開時存成 off.scenes = false', on === '{"island":false,"scenes":false}', on);
+await page.waitForTimeout(1500);
+const after = await grab();
+
+const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: '3d', shopRoom: '3d', shopFruit: '3d', shop: '3d', rank: '3d', arcade: '3d', help: '3d' };
+const NAME = { quiz: '測驗', blocks: '積木冒險', homework: '作業', war: '蜂巢戰紀', achieve: '成就', shopRoom: '家具裝飾', shopFruit: '技能果實', shop: '獎品', rank: '排行榜', arcade: '遊戲大廳', help: '說明' };
+const webgl = await frame().evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } });
+const seen = live.filter(t => after[t].tab === t);
+ok(`看得到的頁面都測到(${seen.length} 頁:${seen.join('、')})`, seen.length >= 6, seen.join(','));
+ok('每一頁都有場景背景', seen.every(t => after[t].bg), seen.filter(t => !after[t].bg).join(','));
+ok('2.5D 與 3D 照使用者選的', seen.every(t => after[t].look === LOOK[t] || (!webgl && after[t].look === 'paint')),
+   seen.map(t => `${t}:${after[t].look}`).join(' '));
+ok('標題是原本的功能名稱', seen.every(t => after[t].ribbon === NAME[t]), seen.map(t => `${t}:${after[t].ribbon}`).join(' '));
+ok('每一頁都有「回到島上」', seen.every(t => after[t].back));
+if (process.env.SCN_DIFF) for (const t of seen) if (after[t].html !== before[t].html) { const A = before[t].html, B = after[t].html; let i = 0; while (A[i] === B[i]) i++; console.log(t, '\n  前:', A.slice(i - 80, i + 160), '\n  後:', B.slice(i - 80, i + 160)); }
+ok('**裡面那一頁和沒有場景時一模一樣**(規則與設定沒動)', seen.every(t => after[t].html === before[t].html),
+   seen.filter(t => after[t].html !== before[t].html).join(','));
+
+/* ---------- 5. 一直 render 背景不重建 ---------- */
+const keep = await frame().evaluate(() => new Promise(r => {
+  StudentApp.setTab('rank');
+  setTimeout(() => {
+    const a = document.getElementById('sceneBg'), c = a && a.querySelector('canvas, svg');
+    for (let i = 0; i < 8; i++) StudentApp.render();
+    const b = document.getElementById('sceneBg'), d = b && b.querySelector('canvas, svg');
+    r({ same: !!a && a === b && c === d, heads: document.querySelectorAll('.scn-head').length });
+  }, 500);
+}));
+ok('連續 render 8 次,背景是同一個(不重建)', keep.same);
+ok('標題只有一個(不會越疊越多)', keep.heads === 1, String(keep.heads));
+
+/* ---------- 6. 不該有背景的地方 ---------- */
+const none = await frame().evaluate(() => new Promise(r => {
+  const res = {};
+  StudentApp.setTab('pet');
+  setTimeout(() => {
+    res.pet = !!document.getElementById('sceneBg');
+    StudentApp.setTab('island');
+    setTimeout(() => { res.island = !!document.getElementById('sceneBg'); r(res); }, 900);
+  }, 700);
+}));
+ok('守護獸房間沒有場景背景', !none.pet);
+ok('島上沒有場景背景', !none.island);
+
+/* ---------- 7. 從島上進建築:轉場 → 原本那一頁 + 場景 ---------- */
+await page.waitForTimeout(2500);
+const enter = await frame().evaluate(() => new Promise(r => {
+  StudentIsland._teleport('rank');
+  const t0 = Date.now();
+  const wait = () => {
+    const sh = document.querySelector('.isl-sheet');
+    if (!(sh && sh.classList.contains('is-show')) && Date.now() - t0 < 8000) return setTimeout(wait, 100);
+    const name = sh && sh.querySelector('h3') ? sh.querySelector('h3').textContent : '';
+    const btn = sh && sh.querySelector('[data-do="enter"]'); if (btn) btn.click();
+    const iris = !!document.querySelector('.scn-iris');
+    setTimeout(() => {
+      const res = { name, iris, tab: StudentApp.tab, bg: !!document.getElementById('sceneBg') };
+      const back = document.querySelector('.scn-back'); if (back) back.click();
+      setTimeout(() => { res.backTab = StudentApp.tab; res.island = !!document.querySelector('.isl-app'); res.bgAfter = !!document.getElementById('sceneBg'); r(res); }, 900);
+    }, 900);
+  };
+  setTimeout(wait, 600);
+}));
+ok('島上的名牌是原本的功能名稱(排行榜)', enter.name === '排行榜', enter.name);
+ok('按「進去」有轉場', enter.iris);
+ok('進去就是原本的排行榜那一頁,外面是場景', enter.tab === 'rank' && enter.bg, JSON.stringify(enter));
+ok('「回到島上」回到島上,背景收掉', enter.backTab === 'island' && enter.island && !enter.bgAfter, JSON.stringify(enter));
+
+/* ---------- 8. 關掉 ---------- */
+const shut = await page.evaluate(() => {
+  navGoItem('settings', 'settings', 'setFeature');
+  applyFeatureToggle('scenes', false); applyFeatureToggle('island', false);
+  return JSON.stringify(state.features.off);
+});
+ok('關掉之後回到預設,不留 off.scenes', shut === '{}', shut);
+
+await close();
+process.exit(report('島上的建築內部', lines, errors.filter(e => !/Failed to load resource: .*404/.test(e))) ? 0 : 1);

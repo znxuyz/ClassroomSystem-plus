@@ -123,7 +123,7 @@ const go = await frame().evaluate(() => new Promise(r => {
   };
   setTimeout(wait, 600);
 }));
-ok('傳送石傳到排行榜石碑,門口跳出說明卡', go.shown && go.name === '排行榜石碑', go.name);
+ok('傳送石傳到排行榜,門口跳出說明卡(名牌用原本的功能名稱)', go.shown && go.name === '排行榜', go.name);
 ok('按「進去」就是原本的排行榜那一頁', go.tab === 'rank' && go.gone, go.tab);
 
 const back = await frame().evaluate(() => new Promise(r => {
@@ -143,7 +143,7 @@ const tower = await frame().evaluate(() => new Promise(r => {
   const t0 = Date.now();
   const wait = () => {
     const sh = document.querySelector('.isl-sheet');
-    const ok2 = sh && sh.classList.contains('is-show') && sh.querySelector('h3') && /學習塔/.test(sh.querySelector('h3').textContent);
+    const ok2 = sh && sh.classList.contains('is-show') && sh.querySelector('h3') && /測驗、積木冒險/.test(sh.querySelector('h3').textContent);
     if (!ok2 && Date.now() - t0 < 15000) return setTimeout(wait, 100);
     r(sh ? [...sh.querySelectorAll('[data-do="enter"]')].map(b => b.textContent.replace(/\d+/g, '').trim()) : []);
   };
