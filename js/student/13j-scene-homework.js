@@ -24,7 +24,17 @@ const SceneHomework = (() => {
     <path d="M0 620 Q260 560 520 600 T1040 590 Q1300 560 1600 610 V900 H0Z" fill="url(#hwHill)"/>
     ${[[90, 600, 1], [230, 590, .8], [1350, 595, 1.1], [1500, 610, .9], [700, 585, .6], [980, 590, .7]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-9" y="-10" width="18" height="70" fill="#7a5232"/><circle cx="0" cy="-40" r="58" fill="#4f9a4a"/><circle cx="-30" cy="-18" r="40" fill="#5fae55"/><circle cx="32" cy="-22" r="42" fill="#56a44e"/><circle cx="-10" cy="-62" r="30" fill="#6cbc5e"/></g>`).join('')}
     <rect y="700" width="1600" height="200" fill="url(#hwGround)"/>
+    <!-- 3.59.0 草地上多一些東西:遠處一排白色小籬笆、一條走到佈告欄的石子小路、長椅、花圃和小草 -->
+    ${Array.from({ length: 34 }, (_, i) => `<g transform="translate(${i * 48} 690)"><rect x="-4" y="-34" width="8" height="40" rx="2" fill="#fffaf0" stroke="#c8bfa8" stroke-width="1.5"/><path d="M-4 -34 L0 -42 L4 -34" fill="#fffaf0"/></g>`).join('')}
+    <rect x="0" y="664" width="1600" height="6" fill="#fffaf0" opacity=".9"/><rect x="0" y="680" width="1600" height="5" fill="#fffaf0" opacity=".9"/>
+    <path d="M740 700 Q760 790 700 900 L900 900 Q840 790 860 700 Z" fill="#e2cf9a"/>
+    ${Array.from({ length: 22 }, (_, i) => { const t = i / 22, x = 800 + Math.sin(i * 2.3) * (60 + t * 70), y = 706 + t * 190; return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${7 + t * 10}" ry="${4 + t * 5}" fill="${i % 2 ? '#c9b380' : '#d6c290'}"/>`; }).join('')}
+    <g transform="translate(1110 790)"><rect x="-90" y="-46" width="180" height="12" rx="4" fill="#9a6a3e"/><rect x="-90" y="-28" width="180" height="12" rx="4" fill="#9a6a3e"/>
+      <rect x="-96" y="-4" width="192" height="14" rx="4" fill="#b07a44"/><rect x="-80" y="10" width="10" height="34" fill="#5a3a20"/><rect x="70" y="10" width="10" height="34" fill="#5a3a20"/><rect x="-80" y="-50" width="8" height="50" fill="#5a3a20"/><rect x="72" y="-50" width="8" height="50" fill="#5a3a20"/></g>
+    ${[[330, 770], [560, 820], [1290, 760], [430, 860]].map(([x, y], k) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="10" rx="70" ry="20" fill="#7a5232"/><ellipse cx="0" cy="4" rx="64" ry="16" fill="#5a3a20"/>
+      ${Array.from({ length: 7 }, (_, j) => `<circle cx="${-48 + j * 16}" cy="${-4 - (j % 2) * 8}" r="9" fill="${['#ff7aa8', '#ffd24a', '#ffffff', '#b98aff'][(j + k) % 4]}"/><circle cx="${-48 + j * 16}" cy="${-4 - (j % 2) * 8}" r="3" fill="#e8a020"/>`).join('')}</g>`).join('')}
     ${Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 211) % 1600}" cy="${720 + (i * 53) % 170}" r="${5 + (i % 3) * 2}" fill="${['#ffffff', '#ffe07a', '#ff9fbf', '#c8a8ff'][i % 4]}"/>`).join('')}
+    ${Array.from({ length: 40 }, (_, i) => { const x = (i * 157) % 1600, y = 712 + (i * 97) % 180; return `<path d="M${x} ${y} l-5 -14 M${x} ${y} l0 -17 M${x} ${y} l6 -13" stroke="#3f7a3c" stroke-width="3" stroke-linecap="round"/>`; }).join('')}
   </svg><i class="sh2-cloud is-a"></i><i class="sh2-cloud is-b"></i>`;
 
   function mount(host, A, opts) {

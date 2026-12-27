@@ -56,6 +56,19 @@ const SceneBlocks = (() => {
         ? `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s})"><ellipse cx="0" cy="10" rx="26" ry="8" fill="#000" opacity=".12"/><path d="M-22 8 Q-26 -14 -6 -22 Q8 -30 20 -14 Q30 2 18 10 Z" fill="#9a9a9a"/><path d="M-12 -10 Q0 -20 12 -10" stroke="#c8c8c8" stroke-width="4" fill="none"/></g>`
         : `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s})"><ellipse cx="0" cy="18" rx="24" ry="7" fill="#000" opacity=".14"/><rect x="-5" y="-4" width="10" height="22" fill="#7a5232"/><circle cx="0" cy="-20" r="26" fill="${['#4f9a4a', '#5fae55', '#3f8a40'][k % 3]}"/><circle cx="-12" cy="-8" r="18" fill="#5fae55"/><circle cx="12" cy="-10" r="18" fill="#56a44e"/></g>`);
     }
+    /* 3.59.0 島上多一些東西:路邊不碰到的地方一座小池塘(有荷葉)、成叢的小草、香菇和石頭堆 */
+    const far = (x, y, r) => !all.some(p => Math.hypot(p[0] - x, p[1] - y) < r);
+    let pond = '';
+    for (let k = 0; k < 40 && !pond; k++) { const x = 120 + ((k * 331) % 1000) / 1000 * (W - 240), y = 260 + ((k * 577) % 1000) / 1000 * Math.max(60, H - 520);
+      if (far(x, y, 150)) pond = `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><ellipse cx="0" cy="6" rx="92" ry="44" fill="#c9a46a"/><ellipse cx="0" cy="0" rx="84" ry="38" fill="#5ab0d8"/><ellipse cx="-14" cy="-8" rx="50" ry="16" fill="#9ad8f0" opacity=".55"/>
+        <ellipse cx="34" cy="10" rx="16" ry="9" fill="#5fae55"/><path d="M34 10 L48 4" stroke="#5ab0d8" stroke-width="3"/><ellipse cx="-40" cy="14" rx="12" ry="7" fill="#4f9a4a"/><circle cx="-38" cy="10" r="4" fill="#ff9fbf"/>
+        ${[-70, -56, 62, 74].map((dx, i) => `<path d="M${dx} ${-20 + i * 10} v-26" stroke="#3f7a3c" stroke-width="4" stroke-linecap="round"/><ellipse cx="${dx}" cy="${-48 + i * 10}" rx="4" ry="9" fill="#7a5232"/>`).join('')}</g>`; }
+    const tufts = Array.from({ length: Math.round(H / 26) }, (_, k) => { const x = ((k * 449) % 1000) / 1000 * W, y = 90 + ((k * 739) % 1000) / 1000 * (H - 150);
+      return far(x, y, 40) ? `<path d="M${x.toFixed(0)} ${y.toFixed(0)} l-6 -14 M${x.toFixed(0)} ${y.toFixed(0)} l0 -18 M${x.toFixed(0)} ${y.toFixed(0)} l7 -13" stroke="#3f8a40" stroke-width="3" stroke-linecap="round"/>` : ''; }).join('');
+    const bits = Array.from({ length: Math.round(H / 140) }, (_, k) => { const x = ((k * 857) % 1000) / 1000 * W, y = 130 + ((k * 293) % 1000) / 1000 * (H - 220);
+      if (!far(x, y, 70)) return '';
+      return k % 2 ? `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><rect x="-3" y="-2" width="6" height="12" rx="2" fill="#fff6e0"/><path d="M-12 -2 Q0 -20 12 -2 Z" fill="#e2525f"/><circle cx="-4" cy="-9" r="2.5" fill="#fff"/><circle cx="5" cy="-7" r="2" fill="#fff"/></g>`
+        : `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><ellipse cx="0" cy="6" rx="22" ry="6" fill="#000" opacity=".1"/><ellipse cx="-6" cy="0" rx="14" ry="10" fill="#a8a8a0"/><ellipse cx="9" cy="2" rx="10" ry="8" fill="#bdbdb4"/><ellipse cx="-8" cy="-3" rx="6" ry="3" fill="#d8d8d0"/></g>`; }).join('');
     const flowers = Array.from({ length: Math.round(H / 18) }, (_, k) => { const x = ((k * 613) % 1000) / 1000 * W, y = 100 + ((k * 271) % 1000) / 1000 * (H - 160); return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${3 + (k % 3)}" fill="${['#fff', '#ffe07a', '#ff9fbf', '#c8a8ff'][k % 4]}" opacity=".9"/>`; }).join('');
     return `<svg class="sb-island-art" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>
         <linearGradient id="sbGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd07a"/><stop offset="1" stop-color="#5fae55"/></linearGradient>
@@ -63,7 +76,7 @@ const SceneBlocks = (() => {
       <rect x="-30" y="40" width="${W + 60}" height="${H - 40}" rx="120" fill="#f3dca0"/>
       <rect x="-18" y="56" width="${W + 36}" height="${H - 72}" rx="104" fill="url(#sbGrass)"/>
       <rect x="-18" y="56" width="${W + 36}" height="${H - 72}" rx="104" fill="none" stroke="#fff" stroke-width="6" opacity=".35" stroke-dasharray="18 22"/>
-      ${flowers}${trees.join('')}
+      ${pond}${tufts}${flowers}${bits}${trees.join('')}
       <path d="${path}" fill="none" stroke="#c9a46a" stroke-width="34" stroke-linecap="round"/>
       <path d="${path}" fill="none" stroke="#e8cf98" stroke-width="24" stroke-linecap="round"/>
       <path d="${path}" fill="none" stroke="#b08850" stroke-width="3" stroke-dasharray="2 18" stroke-linecap="round" opacity=".6"/>
