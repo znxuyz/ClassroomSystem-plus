@@ -282,6 +282,23 @@ const SceneRank = (() => {
     } catch (e) { return null; }
   }
 
+  /* 金子自己的反光環境:上面亮白、地平線暖黃、下面深咖啡(像攝影棚打光)。
+     用場景的天空去反光,金色會被藍天綠地染成橄欖色 */
+  function goldEnv(r) {
+    try {
+      const es = new THREE.Scene(), g = new THREE.SphereGeometry(10, 32, 16), cs = [], pa = g.attributes.position;
+      for (let i = 0; i < pa.count; i++) {
+        const x = pa.getX(i) / 10, y = pa.getY(i) / 10, band = Math.max(0, 1 - Math.abs(y - 0.35) * 6) * (0.6 + 0.4 * Math.cos(x * 9));
+        const c = y > 0 ? new THREE.Color(0xfff0c8).lerp(new THREE.Color(0xffffff), Math.min(1, y * 1.6)) : new THREE.Color(0x4a3018).lerp(new THREE.Color(0x1a1008), Math.min(1, -y * 2));
+        c.multiplyScalar(1 + band * 1.5); cs.push(c.r, c.g, c.b);
+      }
+      g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+      const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }); es.add(new THREE.Mesh(g, m));
+      const pm = new THREE.PMREMGenerator(r), tex = pm.fromScene(es, 0.03).texture; pm.dispose(); g.dispose(); m.dispose();
+      return tex;
+    } catch (e) { return null; }
+  }
+
   /* ================= 石碑(第 4~10 名刻在上面) ================= */
   function stele(T) {
     const b = new (K().Builder)(31); b.ao = 0.16;
@@ -399,6 +416,19 @@ const SceneRank = (() => {
     _shadow = new THREE.CanvasTexture(c); return _shadow;
   }
 
+  /* 立牌的圖:插畫外面描一圈白邊(壓克力立牌的樣子)。圖還沒載好或讀不到像素(跨網域)就用原圖 */
+  function standeeTex(tex) {
+    const im = tex && tex.image; if (!im || !im.width) return null;
+    try {
+      const k = Math.min(1, 512 / Math.max(im.width, im.height)), w = Math.round(im.width * k), h = Math.round(im.height * k), pad = Math.round(Math.max(w, h) * 0.04);
+      const c = document.createElement('canvas'); c.width = w + pad * 2; c.height = h + pad * 2; const g = c.getContext('2d');
+      for (let i = 0; i < 16; i++) { const an = i / 16 * TAU; g.drawImage(im, pad + Math.cos(an) * pad * 0.8, pad + Math.sin(an) * pad * 0.8, w, h); }
+      g.globalCompositeOperation = 'source-in'; g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = 'source-over'; g.drawImage(im, pad, pad, w, h);
+      g.getImageData(0, 0, 1, 1);   // 跨網域的圖讀不到:丟例外,改用原圖
+      const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+    } catch (e) { return null; }
+  }
   /* 站在台上的:有 3D 模型的守護獸用模型,其他用插畫立牌;小組榜是一面組旗 */
   const MODEL_OK = ['bear-guardian', 'cat-guardian', 'deer-guardian', 'macaque-guardian', 'serow-guardian'];
   function modelKey(src) {
@@ -420,13 +450,25 @@ const SceneRank = (() => {
     }
     const key = modelKey(info.src);
     const sprite = () => {
-      const make = tex => {
-        const a = tex.image ? tex.image.width / tex.image.height : 1;
-        const m = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 0.85, side: THREE.DoubleSide });
-        const pl = new THREE.Mesh(new THREE.PlaneGeometry(H * a, H), m); pl.position.y = H / 2; pl.castShadow = T.shadow;
+      /* 3.58.0:沒有 3D 模型的守護獸做成「壓克力立牌」:插畫外面一圈白邊,背後疊幾層做出厚度(轉一點角度就看得到側邊),
+         腳下一塊透明壓克力底座 + 一圈影子。原本是一張薄紙片直接站在台上 */
+      const make = tex0 => {
+        const tex = standeeTex(tex0) || tex0;
+        const a = tex.image ? tex.image.width / tex.image.height : 1, PW = H * a * 1.08, PH = H * 1.08;
+        const m = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 0.55, side: THREE.FrontSide });
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), m); pl.position.y = PH / 2 + 0.1; pl.castShadow = T.shadow;
         pl.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.35 });
         pl.userData.billboard = true; pl.userData.hit = 'slot'; pl.userData.slot = s.index;
-        const g = new THREE.Group(); g.add(pl); g.position.y = s.top - 0.88; s.g.add(g); s.fig = g; s.headY = s.top + H + 0.05; done();
+        const edge = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 0.4, color: lin(0xb9c4cc), side: THREE.DoubleSide });
+        for (let i = 1; i <= 5; i++) { const b = new THREE.Mesh(pl.geometry, edge); b.position.z = -0.014 * i; b.userData.hit = 'slot'; b.userData.slot = s.index; pl.add(b); }
+        const g = new THREE.Group(); g.add(pl);
+        const baseW = Math.min(PW * 0.62, 1.5);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(baseW, 0.1, 0.5), new THREE.MeshStandardMaterial({ color: lin(0xe8f4ff), transparent: true, opacity: 0.55, roughness: 0.08, metalness: 0.1, envMapIntensity: 1.4 }));
+        base.position.y = 0.05; g.add(base);
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(baseW + 0.02, 0.02, 0.52), new THREE.MeshStandardMaterial({ color: lin(0xffffff), roughness: 0.2 })); rim.position.y = 0.105; g.add(rim);
+        const sh = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24), new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false, opacity: 0.45 }));
+        sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; sh.scale.set(Math.max(1, baseW / 1.1), 0.55, 1); g.add(sh);
+        g.position.y = s.top - 0.88; s.g.add(g); s.fig = g; s.headY = s.top + PH + 0.15; done();
       };
       const emoji = () => make(canvasTex(256, 256, c => { const g = c.getContext('2d'); g.font = '200px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(info.emoji || '🐾', 128, 140); }));
       if (!info.src) { emoji(); return; }
@@ -476,9 +518,11 @@ const SceneRank = (() => {
     const sun = new THREE.DirectionalLight(lin(0xfff0d8), 1.25); sun.position.set(-12, 22, 14); sun.target.position.set(0, 1.5, -1);
     if (T.shadow) { sun.castShadow = true; sun.shadow.mapSize.set(T.size, T.size); const sc = sun.shadow.camera; sc.left = -16; sc.right = 16; sc.top = 14; sc.bottom = -10; sc.near = 5; sc.far = 60; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; }
     scene.add(sun, sun.target);
-    const gold = new THREE.MeshStandardMaterial({ color: lin(0xffc93c), metalness: 0.6, roughness: 0.3, envMapIntensity: 1.3, emissive: lin(0x5a3a00) });
+    /* 3.58.0:真正的金色(深一點的金、高金屬感、亮的反光);原本偏淡黃,看起來像塑膠 */
+    const gold = new THREE.MeshStandardMaterial({ color: lin(0xe9a520), metalness: 0.95, roughness: 0.2, envMapIntensity: 1.7, emissive: lin(0x3a2200) });
     const metals = { 1: gold, 2: new THREE.MeshStandardMaterial({ color: lin(P.silver), metalness: 0.9, roughness: 0.3, envMapIntensity: 1.1 }), 3: new THREE.MeshStandardMaterial({ color: lin(P.bronze), metalness: 0.85, roughness: 0.35, envMapIntensity: 1.0 }) };
-    if (!env) Object.values(metals).forEach(m => { m.metalness = 0.35; m.roughness = 0.45; });
+    const gEnv = T.env ? goldEnv(r) : null; if (gEnv) { gold.envMap = gEnv; gold.envMapIntensity = 1.25; }
+    if (!env) { Object.values(metals).forEach(m => { m.metalness = 0.35; m.roughness = 0.45; }); gold.color.copy(lin(0xf2b230)); gold.emissive.copy(lin(0x4a2c00)); }
     skyDome(scene); ground(scene, T); plaza(scene, T);
     const deco = colonnade(scene, T, gold);
     const flames = planters(scene, T);
@@ -513,7 +557,7 @@ const SceneRank = (() => {
       r.setSize(w, h, false); cam.aspect = w / h; cam.fov = L === 'tall' ? 52 : L === 'mid' ? 44 : 40;
       const top = opts && opts.top ? opts.top() : 80;
       const fw = Math.max(200, w - l), fh = Math.max(200, h - top - 10), tv = Math.tan(cam.fov * Math.PI / 360);
-      const box = L === 'wide' ? { hw: 10.6, hh: 3.9, cy: 3.4, cz: -0.6 } : L === 'mid' ? { hw: 8.2, hh: 4.0, cy: 3.5, cz: -0.9 } : { hw: 4.9, hh: 6.2, cy: 6.0, cz: -2.6 };
+      const box = L === 'wide' ? { hw: 10.6, hh: 3.9, cy: 3.4, cz: -0.6 } : L === 'mid' ? { hw: 8.2, hh: 4.0, cy: 3.5, cz: -0.9 } : { hw: 4.4, hh: 6.2, cy: 5.6, cz: -2.6 };
       const d = Math.max(box.hw / (tv * fw / h), box.hh / (tv * fh / h)) * 1.02, el = L === 'tall' ? 0.16 : 0.13;
       look.set(0, box.cy, box.cz); cam.position.set(0, box.cy + Math.sin(el) * d, box.cz + Math.cos(el) * d); cam.lookAt(look);
       let oy = -(top - 10) / 2;
@@ -722,7 +766,7 @@ const SceneRank = (() => {
         scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
         disposeTree(scene);
         Object.values(metals).forEach(m => m.dispose());
-        if (env) env.dispose();
+        if (env) env.dispose(); if (gEnv) gEnv.dispose();
         if (r.domElement.parentNode) r.domElement.remove();
         ui.remove();
         r.setPixelRatio(prevPR); r.shadowMap.enabled = prevShadow; r.shadowMap.type = prevType;
