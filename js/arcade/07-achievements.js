@@ -30,68 +30,76 @@ Object.assign(StudentApp, {
     return ARC_ACHIEVEMENTS.filter(a => got.has(a.id) || gameOn(a.game));
   },
 
-  /* 成就頁「遊戲大廳」那一類(分類分頁在 js/student/10-badges.js) */
-  renderArcadeAchieve() {
-    const s = this.student;
-    if (!s) return this.pageEmpty('🏆', '資料還在讀', '等一下就好。');
+  /* 成就頁「遊戲大廳」那一類的資料(3.51.0 抽出來:原本那一頁和島上的展示館共用)。
+     還沒讀到就開始讀,先回 null。 */
+  arcadeAch() {
+    if (!this.student) return null;
     if (!ArcLobby.ready()) {
       ArcLobby.load().then(() => { if (this.tab === 'achieve') this.render(); });
-      return this.pageEmpty('🏆', '正在讀取成就', '讀取你的冒險紀錄……');
+      return null;
     }
     const m = ArcMeta.data;
     const got = new Set(m.achievements || []);
     const all = this.arcAchList(got);
     const cardCtx = (typeof ArcAchCards !== 'undefined' && typeof CardGame !== 'undefined' && CardGame.st && !CardGame.st.demo) ? ArcAchCards.ctx(CardGame.st) : null;
     const GAME_TAG = { cards: '卡牌收藏', puzzle: '拼圖指揮隊' };
-    const earned = all.filter(a => got.has(a.id)).reduce((t, a) => t + a.dust, 0);
-    const pct = Math.round(got.size / all.length * 100);
-    const owned = this.gameOwned('dungeon');
-
-    const badge = a => {
+    const item = a => {
+      const have = got.has(a.id);
       const art = ARC_ACH_ART.includes(a.id)
         ? `<img src="${ART_BASE}arcade/ach-${a.id}.png" alt="" loading="lazy">`
         : `<span>${a.icon}</span>`;
-      return TierFrame.html(a.tier, art, { id: a.id });
-    };
-    const card = a => {
-      const have = got.has(a.id);
+      const badgeHtml = TierFrame.html(a.tier, art, { id: a.id });
       const pr = !have && a.prog ? a.prog(m, cardCtx) : null;
       const bar = pr ? `
         <div class="ach-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${Math.min(pr[0], pr[1])}">
           <i style="width:${Math.min(100, Math.round(pr[0] / pr[1] * 100))}%"></i>
         </div>
         <small class="ach-prog-num">${Math.min(pr[0], pr[1])} / ${pr[1]}</small>` : '';
-      return `
+      return {
+        id: a.id, got: have, name: a.name, badgeHtml,
+        cardHtml: `
         <div class="ach-card ${have ? 'is-got' : ''}">
-          ${badge(a)}
+          ${badgeHtml}
           <div class="ach-body">
             <b>${escapeHtml(a.name)}${GAME_TAG[a.game] ? ` <small class="ach-game">${GAME_TAG[a.game]}</small>` : ''}</b>
             <span class="ach-how">${escapeHtml(a.text)}</span>
             ${bar}
             <span class="ach-reward">${have ? '已解鎖 · ' : ''}${a.dust > 0 ? `✦ ${a.dust} 星塵` : '紀念徽章'}</span>
           </div>
-        </div>`;
+        </div>`
+      };
     };
-    const groups = [1, 2, 3, 4, 5].map(t => {
-      const list = all.filter(a => TierFrame.tier(a.tier) === t);
-      if (!list.length) return '';
-      const n = list.filter(a => got.has(a.id)).length;
-      return `
+    const sections = [1, 2, 3, 4, 5].map(t => {
+      const items = all.filter(a => TierFrame.tier(a.tier) === t).map(item);
+      return { name: ARC_ACH_TIER[t], got: items.filter(x => x.got).length, items };
+    }).filter(x => x.items.length);
+    return {
+      n: got.size, total: all.length, sections, owned: this.gameOwned('dungeon'),
+      earned: all.filter(a => got.has(a.id)).reduce((t, a) => t + a.dust, 0)
+    };
+  },
+
+  /* 成就頁「遊戲大廳」那一類(分類分頁在 js/student/10-badges.js) */
+  renderArcadeAchieve() {
+    if (!this.student) return this.pageEmpty('🏆', '資料還在讀', '等一下就好。');
+    const d = this.arcadeAch();
+    if (!d) return this.pageEmpty('🏆', '正在讀取成就', '讀取你的冒險紀錄……');
+    const pct = Math.round(d.n / d.total * 100);
+    const groups = d.sections.map(g => `
         <section class="student-section">
-          <div class="student-section-title">${ARC_ACH_TIER[t]} <small>${n} / ${list.length}</small></div>
-          <div class="ach-grid">${list.map(card).join('')}</div>
-        </section>`;
-    }).join('');
+          <div class="student-section-title">${g.name} <small>${g.got} / ${g.items.length}</small></div>
+          <div class="ach-grid">${g.items.map(x => x.cardHtml).join('')}</div>
+        </section>`).join('');
 
     return `
       <section class="ach-hero">
-        <div class="ach-hero-num"><strong>${got.size}</strong><span>/ ${all.length}</span></div>
+        <div class="ach-hero-num"><strong>${d.n}</strong><span>/ ${d.total}</span></div>
         <div class="ach-hero-copy">
           <h2>成就</h2>
           <p>在遊戲大廳的遊戲裡達成條件就會解鎖。秘儀地城的成就會送星塵,卡牌收藏和拼圖指揮隊的是紀念徽章。</p>
           <div class="ach-prog is-big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-          <p class="ach-hero-note">已從成就拿到 ✦ ${earned} 星塵${owned ? '' : ' · 先到「遊戲大廳」開啟秘儀地城,就能開始收集'}</p>
-          ${owned ? '' : `<button class="btn btn-accent" onclick="StudentApp.setTab('arcade')">去遊戲大廳</button>`}
+          <p class="ach-hero-note">已從成就拿到 ✦ ${d.earned} 星塵${d.owned ? '' : ' · 先到「遊戲大廳」開啟秘儀地城,就能開始收集'}</p>
+          ${d.owned ? '' : `<button class="btn btn-accent" onclick="StudentApp.setTab('arcade')">去遊戲大廳</button>`}
         </div>
       </section>
       ${groups}`;

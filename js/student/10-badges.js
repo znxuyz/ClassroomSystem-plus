@@ -216,9 +216,11 @@ Object.assign(StudentApp, {
     return tabs + (cat === 'arcade' ? this.renderArcadeAchieve() : this.renderSchoolAchieve());
   },
 
-  renderSchoolAchieve() {
+  /* 3.51.0:原本那一頁和島上的展示館(js/student/13h-scene-achieve.js)共用同一份資料。
+     schoolAch() 列出學園徽章的分區、每一個徽章的外框 HTML 和原本那張卡。 */
+  schoolAch() {
     const s = this.student;
-    if (!s) return this.pageEmpty('🏆', '資料還在讀', '等一下就好。');
+    if (!s) return null;
     const got = this.myBadges();
     const f = Object.assign({}, (s.badges && s.badges.f) || {});
     if (this.roomBadges) {
@@ -227,10 +229,7 @@ Object.assign(StudentApp, {
       f.early = this.roomBadges.early;
     }
     const all = SCHOOL_BADGES;
-    const n = all.filter(b => got[b.id]).length;
-    const pct = Math.round(n / all.length * 100);
-
-    const card = b => {
+    const item = b => {
       const have = !!got[b.id];
       const secret = b.hidden && !have;
       const cur = Math.min(f[b.key] || 0, b.need);
@@ -239,31 +238,41 @@ Object.assign(StudentApp, {
           <i style="width:${Math.round(cur / b.need * 100)}%"></i>
         </div>
         <small class="ach-prog-num">${cur} / ${b.need}</small>` : '';
-      return `
+      const badgeHtml = TierFrame.html(b.tier, Badges.faceHtml(b, secret), { id: b.id });
+      return {
+        id: b.id, got: have, name: secret ? '???' : b.name, badgeHtml,
+        cardHtml: `
         <div class="ach-card ${have ? 'is-got' : ''}">
-          ${TierFrame.html(b.tier, Badges.faceHtml(b, secret), { id: b.id })}
+          ${badgeHtml}
           <div class="ach-body">
             <b>${secret ? '???' : escapeHtml(b.name)}</b>
             <span class="ach-how">${secret ? '隱藏徽章,達成了才知道是什麼' : escapeHtml(b.text)}</span>
             ${bar}
             <span class="ach-reward">${have ? '已拿到 · ' + escapeHtml(BADGE_TIER[b.tier]) : escapeHtml(BADGE_TIER[b.tier])}</span>
           </div>
-        </div>`;
+        </div>`
+      };
     };
-    const groups = BADGE_GROUPS.map(g => {
-      const list = all.filter(b => b.g === g.id);
-      if (!list.length) return '';
-      const k = list.filter(b => got[b.id]).length;
-      return `
+    const sections = BADGE_GROUPS.map(g => {
+      const items = all.filter(b => b.g === g.id).map(item);
+      return { name: g.name, got: items.filter(x => x.got).length, items };
+    }).filter(x => x.items.length);
+    return { n: all.filter(b => got[b.id]).length, total: all.length, sections };
+  },
+
+  renderSchoolAchieve() {
+    const d = this.schoolAch();
+    if (!d) return this.pageEmpty('🏆', '資料還在讀', '等一下就好。');
+    const pct = Math.round(d.n / d.total * 100);
+    const groups = d.sections.map(g => `
         <section class="student-section">
-          <div class="student-section-title">${escapeHtml(g.name)} <small>${k} / ${list.length}</small></div>
-          <div class="ach-grid">${list.map(card).join('')}</div>
-        </section>`;
-    }).join('');
+          <div class="student-section-title">${escapeHtml(g.name)} <small>${g.got} / ${g.items.length}</small></div>
+          <div class="ach-grid">${g.items.map(x => x.cardHtml).join('')}</div>
+        </section>`).join('');
 
     return `
       <section class="ach-hero">
-        <div class="ach-hero-num"><strong>${n}</strong><span>/ ${all.length}</span></div>
+        <div class="ach-hero-num"><strong>${d.n}</strong><span>/ ${d.total}</span></div>
         <div class="ach-hero-copy">
           <h2>學園徽章</h2>
           <p>上課、交作業、做測驗、照顧守護獸都會拿到徽章。拿到的可以掛在房間的徽章牆上。</p>
@@ -272,5 +281,26 @@ Object.assign(StudentApp, {
         </div>
       </section>
       ${groups}`;
+  },
+
+  /* 島上的成就展示館用:目前這一類(學園 / 遊戲大廳)的分區與徽章,資料和原本那一頁同一份 */
+  achData() {
+    const arcade = this.arcadeOn ? this.arcadeOn() : false;
+    const cat = arcade && this.achCat === 'arcade' ? 'arcade' : 'school';
+    const cats = arcade ? [
+      { id: 'school', name: '學園 ' + SCHOOL_BADGES.length, short: '學園' },
+      { id: 'arcade', name: '遊戲大廳 ' + this.arcAchList().length, short: '遊戲大廳' }
+    ] : [];
+    const base = { cat, cats, n: 0, total: 0, sections: [], action: null };
+    if (cat === 'arcade') {
+      const d = this.arcadeAch();
+      if (!d) return Object.assign(base, { title: '正在讀取成就', loading: true });
+      return Object.assign(base, { title: '遊戲大廳成就', n: d.n, total: d.total, sections: d.sections,
+        action: d.owned ? null : { icon: '🎮', label: '去遊戲大廳', run: () => this.setTab('arcade') } });
+    }
+    const d = this.schoolAch();
+    if (!d) return Object.assign(base, { title: '資料還在讀', loading: true });
+    return Object.assign(base, { title: '學園徽章', n: d.n, total: d.total, sections: d.sections,
+      action: { icon: '🖼️', label: '布置徽章牆', run: () => { this.setTab('pet'); setTimeout(() => this.openBadgeWall(), 0); } } });
   }
 });
