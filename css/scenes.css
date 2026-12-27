@@ -837,3 +837,10 @@ html body.scene-wartable .war-question::before { top: -9px; }
 html body.scene-wartable .war-question::after { bottom: -9px; }
 html body.scene-wartable .war-target { background: rgba(255, 250, 235, 0.7); }
 @media (max-width: 760px) and (min-height: 521px) { html body.scene-wartable .war-question { margin-top: 40px; } }
+/* 3.59.0 遊戲大廳:直拿、手機時門下面一排小圓點(現在看第幾道門,點了滑過去) */
+.sa-dots { position: absolute; left: calc(var(--rail-w, 158px) + (100vw - var(--rail-w, 158px)) / 2); bottom: 22px; transform: translateX(-50%); display: flex; gap: 10px; z-index: 2; pointer-events: auto;
+  padding: 8px 12px; border-radius: 999px; background: rgba(26, 20, 36, 0.62); box-shadow: 0 0 0 1px rgba(255, 224, 138, 0.35); }
+.sa-dots[hidden] { display: none; }
+.sa-dots button { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 246, 224, 0.4); cursor: pointer; transition: transform 0.2s, background 0.2s; }
+.sa-dots button.is-on { background: #ffd56a; transform: scale(1.35); box-shadow: 0 0 8px rgba(255, 213, 106, 0.8); }
+@media (max-width: 760px) { .sa-dots { bottom: 22px; left: calc(var(--rail-w, 66px) + 18px); transform: none; } }

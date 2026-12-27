@@ -77,8 +77,14 @@ const SceneArcade = (() => {
     /* 後牆:石牆 + 壁柱 + 拱頂線腳 */
     b.add(K().bbox(W * 2 + 2, H, 0.6, 0.06), P.wall, { y: H / 2, z: -6.6, grad: 0.3 });
     for (let i = 0; i <= n; i++) { const x = (i - n / 2) * S;
-      b.add(K().bbox(0.9, H, 0.9, 0.06), P.stone, { x, y: H / 2, z: -6.1, grad: 0.25 }); b.add(K().bbox(1.1, 0.4, 1.1, 0.05), P.stoneL, { x, y: 0.2, z: -6.1 });
-      b.add(K().bbox(1.1, 0.3, 1.1, 0.05), P.gold, { x, y: 7.2, z: -6.1, tone: 0 }); }
+      b.add(K().bbox(0.9, H, 0.9, 0.06), P.stone, { x, y: H / 2, z: -6.1, grad: 0.25 });
+      /* 3.59.0 柱子:兩層柱礎、三道凹槽、柱頭的線腳與金色渦卷,一盞壁燈 */
+      b.add(K().bbox(1.2, 0.3, 1.2, 0.05), P.stoneL, { x, y: 0.15, z: -6.1 }).add(K().bbox(1.04, 0.22, 1.04, 0.04), P.stone, { x, y: 0.41, z: -6.1 });
+      for (const fx of [-0.24, 0, 0.24]) b.add(K().bbox(0.09, 5.8, 0.05, 0.02), P.wallDark, { x: x + fx, y: 3.65, z: -5.64, tone: 0.02 });
+      b.add(K().bbox(1.04, 0.16, 1.04, 0.04), P.stoneL, { x, y: 6.82, z: -6.1 }).add(K().bbox(1.1, 0.3, 1.1, 0.05), P.gold, { x, y: 7.2, z: -6.1, tone: 0 });
+      for (const sx of [-1, 1]) b.add(K().torus(0.14, 0.05, 6, 14), P.goldDark, { x: x + sx * 0.42, y: 6.98, z: -5.6, tone: 0 });
+      b.add(K().bbox(0.16, 0.5, 0.22, 0.03), P.goldDark, { x, y: 4.7, z: -5.55, tone: 0 }).add(K().cyl(0.16, 0.1, 0.18, 10), P.gold, { x, y: 5.02, z: -5.42, tone: 0 });
+      b.add(K().sph(0.13, 10, 8), 0xffc060, { x, y: 5.22, z: -5.42, glow: true }); }
     b.add(K().bbox(W * 2 + 2, 0.5, 1.2, 0.06), P.stoneL, { y: 7.6, z: -6.0 }); b.add(K().bbox(W * 2 + 2, 0.14, 1.26, 0.03), P.goldDark, { y: 7.92, z: -6.0, tone: 0 });
     /* 兩邊的牆(高窗) */
     for (const sx of [-1, 1]) {
@@ -91,6 +97,14 @@ const SceneArcade = (() => {
     const grp = b.build(T.id, { mat: { grain: 0.14, scale: 2.2, rough: 0.7 } });
     grp.traverse(o => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = T.shadow; } });
     scene.add(grp);
+    /* 3.59.0 牆面:石磚與磚縫(原本是一片平平的紫色),後牆和兩邊的牆都貼 */
+    const brick = brickTex();
+    const bw = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 + 2, H), new THREE.MeshStandardMaterial({ map: brick.clone(), roughness: 0.92, color: lin(0xffffff) }));
+    bw.material.map.needsUpdate = true; bw.material.map.repeat.set((W * 2 + 2) / 2.4, H / 1.2); bw.position.set(0, H / 2, -6.29); bw.receiveShadow = true; scene.add(bw);
+    for (const sx of [-1, 1]) {
+      const sm = new THREE.MeshStandardMaterial({ map: brick.clone(), roughness: 0.92, color: lin(0xd0c8d8) }); sm.map.needsUpdate = true; sm.map.repeat.set(D * 2 / 2.4, H / 1.2);
+      const sw = new THREE.Mesh(new THREE.PlaneGeometry(D * 2, H), sm); sw.rotation.y = -sx * Math.PI / 2; sw.position.set(sx * (W - 0.01), H / 2, D / 2 - 6); sw.receiveShadow = true; scene.add(sw);
+    }
     /* 中間的符文圓(會轉) */
     const rt = canvasTex(512, 512, c => { const g = c.getContext('2d'); g.translate(256, 256);
       g.strokeStyle = 'rgba(160,220,255,0.9)'; g.lineWidth = 6; [230, 196, 120].forEach(r => { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); });
@@ -111,6 +125,20 @@ const SceneArcade = (() => {
     }
     /* 地毯(每一道門前一條) */
     return { ring, lamps, W };
+  }
+  /* 石磚貼圖:一排錯開半塊,每塊深淺不一、有一點斑點,磚縫是深色 */
+  let _brick = null;
+  function brickTex() {
+    if (_brick) return _brick;
+    _brick = canvasTex(512, 256, c => { const g = c.getContext('2d'), bw = 128, bh = 64;
+      g.fillStyle = '#2e2538'; g.fillRect(0, 0, 512, 256);
+      for (let r = 0; r < 4; r++) for (let k = -1; k < 5; k++) { const x = k * bw + (r % 2 ? bw / 2 : 0), y = r * bh, h = hash(r * 7 + k, 9);
+        const l = 30 + Math.round(h * 12); g.fillStyle = `hsl(${268 + Math.round(h * 14)}, 14%, ${l}%)`; g.fillRect(x + 4, y + 4, bw - 8, bh - 8);
+        g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(x + 4, y + 4, bw - 8, 5);
+        g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(x + 4, y + bh - 9, bw - 8, 5);
+        for (let d = 0; d < 14; d++) { g.fillStyle = `rgba(0,0,0,${0.05 + hash(d, r * 31 + k) * 0.08})`; g.fillRect(x + 6 + hash(d, k + 3) * (bw - 16), y + 6 + hash(d + 9, r) * (bh - 16), 3, 3); } } });
+    _brick.wrapS = _brick.wrapT = THREE.RepeatWrapping;
+    return _brick;
   }
   /* 飄在空中的光點 */
   function dust(scene, T, W) {
@@ -285,7 +313,7 @@ const SceneArcade = (() => {
     host.appendChild(r.domElement);
     const ui = document.createElement('div'); ui.className = 'sa-ui'; ui.id = 'sceneArcade';
     ui.innerHTML = `<div class="sa-gates"></div><button type="button" class="sa-arrow is-l" data-pan="-1" aria-label="往左看">‹</button><button type="button" class="sa-arrow is-r" data-pan="1" aria-label="往右看">›</button>
-      <button type="button" class="sa-notice" data-head><span aria-hidden="true">📜</span>大廳公告</button><div class="sa-closed-wrap"></div><div class="sr-pop sa-pop" hidden></div>`;
+      <div class="sa-dots" aria-hidden="true"></div><button type="button" class="sa-notice" data-head><span aria-hidden="true">📜</span>大廳公告</button><div class="sa-closed-wrap"></div><div class="sr-pop sa-pop" hidden></div>`;
     document.body.appendChild(ui);
     const $ = s => ui.querySelector(s);
     let hallInfo = null, dustFx = null, gates = [], list = [], sig = '', alive = true, dirty = true, t = 0, hover = -1, openIdx = null;
@@ -333,7 +361,8 @@ const SceneArcade = (() => {
       cam.fov = asp < 1 ? 56 : 46;
       const tv = Math.tan(cam.fov * Math.PI / 360), n = list.length || 1;
       const allW = n * S, needW = allW / 2 + 0.6;
-      const vis = fw < 460 ? 2.5 : Math.max(S * 0.6, Math.min(needW, (asp < 0.8 ? 0.6 : asp < 1.2 ? 1.1 : 2.1) * S));    // 看得到的半寬(直拿一次一道門)
+      /* 看得到的半寬。直拿一次看一道門,左右兩邊各露出旁邊那道門的一小截(3.59.0,讓人知道還有別的門可以滑過去) */
+      const vis = fw < 460 ? 3.35 : Math.max(S * 0.6, Math.min(needW, (asp < 0.8 ? 0.8 : asp < 1.2 ? 1.1 : 2.1) * S));
       const hh = 3.6;
       const d = Math.max(vis / (tv * fw / h), hh / (tv * fh / h)) * 1.02;
       fitW = vis; panMax = Math.max(0, allW / 2 - vis + 0.4);
@@ -363,6 +392,11 @@ const SceneArcade = (() => {
         el.style.width = w.toFixed(1) + 'px'; el.style.height = Math.max(80, bt[1] - tp[1]).toFixed(1) + 'px';
         el.style.transform = `translate(${tp[0].toFixed(1)}px, ${tp[1].toFixed(1)}px) translate(-50%, 0)`; el.classList.toggle('is-off', off); });
       const cl = $('.sa-closed'); if (cl) { const [x0, y] = proj(panX, 0.2, 1.2), half = cl.offsetWidth / 2, W = host.clientWidth || innerWidth, x = Math.min(W - 12 - half, Math.max(l + 12 + half, x0)); cl.style.transform = `translate(${x.toFixed(1)}px, ${Math.min((host.clientHeight || innerHeight) - 16, y).toFixed(1)}px) translate(-50%, -100%)`; }
+      /* 直拿、手機:門下面一排小圓點,現在看的是第幾道門(點了滑過去) */
+      const dots = $('.sa-dots'), can = panMax > 0.01;
+      if (dots) { if (dots.childElementCount !== (can ? list.length : 0)) dots.innerHTML = can ? list.map((g, i) => `<button type="button" tabindex="-1" data-dot="${i}"></button>`).join('') : '';
+        let cur = 0, bd = 1e9; list.forEach((g, i) => { const d = Math.abs((i - (list.length - 1) / 2) * S - panTo); if (d < bd) { bd = d; cur = i; } });
+        dots.querySelectorAll('[data-dot]').forEach((d, i) => d.classList.toggle('is-on', i === cur)); dots.hidden = !can; }
       $('.sa-arrow.is-l').hidden = !(panMax > 0.01) || panTo <= -panMax + 0.05; $('.sa-arrow.is-r').hidden = !(panMax > 0.01) || panTo >= panMax - 0.05;
     }
     function frame() { moveCam(); r.render(scene, cam); place(); }
@@ -405,6 +439,7 @@ const SceneArcade = (() => {
     function snap() { const n = list.length; let best = panTo, bd = 1e9; for (let i = 0; i < n; i++) { const x = Math.max(-panMax, Math.min(panMax, (i - (n - 1) / 2) * S)); if (Math.abs(x - panTo) < bd) { bd = Math.abs(x - panTo); best = x; } } panTo = best; dirty = true; }
     ui.addEventListener('click', e => {
       const g = e.target.closest('[data-gate]'); if (g) { act(+g.dataset.gate); return; }
+      const dt = e.target.closest('[data-dot]'); if (dt) { panTo = Math.max(-panMax, Math.min(panMax, (+dt.dataset.dot - (list.length - 1) / 2) * S)); if (!anim) panX = panTo; dirty = true; return; }
       const p = e.target.closest('[data-pan]'); if (p) { panTo = Math.max(-panMax, Math.min(panMax, panTo + +p.dataset.pan * S)); if (!anim) panX = panTo; dirty = true; return; }
       if (e.target.closest('[data-head]')) { open('遊戲大廳', ArcHub.headHtml(), 'head'); return; }
       if (e.target.closest('[data-x]')) close();
