@@ -35,18 +35,56 @@ const SceneQuiz = (() => {
     const arch = `M${wx} ${wy + wh} V${wy + ww / 2} A${ww / 2} ${ww / 2} 0 0 1 ${wx + ww} ${wy + ww / 2} V${wy + wh} Z`;
     const glow = { open: 'url(#sqGlowOpen)', done: 'url(#sqGlowDone)', result: 'url(#sqGlowRes)', closed: '#241a14' }[st];
     let inside = '';
-    if (st === 'open') inside = `<text x="500" y="${wy + wh * 0.72}" text-anchor="middle" font-size="${wh * 0.42}" class="sq-ico">📜</text>`;
-    if (st === 'done') inside = `<text x="500" y="${wy + wh * 0.72}" text-anchor="middle" font-size="${wh * 0.38}" class="sq-ico">✉️</text>`;
-    if (st === 'result') inside = `<text x="500" y="${wy + wh * 0.72}" text-anchor="middle" font-size="${wh * 0.42}" class="sq-ico">⭐</text>`;
+    /* 3.59.0:窗裡是畫的圖示(原本是表情符號,各家手機長得不一樣、看起來像貼上去的) */
+    const ic = (body) => `<g transform="translate(500 ${wy + wh * 0.6}) scale(${(wh / 170).toFixed(3)})"><g class="sq-ico">${body}</g></g>`;   // 動畫的 transform 放在裡面那層,不會蓋掉位置
+    if (st === 'open') inside = ic(ICON.scroll);
+    if (st === 'done') inside = ic(ICON.letter);
+    if (st === 'result') inside = ic(ICON.star);
     if (st === 'closed') inside = [0.3, 0.55, 0.8].map(f => `<rect x="${wx - 6}" y="${wy + wh * f - 12}" width="${ww + 12}" height="22" rx="4" fill="#6b4128" stroke="#3e2414" stroke-width="3" transform="rotate(${(f - 0.55) * 14} 500 ${wy + wh * f})"/>`).join('');
     const slit = x => `<rect x="${x - 12}" y="${wy + wh * 0.25}" width="24" height="${wh * 0.55}" rx="12" fill="${st === 'closed' ? '#241a14' : '#ffd88a'}" opacity="${st === 'closed' ? 1 : 0.55}"/>`;
     return `<g class="sq-floor is-${st}" data-k="${k}">
-      <rect x="150" y="${y}" width="700" height="${fh}" fill="url(#sqBrick)"/><rect x="150" y="${y}" width="700" height="${fh}" fill="url(#sqRound)"/>
+      <rect x="150" y="${y}" width="700" height="${fh}" fill="url(#${k % 2 ? 'sqBrickB' : 'sqBrick'})"/>${k % 3 === 2 ? `<rect x="150" y="${y}" width="700" height="${fh}" fill="#6a5a8a" opacity=".1"/>` : ''}<rect x="150" y="${y}" width="700" height="${fh}" fill="url(#sqRound)"/>
+      ${floorDeco(y, fh, wy, wh, ww, k)}
       <path d="${arch}" fill="${glow}" stroke="#d9c7a3" stroke-width="16"/><path d="${arch}" fill="none" stroke="#7a6a58" stroke-width="5"/>
       ${inside}${slit(250)}${slit(750)}
       <rect x="120" y="${y + fh - 30}" width="760" height="30" rx="6" fill="#d9ccb4"/><rect x="120" y="${y + fh - 8}" width="760" height="8" fill="#8f7f68"/>
       <rect x="120" y="${y + fh - 30}" width="760" height="30" rx="6" fill="url(#sqLedge)"/>
     </g>`;
+  }
+
+  /* 窗裡的圖示(畫的):捲起來的考卷、蓋了蠟封的信、一顆金星 */
+  const ICON = {
+    scroll: `<rect x="-38" y="-40" width="76" height="80" rx="4" fill="#fbf0d2" stroke="#a07a40" stroke-width="4"/>
+      <ellipse cx="0" cy="-42" rx="46" ry="10" fill="#e9d3a0" stroke="#a07a40" stroke-width="4"/><ellipse cx="0" cy="42" rx="46" ry="10" fill="#e9d3a0" stroke="#a07a40" stroke-width="4"/>
+      ${[-22, -8, 6, 20].map(y => `<path d="M-24 ${y}h${y === 20 ? 30 : 48}" stroke="#8a6a3a" stroke-width="4" stroke-linecap="round" opacity=".7"/>`).join('')}
+      <path d="M26 6l8 26-8-6-8 6z" fill="#c8323e"/><circle cx="26" cy="6" r="10" fill="#d9404c" stroke="#8a1e28" stroke-width="3"/>`,
+    letter: `<rect x="-50" y="-34" width="100" height="68" rx="6" fill="#fff7e6" stroke="#8a6a44" stroke-width="4"/>
+      <path d="M-50 -30 L0 6 L50 -30" fill="none" stroke="#8a6a44" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-50 34 L-14 2 M50 34 L14 2" stroke="#c9b08a" stroke-width="3"/>
+      <circle cx="0" cy="6" r="15" fill="#c8323e" stroke="#7a1820" stroke-width="3"/><path d="M-6 6h12M0 0v12" stroke="#ffd0c8" stroke-width="3" stroke-linecap="round"/>`,
+    star: `<path d="M0 -52 L15 -16 L54 -14 L24 10 L34 48 L0 27 L-34 48 L-24 10 L-54 -14 L-15 -16 Z" fill="#ffd24a" stroke="#b0761a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M0 -36 L9 -12 L34 -10 L14 4" fill="none" stroke="#fff6c8" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      <circle cx="-10" cy="4" r="4" fill="#6a3a10"/><circle cx="10" cy="4" r="4" fill="#6a3a10"/><path d="M-8 16 q8 8 16 0" stroke="#6a3a10" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      ${[[-62, -40], [60, -30], [-54, 40]].map(([x, y]) => `<path d="M${x} ${y - 9}v18M${x - 9} ${y}h18" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/>`).join('')}`
+  };
+  /* 3.59.0 每一層樓長得不一樣:輪流掛旗子、有小陽台、爬著常春藤、掛著盾牌(第幾層決定,不是亂數) */
+  const BANNER = ['#d8444f', '#2f8a86', '#6a5ac8', '#e0a32a'];
+  function floorDeco(y, fh, wy, wh, ww, k) {
+    const kind = k % 4, c = BANNER[Math.floor(k / 4) % 4];
+    if (kind === 0) return [330, 670].map(x => `<g><rect x="${x - 34}" y="${wy - 6}" width="68" height="8" rx="4" fill="#5a3a20"/>
+      <path d="M${x - 28} ${wy} h56 v${wh * 0.78} l-28 -22 l-28 22 z" fill="${c}" stroke="#3a2010" stroke-width="3"/>
+      <circle cx="${x}" cy="${wy + wh * 0.3}" r="12" fill="#ffe08a" opacity=".9"/></g>`).join('');
+    if (kind === 1) { const by = wy + wh + 2; return `<g><rect x="${500 - ww / 2 - 40}" y="${by}" width="${ww + 80}" height="16" rx="4" fill="#bfae92" stroke="#7a6a58" stroke-width="3"/>
+      ${Array.from({ length: 9 }, (_, i) => `<rect x="${500 - ww / 2 - 30 + i * (ww + 60) / 8 - 5}" y="${by - 34}" width="10" height="34" rx="3" fill="#d9ccb4" stroke="#7a6a58" stroke-width="2"/>`).join('')}
+      <rect x="${500 - ww / 2 - 40}" y="${by - 42}" width="${ww + 80}" height="10" rx="4" fill="#d9ccb4" stroke="#7a6a58" stroke-width="2"/>
+      ${[-1, 1].map(sx => `<circle cx="${500 + sx * (ww / 2 + 22)}" cy="${by - 50}" r="16" fill="#5fae55"/><circle cx="${500 + sx * (ww / 2 + 30)}" cy="${by - 58}" r="7" fill="#ff8fb0"/>`).join('')}</g>`; }
+    if (kind === 2) return `<g fill="none" stroke="#3f7a3c" stroke-width="6" stroke-linecap="round">
+      <path d="M170 ${y + fh} C200 ${y + fh * 0.7} 160 ${y + fh * 0.45} 210 ${y + fh * 0.2} S250 ${y + 10} 230 ${y}"/>
+      <path d="M830 ${y + fh} C800 ${y + fh * 0.75} 845 ${y + fh * 0.5} 800 ${y + fh * 0.3}"/></g>
+      ${Array.from({ length: 10 }, (_, i) => { const t = i / 10, x = i < 7 ? 175 + Math.sin(i * 1.7) * 28 + t * 40 : 820 - Math.sin(i) * 20, yy = i < 7 ? y + fh - t * fh * 1.3 : y + fh - (i - 7) * fh * 0.22;
+        return `<ellipse cx="${x.toFixed(0)}" cy="${yy.toFixed(0)}" rx="15" ry="9" transform="rotate(${(i * 47) % 90 - 45} ${x.toFixed(0)} ${yy.toFixed(0)})" fill="${i % 2 ? '#5fae55' : '#4f9a4a'}"/>`; }).join('')}`;
+    return [300, 700].map(x => `<g><path d="M${x - 30} ${wy + 10} h60 v34 q0 36 -30 52 q-30 -16 -30 -52 z" fill="${c}" stroke="#d9c7a3" stroke-width="6"/>
+      <path d="M${x} ${wy + 22} v60 M${x - 20} ${wy + 44} h40" stroke="#ffe08a" stroke-width="7" stroke-linecap="round"/></g>`).join('');
   }
 
   function towerSvg(items, fh) {
@@ -59,6 +97,9 @@ const SceneQuiz = (() => {
       <pattern id="sqBrick" width="120" height="56" patternUnits="userSpaceOnUse"><rect width="120" height="56" fill="#cdbfa6"/>
         <rect x="2" y="2" width="56" height="24" rx="3" fill="#d8cbb3"/><rect x="62" y="2" width="56" height="24" rx="3" fill="#c6b79c"/>
         <rect x="-28" y="30" width="56" height="24" rx="3" fill="#c9bba1"/><rect x="32" y="30" width="56" height="24" rx="3" fill="#d4c6ad"/><rect x="92" y="30" width="56" height="24" rx="3" fill="#cbbda3"/></pattern>
+      <pattern id="sqBrickB" width="140" height="60" patternUnits="userSpaceOnUse"><rect width="140" height="60" fill="#bfb098"/>
+        <rect x="2" y="2" width="66" height="26" rx="4" fill="#cbbda2"/><rect x="72" y="2" width="66" height="26" rx="4" fill="#b8a98e"/>
+        <rect x="-33" y="32" width="66" height="26" rx="4" fill="#c4b59a"/><rect x="37" y="32" width="66" height="26" rx="4" fill="#cfc1a6"/><rect x="107" y="32" width="66" height="26" rx="4" fill="#bcad92"/></pattern>
       <linearGradient id="sqRound" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1a2a" stop-opacity=".55"/><stop offset=".3" stop-color="#fff2d8" stop-opacity=".12"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2a1a2a" stop-opacity=".6"/></linearGradient>
       <linearGradient id="sqLedge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2a2a" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#3a2a2a" stop-opacity=".5"/></linearGradient>
       <radialGradient id="sqGlowOpen" cx=".5" cy=".62" r=".6"><stop offset="0" stop-color="#fff6c8"/><stop offset=".6" stop-color="#ffc74a"/><stop offset="1" stop-color="#c9781e"/></radialGradient>
