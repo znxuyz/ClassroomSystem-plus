@@ -1,0 +1,140 @@
+/* ============================================
+   島上的建築內部(3.46.0,預設關著)
+   ────────────────────────────────────────────
+   使用者 12/27 選的「混合版」:學生從島上進到建築裡,原本的功能畫面
+   外面換成那棟建築的場景。規則、設定、資料一個都不動 ——
+   場景只是背景,裡面放的就是原本那一頁(render 出來的同一份 HTML)。
+
+     2.5D(分層插畫,js/student/13a-scene-paint.js):測驗、積木冒險、蜂巢戰紀、作業
+     3D(室內,js/student/13b-scene-3d.js):成就、家具裝飾、技能果實、獎品、排行榜、遊戲大廳、說明
+     邏輯挑戰:本來就是一張全螢幕的冒險地圖(iframe),它自己就是 2.5D 場景,這裡不再疊一層
+
+   什麼時候有場景:老師打開「我的島」和「島上的建築內部」兩個開關、這台畫得出島。
+   名稱一律用原本的功能名稱(使用者要求:學生才看得懂)。
+
+   做法:背景放在 #studentView 外面(#sceneBg,position: fixed),
+   StudentApp.render() 整頁重畫時背景不會跟著重建 —— 老師加分、名冊更新一直在 render,
+   3D 場景要是每次都重蓋,一節課下來會卡死。換頁才換背景。
+   從島上按「進去」會先播一個圓形的轉場(prefers-reduced-motion 就直接切)。
+============================================ */
+const SceneShell = (() => {
+  /* 分頁 → 場景。name 就是左邊選單上的名字(js/student/02-tabs.js NAV) */
+  const MAP = {
+    quiz:      { look: 'paint', name: '測驗',     scene: 'quiz' },
+    blocks:    { look: 'paint', name: '積木冒險', scene: 'blocks' },
+    war:       { look: 'paint', name: '蜂巢戰紀', scene: 'war' },
+    homework:  { look: 'paint', name: '作業',     scene: 'homework' },
+    achieve:   { look: '3d',    name: '成就',     scene: 'achieve' },
+    shopRoom:  { look: '3d',    name: '家具裝飾', scene: 'room' },
+    shopFruit: { look: '3d',    name: '技能果實', scene: 'fruit' },
+    shop:      { look: '3d',    name: '獎品',     scene: 'prize' },
+    rank:      { look: '3d',    name: '排行榜',   scene: 'rank' },
+    arcade:    { look: '3d',    name: '遊戲大廳', scene: 'arcade' },
+    help:      { look: '3d',    name: '說明',     scene: 'help' }
+  };
+  let bg = null, cur = '', stage = null;
+
+  const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+  /* 兩個開關都開著、這台畫得出島 */
+  function on(A) {
+    return !!A && typeof A.featureOff === 'function' && !A.featureOff('scenes')
+      && typeof A.islandReady === 'function' && A.islandReady();
+  }
+  /* 這一頁現在要不要場景。積木冒險打開某一題時是全寬的編輯器,不要背景 */
+  function want(A) {
+    if (!on(A)) return null;
+    const m = MAP[A.tab];
+    if (!m) return null;
+    if (A.tab === 'blocks' && A.bkTask) return null;
+    return A.tab;
+  }
+
+  function off() {
+    if (stage) { try { stage.dispose(); } catch (e) { console.warn('[場景]', e.message); } }
+    stage = null; cur = '';
+    if (bg) { bg.remove(); bg = null; }
+    document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d');
+  }
+
+  function build(key) {
+    const m = MAP[key];
+    if (stage) { try { stage.dispose(); } catch (e) { console.warn('[場景]', e.message); } stage = null; }
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.id = 'sceneBg'; bg.setAttribute('aria-hidden', 'true');
+      document.body.insertBefore(bg, document.body.firstChild);
+    }
+    bg.innerHTML = ''; bg.dataset.scene = m.scene;
+    let look = m.look;
+    if (look === '3d') {
+      stage = typeof SceneRoom3D !== 'undefined' ? SceneRoom3D.mount(bg, m.scene) : null;
+      if (!stage) look = 'paint';     // 畫不出 3D(沒有 WebGL):退回插畫
+    }
+    if (look === 'paint') stage = ScenePaint.mount(bg, m.scene);
+    bg.dataset.look = look;
+    document.body.classList.add('has-scene');
+    document.body.classList.toggle('scene-paint', look === 'paint');
+    document.body.classList.toggle('scene-3d', look === '3d');
+    cur = key;
+  }
+
+  /* 標題和「回到島上」:每次 render 都會被洗掉,所以每次補回去 */
+  function head(A, key) {
+    const main = document.querySelector('#studentView .student-main');
+    if (!main || main.querySelector('.scn-head')) return;
+    const el = document.createElement('div');
+    el.className = 'scn-head';
+    el.innerHTML = `<span class="scn-ribbon">${escapeHtml(MAP[key].name)}</span>
+      <button type="button" class="scn-back" onclick="StudentApp.setTab('island')">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>回到島上</button>`;
+    main.insertBefore(el, main.firstChild);
+  }
+
+  /* render() 之後呼叫:該有場景就補上,不該有就收掉 */
+  function sync(A) {
+    const key = want(A);
+    if (!key) { if (bg || cur) off(); return; }
+    // 這一次 render 走的是一般頁面才有 .student-main;房間、島、全螢幕遊戲都沒有
+    if (!document.querySelector('#studentView .student-main')) { off(); return; }
+    const same = cur && MAP[cur].scene === MAP[key].scene && bg && bg.isConnected;
+    if (!same) build(key); else cur = key;
+    head(A, key);
+  }
+
+  /* 從島上進建築:圓形的轉場蓋起來 → 換頁 → 打開 */
+  function iris(go) {
+    if (still()) { go(); return; }
+    const el = document.createElement('div');
+    el.className = 'scn-iris';
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('is-close'));
+    setTimeout(() => {
+      go();
+      requestAnimationFrame(() => { el.classList.remove('is-close'); el.classList.add('is-open'); });
+      setTimeout(() => el.remove(), 420);
+    }, 300);
+  }
+
+  return { MAP, on, want, sync, off, iris, get key() { return cur; }, get stage() { return stage; } };
+})();
+
+(function () {
+  const A = StudentApp;
+  const render = A.render;
+  A.render = function () {
+    const r = render.apply(this, arguments);
+    try { SceneShell.sync(this); } catch (e) { console.warn('[場景]', e.message); SceneShell.off(); }
+    return r;
+  };
+  /* 從島上走進一棟建築才播轉場;左邊選單換頁照舊直接換 */
+  const setTab = A.setTab;
+  A.setTab = function (tab) {
+    const args = arguments;
+    if (this.tab === 'island' && SceneShell.MAP[tab] && SceneShell.on(this)) {
+      SceneShell.iris(() => setTab.apply(this, args));
+      return;
+    }
+    return setTab.apply(this, args);
+  };
+})();

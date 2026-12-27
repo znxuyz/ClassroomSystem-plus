@@ -1,0 +1,63 @@
+/* ============================================
+   島上的建築內部(3.46.0,js/student/13-scenes.js)
+   ────────────────────────────────────────────
+   場景是背景(#sceneBg,fixed,在 #studentView 底下);
+   原本那一頁原封不動放在一張紙做的面板上,字和按鈕的顏色都不用改。
+============================================ */
+
+#sceneBg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #2a1e18; }
+#sceneBg .scn-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#sceneBg .scn-paint { position: absolute; inset: -3%; }
+#sceneBg .scn-paint svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 500ms cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+/* 背景上面一層淡淡的暗角,面板的邊才看得清楚 */
+#sceneBg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(10, 6, 4, 0.38) 100%); }
+
+body.has-scene .student-view { background: transparent; position: relative; z-index: 1; }
+
+/* 原本那一頁:紙做的面板 */
+body.has-scene .student-main .student-pane {
+  max-width: 1180px; margin: 0 auto;
+  background: var(--paper-warm);
+  border-radius: 22px; padding: 22px 22px 26px;
+  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.9), 0 0 0 7px rgba(60, 36, 20, 0.55), 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+body.has-scene .student-main .student-pane.pane-rank { max-width: 760px; }
+body.has-scene .student-main.is-war .student-pane { max-width: none; }
+body.has-scene .student-main { padding-top: max(76px, 11vh); }
+
+/* 標題(功能名稱)與「回到島上」 */
+.scn-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 auto 18px; max-width: 1180px; position: relative; flex-wrap: wrap; }
+.scn-ribbon {
+  position: relative; display: inline-block; padding: 10px 44px 12px; color: #fffaf0;
+  font: 700 clamp(20px, 2.4vw, 28px)/1.1 var(--font-display, sans-serif); letter-spacing: 0.06em;
+  background: linear-gradient(#d9576b, #b8404f); border-radius: var(--r-tile);
+  box-shadow: 0 4px 0 #7a2a34, 0 10px 22px rgba(0, 0, 0, 0.35); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+.scn-ribbon::before, .scn-ribbon::after { content: ''; position: absolute; top: 10px; width: 26px; height: 100%; background: #9a3442; z-index: -1; }
+.scn-ribbon::before { left: -18px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 34% 50%); }
+.scn-ribbon::after { right: -18px; clip-path: polygon(0 0, 100% 0, 66% 50%, 100% 100%, 0 100%); }
+.scn-back {
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px 0 10px;
+  border: 0; border-radius: 999px; cursor: pointer;
+  font: 700 15px/1 var(--font-display, sans-serif); color: #fff;
+  background: linear-gradient(#2fa4a0, #1b8d8a); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5) inset, 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+.scn-back:hover { filter: brightness(1.08); }
+.scn-back:focus-visible { outline: 3px solid #ffd66b; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .scn-head { justify-content: flex-start; }
+  .scn-back { position: static; transform: none; min-height: 40px; font-size: 14px; }
+  .scn-ribbon { padding: 8px 26px 10px; }
+  body.has-scene .student-main .student-pane { padding: 14px 12px 18px; border-radius: 16px; }
+}
+
+/* 從島上進來的轉場:圓形收起來再打開 */
+.scn-iris { position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: #120c08;
+  clip-path: circle(0% at 50% 55%); transition: clip-path 300ms cubic-bezier(.6, 0, .4, 1); }
+.scn-iris.is-close { clip-path: circle(150% at 50% 55%); }
+.scn-iris.is-open { clip-path: circle(0% at 50% 45%); transition-duration: 400ms; }
+@media (prefers-reduced-motion: reduce) { .scn-iris { display: none; } #sceneBg .scn-paint svg { transition: none; } }
+
+/* 列印、投影時不要背景 */
+@media print { #sceneBg { display: none; } }
