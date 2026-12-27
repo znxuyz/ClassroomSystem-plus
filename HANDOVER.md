@@ -50,6 +50,7 @@
 - 3.50.0 遊戲大廳是傳送門大廳(`js/student/13g-scene-arcade.js`):一個遊戲一道門,狀態讀 `ArcHub.state()`,點門的卡片是 `ArcHub.cardHtml()`。新遊戲要一道自己樣子的門:在 `gate()` 加一種(沒有就用石砌拱門)。
 - 3.51.0 成就是典藏展示館(`js/student/13h-scene-achieve.js`):資料 `StudentApp.achData()`,和原本那一頁(`renderSchoolAchieve` / `renderArcadeAchieve`)共用 `schoolAch()` / `arcadeAch()`。新的成就加進 `SCHOOL_BADGES` 或 `ARC_ACHIEVEMENTS` 就會多一個框,不用改場景。
 - 3.52.0 說明是冒險手冊(`look: 'book'`):只有 CSS(`body.scene-book`),內容還是 `renderHelpFull`。說明新增分類會自動多一章。
+- 3.53.0 測驗是學習塔(`js/student/13i-scene-quiz.js`,2.5D):資料 `StudentApp.quizData()`,和原本那一頁共用 `quizItem()`。測驗卡上新加按鈕,改 `quizItem()` 就好,塔不用動。
 - 3.49.0 排行榜是榮耀廣場(`js/student/13f-scene-rank.js`):場景本身就是排行榜,資料讀 `StudentApp.rankData()`;名牌、石碑上的字是投影到 3D 位置的 HTML。使用者要每一棟都這樣(遊戲大廳、成就、說明接著做),不要再有右邊的文字框。
 - 3.48.0 照使用者點頭的混合版 DEMO:場景鋪滿,原本那一頁在右邊的木框面板裡(`css/scenes.css` 改設計變數換配色,不要一個一個元件改);技能果實、家具裝飾、獎品整間店就是那一頁(`13d-scene-shop.js`,狀態和兌換鈕都讀 `StudentApp.prizeCard()`)。
 - 3.47.1 起沒有另外的開關,跟著「我的島」(使用者 12/27 要求合併)。設計見 `docs/遊戲設計/守護獸島.md` 3.1.1;DEMO 原始碼 `demo/student-world-v2/`、分析報告 `docs/遊戲設計/學生端遊戲世界-分析與計畫.md`。

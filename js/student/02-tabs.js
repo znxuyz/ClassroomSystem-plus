@@ -263,47 +263,49 @@ Object.assign(StudentApp, {
 
   /* ---------- 分頁:測驗 ---------- */
 
-  renderQuizTab() {
-    if (this.quizzes.length === 0) {
-      return this.pageEmpty('✎', '目前沒有待作答的測驗',
-        '老師開放測驗時會出現在這裡。答對拿到的分數會變成守護獸的經驗。');
-    }
+  /* 3.53.0:一份測驗的狀態和卡片 HTML 拆出來,原本那一頁和島上的學習塔(js/student/13i-scene-quiz.js)共用。
+     state:result 已公布、open 可以作答(含繼續作答)、done 已交卷等公布、closed 已結束 */
+  quizItem(q) {
     const results = (this.student && this.student.quizResults) || {};
+    const race = q.scoreMode === 'perQuestion';
+    const answered = race ? (this.qProgress[q.id] || 0) : 0;
+    const done = race ? answered >= q.questions.length : !!this.submissions[q.id];
+    const r = results[q.id];
+    const waiting = !!q.settleAt && Date.now() < q.settleAt;
 
-    return `<div class="quiz-grid">` + this.quizzes.map(q => {
-      const race = q.scoreMode === 'perQuestion';
-      const answered = race ? (this.qProgress[q.id] || 0) : 0;
-      const done = race ? answered >= q.questions.length : !!this.submissions[q.id];
-      const r = results[q.id];
-      const waiting = !!q.settleAt && Date.now() < q.settleAt;
-
-      let action;
-      if (r) {
-        action = `<span class="student-quiz-score">+${r.awarded} 分</span>`;
-      } else if (race && !done && q.status === 'open') {
-        action = `<button class="btn btn-accent btn-small"
+    let action, state, tag;
+    if (r) {
+      state = 'result'; tag = `+${r.awarded} 分`;
+      action = `<span class="student-quiz-score">+${r.awarded} 分</span>`;
+    } else if (race && !done && q.status === 'open') {
+      state = 'open'; tag = answered > 0 ? `繼續作答 ${answered}/${q.questions.length}` : '開始作答';
+      action = `<button class="btn btn-accent btn-small"
                     onclick="StudentApp.openQuiz('${q.id}')">${
                       answered > 0 ? `繼續作答 (${answered}/${q.questions.length})` : '開始作答'
                     }</button>`;
-      } else if (done) {
-        /* 🔁 重來:交卷之後、老師結算之前,挑幾題重答。
-           逐題搶答沒有「重答」這回事(一題一份、只能建立不能改),
-           所以只給一般測驗用。 */
-        const canRedo = !race && this.canUse('quiz_redo') && q.status === 'open';
-        action = `<span class="student-quiz-done">✓ ${race ? '已答完' : '已交卷'}${
+    } else if (done) {
+      state = 'done'; tag = (race ? '已答完' : '已交卷') + (waiting ? ' · ' + formatSettleAt(q.settleAt) + ' 公布' : '');
+      /* 🔁 重來:交卷之後、老師結算之前,挑幾題重答。
+         逐題搶答沒有「重答」這回事(一題一份、只能建立不能改),
+         所以只給一般測驗用。 */
+      const canRedo = !race && this.canUse('quiz_redo') && q.status === 'open';
+      action = `<span class="student-quiz-done">✓ ${race ? '已答完' : '已交卷'}${
           waiting ? '<br><small>' + formatSettleAt(q.settleAt) + ' 公布</small>' : ''}${
           canRedo ? `<br><button class="btn btn-ghost btn-small" style="margin-top:6px;"
                        onclick="StudentApp.openRedo('${q.id}')"
                        title="挑 ${this.skillPower('quiz_redo')} 題重答,只取比較好的那一次"
                        >🔁 重來(剩 ${this.skillLeft('quiz_redo')})</button>` : ''}</span>`;
-      } else if (q.status !== 'open') {
-        action = '<span class="student-quiz-done">已結束</span>';
-      } else {
-        action = `<button class="btn btn-accent btn-small"
+    } else if (q.status !== 'open') {
+      state = 'closed'; tag = '已結束';
+      action = '<span class="student-quiz-done">已結束</span>';
+    } else {
+      state = 'open'; tag = '開始作答';
+      action = `<button class="btn btn-accent btn-small"
                     onclick="StudentApp.openQuiz('${q.id}')">開始作答</button>`;
-      }
+    }
 
-      return `
+    const meta = `${q.questions.length} 題${q.dueDate ? ' · 截止 ' + q.dueDate : ''}${q.scoreMode === 'topN' ? ` · 前 ${q.topN} 名得分` : ''}`;
+    const cardHtml = `
       <div class="student-quiz-card ${done ? 'done' : ''}">
         <div class="student-quiz-main">
           <div class="student-quiz-title">${escapeHtml(q.title)}</div>
@@ -316,7 +318,20 @@ Object.assign(StudentApp, {
         </div>
         ${action}
       </div>`;
-    }).join('') + `</div>`;
+    return { id: q.id, title: q.title, meta, state, tag, cardHtml };
+  },
+
+  renderQuizTab() {
+    if (this.quizzes.length === 0) {
+      return this.pageEmpty('✎', '目前沒有待作答的測驗',
+        '老師開放測驗時會出現在這裡。答對拿到的分數會變成守護獸的經驗。');
+    }
+    return `<div class="quiz-grid">` + this.quizzes.map(q => this.quizItem(q).cardHtml).join('') + `</div>`;
+  },
+
+  /* 島上的學習塔用:每一份測驗一層 */
+  quizData() {
+    return { items: this.quizzes.map(q => this.quizItem(q)) };
   },
 
   /* 測驗卡片上的技能。只在「還沒結算」時給用 ——

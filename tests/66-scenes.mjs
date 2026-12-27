@@ -80,7 +80,7 @@ const after = await grab();
 
 /* 3.48.0:技能果實、家具裝飾、獎品是整間店(3D 的貨架就是那一頁,js/student/13d-scene-shop.js) */
 /* 3.49.0:排行榜是榮耀廣場(場景本身就是排行榜,js/student/13f-scene-rank.js) */
-const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: 'native', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: 'book' };
+const LOOK = { quiz: 'native', blocks: 'paint', homework: 'paint', war: 'paint', achieve: 'native', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: 'book' };
 const NAME = { quiz: '測驗', blocks: '積木冒險', homework: '作業', war: '蜂巢戰紀', achieve: '成就', shopRoom: '家具裝飾', shopFruit: '技能果實', shop: '獎品', rank: '排行榜', arcade: '遊戲大廳', help: '說明' };
 const webgl = await frame().evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } });
 const seen = live.filter(t => after[t].tab === t);
@@ -168,9 +168,17 @@ const spots = await frame().evaluate(() => new Promise(r => {
       StudentApp.buy = orig;
       StudentApp.setTab('quiz');
       setTimeout(() => {
-        const q = [...document.querySelectorAll('.scn-spot')];
-        res.quiz = { spots: q.length, hot: q.filter(b => b.classList.contains('is-hot')).length };
-        if (q[0]) q[0].click();
+        /* 3.53.0 學習塔:一份測驗一層樓;點樓層只跳出卡片,按卡上原本的「開始作答」才開始 */
+        const fl = [...document.querySelectorAll('#sceneQuiz .sq-floor-btn')];
+        const items = StudentApp.quizData().items;
+        res.quiz = { floors: fl.length, want: items.length, open: fl.filter(b => b.classList.contains('is-open')).length, wantOpen: items.filter(x => x.state === 'open').length,
+          hidden: getComputedStyle(document.querySelector('#studentView .student-main')).visibility === 'hidden' };
+        const o = StudentApp.openQuiz; let called = 0; StudentApp.openQuiz = function () { called++; return o.apply(this, arguments); };
+        if (fl[0]) fl[0].click();
+        const btn = document.querySelector('#sceneQuiz .sq-card-body .student-quiz-card button');
+        res.quiz.card = !!document.querySelector('#sceneQuiz .sq-card-body .student-quiz-card'); res.quiz.calledByFloor = called;
+        StudentApp.openQuiz = o;
+        if (btn) btn.click();
         setTimeout(() => { res.quiz.opened = !!StudentApp.activeQuiz; res.quiz.bg = !!document.getElementById('sceneBg'); if (StudentApp.closeQuiz) StudentApp.closeQuiz(); r(res); }, 500);
       }, 600);
     }, 500);
@@ -178,8 +186,9 @@ const spots = await frame().evaluate(() => new Promise(r => {
 }));
 ok('家具裝飾:場景裡的家具一件對一張卡(最多 8 件)', spots.room.spots === Math.min(8, spots.room.cards) && spots.room.cards > 0, JSON.stringify(spots.room));
 ok('**點場景裡的家具不會替學生兌換**,只帶到那張卡', spots.room.buyCalled === 0 && spots.room.buys === 0 && spots.room.flash, JSON.stringify(spots.room));
-ok('測驗:待作答的卷軸會發亮', spots.quiz.spots >= 1 && spots.quiz.hot >= 1, JSON.stringify(spots.quiz));
-ok('點卷軸 = 按那張卡上的「開始作答」(作答畫面沒有場景背景)', spots.quiz.opened && !spots.quiz.bg, JSON.stringify(spots.quiz));
+ok('測驗:學習塔一份測驗一層樓,可以作答的那幾層窗戶亮著(原本那一頁藏起來)', spots.quiz.floors === spots.quiz.want && spots.quiz.want > 0 && spots.quiz.open === spots.quiz.wantOpen && spots.quiz.hidden, JSON.stringify(spots.quiz));
+ok('**點樓層只跳出原本那張測驗卡,不會替學生開始作答**', spots.quiz.card && spots.quiz.calledByFloor === 0, JSON.stringify(spots.quiz));
+ok('按卡上的「開始作答」才開始(作答畫面沒有場景背景)', spots.quiz.opened && !spots.quiz.bg, JSON.stringify(spots.quiz));
 
 /* ---------- 10. 整間店就是那一頁(3.48.0):技能果實、家具裝飾、獎品 ----------
    使用者 12/27:不要 3D 房間上面蓋一塊網頁。貨架上的每一樣 = 兌換頁上的每一張卡;

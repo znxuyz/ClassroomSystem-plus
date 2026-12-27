@@ -520,9 +520,9 @@ Object.assign(OPEN, {
 /* ---------- 島上的建築內部(3.46.0):場景是背景,原本那一頁在紙面板上;標題、回到島上、右上角兩顆鈕不重疊 ---------- */
 const SCN_SCREENS = [
   /* 3.48.0 照混合版 DEMO:場景鋪滿,原本那一頁在右邊(直拿在下面)的木框面板裡 */
-  { id: 'scn-quiz', name: '建築內部 · 測驗(2.5D)', root: '.student-main',
-    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
-    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main', '.scn-spots'] },
+  { id: 'scn-quiz', name: '建築內部 · 測驗(學習塔)', root: '#sceneQuiz',
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneQuiz .sq-floor-btn'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneQuiz .sq-plaque'] },
   /* 3.49.0:排行榜是榮耀廣場:名牌、石碑上的字、緞帶都對在 3D 的位置上,不能疊在一起、不能被牌子蓋住 */
   { id: 'scn-rank', name: '建築內部 · 排行榜(榮耀廣場)', root: '#sceneRank',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneRank .sr-plaque', '#sceneRank .sr-all', '#sceneRank .sr-me'],
@@ -578,9 +578,16 @@ const shopTab = tab => async page => { await page.evaluate(t => StudentApp.setTa
 const rankTab = async page => { await page.evaluate(() => StudentApp.setTab('rank')); await page.waitForFunction(() => document.querySelectorAll('#sceneRank .sr-plaque.is-ready').length >= 3, null, { timeout: 12000 }); await page.waitForTimeout(500); };
 const arcadeTab = async page => { await page.evaluate(() => { StudentApp.arcadeCfg = Object.assign({}, StudentApp.arcadeCfg || {}, { enabled: true }); StudentApp.setTab('arcade'); });
   await page.waitForFunction(() => document.querySelectorAll('#sceneArcade .sa-gate').length >= 2, null, { timeout: 12000 }); await page.waitForTimeout(700); };
+const quizTab = async page => { await page.evaluate(() => {
+    /* 三份測驗:可以作答、已交卷、已結束(學習塔一份一層樓) */
+    StudentApp.quizzes = [{ id: 'lq1', title: '數學 · 分數的加減', status: 'open', scoreMode: 'normal', questions: [{}, {}, {}, {}, {}] },
+      { id: 'lq2', title: '英語 · 動物單字', status: 'open', scoreMode: 'perQuestion', topN: 5, questions: [{}, {}, {}] },
+      { id: 'lq3', title: '自然 · 植物的構造', status: 'closed', scoreMode: 'normal', questions: [{}, {}] }];
+    StudentApp.setTab('quiz'); });
+  await page.waitForFunction(() => document.querySelectorAll('#sceneQuiz .sq-floor-btn, #sceneQuiz .sq-empty').length >= 1, null, { timeout: 12000 }); await page.waitForTimeout(700); };
 const achTab = async page => { await page.evaluate(() => StudentApp.setTab('achieve'));
   await page.waitForFunction(() => document.querySelectorAll('#sceneAchieve .sh-badge').length >= 2, null, { timeout: 12000 }); await page.waitForTimeout(700); };
-Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': rankTab, 'scn-arcade': arcadeTab, 'scn-achieve': achTab, 'scn-help': scnTab('help'), 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
+Object.assign(OPEN, { 'scn-quiz': quizTab, 'scn-rank': rankTab, 'scn-arcade': arcadeTab, 'scn-achieve': achTab, 'scn-help': scnTab('help'), 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
   'scn-fruit-card': async page => { await shopTab('shopFruit')(page); await page.evaluate(() => document.querySelector('#sceneUi .shp-tag').click()); await page.waitForTimeout(400); } });
 
 /* ---------- 成就頁(3.44.0 等級外框):外框不跑出卡片、卡片不重疊、沒有水平捲軸 ---------- */

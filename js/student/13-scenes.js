@@ -21,7 +21,7 @@
 const SceneShell = (() => {
   /* 分頁 → 場景。name 就是左邊選單上的名字(js/student/02-tabs.js NAV) */
   const MAP = {
-    quiz:      { look: 'paint', name: '測驗',     scene: 'quiz' },
+    quiz:      { look: 'paint', name: '測驗',     scene: 'quiz', native: 'quiz' },   // 3.53.0:學習塔(js/student/13i-scene-quiz.js),一份測驗一層樓
     blocks:    { look: 'paint', name: '積木冒險', scene: 'blocks' },
     war:       { look: 'paint', name: '蜂巢戰紀', scene: 'war' },
     homework:  { look: 'paint', name: '作業',     scene: 'homework' },
@@ -66,11 +66,12 @@ const SceneShell = (() => {
      維護中就不開店,照原本那張「維護中」 */
   const shopOn = (A, key) => !!MAP[key].shop && typeof SceneShop !== 'undefined' && !(A.tabMaint && A.tabMaint(key));
   /* 場景本身就是那一頁的(3.49.0 起排行榜):維護中就照原本那張「維護中」 */
-  const NATIVE = () => ({ rank: typeof SceneRank !== 'undefined' && SceneRank, arcade: typeof SceneArcade !== 'undefined' && SceneArcade, achieve: typeof SceneAchieve !== 'undefined' && SceneAchieve });
+  const NATIVE = () => ({ rank: typeof SceneRank !== 'undefined' && SceneRank, arcade: typeof SceneArcade !== 'undefined' && SceneArcade, achieve: typeof SceneAchieve !== 'undefined' && SceneAchieve, quiz: typeof SceneQuiz !== 'undefined' && SceneQuiz });
   const nativeOn = (A, key) => {
     const k = MAP[key].native; if (!k || !NATIVE()[k]) return false;
     if (k === 'rank') return typeof A.rankData === 'function' && !(A.tabMaint && A.tabMaint(key));
     if (k === 'achieve') return typeof A.achData === 'function' && !(A.tabMaint && A.tabMaint(key));
+    if (k === 'quiz') return typeof A.quizData === 'function' && !(A.tabMaint && A.tabMaint(key));
     return typeof ArcHub !== 'undefined';   // 遊戲大廳沒開:場景裡每道門封著(不是退回原本那一頁)
   };
   /* 左邊那條選單佔掉的寬度(店裡的鏡頭要讓開) */

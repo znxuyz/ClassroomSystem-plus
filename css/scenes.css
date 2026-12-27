@@ -612,3 +612,53 @@ body.scene-book #studentView .student-main::after { content: ''; position: absol
   body.scene-book .help-sec-title { font-size: 18px; }
   .scn-map, .scn-quill { display: none; }
 }
+
+/* ============================================
+   3.53.0 測驗 · 學習塔(2.5D,js/student/13i-scene-quiz.js)
+   一份測驗一層樓;塔比畫面高就上下捲,背景的天空不動
+============================================ */
+#sceneBg .sq-bg { position: absolute; inset: 0; overflow: hidden; }
+#sceneBg .sq-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sq-cloud { position: absolute; display: block; width: 360px; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 246, 236, 0.85), rgba(255, 236, 220, 0)); filter: blur(2px); animation: sq-drift 90s linear infinite; }
+.sq-cloud.is-a { top: 12%; left: -10%; } .sq-cloud.is-b { top: 26%; left: 40%; width: 480px; animation-duration: 120s; animation-delay: -40s; } .sq-cloud.is-c { top: 6%; left: 70%; width: 280px; animation-duration: 75s; animation-delay: -20s; }
+@keyframes sq-drift { from { transform: translateX(-30vw); } to { transform: translateX(120vw); } }
+.sq-ui { position: fixed; inset: 0; z-index: 3; pointer-events: none; font-family: 'Huninn', var(--font-display, sans-serif); }
+.sq-ui button { font-family: inherit; }
+.sq-view { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 240, 210, 0.6) transparent; }
+.sq-tower { position: relative; margin: 0 auto 24px; filter: drop-shadow(0 18px 24px rgba(20, 10, 30, 0.45)); }
+.sq-art, .sq-floors { position: absolute; inset: 0; }
+.sq-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sq-view { overflow-x: hidden; }
+.sq-floor-btn { position: absolute; left: 13%; right: 13%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-tile); }
+.sq-floor-btn:hover, .sq-floor-btn:focus-visible { box-shadow: inset 0 0 0 3px rgba(255, 214, 107, 0.75); background: rgba(255, 214, 107, 0.08); outline: none; }
+.sq-plaque { position: absolute; left: 50%; transform: translateX(-50%); width: min(96%, 440px); display: grid; justify-items: center; gap: 2px; padding: 8px 14px 10px; border-radius: var(--r-tile);
+  color: #fff6e0; text-align: center; background: linear-gradient(#8a5a34, #5e3a20); box-shadow: 0 0 0 2px #3e2414, inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 12px rgba(0, 0, 0, 0.35); }
+.sq-plaque::before, .sq-plaque::after { content: ''; position: absolute; top: -14px; width: 3px; height: 14px; background: #3e2414; }
+.sq-plaque::before { left: 22%; } .sq-plaque::after { right: 22%; }
+.sq-plaque b { font-size: 17px; line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sq-plaque small { font-size: 13px; color: #f0dcc0; }
+.sq-chip { margin-top: 3px; padding: 2px 12px; border-radius: var(--r-pill, 999px); font-style: normal; font-size: 13px; font-weight: 700; background: rgba(0, 0, 0, 0.25); color: #fff6e0; }
+.sq-chip.is-open { background: linear-gradient(#1fa39d, #12706d); box-shadow: 0 0 10px rgba(80, 230, 220, 0.55); }
+.sq-chip.is-done { background: #3a5f8a; }
+.sq-chip.is-result { background: linear-gradient(#f2c14e, #c98a1e); color: #3a2410; }
+.sq-chip.is-closed { background: #4a3a30; color: #cdbba8; }
+.sq-floor-btn.is-closed .sq-plaque { filter: saturate(0.6) brightness(0.85); }
+.sq-empty { position: absolute; left: 50%; transform: translate(-50%, -50%); width: min(90%, 420px); display: grid; gap: 4px; padding: 14px 18px; border-radius: var(--r-tile); text-align: center;
+  color: #3a2410; background: linear-gradient(#fbf1d8, #efdfba); box-shadow: 0 0 0 3px #6b4128, 0 8px 16px rgba(0, 0, 0, 0.35); }
+.sq-empty b { font-size: 18px; } .sq-empty small { font-size: 14px; line-height: 1.6; color: #5a4a3a; }
+.sq-pet { position: absolute; width: 13%; z-index: 1; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.35)); animation: sq-bob 3.2s ease-in-out infinite; }
+.sq-pet.is-door { width: 20%; }
+@keyframes sq-bob { 0%, 100% { margin-top: 0; } 50% { margin-top: -6px; } }
+.sq-tower-art .sq-orb { animation: sq-glow 2.6s ease-in-out infinite; transform-origin: 500px 64px; }
+.sq-tower-art .sq-flag { animation: sq-wave 2.2s ease-in-out infinite; transform-origin: 506px 30px; }
+.sq-tower-art .is-open .sq-ico { animation: sq-float 2.4s ease-in-out infinite; }
+.sq-tower-art .sq-lamp { animation: sq-glow 3s ease-in-out infinite; }
+@keyframes sq-glow { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+@keyframes sq-wave { 0%, 100% { transform: skewY(0); } 50% { transform: skewY(-6deg) scaleX(.94); } }
+@keyframes sq-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.sq-note { margin: -4px 0 10px; font-weight: 700; color: #8a6a4a; }
+.sq-note.is-open { color: #12706d; } .sq-note.is-result { color: #9a6a1e; }
+.sq-card-body .student-quiz-card { margin: 0; }
+.sq-ui.is-still .sq-pet, .sq-ui.is-still ~ * .sq-cloud { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sq-cloud, .sq-pet, .sq-tower-art * { animation: none !important; } }
+@media (max-width: 760px) { .sq-plaque b { font-size: 15px; } .sq-plaque { padding: 6px 10px 8px; } }
