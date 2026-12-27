@@ -762,7 +762,9 @@ body.scene-book #studentView .student-main::after { content: ''; position: absol
 .sb-empty b { font-size: 18px; } .sb-empty small { font-size: 14px; line-height: 1.6; color: #5a4a3a; }
 .sb-note { margin: -4px 0 10px; font-weight: 700; color: #12706d; } .sb-note.is-locked { color: #8a6a4a; }
 .sb-card-map { padding: 0; margin: 0; }
-.sb-card-map .bk-node { margin: 0; }
+.sb-card-map .bk-node { margin: 0; display: block; }
+.sb-card-map .bk-node-dot, .sb-card-map .bk-node-pet { display: none; }
+.sb-card-map .bk-node-card { width: 100%; margin: 0; }
 .sb-go { width: 100%; margin-top: 12px; min-height: 44px; }
 @media (max-width: 760px) { .sb-node { width: 128px; margin-left: -64px; } .sb-label b { font-size: 14px; max-width: 110px; } .sb-stone { width: 72px; height: 52px; } }
 @media (prefers-reduced-motion: reduce) { .sb-node.is-here .sb-stone, .sb-pet, .sb-flag { animation: none; } }

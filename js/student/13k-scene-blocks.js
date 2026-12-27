@@ -26,9 +26,9 @@ const SceneBlocks = (() => {
     const H = TOP + rows * ROW + BOT, pts = [];
     for (let i = 0; i < n; i++) {
       const r = Math.floor(i / cols), c = i % cols, cc = r % 2 ? cols - 1 - c : c;
-      const x = W * (0.5 + (cc - (cols - 1) / 2) * (0.78 / Math.max(1, cols - 1 || 1)) * (cols > 1 ? 1 : 0));
+      const m = Math.min(120, Math.max(72, W * 0.16)), x = cols > 1 ? m + cc * (W - 2 * m) / (cols - 1) : W / 2;   // 兩邊留出木牌的寬度
       const wob = ((i * 53) % 7 - 3) * 6;
-      pts.push([cols === 1 ? W / 2 : x, H - BOT - r * ROW - ROW / 2 + wob]);
+      pts.push([x, H - BOT - r * ROW - ROW / 2 + wob]);
     }
     return { cols, rows, H, pts };
   }
@@ -44,7 +44,7 @@ const SceneBlocks = (() => {
     return d;
   }
   function islandSvg(W, H, pts, items) {
-    const start = [W / 2, H - 70], goal = [W / 2, 150];
+    const start = [pts.length ? pts[0][0] : W / 2, H - 60], goal = [W / 2, 150];   // 「出發!」就在第 1 關正下方
     const all = [start].concat(pts, [goal]);
     const path = pathD(all);
     const trees = [];

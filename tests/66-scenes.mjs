@@ -80,7 +80,7 @@ const after = await grab();
 
 /* 3.48.0:技能果實、家具裝飾、獎品是整間店(3D 的貨架就是那一頁,js/student/13d-scene-shop.js) */
 /* 3.49.0:排行榜是榮耀廣場(場景本身就是排行榜,js/student/13f-scene-rank.js) */
-const LOOK = { quiz: 'native', blocks: 'paint', homework: 'native', war: 'paint', achieve: 'native', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: 'book' };
+const LOOK = { quiz: 'native', blocks: 'native', homework: 'native', war: 'paint', achieve: 'native', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: 'book' };
 const NAME = { quiz: '測驗', blocks: '積木冒險', homework: '作業', war: '蜂巢戰紀', achieve: '成就', shopRoom: '家具裝飾', shopFruit: '技能果實', shop: '獎品', rank: '排行榜', arcade: '遊戲大廳', help: '說明' };
 const webgl = await frame().evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } });
 const seen = live.filter(t => after[t].tab === t);
@@ -289,7 +289,26 @@ const shop = await frame().evaluate(() => new Promise(r => {
                 StudentApp.pickHomeworkFile = o;
                 res.hw = { native: !!document.getElementById('sceneHomework'), hidden: getComputedStyle(document.querySelector('#studentView .student-main')).visibility === 'hidden',
                   count: sh.length === items.length && items.length === 2, over: sh[1] && sh[1].classList.contains('is-over'), card: !!card, pick: !!pick, called };
-                r(res);
+                /* 積木冒險(3.55.0):冒險地圖一關一塊石台;點石台只跳出卡片,按卡上的「開始挑戰」才進題目 */
+                StudentApp.blockTasks = [{ id: 'zb1', name: '亮出笑臉', spec: '亮笑臉', points: 3, status: 'open' }, { id: 'zb2', name: '換圖', points: 3, status: 'open' }, { id: 'zb3', name: '骰子', points: 3, status: 'open' }];
+                StudentApp.myBlockWork = { zb1: { stars: 2 } };
+                StudentApp.setTab('blocks');
+                setTimeout(() => {
+                  const nodes = [...document.querySelectorAll('#sceneBlocks .sb-node')], d = StudentApp.blocksData();
+                  const o = StudentApp.bkOpen; let called = 0; StudentApp.bkOpen = function () { called++; };
+                  const cur = nodes.findIndex(n => n.classList.contains('is-here'));
+                  if (nodes[cur]) nodes[cur].click();
+                  const go = document.querySelector('#sceneBlocks .sb-go'); const byNode = called;
+                  if (go) go.click();
+                  const lock = nodes.find(n => n.classList.contains('is-locked')); let lockGo = null;
+                  document.querySelector('#sceneBlocks [data-x]') && document.querySelector('#sceneBlocks [data-x]').click();
+                  if (lock) { lock.click(); lockGo = !!document.querySelector('#sceneBlocks .sb-go'); }
+                  StudentApp.bkOpen = o;
+                  res.bk = { native: !!document.getElementById('sceneBlocks'), count: nodes.length === d.items.length && nodes.length === 3,
+                    locks: nodes.filter(n => n.classList.contains('is-locked')).length === d.items.filter(x => x.locked).length,
+                    here: cur === d.items.findIndex(x => x.cur), byNode, go: called - byNode, lockGo };
+                  r(res);
+                }, 1500);
               }, 1500);
             }, 1800);
           }, 1800);
@@ -321,6 +340,8 @@ ok('布置徽章牆的畫架在入口', shop.ach.easel);
 ok('一直 render 不重蓋展示館', shop.ach.keep);
 ok('作業:佈告欄上一份作業一張任務單(原本那一頁藏起來),過期的蓋紅章', shop.hw.native && shop.hw.hidden && shop.hw.count && shop.hw.over, JSON.stringify(shop.hw));
 ok('**點任務單只跳出原本那張作業卡(選檔案的按鈕在卡上),不會替學生選檔案**', shop.hw.card && shop.hw.pick && shop.hw.called === 0, JSON.stringify(shop.hw));
+ok('積木冒險:冒險地圖一關一塊石台,鎖住的、守護獸站的那一關和原本那一頁一樣', shop.bk.native && shop.bk.count && shop.bk.locks && shop.bk.here, JSON.stringify(shop.bk));
+ok('**點石台只跳出卡片,不會替學生進題目**;按卡上的「開始挑戰」才進;鎖住的沒有開始鈕', shop.bk.byNode === 0 && shop.bk.go === 1 && shop.bk.lockGo === false, JSON.stringify(shop.bk));
 
 /* ---------- 8. 關掉 ---------- */
 const shut = await page.evaluate(() => {
