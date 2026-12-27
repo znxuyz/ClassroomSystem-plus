@@ -29,11 +29,11 @@ const SceneShell = (() => {
     shopRoom:  { look: '3d',    name: '家具裝飾', scene: 'room',  shop: 'room' },
     shopFruit: { look: '3d',    name: '技能果實', scene: 'fruit', shop: 'fruit' },
     shop:      { look: '3d',    name: '獎品',     scene: 'prize', shop: 'normal' },
-    rank:      { look: '3d',    name: '排行榜',   scene: 'rank' },
+    rank:      { look: '3d',    name: '排行榜',   scene: 'rank', native: 'rank' },   // 3.49.0:榮耀廣場(js/student/13f-scene-rank.js),場景本身就是排行榜
     arcade:    { look: '3d',    name: '遊戲大廳', scene: 'arcade' },
     help:      { look: '3d',    name: '說明',     scene: 'help' }
   };
-  let bg = null, ui = null, cur = '', stage = null, shopKey = '';
+  let bg = null, ui = null, cur = '', stage = null, shopKey = '', natFail = false;
 
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
@@ -57,13 +57,15 @@ const SceneShell = (() => {
     if (bg) { bg.remove(); bg = null; }
     if (ui) { ui.remove(); ui = null; }
     shopKey = '';
-    document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d', 'scene-shop');
+    document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d', 'scene-shop', 'scene-native');
     delete document.body.dataset.scene;
   }
 
   /* 技能果實、家具裝飾、獎品:整間店就是那一頁(3.48.0,js/student/13d-scene-shop.js)。
      維護中就不開店,照原本那張「維護中」 */
   const shopOn = (A, key) => !!MAP[key].shop && typeof SceneShop !== 'undefined' && !(A.tabMaint && A.tabMaint(key));
+  /* 場景本身就是那一頁的(3.49.0 起排行榜):維護中就照原本那張「維護中」 */
+  const nativeOn = (A, key) => MAP[key].native === 'rank' && typeof SceneRank !== 'undefined' && !(A.tabMaint && A.tabMaint(key)) && typeof A.rankData === 'function';
   /* 左邊那條選單佔掉的寬度(店裡的鏡頭要讓開) */
   function railRight() {
     const r = document.querySelector('#studentView .side-rail');
@@ -99,6 +101,11 @@ const SceneShell = (() => {
     shopKey = '';
     let look = m.look;
     if (A && shopOn(A, key)) { stage = mountShop(A, key); if (stage) look = 'shop'; }
+    if (A && nativeOn(A, key)) {
+      try { stage = SceneRank.mount(bg, A, { left: railRight, top: () => (innerWidth <= 760 && innerHeight > 520 ? 112 : 76) }); }
+      catch (e) { console.warn('[場景] 榮耀廣場', e.message); stage = null; }
+      if (stage) look = 'native'; else natFail = true;   // 蓋不出來就退回原本的(不要每次 render 都重試)
+    }
     if (look === '3d') {
       stage = typeof SceneRoom3D !== 'undefined' ? SceneRoom3D.mount(bg, m.scene) : null;
       if (!stage) look = 'paint';     // 畫不出 3D(沒有 WebGL):退回插畫
@@ -108,8 +115,9 @@ const SceneShell = (() => {
     document.body.classList.add('has-scene');
     document.body.dataset.scene = m.scene;     // 面板的樣式跟著那一棟(css/scenes.css)
     document.body.classList.toggle('scene-paint', look === 'paint');
-    document.body.classList.toggle('scene-3d', look === '3d' || look === 'shop');
+    document.body.classList.toggle('scene-3d', look === '3d' || look === 'shop' || look === 'native');
     document.body.classList.toggle('scene-shop', look === 'shop');
+    document.body.classList.toggle('scene-native', look === 'native');
     cur = key;
   }
 
@@ -123,16 +131,17 @@ const SceneShell = (() => {
       <button type="button" class="scn-back" onclick="StudentApp.setTab('island')">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>回到島上</button>`;
     main.before(el);   // 3.48.0:標題和場景裡的東西在面板外面(面板在右邊,場景在左邊)
+    if (MAP[key].native && stage && stage.native) return;   // 場景本身就是那一頁,不用另外一排
     /* 場景裡可以點的東西(3.47.0,js/student/13c-scene-spots.js):從下面那一頁長出來 */
-    const stage = document.createElement('div');
-    stage.className = 'scn-stage';
+    const row = document.createElement('div');
+    row.className = 'scn-stage';
     const sp = typeof SceneSpots !== 'undefined' ? SceneSpots.build(MAP[key].scene) : null;
     if (sp && sp.html) {
-      stage.classList.add('has-spots');
-      stage.innerHTML = `<div class="scn-spots" role="group" aria-label="${escapeHtml(MAP[key].name)}">${sp.html}</div>`;
-      SceneSpots.bind(stage, MAP[key].scene, sp.cards);
+      row.classList.add('has-spots');
+      row.innerHTML = `<div class="scn-spots" role="group" aria-label="${escapeHtml(MAP[key].name)}">${sp.html}</div>`;
+      SceneSpots.bind(row, MAP[key].scene, sp.cards);
     }
-    el.after(stage);
+    el.after(row);
   }
 
   /* render() 之後呼叫:該有場景就補上,不該有就收掉 */
@@ -141,9 +150,9 @@ const SceneShell = (() => {
     if (!key) { if (bg || cur) off(); return; }
     // 這一次 render 走的是一般頁面才有 .student-main;房間、島、全螢幕遊戲都沒有
     if (!document.querySelector('#studentView .student-main')) { off(); return; }
-    const shopNow = shopOn(A, key);
-    const same = cur && MAP[cur].scene === MAP[key].scene && bg && bg.isConnected && (shopKey === key) === shopNow;
-    if (!same) build(key, A); else { cur = key; if (shopKey && stage && stage.refresh) stage.refresh(); }
+    const shopNow = shopOn(A, key), natNow = nativeOn(A, key) && !natFail;
+    const same = cur && MAP[cur].scene === MAP[key].scene && bg && bg.isConnected && (shopKey === key) === shopNow && !!(stage && stage.native) === natNow;
+    if (!same) build(key, A); else { cur = key; if (shopKey && stage && stage.refresh) stage.refresh(); if (stage && stage.native) stage.update(A); }
     head(A, key);
   }
 

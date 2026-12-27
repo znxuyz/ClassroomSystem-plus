@@ -79,7 +79,8 @@ await page.waitForTimeout(1500);
 const after = await grab();
 
 /* 3.48.0:技能果實、家具裝飾、獎品是整間店(3D 的貨架就是那一頁,js/student/13d-scene-shop.js) */
-const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: '3d', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: '3d', arcade: '3d', help: '3d' };
+/* 3.49.0:排行榜是榮耀廣場(場景本身就是排行榜,js/student/13f-scene-rank.js) */
+const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: '3d', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: '3d', help: '3d' };
 const NAME = { quiz: '測驗', blocks: '積木冒險', homework: '作業', war: '蜂巢戰紀', achieve: '成就', shopRoom: '家具裝飾', shopFruit: '技能果實', shop: '獎品', rank: '排行榜', arcade: '遊戲大廳', help: '說明' };
 const webgl = await frame().evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } });
 const seen = live.filter(t => after[t].tab === t);
@@ -208,8 +209,29 @@ const shop = await frame().evaluate(() => new Promise(r => {
       res.keep = first === document.querySelector('#sceneUi .shp-tag') && cv === document.querySelector('#sceneBg canvas');
       go('shopRoom', 'room', () => go('shop', 'normal', () => {
         StudentApp.setTab('rank');
-        setTimeout(() => { const m = document.querySelector('#studentView .student-main'), b = m.getBoundingClientRect();
-          res.rank = { fixed: getComputedStyle(m).position === 'fixed', right: Math.round(innerWidth - b.right), w: Math.round(b.width), ui: !!document.getElementById('sceneUi') }; r(res); }, 900);
+        setTimeout(() => {
+          /* 榮耀廣場:頭上的名牌和原本那一頁的頒獎台是同一份名次(並列也一樣) */
+          const m = document.querySelector('#studentView .student-main');
+          const page = [...document.querySelectorAll('#studentView .podium-column')].map(c => ({ name: c.querySelector('.podium-name').textContent.trim(), rank: +c.querySelector('.podium-rank-num').textContent }));
+          const dbg = SceneShell.stage && SceneShell.stage.debug ? SceneShell.stage.debug() : [];
+          const plaques = [...document.querySelectorAll('#sceneRank .sr-plaque b')].map(b => b.textContent.trim());
+          const tie = {}; dbg.forEach(d => { (tie[d.rank] = tie[d.rank] || []).push(d.top); });
+          res.rank = { hidden: getComputedStyle(m).visibility === 'hidden', ui: !!document.getElementById('sceneUi'), native: !!document.getElementById('sceneRank'),
+            same: page.length === dbg.length && page.every(p => dbg.some(d => d.name === p.name && d.rank === p.rank)) && plaques.length === dbg.length,
+            tieOk: Object.values(tie).every(l => l.every(t => t === l[0])), higher: dbg.every(a => dbg.every(b => a.rank >= b.rank || a.top > b.top)),
+            stele: !!document.querySelector('#sceneRank .sr-all') };
+          /* 按旗子 = 原本的 setRankTab;一直 render 不重蓋頒獎台 */
+          const tabs = [...document.querySelectorAll('#sceneRank .sr-tab')].map(t => t.dataset.tab);
+          const orig = StudentApp.setRankTab; let got = null; StudentApp.setRankTab = t => { got = t; };
+          const other = tabs.find(t => t !== StudentApp.rankTab); const tb = other && document.querySelector(`#sceneRank .sr-tab[data-tab="${other}"]`); if (tb) tb.click();
+          StudentApp.setRankTab = orig;
+          res.rank.tabs = { list: tabs, got, want: other || null };
+          const p0 = document.querySelector('#sceneRank .sr-plaque'), cv = document.querySelector('#sceneBg canvas');
+          for (let i = 0; i < 6; i++) StudentApp.render();
+          res.rank.keep = p0 === document.querySelector('#sceneRank .sr-plaque') && cv === document.querySelector('#sceneBg canvas');
+          if (p0) p0.click();
+          res.rank.card = !!document.querySelector('#sceneRank .sr-card');
+          r(res); }, 1500);
       }));
     }, 400);
   });
@@ -218,7 +240,13 @@ const shopOk = t => shop[t] && shop[t].shop && shop[t].hidden && shop[t].ids && 
 ok('技能果實、家具裝飾、獎品:整間店就是那一頁,貨架上的東西和兌換頁一樣多', ['shopFruit', 'shopRoom', 'shop'].every(shopOk), JSON.stringify(shop));
 ok('點貨架上的東西跳出卡片,卡片上的兌換鈕就是原本的 StudentApp.buy', shop.card.open && shop.card.btn && /StudentApp\.buy\(/.test(shop.card.onclick) && shop.card.got && shop.card.got[0] === shop.card.id, JSON.stringify(shop.card));
 ok('一直 render 不重蓋貨架', shop.keep);
-ok('其他建築:原本那一頁在右邊的面板裡,離開店之後店的那一層收掉', shop.rank.fixed && shop.rank.right < 40 && shop.rank.w <= 460 && !shop.rank.ui, JSON.stringify(shop.rank));
+ok('排行榜:場景本身就是排行榜(原本那一頁藏起來),離開店之後店的那一層收掉', shop.rank.native && shop.rank.hidden && !shop.rank.ui, JSON.stringify(shop.rank));
+ok('頒獎台上站的就是原本頒獎台的前三名,名牌一人一個', shop.rank.same, JSON.stringify(shop.rank));
+ok('同分的台一樣高,名次前面的台比較高', shop.rank.tieOk && shop.rank.higher, JSON.stringify(shop.rank));
+ok('其他名次在石碑上,點得開', shop.rank.stele);
+ok('按旗子就是原本的切換榜(StudentApp.setRankTab)', !shop.rank.tabs.want || shop.rank.tabs.got === shop.rank.tabs.want, JSON.stringify(shop.rank.tabs));
+ok('一直 render 不重蓋頒獎台', shop.rank.keep);
+ok('點名牌跳出那個人的卡片', shop.rank.card);
 
 /* ---------- 8. 關掉 ---------- */
 const shut = await page.evaluate(() => {

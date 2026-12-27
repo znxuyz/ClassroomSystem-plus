@@ -743,7 +743,9 @@ Object.assign(StudentApp, {
     }
   },
 
-  renderRankTab() {
+  /* 排行榜的資料:哪幾個榜、現在看哪一個、名次。
+     原本那一頁(renderRankTab)和島上的榮耀廣場(js/student/13f-scene-rank.js)都讀這一份 */
+  rankData() {
     const hasGroups = !!(this.groups && this.groups.length);
     /* 星星榜只有在真的有人拿過星星時才出現 ——
        還沒開積木冒險的班,多一顆永遠是空的按鈕只會讓人困惑。 */
@@ -751,13 +753,21 @@ Object.assign(StudentApp, {
     const hasStars = starRows.length > 0;
     const showStar = this.rankTab === 'star' && hasStars;
     const showGroup = this.rankTab === 'group' && hasGroups && !showStar;
-
+    const mode = showStar ? 'star' : showGroup ? 'group' : 'individual';
     const rows = showStar ? starRows
       : showGroup ? Leaderboard.groups(this.allStudents, this.groups)
       : Leaderboard.individual(this.allStudents);
-
     // 小組榜要高亮的是「我所屬的那一組」
     const myId = showGroup ? this.myGroupId() : this.classInfo.studentId;
+    const tabs = (hasGroups || hasStars) ? [{ id: 'individual', name: '個人榜' }]
+      .concat(hasGroups ? [{ id: 'group', name: '小組榜' }] : [], hasStars ? [{ id: 'star', name: '星星榜' }] : []) : [];
+    return { mode, rows, myId, tabs, showGroup, showStar, hasGroups, hasStars,
+      label: showGroup ? '我這組的名次' : showStar ? '我的星星' : '我的名次',
+      groupsName: showGroup ? this.groupsName : null };
+  },
+
+  renderRankTab() {
+    const { rows, myId, showGroup, showStar, hasGroups, hasStars } = this.rankData();
 
     const switcher = (hasGroups || hasStars) ? `
       <div class="rank-switch">

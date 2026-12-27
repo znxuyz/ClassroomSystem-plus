@@ -155,11 +155,23 @@ const Leaderboard = {
      而「我前面那幾個是誰、差幾分」正是孩子最想看的。
      最多列到第 10 名;自己若在那之外,補一列自己(中間用虛線斷開),
      這樣永遠看得到「追上前一位還差幾分」。 */
-  renderRest(rows, myId, limit) {
+  /* 第 4~10 名 + 自己(在第 10 名之外才補)。學生端的榜單和島上排行榜的石碑共用(js/student/13f-scene-rank.js) */
+  restRows(rows, myId, limit) {
     const max = limit || 10;
     const rest = rows.slice(3, max);
     const me = rows.find(r => r.id === myId);
-    const meOutside = me && me.rank > max;
+    return { rest, me: me && me.rank > max ? me : null };
+  },
+
+  /* 前一位差幾分(同分是 0) */
+  gapOf(rows, r) {
+    const prev = rows[rows.indexOf(r) - 1];
+    return prev ? Math.max(0, prev.score - r.score) : 0;
+  },
+
+  renderRest(rows, myId, limit) {
+    const { rest, me } = this.restRows(rows, myId, limit);
+    const meOutside = !!me;
     if (rest.length === 0 && !meOutside) return '';
 
     const line = (r, extra) => {
@@ -183,11 +195,18 @@ const Leaderboard = {
   },
 
   /* 自己的名次卡。就算沒進前三也看得到自己在哪。 */
+  /* 自己的名次那一行字(名次卡和島上排行榜的緞帶共用) */
+  myRankNote(rows, me) {
+    const beaten = rows.length - me.rank;
+    return me.rank === 1 ? '目前第一名,守住它!'
+      : beaten > 0 ? `領先 ${beaten} 位,再加油可以往前`
+      : '從這裡開始往上爬';
+  },
+
   renderMyRank(rows, myId, label) {
     const me = rows.find(r => r.id === myId);
     if (!me) return '';
     const total = rows.length;
-    const beaten = total - me.rank;
 
     return `
       <div class="my-rank-card">
@@ -200,11 +219,7 @@ const Leaderboard = {
           <div class="my-rank-detail">
             <div class="my-rank-score">${me.unit === '★'
               ? '★ ' + me.score : me.score + ' 分'}</div>
-            <div class="my-rank-note">${
-              me.rank === 1 ? '目前第一名,守住它!'
-              : beaten > 0 ? `領先 ${beaten} 位,再加油可以往前`
-              : '從這裡開始往上爬'
-            }</div>
+            <div class="my-rank-note">${this.myRankNote(rows, me)}</div>
           </div>
         </div>
       </div>`;

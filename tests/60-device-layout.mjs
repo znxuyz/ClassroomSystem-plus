@@ -523,9 +523,10 @@ const SCN_SCREENS = [
   { id: 'scn-quiz', name: '建築內部 · 測驗(2.5D)', root: '.student-main',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main', '.scn-spots'] },
-  { id: 'scn-rank', name: '建築內部 · 排行榜(3D)', root: '.student-main',
-    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
-    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main', '.scn-spots'] },
+  /* 3.49.0:排行榜是榮耀廣場:名牌、石碑上的字、緞帶都對在 3D 的位置上,不能疊在一起、不能被牌子蓋住 */
+  { id: 'scn-rank', name: '建築內部 · 排行榜(榮耀廣場)', root: '#sceneRank',
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneRank .sr-plaque', '#sceneRank .sr-all', '#sceneRank .sr-me'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneRank .sr-plaque', '#sceneRank .sr-me', '#sceneRank .sr-all'] },
   { id: 'scn-achieve', name: '建築內部 · 成就(3D)', root: '.student-main',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main', '.scn-spots'] },
@@ -553,6 +554,7 @@ async function bootScn(page, base) {
     localStorage.setItem('island-gfx', 'low');
     window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
     state.students[0].pet = 'bear';
+    state.students.forEach((s, i) => { s.totalPoints = [90, 60, 60, 30][i] || 10; });   // 排行榜:第二名並列
     state.features = { off: { island: false } };
     state.shopItems = (state.shopItems || []).concat(RoomShop.shopItems().slice(0, 9), RoomShop.styleShopItems(), SkillEngine.fruitItems(),
       [{ id: 'lp1', name: '免寫一次作業', icon: '📝', price: 30, starPrice: 0, stock: 3, active: true, description: '可以少寫一次回家作業' },
@@ -566,7 +568,8 @@ async function bootScn(page, base) {
 }
 const scnTab = tab => async page => { await page.evaluate(t => StudentApp.setTab(t), tab); await page.waitForFunction(() => !!document.querySelector('.scn-ribbon'), null, { timeout: 8000 }); await page.waitForTimeout(500); };
 const shopTab = tab => async page => { await page.evaluate(t => StudentApp.setTab(t), tab); await page.waitForFunction(() => !!document.querySelector('#sceneUi .shp-tag'), null, { timeout: 10000 }); await page.waitForTimeout(900); };
-Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': scnTab('rank'), 'scn-achieve': scnTab('achieve'), 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
+const rankTab = async page => { await page.evaluate(() => StudentApp.setTab('rank')); await page.waitForFunction(() => document.querySelectorAll('#sceneRank .sr-plaque.is-ready').length >= 3, null, { timeout: 12000 }); await page.waitForTimeout(500); };
+Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': rankTab, 'scn-achieve': scnTab('achieve'), 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
   'scn-fruit-card': async page => { await shopTab('shopFruit')(page); await page.evaluate(() => document.querySelector('#sceneUi .shp-tag').click()); await page.waitForTimeout(400); } });
 
 /* ---------- 成就頁(3.44.0 等級外框):外框不跑出卡片、卡片不重疊、沒有水平捲軸 ---------- */

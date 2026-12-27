@@ -328,3 +328,97 @@ body.scene-shop .student-view > :not(.student-main) { pointer-events: auto; }
   .shp-rec { top: 56px; }
   .shp-cats button { min-height: 38px; }
 }
+
+/* ============================================
+   3.49.0 排行榜 · 榮耀廣場(js/student/13f-scene-rank.js)
+   場景本身就是排行榜:原本那一頁藏起來(還在,老師的資料和測試照讀),
+   牌子、石碑上的字、旗子上的字、緞帶都是對著 3D 位置投影過來的 HTML。
+============================================ */
+body.scene-native #studentView .student-main { visibility: hidden; pointer-events: none; }
+body.scene-native .scn-stage { display: none !important; }
+body.scene-native #sceneBg { pointer-events: auto; }
+body.scene-native #sceneBg::after { display: none; }
+body.scene-native .student-view { pointer-events: none; }
+body.scene-native .student-view > :not(.student-main) { pointer-events: auto; }
+.sr-ui { position: fixed; inset: 0; z-index: 3; pointer-events: none; font-family: 'Huninn', var(--font-display, sans-serif); }
+.sr-ui button { font-family: inherit; cursor: pointer; }
+.sr-plaques, .sr-tabs, .sr-me-wrap, .sr-empty-wrap { position: absolute; inset: 0; }
+.sr-plaque, .sr-tab, .sr-me, .sr-empty, .sr-stele { position: absolute; left: 0; top: 0; pointer-events: auto; will-change: transform; }
+/* 頭上的名牌 */
+.sr-plaque { display: grid; justify-items: center; gap: 1px; min-width: 96px; max-width: 168px; padding: 6px 14px 7px; border: 0; border-radius: var(--r-tile);
+  color: #3a2410; background: linear-gradient(#fffaf0, #f3e2bd); box-shadow: 0 0 0 2px #8a5a34, 0 6px 14px rgba(0, 0, 0, 0.35); opacity: 0; transition: opacity 200ms; }
+.sr-plaque.is-ready { opacity: 1; }
+.sr-plaque::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: #f3e2bd; box-shadow: 2px 2px 0 #8a5a34; }
+.sr-plaque b { max-width: 140px; font-size: 17px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-plaque small { font-size: 14px; font-weight: 700; color: #6b4128; }
+.sr-medal { position: absolute; left: -12px; top: -12px; font-size: 24px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3)); }
+.sr-plaque.is-r1 { background: linear-gradient(#fff3c4, #f1cf6e); box-shadow: 0 0 0 2px #a8761e, 0 6px 16px rgba(0, 0, 0, 0.35); }
+.sr-plaque.is-r1::after { background: #f1cf6e; box-shadow: 2px 2px 0 #a8761e; }
+.sr-plaque.is-me { box-shadow: 0 0 0 3px #d9576b, 0 6px 16px rgba(0, 0, 0, 0.35); }
+.sr-plaque.is-hover, .sr-plaque:focus-visible { outline: 3px solid #ffd66b; outline-offset: 3px; }
+/* 旗子:名字畫在旗面上,這是蓋在旗子上的透明按鈕 */
+.sr-tab { padding: 0; border: 0; border-radius: 6px; background: transparent; }
+.sr-tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.sr-tab:hover { box-shadow: 0 0 0 3px rgba(255, 214, 107, 0.7); }
+.sr-tab:focus-visible { outline: 3px solid #ffd66b; outline-offset: 2px; }
+.sr-tabs.is-chips { inset: auto; left: 0; top: 0; display: flex; gap: 4px; padding: 4px; border-radius: var(--r-tile); background: linear-gradient(#9a6338, #6b4128); box-shadow: 0 0 0 2px #4a2c18, 0 6px 14px rgba(0, 0, 0, 0.35); pointer-events: auto; }
+.sr-tabs.is-chips .sr-tab { position: static; min-height: 36px; padding: 0 10px; border-radius: 6px; color: #fff6e0; font-size: 14px; font-weight: 700; background: rgba(0, 0, 0, 0.18); }
+.sr-tabs.is-chips .sr-tab.is-on { background: linear-gradient(#e2525f, #a8303d); }
+.sr-tabs.is-chips .sr-tab span { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: nowrap; }
+/* 石碑上的字(貼在碑面上) */
+.sr-stele { transform-origin: 0 0; padding: 0; color: #f6efe2; }
+.sr-stele.is-hover .sr-stele-in { box-shadow: inset 0 0 0 3px rgba(255, 214, 107, 0.7); }
+.sr-stele-in { display: flex; flex-direction: column; height: 100%; padding: 22px 26px 18px; border-radius: 6px; }
+.sr-stele-h { display: grid; text-align: center; font-size: 30px; font-weight: 700; color: #ffe08a; letter-spacing: 2px; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+.sr-stele-h small { font-size: 16px; letter-spacing: 0; color: #e8dcc4; }
+.sr-stele-list { flex: 1; min-height: 0; margin: 14px 0 0; padding: 0; list-style: none; overflow: hidden; }
+.sr-stele-list li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 6px 4px; font-size: 24px; border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+.sr-stele-list.is-many li { padding: 3px 4px; font-size: 20px; }
+.sr-stele-list li.is-me { color: #fff3c0; background: rgba(255, 214, 107, 0.16); border-radius: 6px; }
+.sr-stele-list li.sr-gap, .sr-stele-list li.sr-none { display: block; text-align: center; border: 0; color: #cfc4ae; font-size: 20px; }
+.sr-no { font-weight: 700; color: #ffe08a; text-align: center; }
+.sr-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-sc { font-weight: 700; }
+.sr-all { align-self: center; white-space: nowrap; margin-top: 10px; min-height: 52px; padding: 0 26px; border: 0; border-radius: var(--r-pill); font-size: 22px; font-weight: 700; color: #3a2410;
+  background: linear-gradient(#ffe9a8, #d9a43a); box-shadow: 0 0 0 2px #8a5a1c, 0 4px 0 #6b4128; }
+/* 緞帶:我的名次 */
+.sr-me { display: inline-grid; grid-auto-flow: column; align-items: center; gap: 12px; padding: 8px 34px; border: 0; color: #fffaf0; white-space: nowrap;
+  background: linear-gradient(#d9576b, #b8404f); box-shadow: 0 4px 0 #7a2a34, 0 10px 22px rgba(0, 0, 0, 0.3); clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%); }
+.sr-me small { font-size: 14px; } .sr-me b { font-size: 26px; line-height: 1; } .sr-me b i { font-style: normal; font-size: 16px; margin-left: 4px; } .sr-me span { font-size: 14px; }
+.sr-empty { display: grid; gap: 6px; padding: var(--pad-lg); text-align: center; color: #fff6e0; border-radius: var(--r-card);
+  background: linear-gradient(#9a6338, #6b4128); box-shadow: 0 0 0 4px #4a2c18, 0 0 0 7px #c9a24a, 0 14px 30px rgba(0, 0, 0, 0.4); }
+.sr-empty b { font-size: 22px; } .sr-empty span { font-size: 15px; color: #f3e2bd; }
+/* 卡片 */
+.sr-pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; pointer-events: auto; }
+.sr-pop[hidden] { display: none; }
+.sr-scrim { position: absolute; inset: 0; background: rgba(10, 6, 4, 0.5); }
+.sr-card { position: relative; width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: var(--pad-lg); border-radius: var(--r-card); color: #3a2410;
+  background: radial-gradient(ellipse at 50% 0%, #fff6dc, #f1dfb4 70%, #e6cd96); box-shadow: 0 0 0 6px #8a5a34, 0 0 0 9px #c9a24a, 0 0 0 12px #4a2c18, 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: shp-pop 220ms cubic-bezier(.2, .9, .3, 1.2); }
+.sr-card.is-wide { width: min(620px, 100%); }
+.sr-card h3 { margin: 0 48px 14px 0; font-size: 24px; line-height: 1.25; color: #4a2c18; }
+.sr-x { position: absolute; right: 10px; top: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(90, 53, 32, 0.12); color: #5a3520; font-size: 28px; }
+.sr-who { display: flex; gap: 18px; align-items: center; }
+.sr-who-pet { flex: none; display: grid; place-items: center; width: 120px; height: 120px; border-radius: var(--r-card); background: rgba(255, 255, 255, 0.55); }
+.sr-who-pet img { width: 110px; height: 110px; object-fit: contain; } .sr-who-pet .pet-emoji { font-size: 64px; }
+.sr-who-flag { flex: none; display: grid; place-items: center; width: 96px; height: 110px; color: #fff6e0; font-size: 48px; font-weight: 700; background: linear-gradient(#d8444f, #9a2434); clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); }
+.sr-who-txt { display: grid; gap: 4px; font-size: 16px; }
+.sr-who-txt b { font-size: 22px; } .sr-who-txt b em { margin-left: 8px; padding: 1px 8px; border-radius: var(--r-pill); font-size: 14px; font-style: normal; background: #d9576b; color: #fff; vertical-align: 2px; }
+.sr-who-score { font-size: 20px; font-weight: 700; color: #6b4128; }
+.sr-who-mem, .sr-who-sp { color: #6b5844; font-size: 15px; }
+.sr-card-body .rank-list { margin-top: 12px; }
+.sr-card-body .rank-row { font-size: 16px; }
+.sr-none { color: #6b5844; }
+@media (prefers-reduced-motion: reduce) { .sr-card { animation: none; } .sr-plaque { transition: none; } }
+.sr-stele.is-compact .sr-stele-list { display: none; }
+.sr-stele.is-compact .sr-stele-in { justify-content: center; gap: 30px; }
+.sr-stele.is-compact .sr-stele-h { font-size: 64px; }
+.sr-stele.is-compact .sr-stele-h small { font-size: 30px; }
+.sr-stele.is-compact .sr-all { min-height: 110px; padding: 0 40px; font-size: 48px; }
+@media (max-width: 760px) {
+  .sr-plaque { min-width: 78px; padding: 4px 10px 5px; } .sr-plaque b { font-size: 15px; max-width: 108px; } .sr-plaque small { font-size: 13px; }
+  .sr-medal { font-size: 20px; left: -9px; top: -10px; }
+  .sr-me { padding: 6px 24px; gap: 8px; } .sr-me b { font-size: 22px; } .sr-me span { display: none; }
+}
+.sr-card-body .my-rank-card { margin: 0 0 8px; background: linear-gradient(160deg, #7a4a2a, #4a2c18); }
