@@ -120,7 +120,7 @@ const SceneShell = (() => {
       stage = typeof SceneRoom3D !== 'undefined' ? SceneRoom3D.mount(bg, m.scene) : null;
       if (!stage) look = 'paint';     // 畫不出 3D(沒有 WebGL):退回插畫
     }
-    if (look === 'book') bg.innerHTML = '<div class="scn-desk"><i class="scn-lamp"></i><i class="scn-map"></i><i class="scn-quill"></i></div>';   // 書桌是畫的,手冊就是那一頁
+    if (look === 'book') bg.innerHTML = '<div class="scn-desk"><i class="scn-lamp"></i><i class="scn-map"></i><i class="scn-quill"></i><i class="scn-ink"></i><i class="scn-books"></i><i class="scn-compass"></i></div>';   // 書桌是畫的,手冊就是那一頁
     if (look === 'paint') stage = ScenePaint.mount(bg, m.scene);
     bg.dataset.look = look;
     document.body.classList.add('has-scene');
