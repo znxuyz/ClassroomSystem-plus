@@ -237,27 +237,39 @@ Object.assign(StudentApp, {
         '老師開放題目時會出現在這裡。做出來的功能對了就有分數。');
     }
 
-    /* 關卡地圖:一條往下走的路,守護獸站在「現在該挑戰的那一關」。
-       鎖住的關卡還是看得到 —— 看得到才有往前走的理由,
-       只是點不開(點了會告訴他「先把前一關做出來」)。 */
+    const d = this.blocksData();
+    return `
+      <div class="bk-map-head">
+        <span class="bk-map-title">積木冒險</span>
+        <span class="bk-map-stars">★ ${d.total} / ${d.max}</span>
+      </div>
+      <div class="bk-map">
+        ${d.items.map(x => x.nodeHtml).join('')}
+      </div>
+      <div class="bk-map-legend">
+        ★ 做出來了　★★ 而且沒用提示　★★★ 而且積木夠精簡 ——
+        做完回頭整理一下,第三顆星隨時補得回來。
+      </div>`;
+  },
+
+  /* 3.55.0:關卡地圖的資料拆出來,原本那一頁和島上的冒險地圖(js/student/13k-scene-blocks.js)共用。
+     關卡地圖:一條往下走的路,守護獸站在「現在該挑戰的那一關」。
+     鎖住的關卡還是看得到 —— 看得到才有往前走的理由,
+     只是點不開(點了會告訴他「先把前一關做出來」)。 */
+  blocksData() {
+    const list = this.blockTasks || [];
     const petIcon = this.student ? PetEngine.getIcon(this.student) : '🐣';
     const total = list.reduce((n, t) => n + this.bkStars(t.id), 0);
     // 🔓 開路開起來的關卡也要算進去,不然用了技能地圖上還是鎖著、點不進去
     const opened = this.bkOpened();
     const here = list.findIndex((t, i) =>
       this.bkStars(t.id) === 0 && taskUnlocked(list, i, x => this.bkStars(x), opened));
-
-    return `
-      <div class="bk-map-head">
-        <span class="bk-map-title">積木冒險</span>
-        <span class="bk-map-stars">★ ${total} / ${list.length * 3}</span>
-      </div>
-      <div class="bk-map">
-        ${list.map((t, i) => {
-          const stars = this.bkStars(t.id);
-          const locked = !taskUnlocked(list, i, x => this.bkStars(x), opened);
-          const cur = i === here;
-          return `
+    const items = list.map((t, i) => {
+      const stars = this.bkStars(t.id);
+      const locked = !taskUnlocked(list, i, x => this.bkStars(x), opened);
+      const cur = i === here;
+      const note = locked ? '過了前一關就開' : (stars ? '可以再挑戰拿更多星' : t.points + ' 分');
+      const nodeHtml = `
           <div class="bk-node ${locked ? 'is-locked' : ''} ${stars ? 'is-done' : ''}
                       ${cur ? 'is-here' : ''}">
             <button class="bk-node-dot" ${locked ? 'disabled' : ''}
@@ -270,17 +282,14 @@ Object.assign(StudentApp, {
               ${t.spec ? `<div class="bk-node-spec">${escapeHtml(t.spec)}</div>` : ''}
               <div class="bk-node-meta">
                 <span class="bk-node-stars ${stars ? 'on' : ''}">${starText(stars)}</span>
-                <span>${locked ? '過了前一關就開' : (stars ? '可以再挑戰拿更多星' : t.points + ' 分')}</span>
+                <span>${note}</span>
               </div>
             </button>
             ${cur ? `<span class="bk-node-pet">${petIcon}</span>` : ''}
           </div>`;
-        }).join('')}
-      </div>
-      <div class="bk-map-legend">
-        ★ 做出來了　★★ 而且沒用提示　★★★ 而且積木夠精簡 ——
-        做完回頭整理一下,第三顆星隨時補得回來。
-      </div>`;
+      return { id: t.id, n: i + 1, name: t.name || '', spec: t.spec || '', stars, locked, cur, note, points: t.points || 0, nodeHtml };
+    });
+    return { total, max: list.length * 3, petIcon, items };
   },
 
   renderBkWork() {
