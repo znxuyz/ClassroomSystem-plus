@@ -194,5 +194,6 @@ const SceneRoom3D = (() => {
     };
   }
 
-  return { mount, ROOMS };
+  /* 家具展示間、果實店(js/student/13d-scene-shop.js)用同一個 renderer 與同一套小工具 */
+  return { mount, ROOMS, renderer, kit: scene => kit(scene) };
 })();

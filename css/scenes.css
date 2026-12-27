@@ -162,3 +162,108 @@ body.has-scene .student-main { padding-top: max(64px, 8vh); }
   .scn-spot .scn-tag { display: none; }
   body.has-scene .student-main { padding-top: 56px; }
 }
+
+/* ============================================
+   場景即介面:技能果實、家具裝飾(js/student/13d-scene-shop.js)
+   ────────────────────────────────────────────
+   整個畫面就是那間店:沒有白色網頁面板。這一層只有名牌、價牌、HUD 小牌子和彈出卡片。
+   --shp-left / --shp-top / --shp-bottom:可用區域(左邊選單、上面的牌子讓開),由 JS 設在 .shp-ui 上。
+============================================ */
+.shp-ui {
+  --shp-left: 0px;
+  --shp-top: 0px;
+  --shp-bottom: 0px;
+  position: fixed; inset: 0; z-index: 30; pointer-events: none;
+}
+.shp-ui button { pointer-events: auto; font-family: var(--font-display, sans-serif); }
+.shp-tags { position: absolute; inset: 0; overflow: hidden; }
+.shp-tag {
+  position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; max-width: 132px;
+  padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 160ms;
+}
+.shp-tag.is-off { opacity: 0; pointer-events: none !important; }
+.shp-tag .shp-name { max-width: 100%; padding: 3px 10px; border-radius: var(--r-pill); font-size: 14px; line-height: 1.3; color: #fff8ea;
+  background: rgba(40, 24, 12, 0.86); box-shadow: 0 0 0 1px rgba(255, 220, 150, 0.45) inset, 0 3px 8px rgba(0, 0, 0, 0.35);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shp-tag .shp-price { padding: 2px 10px; border-radius: var(--r-pill); font-size: 14px; font-weight: 700; line-height: 1.3;
+  background: linear-gradient(#ffe08a, #f2c14e); color: #3a2410; box-shadow: 0 2px 0 #a8723e; }
+.shp-tag.is-owned .shp-price { background: linear-gradient(#7ad48a, #4aa35a); color: #0f2a14; box-shadow: 0 2px 0 #2f6a3a; }
+.shp-tag.is-short .shp-price, .shp-tag.is-out .shp-price, .shp-tag.is-maint .shp-price, .shp-tag.is-wait .shp-price { background: #d8d2c8; color: #3a332c; box-shadow: 0 2px 0 #8a8278; }
+.shp-tag:focus-visible { outline: 3px solid #ffd66b; outline-offset: 3px; border-radius: var(--r-tile); }
+.shp-tag:hover .shp-name { background: rgba(70, 40, 18, 0.95); }
+
+.shp-hud { position: absolute; inset: 0; }
+.shp-top { position: absolute; top: 14px; left: var(--shp-left); right: 0; display: flex; justify-content: center; align-items: center; gap: 12px; padding: 0 140px; }
+.shp-top .scn-back { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+.shp-money { position: absolute; top: 58px; right: 16px; display: flex; gap: 8px; }
+.shp-coin { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: var(--pad-sm);
+  border-radius: var(--r-card); background: linear-gradient(rgba(60, 36, 20, 0.92), rgba(30, 18, 10, 0.92)); box-shadow: 0 0 0 2px #c9a24a inset, 0 6px 14px rgba(0, 0, 0, 0.35); color: #fff6e0; }
+.shp-coin i { grid-row: 1 / 3; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-style: normal; font-weight: 700;
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #c9a24a); color: #5a3a10; }
+.shp-coin.is-star i { background: radial-gradient(circle at 35% 30%, #fff6c8, #f2c14e); color: #8a5a10; }
+.shp-coin b { font: 700 20px/1 var(--font-display, sans-serif); }
+.shp-coin small { font-size: 12px; opacity: 0.85; }
+.shp-arrow { position: absolute; top: 50%; width: 52px; height: 72px; border: 0; border-radius: var(--r-card); cursor: pointer;
+  font: 700 40px/1 var(--font-display, sans-serif); color: #fff6e0; background: rgba(40, 24, 12, 0.72); box-shadow: 0 0 0 2px rgba(201, 162, 74, 0.8) inset; }
+.shp-arrow.is-l { left: calc(var(--shp-left) + 10px); } .shp-arrow.is-r { right: 10px; }
+.shp-cats { position: absolute; left: var(--shp-left); right: 0; bottom: 14px; display: flex; justify-content: safe center; gap: 8px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+.shp-cats button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-tile); cursor: pointer;
+  font-size: 15px; font-weight: 700; color: #fff6e0; background: linear-gradient(#a8723e, #7a4a2a); box-shadow: 0 3px 0 #4a2c18, 0 0 0 2px rgba(255, 220, 150, 0.35) inset; }
+.shp-cats button small { padding: 1px 7px; border-radius: var(--r-pill); background: rgba(0, 0, 0, 0.3); font-size: 12px; }
+.shp-cats button.is-on { background: linear-gradient(#ffe08a, #f2c14e); color: #3a2410; box-shadow: 0 3px 0 #a8723e; }
+
+/* 彈出卡片:木框 + 羊皮紙,不是白色網頁卡 */
+.shp-pop { position: absolute; inset: 0; pointer-events: auto; display: grid; place-items: center; padding: 16px; padding-left: calc(var(--shp-left) + 16px); }
+.shp-pop[hidden] { display: none; }
+.shp-scrim { position: absolute; inset: 0; background: rgba(10, 6, 4, 0.5); }
+.shp-card {
+  position: relative; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  padding: var(--pad-lg); border-radius: var(--r-card); color: #3a2410;
+  background: radial-gradient(ellipse at 50% 0%, #fff6dc, #f1dfb4 70%, #e6cd96);
+  box-shadow: 0 0 0 6px #8a5a34, 0 0 0 9px #c9a24a, 0 0 0 12px #4a2c18, 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: shp-pop 220ms cubic-bezier(.2, .9, .3, 1.2);
+}
+@keyframes shp-pop { from { transform: scale(0.88); opacity: 0; } to { transform: none; opacity: 1; } }
+.shp-x { position: absolute; right: 10px; top: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(90, 53, 32, 0.12); color: #5a3520; font-size: 28px; cursor: pointer; }
+.shp-head { display: flex; gap: 14px; align-items: center; padding-right: 40px; }
+.shp-icon { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; font-size: 44px;
+  background: radial-gradient(circle at 35% 30%, #fff, #cfeee6 60%, #8fc8bc); box-shadow: 0 0 0 4px #c9a24a, 0 0 18px rgba(127, 255, 232, 0.6); }
+.shp-icon img, .shp-icon .skill-ico { max-width: 70px; max-height: 70px; }
+.shp-head h3 { margin: 0; font: 700 24px/1.2 var(--font-display, sans-serif); color: #4a2c18; }
+.shp-badge { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: var(--r-pill); background: #4aa35a; color: #fff; font-size: 13px; font-weight: 700; }
+.shp-preview { display: block; width: 100%; margin-top: 14px; border-radius: var(--r-tile); box-shadow: 0 0 0 4px #6b4128; }
+.shp-desc { margin: 14px 0 0; font-size: 16px; line-height: 1.6; }
+.shp-fx { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 15px; background: rgba(255, 255, 255, 0.45); border-radius: var(--r-tile); overflow: hidden; }
+.shp-fx caption { text-align: left; font-weight: 700; padding: 0 0 6px; color: #6b4128; }
+.shp-fx th, .shp-fx td { padding: 7px 10px; border-top: 1px solid rgba(138, 90, 52, 0.25); text-align: left; vertical-align: top; }
+.shp-fx th { white-space: nowrap; color: #6b4128; }
+.shp-fx tr.is-now { background: rgba(242, 193, 78, 0.35); font-weight: 700; }
+.shp-fx th small { margin-left: 6px; padding: 1px 6px; border-radius: var(--r-pill); background: #d9576b; color: #fff; font-size: 11px; }
+.shp-buy { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.shp-buy .prize-meta { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; }
+.shp-buy button { min-height: 48px; padding: 0 20px; font-size: 17px; }
+.shp-note { margin: 10px 0 0; font-size: 14px; color: #6b4128; }
+
+@media (max-width: 760px) {
+  .shp-top { padding: 0 12px; justify-content: flex-end; }
+  .shp-top .scn-back { position: static; transform: none; margin-right: auto; }
+  .shp-money { top: 64px; }
+  .shp-arrow { width: 40px; height: 60px; font-size: 32px; }
+  .shp-tag { max-width: 104px; }
+}
+@media (prefers-reduced-motion: reduce) { .shp-card { animation: none; } }
+/* 卡片上的兌換按鈕:就是兌換頁那幾顆(同樣的 onclick),只換成遊戲按鈕的樣子 */
+.shp-buy .btn { min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--r-tile); cursor: pointer; font: 700 17px/1 var(--font-display, sans-serif);
+  color: #3a2410; background: linear-gradient(#ffe08a, #f2c14e); box-shadow: 0 4px 0 #a8723e, 0 0 0 2px rgba(255, 255, 255, 0.5) inset; }
+.shp-buy .btn-star { color: #fff6e0; background: linear-gradient(#a8723e, #7a4a2a); box-shadow: 0 4px 0 #4a2c18, 0 0 0 2px rgba(255, 220, 150, 0.35) inset; }
+.shp-buy .btn.is-short, .shp-buy .btn[disabled] { color: #4a4036; background: #ddd5c8; box-shadow: 0 4px 0 #9a9084; }
+.shp-buy .btn[disabled] { cursor: default; }
+.shp-buy .btn:active:not([disabled]) { transform: translateY(2px); box-shadow: 0 2px 0 #a8723e; }
+.shp-buy .prize-pay { display: flex; gap: 10px; flex-wrap: wrap; }
+.shp-buy .prize-price { font-weight: 700; font-size: 16px; color: #6b4128; }
+.shp-buy .prize-stock { font-size: 14px; color: #6b4128; }
+.shp-empty { position: absolute; left: calc(var(--shp-left) + 50%); top: 50%; transform: translate(calc(-50% - var(--shp-left) / 2), -50%);
+  display: grid; gap: 6px; padding: var(--pad); border-radius: var(--r-card); text-align: center; color: #3a2410;
+  background: radial-gradient(ellipse at 50% 0%, #fff6dc, #f1dfb4); box-shadow: 0 0 0 4px #8a5a34, 0 10px 30px rgba(0, 0, 0, 0.4); }
+.shp-empty b { font: 700 22px/1.2 var(--font-display, sans-serif); }
+.shp-empty span { font-size: 16px; }

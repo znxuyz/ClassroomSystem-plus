@@ -249,33 +249,16 @@ const PetRoom = {
   },
 
   /* ---------- 建場景 ---------- */
-  build() {
-    const T = THREE;
-    const r = new T.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
-    r.outputEncoding = T.sRGBEncoding;
-    r.toneMapping = T.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
-    r.shadowMap.type = T.PCFSoftShadowMap;
-    /* 教室的筆電很舊:像素比壓在 1.5,畫面還是清楚,GPU 少畫一半。
-       之前在這台電腦量過太卡的話,一開始就用省電畫質(見 watchSpeed) */
-    this.renderer = r;
-    this.setLowQuality(this.lowQuality || this.savedLow());
-    r.domElement.className = 'room-canvas';
-
-    const scene = new T.Scene();
-    this.scene = scene;
-    this.camera = new T.PerspectiveCamera(60, 1, 0.05, 60);
-    this.ray = new T.Raycaster();
-
-    this.mats = {};
+  /* 房間與家具用的材質(3.48.0 抽出來:島上的家具展示間也用同一套家具模型,js/student/13d-scene-shop.js) */
+  makeMats(L) {
+    const T = THREE, mats = {};
     const M = (name, c, rough, extra) => {
       const m = new T.MeshStandardMaterial(Object.assign(
         { color: new T.Color(c[0], c[1], c[2]), roughness: rough === undefined ? 0.7 : rough,
           metalness: 0 }, extra || {}));
-      this.mats[name] = m;
+      mats[name] = m;
       return m;
     };
-    const L = this.look();
     M('trim', L.trim, 0.55);
     M('desk', [0.46, 0.30, 0.17], 0.5);
     M('dark', [0.10, 0.10, 0.12], 0.4);
@@ -307,6 +290,28 @@ const PetRoom = {
     M('bookB', [0.28, 0.45, 0.62], 0.8);
     M('bookC', [0.85, 0.70, 0.35], 0.8);
     M('woodD', [0.40, 0.25, 0.13], 0.6);
+    return mats;
+  },
+
+  build() {
+    const T = THREE;
+    const r = new T.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+    r.outputEncoding = T.sRGBEncoding;
+    r.toneMapping = T.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.05;
+    r.shadowMap.type = T.PCFSoftShadowMap;
+    /* 教室的筆電很舊:像素比壓在 1.5,畫面還是清楚,GPU 少畫一半。
+       之前在這台電腦量過太卡的話,一開始就用省電畫質(見 watchSpeed) */
+    this.renderer = r;
+    this.setLowQuality(this.lowQuality || this.savedLow());
+    r.domElement.className = 'room-canvas';
+
+    const scene = new T.Scene();
+    this.scene = scene;
+    this.camera = new T.PerspectiveCamera(60, 1, 0.05, 60);
+    this.ray = new T.Raycaster();
+
+    this.mats = this.makeMats(this.look());
 
     this.buildLights();
     this.buildPet();
