@@ -270,3 +270,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rp code { background: rgba(0, 0, 0, .06); padding: 1px 5px; border-radius: 5px; font-size: .92em; }
 .rp a { color: #1b6f8a; }
 .rp p, .rp li, .rp blockquote p { color: var(--ink, #2b2118); max-width: none; margin: 0 0 10px; }
+.gw-tag.is-bad { background: #f8d9d3; color: #9a2e22; }
+/* 蜂巢戰紀的六角格 */
+.b-spot.hx { width: var(--s); height: calc(var(--s) * 1.1547); padding: 0; border: 0; background: transparent; }
+.b-spot.hx .hx-in { position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--c); display: grid; place-items: center; font-size: calc(var(--s) * .32); box-shadow: inset 0 -6px 0 rgba(0,0,0,.18); filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); transition: transform .2s; }
+.b-spot.hx .hx-in i { font-style: normal; font: 700 calc(var(--s) * .24)/1 var(--f-title); color: #3a2a10; background: rgba(255,255,255,.75); padding: 2px 6px; border-radius: 8px; }
+.b-spot.hx.is-hot .hx-in { animation: hx-glow 1.6s ease-in-out infinite; }
+.b-spot.hx.is-hot::after { content: ''; position: absolute; inset: -4px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #ffe27a; z-index: -1; }
+.b-spot.hx:hover .hx-in, .b-spot.hx.is-sel .hx-in { transform: scale(1.08); }
+.b-spot.hx.is-sel::after { content: ''; position: absolute; inset: -6px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #fff; z-index: -1; }
+@keyframes hx-glow { 50% { filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)) brightness(1.18); } }
+@media (prefers-reduced-motion: reduce) { .b-spot.hx.is-hot .hx-in { animation: none; } }
+/* 積木工坊的關卡板子 */
+.bk-board { width: 68px; height: 68px; border-radius: 14px; display: grid; place-items: center; font: 700 30px/1 var(--f-title); color: #fff; background: linear-gradient(#2f3f52, #1c2733); box-shadow: 0 0 0 4px #f2c14e, 0 8px 0 rgba(0,0,0,.3); }
+.bk-board.is-lock { background: #5a6470; box-shadow: 0 0 0 4px #9aa3ad, 0 8px 0 rgba(0,0,0,.3); }
+.bk-board.is-lock svg { width: 30px; height: 30px; stroke: #e4e8ec; }
+.bk-stars { display: block; color: #ffd66b; font-size: 18px; letter-spacing: 1px; text-shadow: 0 1px 2px #000; margin-top: 4px; }
+/* 獎品櫃台 */
+.b-item.pz { width: 96px; height: 96px; display: grid; place-items: center; background: radial-gradient(circle, #fff8e4, #f0d9a8 70%, transparent 72%); }
+.b-item.pz.is-out { filter: grayscale(1) opacity(.6); }
+.pz-tag { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); font-style: normal; font: 700 13px/1 var(--f-title); background: #d9576b; color: #fff; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.hw-paper small { color: #8a5307; font-weight: 700; }

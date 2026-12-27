@@ -15,6 +15,7 @@ const StageB = (() => {
   const rg = (id, stops, cx = 0.5, cy = 0.5, r = 0.5) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
   const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
   const books = (x, y, w, h, rows) => { let o = ''; const C = ['#8a3b2e', '#2e5a7a', '#c9a24a', '#3f6b3a', '#6b3f7a', '#a85a2a']; for (let r = 0; r < rows; r++) { let cx = x + 8; const yy = y + r * (h / rows); o += `<rect x="${x}" y="${yy + h / rows - 10}" width="${w}" height="10" fill="#5a3520"/>`; while (cx < x + w - 14) { const bw = 10 + rnd() * 14, bh = h / rows - 18 - rnd() * 20; o += `<rect x="${cx}" y="${yy + h / rows - 10 - bh}" width="${bw}" height="${bh}" rx="2" fill="${C[Math.floor(rnd() * C.length)]}"/><rect x="${cx + 2}" y="${yy + h / rows - 10 - bh + 8}" width="${bw - 4}" height="3" fill="#f2d18a" opacity=".6"/>`; cx += bw + 2; } } return o; };
+  const BK_POS = [[300, 650], [520, 520], [330, 390], [620, 290], [880, 420]];   // 積木工坊五關的位置(插畫座標)
   const PAINT = {
     quiz: () => `<defs>${g('qw', [[0, '#3b2f4a'], [1, '#1f1a2b']])}${g('qf', [[0, '#6b4a30'], [1, '#3a2618']])}${rg('qg', [[0, '#ffe7a8', .9], [1, '#ffe7a8', 0]])}${g('qs', [[0, '#7fd0ff'], [1, '#2a5a9a']])}</defs>
       <rect width="1600" height="900" fill="url(#qw)"/>
@@ -64,6 +65,26 @@ const StageB = (() => {
       <rect x="60" y="640" width="1100" height="40" fill="#8a5a34"/>${[100, 400, 700, 1000].map(x => `<rect x="${x}" y="680" width="24" height="260" fill="#5a3520"/>`).join('')}
       <rect x="120" y="220" width="920" height="400" rx="14" fill="#a8794a" stroke="#6b4128" stroke-width="14"/><rect x="140" y="240" width="880" height="360" fill="#c99a62"/>
       <path d="M100 220 L580 150 L1060 220Z" fill="#c8503a" stroke="#8a3020" stroke-width="8"/>`,
+    war: () => { let o = `<defs>${g('ww', [[0, '#5a3a14'], [1, '#2a1a08']])}${rg('wg', [[0, '#ffcf5a', .45], [1, '#ffcf5a', 0]])}</defs><rect width="1600" height="900" fill="url(#ww)"/>`;
+      for (let y = 0; y < 12; y++) for (let x = 0; x < 22; x++) { const cx = x * 80 + (y % 2) * 40, cy = y * 70; o += `<path d="M${cx} ${cy - 40}l35 20v40l-35 20-35-20v-40Z" fill="#7a5420" stroke="#4a3010" stroke-width="4" opacity="${0.35 + ((x * 7 + y * 3) % 5) * 0.08}"/>`; }
+      return o + `<circle cx="560" cy="450" r="520" fill="url(#wg)"/>${[[150, 120], [980, 140], [120, 780], [1000, 760]].map(([x, y]) => `<g opacity=".8"><path d="M${x} ${y} q30 -40 60 0 q-30 40 -60 0Z" fill="#ffd66b"/><circle cx="${x + 30}" cy="${y}" r="9" fill="#3a2a10"/></g>`).join('')}`; },
+    homework: () => `<defs>${g('hw1', [[0, '#cfe8d8'], [1, '#a9cdb6']])}${g('hwc', [[0, '#c9925a'], [1, '#a8723e']])}</defs>
+      <rect width="1600" height="900" fill="url(#hw1)"/><rect y="720" width="1600" height="180" fill="#7a5a3a"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => `<rect x="${k * 190}" y="720" width="5" height="180" fill="#5a3a20" opacity=".4"/>`).join('')}
+      <rect x="160" y="220" width="840" height="460" rx="14" fill="#6b4128"/><rect x="184" y="244" width="792" height="412" fill="url(#hwc)"/>
+      ${Array.from({ length: 60 }, (_, k) => `<circle cx="${200 + (k * 97) % 760}" cy="${260 + (k * 53) % 380}" r="2.5" fill="#8a5a30" opacity=".6"/>`).join('')}
+      <path d="M140 220 L580 140 L1020 220Z" fill="#c8503a" stroke="#8a3020" stroke-width="8"/><rect x="520" y="160" width="120" height="40" rx="8" fill="#fff4dc" stroke="#8a5a34" stroke-width="4"/>
+      <rect x="1120" y="420" width="260" height="300" fill="#8a5a34"/><rect x="1140" y="440" width="220" height="120" fill="#f4ead6"/><path d="M1150 470h200M1150 500h170M1150 530h190" stroke="#8a7a68" stroke-width="5"/>`,
+    blocks: () => { const P = BK_POS.map(p => p.join(' ')).join(' L'); return `<defs>${g('bw', [[0, '#1e3a5a'], [1, '#132438']])}</defs><rect width="1600" height="900" fill="url(#bw)"/>
+      ${Array.from({ length: 30 }, (_, k) => `<path d="M0 ${k * 30}H1600" stroke="#2f557c" stroke-width="1" opacity=".5"/>`).join('')}${Array.from({ length: 54 }, (_, k) => `<path d="M${k * 30} 0V900" stroke="#2f557c" stroke-width="1" opacity=".5"/>`).join('')}
+      <rect y="760" width="1600" height="140" fill="#6b4a30"/><rect x="60" y="740" width="1040" height="30" fill="#8a6038"/>
+      <path d="M${P}" fill="none" stroke="#f2c14e" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/><path d="M${P}" fill="none" stroke="#fff4dc" stroke-width="5" stroke-dasharray="6 18" stroke-linecap="round"/>
+`; },
+    prize: () => `<defs>${g('pw', [[0, '#f3d9b0'], [1, '#d9b07a']])}${g('pc', [[0, '#a8723e'], [1, '#6b4128']])}</defs>
+      <rect width="1600" height="900" fill="url(#pw)"/>${[0, 1].map(r => `<rect x="260" y="${330 + r * 170}" width="760" height="18" rx="4" fill="#8a5a34"/>`).join('')}
+      <rect x="240" y="180" width="20" height="520" fill="#6b4128"/><rect x="1020" y="180" width="20" height="520" fill="#6b4128"/>
+      <path d="M200 180 h880 l-30 -60 h-820Z" fill="#d9576b"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M${230 + k * 105} 180 q52 50 105 0" fill="#fff" opacity=".85"/>`).join('')}
+      <rect x="120" y="690" width="1040" height="210" fill="url(#pc)"/><rect x="100" y="672" width="1080" height="26" rx="6" fill="#c9925a"/>
+      <g transform="translate(1260 520)"><rect x="-10" y="0" width="20" height="200" fill="#6b4128"/><circle r="70" fill="#f2c14e" stroke="#8a5a34" stroke-width="8"/><text y="12" text-anchor="middle" font-family="Huninn, sans-serif" font-size="40" font-weight="700" fill="#6b4128">獎</text></g>`,
     more: () => `<defs>${g('ms', [[0, '#9fd8ec'], [1, '#e8f6e0']])}</defs><rect width="1600" height="900" fill="url(#ms)"/><path d="M0 600 Q400 500 800 580 T1600 560 V900 H0Z" fill="#8cc070"/><path d="M0 680 Q500 620 1000 690 T1600 670 V900 H0Z" fill="#6aa856"/>`
   };
   /* 邏輯挑戰地圖:35 位夥伴沿著一條蛇形路排;回傳 SVG path 與每一點的位置 */
@@ -91,12 +112,12 @@ const StageB = (() => {
     if (id === 'logic') lastNodes = nodePos(spots);
     root.innerHTML = `<div class="b-scene"><svg class="b-bg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PAINT[id]()}</svg><div class="b-spots"></div></div>`;
     bg = root.querySelector('.b-bg'); spotsEl = root.querySelector('.b-spots');
-    const fb = fitBox(); if (fb) { bg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); Object.assign(bg.style, { position: 'absolute', left: fb[0] + 'px', top: fb[1] + 'px', width: fb[2] + 'px', height: fb[3] + 'px' }); root.querySelector('.b-scene').style.background = '#2a7a9a'; }
+    const fb = fitBox(); if (fb) { bg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); Object.assign(bg.style, { position: 'absolute', left: fb[0] + 'px', top: fb[1] + 'px', width: fb[2] + 'px', height: fb[3] + 'px' }); root.querySelector('.b-scene').style.background = scene === 'war' ? '#2a1a08' : '#2a7a9a'; }
     place(spots);
   }
   /* 把 1600×900 的插畫座標換成畫面上的位置(和 preserveAspectRatio slice 一樣的算法) */
   /* 邏輯挑戰的地圖在寬螢幕上要整張看得到:放在右邊面板的左邊(meet);其他場景鋪滿(slice) */
-  const fitBox = () => { if (scene !== 'logic') return null; const w = root.clientWidth, h = root.clientHeight;
+  const fitBox = () => { if (scene !== 'logic' && scene !== 'war') return null; const w = root.clientWidth, h = root.clientHeight;
     return innerWidth > 760 && innerWidth / innerHeight > 1.15 ? [16, 76, w - Math.min(400, w - 32) - 48, h - 76 - 96]
       : [8, 128, w - 16, Math.max(160, h - Math.min(h * 0.46, 9999) - 92 - 128 - 12)]; };   // 直拿:放在上半部,下面是進度面板
   function toScreen(x, y) {
@@ -106,19 +127,26 @@ const StageB = (() => {
     return [ox + x * s, oy + y * s];
   }
   /* 寬螢幕:可以點的東西排在插畫裡對應的地方(牆面、架子、告示板),用插畫座標;窄螢幕排在上半部 */
-  const AREA = { quiz: [200, 250, 1000, 560], achieve: [230, 300, 930, 600], fruit: [330, 215, 1010, 635], room: [330, 305, 600, 585], help: [330, 300, 900, 520], arcade: [300, 430, 900, 430], more: [200, 300, 900, 300] };
-  const ROWS = { fruit: [215, 355, 495, 635], room: [305, 445, 585] };
+  const AREA = { quiz: [200, 250, 1000, 560], achieve: [230, 300, 930, 600], fruit: [330, 215, 1010, 635], room: [330, 305, 600, 585], homework: [330, 340, 860, 560], prize: [360, 290, 920, 460], help: [330, 300, 900, 520], arcade: [300, 430, 900, 430], more: [200, 300, 900, 300] };
+  const ROWS = { fruit: [215, 355, 495, 635], room: [305, 445, 585], prize: [290, 460] };
   function place(spots) {
     const wide = innerWidth > 760 && innerWidth / innerHeight > 1.15, right = wide ? 0.62 : 0.98, top = wide ? 0.16 : 0.2, bot = wide ? 0.84 : 0.5;
     const cell = (k, n, cols) => { const c = k % cols, r = Math.floor(k / cols), rows = Math.ceil(n / cols);
       const a = AREA[scene];
       if (wide && a) { const x = a[0] + (a[2] - a[0]) * (cols > 1 ? c / (cols - 1) : 0.5), y = ROWS[scene] && ROWS[scene][r] != null ? ROWS[scene][r] : a[1] + (a[3] - a[1]) * (rows > 1 ? r / (rows - 1) : 0.5); const [sx, sy] = toScreen(x, y); return [sx / root.clientWidth, sy / root.clientHeight]; }
-      return [0.06 + (right - 0.1) * (cols > 1 ? c / (cols - 1) : 0.5), top + (bot - top) * (rows > 1 ? r / (rows - 1) : 0.5)]; };
+      return [0.12 + (right - 0.22) * (cols > 1 ? c / (cols - 1) : 0.5), top + (bot - top) * (rows > 1 ? r / (rows - 1) : 0.5)]; };
     const html = [];
-    if (scene === 'logic') lastNodes.forEach(p => { const [x, y] = toScreen(p.x, p.y), n = p.n; html.push(`<button class="b-spot is-${n.state || 'new'}" style="left:${x}px;top:${y}px" data-id="${n.id}" aria-label="${esc(n.label)}"><span class="lg-node ${n.state === 'done' ? 'is-done' : n.state === 'part' ? 'is-part' : ''}">${n.id.split('-')[1]}</span></button>${n.cur ? `<img class="lg-pet" src="${petImg(Mock.me.pet, Mock.stage())}" alt="" style="left:${x}px;top:${y - 18}px">` : ''}`); });
+    if (scene === 'war') {   // 六角格:放在地圖框裡,大小跟著框
+      const b = fitBox(), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2, R = Math.min(b[2] / (Math.sqrt(3) * 7.6), b[3] / 11.8), sz = R * 1.72;
+      spots.forEach(t => { const x = cx + R * Math.sqrt(3) * (t.q + t.r / 2), y = cy + R * 1.5 * t.r;
+        html.push(`<button class="b-spot hx is-${t.state || 'new'}" style="left:${x}px;top:${y}px;--s:${sz}px;--c:${t.color || '#e9dcc0'}" data-id="${t.id}" aria-label="${esc(t.label)}${t.state === 'hot' ? ',可以進攻' : ''}"><span class="hx-in">${t.base ? '🏰' : t.prog ? `<i>${t.prog}/3</i>` : ''}</span></button>`); });
+    } else if (scene === 'blocks') spots.forEach((s, k) => { const wd = innerWidth > 760 && innerWidth / innerHeight > 1.15, w = root.clientWidth, h = root.clientHeight, top = 150, bot = h - Math.min(h * 0.46, 9999) - 92 - 40;
+      const [x, y] = wd ? toScreen(...BK_POS[k]) : [w * (0.14 + 0.72 * k / Math.max(1, spots.length - 1)), k % 2 ? top + (bot - top) * 0.25 : top + (bot - top) * 0.85];   // 直拿:排在上半部,一上一下
+      html.push(`<button class="b-spot is-${s.state}" style="left:${x}px;top:${y}px" data-id="${s.id}" aria-label="${esc(s.label)}"><span class="bk-board ${s.state === 'lock' ? 'is-lock' : ''}">${s.state === 'lock' ? UI.ic('lock') : s.n}</span><span class="bk-stars">${'★'.repeat(s.stars)}${'☆'.repeat(3 - s.stars)}</span><span class="lbl">${esc(s.label)}${s.free ? '(隨時)' : ''}</span></button>${s.cur ? `<img class="lg-pet" src="${petImg(Mock.me.pet, Mock.stage())}" alt="" style="left:${x + 44}px;top:${y - 10}px">` : ''}`); });
+    else if (scene === 'logic') lastNodes.forEach(p => { const [x, y] = toScreen(p.x, p.y), n = p.n; html.push(`<button class="b-spot is-${n.state || 'new'}" style="left:${x}px;top:${y}px" data-id="${n.id}" aria-label="${esc(n.label)}"><span class="lg-node ${n.state === 'done' ? 'is-done' : n.state === 'part' ? 'is-part' : ''}">${n.id.split('-')[1]}</span></button>${n.cur ? `<img class="lg-pet" src="${petImg(Mock.me.pet, Mock.stage())}" alt="" style="left:${x}px;top:${y - 18}px">` : ''}`); });
     else if (scene === 'rank') { const top3 = spots; html.push(`<div class="pd" style="left:${wide ? 32 : 50}%">${[1, 0, 2].map(k => top3[k] ? `<div class="n${top3[k].rank > 3 ? 3 : top3[k].rank}"><img src="${top3[k].img}" alt=""><span class="who">${esc(top3[k].label)}${top3[k].me ? '(我)' : ''}</span><div class="blk">${top3[k].rank}<span class="sc">${top3[k].score}</span></div></div>` : '').join('')}</div>`); }
     else spots.forEach((s, k) => {
-      const cols = scene === 'achieve' ? Math.min(5, Math.ceil(Math.sqrt(spots.length * 1.6))) : scene === 'fruit' ? 6 : scene === 'room' ? 5 : scene === 'help' ? 3 : Math.min(spots.length, 4);
+      const cols = scene === 'achieve' ? Math.min(5, Math.ceil(Math.sqrt(spots.length * 1.6))) : scene === 'fruit' ? 6 : scene === 'room' ? 5 : scene === 'help' || scene === 'homework' ? 3 : scene === 'prize' ? 3 : Math.min(spots.length, 4);
       const [fx, fy] = cell(k, spots.length, Math.max(1, cols)), x = fx * root.clientWidth, y = fy * root.clientHeight;
       let inner = '';
       if (s.kind === 'scroll') inner = `<span class="b-scroll">${ic('scroll')}</span>`;
@@ -126,8 +154,10 @@ const StageB = (() => {
       else if (s.kind === 'fruit') inner = `<span class="b-item ${s.state === 'done' ? 'is-owned' : ''}" style="position:relative"><img src="${s.img}" alt=""></span>`;
       else if (s.kind === 'furn') inner = `<span class="b-item ${s.state === 'done' ? 'is-owned' : ''}" style="position:relative;background:radial-gradient(circle,#fff8e4,#f0d9a8 70%,transparent 72%)"><svg viewBox="0 0 100 90" width="72" height="66">${FURN[s.id] || ''}</svg></span>`;
       else if (s.kind === 'portal') inner = `<span class="gd-portal ${s.state === 'lock' ? 'is-off' : ''}" style="--c1:${s.c1};--c2:${s.c2}"></span>`;
+      else if (s.kind === 'paper') inner = `<span class="nt hw-paper" style="width:min(170px, 27vw);--rot:${(k % 2 ? 1 : -1) * 2.5}deg"><b>${esc(s.label)}</b><small>${esc(s.tag)}</small></span>`;
+      else if (s.kind === 'prize') inner = `<span class="b-item pz ${s.state === 'lock' ? 'is-out' : ''}" style="position:relative"><span style="font-size:46px;line-height:1">${s.icon}</span><em class="pz-tag">${s.price ? s.price + ' 點' : ''}${s.price && s.star ? ' / ' : ''}${s.star ? '★' + s.star : ''}</em></span>`;
       else if (s.kind === 'note') inner = `<span class="nt" style="width:150px;--rot:${(k % 2 ? 1 : -1) * 2}deg"><b>${esc(s.label)}</b><small>點一下看內容</small></span>`;
-      html.push(`<button class="b-spot is-${s.state || 'new'} ${scene === 'achieve' ? 'bd ' + (s.state === 'lock' ? 'is-locked' : '') : ''}" style="left:${x}px;top:${y}px" data-id="${s.id}" aria-label="${esc(s.label)}">${inner}<span class="lbl">${esc(s.label)}${s.state === 'lock' && scene === 'arcade' ? '(維護中)' : ''}</span></button>`);
+      html.push(`<button class="b-spot is-${s.state || 'new'} ${scene === 'achieve' ? 'bd ' + (s.state === 'lock' ? 'is-locked' : '') : ''}" style="left:${x}px;top:${y}px" data-id="${s.id}" aria-label="${esc(s.label)}">${inner}${s.kind === 'paper' ? '' : `<span class="lbl">${esc(s.label)}${s.state === 'lock' && scene === 'arcade' ? '(維護中)' : ''}</span>`}</button>`);
     });
     spotsEl.innerHTML = html.join('');
     spotsEl.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => onPick && onPick(b.dataset.id)));

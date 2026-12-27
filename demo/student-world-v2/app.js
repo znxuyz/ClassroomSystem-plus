@@ -11,7 +11,7 @@
    全部用模擬資料(mock.js),不連資料庫、不呼叫任何 API。
 ============================================ */
 const Demo = (() => {
-  const TAB2SCENE = { pet: 'more', quiz: 'quiz', blocks: 'more', war: 'more', homework: 'more', logic: 'logic', achieve: 'achieve', store: 'fruit', rank: 'rank', help: 'help', arcade: 'arcade' };
+  const TAB2SCENE = { quiz: 'quiz', blocks: 'blocks', war: 'war', homework: 'homework', logic: 'logic', achieve: 'achieve', store: 'fruit', rank: 'rank', help: 'help', arcade: 'arcade' };
   const S = { plan: 'A', scene: 'hub', stage: null, sceneEl: null, demoState: {}, entering: false, perfOn: false, perfLog: [], pointer: [innerWidth / 2, innerHeight / 2] };
   const $ = (s, r = document) => r.querySelector(s);
   const app = () => $('#app');
@@ -86,8 +86,8 @@ const Demo = (() => {
   }
   /* 島上的「進去」或快速導航:播轉場,再開建築 */
   function enter(tab, opt = {}) {
+    if (tab === 'pet') { UI.confirm({ title: '回到守護獸的房間', body: '<p>正式版按「回房間」會回到原本的 3D 房間(擺設、改名都和現在一樣)。DEMO 沒有放房間。</p>', ok: '', cancel: '知道了' }); return; }
     const id = TAB2SCENE[tab] || 'more';
-    if (tab !== 'quiz' && TAB2SCENE[tab] === 'more') S.demoState.moreFocus = tab;
     S.entering = true; S.pendingGame = opt.game || null;
     UI.iris(S.pointer[0], S.pointer[1], () => openScene(id), false);
   }

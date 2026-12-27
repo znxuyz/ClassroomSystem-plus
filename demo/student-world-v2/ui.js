@@ -22,10 +22,14 @@ const UI = (() => {
   const SCENES = [
     { id: 'island', short: '島嶼', fac: null, name: '島嶼', icon: 'compass' },
     { id: 'quiz', short: '學習塔', fac: 'tower', name: '學習塔', icon: 'tower', orig: '測驗' },
+    { id: 'blocks', short: '積木', fac: 'tower', name: '積木工坊', icon: 'blocks', orig: '積木冒險' },
     { id: 'logic', short: '冒險圖', fac: 'logic', name: '冒險地圖', icon: 'map', orig: '邏輯挑戰' },
+    { id: 'war', short: '蜂巢', fac: 'hive', name: '蜂巢', icon: 'hive', orig: '蜂巢戰紀' },
+    { id: 'homework', short: '作業', fac: 'homework', name: '交作品佈告欄', icon: 'hw', orig: '作業' },
     { id: 'achieve', short: '展示館', fac: 'gallery', name: '榮耀展示館', icon: 'gallery', orig: '成就' },
     { id: 'fruit', short: '果實店', fac: 'market', name: '魔法果實店', icon: 'fruit', orig: '技能果實' },
     { id: 'room', short: '工坊', fac: 'market', name: '家具工坊', icon: 'workshop', orig: '家具裝飾' },
+    { id: 'prize', short: '獎品', fac: 'market', name: '獎品櫃台', icon: 'gem', orig: '獎品' },
     { id: 'rank', short: '廣場', fac: 'rank', name: '榮耀廣場', icon: 'rank', orig: '排行榜' },
     { id: 'arcade', short: '公會', fac: 'cards', name: '冒險者公會', icon: 'guild', orig: '遊戲大廳' },
     { id: 'help', short: '公告', fac: 'dock', name: '公告欄與手冊', icon: 'dock', orig: '說明與版本更新' },
@@ -51,7 +55,7 @@ const UI = (() => {
       </div>`;
   }
   function dock(cur) {
-    return `<nav class="gw-dock" aria-label="快速前往">${SCENES.map(s => `<button type="button" data-go="${s.id}" class="${s.id === cur ? 'is-on' : ''} ${s.id === 'island' ? 'is-home' : ''}" aria-label="${s.name}" ${s.id === cur ? 'aria-current="page"' : ''}>${ic(s.icon)}<span>${s.short}</span></button>`).join('')}</nav>`;
+    return `<nav class="gw-dock" aria-label="快速前往">${SCENES.filter(s => s.id !== 'more').map(s => `<button type="button" data-go="${s.id}" class="${s.id === cur ? 'is-on' : ''} ${s.id === 'island' ? 'is-home' : ''}" aria-label="${s.name}" ${s.id === cur ? 'aria-current="page"' : ''}>${ic(s.icon)}<span>${s.short}</span></button>`).join('')}</nav>`;
   }
   function refreshMoney() { document.querySelectorAll('[data-pts]').forEach(e => e.textContent = Mock.me.currentPoints); document.querySelectorAll('[data-stars]').forEach(e => e.textContent = Mock.me.stars); }
 

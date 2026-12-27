@@ -51,6 +51,54 @@ const Mock = (() => {
   const ownedRoom = new Set(['rug', 'bowl', 'water', 'plant', 'bed']);
   const pending = [];
 
+  /* 蜂巢戰紀(docs/遊戲設計/蜂巢戰紀.md):六角格地圖、各組從基地出發,只能打「和自己組領地相鄰」的格子;
+     答對一題替自己組在那一格加佔領分,湊滿門檻就拿下;沒有「防守」,被搶只能搶回來;
+     答題不加個人積分,每週結算依佔領格數給整組加分(預設 +5 / +3 / +1,同分同名次) */
+  const war = (() => {
+    const R = 3, G = [{ name: '海豚隊', c: '#2fa4c9', base: [-3, 0] }, { name: '雲豹隊', c: '#e0913a', base: [3, -3] }, { name: '黑熊隊', c: '#6b5a8e', base: [0, 3] }];
+    const dist = (a, b) => (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[0] + a[1] - b[0] - b[1])) / 2;
+    const tiles = [];
+    for (let q = -R; q <= R; q++) for (let r = -R; r <= R; r++) if (Math.abs(q + r) <= R) {
+      let owner = null; G.forEach((g, i) => { const d = dist([q, r], g.base); if (d <= (i === 0 ? 2 : i === 1 ? 2 : 1) && (owner == null || d < dist([q, r], G[owner].base))) owner = i; });
+      if (q === -1 && r === 2) owner = 0; if (q === 1 && r === -1) owner = null;
+      tiles.push({ id: `h${q}_${r}`, q, r, owner, base: G.findIndex(g => g.base[0] === q && g.base[1] === r), prog: {} });
+    }
+    const T = id => tiles.find(t => t.id === id);
+    T('h0_0').prog = { 0: 2, 1: 1 }; T('h-1_1').prog = { 0: 1 }; T('h1_-1').prog = { 1: 2 }; T('h0_1').prog = { 2: 1, 0: 1 };
+    const qs = [{ q: '36 × 4 = ?', a: ['124', '144', '134', '154'], ok: 1 }, { q: '一盒有 12 顆蛋,5 盒有幾顆?', a: ['50', '60', '62', '17'], ok: 1 }, { q: '0.4 + 0.25 = ?', a: ['0.29', '0.65', '0.6', '6.5'], ok: 1 }, { q: '下面哪一個是質數?', a: ['21', '27', '29', '33'], ok: 2 }];
+    T('h0_2').prog = { 0: 2, 2: 1 };   // 黑熊隊的地,你們正在搶
+    tiles.forEach((t, k) => { if (Object.keys(t.prog).length) t.ends = Date.now() + (40 + k % 5 * 10) * 1000; });   // 有分數的格子都在爭奪中(真的規則:分數只存在一場爭奪裡)
+    return { groups: G, my: 0, threshold: 3, battle: 90, tiles, qs, qi: 0, running: true, reward: [5, 3, 1] };
+  })();
+
+  /* 作業(js/student/08-homework.js):期限、已繳交 / 已逾期、繳交可得分數、再傳一次會換成新的那一份、檔名自動改、最大 50MB */
+  const homework = [
+    { id: 'hw1', name: '「我的家鄉」小書', desc: '畫 4 頁介紹家鄉的小書,拍照或掃描上傳', due: '2027-01-08', pts: 3, sub: null },
+    { id: 'hw2', name: '自然觀察紀錄', desc: '觀察一種植物一週,寫下每天的變化', due: '2026-12-24', pts: 2, sub: { fileName: '五年三班07_自然觀察紀錄.jpg', at: '12/23 19:42' } },
+    { id: 'hw3', name: '寒假閱讀心得', desc: '讀完一本書,寫 300 字心得', due: '2026-12-20', pts: 2, sub: null, overdue: true }
+  ];
+
+  /* 積木冒險(docs/遊戲設計/積木冒險.md):關卡照順序,上一關拿到至少一顆星才解鎖;老師勾「隨時可挑戰」的不鎖;
+     每關最多 3 顆星(可以一直往上),分數一人一關只發一次;交了以後老師端重判才算 */
+  const blocks = [
+    { id: 'b1', name: '開機打招呼', spec: '開機時顯示愛心,再捲動你的名字', pts: 5, stars: 3, paid: true },
+    { id: 'b2', name: '計步器', spec: '搖一下就加一,按 A 顯示步數', pts: 5, stars: 1, paid: true },
+    { id: 'b3', name: '心跳燈', spec: '愛心一大一小,一直重複', pts: 5, stars: 0 },
+    { id: 'b4', name: '猜拳機', spec: '搖一下隨機出剪刀、石頭或布', pts: 8, stars: 0 },
+    { id: 'b5', name: '自己畫畫', spec: 'LED 圖案自己畫,畫三張輪流顯示', pts: 3, stars: 0, free: true }
+  ];
+  const bkUnlocked = i => i === 0 || blocks[i].free || blocks[i - 1].stars > 0;
+
+  /* 獎品(js/student/02-tabs.js prizeCard):積分或星星兩種價錢、庫存、已兌完;一般獎品要等老師確認(處理中) */
+  const prizes = [
+    { id: 'p1', name: '免寫一次作業', icon: '📝', desc: '可以少寫一次回家作業(老師決定哪一次)', price: 30, star: 0, stock: 3 },
+    { id: 'p2', name: '換座位一天', icon: '🪑', desc: '自己選一天坐想坐的位子', price: 40, star: 6, stock: null },
+    { id: 'p3', name: '小餅乾', icon: '🍪', desc: '老師準備的小點心', price: 15, star: 0, stock: 8 },
+    { id: 'p4', name: '當一天小老師', icon: '🎓', desc: '幫老師發作業、帶早自習', price: 80, star: 0, stock: 1 },
+    { id: 'p5', name: '貼紙一張', icon: '⭐', desc: '守護獸貼紙,隨機一款', price: 10, star: 2, stock: 0 }
+  ];
+  const prizeWait = new Set(['p3']);
+
   const notes = [
     { t: '老師幫你加了 3 分(舉手發言)', when: '10 分鐘前', icon: 'star' },
     { t: '新的測驗:數學 · 分數的加減', when: '今天 08:12', icon: 'tower' },
@@ -59,7 +107,7 @@ const Mock = (() => {
   ];
 
   return {
-    me, people, groups, quizzes, cut, solved, got, prog, wall, newBadge, ownedFruits, ownedRoom, pending, notes,
+    me, people, groups, quizzes, cut, solved, got, prog, wall, newBadge, ownedFruits, ownedRoom, pending, notes, war, homework, blocks, bkUnlocked, prizes, prizeWait,
     stage: () => stageOf(me.totalPoints),
     /* 排行榜:照正式的 Leaderboard.individual —— 累積積分高到低、同分同名次、同分照名字排 */
     rankIndividual() {

@@ -202,6 +202,74 @@ const StageA = (() => {
       const lh = cyl(0.6, 0.8, 5, 12, 0xf4f0e8); at(lh, 7, 2.5, -8); at(cyl(0.62, 0.62, 0.6, 12, 0xd9576b), 7, 2.0, -8); at(new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 8), glow(0xffe08a)), 7, 5.3, -8);
       setCam([0, 3.0, 8.5], [-0.5, 2.8, -4]);
     },
+    war(spots) {
+      shell({ wall: 0x5a3a14, floor: 0x4a3010, r: 11, h: 9, round: true, sky: 0x1a1006 });
+      const hexR = 0.98, X = t => hexR * Math.sqrt(3) * (t.q + t.r / 2), Z = t => hexR * 1.5 * t.r;
+      at(cyl(7.6, 8, 0.5, 6, 0x6b4a1e, { flat: true }), 0, 0.25, 0, Math.PI / 6);
+      spots.forEach(t => {   // 每一格是一個六角柱:顏色是哪一組的,高度是有沒有人佔
+        const g = new THREE.Group(), own = t.color != null, h = own ? (t.base ? 0.9 : 0.55) : 0.3;
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(hexR * 0.93, hexR * 0.97, h, 6), std(own ? parseInt(t.color.slice(1), 16) : 0xc9b48a, { flat: true, m: { roughness: 0.6 } }));
+        m.position.y = h / 2; m.rotation.y = Math.PI / 6; g.add(m);
+        if (t.state === 'hot') { const ring = new THREE.Mesh(new THREE.TorusGeometry(hexR * 0.86, 0.05, 6, 6), glow(0xffe27a)); ring.rotation.set(Math.PI / 2, 0, Math.PI / 6); ring.position.y = h + 0.03; ring.userData.pulse = true; g.add(ring); }
+        if (t.base) { g.add(PS(cyl(0.05, 0.05, 1.4, 6, 0x3a2a10), 0, h + 0.7, 0)); const f = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.4), new THREE.MeshStandardMaterial({ color: lin(parseInt(t.color.slice(1), 16)), side: THREE.DoubleSide })); f.position.set(0.3, h + 1.2, 0); g.add(f); }
+        if (t.prog) { const tx = canvasTex(128, 64, c => { c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.roundRect(4, 4, 120, 56, 16); c.fill(); c.fillStyle = '#3a2a10'; c.font = '700 40px Huninn, sans-serif'; c.textAlign = 'center'; c.fillText(t.prog + '/3', 64, 46); });
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false })); sp.scale.set(0.9, 0.45, 1); sp.position.y = h + 0.4; sp.renderOrder = 5; g.add(sp); }
+        g.position.set(X(t), 0.5, Z(t)); scene.add(g); pickable(g, t.id, t.label, { y: h + 0.6, state: t.state });
+      });
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; lantern(Math.sin(a) * 9.5, 5, Math.cos(a) * 9.5); }
+      const p = sprite(petImg(Mock.me.pet, Mock.stage()), 1.3); const mine = spots.find(t => t.base && t.owner === Mock.war.my); if (mine) { p.position.set(X(mine), 2.2, Z(mine)); scene.add(p); }
+      tick = t => scene.traverse(o => { if (o.userData.pulse) o.material.opacity = 0.6 + Math.sin(t * 4) * 0.4, o.material.transparent = true; });
+      setCam([0, 15.5, 11.5], [0, 0.3, 0.8]);
+    },
+    homework(spots) {
+      shell({ wall: 0xa9cdb6, floor: 0x7a5a3a, r: 9, h: 7, sky: 0x24302a });
+      at(box(8.6, 4.8, 0.3, 0x6b4128), -0.6, 3.4, -5.2); at(box(8.1, 4.3, 0.12, 0xc9925a, { m: { roughness: 1 } }), -0.6, 3.4, -5.02);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 1.1, 4), std(0xc8503a, { flat: true })); roof.rotation.y = Math.PI / 4; roof.scale.z = 0.25; at(roof, -0.6, 6.3, -5.2);
+      spots.forEach((s, k) => {   // 每份作業是一張釘在軟木板上的紙,已交的蓋綠色章
+        const t = canvasTex(256, 320, c => { c.fillStyle = '#fffbe9'; c.fillRect(0, 0, 256, 320); c.fillStyle = '#d9576b'; c.beginPath(); c.arc(128, 18, 12, 0, 7); c.fill();
+          c.fillStyle = '#2b2118'; c.font = '700 30px Huninn, sans-serif'; c.textAlign = 'center'; const L = s.label.length > 7 ? [s.label.slice(0, 7), s.label.slice(7)] : [s.label]; L.forEach((l, i) => c.fillText(l, 128, 90 + i * 40));
+          c.strokeStyle = '#cdbf9f'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(30, 180 + i * 28); c.lineTo(226, 180 + i * 28); c.stroke(); }
+          c.save(); c.translate(180, 270); c.rotate(-0.25); c.strokeStyle = s.state === 'done' ? '#2f8a4a' : s.tag === '已逾期' ? '#b8443a' : '#c98a12'; c.fillStyle = c.strokeStyle; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 42, 0, 7); c.stroke(); c.font = '700 26px Huninn, sans-serif'; c.textAlign = 'center'; c.fillText(s.tag, 0, 9); c.restore(); });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.1), new THREE.MeshStandardMaterial({ map: t })); m.position.set(-3.4 + k * 2.6, 3.3, -4.92); m.rotation.z = (k % 2 ? 1 : -1) * 0.06; scene.add(m);
+        pickable(m, s.id, s.label, { y: 1.2, state: s.state });
+      });
+      at(box(2.4, 1.0, 1.2, 0x8a5a34), 4.6, 0.5, -2.5); at(box(1.8, 0.1, 1.0, 0xf4ead6), 4.6, 1.05, -2.5);
+      const p = sprite(petImg(Mock.me.pet, Mock.stage()), 1.5); p.position.set(3.2, 0.75, -1); scene.add(p);
+      setCam([0, 3.2, 8], [-0.4, 3.0, -5]);
+    },
+    blocks(spots) {
+      shell({ wall: 0x1e3a5a, floor: 0x6b4a30, r: 10, h: 8, sky: 0x101c2a });
+      const P = [[-5, 2], [-2.4, 0], [-4.2, -2.6], [-0.6, -4], [2.8, -2.2]];
+      for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); const r = box(0.5, 0.06, L, 0xf2c14e, { m: { emissive: lin(0x5a4010) } }); r.position.set((a[0] + b[0]) / 2, 0.04, (a[1] + b[1]) / 2); r.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); scene.add(r); }
+      spots.forEach((s, k) => {   // 每一關是一塊站在石台上的 micro:bit 板子,5×5 的燈亮成關卡數字的樣子
+        const g = new THREE.Group(), lk = s.state === 'lock';
+        g.add(PS(cyl(0.7, 0.8, 0.5, 8, lk ? 0x5a6470 : 0x8a7a6a, { flat: true }), 0, 0.25, 0));
+        const bd = canvasTex(160, 128, c => { c.fillStyle = lk ? '#4a525c' : '#1c2733'; c.fillRect(0, 0, 160, 128); for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { const on = !lk && ((k * 7 + x * 3 + y * 5) % 3 === 0 || s.stars > (x + y) % 4); c.fillStyle = on ? '#ff5a4a' : '#3a4450'; c.beginPath(); c.arc(40 + x * 20, 24 + y * 20, 6, 0, 7); c.fill(); } c.fillStyle = '#f2c14e'; c.font = '700 26px sans-serif'; c.fillText('A', 8, 74); c.fillText('B', 134, 74); });
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.88, 0.08), [std(0x2f3f52), std(0x2f3f52), std(0x2f3f52), std(0x2f3f52), new THREE.MeshStandardMaterial({ map: bd }), std(0x2f3f52)]); m.position.y = 1.05; g.add(m);
+        if (!lk) for (let i = 0; i < 3; i++) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), i < s.stars ? glow(0xffd66b) : std(0x6a6a6a)); st.position.set(-0.3 + i * 0.3, 1.7, 0); g.add(st); }
+        g.position.set(P[k][0], 0, P[k][1]); scene.add(g); pickable(g, s.id, s.label + (s.free ? '(隨時)' : '') + (lk ? '(還沒開)' : ''), { y: 1.9, state: s.state });
+        if (s.cur) { const p = sprite(petImg(Mock.me.pet, Mock.stage()), 1.3); p.position.set(P[k][0] + 1.1, 0.75, P[k][1] + 0.3); scene.add(p); }
+      });
+      at(box(5, 1, 2, 0x8a6038), 5.4, 0.5, 1.6); lantern(-7, 5, -3); lantern(6, 5, -4);
+      setCam([0.4, 9, 11.5], [-1.2, 0.6, -1]);
+    },
+    prize(spots) {
+      shell({ wall: 0xf3d9b0, floor: 0xa8794a, r: 9, h: 7, sky: 0x3a2a20 });
+      for (let r = 0; r < 2; r++) at(box(10, 0.14, 1.0, 0x8a5a34), 0, 2.0 + r * 1.7, -5);
+      at(box(11, 1.2, 1.6, 0x6b4128), 0, 0.6, 1.2); at(box(11.4, 0.14, 1.9, 0xc9925a), 0, 1.25, 1.2);
+      for (let i = 0; i < 10; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.6, 3), std(i % 2 ? 0xffffff : 0xd9576b, { flat: true })); f.rotation.x = Math.PI; at(f, -5 + i * 1.1, 6.2, -4.6); }
+      spots.forEach((s, k) => {   // 獎品擺在架上,下面掛價錢牌
+        const r = Math.floor(k / 3), c = k % 3, x = (c - 1) * 3, y = 2.5 + r * 1.7, out = s.state === 'lock';
+        const ic2 = canvasTex(128, 128, cx => { cx.font = '96px serif'; cx.textAlign = 'center'; cx.fillText(s.icon, 64, 100); });
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ic2, transparent: true, color: out ? 0x777777 : 0xffffff })); sp.scale.set(1.1, 1.1, 1);
+        const tag = canvasTex(256, 64, cx => { cx.fillStyle = out ? '#8a8a8a' : '#d9576b'; cx.beginPath(); cx.roundRect(4, 4, 248, 56, 26); cx.fill(); cx.fillStyle = '#fff'; cx.font = '700 32px Huninn, sans-serif'; cx.textAlign = 'center'; cx.fillText(out ? '已兌完' : `${s.price ? s.price + ' 點' : ''}${s.price && s.star ? ' / ' : ''}${s.star ? '★' + s.star : ''}`, 128, 44); });
+        const tg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.35), new THREE.MeshBasicMaterial({ map: tag, transparent: true })); tg.position.set(0, -0.62, 0.52);
+        const g = new THREE.Group(); g.add(sp, tg); g.position.set(x, y, -4.9); scene.add(g); pickable(g, s.id, s.label + (s.state === 'done' ? '(處理中)' : ''), { y: 0.8, state: s.state, bob: k });
+      });
+      const p = sprite(petImg(Mock.me.pet, Mock.stage()), 1.5); p.position.set(3.8, 2.05, 1.4); scene.add(p);
+      lantern(-5, 5, 0); lantern(5, 5, 0);
+      setCam([0, 3.4, 9], [0, 2.8, -4]);
+    },
     more() { shell({ wall: 0x8cc070, floor: 0x6aa856, r: 10, h: 6, sky: 0x9fd8ec }); const p = sprite(petImg(Mock.me.pet, Mock.stage()), 1.8); p.position.set(-3, 0.9, 0); scene.add(p); setCam([0, 3, 9], [0, 2, 0]); }
   };
   function setCam(p, l) { cam.position.set(...p); cam.userData.base = new THREE.Vector3(...p); cam.userData.look = new THREE.Vector3(...l); cam.lookAt(...l); }
@@ -246,7 +314,7 @@ const StageA = (() => {
     show(id, spots, pick) {
       sceneId = id; onPick = pick; sel = null; tick = null; picks = []; if (scene) disposeScene();
       scene = new THREE.Scene(); BUILD[id].call(BUILD, spots);
-      labels.innerHTML = picks.map(p => `<button class="b-spot is-${p.state || 'new'} ${id === 'logic' ? 'is-quiet' : ''} ${p.cur ? 'is-cur' : ''}" style="left:0;top:0;position:absolute" data-id="${p.id}"><span class="lbl">${esc(p.label)}</span></button>`).join('');
+      labels.innerHTML = picks.map(p => `<button class="b-spot is-${p.state || 'new'} ${id === 'logic' || id === 'war' || id === 'homework' ? 'is-quiet' : ''} ${p.cur ? 'is-cur' : ''}" style="left:0;top:0;position:absolute" data-id="${p.id}"><span class="lbl">${esc(p.label)}</span></button>`).join('');
       labels.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => onPick && onPick(b.dataset.id)));
       this._rs(); t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     },
