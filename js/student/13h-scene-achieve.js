@@ -32,7 +32,7 @@ const SceneAchieve = (() => {
   const P = { velvet: 0x7a2432, velvetD: 0x4e1520, marble: 0xefe8da, marble2: 0xd8cfbe, stone: 0xc9bfae, gold: 0xe2b448, goldDark: 0x9a6a1e, wood: 0x6b4128, woodD: 0x3e2414, floorA: 0x5a3a2a, floorB: 0x6e4a34 };
 
   /* 一格的大小(公尺) */
-  const CELL = 1.62, ROWS = 3, FRAME = 1.12, Y0 = 1.25, GAP = 1.6, ENTRY = 5.2;
+  const CELL = 1.62, ROWS = 3, FRAME = 1.12, Y0 = 1.25, GAP = 1.6, ENTRY = 6.0, EX = 2.8, EZ = -3.3;
 
   function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; }
   function envMap(r) {
@@ -57,12 +57,24 @@ const SceneAchieve = (() => {
     const end = lay.length ? lay[lay.length - 1].x0 + lay[lay.length - 1].w + 1.5 : ENTRY + 4;
     const grp = new THREE.Group(), b = new (K().Builder)(901); b.ao = 0.16;
     /* 地板:木頭人字拼 + 中間一條紅地毯 */
-    for (let x = -2; x < end + 2; x += 1.2) for (let z = -4.4; z < 6; z += 1.2) b.add(K().bbox(1.18, 0.1, 1.18, 0.02), ((Math.round(x / 1.2) + Math.round(z / 1.2)) & 1) ? P.floorA : P.floorB, { x: x + 0.6, y: -0.05, z: z + 0.6, tone: 0.06 });
-    b.add(K().bbox(end + 4, 0.03, 1.8, 0.01), 0x8a2232, { x: end / 2, y: 0.02, z: 1.2, tone: 0 }).add(K().bbox(end + 4, 0.02, 2.0, 0.01), P.gold, { x: end / 2, y: 0.012, z: 1.2, tone: 0 });
+    for (let x = -8; x < end + 6; x += 1.2) for (let z = -4.4; z < 6; z += 1.2) b.add(K().bbox(1.18, 0.1, 1.18, 0.02), ((Math.round(x / 1.2) + Math.round(z / 1.2)) & 1) ? P.floorA : P.floorB, { x: x + 0.6, y: -0.05, z: z + 0.6, tone: 0.06 });
+    b.add(K().bbox(end + 16, 0.03, 1.5, 0.01), 0x8a2232, { x: end / 2, y: 0.02, z: -2.3, tone: 0 }).add(K().bbox(end + 16, 0.02, 1.7, 0.01), P.gold, { x: end / 2, y: 0.012, z: -2.3, tone: 0 });
     /* 後牆:大理石 + 踢腳板 + 上緣線腳 */
-    b.add(K().bbox(end + 6, 9, 0.5, 0.05), P.marble2, { x: end / 2, y: 4.5, z: -5.0, grad: 0.25 });
-    b.add(K().bbox(end + 6, 0.6, 0.66, 0.04), P.stone, { x: end / 2, y: 0.3, z: -4.86 });
-    b.add(K().bbox(end + 6, 0.36, 0.8, 0.04), P.gold, { x: end / 2, y: 7.9, z: -4.8, tone: 0 });
+    b.add(K().bbox(end + 20, 9, 0.5, 0.05), P.marble2, { x: end / 2, y: 4.5, z: -5.0, grad: 0.25 });
+    b.add(K().bbox(end + 20, 0.6, 0.66, 0.04), P.stone, { x: end / 2, y: 0.3, z: -4.86 });
+    b.add(K().bbox(end + 20, 0.36, 0.8, 0.04), P.gold, { x: end / 2, y: 7.9, z: -4.8, tone: 0 });
+    /* 天花板:深色木頭,一根一根橫樑 */
+    b.add(K().bbox(end + 20, 3.2, 0.5, 0.05), P.marble2, { x: end / 2, y: 9.6, z: -5.0 });
+    b.add(K().bbox(end + 20, 0.3, 12, 0.04), P.woodD, { x: end / 2, y: 11.0, z: 0.5, tone: 0.04 });
+    for (let x = -8; x < end + 8; x += 2.4) b.add(K().bbox(0.36, 0.5, 12, 0.04), P.wood, { x, y: 10.7, z: 0.5 });
+    b.add(K().bbox(end + 20, 0.5, 0.5, 0.04), P.wood, { x: end / 2, y: 10.7, z: -4.6 });
+    /* 牆面:腰線、上面一條雕花帶(一格一格的小方塊) */
+    b.add(K().bbox(end + 20, 0.12, 0.6, 0.02), P.stone, { x: end / 2, y: 0.78, z: -4.82 });
+    b.add(K().bbox(end + 20, 0.5, 0.58, 0.03), P.marble, { x: end / 2, y: 7.45, z: -4.84 });
+    for (let x = -8; x < end + 8; x += 0.7) b.add(K().bbox(0.36, 0.3, 0.1, 0.02), P.marble2, { x, y: 7.45, z: -4.55 });
+    /* 展區前面一排紅絨繩的欄杆(博物館那種) */
+    const posts = [].concat(lay.map(L => L.x0 - GAP / 2), lay.length ? [lay[lay.length - 1].x0 + lay[lay.length - 1].w + GAP / 2] : []);
+    posts.forEach(x => { b.add(K().bcyl(0.2, 0.24, 0.08, 14, 0.01), P.goldDark, { x, y: 0.04, z: -3.55, tone: 0 }); b.add(K().bcyl(0.045, 0.045, 0.95, 8, 0.01), P.gold, { x, y: 0.52, z: -3.55, tone: 0 }); b.add(K().sph(0.08, 10, 8), P.gold, { x, y: 1.02, z: -3.55, tone: 0 }); });
     /* 每一區:紅絨布面板 + 金邊 + 兩邊的柱子 */
     lay.forEach((L, k) => {
       const h = ROWS * CELL + 0.9, cy = Y0 + ROWS * CELL / 2;
@@ -81,20 +93,27 @@ const SceneAchieve = (() => {
         b.add(K().bbox(0.78, 0.16, 0.06, 0.02), got ? P.goldDark : 0x4a3a30, { x, y: y - FRAME / 2 - 0.22, z: -4.5, tone: 0 });   // 名牌
       });
     });
-    /* 入口:大銅牌的底座 + 畫架 */
-    b.add(K().bbox(3.6, 1.4, 0.2, 0.05), P.wood, { x: 2.2, y: 6.3, z: -4.6 }).add(K().bbox(3.4, 1.2, 0.22, 0.04), P.gold, { x: 2.2, y: 6.3, z: -4.5, tone: 0 });
-    for (const sx of [-1, 1]) b.add(K().bcyl(0.05, 0.05, 2.6, 6, 0.01), P.wood, { x: 3.2 + sx * 0.5, y: 1.25, z: 0.5, rz: sx * 0.12 });
-    b.add(K().bcyl(0.05, 0.05, 2.5, 6, 0.01), P.wood, { x: 3.2, y: 1.2, z: 0.15, rx: -0.3 });
-    b.add(K().bbox(1.5, 1.1, 0.08, 0.02), P.velvet, { x: 3.2, y: 1.85, z: 0.62, rx: -0.08 }).add(K().bbox(1.62, 1.22, 0.06, 0.02), P.gold, { x: 3.2, y: 1.85, z: 0.58, rx: -0.08, tone: 0 });
-    for (let i = 0; i < 6; i++) b.add(K().bcyl(0.13, 0.13, 0.04, 12, 0.01), [0xf2c14e, 0xd8dde6, 0xc8844a][i % 3], { x: 3.2 + (i % 3 - 1) * 0.42, y: 2.05 - Math.floor(i / 3) * 0.42, z: 0.68, rx: Math.PI / 2 - 0.08, tone: 0 });
-    b.add(K().bbox(0.5, 0.06, 0.24, 0.01), P.wood, { x: 3.2, y: 1.26, z: 0.7 });
+    /* 入口:大銅牌的底座 + 畫架(布置徽章牆) */
+    b.add(K().bbox(3.6, 1.4, 0.2, 0.05), P.wood, { x: EX, y: 6.5, z: -4.6 }).add(K().bbox(3.4, 1.2, 0.22, 0.04), P.gold, { x: EX, y: 6.5, z: -4.5, tone: 0 });
+    for (const sx of [-1, 1]) b.add(K().bcyl(0.05, 0.05, 2.6, 6, 0.01), P.wood, { x: EX + sx * 0.5, y: 1.25, z: EZ, rz: sx * 0.12 });
+    b.add(K().bcyl(0.05, 0.05, 2.5, 6, 0.01), P.wood, { x: EX, y: 1.2, z: EZ - 0.35, rx: -0.3 });
+    b.add(K().bbox(1.5, 1.1, 0.08, 0.02), P.velvet, { x: EX, y: 1.85, z: EZ + 0.12, rx: -0.08 }).add(K().bbox(1.62, 1.22, 0.06, 0.02), P.gold, { x: EX, y: 1.85, z: EZ + 0.08, rx: -0.08, tone: 0 });
+    for (let i = 0; i < 6; i++) b.add(K().bcyl(0.13, 0.13, 0.04, 12, 0.01), [0xf2c14e, 0xd8dde6, 0xc8844a][i % 3], { x: EX + (i % 3 - 1) * 0.42, y: 2.05 - Math.floor(i / 3) * 0.42, z: EZ + 0.18, rx: Math.PI / 2 - 0.08, tone: 0 });
+    b.add(K().bbox(0.5, 0.06, 0.24, 0.01), P.wood, { x: EX, y: 1.26, z: EZ + 0.2 });
     const solid = b.build(T.id, { mat: { grain: 0.12, scale: 2.4, rough: 0.6 } });
     solid.traverse(o => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = T.shadow; } });
     grp.add(solid);
+    /* 繩子:兩根柱子之間垂下來一點 */
+    const ropeM = new THREE.MeshStandardMaterial({ color: lin(0x9a1e2e), roughness: 0.7 });
+    for (let i = 0; i + 1 < posts.length; i++) {
+      const x0 = posts[i] + 0.05, x1 = posts[i + 1] - 0.05, span = x1 - x0, sag = Math.min(0.32, span * 0.06);
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0, 0.94, -3.55), new THREE.Vector3((x0 + x1) / 2, 0.94 - sag * 2, -3.55), new THREE.Vector3(x1, 0.94, -3.55));
+      const rope = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.035, 6, false), ropeM); rope.castShadow = T.shadow; grp.add(rope);
+    }
     /* 點得到的面:每一格一塊看不見的板子 */
     const hitM = new THREE.MeshBasicMaterial({ visible: false });
     lay.forEach((L, k) => d.sections[k].items.forEach((it, i) => { const [x, y] = cellPos(L, i); const m = new THREE.Mesh(new THREE.PlaneGeometry(CELL * 0.96, CELL * 0.96), hitM); m.position.set(x, y - 0.1, -4.3); m.userData.hit = 'badge'; m.userData.sec = k; m.userData.i = i; grp.add(m); }));
-    const easel = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.6), hitM); easel.position.set(3.2, 1.4, 0.75); easel.userData.hit = 'easel'; grp.add(easel);
+    const easel = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.6), hitM); easel.position.set(EX, 1.4, EZ + 0.25); easel.userData.hit = 'easel'; grp.add(easel);
     /* 拿到的框:一盞小燈打下來(畫質低不加燈,用發光的板子) */
     lay.forEach((L, k) => {
       const gotN = d.sections[k].items.filter(x => x.got).length;
@@ -103,16 +122,16 @@ const SceneAchieve = (() => {
     });
     return { grp, end };
   }
+  /* 學園 / 遊戲大廳:入口牆上掛的兩面旗子(點了換展區) */
   function flagStand(T, cats, active) {
     const grp = new THREE.Group(), b = new (K().Builder)(941); b.ao = 0.18;
-    const n = Math.max(1, cats.length), W = n * 1.5 + 0.6;
-    b.add(K().bbox(W + 0.4, 0.4, 1.0, 0.05), P.stone, { y: 0.2 });
-    for (const sx of [-1, 1]) { b.add(K().bcyl(0.12, 0.14, 5.0, 10, 0.02), P.wood, { x: sx * W / 2, y: 2.7 }); b.add(K().sph(0.18, 10, 8), P.gold, { x: sx * W / 2, y: 5.3, tone: 0 }); }
-    b.add(K().bcyl(0.08, 0.08, W, 10, 0.01), P.wood, { y: 4.95, rz: Math.PI / 2 });
-    const solid = b.build(T.id, { mat: { grain: 0.14, scale: 3 } }); solid.traverse(o => { if (o.isMesh) { o.castShadow = T.shadow; o.receiveShadow = true; } }); grp.add(solid);
+    const n = Math.max(1, cats.length), W = n * 1.5 + 0.4;
+    b.add(K().bcyl(0.06, 0.06, W, 10, 0.01), P.goldDark, { y: 5.45, rz: Math.PI / 2, tone: 0 });
+    for (const sx of [-1, 1]) b.add(K().sph(0.13, 10, 8), P.gold, { x: sx * W / 2, y: 5.45, tone: 0 });
+    const solid = b.build(T.id, { mat: { grain: 0.1, scale: 3 } }); solid.traverse(o => { if (o.isMesh) { o.castShadow = T.shadow; o.receiveShadow = true; } }); grp.add(solid);
     const flags = [];
     cats.forEach((c, i) => {
-      const on = c.id === active, x = -W / 2 + 1.05 + i * 1.5;
+      const on = c.id === active, x = -W / 2 + 0.95 + i * 1.5;
       const tex = canvasTex(256, 384, cv => { const g = cv.getContext('2d'), w = cv.width, h = cv.height;
         const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, on ? '#e2525f' : '#4f8f97'); gr.addColorStop(1, on ? '#a8303d' : '#2f5e66');
         g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(w / 2, h - 60); g.lineTo(0, h); g.closePath(); g.fill();
@@ -120,7 +139,7 @@ const SceneAchieve = (() => {
         g.fillStyle = '#fff6e0'; g.font = '96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.id === 'arcade' ? '🎮' : '🏫', w / 2, 98);
         g.font = '700 62px "Huninn", "PingFang TC", "Noto Sans TC", sans-serif'; g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 6; g.shadowOffsetY = 3; g.fillText(c.short, w / 2, 222); });
       const m = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, emissive: new THREE.Color(0xffffff), emissiveMap: tex, emissiveIntensity: 0 });
-      const f = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.9), m); f.position.set(x, on ? 3.85 : 4.0, 0.02); f.userData.hit = 'cat'; f.userData.cat = c.id; f.castShadow = T.shadow; grp.add(f); flags.push(f);
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.9), m); f.position.set(x, 4.45, 0.02); f.userData.hit = 'cat'; f.userData.cat = c.id; f.castShadow = T.shadow; grp.add(f); flags.push(f);
     });
     grp.userData.flags = flags; return grp;
   }
@@ -143,7 +162,7 @@ const SceneAchieve = (() => {
     const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 200), look = new THREE.Vector3();
     host.appendChild(r.domElement);
     const ui = document.createElement('div'); ui.className = 'sh-ui'; ui.id = 'sceneAchieve';
-    ui.innerHTML = `<div class="sh-heads"></div><div class="sh-badges"></div><div class="sh-tabs"></div><div class="sh-hero-wrap"></div><button type="button" class="sh-easel" data-easel></button>
+    ui.innerHTML = `<div class="sh-heads"></div><div class="sh-badges"></div><div class="sr-tabs sh-tabs"></div><div class="sh-hero-wrap"></div><button type="button" class="sh-easel" data-easel></button>
       <button type="button" class="sa-arrow sh-arrow is-l" data-pan="-1" aria-label="往左看">‹</button><button type="button" class="sa-arrow sh-arrow is-r" data-pan="1" aria-label="往右看">›</button><div class="sr-pop sh-pop" hidden></div>`;
     document.body.appendChild(ui);
     const $ = s => ui.querySelector(s);
@@ -162,7 +181,7 @@ const SceneAchieve = (() => {
       lay = layout(d.sections); gal = gallery(scene, T, d, lay); scene.add(gal.grp);
       const nc = JSON.stringify([d.cats, d.cat]);
       if (nc !== catSig) { catSig = nc; if (flagsG) { scene.remove(flagsG); disposeTree(flagsG); flagsG = null; }
-        if (d.cats.length > 1) { flagsG = flagStand(T, d.cats, d.cat); flagsG.position.set(0.4, 0, -2.2); flagsG.rotation.y = 0.35; scene.add(flagsG); } }
+        if (d.cats.length > 1) { flagsG = flagStand(T, d.cats, d.cat); flagsG.position.set(EX, 0, -4.42); scene.add(flagsG); } }
       /* 展區上的牌子、框裡的徽章(原本那一頁的等級外框 HTML)、名牌 */
       $('.sh-heads').innerHTML = d.sections.map((s, k) => `<div class="sh-head" data-sec="${k}"><b>${esc(s.name)}</b><small>${s.got} / ${s.items.length}</small></div>`).join('');
       $('.sh-badges').innerHTML = d.sections.map((s, k) => s.items.map((it, i) => `<button type="button" class="sh-badge ${it.got ? 'is-got' : 'is-off'}" data-sec="${k}" data-i="${i}" aria-label="${esc(it.name)}${it.got ? ',已拿到' : ',還沒拿到'}">
@@ -174,20 +193,24 @@ const SceneAchieve = (() => {
       relayout(); if (keepX != null) { panTo = keepX; clampPan(); panX = panTo; }
       dirty = true; refreshCard();
     }
+    /* 上面那一排(回到島上、標題)佔掉的高度;手機橫拿兩個疊在一起,要多讓一點 */
+    const topY = () => { const t = opts && opts.top ? opts.top() : 76; return innerHeight <= 520 ? Math.max(t, 104) : t; };
     function clampPan() { const lo = minX + vis - 0.6, hi = Math.max(lo, maxX - vis + 0.6); panTo = Math.max(lo, Math.min(hi, panTo)); return [lo, hi]; }
     function relayout() {
-      const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight, l = opts && opts.left ? opts.left() : 0, top = opts && opts.top ? opts.top() : 76;
+      const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight, l = opts && opts.left ? opts.left() : 0, top = topY();
       r.setSize(w, h, false); cam.aspect = w / h;
-      const fw = Math.max(200, w - l), fh = Math.max(200, h - top - 10), asp = fw / fh;
+      const top2 = top + (data && data.cats.length > 1 ? 48 : 0);   // 上面留一排放「學園 / 遊戲大廳」小牌的位置
+      const fw = Math.max(200, w - l), fh = Math.max(200, h - top2 - 10), asp = fw / fh;
       cam.fov = asp < 1 ? 56 : 44;
       const tv = Math.tan(cam.fov * Math.PI / 360), hh = 4.0;
       vis = Math.max(2.6, Math.min((maxX - minX) / 2 + 0.6, asp * hh * 1.02, fw < 460 ? 2.7 : 99));
       const d = Math.max(vis / (tv * fw / h), hh / (tv * fh / h)) * 1.02;
       cam.userData.d = d;
-      const [lo] = clampPan(); if (panX === 0 && panTo === 0) { panTo = lo; }
+      const first = panX === 0 && panTo === 0;
+      const [lo] = clampPan(); if (first) { panTo = asp < 1 && lay.length ? lay[0].cx : lo; }   // 直拿:一進來就看到第一區的徽章(入口往左滑)
       clampPan(); if (!anim || !panX) panX = panTo;
       look.set(panX, 3.7, -4.4); cam.position.set(panX, 3.7 + Math.sin(0.05) * d, -4.4 + Math.cos(0.05) * d); cam.lookAt(look);
-      cam.setViewOffset(w, h, -l / 2, -(top - 10) / 2, w, h); cam.updateProjectionMatrix();
+      cam.setViewOffset(w, h, -l / 2, -(top2 - 10) / 2, w, h); cam.updateProjectionMatrix();
       dirty = true;
     }
     function moveCam() { look.x = panX; cam.position.x = panX; cam.lookAt(look); cam.updateMatrixWorld(); }
@@ -196,20 +219,29 @@ const SceneAchieve = (() => {
       if (!alive || !data) return;
       const l = opts && opts.left ? opts.left() : 0, W = host.clientWidth || innerWidth;
       const inView = (x, half) => x - half > l + 2 && x + half < W - 2;
+      const clip = `inset(0 0 0 ${l}px)`; ['.sh-badges', '.sh-heads', '.sh-hero-wrap'].forEach(q => { $(q).style.clipPath = clip; });   // 不要畫到左邊選單上面
       /* 一格在畫面上多寬 → 徽章縮放 */
-      const a0 = proj(0, 3, -4.33), a1 = proj(FRAME, 3, -4.33), px = a1[0] - a0[0], k = (px * 0.9) / 80;
-      ui.style.setProperty('--sh-k', k.toFixed(3)); ui.style.setProperty('--sh-cell', (px / FRAME * CELL).toFixed(1) + 'px');
+      const a0 = proj(panX, 3, -4.33), a1 = proj(panX + FRAME, 3, -4.33), px = a1[0] - a0[0];
+      ui.style.setProperty('--sh-px', px.toFixed(1) + 'px'); ui.classList.toggle('is-tiny', px < 66);   // 框太小:名牌收起來,點了看卡片
       ui.querySelectorAll('.sh-badge').forEach(el => { const L = lay[+el.dataset.sec]; if (!L) return; const [x, y] = cellPos(L, +el.dataset.i);
-        const c = proj(x, y, -4.33); el.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px)`; el.classList.toggle('is-out', !inView(c[0], px / 2)); });
+        const c = proj(x, y, -4.33); el.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px)`;
+        /* 整個框在畫面外才收起來;只露出一部分的照樣畫在框裡(不會出現空框),只是先不能點 */
+        el.classList.toggle('is-out', c[0] + px / 2 < l - 4 || c[0] - px / 2 > W + 4); el.classList.toggle('is-part', !inView(c[0], px / 2)); });
       ui.querySelectorAll('.sh-head').forEach(el => { const L = lay[+el.dataset.sec]; if (!L) return;
         const c = proj(L.cx, Y0 + ROWS * CELL + 0.45 + 0.35, -4.5), half = (el.offsetWidth || 120) / 2;
         el.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px) translate(-50%, -100%)`; el.classList.toggle('is-out', !inView(c[0], Math.min(half, px))); });
-      const hero = $('.sh-hero'); if (hero) { const c = proj(2.2, 6.3, -4.4); hero.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px) translate(-50%, -50%)`; hero.classList.toggle('is-out', !inView(c[0], 40)); }
-      const es = $('.sh-easel'); if (es && !es.hidden) { const c = proj(3.2, 0.9, 0.9); es.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px) translate(-50%, 0)`; es.classList.toggle('is-out', !inView(c[0], 60)); }
+      const hero = $('.sh-hero'); if (hero) { const c = proj(EX, 6.5, -4.4); hero.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px) translate(-50%, -50%)`; hero.classList.toggle('is-out', !inView(c[0], 40)); }
+      const es = $('.sh-easel'); if (es && !es.hidden) { const c = proj(EX, 0.72, EZ + 0.3); es.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px) translate(-50%, 0)`; es.classList.toggle('is-out', !inView(c[0], 60)); }
       if (flagsG) { flagsG.updateMatrixWorld(true); ui.querySelectorAll('.sh-tab').forEach((b, i) => { const fl = flagsG.userData.flags[i]; if (!fl) return;
         const p0 = proj(fl.position.x - 0.62, fl.position.y + 0.95, 0.05, flagsG), p1 = proj(fl.position.x + 0.62, fl.position.y - 0.95, 0.05, flagsG);
         b.style.width = Math.max(44, p1[0] - p0[0]).toFixed(1) + 'px'; b.style.height = Math.max(44, p1[1] - p0[1]).toFixed(1) + 'px';
-        b.style.transform = `translate(${((p0[0] + p1[0]) / 2).toFixed(1)}px, ${((p0[1] + p1[1]) / 2).toFixed(1)}px) translate(-50%, -50%)`; b.classList.toggle('is-out', !inView((p0[0] + p1[0]) / 2, 20)); }); }
+        b.style.transform = `translate(${((p0[0] + p1[0]) / 2).toFixed(1)}px, ${((p0[1] + p1[1]) / 2).toFixed(1)}px) translate(-50%, -50%)`; b.classList.toggle('is-out', !inView((p0[0] + p1[0]) / 2, 20)); });
+        /* 走到展區裡、看不到入口的旗子:旗子改成上面一排小牌,隨時能換 */
+        const tabsEl = $('.sh-tabs'), tabs = [...tabsEl.children], chips = tabs.length > 0 && tabs.every(x => x.classList.contains('is-out'));
+        tabsEl.classList.toggle('is-chips', chips);
+        if (chips) { tabs.forEach(x => { x.classList.remove('is-out'); x.style.width = x.style.height = x.style.transform = ''; });
+          const top = topY(); tabsEl.style.transform = `translate(${((l + W) / 2).toFixed(1)}px, ${top + 4}px) translateX(-50%)`; }
+        else tabsEl.style.transform = ''; }
       const [lo, hi] = clampPan();
       $('.sh-arrow.is-l').hidden = panTo <= lo + 0.05; $('.sh-arrow.is-r').hidden = panTo >= hi - 0.05;
     }

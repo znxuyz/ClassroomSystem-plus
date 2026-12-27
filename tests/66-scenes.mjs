@@ -80,7 +80,7 @@ const after = await grab();
 
 /* 3.48.0:技能果實、家具裝飾、獎品是整間店(3D 的貨架就是那一頁,js/student/13d-scene-shop.js) */
 /* 3.49.0:排行榜是榮耀廣場(場景本身就是排行榜,js/student/13f-scene-rank.js) */
-const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: '3d', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: '3d' };
+const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: 'native', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: '3d' };
 const NAME = { quiz: '測驗', blocks: '積木冒險', homework: '作業', war: '蜂巢戰紀', achieve: '成就', shopRoom: '家具裝飾', shopFruit: '技能果實', shop: '獎品', rank: '排行榜', arcade: '遊戲大廳', help: '說明' };
 const webgl = await frame().evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } });
 const seen = live.filter(t => after[t].tab === t);
@@ -248,7 +248,27 @@ const shop = await frame().evaluate(() => new Promise(r => {
               count: gates.length === games.length + 1, states: gates.slice(0, -1).map(g => [...g.classList].find(c => /^is-(own|locked|maint)$/.test(c))).join(',') === want.map(x => 'is-' + x).join(','),
               names: gates.slice(0, -1).every((g, i) => g.querySelector('.sa-plaque b').textContent.includes(games[i].name)),
               card: on ? !!(card && card.querySelector('.arc-game')) : !!card, called, soonCard, want: want.join(',') };
-            r(res);
+            /* 成就(3.51.0):展示館裡一個框一個徽章,和原本那一頁同一份資料;點框跳出原本那張成就卡 */
+            StudentApp.setTab('achieve');
+            setTimeout(() => {
+              const d = StudentApp.achData(), items = d.sections.flatMap(x => x.items);
+              const els = [...document.querySelectorAll('#sceneAchieve .sh-badge')];
+              const page = document.createElement('div'); page.innerHTML = StudentApp.renderAchieveTab();
+              const pageCards = page.querySelectorAll('.ach-card').length, pageGot = page.querySelectorAll('.ach-card.is-got').length;
+              const b0 = document.querySelector('#sceneAchieve .sh-badge'), cv = document.querySelector('#sceneBg canvas');
+              for (let i = 0; i < 6; i++) StudentApp.render();
+              const keep = b0 === document.querySelector('#sceneAchieve .sh-badge') && cv === document.querySelector('#sceneBg canvas');
+              if (b0) b0.click();
+              const card = document.querySelector('#sceneAchieve .sh-card .ach-card');
+              const x = document.querySelector('#sceneAchieve [data-x]'); if (x) x.click();
+              const o = StudentApp.setAchCat; let cat = null; StudentApp.setAchCat = c => { cat = c; };
+              const fl = document.querySelector('#sceneAchieve .sh-tab[data-cat="arcade"]'); if (fl) fl.click();
+              StudentApp.setAchCat = o;
+              res.ach = { native: !!document.getElementById('sceneAchieve'), hidden: getComputedStyle(document.querySelector('#studentView .student-main')).visibility === 'hidden',
+                count: els.length === items.length && els.length === pageCards, got: els.filter(e => e.classList.contains('is-got')).length === pageGot, n: els.length, pageCards, pageGot,
+                inFrame: els.every(e => e.querySelector('.sh-art .ach-badge.tf')), card: !!card, keep, flag: !fl || cat === 'arcade', hasFlag: !!fl, easel: !!document.querySelector('#sceneAchieve .sh-easel:not([hidden])') };
+              r(res);
+            }, 1800);
           }, 1800);
           }, 1500);
       }));
@@ -270,6 +290,12 @@ ok('遊戲大廳:場景本身就是遊戲大廳,一個遊戲一道門,再加一�
 ok('門的狀態(開啟、還沒開啟、維護中)和原本那一頁一樣', shop.arcade.states, JSON.stringify(shop.arcade));
 ok('**點門只跳出卡片,不會替學生開啟或進入遊戲**', shop.arcade.card && shop.arcade.called === 0, JSON.stringify(shop.arcade));
 ok('「更多遊戲準備中」點不進去', !shop.arcade.soonCard);
+ok('成就:場景本身就是成就頁(原本那一頁藏起來),每一個徽章都在自己的框裡', shop.ach.native && shop.ach.hidden && shop.ach.inFrame, JSON.stringify(shop.ach));
+ok('框的數量、拿到了沒,和原本那一頁一樣(全部列出來,不是只有前幾個)', shop.ach.count && shop.ach.got, JSON.stringify(shop.ach));
+ok('點框跳出原本那張成就卡', shop.ach.card);
+ok('按旗子就是原本的切換分類(StudentApp.setAchCat)', shop.ach.flag, JSON.stringify(shop.ach));
+ok('布置徽章牆的畫架在入口', shop.ach.easel);
+ok('一直 render 不重蓋展示館', shop.ach.keep);
 
 /* ---------- 8. 關掉 ---------- */
 const shut = await page.evaluate(() => {
