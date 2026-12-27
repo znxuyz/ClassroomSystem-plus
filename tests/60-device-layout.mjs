@@ -546,7 +546,7 @@ async function bootScn(page, base) {
     localStorage.setItem('island-gfx', 'low');
     window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
     state.students[0].pet = 'bear';
-    state.features = { off: { island: false, scenes: false } };
+    state.features = { off: { island: false } };
     state.shopItems = (state.shopItems || []).concat(RoomShop.shopItems().slice(0, 9), SkillEngine.fruitItems().slice(0, 9));
     StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'quiz' });
   });

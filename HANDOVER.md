@@ -21,7 +21,7 @@
 - Firebase compat SDK(走 CDN),部署在 GitHub Pages:
   `znxuyz.github.io/ClassroomSystem-plus/`
 - repo:`znxuyz/ClassroomSystem-plus`(2026-12-17 從 `ClassroomManagementSystem2.0` 改名;更早叫 `znxuyz/class`)。
-- 改了 js/css 要把所有 `?v=` 一起換新:`bash tools/bump-version.sh 新版號`(會換 `index.html` 和 `logic/`;目前 `20261227b`)。
+- 改了 js/css 要把所有 `?v=` 一起換新:`bash tools/bump-version.sh 新版號`(會換 `index.html` 和 `logic/`;目前 `20261227c`)。
 
 改任何東西都要記得:**這是正在跑的系統,不是玩具。**
 
@@ -47,7 +47,7 @@
 - 從島上進建築,原本的功能畫面外面是那棟建築的場景:測驗、積木冒險、蜂巢戰紀、作業是 2.5D 插畫(`js/student/13a-scene-paint.js`),成就、家具裝飾、技能果實、獎品、排行榜、遊戲大廳、說明是 3D 室內(`13b-scene-3d.js`),外殼 `13-scenes.js`、`css/scenes.css`。
 - **只換外觀和進入路徑,功能的規則和設定一個都不動**(使用者 12/27 要求);裡面那一頁是原本 render 的同一份 HTML,`tests/66-scenes.mjs` 會比對。名稱一律用原本的功能名稱(島上的名牌也是)。
 - 3.47.0 場景裡可以點的東西(`13c-scene-spots.js`):從那一頁的卡片長出來,**只替學生按「打開」**(`SceneSpots.SAFE`),兌換/送出只帶到那張卡。
-- 功能開關 `scenes`(`FEATURE_DEFAULT_OFF`),要先開「我的島」。設計見 `docs/遊戲設計/守護獸島.md` 3.1.1;DEMO 原始碼 `demo/student-world-v2/`、分析報告 `docs/遊戲設計/學生端遊戲世界-分析與計畫.md`。
+- 3.47.1 起沒有另外的開關,跟著「我的島」(使用者 12/27 要求合併)。設計見 `docs/遊戲設計/守護獸島.md` 3.1.1;DEMO 原始碼 `demo/student-world-v2/`、分析報告 `docs/遊戲設計/學生端遊戲世界-分析與計畫.md`。
 
 ## 1.1.2 卡牌收藏伺服器(2026-12-17,第 1 步)
 

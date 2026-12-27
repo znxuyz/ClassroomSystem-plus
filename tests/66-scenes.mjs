@@ -5,14 +5,14 @@
    其他用 3D 室內;名稱用原本的功能名稱;規則與設定不變,只有外觀和進入路徑。
    這一套盯住的:
 
-   1. **新功能預設關著**:設定 → 功能開關有「島上的建築內部」,沒設定 = 關著,不多寫一筆。
-   2. 關著時(就算我的島開著)功能頁沒有場景。
+   1. 只有「我的島」一個開關(3.47.1 合併),預設關著,不多寫一筆。
+   2. 我的島關著時功能頁沒有場景。
    3. 打開之後:每一頁的背景是對的那一種(2.5D / 3D),標題是原本的功能名稱,有「回到島上」。
    4. **裡面那一頁和沒有場景時一模一樣**(同一份 HTML) —— 規則和設定沒被動到。
    5. 老師加分、名冊更新會一直 render:背景不能每次重建(同一個元素、同一個 canvas)。
    6. 積木冒險打開題目、回守護獸房間、到島上:沒有背景。
    7. 從島上走進建築有轉場;「回到島上」回得去。
-   8. 關掉之後回到預設,不留 off.scenes。
+   8. 關掉之後回到預設。
    9. 場景裡可以點的東西(3.47.0):一樣東西對一張卡;只替學生按「打開」,兌換只帶到那張卡。
 ============================================ */
 import { loadPlaywright, openApp, prepare, report } from './lib.mjs';
@@ -32,14 +32,12 @@ await page.evaluate(() => {
   showApp();
 });
 
-/* ---------- 1. 老師端:預設關著 ---------- */
+/* ---------- 1. 只有一個開關(3.47.1,使用者 12/27:我的島跟建築內部是相同功能) ---------- */
 const board = await page.evaluate(() => {
   navGoItem('settings', 'settings', 'setFeature');
-  const box = document.getElementById('ft-scenes');
-  return { has: !!box, checked: box && box.checked, features: JSON.stringify(state.features) };
+  return { island: !!document.getElementById('ft-island'), scenes: !!document.getElementById('ft-scenes'), features: JSON.stringify(state.features) };
 });
-ok('功能開關有「島上的建築內部」', board.has);
-ok('**新功能預設關著**', board.has && !board.checked);
+ok('功能開關只有「我的島」,沒有另一個「島上的建築內部」', board.island && !board.scenes);
 ok('預設不多寫一筆設定', board.features === '{"off":{}}', board.features);
 
 await page.evaluate(() => { applyFeatureToggle('island', true); StudentPreview.studentId = state.students[0].id; navGoItem('preview', 'preview', ''); });
@@ -67,13 +65,16 @@ const grab = () => frame().evaluate(tabs => new Promise(r => {
   next();
 }), TABS);
 
+/* 沒有場景時的那一頁:我的島關著時拍(島關著就沒有場景) */
+await page.evaluate(() => { applyFeatureToggle('island', false); StudentPreview.push(); });
+await page.waitForTimeout(1500);
 const before = await grab();
 const live = TABS.filter(t => before[t].tab === t);
-ok('關著時(我的島開著)功能頁都沒有場景', live.every(t => !before[t].bg), live.filter(t => before[t].bg).join(','));
+ok('我的島關著時功能頁都沒有場景', live.every(t => !before[t].bg), live.filter(t => before[t].bg).join(','));
 
-/* ---------- 3. 打開 ---------- */
-const on = await page.evaluate(() => { applyFeatureToggle('scenes', true); StudentPreview.push(); return JSON.stringify(state.features.off); });
-ok('打開時存成 off.scenes = false', on === '{"island":false,"scenes":false}', on);
+/* ---------- 3. 打開我的島 = 建築裡就有場景 ---------- */
+const on = await page.evaluate(() => { applyFeatureToggle('island', true); StudentPreview.push(); return JSON.stringify(state.features.off); });
+ok('打開我的島時只存 off.island = false', on === '{"island":false}', on);
 await page.waitForTimeout(1500);
 const after = await grab();
 
@@ -180,10 +181,10 @@ ok('點卷軸 = 按那張卡上的「開始作答」(作答畫面沒有場景背
 /* ---------- 8. 關掉 ---------- */
 const shut = await page.evaluate(() => {
   navGoItem('settings', 'settings', 'setFeature');
-  applyFeatureToggle('scenes', false); applyFeatureToggle('island', false);
+  applyFeatureToggle('island', false);
   return JSON.stringify(state.features.off);
 });
-ok('關掉之後回到預設,不留 off.scenes', shut === '{}', shut);
+ok('關掉之後回到預設', shut === '{}', shut);
 
 await close();
 process.exit(report('島上的建築內部', lines, errors.filter(e => !/Failed to load resource: .*404/.test(e))) ? 0 : 1);

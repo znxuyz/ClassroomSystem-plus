@@ -10,7 +10,7 @@
      場景裡可以點的東西(js/student/13c-scene-spots.js,3.47.0):從下面那一頁的卡片長出來
      邏輯挑戰:本來就是一張全螢幕的冒險地圖(iframe),它自己就是 2.5D 場景,這裡不再疊一層
 
-   什麼時候有場景:老師打開「我的島」和「島上的建築內部」兩個開關、這台畫得出島。
+   什麼時候有場景:老師打開「我的島」、這台畫得出島(3.47.1 起和我的島同一個開關,使用者 12/27 要求)。
    名稱一律用原本的功能名稱(使用者要求:學生才看得懂)。
 
    做法:背景放在 #studentView 外面(#sceneBg,position: fixed),
@@ -39,8 +39,7 @@ const SceneShell = (() => {
 
   /* 兩個開關都開著、這台畫得出島 */
   function on(A) {
-    return !!A && typeof A.featureOff === 'function' && !A.featureOff('scenes')
-      && typeof A.islandReady === 'function' && A.islandReady();
+    return !!A && typeof A.islandReady === 'function' && A.islandReady();   // 3.47.1 起跟著「我的島」一個開關
   }
   /* 這一頁現在要不要場景。積木冒險打開某一題時是全寬的編輯器,不要背景 */
   function want(A) {
