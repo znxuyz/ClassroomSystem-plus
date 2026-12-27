@@ -65,8 +65,8 @@ const SceneAchieve = (() => {
     b.add(K().bbox(end + 20, 0.36, 0.8, 0.04), P.gold, { x: end / 2, y: 7.9, z: -4.8, tone: 0 });
     /* 天花板:深色木頭,一根一根橫樑 */
     b.add(K().bbox(end + 20, 3.2, 0.5, 0.05), P.marble2, { x: end / 2, y: 9.6, z: -5.0 });
-    b.add(K().bbox(end + 20, 0.3, 12, 0.04), P.woodD, { x: end / 2, y: 11.0, z: 0.5, tone: 0.04 });
-    for (let x = -8; x < end + 8; x += 2.4) b.add(K().bbox(0.36, 0.5, 12, 0.04), P.wood, { x, y: 10.7, z: 0.5 });
+    b.add(K().bbox(end + 20, 0.3, 32, 0.04), P.woodD, { x: end / 2, y: 11.0, z: 10.5, tone: 0.04 });
+    for (let x = -8; x < end + 8; x += 2.4) b.add(K().bbox(0.36, 0.5, 32, 0.04), P.wood, { x, y: 10.7, z: 10.5 });
     b.add(K().bbox(end + 20, 0.5, 0.5, 0.04), P.wood, { x: end / 2, y: 10.7, z: -4.6 });
     /* 牆面:腰線、上面一條雕花帶(一格一格的小方塊) */
     b.add(K().bbox(end + 20, 0.12, 0.6, 0.02), P.stone, { x: end / 2, y: 0.78, z: -4.82 });
@@ -220,13 +220,17 @@ const SceneAchieve = (() => {
       const l = opts && opts.left ? opts.left() : 0, W = host.clientWidth || innerWidth;
       const inView = (x, half) => x - half > l + 2 && x + half < W - 2;
       const clip = `inset(0 0 0 ${l}px)`; ['.sh-badges', '.sh-heads', '.sh-hero-wrap'].forEach(q => { $(q).style.clipPath = clip; });   // 不要畫到左邊選單上面
+      /* 箭頭佔掉的兩邊:框在箭頭底下就先不能點(照樣畫在框裡) */
+      const [plo, phi] = clampPan(), arL = panTo > plo + 0.05, arR = panTo < phi - 0.05;
+      const eL = $('.sh-arrow.is-l'), eR = $('.sh-arrow.is-r'); eL.hidden = !arL; eR.hidden = !arR;
+      const bl = arL ? eL.getBoundingClientRect().right + 4 : l + 4, br = arR ? eR.getBoundingClientRect().left - 4 : W - 4;
       /* 一格在畫面上多寬 → 徽章縮放 */
       const a0 = proj(panX, 3, -4.33), a1 = proj(panX + FRAME, 3, -4.33), px = a1[0] - a0[0];
       ui.style.setProperty('--sh-px', px.toFixed(1) + 'px'); ui.classList.toggle('is-tiny', px < 66);   // 框太小:名牌收起來,點了看卡片
       ui.querySelectorAll('.sh-badge').forEach(el => { const L = lay[+el.dataset.sec]; if (!L) return; const [x, y] = cellPos(L, +el.dataset.i);
         const c = proj(x, y, -4.33); el.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px)`;
         /* 整個框在畫面外才收起來;只露出一部分的照樣畫在框裡(不會出現空框),只是先不能點 */
-        el.classList.toggle('is-out', c[0] + px / 2 < l - 4 || c[0] - px / 2 > W + 4); el.classList.toggle('is-part', !inView(c[0], px / 2)); });
+        el.classList.toggle('is-out', c[0] + px / 2 < l - 4 || c[0] - px / 2 > W + 4); el.classList.toggle('is-part', c[0] - px / 2 < bl || c[0] + px / 2 > br); });
       ui.querySelectorAll('.sh-head').forEach(el => { const L = lay[+el.dataset.sec]; if (!L) return;
         const c = proj(L.cx, Y0 + ROWS * CELL + 0.45 + 0.35, -4.5), half = (el.offsetWidth || 120) / 2;
         el.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px) translate(-50%, -100%)`; el.classList.toggle('is-out', !inView(c[0], Math.min(half, px))); });
@@ -242,8 +246,7 @@ const SceneAchieve = (() => {
         if (chips) { tabs.forEach(x => { x.classList.remove('is-out'); x.style.width = x.style.height = x.style.transform = ''; });
           const top = topY(); tabsEl.style.transform = `translate(${((l + W) / 2).toFixed(1)}px, ${top + 4}px) translateX(-50%)`; }
         else tabsEl.style.transform = ''; }
-      const [lo, hi] = clampPan();
-      $('.sh-arrow.is-l').hidden = panTo <= lo + 0.05; $('.sh-arrow.is-r').hidden = panTo >= hi - 0.05;
+
     }
     function frame() { moveCam(); r.render(scene, cam); place(); }
     let raf = 0, last = 0;

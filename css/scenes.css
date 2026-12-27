@@ -479,7 +479,8 @@ body.scene-native .student-view > :not(.student-main) { pointer-events: auto; }
 .sh-ui button { font-family: inherit; cursor: pointer; }
 .sh-heads, .sh-badges, .sh-hero-wrap { position: absolute; inset: 0; pointer-events: none; }
 .sh-ui .is-out { visibility: hidden; pointer-events: none !important; }
-.sh-badge.is-part { pointer-events: none; }
+.sh-badge.is-part { pointer-events: none; visibility: hidden; }
+.sh-badge.is-part .sh-art { visibility: visible; }
 .sh-ui .sh-badge.is-part .sh-name { visibility: hidden; }
 .sh-badge { position: absolute; left: 0; top: 0; width: var(--sh-px); height: var(--sh-px); margin: calc(var(--sh-px) / -2) 0 0 calc(var(--sh-px) / -2); padding: 0; border: 0; background: none; pointer-events: auto; }
 .sh-art { position: absolute; inset: 0; display: grid; place-items: center; transition: transform .18s ease, filter .18s ease; }
@@ -497,8 +498,8 @@ body.scene-native .student-view > :not(.student-main) { pointer-events: auto; }
 .sh-head b { font-size: clamp(15px, calc(var(--sh-px) * 0.18), 20px); }
 .sh-head small { font-size: 13px; font-weight: 700; color: #6a4416; }
 .sh-hero { position: absolute; left: 0; top: 0; display: grid; justify-items: center; color: #3a2410; text-align: center; white-space: nowrap; }
-.sh-hero small { font-size: clamp(13px, calc(var(--sh-px) * 0.2), 24px); font-weight: 700; }
-.sh-hero b { font-size: clamp(26px, calc(var(--sh-px) * 0.52), 62px); line-height: 1.05; }
+.sh-hero small { font-size: clamp(10px, calc(var(--sh-px) * 0.2), 24px); font-weight: 700; }
+.sh-hero b { font-size: clamp(17px, calc(var(--sh-px) * 0.52), 62px); line-height: 1.05; }
 .sh-hero b i { font-style: normal; font-size: .5em; margin-left: 4px; color: #6a4416; }
 .sh-easel { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 16px; border: 2px solid #8a5a1a; border-radius: var(--r-tile); pointer-events: auto;
   color: #fff6e0; font-size: 15px; font-weight: 700; background: linear-gradient(#a5683c, #6b4128); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); }
