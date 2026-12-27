@@ -981,6 +981,11 @@ function setHelpGroup(key) {
   // 切到比較長的分類時,從頭開始看
   const main = document.querySelector('.student-main') || document.querySelector('.view.active');
   if (main) main.scrollTop = 0;
+  /* 島上的冒險手冊(3.52.0,body.scene-book):內文那一頁自己捲;窄的螢幕目錄在上面,直接翻到內文 */
+  document.querySelectorAll('.help-panels').forEach(p => { p.scrollTop = 0; });
+  if (main && document.body.classList.contains('scene-book') && main.scrollHeight > main.clientHeight) {
+    const p = main.querySelector('.help-panels'); if (p) main.scrollTop = Math.max(0, p.offsetTop - 8);
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

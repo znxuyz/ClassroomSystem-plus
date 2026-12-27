@@ -576,24 +576,36 @@ body.scene-book .help-copy { border-top-color: rgba(120, 80, 40, 0.25); }
 /* 書籤緞帶 */
 body.scene-book #studentView .student-main::after { content: ''; position: absolute; top: 0; right: 64px; width: 22px; height: 64px; background: linear-gradient(#b8323e, #8a1e2a);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); pointer-events: none; }
+/* 矮的螢幕(筆電、iPad 橫拿):目錄排成兩欄,十幾章都放得下、不用捲 */
+@media (max-height: 820px) and (min-width: 901px) and (min-aspect-ratio: 23/20) {
+  body.scene-book .help-layout { grid-template-columns: minmax(290px, 32%) minmax(0, 1fr); }
+  body.scene-book .help-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 4px 8px; padding: 20px 18px 18px 20px; }
+  body.scene-book .help-nav::before { grid-column: 1 / -1; font-size: 22px; }
+  body.scene-book .help-nav-btn { min-height: 44px; padding: 0 6px; gap: 6px; font-size: 15px; }
+  body.scene-book .help-nav-btn::before { width: 24px; height: 24px; font-size: 12px; }
+}
 @media (min-width: 1560px) { body.scene-book .help-group.active { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; } }
 
-/* 窄的螢幕:只攤一頁,目錄是上面一排書籤 */
+/* 窄的螢幕:只攤一頁。上面是目錄(章名排成幾行),下面接著內文,整頁一起捲 */
 @media (max-width: 900px), (max-aspect-ratio: 23/20) {
-  body.scene-book #studentView .student-main { top: var(--scn-top); left: var(--scn-left); right: 12px; bottom: 12px; padding: 8px; max-height: none; }
-  body.scene-book .help-layout { display: flex; flex-direction: column; }
-  body.scene-book .help-nav { flex-direction: row; flex: none; height: auto; overflow-x: auto; overflow-y: hidden; gap: 6px; padding: 10px 12px; border-radius: 6px 6px 0 0; scrollbar-width: none;
+  body.scene-book #studentView .student-main { top: var(--scn-top); left: var(--scn-left); right: 12px; bottom: 12px; padding: 8px; max-height: none; overflow: auto; overscroll-behavior: contain; }
+  body.scene-book #studentView .student-main .student-pane { height: auto; min-height: 100%; background: radial-gradient(120% 90% at 70% 10%, #fdf6e2, #efdfba); border-radius: 6px; }
+  body.scene-book .help-layout { display: block; height: auto; }
+  body.scene-book .help-nav { flex-direction: row; flex-wrap: wrap; height: auto; overflow: visible; gap: 6px; padding: 14px 14px 12px; border-radius: 6px 6px 0 0;
     background: linear-gradient(#efdfba, #e6d2a6); box-shadow: inset 0 -1px 0 rgba(90, 60, 30, 0.35); }
-  body.scene-book .help-nav::before { display: none; }
-  body.scene-book .help-nav-btn { flex: none; min-height: 44px; border: 0; border-radius: 8px 8px 0 0; padding: 0 12px; font-size: 15px; background: rgba(255, 255, 255, 0.35); }
-  body.scene-book .help-nav-btn.active { background: #fdf6e2; box-shadow: 0 -2px 0 #7a2430 inset; }
+  body.scene-book .help-nav::before { flex: 0 0 100%; margin: 0 0 2px; font-size: 20px; }
+  body.scene-book .help-nav-btn { flex: none; min-height: 44px; border: 0; border-radius: 8px; padding: 0 10px; gap: 6px; font-size: 15px; background: rgba(255, 255, 255, 0.4); }
+  body.scene-book .help-nav-btn.active { background: #fdf6e2; box-shadow: inset 0 0 0 2px #7a2430; }
   body.scene-book .help-nav-btn::before { width: 22px; height: 22px; font-size: 12px; }
-  body.scene-book .help-panels { flex: 1; min-height: 0; padding: 18px 18px 24px; border-radius: 0 0 6px 6px; background: radial-gradient(120% 90% at 70% 10%, #fdf6e2, #efdfba); }
+  body.scene-book .help-panels { height: auto; overflow: visible; padding: 18px 18px 24px; border-radius: 0 0 6px 6px; background: none; }
   body.scene-book #studentView .student-main::after { display: none; }
 }
 /* 手機橫拿:「回到島上」疊在標題下面,手冊從它下面開始 */
 @media (max-height: 520px) and (min-aspect-ratio: 23/20) {
   body.scene-book #studentView .student-main { top: 106px; bottom: 8px; }
+}
+@media (max-width: 760px) and (min-height: 521px) {
+  body.scene-book #studentView .student-main { top: 108px; }
 }
 @media (max-width: 760px) {
   body.scene-book .help-list { font-size: 15px; line-height: 1.75; }
