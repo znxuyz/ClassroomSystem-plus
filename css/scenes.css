@@ -1,35 +1,79 @@
 /* ============================================
-   島上的建築內部(3.46.0,js/student/13-scenes.js)
+   島上的建築內部(3.46.0 起,js/student/13-scenes.js)
    ────────────────────────────────────────────
-   場景是背景(#sceneBg,fixed,在 #studentView 底下);
-   原本那一頁原封不動放在一張紙做的面板上,字和按鈕的顏色都不用改。
+   3.48.0 起照使用者 12/27 點頭的「混合版 DEMO」:
+     · 場景鋪滿整個畫面(#sceneBg,fixed,在 #studentView 底下)
+     · 原本那一頁放進右邊一塊木框羊皮紙面板(直拿、窄螢幕時在下半部);
+       規則、字、按鈕都是原本那一頁,只把顏色、字型換成遊戲的配色(改的是設計變數,不是一個一個元件)
+     · 場景裡可以點的東西(js/student/13c-scene-spots.js)擺在面板左邊的場景裡
+     · 技能果實、家具裝飾、獎品:整間店就是那一頁(js/student/13d-scene-shop.js),沒有面板
+     · 蜂巢戰紀:地圖本身就是場景,面板放寬到整個畫面
 ============================================ */
 
 #sceneBg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #2a1e18; }
 #sceneBg .scn-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #sceneBg .scn-paint { position: absolute; inset: -3%; }
 #sceneBg .scn-paint svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 500ms cubic-bezier(.2, .8, .2, 1); will-change: transform; }
-/* 背景上面一層淡淡的暗角,面板的邊才看得清楚 */
-#sceneBg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(10, 6, 4, 0.38) 100%); }
+#sceneBg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(10, 6, 4, 0.3) 100%); }
+body.scene-shop #sceneBg::after { display: none; }
 
 body.has-scene .student-view { background: transparent; position: relative; z-index: 1; }
 
-/* 原本那一頁:紙做的面板 */
-body.has-scene .student-main .student-pane {
-  max-width: 1180px; margin: 0 auto;
-  background: var(--paper-warm);
-  border-radius: 22px; padding: 22px 22px 26px;
-  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.9), 0 0 0 7px rgba(60, 36, 20, 0.55), 0 18px 48px rgba(0, 0, 0, 0.45);
+/* ---------- 版面:場景 + 右邊的面板 ---------- */
+body.has-scene {
+  --scn-panel-w: min(440px, calc(100vw - var(--rail-w, 158px) - 96px));
+  --scn-left: calc(var(--rail-w, 158px) + 32px);
+  --scn-top: 84px;
 }
-body.has-scene .student-main .student-pane.pane-rank { max-width: 760px; }
-body.has-scene .student-main.is-war .student-pane { max-width: none; }
-body.has-scene .student-main { padding-top: max(76px, 11vh); }
+body.has-scene #studentView .student-main {
+  position: fixed; z-index: 3; top: var(--scn-top); right: 16px; bottom: 20px; width: var(--scn-panel-w);
+  max-width: none; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain;
+  border-radius: 18px;
+  background: radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.7), transparent 60%), linear-gradient(#fbf1d8, #f3e2bd);
+  box-shadow: 0 0 0 5px #6b4128, 0 0 0 7px #3f2516, 0 10px 30px rgba(20, 12, 6, 0.45);
+  scrollbar-width: thin; scrollbar-color: #c9a26a transparent;
+}
+body.has-scene #studentView .student-main .student-pane { background: transparent; box-shadow: none; max-width: none; margin: 0; padding: 18px 18px 22px; border-radius: 0; }
+/* 面板跟著內容長高,最高到畫面底(空的那一頁不會是一大塊空紙) */
+body.has-scene #studentView .student-main { bottom: auto; max-height: calc(100vh - var(--scn-top) - 20px); }
+/* 原本寫死成深藍的舞台色塊(我的名次…):換成木頭 */
+body.has-scene #studentView .student-main .my-rank-card { background: linear-gradient(160deg, #7a4a2a, #4a2c18); border-color: rgba(255, 220, 150, 0.25); }
+/* 蜂巢戰紀:地圖要大,面板放寬到選單右邊整塊 */
+body[data-scene="war"] #studentView .student-main { left: var(--scn-left); width: auto; bottom: 20px; max-height: none; }
+/* 面板裡:原本那一頁換成遊戲的配色(羊皮紙、木頭、寶石綠鈕) —— 只改設計變數 */
+body.has-scene #studentView .student-main {
+  --paper: #fffaf0;
+  --paper-warm: #fbf1d8;
+  --paper-shadow: #ecdcb6;
+  --ink: #2b2118;
+  --ink-soft: #5a4a3a;
+  --ink-muted: #6b5844;
+  --forest-deep: #6b4128;
+  --forest: #12706d;
+  --forest-light: #1b8d8a;
+  --moss: #9a8468;
+  --moss-deep: #6b5844;
+  --gold: #d9a43a;
+  --gold-ink: #7a5a1c;
+  --sky: #2a7fa8;
+  --on-dark-muted: #f0dcc0;
+  --hairline: rgba(107, 65, 40, 0.2);
+  --glass: rgba(255, 250, 240, 0.8);
+  --shadow-sm: 0 1px 0 rgba(107, 65, 40, 0.12);
+  --shadow-md: 0 2px 0 rgba(107, 65, 40, 0.14), 0 4px 10px -4px rgba(60, 36, 20, 0.2);
+  --shadow-lg: 0 3px 0 rgba(107, 65, 40, 0.16), 0 12px 24px -10px rgba(60, 36, 20, 0.3);
+  --font-display: 'Huninn', 'Noto Sans TC', sans-serif;
+  color: #2b2118;
+}
 
-/* 標題(功能名稱)與「回到島上」 */
-.scn-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 auto 18px; max-width: 1180px; position: relative; flex-wrap: wrap; }
+/* 標題(功能名稱)與「回到島上」:在場景上面,面板的左邊 */
+.scn-head { position: fixed; z-index: 4; top: 16px; left: var(--scn-left); right: calc(var(--scn-panel-w) + 32px);
+  display: flex; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
+.scn-head > * { pointer-events: auto; }
+body[data-scene="war"] .scn-head { right: 16px; }
 .scn-ribbon {
   position: relative; display: inline-block; padding: 10px 44px 12px; color: #fffaf0;
-  font: 700 clamp(20px, 2.4vw, 28px)/1.1 var(--font-display, sans-serif); letter-spacing: 0.06em;
+  font: 700 clamp(20px, 2.4vw, 28px)/1.1 'Huninn', var(--font-display, sans-serif); letter-spacing: 0.06em;
   background: linear-gradient(#d9576b, #b8404f); border-radius: var(--r-tile);
   box-shadow: 0 4px 0 #7a2a34, 0 10px 22px rgba(0, 0, 0, 0.35); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
 }
@@ -40,40 +84,21 @@ body.has-scene .student-main { padding-top: max(76px, 11vh); }
   position: absolute; left: 0; top: 50%; transform: translateY(-50%);
   display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px 0 10px;
   border: 0; border-radius: 999px; cursor: pointer;
-  font: 700 15px/1 var(--font-display, sans-serif); color: #fff;
+  font: 700 15px/1 'Huninn', var(--font-display, sans-serif); color: #fff;
   background: linear-gradient(#2fa4a0, #1b8d8a); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5) inset, 0 6px 14px rgba(0, 0, 0, 0.3);
 }
 .scn-back:hover { filter: brightness(1.08); }
 .scn-back:focus-visible { outline: 3px solid #ffd66b; outline-offset: 2px; }
-@media (max-width: 760px) {
-  .scn-head { justify-content: flex-start; }
-  .scn-back { position: static; transform: none; min-height: 40px; font-size: 14px; order: -1; }
-  .scn-ribbon { padding: 8px 26px 10px; }
-  body.has-scene .student-main .student-pane { padding: 14px 12px 18px; border-radius: 16px; }
-}
 
-/* 從島上進來的轉場:圓形收起來再打開 */
-.scn-iris { position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: #120c08;
-  clip-path: circle(0% at 50% 55%); transition: clip-path 300ms cubic-bezier(.6, 0, .4, 1); }
-.scn-iris.is-close { clip-path: circle(150% at 50% 55%); }
-.scn-iris.is-open { clip-path: circle(0% at 50% 45%); transition-duration: 400ms; }
-@media (prefers-reduced-motion: reduce) { .scn-iris { display: none; } #sceneBg .scn-paint svg { transition: none; } }
-
-/* 列印、投影時不要背景 */
-@media print { #sceneBg { display: none; } }
-
-/* ============================================
-   3.47.0 場景裡可以點的東西 + 版面
-   ────────────────────────────────────────────
-   版面:上面是場景(緞帶、可以點的東西,背景露出來),下面是功能面板 ——
-   像走進一棟建築:先看到裡面的東西,底下的櫃台/桌面才是細節。
-============================================ */
-.scn-stage { max-width: 1180px; margin: 0 auto; min-height: clamp(40px, 8vh, 90px); }
-.scn-stage.has-spots { min-height: clamp(170px, 26vh, 280px); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; }
-.scn-spots { display: flex; flex-wrap: nowrap; justify-content: safe center; align-items: flex-end; gap: clamp(8px, 1.4vw, 20px); max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 12px 4px 6px; scrollbar-width: none; }
+/* 場景裡可以點的東西:擺在面板左邊的場景裡 */
+.scn-stage { display: none; }
+.scn-stage.has-spots { position: fixed; z-index: 2; display: flex; align-items: center; justify-content: center;
+  left: var(--scn-left); right: calc(var(--scn-panel-w) + 32px); top: 92px; bottom: 24px; pointer-events: none; }
+body[data-scene="war"] .scn-stage.has-spots { display: none; }
+.scn-spots { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: flex-end;
+  gap: clamp(10px, 1.6vw, 24px) clamp(12px, 2vw, 28px); max-width: min(100%, 720px); max-height: 100%; overflow: auto; padding: 12px; pointer-events: auto; scrollbar-width: none; }
 .scn-spots::-webkit-scrollbar { display: none; }
 .scn-spot { flex: none; }
-
 .scn-spot {
   --glow: #ffd66b;
   position: relative; display: grid; justify-items: center; gap: 4px; width: clamp(84px, 9vw, 116px);
@@ -125,43 +150,62 @@ body[data-scene="room"] .scn-orb { border-radius: var(--r-card); background: lin
 .scn-flash { animation: scn-flash 1.4s ease-out; }
 @keyframes scn-flash { 0%, 60% { box-shadow: 0 0 0 4px #ffd66b, 0 0 24px rgba(255, 214, 107, 0.9); } 100% { box-shadow: none; } }
 
-/* ---------- 面板:每一棟的櫃台長得不一樣(只換外框,裡面的字和按鈕不動) ---------- */
-body.has-scene .student-main .student-pane {
-  --frame: rgba(201, 162, 74, 0.9);
-  --frame-edge: rgba(60, 36, 20, 0.6);
-  position: relative;
-  box-shadow: 0 0 0 3px var(--frame), 0 0 0 8px var(--frame-edge), 0 18px 48px rgba(0, 0, 0, 0.45); }
-body[data-scene="quiz"]     .student-pane { --frame: #8b7a96; --frame-edge: #3b2f4a; }
-body[data-scene="blocks"]   .student-pane { --frame: #8fd0ff; --frame-edge: #1e3a5a; }
-body[data-scene="war"]      .student-pane { --frame: #f2c14e; --frame-edge: #5a3a14; }
-body[data-scene="homework"] .student-pane { --frame: #c9925a; --frame-edge: #6b4128; }
-body[data-scene="achieve"]  .student-pane { --frame: #e3b45a; --frame-edge: #6e2a32; }
-body[data-scene="fruit"]    .student-pane { --frame: #7fffe8; --frame-edge: #2f4a46; }
-body[data-scene="room"]     .student-pane { --frame: #c9925a; --frame-edge: #8a5e36; }
-body[data-scene="prize"]    .student-pane { --frame: #d9576b; --frame-edge: #a8723e; }
-body[data-scene="rank"]     .student-pane { --frame: #f2c14e; --frame-edge: #6a5ab8; }
-body[data-scene="arcade"]   .student-pane { --frame: #b89aff; --frame-edge: #3a2a48; }
-body[data-scene="help"]     .student-pane { --frame: #5ab8d8; --frame-edge: #7a5a3a; }
-/* 面板最上面一條「櫃台的邊」 */
-body.has-scene .student-main .student-pane::before { content: ''; position: absolute; left: 18px; right: 18px; top: -8px; height: 8px;
-  border-radius: 8px 8px 0 0; background: var(--frame-edge); pointer-events: none; }
-body.has-scene .student-main { padding-top: max(64px, 8vh); }
-
-@media (max-width: 760px) {
-  .scn-stage.has-spots { min-height: 150px; }
+/* ---------- 直拿、窄螢幕:面板在下半部,場景和東西在上半部 ---------- */
+@media (max-width: 760px), (max-aspect-ratio: 23/20) {
+  body.has-scene {
+    --scn-panel-h: 52vh;
+    --scn-left: calc(var(--rail-w, 158px) + 28px);
+  }
+  body.has-scene #studentView .student-main { top: auto; left: var(--scn-left); right: 12px; bottom: 12px; width: auto; height: auto; max-height: var(--scn-panel-h); }
+  body[data-scene="war"] #studentView .student-main { top: 76px; bottom: 12px; max-height: none; }
+  .scn-head { right: 12px; top: 14px; }
+  .scn-stage.has-spots { right: 12px; top: 76px; bottom: calc(var(--scn-panel-h) + 24px); }
   .scn-spot { width: 84px; font-size: 12px; }
+  .scn-spot .scn-art { width: 56px; height: 56px; }
 }
+@media (max-width: 760px) {
+  body.has-scene {
+    --scn-left: calc(var(--rail-w, 58px) + 20px);
+  }
+  .scn-head { top: 56px; }
+  .scn-stage.has-spots { top: 112px; }
+  .scn-ribbon { padding: 8px 22px 10px; font-size: 18px; }
+  body.has-scene #studentView .student-main .student-pane { padding: 14px 12px 18px; }
+}
+/* 手機:「回到島上」和標題排成一列,不疊在一起 */
+@media (max-width: 760px), (max-height: 520px) {
+  .scn-head { justify-content: flex-start; flex-wrap: wrap; }
+  .scn-back { position: static; transform: none; min-height: 40px; font-size: 14px; }
+  .scn-ribbon { padding: 8px 22px 10px; font-size: 18px; }
+}
+/* 很矮的畫面(手機橫拿):面板佔滿右邊,場景裡的東西收起來 */
+@media (max-height: 520px) {
+  body.has-scene {
+    --scn-top: 64px;
+  }
+  .scn-stage.has-spots { display: none; }
+  .scn-head { top: 10px; }
+}
+
+/* 從島上進來的轉場:圓形收起來再打開 */
+.scn-iris { position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: #120c08;
+  clip-path: circle(0% at 50% 55%); transition: clip-path 300ms cubic-bezier(.6, 0, .4, 1); }
+.scn-iris.is-close { clip-path: circle(150% at 50% 55%); }
+.scn-iris.is-open { clip-path: circle(0% at 50% 45%); transition-duration: 400ms; }
 @media (prefers-reduced-motion: reduce) {
+  .scn-iris { display: none; } #sceneBg .scn-paint svg { transition: none; }
   .scn-spot .scn-art, .scn-spot.is-hot .scn-art::after, .scn-portal i, .scn-flash { animation: none; }
 }
-/* 很矮的畫面(手機橫拿):那一排東西縮小,功能面板早一點出現 */
-@media (max-height: 520px) {
-  .scn-stage.has-spots { min-height: 0; padding-bottom: 6px; }
-  .scn-spot { width: 76px; }
-  .scn-spot .scn-art { width: 48px; height: 48px; }
-  .scn-spot .scn-tag { display: none; }
-  body.has-scene .student-main { padding-top: 56px; }
-}
+/* 列印、投影時不要背景 */
+@media print { #sceneBg { display: none; } }
+
+/* ---------- 技能果實、家具裝飾、獎品:整間店就是那一頁 ----------
+   原本那一頁還在(StudentApp 照樣 render,關掉「我的島」就回來),只是藏起來不擋場景 */
+body.scene-shop #studentView .student-main { visibility: hidden; pointer-events: none; }
+body.scene-shop .scn-head, body.scene-shop .scn-stage { display: none; }
+body.scene-shop #sceneBg { pointer-events: auto; }
+body.scene-shop .student-view { pointer-events: none; }
+body.scene-shop .student-view > :not(.student-main) { pointer-events: auto; }
 
 /* ============================================
    場景即介面:技能果實、家具裝飾(js/student/13d-scene-shop.js)
@@ -178,14 +222,17 @@ body.has-scene .student-main { padding-top: max(64px, 8vh); }
 .shp-ui button { pointer-events: auto; font-family: var(--font-display, sans-serif); }
 .shp-tags { position: absolute; inset: 0; overflow: hidden; }
 .shp-tag {
-  position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; max-width: 132px;
+  position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; max-width: var(--tag-w, 132px);
   padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 160ms;
 }
 .shp-tag.is-off { opacity: 0; pointer-events: none !important; }
+.shp-tags.is-tight .shp-price { display: none; }
+.shp-tags.is-tight .shp-name { font-size: 12px; padding: 2px 6px; }
+.shp-tags.is-tight .shp-tag.is-owned .shp-name { box-shadow: 0 0 0 2px #4aa35a inset; }
 .shp-tag .shp-name { max-width: 100%; padding: 3px 10px; border-radius: var(--r-pill); font-size: 14px; line-height: 1.3; color: #fff8ea;
   background: rgba(40, 24, 12, 0.86); box-shadow: 0 0 0 1px rgba(255, 220, 150, 0.45) inset, 0 3px 8px rgba(0, 0, 0, 0.35);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shp-tag .shp-price { padding: 2px 10px; border-radius: var(--r-pill); font-size: 14px; font-weight: 700; line-height: 1.3;
+.shp-tag .shp-price { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 10px; border-radius: var(--r-pill); font-size: 14px; font-weight: 700; line-height: 1.3;
   background: linear-gradient(#ffe08a, #f2c14e); color: #3a2410; box-shadow: 0 2px 0 #a8723e; }
 .shp-tag.is-owned .shp-price { background: linear-gradient(#7ad48a, #4aa35a); color: #0f2a14; box-shadow: 0 2px 0 #2f6a3a; }
 .shp-tag.is-short .shp-price, .shp-tag.is-out .shp-price, .shp-tag.is-maint .shp-price, .shp-tag.is-wait .shp-price { background: #d8d2c8; color: #3a332c; box-shadow: 0 2px 0 #8a8278; }
@@ -195,7 +242,7 @@ body.has-scene .student-main { padding-top: max(64px, 8vh); }
 .shp-hud { position: absolute; inset: 0; }
 .shp-top { position: absolute; top: 14px; left: var(--shp-left); right: 0; display: flex; justify-content: center; align-items: center; gap: 12px; padding: 0 140px; }
 .shp-top .scn-back { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
-.shp-money { position: absolute; top: 58px; right: 16px; display: flex; gap: 8px; }
+.shp-money { position: absolute; top: 58px; right: 16px; display: flex; gap: 8px; pointer-events: auto; }
 .shp-coin { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: var(--pad-sm);
   border-radius: var(--r-card); background: linear-gradient(rgba(60, 36, 20, 0.92), rgba(30, 18, 10, 0.92)); box-shadow: 0 0 0 2px #c9a24a inset, 0 6px 14px rgba(0, 0, 0, 0.35); color: #fff6e0; }
 .shp-coin i { grid-row: 1 / 3; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-style: normal; font-weight: 700;
@@ -239,7 +286,8 @@ body.has-scene .student-main { padding-top: max(64px, 8vh); }
 .shp-fx th { white-space: nowrap; color: #6b4128; }
 .shp-fx tr.is-now { background: rgba(242, 193, 78, 0.35); font-weight: 700; }
 .shp-fx th small { margin-left: 6px; padding: 1px 6px; border-radius: var(--r-pill); background: #d9576b; color: #fff; font-size: 11px; }
-.shp-buy { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+/* 兌換鈕黏在卡片底:說明很長、畫面很矮時也按得到 */
+.shp-buy { position: sticky; bottom: calc(-1 * var(--pad-lg)); z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px -4px 0; padding: 10px 4px; background: linear-gradient(rgba(241, 223, 180, 0), #efdcb0 30%); }
 .shp-buy .prize-meta { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; }
 .shp-buy button { min-height: 48px; padding: 0 20px; font-size: 17px; }
 .shp-note { margin: 10px 0 0; font-size: 14px; color: #6b4128; }
@@ -249,7 +297,6 @@ body.has-scene .student-main { padding-top: max(64px, 8vh); }
   .shp-top .scn-back { position: static; transform: none; margin-right: auto; }
   .shp-money { top: 64px; }
   .shp-arrow { width: 40px; height: 60px; font-size: 32px; }
-  .shp-tag { max-width: 104px; }
 }
 @media (prefers-reduced-motion: reduce) { .shp-card { animation: none; } }
 /* 卡片上的兌換按鈕:就是兌換頁那幾顆(同樣的 onclick),只換成遊戲按鈕的樣子 */
@@ -267,3 +314,17 @@ body.has-scene .student-main { padding-top: max(64px, 8vh); }
   background: radial-gradient(ellipse at 50% 0%, #fff6dc, #f1dfb4); box-shadow: 0 0 0 4px #8a5a34, 0 10px 30px rgba(0, 0, 0, 0.4); }
 .shp-empty b { font: 700 22px/1.2 var(--font-display, sans-serif); }
 .shp-empty span { font-size: 16px; }
+/* 兌換紀錄(原本那一頁最下面那一段,搬進一張卡) */
+.shp-rec { position: absolute; top: 58px; left: calc(var(--shp-left) + 16px); min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-tile); cursor: pointer;
+  font-size: 15px; font-weight: 700; color: #fff6e0; background: linear-gradient(#a8723e, #7a4a2a); box-shadow: 0 3px 0 #4a2c18, 0 0 0 2px rgba(255, 220, 150, 0.35) inset; }
+.shp-rec-h { margin: 0 44px 10px 0; font: 700 22px/1.2 var(--font-display, sans-serif); color: #4a2c18; }
+.shp-rec-body .student-section-title { display: none; }
+.shp-rec-body .student-history-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(138, 90, 52, 0.25); font-size: 15px; }
+@media (max-width: 760px) and (min-height: 521px) { .shp-ui .shp-top { top: 56px; padding: 0 12px; } .shp-ui .shp-money { top: 104px; } .shp-rec { top: 104px; } }
+@media (max-height: 520px) {
+  .shp-ui .shp-top { top: 10px; padding: 0 190px 0 12px; justify-content: flex-start; }
+  .shp-ui .shp-top .scn-back { position: static; transform: none; }
+  .shp-ui .shp-money { top: 56px; }
+  .shp-rec { top: 56px; }
+  .shp-cats button { min-height: 38px; }
+}

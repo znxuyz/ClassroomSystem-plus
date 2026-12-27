@@ -519,22 +519,29 @@ Object.assign(OPEN, {
 
 /* ---------- 島上的建築內部(3.46.0):場景是背景,原本那一頁在紙面板上;標題、回到島上、右上角兩顆鈕不重疊 ---------- */
 const SCN_SCREENS = [
+  /* 3.48.0 照混合版 DEMO:場景鋪滿,原本那一頁在右邊(直拿在下面)的木框面板裡 */
   { id: 'scn-quiz', name: '建築內部 · 測驗(2.5D)', root: '.student-main',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
-    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.student-pane'] },
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main', '.scn-spots'] },
   { id: 'scn-rank', name: '建築內部 · 排行榜(3D)', root: '.student-main',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
-    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.student-pane'] },
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main', '.scn-spots'] },
   { id: 'scn-achieve', name: '建築內部 · 成就(3D)', root: '.student-main',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
-    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.student-pane'] },
-  /* 3.47.0:家具裝飾、技能果實有上架東西時,場景裡排一列可以點的東西 */
-  { id: 'scn-room', name: '建築內部 · 家具裝飾(3D,有上架)', root: '.student-main',
-    must: ['.scn-back', '.scn-ribbon', '.scn-spot:first-child'],
-    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.scn-stage', '.student-pane'] },
-  { id: 'scn-fruit', name: '建築內部 · 技能果實(3D,有上架)', root: '.student-main',
-    must: ['.scn-back', '.scn-ribbon', '.scn-spot:first-child'],
-    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.scn-stage', '.student-pane'] }
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main', '.scn-spots'] },
+  /* 3.48.0:技能果實、家具裝飾、獎品是整間店:貨架上每一樣的名牌價牌都要點得到、不疊在一起、不被牌子蓋住 */
+  { id: 'scn-room', name: '建築內部 · 家具裝飾(整間店)', root: '#sceneUi',
+    must: ['#sceneUi .scn-back', '#sceneUi .shp-money', '#sceneUi .shp-tag'],
+    blocks: ['#sceneUi .shp-tag', '#sceneUi .scn-back', '#sceneUi .scn-ribbon', '#sceneUi .shp-money', '#sceneUi .shp-cats', '#sceneUi .shp-arrow', '#sceneUi .shp-rec', '.side-rail', '.room-topright'] },
+  { id: 'scn-fruit', name: '建築內部 · 技能果實(整間店)', root: '#sceneUi',
+    must: ['#sceneUi .scn-back', '#sceneUi .shp-money', '#sceneUi .shp-tag'],
+    blocks: ['#sceneUi .shp-tag', '#sceneUi .scn-back', '#sceneUi .scn-ribbon', '#sceneUi .shp-money', '#sceneUi .shp-cats', '#sceneUi .shp-arrow', '#sceneUi .shp-rec', '.side-rail', '.room-topright'] },
+  { id: 'scn-prize', name: '建築內部 · 獎品(整間店)', root: '#sceneUi',
+    must: ['#sceneUi .scn-back', '#sceneUi .shp-money', '#sceneUi .shp-tag'],
+    blocks: ['#sceneUi .shp-tag', '#sceneUi .scn-back', '#sceneUi .scn-ribbon', '#sceneUi .shp-money', '#sceneUi .shp-cats', '#sceneUi .shp-arrow', '#sceneUi .shp-rec', '.side-rail', '.room-topright'] },
+  { id: 'scn-fruit-card', name: '建築內部 · 技能果實的卡片', root: '#sceneUi',
+    must: ['#sceneUi .shp-card .shp-x', '#sceneUi .shp-card .shp-buy button'],
+    inside: [['#sceneUi .shp-card .shp-buy', '#sceneUi .shp-card', 'x']] }
 ];
 async function bootScn(page, base) {
   await page.goto('about:blank');
@@ -547,14 +554,20 @@ async function bootScn(page, base) {
     window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
     state.students[0].pet = 'bear';
     state.features = { off: { island: false } };
-    state.shopItems = (state.shopItems || []).concat(RoomShop.shopItems().slice(0, 9), SkillEngine.fruitItems().slice(0, 9));
+    state.shopItems = (state.shopItems || []).concat(RoomShop.shopItems().slice(0, 9), RoomShop.styleShopItems(), SkillEngine.fruitItems(),
+      [{ id: 'lp1', name: '免寫一次作業', icon: '📝', price: 30, starPrice: 0, stock: 3, active: true, description: '可以少寫一次回家作業' },
+       { id: 'lp2', name: '換座位一天', icon: '🪑', price: 40, starPrice: 6, stock: null, active: true },
+       { id: 'lp3', name: '小餅乾', icon: '🍪', price: 15, starPrice: 0, stock: 0, active: true },
+       { id: 'lp4', name: '當一天小老師', icon: '🎓', price: 80, starPrice: 0, stock: 1, active: true }]);
     StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'quiz' });
   });
   await page.waitForFunction(() => typeof SceneShell !== 'undefined' && !!document.getElementById('sceneBg'), null, { timeout: 15000 });
   await page.waitForTimeout(400);
 }
 const scnTab = tab => async page => { await page.evaluate(t => StudentApp.setTab(t), tab); await page.waitForFunction(() => !!document.querySelector('.scn-ribbon'), null, { timeout: 8000 }); await page.waitForTimeout(500); };
-Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': scnTab('rank'), 'scn-achieve': scnTab('achieve'), 'scn-room': scnTab('shopRoom'), 'scn-fruit': scnTab('shopFruit') });
+const shopTab = tab => async page => { await page.evaluate(t => StudentApp.setTab(t), tab); await page.waitForFunction(() => !!document.querySelector('#sceneUi .shp-tag'), null, { timeout: 10000 }); await page.waitForTimeout(900); };
+Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': scnTab('rank'), 'scn-achieve': scnTab('achieve'), 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
+  'scn-fruit-card': async page => { await shopTab('shopFruit')(page); await page.evaluate(() => document.querySelector('#sceneUi .shp-tag').click()); await page.waitForTimeout(400); } });
 
 /* ---------- 成就頁(3.44.0 等級外框):外框不跑出卡片、卡片不重疊、沒有水平捲軸 ---------- */
 const ACH_SCREENS = [

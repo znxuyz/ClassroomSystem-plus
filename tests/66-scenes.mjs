@@ -78,7 +78,8 @@ ok('打開我的島時只存 off.island = false', on === '{"island":false}', on)
 await page.waitForTimeout(1500);
 const after = await grab();
 
-const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: '3d', shopRoom: '3d', shopFruit: '3d', shop: '3d', rank: '3d', arcade: '3d', help: '3d' };
+/* 3.48.0:技能果實、家具裝飾、獎品是整間店(3D 的貨架就是那一頁,js/student/13d-scene-shop.js) */
+const LOOK = { quiz: 'paint', blocks: 'paint', homework: 'paint', war: 'paint', achieve: '3d', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: '3d', arcade: '3d', help: '3d' };
 const NAME = { quiz: '測驗', blocks: '積木冒險', homework: '作業', war: '蜂巢戰紀', achieve: '成就', shopRoom: '家具裝飾', shopFruit: '技能果實', shop: '獎品', rank: '排行榜', arcade: '遊戲大廳', help: '說明' };
 const webgl = await frame().evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } });
 const seen = live.filter(t => after[t].tab === t);
@@ -144,7 +145,8 @@ ok('「回到島上」回到島上,背景收掉', enter.backTab === 'island' && 
 
 /* ---------- 9. 場景裡可以點的東西(3.47.0):從那一頁長出來,只按「打開」,不替學生買 ---------- */
 await page.evaluate(() => {
-  state.shopItems = state.shopItems.concat(RoomShop.shopItems().slice(0, 4), SkillEngine.fruitItems().slice(0, 4));
+  state.shopItems = state.shopItems.concat(RoomShop.shopItems().slice(0, 4), SkillEngine.fruitItems().slice(0, 4),
+    [{ id: 'zp1', name: '小餅乾', icon: '🍪', price: 15, starPrice: 0, stock: null, active: true }, { id: 'zp2', name: '換座位一天', icon: '🪑', price: 40, starPrice: 6, stock: 2, active: true }]);
   state.quizzes = [{ id: 'zq', name: '數學 · 分數', title: '數學 · 分數', status: 'open', questions: [{ text: '1/2+1/4=?', options: ['3/4', '2/6'], answer: 0, points: 1 }] }];
   StudentPreview.push();
 });
@@ -177,6 +179,45 @@ ok('家具裝飾:場景裡的家具一件對一張卡(最多 8 件)', spots.room
 ok('**點場景裡的家具不會替學生兌換**,只帶到那張卡', spots.room.buyCalled === 0 && spots.room.buys === 0 && spots.room.flash, JSON.stringify(spots.room));
 ok('測驗:待作答的卷軸會發亮', spots.quiz.spots >= 1 && spots.quiz.hot >= 1, JSON.stringify(spots.quiz));
 ok('點卷軸 = 按那張卡上的「開始作答」(作答畫面沒有場景背景)', spots.quiz.opened && !spots.quiz.bg, JSON.stringify(spots.quiz));
+
+/* ---------- 10. 整間店就是那一頁(3.48.0):技能果實、家具裝飾、獎品 ----------
+   使用者 12/27:不要 3D 房間上面蓋一塊網頁。貨架上的每一樣 = 兌換頁上的每一張卡;
+   點了跳卡片,卡片上的兌換鈕就是兌換頁那幾顆(StudentApp.buy);一直 render 不重蓋貨架 */
+const shop = await frame().evaluate(() => new Promise(r => {
+  const res = {};
+  const go = (tab, k, next) => { StudentApp.setTab(tab); setTimeout(() => {
+    const cards = (StudentApp.shopItems || []).filter(i => i.active && StudentApp.SHOP_KIND(i.id) === k).length;
+    const tags = [...document.querySelectorAll('#sceneUi .shp-tag')];
+    const main = document.querySelector('#studentView .student-main');
+    res[tab] = { cards, tags: tags.length, shop: document.body.classList.contains('scene-shop'), hidden: !!main && getComputedStyle(main).visibility === 'hidden',
+                 ids: tags.every(t => (StudentApp.shopItems || []).some(i => i.id === t.dataset.id)) };
+    next(tags);
+  }, 900); };
+  go('shopFruit', 'fruit', tags => {
+    const orig = StudentApp.buy; let got = null; StudentApp.buy = (id, cur) => { got = [id, cur]; };
+    if (tags[0]) tags[0].click();
+    setTimeout(() => {
+      const btn = document.querySelector('#sceneUi .shp-card .shp-buy button:not([disabled])');
+      res.card = { open: !!document.querySelector('#sceneUi .shp-card'), btn: !!btn, onclick: btn ? btn.getAttribute('onclick') || '' : '' };
+      if (btn) btn.click();
+      res.card.got = got; res.card.id = tags[0] && tags[0].dataset.id;
+      StudentApp.buy = orig;
+      const first = document.querySelector('#sceneUi .shp-tag'), cv = document.querySelector('#sceneBg canvas');
+      for (let i = 0; i < 8; i++) StudentApp.render();
+      res.keep = first === document.querySelector('#sceneUi .shp-tag') && cv === document.querySelector('#sceneBg canvas');
+      go('shopRoom', 'room', () => go('shop', 'normal', () => {
+        StudentApp.setTab('rank');
+        setTimeout(() => { const m = document.querySelector('#studentView .student-main'), b = m.getBoundingClientRect();
+          res.rank = { fixed: getComputedStyle(m).position === 'fixed', right: Math.round(innerWidth - b.right), w: Math.round(b.width), ui: !!document.getElementById('sceneUi') }; r(res); }, 900);
+      }));
+    }, 400);
+  });
+}));
+const shopOk = t => shop[t] && shop[t].shop && shop[t].hidden && shop[t].ids && shop[t].tags === shop[t].cards;
+ok('技能果實、家具裝飾、獎品:整間店就是那一頁,貨架上的東西和兌換頁一樣多', ['shopFruit', 'shopRoom', 'shop'].every(shopOk), JSON.stringify(shop));
+ok('點貨架上的東西跳出卡片,卡片上的兌換鈕就是原本的 StudentApp.buy', shop.card.open && shop.card.btn && /StudentApp\.buy\(/.test(shop.card.onclick) && shop.card.got && shop.card.got[0] === shop.card.id, JSON.stringify(shop.card));
+ok('一直 render 不重蓋貨架', shop.keep);
+ok('其他建築:原本那一頁在右邊的面板裡,離開店之後店的那一層收掉', shop.rank.fixed && shop.rank.right < 40 && shop.rank.w <= 460 && !shop.rank.ui, JSON.stringify(shop.rank));
 
 /* ---------- 8. 關掉 ---------- */
 const shut = await page.evaluate(() => {

@@ -26,14 +26,14 @@ const SceneShell = (() => {
     war:       { look: 'paint', name: '蜂巢戰紀', scene: 'war' },
     homework:  { look: 'paint', name: '作業',     scene: 'homework' },
     achieve:   { look: '3d',    name: '成就',     scene: 'achieve' },
-    shopRoom:  { look: '3d',    name: '家具裝飾', scene: 'room' },
-    shopFruit: { look: '3d',    name: '技能果實', scene: 'fruit' },
-    shop:      { look: '3d',    name: '獎品',     scene: 'prize' },
+    shopRoom:  { look: '3d',    name: '家具裝飾', scene: 'room',  shop: 'room' },
+    shopFruit: { look: '3d',    name: '技能果實', scene: 'fruit', shop: 'fruit' },
+    shop:      { look: '3d',    name: '獎品',     scene: 'prize', shop: 'normal' },
     rank:      { look: '3d',    name: '排行榜',   scene: 'rank' },
     arcade:    { look: '3d',    name: '遊戲大廳', scene: 'arcade' },
     help:      { look: '3d',    name: '說明',     scene: 'help' }
   };
-  let bg = null, cur = '', stage = null;
+  let bg = null, ui = null, cur = '', stage = null, shopKey = '';
 
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
@@ -55,11 +55,38 @@ const SceneShell = (() => {
     if (stage) { try { stage.dispose(); } catch (e) { console.warn('[場景]', e.message); } }
     stage = null; cur = '';
     if (bg) { bg.remove(); bg = null; }
-    document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d');
+    if (ui) { ui.remove(); ui = null; }
+    shopKey = '';
+    document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d', 'scene-shop');
     delete document.body.dataset.scene;
   }
 
-  function build(key) {
+  /* 技能果實、家具裝飾、獎品:整間店就是那一頁(3.48.0,js/student/13d-scene-shop.js)。
+     維護中就不開店,照原本那張「維護中」 */
+  const shopOn = (A, key) => !!MAP[key].shop && typeof SceneShop !== 'undefined' && !(A.tabMaint && A.tabMaint(key));
+  /* 左邊那條選單佔掉的寬度(店裡的鏡頭要讓開) */
+  function railRight() {
+    const r = document.querySelector('#studentView .side-rail');
+    if (!r) return 0;
+    const b = r.getBoundingClientRect();
+    return b.width && b.left < innerWidth / 2 && b.height > innerHeight * 0.4 ? Math.round(b.right + 8) : 0;
+  }
+  function mountShop(A, key) {
+    const m = MAP[key];
+    if (!ui) { ui = document.createElement('div'); ui.className = 'shp-ui'; ui.id = 'sceneUi'; document.body.appendChild(ui); }
+    const narrow = () => innerWidth <= 760 && innerHeight > 520;   // 直拿的手機:牌子排在重新整理、登出下面
+    const st = SceneShop.mount(bg, ui, {
+      kind: m.shop, title: m.name, adapter: SceneShop.liveAdapter(A, m.shop),
+      insets: () => { const l = railRight(); ui.style.setProperty('--shp-left', l + 'px'); return { left: l, top: narrow() ? 156 : 92, bottom: 76 }; },
+      records: () => { const sec = [...document.querySelectorAll('#studentView .student-main .student-section')].find(x => x.querySelector('.student-history')); return sec ? sec.innerHTML : ''; },
+      onBack: () => A.setTab('island')
+    });
+    if (!st) { if (ui) { ui.remove(); ui = null; } return null; }
+    shopKey = key;
+    return st;
+  }
+
+  function build(key, A) {
     const m = MAP[key];
     if (stage) { try { stage.dispose(); } catch (e) { console.warn('[場景]', e.message); } stage = null; }
     if (!bg) {
@@ -68,7 +95,10 @@ const SceneShell = (() => {
       document.body.insertBefore(bg, document.body.firstChild);
     }
     bg.innerHTML = ''; bg.dataset.scene = m.scene;
+    if (ui) { ui.remove(); ui = null; }
+    shopKey = '';
     let look = m.look;
+    if (A && shopOn(A, key)) { stage = mountShop(A, key); if (stage) look = 'shop'; }
     if (look === '3d') {
       stage = typeof SceneRoom3D !== 'undefined' ? SceneRoom3D.mount(bg, m.scene) : null;
       if (!stage) look = 'paint';     // 畫不出 3D(沒有 WebGL):退回插畫
@@ -78,20 +108,21 @@ const SceneShell = (() => {
     document.body.classList.add('has-scene');
     document.body.dataset.scene = m.scene;     // 面板的樣式跟著那一棟(css/scenes.css)
     document.body.classList.toggle('scene-paint', look === 'paint');
-    document.body.classList.toggle('scene-3d', look === '3d');
+    document.body.classList.toggle('scene-3d', look === '3d' || look === 'shop');
+    document.body.classList.toggle('scene-shop', look === 'shop');
     cur = key;
   }
 
   /* 標題和「回到島上」:每次 render 都會被洗掉,所以每次補回去 */
   function head(A, key) {
     const main = document.querySelector('#studentView .student-main');
-    if (!main || main.querySelector('.scn-head')) return;
+    if (!main || main.parentNode.querySelector(':scope > .scn-head')) return;
     const el = document.createElement('div');
     el.className = 'scn-head';
     el.innerHTML = `<span class="scn-ribbon">${escapeHtml(MAP[key].name)}</span>
       <button type="button" class="scn-back" onclick="StudentApp.setTab('island')">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>回到島上</button>`;
-    main.insertBefore(el, main.firstChild);
+    main.before(el);   // 3.48.0:標題和場景裡的東西在面板外面(面板在右邊,場景在左邊)
     /* 場景裡可以點的東西(3.47.0,js/student/13c-scene-spots.js):從下面那一頁長出來 */
     const stage = document.createElement('div');
     stage.className = 'scn-stage';
@@ -110,8 +141,9 @@ const SceneShell = (() => {
     if (!key) { if (bg || cur) off(); return; }
     // 這一次 render 走的是一般頁面才有 .student-main;房間、島、全螢幕遊戲都沒有
     if (!document.querySelector('#studentView .student-main')) { off(); return; }
-    const same = cur && MAP[cur].scene === MAP[key].scene && bg && bg.isConnected;
-    if (!same) build(key); else cur = key;
+    const shopNow = shopOn(A, key);
+    const same = cur && MAP[cur].scene === MAP[key].scene && bg && bg.isConnected && (shopKey === key) === shopNow;
+    if (!same) build(key, A); else { cur = key; if (shopKey && stage && stage.refresh) stage.refresh(); }
     head(A, key);
   }
 

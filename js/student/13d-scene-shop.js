@@ -72,6 +72,8 @@ const SceneShop = (() => {
   }
 
   /* ---------- 貼圖小工具 ---------- */
+  const emojiCache = {};
+  const emojiTex = e => emojiCache[e] || (emojiCache[e] = canvasTex(160, 160, c => { c.font = '120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e || '🎁', 80, 88); }));
   const texCache = {};
   function imgTex(src, onload) {
     if (!src) return null;
@@ -120,11 +122,11 @@ const SceneShop = (() => {
   }
 
   /* ---------- 場景 ---------- */
-  const CELL = { fruit: [1.3, 1.45], room: [1.5, 1.5], style: [1.9, 1.8] };
-  const COLS = { fruit: 3, room: 3, style: 2 };
+  const CELL = { fruit: [1.3, 1.45], room: [1.5, 1.5], style: [1.9, 1.8], normal: [1.3, 1.45] };
+  const COLS = { fruit: 3, room: 3, style: 2, normal: 3 };
 
   function mount(host, ui, opt) {
-    const kind = opt.kind, ad = opt.adapter;
+    const kind = opt.kind, ad = opt.adapter, warm = kind !== 'fruit';
     const R = typeof SceneRoom3D !== 'undefined' && SceneRoom3D.renderer ? SceneRoom3D.renderer() : null;
     if (!R) return null;
     const T = THREE, scene = new T.Scene(), K = SceneRoom3D.kit(scene);
@@ -158,6 +160,7 @@ const SceneShop = (() => {
         const back = new T.Mesh(new T.BoxGeometry(w, h + 1.4, 0.2), k === 'style' ? K.std(wallC, { map: plankTex('wall') }) : K.std(0xffffff, { map: plankTex(kind) })); back.position.set(0, (h + 1.4) / 2, -0.6); u.add(back);
         // 頂上的屋簷(果實店是綠葉、展示間是木頭)與兩盞燈
         const eave = new T.Mesh(new T.BoxGeometry(w + 0.5, 0.22, 1.3), K.std(kind === 'fruit' ? 0x3f7a3a : 0x6b4128)); eave.position.set(0, h + 1.45, 0); u.add(eave);
+        if (kind === 'normal') for (let i = 0; i < Math.round(w * 2); i++) { const fl2 = new T.Mesh(new T.ConeGeometry(0.16, 0.36, 3), K.std([0xd9576b, 0xf2c14e, 0x2fa4a0][i % 3])); fl2.rotation.z = Math.PI; fl2.position.set(-w / 2 + 0.1 + i * w / Math.round(w * 2), h + 1.2, 0.62); u.add(fl2); }
         if (kind === 'fruit') for (let i = 0; i < Math.round(w * 2.2); i++) { const lf = new T.Mesh(new T.SphereGeometry(0.16 + (i % 3) * 0.04, 8, 6), K.std([0x4f9a48, 0x5fb256, 0x3d7a38][i % 3])); lf.position.set(-w / 2 - 0.15 + i * (w + 0.3) / Math.round(w * 2.2), h + 1.38 - (i % 2) * 0.12, 0.6); lf.scale.y = 0.7; u.add(lf); }
         [-1, 1].forEach(sx => { const lp = new T.Mesh(new T.SphereGeometry(0.09, 10, 8), K.glow(0xffe0a0)); lp.position.set(sx * w * 0.3, h + 1.25, 0.45); u.add(lp); });
         for (let r = 0; r < rows; r++) {
@@ -169,7 +172,7 @@ const SceneShop = (() => {
         const sign = new T.Mesh(new T.PlaneGeometry(2.8, 0.7), new T.MeshBasicMaterial({ map: signTex(sec.title, sec.icon), transparent: true, toneMapped: false }));
         sign.position.set(0, h + 0.85, -0.45); u.add(sign);
         // 地板一塊
-        const fl = new T.Mesh(new T.PlaneGeometry(w + 0.7, 6), K.std(0xffffff, { map: plankTex(kind === 'fruit' ? 'tile' : 'floor') })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, 2); u.add(fl);
+        const fl = new T.Mesh(new T.PlaneGeometry(w + 0.7, 16), K.std(0xffffff, { map: plankTex(kind === 'fruit' ? 'tile' : 'floor') })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, 7); u.add(fl);
         // 每一筆商品
         sec.items.forEach((it, i) => {
           const c = i % COLS[k], r = Math.floor(i / COLS[k]);
@@ -187,6 +190,12 @@ const SceneShop = (() => {
             if (tex) { const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, color: dim ? new T.Color(0.55, 0.55, 0.55) : new T.Color(1, 1, 1) })); sp.scale.set(0.62, 0.62, 1); sp.position.y = 0.6; sp.renderOrder = 2; g.add(sp); }
             else { const sp = new T.Sprite(new T.SpriteMaterial({ map: canvasTex(128, 128, cx => { cx.font = '96px serif'; cx.textAlign = 'center'; cx.fillText(it.art.emoji || '✦', 64, 100); }), transparent: true })); sp.scale.set(0.5, 0.5, 1); sp.position.y = 0.6; g.add(sp); }
             g.userData.bob = glass;
+          } else if (it.art.type === 'prize') {
+            /* 獎品:絨布墊上放著它的圖示(老師上架時選的那個) */
+            const cush = new T.Mesh(new T.CylinderGeometry(0.42, 0.46, 0.16, 24), K.std(0xb23c52)); cush.position.y = 0.08; g.add(cush);
+            const top = new T.Mesh(new T.CylinderGeometry(0.4, 0.42, 0.04, 24), K.std(0xd9576b)); top.position.y = 0.18; g.add(top);
+            const sp = new T.Sprite(new T.SpriteMaterial({ map: emojiTex(it.art.emoji), transparent: true, depthWrite: false, color: dim ? new T.Color(0.55, 0.55, 0.55) : new T.Color(1, 1, 1) }));
+            sp.scale.set(0.72, 0.72, 1); sp.position.y = 0.62; g.add(sp); g.userData.bob = sp; g.userData.bobY = 0.62;
           } else if (it.art.type === 'furniture') {
             const ped = new T.Mesh(new T.CylinderGeometry(0.5, 0.56, 0.12, 28), K.std(0x6b4128)); ped.position.y = 0.06; g.add(ped);
             const rim = new T.Mesh(new T.TorusGeometry(0.5, 0.025, 6, 32), K.std(0xd9b24a, { metalness: 0.6, roughness: 0.35 })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.12; g.add(rim);
@@ -215,7 +224,7 @@ const SceneShop = (() => {
             ok.scale.set(0.32, 0.32, 1); ok.position.set(it.art.type === 'style' ? 0.78 : 0.42, it.art.type === 'style' ? 1.38 : it.art.type === 'furniture' ? Math.min(1.1, (g.userData.top || 0.8) + 0.05) : 1.0, 0.2); g.add(ok);
           }
           g.traverse(o => { o.userData.pick = it.id; });
-          picks.push({ id: it.id, it, g, sec: si });
+          picks.push({ id: it.id, it, g, sec: si, secLayout: sec.layout || '' });
         });
         if (!sec.items.length && ad.empty) {
           const note = new T.Mesh(new T.PlaneGeometry(2.6, 0.8), new T.MeshBasicMaterial({ map: canvasTex(512, 160, (cx, W2, H2) => { cx.fillStyle = '#fffbe9'; cx.fillRect(0, 0, W2, H2); cx.fillStyle = '#5a3a20'; cx.font = '700 40px sans-serif'; cx.textAlign = 'center'; cx.fillText(ad.empty.title, W2 / 2, 70); cx.font = '28px sans-serif'; cx.fillText(ad.empty.text.slice(0, 22), W2 / 2, 122); }), toneMapped: false }));
@@ -277,13 +286,25 @@ const SceneShop = (() => {
       posLabels();
     }
     const v3 = new THREE.Vector3();
+    const v4 = new THREE.Vector3();
     function posLabels() {
       const f = free(), els = tagsEl.children;
+      /* 名牌最寬只能到一格的寬度(畫面窄時兩個名牌才不會疊在一起) */
+      if (picks[0]) {
+        picks[0].g.getWorldPosition(v3); v4.copy(v3); v4.x += 1; v3.project(cam); v4.project(cam);
+        const ppu = Math.abs(v4.x - v3.x) / 2 * f.W, cw = Math.min(...picks.map(p => CELL[(p.secLayout || kind)][0]));
+        const tw = Math.max(28, Math.min(132, Math.floor(ppu * cw - 8))), rowPx = ppu * Math.min(...picks.map(p => CELL[(p.secLayout || kind)][1]));
+        tagsEl.style.setProperty('--tag-w', tw + 'px');
+        /* 很小的畫面(手機):名牌只留名字,價錢、還差多少點開卡片看 */
+        tagsEl.classList.toggle('is-tight', tw < 84 || rowPx < 70);
+      }
       picks.forEach((p, i) => {
         const el = els[i]; if (!el) return;
         p.g.getWorldPosition(v3); v3.y -= 0.06; v3.project(cam);
         const x = (v3.x + 1) / 2 * f.W, y = (1 - v3.y) / 2 * f.H;
-        const off = x < f.left + 20 || x > f.W + 20 || y < f.top || y > f.H - f.bottom + 30 || v3.z > 1;
+        /* 名牌只要有一點會被切到、或碰到左右箭頭,就先收起來(滑過去就出現) */
+        const half = (parseFloat(tagsEl.style.getPropertyValue('--tag-w')) || 132) / 2, side = units.filter(u => !u.empty).length > view.n ? 64 : 6;
+        const off = x - half < f.left + side || x + half > f.W - side || y < f.top || y > f.H - f.bottom + 30 || v3.z > 1;
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, 0)`;
         el.classList.toggle('is-off', off);
         el.tabIndex = off ? -1 : 0;
@@ -297,6 +318,7 @@ const SceneShop = (() => {
         <div class="shp-money" aria-label="我的可用積分${b.showStars ? '與星星' : ''}">
           <span class="shp-coin"><i>分</i><b>${b.points}</b><small>可用積分</small></span>
           ${b.showStars ? `<span class="shp-coin is-star"><i>★</i><b>${b.stars}</b><small>星星</small></span>` : ''}</div>
+        ${opt.records && opt.records() ? `<button type="button" class="shp-rec" data-rec>📜 我的兌換紀錄</button>` : ''}
         ${!picks.length && ad.empty ? `<div class="shp-empty" role="status"><b>${esc(ad.empty.title)}</b><span>${esc(ad.empty.text)}</span></div>` : ''}
         ${secs.length > view.n ? `<button type="button" class="shp-arrow is-l" aria-label="往左看" data-pan="-1">‹</button><button type="button" class="shp-arrow is-r" aria-label="往右看" data-pan="1">›</button>` : ''}
         ${secs.length > 1 ? `<nav class="shp-cats" aria-label="分類">${secs.map((u, i) => `<button type="button" data-cat="${i}">${u.sec.icon ? `<span aria-hidden="true">${esc(u.sec.icon)}</span>` : ''}${esc(u.sec.title)}<small>${u.sec.items.length}</small></button>`).join('')}</nav>` : ''}`;
@@ -327,6 +349,12 @@ const SceneShop = (() => {
       const first = popEl.querySelector('.shp-buy button:not([disabled])') || popEl.querySelector('.shp-x');
       if (first) first.focus({ preventScroll: true });
     }
+    function openHtml(name, html) {
+      sel = null;
+      popEl.innerHTML = `<div class="shp-scrim" data-x></div><div class="shp-card" role="dialog" aria-modal="true" aria-label="${esc(name)}">
+        <button type="button" class="shp-x" data-x aria-label="關閉">×</button><h3 class="shp-rec-h">${esc(name)}</h3><div class="shp-rec-body">${html}</div></div>`;
+      popEl.hidden = false; popEl.querySelector('.shp-x').focus({ preventScroll: true });
+    }
     function close() { sel = null; popEl.hidden = true; popEl.innerHTML = ''; }
     ui.addEventListener('click', e => {
       const tag = e.target.closest('.shp-tag'); if (tag) { open(tag.dataset.id); return; }
@@ -334,6 +362,7 @@ const SceneShop = (() => {
       const pn = e.target.closest('[data-pan]'); if (pn) { const step = (units[0] ? units[0].w + 0.7 : 4) * view.n; panTo += +pn.dataset.pan * step; clampPan(); kick(); return; }
       const cat = e.target.closest('[data-cat]'); if (cat) { goCat(+cat.dataset.cat); return; }
       if (e.target.closest('[data-back]') && opt.onBack) { opt.onBack(); return; }
+      if (e.target.closest('[data-rec]') && opt.records) { openHtml('我的兌換紀錄', opt.records()); return; }
     });
     const key = e => { if (e.key === 'Escape' && sel) close(); };
     addEventListener('keydown', key);
@@ -369,7 +398,7 @@ const SceneShop = (() => {
       if (moving) pan += (panTo - pan) * (still() ? 1 : 0.18); else pan = panTo;
       if (anim && now - last >= 33) {
         const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; t += dt;
-        picks.forEach((p, i) => { const g = p.g.userData; if (g.bob) g.bob.position.y = 0.6 + Math.sin(t * 1.6 + i) * 0.03; if (g.spin) g.spin.rotation.y = Math.sin(t * 0.5 + i) * 0.5; });
+        picks.forEach((p, i) => { const g = p.g.userData; if (g.bob) g.bob.position.y = (g.bobY || 0.6) + Math.sin(t * 1.6 + i) * 0.03; if (g.spin) g.spin.rotation.y = Math.sin(t * 0.5 + i) * 0.5; });
       }
       draw(); markCat();
       if (kicking > 0) kicking--;
@@ -378,11 +407,17 @@ const SceneShop = (() => {
     const rs = () => { fitCam(); hud(); };
     addEventListener('resize', rs);
     build(); kick();
+    let lastSig = JSON.stringify([ad.sections(), ad.balance()]);
 
     return {
       webgl: true,
       /* StudentApp 重畫了(買完、老師加分):商品狀態可能變了,重蓋貨架;卡片開著就換成新的內容 */
-      refresh() { const keep = sel; build(); if (keep) open(keep); kick(); },
+      refresh() {
+        /* 名冊、老師加分一直在 render:東西和狀態沒變就不重蓋貨架(不然一節課下來會卡) */
+        const sig = JSON.stringify([ad.sections(), ad.balance()]);
+        if (sig === lastSig) { hud(); return; }
+        lastSig = sig; const keep = sel; build(); if (keep) open(keep); kick();
+      },
       open, close,
       info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, items: picks.length, units: units.length, visibleUnits: view.n }),
       dispose() {
@@ -410,6 +445,8 @@ const SceneShop = (() => {
     const stateOf = it => {
       const c = card(it), btns = [...c.querySelectorAll('button')], dis = btns.find(b => b.disabled), short = btns.find(b => b.classList.contains('is-short'));
       if (dis) { const tx = dis.textContent.trim(); return { k: tx === '已擁有' ? 'owned' : tx === '維護中' ? 'maint' : tx === '已兌完' ? 'out' : 'wait', text: tx }; }
+      /* 兩種幣只要有一種買得起就算買得起(另一顆「還差 N ★」照樣在卡片上) */
+      if (btns.some(b => !b.disabled && !b.classList.contains('is-short'))) return { k: 'ok', text: '' };
       if (short) return { k: 'short', text: short.textContent.replace(/\s+/g, ' ').trim() };
       return { k: 'ok', text: '' };
     };
@@ -418,17 +455,23 @@ const SceneShop = (() => {
       const base = { id: it.id, name: (RoomShop.isStyle && RoomShop.isStyle(it.id) && PetRoom.styleById(it.roomStyle)) ? PetRoom.styleById(it.roomStyle).name : it.name,
         price: Number(it.price) || 0, star: Number(it.starPrice) || 0, state: stateOf(it) };
       if (kind === 'fruit') { const sk = SkillEngine.skillOfFruit(it.id); base.art = { type: 'fruit', img: iconSrc(it), emoji: sk && sk.icon }; }
+      else if (kind === 'normal') base.art = { type: 'prize', emoji: it.icon || '🎁' };
       else if (RoomShop.isStyle(it.id)) base.art = { type: 'style', style: it.roomStyle || RoomShop.rawStyleId(it.id) };
       else base.art = { type: 'furniture', model: it.roomItem || RoomShop.rawId(it.id) };
       return base;
     };
     return {
-      empty: kind === 'fruit' ? { title: '貨架還是空的', text: '老師上架技能果實之後就會擺在這裡' } : { title: '展示間還是空的', text: '老師上架家具之後就會擺在這裡' },
+      empty: kind === 'fruit' ? { title: '貨架還是空的', text: '老師上架技能果實之後就會擺在這裡' } : kind === 'normal' ? { title: '櫃台還是空的', text: '老師上架獎品之後就會擺在這裡' } : { title: '展示間還是空的', text: '老師上架家具之後就會擺在這裡' },
       sections() {
         const list = items();
         if (kind === 'fruit') {
           return groupByArea(list, it => { const sk = SkillEngine.skillOfFruit(it.id); return sk && sk.area; })
             .map(g => ({ id: g.area, title: g.info.name, icon: g.info.icon, items: g.items.map(conv) }));
+        }
+        if (kind === 'normal') {   // 獎品沒有分類:照兌換頁的順序,一座櫃子放 6 樣
+          const out = [];
+          for (let i = 0; i < list.length; i += 6) out.push({ id: 'p' + i, title: list.length > 6 ? `獎品 ${i / 6 + 1}` : '獎品', icon: '🎁', items: list.slice(i, i + 6).map(conv) });
+          return out;
         }
         const styles = list.filter(i => RoomShop.isStyle(i.id)), furn = list.filter(i => RoomShop.isFurniture(i.id));
         return [styles.length ? { id: 'style', title: '房間風格', icon: '🏠', layout: 'style', items: styles.map(conv) } : null,
