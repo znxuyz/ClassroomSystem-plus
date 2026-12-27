@@ -202,6 +202,7 @@ const shop = await frame().evaluate(() => new Promise(r => {
       if (btn) btn.click();
       res.card.got = got; res.card.id = tags[0] && tags[0].dataset.id;
       StudentApp.buy = orig;
+      StudentApp.render();   // 先讓剛剛按的那一下(假的 buy)和圖載入的結果都進來,之後才比
       const first = document.querySelector('#sceneUi .shp-tag'), cv = document.querySelector('#sceneBg canvas');
       for (let i = 0; i < 8; i++) StudentApp.render();
       res.keep = first === document.querySelector('#sceneUi .shp-tag') && cv === document.querySelector('#sceneBg canvas');

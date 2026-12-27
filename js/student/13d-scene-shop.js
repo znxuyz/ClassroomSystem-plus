@@ -75,10 +75,10 @@ const SceneShop = (() => {
   const emojiCache = {};
   const emojiTex = e => emojiCache[e] || (emojiCache[e] = canvasTex(160, 160, c => { c.font = '120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e || '🎁', 80, 88); }));
   const texCache = {};
-  function imgTex(src, onload) {
+  function imgTex(src, onload, onerr) {
     if (!src) return null;
-    if (texCache[src]) return texCache[src];
-    const t = new THREE.TextureLoader().load(src, onload);
+    if (texCache[src]) { if (texCache[src].userData.bad && onerr) setTimeout(onerr, 0); return texCache[src]; }
+    const t = new THREE.TextureLoader().load(src, onload, undefined, () => { t.userData.bad = true; if (onerr) onerr(); });
     t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
     return (texCache[src] = t);
   }
@@ -186,8 +186,9 @@ const SceneShop = (() => {
             glass.position.y = 0.6; glass.renderOrder = 3; g.add(glass);
             const halo = new T.Sprite(new T.SpriteMaterial({ map: haloTex(), transparent: true, depthWrite: false, opacity: dim ? 0.25 : 0.8, color: lin(dim ? 0x9a9a9a : 0x9ff5e0) }));
             halo.scale.set(1.1, 1.1, 1); halo.position.y = 0.6; halo.renderOrder = 1; g.add(halo);
-            const tex = imgTex(it.art.img, () => draw());
-            if (tex) { const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, color: dim ? new T.Color(0.55, 0.55, 0.55) : new T.Color(1, 1, 1) })); sp.scale.set(0.62, 0.62, 1); sp.position.y = 0.6; sp.renderOrder = 2; g.add(sp); }
+            let sp = null;   // 技能圖載不到(例如 guardian-art 還沒部署)就換成技能的 emoji
+            const tex = imgTex(it.art.img, () => draw(), () => { if (sp) { sp.material.map = emojiTex(it.art.emoji); sp.material.needsUpdate = true; draw(); } });
+            if (tex) { sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, color: dim ? new T.Color(0.55, 0.55, 0.55) : new T.Color(1, 1, 1) })); sp.scale.set(0.62, 0.62, 1); sp.position.y = 0.6; sp.renderOrder = 2; g.add(sp); }
             else { const sp = new T.Sprite(new T.SpriteMaterial({ map: canvasTex(128, 128, cx => { cx.font = '96px serif'; cx.textAlign = 'center'; cx.fillText(it.art.emoji || '✦', 64, 100); }), transparent: true })); sp.scale.set(0.5, 0.5, 1); sp.position.y = 0.6; g.add(sp); }
             g.userData.bob = glass;
           } else if (it.art.type === 'prize') {
@@ -407,14 +408,16 @@ const SceneShop = (() => {
     const rs = () => { fitCam(); hud(); };
     addEventListener('resize', rs);
     build(); kick();
-    let lastSig = JSON.stringify([ad.sections(), ad.balance()]);
+    /* 比的是「有哪些、價錢、狀態、餘額」;圖的網址不算(圖載不到換成 emoji 時網址會變,那不必重蓋整座貨架) */
+    const signature = () => JSON.stringify([ad.sections().map(sc => [sc.id, sc.items.map(i => [i.id, i.name, i.price, i.star, i.state])]), ad.balance()]);
+    let lastSig = signature();
 
     return {
       webgl: true,
       /* StudentApp 重畫了(買完、老師加分):商品狀態可能變了,重蓋貨架;卡片開著就換成新的內容 */
       refresh() {
         /* 名冊、老師加分一直在 render:東西和狀態沒變就不重蓋貨架(不然一節課下來會卡) */
-        const sig = JSON.stringify([ad.sections(), ad.balance()]);
+        const sig = signature();
         if (sig === lastSig) { hud(); return; }
         lastSig = sig; const keep = sel; build(); if (keep) open(keep); kick();
       },
