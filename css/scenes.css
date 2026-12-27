@@ -226,7 +226,10 @@ body.scene-shop .student-view > :not(.student-main) { pointer-events: auto; }
   padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 160ms;
 }
 .shp-tag.is-off { opacity: 0; pointer-events: none !important; }
-.shp-tags.is-tight .shp-price { display: none; }
+/* 3.59.0:窄的名牌也看得到價錢(短的寫法,30點★10),原本只剩名字要點開才知道 */
+.shp-tags.is-tight .shp-price { font-size: 11px; padding: 1px 6px; }
+.shp-price .is-short { display: none; } .shp-price i { font-style: normal; }
+.shp-tags.is-tight .shp-price .is-full { display: none; } .shp-tags.is-tight .shp-price .is-short { display: inline; }
 .shp-tags.is-tight .shp-name { font-size: 12px; padding: 2px 6px; }
 .shp-tags.is-tight .shp-tag.is-owned .shp-name { box-shadow: 0 0 0 2px #4aa35a inset; }
 .shp-tag .shp-name { max-width: 100%; padding: 3px 10px; border-radius: var(--r-pill); font-size: 14px; line-height: 1.3; color: #fff8ea;
@@ -844,3 +847,5 @@ html body.scene-wartable .war-target { background: rgba(255, 250, 235, 0.7); }
 .sa-dots button { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 246, 224, 0.4); cursor: pointer; transition: transform 0.2s, background 0.2s; }
 .sa-dots button.is-on { background: #ffd56a; transform: scale(1.35); box-shadow: 0 0 8px rgba(255, 213, 106, 0.8); }
 @media (max-width: 760px) { .sa-dots { bottom: 22px; left: calc(var(--rail-w, 66px) + 18px); transform: none; } }
+
+@media (max-width: 760px) { .shp-arrow { width: 36px; height: 60px; font-size: 30px; } .shp-arrow.is-l { left: calc(var(--shp-left) + 2px); } .shp-arrow.is-r { right: 2px; } }

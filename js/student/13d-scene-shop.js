@@ -161,6 +161,11 @@ const SceneShop = (() => {
     const world = new T.Group(); scene.add(world);
 
     /* 一個分類一座貨架;貨架橫著排,鏡頭左右平移 */
+    /* 3.59.0:手機直拿(很窄又很高)時一層放 2 樣、櫃子變高變窄,東西和名牌才夠大;轉成橫的再變回 3 樣 */
+    /* 手機橫拿(很矮):一層多放幾樣(最多 6 樣)、櫃子變矮變寬,一樣是為了東西和名牌夠大 */
+    const narrowNow = () => { const f = free(), aw = f.W - f.left, ah = f.H - f.top - f.bottom; return aw < 520 && ah > aw * 1.25 ? 'tall' : ah < 330 && aw > ah * 1.5 ? 'short' : ''; };
+    let narrow = narrowNow();
+    const colsOf = k => (narrow === 'tall' && COLS[k] > 2 ? 2 : narrow === 'short' ? COLS[k] * 2 : COLS[k]);
     function build() {
       while (world.children.length) world.remove(world.children[0]);
       units = []; picks = [];
@@ -168,8 +173,8 @@ const SceneShop = (() => {
       let x = 0;
       const floorC = kind === 'fruit' ? 0x5a4030 : 0x8a5e36, wallC = kind === 'fruit' ? 0x2f4a46 : 0xd9bf8e;
       secs.forEach((sec, si) => {
-        const k = sec.layout || kind, cols = Math.min(COLS[k], Math.max(1, sec.items.length)), rows = Math.max(1, Math.ceil(sec.items.length / COLS[k]));
-        const [cw, ch] = CELL[k], w = Math.max(cols, COLS[k]) * cw + 0.8, h = rows * ch + 0.5;
+        const k = sec.layout || kind, cols = Math.min(colsOf(k), Math.max(1, sec.items.length)), rows = Math.max(1, Math.ceil(sec.items.length / colsOf(k)));
+        const [cw, ch] = CELL[k], w = Math.max(cols, colsOf(k)) * cw + 0.8, h = rows * ch + 0.5;
         const u = new T.Group(); u.position.x = x + w / 2; world.add(u);
         // 背板、貨架板、立柱
         const back = new T.Mesh(new T.BoxGeometry(w, h + 1.4, 0.2), k === 'style' ? K.std(wallC, { map: plankTex('wall') }) : K.std(0xffffff, { map: plankTex(kind) })); back.position.set(0, (h + 1.4) / 2, -0.6); u.add(back);
@@ -188,8 +193,8 @@ const SceneShop = (() => {
         sign.position.set(0, h + 0.85, -0.45); u.add(sign);
         // 每一筆商品
         sec.items.forEach((it, i) => {
-          const c = i % COLS[k], r = Math.floor(i / COLS[k]);
-          const px = (c - (Math.min(COLS[k], sec.items.length) - 1) / 2) * cw, py = 0.4 + (rows - 1 - r) * ch;
+          const c = i % colsOf(k), r = Math.floor(i / colsOf(k));
+          const px = (c - (Math.min(colsOf(k), sec.items.length) - 1) / 2) * cw, py = 0.4 + (rows - 1 - r) * ch;
           const g = new T.Group(); g.position.set(px, py, 0); u.add(g);
           const dim = it.state && ['short', 'maint', 'out'].includes(it.state.k);
           if (it.art.type === 'fruit') {
@@ -280,9 +285,12 @@ const SceneShop = (() => {
       return { W: host.clientWidth || innerWidth, H: host.clientHeight || innerHeight, ...ins };
     }
     function fitCam() {
-      const f = free(), more = units.filter(u => !u.empty).length > 1, side = more ? 64 : 0, aw = f.W - f.left - side * 2, ah = f.H - f.top - f.bottom, asp = aw / ah;
+      if (narrowNow() !== narrow) { narrow = narrowNow(); build(); return; }
+      const f = free(), more = units.filter(u => !u.empty).length > 1, side = more ? (f.W - f.left < 460 ? 40 : 64) : 0, aw = f.W - f.left - side * 2, ah = f.H - f.top - f.bottom, asp = aw / ah;
       const uw = units.length ? Math.max(...units.map(u => u.w)) : 5, uh = units.length ? Math.max(...units.map(u => u.h)) : 4;
       view.n = Math.max(1, Math.min(units.length || 1, Math.floor((asp * uh) / (uw + 0.7) + 0.55) || 1));
+      /* 一座貨架至少要有 280px 寬,名牌才放得下(手機橫拿原本一次塞三座,名牌全被截掉) */
+      view.n = Math.max(1, Math.min(view.n, Math.floor(aw / 280)));
       const needW = view.n * (uw + 0.7), needH = uh + 0.6;
       const vfov = cam.fov * Math.PI / 180, dH = (needH / 2) / Math.tan(vfov / 2) * (f.H / ah), dW = (needW / 2) / Math.tan(vfov / 2) * (f.H / aw);
       view.dist = Math.max(dH, dW) + 0.3; view.cy = uh / 2 - 0.1;
@@ -307,9 +315,12 @@ const SceneShop = (() => {
       tagsEl.innerHTML = picks.map(p => {
         const st = p.it.state || { k: 'ok' };
         const price = [p.it.price > 0 ? `${p.it.price} 點` : '', p.it.star > 0 ? `★ ${p.it.star}` : ''].filter(Boolean).join(' · ');
+        /* 窄的名牌(手機)也要看得到價錢:寫短一點(30點★10) */
+        const short = [p.it.price > 0 ? `${p.it.price}點` : '', p.it.star > 0 ? `★${p.it.star}` : ''].join('');
         return `<button type="button" class="shp-tag is-${st.k}" data-id="${esc(p.id)}">
           <b class="shp-name">${esc(p.it.name)}</b>
-          <span class="shp-price">${st.k === 'owned' ? '✓ 已擁有' : st.k === 'ok' ? esc(price) : esc(st.text || price)}</span></button>`;
+          <span class="shp-price">${st.k === 'owned' ? '✓ 已擁有' : st.k === 'ok' ? `<i class="is-full">${esc(price)}</i><i class="is-short">${esc(short)}</i>`
+            : `<i class="is-full">${esc(st.text || price)}</i><i class="is-short">${esc(String(st.text || short).replace(/還差\s*/, '差').replace(/\s*點/, ''))}</i>`}</span></button>`;
       }).join('');
       posLabels();
     }
@@ -331,7 +342,7 @@ const SceneShop = (() => {
         p.g.getWorldPosition(v3); v3.y -= 0.06; v3.project(cam);
         const x = (v3.x + 1) / 2 * f.W, y = (1 - v3.y) / 2 * f.H;
         /* 名牌只要有一點會被切到、或碰到左右箭頭,就先收起來(滑過去就出現) */
-        const half = (parseFloat(tagsEl.style.getPropertyValue('--tag-w')) || 132) / 2, side = units.filter(u => !u.empty).length > view.n ? 64 : 6;
+        const half = (parseFloat(tagsEl.style.getPropertyValue('--tag-w')) || 132) / 2, side = units.filter(u => !u.empty).length > view.n ? (f.W - f.left < 460 ? 40 : 64) : 6;
         const off = x - half < f.left + side || x + half > f.W - side || y < f.top || y > f.H - f.bottom + 30 || v3.z > 1;
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, 0)`;
         el.classList.toggle('is-off', off);
