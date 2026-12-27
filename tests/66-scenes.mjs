@@ -80,7 +80,7 @@ const after = await grab();
 
 /* 3.48.0:技能果實、家具裝飾、獎品是整間店(3D 的貨架就是那一頁,js/student/13d-scene-shop.js) */
 /* 3.49.0:排行榜是榮耀廣場(場景本身就是排行榜,js/student/13f-scene-rank.js) */
-const LOOK = { quiz: 'native', blocks: 'paint', homework: 'paint', war: 'paint', achieve: 'native', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: 'book' };
+const LOOK = { quiz: 'native', blocks: 'paint', homework: 'native', war: 'paint', achieve: 'native', shopRoom: 'shop', shopFruit: 'shop', shop: 'shop', rank: 'native', arcade: 'native', help: 'book' };
 const NAME = { quiz: '測驗', blocks: '積木冒險', homework: '作業', war: '蜂巢戰紀', achieve: '成就', shopRoom: '家具裝飾', shopFruit: '技能果實', shop: '獎品', rank: '排行榜', arcade: '遊戲大廳', help: '說明' };
 const webgl = await frame().evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } });
 const seen = live.filter(t => after[t].tab === t);
@@ -273,10 +273,24 @@ const shop = await frame().evaluate(() => new Promise(r => {
               const o = StudentApp.setAchCat; let cat = null; StudentApp.setAchCat = c => { cat = c; };
               const fl = document.querySelector('#sceneAchieve .sh-tab[data-cat="arcade"]'); if (fl) fl.click();
               StudentApp.setAchCat = o;
-              res.ach = { native: !!document.getElementById('sceneAchieve'), hidden: getComputedStyle(document.querySelector('#studentView .student-main')).visibility === 'hidden',
+              /* 作業(3.54.0):佈告欄上一份作業一張任務單;點任務單只跳出原本那張作業卡,不會替學生選檔案 */
+            StudentApp.homework = [{ id: 'zh1', name: '我的家鄉', description: '畫四頁', driveFolderId: 'x', dueDate: '2099-01-08', submissionPoints: 3 }, { id: 'zh2', name: '觀察紀錄', driveFolderId: 'y', dueDate: '2000-01-01' }];
+            StudentApp.myHwSubs = {};
+            res.hwPending = true;
+            res.ach = { native: !!document.getElementById('sceneAchieve'), hidden: getComputedStyle(document.querySelector('#studentView .student-main')).visibility === 'hidden',
                 count: els.length === items.length && els.length === pageCards, got: els.filter(e => e.classList.contains('is-got')).length === pageGot, n: els.length, pageCards, pageGot,
                 inFrame: els.every(e => e.querySelector('.sh-art .ach-badge.tf')), card: !!card, keep, flag: !fl || cat === 'arcade', hasFlag: !!fl, easel: !!document.querySelector('#sceneAchieve .sh-easel:not([hidden])') };
-              r(res);
+              StudentApp.setTab('homework');
+              setTimeout(() => {
+                const sh = [...document.querySelectorAll('#sceneHomework .sh2-sheet')], items = StudentApp.homeworkData().items;
+                const o = StudentApp.pickHomeworkFile; let called = 0; StudentApp.pickHomeworkFile = function () { called++; };
+                if (sh[0]) sh[0].click();
+                const card = document.querySelector('#sceneHomework .sh2-card-body .hw-stu-card'), pick = card && card.querySelector('input[type=file]');
+                StudentApp.pickHomeworkFile = o;
+                res.hw = { native: !!document.getElementById('sceneHomework'), hidden: getComputedStyle(document.querySelector('#studentView .student-main')).visibility === 'hidden',
+                  count: sh.length === items.length && items.length === 2, over: sh[1] && sh[1].classList.contains('is-over'), card: !!card, pick: !!pick, called };
+                r(res);
+              }, 1500);
             }, 1800);
           }, 1800);
           }, 1500);
@@ -305,6 +319,8 @@ ok('點框跳出原本那張成就卡', shop.ach.card);
 ok('按旗子就是原本的切換分類(StudentApp.setAchCat)', shop.ach.flag, JSON.stringify(shop.ach));
 ok('布置徽章牆的畫架在入口', shop.ach.easel);
 ok('一直 render 不重蓋展示館', shop.ach.keep);
+ok('作業:佈告欄上一份作業一張任務單(原本那一頁藏起來),過期的蓋紅章', shop.hw.native && shop.hw.hidden && shop.hw.count && shop.hw.over, JSON.stringify(shop.hw));
+ok('**點任務單只跳出原本那張作業卡(選檔案的按鈕在卡上),不會替學生選檔案**', shop.hw.card && shop.hw.pick && shop.hw.called === 0, JSON.stringify(shop.hw));
 
 /* ---------- 8. 關掉 ---------- */
 const shut = await page.evaluate(() => {

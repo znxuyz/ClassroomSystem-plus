@@ -531,6 +531,9 @@ const SCN_SCREENS = [
   { id: 'scn-arcade', name: '建築內部 · 遊戲大廳(傳送門)', root: '#sceneArcade',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneArcade .sa-plaque'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneArcade .sa-gate:not(.is-off) .sa-plaque', '#sceneArcade .sa-gate:not(.is-off) .sa-prog', '#sceneArcade .sa-arrow:not([hidden])', '#sceneArcade .sa-notice:not([hidden])', '#sceneArcade .sa-closed'] },
+  { id: 'scn-homework', name: '建築內部 · 作業(佈告欄)', root: '#sceneHomework',
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneHomework .sh2-sheet'] },
   { id: 'scn-help', name: '建築內部 · 說明(冒險手冊)', root: '.student-main',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '.help-nav-btn'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main'] },
@@ -578,6 +581,13 @@ const shopTab = tab => async page => { await page.evaluate(t => StudentApp.setTa
 const rankTab = async page => { await page.evaluate(() => StudentApp.setTab('rank')); await page.waitForFunction(() => document.querySelectorAll('#sceneRank .sr-plaque.is-ready').length >= 3, null, { timeout: 12000 }); await page.waitForTimeout(500); };
 const arcadeTab = async page => { await page.evaluate(() => { StudentApp.arcadeCfg = Object.assign({}, StudentApp.arcadeCfg || {}, { enabled: true }); StudentApp.setTab('arcade'); });
   await page.waitForFunction(() => document.querySelectorAll('#sceneArcade .sa-gate').length >= 2, null, { timeout: 12000 }); await page.waitForTimeout(700); };
+const hwTab = async page => { await page.evaluate(() => {
+    StudentApp.homework = [{ id: 'lh1', name: '「我的家鄉」小書', description: '畫 4 頁介紹家鄉的小書,拍照上傳', driveFolderId: 'x', dueDate: '2099-01-08', submissionPoints: 3 },
+      { id: 'lh2', name: '自然觀察紀錄', description: '觀察一種植物一週', driveFolderId: 'y', dueDate: '2000-01-01', submissionPoints: 2 },
+      { id: 'lh3', name: '英語朗讀錄音', driveFolderId: 'z', dueDate: '2099-01-02' }];
+    StudentApp.myHwSubs = { lh3: { fileName: '朗讀.m4a', at: Date.now() } };
+    StudentApp.setTab('homework'); });
+  await page.waitForFunction(() => document.querySelectorAll('#sceneHomework .sh2-sheet').length >= 1, null, { timeout: 12000 }); await page.waitForTimeout(700); };
 const quizTab = async page => { await page.evaluate(() => {
     /* 三份測驗:可以作答、已交卷、已結束(學習塔一份一層樓) */
     StudentApp.quizzes = [{ id: 'lq1', title: '數學 · 分數的加減', status: 'open', scoreMode: 'normal', questions: [{}, {}, {}, {}, {}] },
@@ -587,7 +597,7 @@ const quizTab = async page => { await page.evaluate(() => {
   await page.waitForFunction(() => document.querySelectorAll('#sceneQuiz .sq-floor-btn, #sceneQuiz .sq-empty').length >= 1, null, { timeout: 12000 }); await page.waitForTimeout(700); };
 const achTab = async page => { await page.evaluate(() => StudentApp.setTab('achieve'));
   await page.waitForFunction(() => document.querySelectorAll('#sceneAchieve .sh-badge').length >= 2, null, { timeout: 12000 }); await page.waitForTimeout(700); };
-Object.assign(OPEN, { 'scn-quiz': quizTab, 'scn-rank': rankTab, 'scn-arcade': arcadeTab, 'scn-achieve': achTab, 'scn-help': scnTab('help'), 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
+Object.assign(OPEN, { 'scn-quiz': quizTab, 'scn-rank': rankTab, 'scn-arcade': arcadeTab, 'scn-achieve': achTab, 'scn-help': scnTab('help'), 'scn-homework': hwTab, 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
   'scn-fruit-card': async page => { await shopTab('shopFruit')(page); await page.evaluate(() => document.querySelector('#sceneUi .shp-tag').click()); await page.waitForTimeout(400); } });
 
 /* ---------- 成就頁(3.44.0 等級外框):外框不跑出卡片、卡片不重疊、沒有水平捲軸 ---------- */

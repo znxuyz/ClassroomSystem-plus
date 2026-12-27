@@ -674,7 +674,7 @@ body.scene-book #studentView .student-main::after { content: ''; position: absol
 .sh2-ui { position: fixed; inset: 0; z-index: 3; pointer-events: none; font-family: 'Huninn', var(--font-display, sans-serif); }
 .sh2-ui button { font-family: inherit; }
 .sh2-view { position: absolute; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; pointer-events: auto; padding: 18px 0 0; scrollbar-width: thin; }
-.sh2-stand { position: relative; width: var(--sh2-w, 900px); margin: 0 auto; padding-bottom: 120px; filter: drop-shadow(0 16px 18px rgba(30, 40, 20, 0.35)); }
+.sh2-stand { position: relative; display: flex; flex-direction: column; width: var(--sh2-w, 900px); min-height: calc(100% - 18px); margin: 0 auto; filter: drop-shadow(0 16px 18px rgba(30, 40, 20, 0.35)); }   /* 柱子一路立到草地上 */
 /* 屋頂:木瓦 */
 .sh2-roof { position: relative; height: 70px; margin: 0 -28px -6px; z-index: 1; }
 .sh2-roof::before { content: ''; position: absolute; inset: 0; clip-path: polygon(4% 100%, 14% 0, 86% 0, 96% 100%);
@@ -706,7 +706,7 @@ body.scene-book #studentView .student-main::after { content: ''; position: absol
 .sh2-empty { grid-column: 1 / -1; display: grid; gap: 4px; justify-self: center; max-width: 420px; padding: 18px 22px; border-radius: 3px; text-align: center; background: #fffdf6; box-shadow: 0 8px 14px rgba(60, 30, 10, 0.35); }
 .sh2-empty b { font-size: 18px; } .sh2-empty small { font-size: 14px; line-height: 1.6; color: #5a4a3a; }
 /* 兩根柱子和投遞箱 */
-.sh2-legs { position: absolute; left: 6%; right: 6%; bottom: 0; height: 120px; display: flex; justify-content: space-between; }
+.sh2-legs { position: relative; flex: 1 0 110px; margin: 0 6%; display: flex; justify-content: space-between; }
 .sh2-legs i { width: 26px; height: 100%; background: linear-gradient(90deg, #5a361e, #8a5a34 50%, #5a361e); border-radius: 0 0 4px 4px; }
 .sh2-box { position: absolute; right: 14%; bottom: 0; width: 140px; height: 92px; display: grid; place-items: end center; padding-bottom: 10px; border-radius: 8px 8px 4px 4px; color: #fff6e0; font-size: 13px;
   background: linear-gradient(#3a8fd8, #2a6aa8); box-shadow: inset 0 0 0 4px #1e4a78, 0 8px 10px rgba(0, 0, 0, 0.3); }
