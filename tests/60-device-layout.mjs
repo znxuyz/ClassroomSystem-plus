@@ -521,7 +521,7 @@ Object.assign(OPEN, {
 const SCN_SCREENS = [
   /* 3.48.0 照混合版 DEMO:場景鋪滿,原本那一頁在右邊(直拿在下面)的木框面板裡 */
   { id: 'scn-quiz', name: '建築內部 · 測驗(學習塔)', root: '#sceneQuiz',
-    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneQuiz .sq-floor-btn'],
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],   // 樓層多的時候要捲,點樓層由 tests/66-scenes.mjs 檢查
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneQuiz .sq-plaque'] },
   /* 3.49.0:排行榜是榮耀廣場:名牌、石碑上的字、緞帶都對在 3D 的位置上,不能疊在一起、不能被牌子蓋住 */
   { id: 'scn-rank', name: '建築內部 · 排行榜(榮耀廣場)', root: '#sceneRank',

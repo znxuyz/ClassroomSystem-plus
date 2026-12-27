@@ -102,8 +102,8 @@ const SceneQuiz = (() => {
 
     function layout() {
       const l = opts && opts.left ? opts.left() : 0, top = opts && opts.top ? opts.top() : 76;
-      view.style.paddingLeft = l + 'px'; view.style.paddingTop = top + 'px';   // 島可以畫到左邊選單底下,塔和木牌在選單右邊
-      const fw = Math.max(260, (innerWidth - l)), TW = Math.round(Math.min(680, Math.max(300, fw * 0.66)));
+      view.style.left = l + 'px'; view.style.top = top + 'px';   // 塔在標題和左邊選單讓出來的那一塊裡捲,不會蓋到上面的按鈕
+      const fw = Math.max(260, (innerWidth - l)), vh = Math.max(300, innerHeight - top), TW = Math.round(Math.min(680, Math.max(300, Math.min(fw * 0.66, vh * 0.66))));
       scale = TW / 1000;
       return TW;
     }
@@ -130,7 +130,7 @@ const SceneQuiz = (() => {
       if (i < 0) { view.scrollTop = view.scrollHeight; return; }
       const el = ui.querySelector(`.sq-floor-btn[data-i="${i}"]`); if (!el) return;
       const r = el.getBoundingClientRect(), vr = view.getBoundingClientRect();
-      view.scrollTop += (r.top + r.height / 2) - (vr.top + (vr.height + (opts && opts.top ? opts.top() : 76)) / 2);
+      view.scrollTop += (r.top + r.height / 2) - (vr.top + vr.height / 2);
     }
     function update(A2) {
       data = A2.quizData();
