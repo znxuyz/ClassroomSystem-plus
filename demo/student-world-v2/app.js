@@ -11,7 +11,7 @@
    全部用模擬資料(mock.js),不連資料庫、不呼叫任何 API。
 ============================================ */
 const Demo = (() => {
-  const TAB2SCENE = { quiz: 'quiz', blocks: 'blocks', war: 'war', homework: 'homework', logic: 'logic', achieve: 'achieve', store: 'fruit', rank: 'rank', help: 'help', arcade: 'arcade' };
+  const TAB2SCENE = { quiz: 'quiz', blocks: 'blocks', war: 'war', homework: 'homework', logic: 'logic', achieve: 'achieve', store: 'room', rank: 'rank', help: 'help', arcade: 'arcade' };
   const S = { plan: 'A', scene: 'hub', stage: null, sceneEl: null, demoState: {}, entering: false, perfOn: false, perfLog: [], pointer: [innerWidth / 2, innerHeight / 2] };
   const $ = (s, r = document) => r.querySelector(s);
   const app = () => $('#app');
@@ -30,8 +30,10 @@ const Demo = (() => {
         <h1 style="margin-top:14px">學生端遊戲世界</h1>
         <p style="margin-top:10px">學生打開就是自己的島。點建築,守護獸走過去、鏡頭飛到門口,按「進去」就到建築裡面用原本的功能。下面的快速導航隨時可以換地方。兩個方案用同一座島、同一套功能,只差在建築裡面怎麼畫。</p></div>
       <div class="hub-cards">
+        <button class="gw-panel hub-card is-mix" data-go="mixed"><div class="pic">${PIC.B}</div><h3 class="gw-h" style="margin:0">混合版 · 照你選的(12/27)</h3>
+          <ul><li>2.5D:測驗、積木冒險、蜂巢戰紀、邏輯挑戰、作業</li><li>3D:成就、技能果實、家具裝飾、獎品、排行榜、遊戲大廳、說明</li><li>名稱全部用正式版原本的功能名稱</li></ul><span class="gw-btn is-gold">進入混合版</span></button>
         <button class="gw-panel hub-card" data-go="plan-a"><div class="pic">${PIC.A}</div><h3 class="gw-h" style="margin:0">方案 A · 3D 建築內部</h3>
-          <ul><li>每棟建築裡都是 3D 房間,卷軸、徽章、果實、傳送門都是場景裡的東西</li><li>沉浸感最高,需要比較好的顯示晶片</li></ul><span class="gw-btn is-gold">進入方案 A</span></button>
+          <ul><li>每棟建築裡都是 3D 房間,卷軸、徽章、果實、傳送門都是場景裡的東西</li><li>沉浸感最高,需要比較好的顯示晶片</li></ul><span class="gw-btn">進入方案 A</span></button>
         <button class="gw-panel hub-card" data-go="plan-b"><div class="pic">${PIC.B}</div><h3 class="gw-h" style="margin:0">方案 B · 2.5D 場景</h3>
           <ul><li>建築裡是分層插畫加上遊戲化面板,滑動時有一點立體感</li><li>效能優先,學校的舊電腦、平板也順</li></ul><span class="gw-btn">進入方案 B</span></button>
         <button class="gw-panel hub-card" data-go="report"><div class="pic">${PIC.R}</div><h3 class="gw-h" style="margin:0">分析報告與實裝計畫</h3>
@@ -70,10 +72,10 @@ const Demo = (() => {
   }
   function chrome() {
     const c = $('#gwChrome'); if (!c) return;
-    c.innerHTML = UI.hud() + UI.dock(S.scene) + `<div class="plan-flag" role="group" aria-label="方案"><button data-plan="A" class="${S.plan === 'A' ? 'is-on' : ''}" aria-pressed="${S.plan === 'A'}">方案 A · 3D</button> <button data-plan="B" class="${S.plan === 'B' ? 'is-on' : ''}" aria-pressed="${S.plan === 'B'}">方案 B · 2.5D</button> <button data-hub>目錄</button> <button data-perf aria-pressed="${S.perfOn}">效能</button></div>`;
+    c.innerHTML = UI.hud() + UI.dock(S.scene) + `<div class="plan-flag" role="group" aria-label="方案"><button data-plan="M" class="${S.plan === 'M' ? 'is-on' : ''}" aria-pressed="${S.plan === 'M'}">混合版</button> <button data-plan="A" class="${S.plan === 'A' ? 'is-on' : ''}" aria-pressed="${S.plan === 'A'}">方案 A · 3D</button> <button data-plan="B" class="${S.plan === 'B' ? 'is-on' : ''}" aria-pressed="${S.plan === 'B'}">方案 B · 2.5D</button> <button data-hub>目錄</button> <button data-perf aria-pressed="${S.perfOn}">效能</button></div>`;
     c.querySelector('[data-ui="notes"]').onclick = () => UI.notes();
     c.querySelectorAll('[data-go]').forEach(b => b.onclick = e => go(b.dataset.go, e));
-    c.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { location.hash = b.dataset.plan === 'A' ? 'plan-a' : 'plan-b'; });
+    c.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { location.hash = { A: 'plan-a', B: 'plan-b', M: 'mixed' }[b.dataset.plan]; });
     c.querySelector('[data-hub]').onclick = () => { location.hash = 'hub'; };
     c.querySelector('[data-perf]').onclick = () => { S.perfOn = !S.perfOn; perf(); chrome(); };
   }
@@ -106,13 +108,17 @@ const Demo = (() => {
     const el = document.createElement('div'); el.className = 'gw-scene'; el.dataset.scene = id; el.dataset.plan = S.plan;
     const layer = document.createElement('div'); layer.className = 'gw-layer';
     host.appendChild(el); S.sceneEl = el;
-    S.stage = S.plan === 'A' ? StageA : StageB; S.stage.mount(el); el.appendChild(layer);
-    S.ctx = { layer, stage: S.stage, plan: S.plan, demoState: S.demoState };
+    const look = lookOf(id); el.dataset.look = look;
+    S.stage = look === 'A' ? StageA : StageB; S.stage.mount(el); el.appendChild(layer);
+    S.ctx = { layer, stage: S.stage, plan: look, demoState: S.demoState };
     Screens.mount(id, S.ctx);
     if (id === 'arcade' && S.pendingGame) { const g = S.pendingGame; S.pendingGame = null; setTimeout(() => Screens.ALL.arcade.pick(g), 60); }
     chrome();
     requestAnimationFrame(() => requestAnimationFrame(() => mark(id, performance.now() - t0)));
   }
+  /* 混合版:你選的這五頁用 2.5D,其他用 3D */
+  const MIX_B = new Set(['quiz', 'blocks', 'war', 'logic', 'homework']);
+  const lookOf = id => S.plan === 'M' ? (MIX_B.has(id) ? 'B' : 'A') : S.plan;
   function closeScene() {
     UI.close('.gw-sheet,.gw-scrim,.qz');
     if (S.stage) { S.stage.dispose(); S.stage = null; }
@@ -128,20 +134,30 @@ const Demo = (() => {
 
   /* ---------- 效能 ---------- */
   let fpsN = 0, fpsT = 0, fps = 0, fpsRaf = 0;
-  function mark(id, ms) { S.perfLog.push({ plan: S.plan, scene: id, openMs: ms == null ? null : Math.round(ms), t: Math.round(performance.now()) }); perf(); }
+  function mark(id, ms) { S.perfLog.push({ plan: S.plan, look: S.sceneEl ? S.sceneEl.dataset.look : '', scene: id, openMs: ms == null ? null : Math.round(ms), t: Math.round(performance.now()) }); perf(); }
   function perf() {
     let el = $('.perf');
     if (!S.perfOn) { if (el) el.remove(); cancelAnimationFrame(fpsRaf); fpsRaf = 0; return; }
     if (!el) { el = document.createElement('div'); el.className = 'perf'; el.setAttribute('aria-live', 'off'); document.body.appendChild(el); }
     if (!fpsRaf) { fpsT = performance.now(); fpsN = 0; const tk = now => { fpsN++; if (now - fpsT > 1000) { fps = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; show(); } fpsRaf = requestAnimationFrame(tk); }; fpsRaf = requestAnimationFrame(tk); }
     const show = () => { const last = S.perfLog[S.perfLog.length - 1] || {}, inf = S.stage ? S.stage.info() : (StudentIsland._info ? Object.assign({ webgl: true }, StudentIsland._info()) : {});
-      el.textContent = `方案 ${S.plan} · ${S.scene} · ${fps} fps${last.openMs != null ? ` · 開場景 ${last.openMs} ms` : ''}${inf.calls != null ? ` · draw ${inf.calls}` : ''}${inf.webgl === false ? ' · 沒有用 WebGL' : ''} · 頁面載入 ${Math.round(performance.timing ? performance.timing.loadEventEnd - performance.timing.navigationStart : 0)} ms`; };
+      el.textContent = `${S.plan === 'M' ? '混合版' : '方案 ' + S.plan}${S.sceneEl ? '(' + S.sceneEl.dataset.look + ')' : ''} · ${S.scene} · ${fps} fps${last.openMs != null ? ` · 開場景 ${last.openMs} ms` : ''}${inf.calls != null ? ` · draw ${inf.calls}` : ''}${inf.webgl === false ? ' · 沒有用 WebGL' : ''} · 頁面載入 ${Math.round(performance.timing ? performance.timing.loadEventEnd - performance.timing.navigationStart : 0)} ms`; };
     show();
   }
 
+  /* 島上的牌子也用正式版原本的功能名稱(12/27 使用者要求:學生才看得懂)。
+     只在 DEMO 裡改;正式的 js/student/12-island.js 不動,等「同意正式實裝」再改。 */
+  const FEATURE_NAMES = {
+    home: ['守護獸', '回到守護獸的房間'], market: ['兌換', '家具裝飾、技能果實、獎品'], rank: ['排行榜', '個人榜、小組榜、星星榜'],
+    dock: ['說明', '使用說明與版本更新'], cards: ['守護獸卡牌收藏', '遊戲大廳'], gallery: ['成就', '學園徽章與遊戲大廳成就'],
+    puzzle: ['拼圖指揮隊', '遊戲大廳'], homework: ['作業', '老師開放繳交的作業'], logic: ['邏輯挑戰', '學習挑戰'],
+    tower: ['測驗、積木冒險', '學習挑戰'], hive: ['蜂巢戰紀', '學習挑戰'], cave: ['守護神獸 · 秘儀地城', '遊戲大廳']
+  };
+  if (typeof StudentIsland !== 'undefined' && StudentIsland.FAC) StudentIsland.FAC.forEach(f => { const n = FEATURE_NAMES[f.id]; if (n) { f.name = n[0]; f.orig = n[1]; } });
+
   function route() {
     const h = location.hash.slice(1) || 'hub';
-    if (h === 'plan-a') world('A'); else if (h === 'plan-b') world('B'); else if (h === 'report') report(); else hub();
+    if (h === 'mixed') world('M'); else if (h === 'plan-a') world('A'); else if (h === 'plan-b') world('B'); else if (h === 'report') report(); else hub();
   }
   addEventListener('hashchange', route);
   addEventListener('pointerdown', e => { S.pointer = [e.clientX, e.clientY]; }, true);

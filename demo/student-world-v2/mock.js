@@ -15,27 +15,33 @@ const stageOf = p => { let s = 0; STAGE_THRESHOLDS.forEach((t, i) => { if (p >= 
 const petImg = (pet, stage) => `${ART}pets/${pet}-${STAGE_KEY[stage]}.webp`;
 
 const Mock = (() => {
-  const me = { id: 's1', name: '林小安', seat: 7, pet: 'bear', petName: '墨墨', totalPoints: 128, currentPoints: 64, stars: 9 };
+  const me = { id: 's1', name: '林小安', seat: 7, pet: 'bear', petName: '墨墨', totalPoints: 128, currentPoints: 64, stars: 9, starsEarned: 9 };
   const people = [
     ['s2', '陳雨晴', 'pegasus', 'guardian', 182], ['s3', '王柏宇', 'qilin', 'adult', 151], ['s4', '張以樂', 'rose', 'guardian', 151], ['s1'],
     ['s5', '李承恩', 'fenrir', 'adult', 117], ['s6', '黃芊芊', 'cat', 'guardian', 104], ['s7', '吳宥辰', 'leopard', 'adult', 96], ['s8', '劉品妤', 'dolphin', 'adult', 88],
     ['s9', '蔡子晴', 'unicorn', 'baby', 41], ['s10', '鄭宇翔', 'qilin', 'adult', 66], ['s11', '許書瑜', 'pegasus', 'guardian', 160], ['s12', '周承翰', 'fenrir', 'adult', 73]
-  ].map(r => r[0] === 's1' ? { ...me, img: petImg(me.pet, stageOf(me.totalPoints)) } : { id: r[0], name: r[1], pet: r[2], img: `${ART}pets/${r[2]}-${r[3]}.webp`, totalPoints: r[4], stars: Math.round(r[4] / 14) });
+  ].map(r => r[0] === 's1' ? { ...me, img: petImg(me.pet, stageOf(me.totalPoints)) } : { id: r[0], name: r[1], pet: r[2], img: `${ART}pets/${r[2]}-${r[3]}.webp`, totalPoints: r[4], stars: Math.round(r[4] / 14), starsEarned: Math.round(r[4] / 14) });
   const groups = [{ name: '海豚隊', ids: ['s1', 's2', 's5', 's9'] }, { name: '雲豹隊', ids: ['s3', 's6', 's7', 's10'] }, { name: '黑熊隊', ids: ['s4', 's8', 's11', 's12'] }];
 
   /* 測驗:一份待作答、一份已交卷待結算、一份已結算 */
+  /* 測驗:欄位照正式版(js/student/02-tabs.js renderQuizTab)。對錯不會當場說,老師結算後才看到成績 */
   const quizzes = [
-    { id: 'q1', title: '數學 · 分數的加減', subj: '數學', due: '今天 16:00 前', mode: '一般', reward: '每題 2 分', status: 'open', questions: [
+    { id: 'q1', title: '數學 · 分數的加減', dueDate: '12/27', scoreMode: 'normal', status: 'open', questions: [
       { q: '3/8 + 2/8 = ?', a: ['5/8', '5/16', '1/8', '6/8'], ok: 0 },
       { q: '1/2 + 1/4 = ?', a: ['2/6', '3/4', '1/6', '2/4'], ok: 1 },
       { q: '5/6 − 1/3 = ?', a: ['4/3', '1/2', '4/6', '2/3'], ok: 1 },
       { q: '小明吃了一個披薩的 3/8,小華吃了 1/4,兩人一共吃了多少?', a: ['4/12', '5/8', '4/8', '1/2'], ok: 1 },
       { q: '7/10 − 2/5 = ?', a: ['5/5', '3/10', '1/2', '5/10'], ok: 1 }
     ] },
-    { id: 'q2', title: '自然 · 植物的構造', subj: '自然', due: '老師結算中', mode: '搶答', status: 'sent', got: '4 / 5 題' },
-    { id: 'q0', title: '國語 · 第三課生字', subj: '國語', due: '12/23 已結算', mode: '一般', status: 'done', got: '9 / 10 題', pts: 18 }
+    { id: 'q3', title: '英語 · 動物單字', dueDate: '', scoreMode: 'perQuestion', topN: 5, status: 'open', questions: [
+      { q: 'bear 是哪一種動物?', a: ['熊', '鹿', '鳥', '魚'], ok: 0 },
+      { q: '「海豚」的英文是?', a: ['dolphin', 'tiger', 'rabbit', 'monkey'], ok: 0 },
+      { q: 'owl 是哪一種動物?', a: ['老鷹', '貓頭鷹', '鴨子', '孔雀'], ok: 1 }
+    ] },
+    { id: 'q2', title: '自然 · 植物的構造', dueDate: '12/26', scoreMode: 'normal', status: 'sent', n: 5 },
+    { id: 'q0', title: '國語 · 第三課生字', dueDate: '12/23', scoreMode: 'normal', status: 'done', n: 10, awarded: 18 }
   ];
-  const cut = { have: true, used: false };   // 技能果實「刪去」:作答時去掉一個錯的選項
+  const cut = { have: true, left: 3 };   // 成獸:每週 3 次、一次去掉 1 個(js/skills/01-defs.js quiz_cut)   // 技能果實「刪去」:作答時去掉一個錯的選項
 
   /* 邏輯挑戰:每組解了幾題(10 題算認識這位夥伴) */
   const solved = { 'S0-1': 10, 'S0-2': 10, 'S0-3': 10, 'S1-1': 10, 'S1-2': 10, 'S1-3': 7, 'S1-4': 3, 'S2-1': 2 };
@@ -68,7 +74,7 @@ const Mock = (() => {
     const qs = [{ q: '36 × 4 = ?', a: ['124', '144', '134', '154'], ok: 1 }, { q: '一盒有 12 顆蛋,5 盒有幾顆?', a: ['50', '60', '62', '17'], ok: 1 }, { q: '0.4 + 0.25 = ?', a: ['0.29', '0.65', '0.6', '6.5'], ok: 1 }, { q: '下面哪一個是質數?', a: ['21', '27', '29', '33'], ok: 2 }];
     T('h0_2').prog = { 0: 2, 2: 1 };   // 黑熊隊的地,你們正在搶
     tiles.forEach((t, k) => { if (Object.keys(t.prog).length) t.ends = Date.now() + (40 + k % 5 * 10) * 1000; });   // 有分數的格子都在爭奪中(真的規則:分數只存在一場爭奪裡)
-    return { groups: G, my: 0, threshold: 3, battle: 90, tiles, qs, qi: 0, running: true, reward: [5, 3, 1] };
+    return { weekly: false, groups: G, my: 0, threshold: 3, battle: 90, tiles, qs, qi: 0, running: true, reward: [5, 3, 1] };
   })();
 
   /* 作業(js/student/08-homework.js):期限、已繳交 / 已逾期、繳交可得分數、再傳一次會換成新的那一份、檔名自動改、最大 50MB */
@@ -119,8 +125,10 @@ const Mock = (() => {
       by.sort((a, b) => b.score - a.score); let last = null, lr = 0; return by.map((g, i) => { const r = g.score === last ? lr : i + 1; last = g.score; lr = r; return { ...g, rank: r }; });
     },
     rankStars() {
-      const rows = people.filter(p => p.stars > 0).sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name, 'zh-Hant'));
-      let last = null, lr = 0; return rows.map((s, i) => { const r = s.stars === last ? lr : i + 1; last = s.stars; lr = r; return { ...s, score: s.stars, rank: r }; });
+      /* 星星榜排「總共拿到幾顆」,不是餘額:花掉星星不會掉名次(js/feature-leaderboard.js) */
+      const E = p => p.id === me.id ? me.starsEarned : p.starsEarned;
+      const rows = people.filter(p => E(p) > 0).sort((a, b) => E(b) - E(a) || a.name.localeCompare(b.name, 'zh-Hant'));
+      let last = null, lr = 0; return rows.map((s, i) => { const r = E(s) === last ? lr : i + 1; last = E(s); lr = r; return { ...s, score: E(s), rank: r }; });
     },
     /* 模擬兌換:只改這一頁記憶體裡的數字,重新整理就回到原樣 */
     buy(kind, item, cur) {

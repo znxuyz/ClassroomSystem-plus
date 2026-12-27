@@ -20,19 +20,19 @@ const UI = (() => {
 
   /* 建築(場景)清單:島上的設施 id → 場景;dock 的順序就是快速導航的順序 */
   const SCENES = [
-    { id: 'island', short: '島嶼', fac: null, name: '島嶼', icon: 'compass' },
-    { id: 'quiz', short: '學習塔', fac: 'tower', name: '學習塔', icon: 'tower', orig: '測驗' },
-    { id: 'blocks', short: '積木', fac: 'tower', name: '積木工坊', icon: 'blocks', orig: '積木冒險' },
-    { id: 'logic', short: '冒險圖', fac: 'logic', name: '冒險地圖', icon: 'map', orig: '邏輯挑戰' },
-    { id: 'war', short: '蜂巢', fac: 'hive', name: '蜂巢', icon: 'hive', orig: '蜂巢戰紀' },
-    { id: 'homework', short: '作業', fac: 'homework', name: '交作品佈告欄', icon: 'hw', orig: '作業' },
-    { id: 'achieve', short: '展示館', fac: 'gallery', name: '榮耀展示館', icon: 'gallery', orig: '成就' },
-    { id: 'fruit', short: '果實店', fac: 'market', name: '魔法果實店', icon: 'fruit', orig: '技能果實' },
-    { id: 'room', short: '工坊', fac: 'market', name: '家具工坊', icon: 'workshop', orig: '家具裝飾' },
-    { id: 'prize', short: '獎品', fac: 'market', name: '獎品櫃台', icon: 'gem', orig: '獎品' },
-    { id: 'rank', short: '廣場', fac: 'rank', name: '榮耀廣場', icon: 'rank', orig: '排行榜' },
-    { id: 'arcade', short: '公會', fac: 'cards', name: '冒險者公會', icon: 'guild', orig: '遊戲大廳' },
-    { id: 'help', short: '公告', fac: 'dock', name: '公告欄與手冊', icon: 'dock', orig: '說明與版本更新' },
+    { id: 'island', short: '我的島', fac: null, name: '我的島', icon: 'compass' },
+    { id: 'quiz', short: '測驗', fac: 'tower', name: '測驗', icon: 'tower', orig: '測驗' },
+    { id: 'blocks', short: '積木冒險', fac: 'tower', name: '積木冒險', icon: 'blocks', orig: '積木冒險' },
+    { id: 'logic', short: '邏輯挑戰', fac: 'logic', name: '邏輯挑戰', icon: 'map', orig: '邏輯挑戰' },
+    { id: 'war', short: '蜂巢戰紀', fac: 'hive', name: '蜂巢戰紀', icon: 'hive', orig: '蜂巢戰紀' },
+    { id: 'homework', short: '作業', fac: 'homework', name: '作業', icon: 'hw', orig: '作業' },
+    { id: 'achieve', short: '成就', fac: 'gallery', name: '成就', icon: 'gallery', orig: '成就' },
+    { id: 'fruit', short: '技能果實', fac: 'market', name: '技能果實', icon: 'fruit', orig: '技能果實' },
+    { id: 'room', short: '家具裝飾', fac: 'market', name: '家具裝飾', icon: 'workshop', orig: '家具裝飾' },
+    { id: 'prize', short: '獎品', fac: 'market', name: '獎品', icon: 'gem', orig: '獎品' },
+    { id: 'rank', short: '排行榜', fac: 'rank', name: '排行榜', icon: 'rank', orig: '排行榜' },
+    { id: 'arcade', short: '遊戲大廳', fac: 'cards', name: '遊戲大廳', icon: 'guild', orig: '遊戲大廳' },
+    { id: 'help', short: '說明', fac: 'dock', name: '說明', icon: 'dock', orig: '說明與版本更新' },
     { id: 'more', short: '更多', fac: null, name: '更多', icon: 'hw', orig: '作業、積木冒險、蜂巢戰紀、獎品' }
   ];
 
