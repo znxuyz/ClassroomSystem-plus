@@ -527,7 +527,14 @@ const SCN_SCREENS = [
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.student-pane'] },
   { id: 'scn-achieve', name: '建築內部 · 成就(3D)', root: '.student-main',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
-    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.student-pane'] }
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.student-pane'] },
+  /* 3.47.0:家具裝飾、技能果實有上架東西時,場景裡排一列可以點的東西 */
+  { id: 'scn-room', name: '建築內部 · 家具裝飾(3D,有上架)', root: '.student-main',
+    must: ['.scn-back', '.scn-ribbon', '.scn-spot:first-child'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.scn-stage', '.student-pane'] },
+  { id: 'scn-fruit', name: '建築內部 · 技能果實(3D,有上架)', root: '.student-main',
+    must: ['.scn-back', '.scn-ribbon', '.scn-spot:first-child'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.scn-stage', '.student-pane'] }
 ];
 async function bootScn(page, base) {
   await page.goto('about:blank');
@@ -540,13 +547,14 @@ async function bootScn(page, base) {
     window.__apply(window.__fixture({ students: 4, historyPer: 1, questions: 1 }));
     state.students[0].pet = 'bear';
     state.features = { off: { island: false, scenes: false } };
+    state.shopItems = (state.shopItems || []).concat(RoomShop.shopItems().slice(0, 9), SkillEngine.fruitItems().slice(0, 9));
     StudentPreviewFrame.show({ blob: JSON.parse(JSON.stringify(serializeState())), classId: 'C1', studentId: state.students[0].id, tab: 'quiz' });
   });
   await page.waitForFunction(() => typeof SceneShell !== 'undefined' && !!document.getElementById('sceneBg'), null, { timeout: 15000 });
   await page.waitForTimeout(400);
 }
 const scnTab = tab => async page => { await page.evaluate(t => StudentApp.setTab(t), tab); await page.waitForFunction(() => !!document.querySelector('.scn-ribbon'), null, { timeout: 8000 }); await page.waitForTimeout(500); };
-Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': scnTab('rank'), 'scn-achieve': scnTab('achieve') });
+Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': scnTab('rank'), 'scn-achieve': scnTab('achieve'), 'scn-room': scnTab('shopRoom'), 'scn-fruit': scnTab('shopFruit') });
 
 /* ---------- 成就頁(3.44.0 等級外框):外框不跑出卡片、卡片不重疊、沒有水平捲軸 ---------- */
 const ACH_SCREENS = [
