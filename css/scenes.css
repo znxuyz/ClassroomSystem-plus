@@ -769,3 +769,71 @@ body.scene-book #studentView .student-main::after { content: ''; position: absol
 .sb-go { width: 100%; margin-top: 12px; min-height: 44px; }
 @media (max-width: 760px) { .sb-node { width: 128px; margin-left: -64px; } .sb-label b { font-size: 14px; max-width: 110px; } .sb-stone { width: 72px; height: 52px; } }
 @media (prefers-reduced-motion: reduce) { .sb-node.is-here .sb-stone, .sb-pet, .sb-flag { animation: none; } }
+
+/* ============================================
+   3.56.0 蜂巢戰紀 · 作戰桌(css 而已,js/student/13-scenes.js 的 table)
+   使用者 12/27 選蜂巢戰紀用 2.5D。戰場地圖本身就是遊戲,不重做:
+   原本那一頁不再是一張羊皮紙面板,而是攤在蜂巢大廳裡 ——
+   上面一面琥珀色的作戰旗(我是第幾組、可以打幾格、下一圈)、中間一張木頭作戰桌(地圖就在桌面上)、
+   休息時間和冷卻是掛在桌邊的木牌。規則、按鈕、地圖、題目一個都沒動。
+============================================ */
+html body.scene-wartable #studentView .student-main { background: none; box-shadow: none; border-radius: 0; overflow: auto; }
+html body.scene-wartable #studentView .student-main .student-pane { padding: 0 6px 18px; }
+/* 作戰旗 */
+html body.scene-wartable .war-header { position: relative; border: 0; border-radius: var(--r-tile); padding: 12px 18px 14px; margin: 0 0 14px; color: #fff3d0;
+  --ink: #fff3d0; --ink-soft: #f4dfb0; --ink-muted: #e8cf98; --paper: #4a2e0e; --paper-warm: #5a3a14; --paper-shadow: rgba(255, 214, 120, 0.25);
+  background:
+    radial-gradient(circle at 12px 12px, rgba(255, 214, 120, 0.18) 0 7px, transparent 8px) 0 0 / 28px 24px,
+    linear-gradient(#6e4614, #4a2e0e);
+  box-shadow: 0 0 0 3px #2e1c06, inset 0 0 0 2px rgba(255, 214, 120, 0.55), 0 8px 18px rgba(0, 0, 0, 0.45); }
+html body.scene-wartable .war-header strong { color: #ffe08a; }
+html body.scene-wartable .war-header .btn-ghost { color: #fff3d0; border-color: rgba(255, 224, 138, 0.55); background: rgba(0, 0, 0, 0.2); }
+html body.scene-wartable .war-my-group { text-shadow: 0 0 1px #000, 0 1px 0 #000; font-size: 18px; }
+/* 桌邊的木牌 */
+html body.scene-wartable .war-cooldown-bar { border: 0; border-radius: var(--r-tile); color: #3a2410; background: linear-gradient(#f4dfb0, #e0bf80); box-shadow: 0 0 0 3px #6b4128, 0 6px 12px rgba(0, 0, 0, 0.35); }
+/* 作戰桌:厚木框、四角黃銅片,桌面就是地圖 */
+html body.scene-wartable .hex-map-wrap { position: relative; border: 0; border-radius: var(--r-tile); margin: 6px 4px 18px; padding: 16px; overflow: visible;
+  background:
+    radial-gradient(circle at 18px 18px, #f2c14e 0 7px, #9a6a1e 8px, transparent 10px),
+    radial-gradient(circle at calc(100% - 18px) 18px, #f2c14e 0 7px, #9a6a1e 8px, transparent 10px),
+    radial-gradient(circle at 18px calc(100% - 18px), #f2c14e 0 7px, #9a6a1e 8px, transparent 10px),
+    radial-gradient(circle at calc(100% - 18px) calc(100% - 18px), #f2c14e 0 7px, #9a6a1e 8px, transparent 10px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 30px, rgba(0, 0, 0, 0.08) 30px 31px),
+    linear-gradient(#8a5a34, #5a361e);
+  box-shadow: 0 0 0 3px #2e1a0c, inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 22px 30px rgba(0, 0, 0, 0.5), 0 6px 0 #3e2414; }
+html body.scene-wartable .hex-map-tools { border: 0; border-radius: var(--r-tile) var(--r-tile) 0 0; color: #fff3d0; --ink-muted: #f0dcc0; background: linear-gradient(#5a3a14, #3e260c); }
+html body.scene-wartable .hex-map-tools .btn { color: #fff3d0; border-color: rgba(255, 224, 138, 0.5); background: rgba(0, 0, 0, 0.2); }
+html body.scene-wartable .hex-map-scroll { max-height: calc(100vh - 340px); min-height: 320px; border-radius: 0 0 var(--r-tile) var(--r-tile); box-shadow: inset 0 0 0 3px #2e1a0c, inset 0 0 24px rgba(0, 0, 0, 0.45); }
+/* 排名(局結束時)和題目:羊皮紙卷 */
+html body.scene-wartable .territory-standings, html body.scene-wartable .war-question { border-radius: var(--r-tile); background: linear-gradient(#fbf1d8, #efdfba); box-shadow: 0 0 0 3px #6b4128, 0 10px 18px rgba(0, 0, 0, 0.4); }
+html body.scene-wartable .student-empty, html body.scene-wartable .page-empty { border-radius: var(--r-tile); background: linear-gradient(#fbf1d8, #efdfba); box-shadow: 0 0 0 3px #6b4128, 0 10px 18px rgba(0, 0, 0, 0.4); }
+@media (max-width: 760px) { html body.scene-wartable .hex-map-wrap { padding: 10px; } html body.scene-wartable .hex-map-scroll { max-height: calc(100vh - 260px); min-height: 240px; } }
+/* 地圖以外的那一圈:原本深藍近黑,看得出地圖的方邊。改成桌面木紋,
+   地圖本身就像一張海圖攤在桌上(有紙邊和影子)。放大到超出桌面時看不到桌子,照常捲動 */
+html body.scene-wartable .hex-map-scroll { background:
+  repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 46px, rgba(0, 0, 0, 0.1) 46px 48px),
+  repeating-linear-gradient(0deg, rgba(255, 220, 170, 0.035) 0 3px, rgba(0, 0, 0, 0) 3px 9px),
+  linear-gradient(#6a4226, #4e2f1a); }
+html body.scene-wartable .hex-map-layers { box-shadow: 0 0 0 4px #e9d6a8, 0 0 0 6px #8a6a3a, 0 14px 26px rgba(0, 0, 0, 0.55); }
+/* 手機直拿:頁名彩帶和「回到島上」壓在作戰旗上面,旗子往下讓開 */
+@media (max-width: 760px) and (min-height: 521px) { html body.scene-wartable .war-header { margin-top: 30px; } }
+/* 高的螢幕(平板直拿):桌面往下長到快到底,島放在桌子正中間。
+   用 flex + margin:auto 置中 —— 地圖放大超出桌面時 auto 會變 0,不會被切掉,捲動照舊 */
+@media (min-height: 900px) { html body.scene-wartable .hex-map-scroll { min-height: calc(100vh - 380px); } }
+html body.scene-wartable .hex-map-scroll { display: flex; flex-direction: column; padding: 14px; }
+html body.scene-wartable .hex-map-scroll > * { flex-shrink: 0; margin: auto; }
+/* 戰況牌原本貼在工具列下面一點點(top 46),桌框多了 16px 邊,要跟著往下;
+   窄螢幕工具列會折成兩行,戰況牌改放左下角,才不會蓋住圖例 */
+html body.scene-wartable .tg-hud { top: 70px; left: 26px; }
+@media (max-width: 760px) { html body.scene-wartable .hex-map-scroll { padding: 8px; } html body.scene-wartable .tg-hud { top: auto; bottom: 18px; left: 18px; } }
+/* 答題:一卷攤開的作戰令,上下各一根木軸 */
+html body.scene-wartable .war-question { position: relative; margin: 16px 10px 22px; padding-top: 22px; padding-bottom: 22px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(120, 70, 20, 0.12), transparent 60%), linear-gradient(#fbf1d8, #efdfba);
+  box-shadow: 0 0 0 2px #b8925a, 0 12px 22px rgba(0, 0, 0, 0.45); border-radius: 4px; }
+html body.scene-wartable .war-question::before, html body.scene-wartable .war-question::after { content: ''; position: absolute; left: -12px; right: -12px; height: 18px; border-radius: 9px; pointer-events: none;
+  background: radial-gradient(circle at 9px 50%, #f2c14e 0 5px, #9a6a1e 6px, transparent 7px), radial-gradient(circle at calc(100% - 9px) 50%, #f2c14e 0 5px, #9a6a1e 6px, transparent 7px), linear-gradient(#9a6a3e, #5a361e 60%, #3e2414);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45); }
+html body.scene-wartable .war-question::before { top: -9px; }
+html body.scene-wartable .war-question::after { bottom: -9px; }
+html body.scene-wartable .war-target { background: rgba(255, 250, 235, 0.7); }
+@media (max-width: 760px) and (min-height: 521px) { html body.scene-wartable .war-question { margin-top: 40px; } }

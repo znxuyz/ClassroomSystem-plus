@@ -537,6 +537,10 @@ const SCN_SCREENS = [
   { id: 'scn-blocks', name: '建築內部 · 積木冒險(冒險地圖)', root: '#sceneBlocks',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneBlocks .sb-label', '#sceneBlocks .sb-total'] },
+  /* 3.56.0:蜂巢戰紀的地圖攤在作戰桌上 —— 作戰旗上的按鈕、地圖工具列都要點得到,戰況牌不蓋住圖例 */
+  { id: 'scn-war', name: '建築內部 · 蜂巢戰紀(作戰桌)', root: '.hex-map-wrap',
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '.war-header .btn', '.hex-map-tools .btn'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '.war-header', '.hex-map-tools', '.tg-hud'] },
   { id: 'scn-help', name: '建築內部 · 說明(冒險手冊)', root: '.student-main',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '.help-nav-btn'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main'] },
@@ -603,9 +607,18 @@ const quizTab = async page => { await page.evaluate(() => {
       { id: 'lq3', title: '自然 · 植物的構造', status: 'closed', scoreMode: 'normal', questions: [{}, {}] }];
     StudentApp.setTab('quiz'); });
   await page.waitForFunction(() => document.querySelectorAll('#sceneQuiz .sq-floor-btn, #sceneQuiz .sq-empty').length >= 1, null, { timeout: 12000 }); await page.waitForTimeout(700); };
+const warTab = async page => { await page.evaluate(() => {
+    /* 三組各兩人的一局,自己在第 1 組 */
+    const me = StudentApp.classInfo.studentId;
+    TerritoryGame.config = Territory.createConfig([[me, 'lw1'], ['lw2', 'lw3'], ['lw4', 'lw5']], {
+      shape: 'hex', radius: 5, seed: 7, threshold: 3, battleSeconds: 90, answerSeconds: 30, wrongPenalty: 0, penaltyFloor: 0,
+      maxSwaps: 0, cooldownWrong: 0, cooldownSeconds: 0, stageMode: 'all', stageSeconds: 300 });
+    TerritoryGame.events = []; TerritoryGame.rebuild();
+    StudentApp.setTab('war'); });
+  await page.waitForFunction(() => !!document.querySelector('.hex-map-wrap .hex-map'), null, { timeout: 12000 }); await page.waitForTimeout(700); };
 const achTab = async page => { await page.evaluate(() => StudentApp.setTab('achieve'));
   await page.waitForFunction(() => document.querySelectorAll('#sceneAchieve .sh-badge').length >= 2, null, { timeout: 12000 }); await page.waitForTimeout(700); };
-Object.assign(OPEN, { 'scn-quiz': quizTab, 'scn-rank': rankTab, 'scn-arcade': arcadeTab, 'scn-achieve': achTab, 'scn-help': scnTab('help'), 'scn-homework': hwTab, 'scn-blocks': bkTab, 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
+Object.assign(OPEN, { 'scn-quiz': quizTab, 'scn-rank': rankTab, 'scn-arcade': arcadeTab, 'scn-achieve': achTab, 'scn-help': scnTab('help'), 'scn-war': warTab, 'scn-homework': hwTab, 'scn-blocks': bkTab, 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
   'scn-fruit-card': async page => { await shopTab('shopFruit')(page); await page.evaluate(() => document.querySelector('#sceneUi .shp-tag').click()); await page.waitForTimeout(400); } });
 
 /* ---------- 成就頁(3.44.0 等級外框):外框不跑出卡片、卡片不重疊、沒有水平捲軸 ---------- */

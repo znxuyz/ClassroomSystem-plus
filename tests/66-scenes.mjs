@@ -58,7 +58,7 @@ const grab = () => frame().evaluate(tabs => new Promise(r => {
       out[t] = { tab: StudentApp.tab, html: p ? p.innerHTML.replace(/ ?no-anim/g, '').replace(/class="podium *"/g, 'class="podium"').replace(/\s+/g, ' ') : null,   // 頒獎台第二次進來不重播動畫,那不是規則
 
                  bg: !!document.getElementById('sceneBg'), look: (document.getElementById('sceneBg') || {}).dataset ? document.getElementById('sceneBg').dataset.look : '',
-                 ribbon: (document.querySelector('.scn-ribbon') || {}).textContent || '', back: !!document.querySelector('.scn-back') };
+                 ribbon: (document.querySelector('.scn-ribbon') || {}).textContent || '', back: !!document.querySelector('.scn-back'), table: document.body.classList.contains('scene-wartable') };
       next();
     }, 500);
   };
@@ -90,6 +90,9 @@ ok('2.5D 與 3D 照使用者選的', seen.every(t => after[t].look === LOOK[t] |
    seen.map(t => `${t}:${after[t].look}`).join(' '));
 ok('標題是原本的功能名稱', seen.every(t => after[t].ribbon === NAME[t]), seen.map(t => `${t}:${after[t].ribbon}`).join(' '));
 ok('每一頁都有「回到島上」', seen.every(t => after[t].back));
+/* 3.56.0:只有蜂巢戰紀把地圖攤在作戰桌上(css 而已),別頁不會沾到 */
+ok('蜂巢戰紀是作戰桌,別頁不是', seen.every(t => after[t].table === (t === 'war')) && !before.war.table,
+   seen.map(t => `${t}:${after[t].table}`).join(' '));
 if (process.env.SCN_DIFF) for (const t of seen) if (after[t].html !== before[t].html) { const A = before[t].html, B = after[t].html; let i = 0; while (A[i] === B[i]) i++; console.log(t, '\n  前:', A.slice(i - 80, i + 160), '\n  後:', B.slice(i - 80, i + 160)); }
 ok('**裡面那一頁和沒有場景時一模一樣**(規則與設定沒動)', seen.every(t => after[t].html === before[t].html),
    seen.filter(t => after[t].html !== before[t].html).join(','));
@@ -342,6 +345,22 @@ ok('作業:佈告欄上一份作業一張任務單(原本那一頁藏起來),過
 ok('**點任務單只跳出原本那張作業卡(選檔案的按鈕在卡上),不會替學生選檔案**', shop.hw.card && shop.hw.pick && shop.hw.called === 0, JSON.stringify(shop.hw));
 ok('積木冒險:冒險地圖一關一塊石台,鎖住的、守護獸站的那一關和原本那一頁一樣', shop.bk.native && shop.bk.count && shop.bk.locks && shop.bk.here, JSON.stringify(shop.bk));
 ok('**點石台只跳出卡片,不會替學生進題目**;按卡上的「開始挑戰」才進;鎖住的沒有開始鈕', shop.bk.byNode === 0 && shop.bk.go === 1 && shop.bk.lockGo === false, JSON.stringify(shop.bk));
+
+/* 蜂巢戰紀(3.56.0):地圖攤在作戰桌上(css 而已)。上面那一輪測不到它(沒開局時這一頁不在),這裡開一局再看 */
+const war = await frame().evaluate(() => new Promise(r => {
+  const me = StudentApp.classInfo.studentId;
+  TerritoryGame.config = Territory.createConfig([[me, 'zw1'], ['zw2', 'zw3']], { shape: 'hex', radius: 3, seed: 7, threshold: 3, battleSeconds: 90, answerSeconds: 30,
+    wrongPenalty: 0, penaltyFloor: 0, maxSwaps: 0, cooldownWrong: 0, cooldownSeconds: 0, stageMode: 'all', stageSeconds: 300 });
+  TerritoryGame.events = []; TerritoryGame.rebuild();
+  StudentApp.setTab('war');
+  setTimeout(() => {
+    const b = document.body.classList, wrap = document.querySelector('#studentView .student-pane .hex-map-wrap');
+    r({ tab: StudentApp.tab, table: b.contains('scene-wartable'), paint: b.contains('scene-paint'), map: !!(wrap && wrap.querySelector('.hex-map')),
+        visible: !!wrap && getComputedStyle(document.querySelector('#studentView .student-main')).visibility !== 'hidden',
+        ribbon: (document.querySelector('.scn-ribbon') || {}).textContent || '' });
+  }, 900);
+}));
+ok('蜂巢戰紀:原本的戰場地圖攤在作戰桌上,標題是原本的名稱', war.tab === 'war' && war.table && war.paint && war.map && war.visible && war.ribbon === '蜂巢戰紀', JSON.stringify(war));
 
 /* ---------- 8. 關掉 ---------- */
 const shut = await page.evaluate(() => {

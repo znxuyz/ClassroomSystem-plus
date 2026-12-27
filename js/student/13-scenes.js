@@ -23,7 +23,7 @@ const SceneShell = (() => {
   const MAP = {
     quiz:      { look: 'paint', name: '測驗',     scene: 'quiz', native: 'quiz' },   // 3.53.0:學習塔(js/student/13i-scene-quiz.js),一份測驗一層樓
     blocks:    { look: 'paint', name: '積木冒險', scene: 'blocks', native: 'blocks' },   // 3.55.0:冒險地圖(js/student/13k-scene-blocks.js)
-    war:       { look: 'paint', name: '蜂巢戰紀', scene: 'war' },
+    war:       { look: 'paint', name: '蜂巢戰紀', scene: 'war', table: true },   // 3.56.0:地圖攤在蜂巢大廳的作戰桌上(css/scenes.css 的 scene-wartable)
     homework:  { look: 'paint', name: '作業',     scene: 'homework', native: 'homework' },   // 3.54.0:交作品佈告欄(js/student/13j-scene-homework.js)
     achieve:   { look: '3d',    name: '成就',     scene: 'achieve', native: 'achieve' }, // 3.51.0:典藏展示館(js/student/13h-scene-achieve.js)
     shopRoom:  { look: '3d',    name: '家具裝飾', scene: 'room',  shop: 'room' },
@@ -58,7 +58,7 @@ const SceneShell = (() => {
     if (bg) { bg.remove(); bg = null; }
     if (ui) { ui.remove(); ui = null; }
     shopKey = '';
-    document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d', 'scene-shop', 'scene-native', 'scene-book');
+    document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d', 'scene-shop', 'scene-native', 'scene-book', 'scene-wartable');
     delete document.body.dataset.scene;
   }
 
@@ -130,6 +130,7 @@ const SceneShell = (() => {
     document.body.classList.toggle('scene-shop', look === 'shop');
     document.body.classList.toggle('scene-native', look === 'native');
     document.body.classList.toggle('scene-book', look === 'book');
+    document.body.classList.toggle('scene-wartable', !!m.table && look === 'paint');
     cur = key;
   }
 
