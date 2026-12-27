@@ -492,7 +492,7 @@ body.scene-native .student-view > :not(.student-main) { pointer-events: auto; }
 .sh-badge.is-got .sh-art { filter: drop-shadow(0 0 calc(var(--sh-px) * 0.08) rgba(255, 214, 120, 0.55)); }
 .sh-badge.is-hover .sh-art, .sh-badge:focus-visible .sh-art { transform: scale(1.06); }
 .sh-badge.is-off.is-hover .sh-art { filter: grayscale(0.6) brightness(0.62); }
-.sh-name { position: absolute; left: 50%; top: calc(50% + var(--sh-px) * 0.6); transform: translateX(-50%); max-width: calc(var(--sh-px) * 0.72); min-width: calc(var(--sh-px) * 0.5); padding: 1px 4px;
+.sh-name { position: absolute; left: 50%; top: calc(50% + var(--sh-px) * 0.6); transform: translateX(-50%); max-width: max(calc(var(--sh-px) * 0.72), min(calc(var(--sh-px) * 1.3), 72px)); min-width: calc(var(--sh-px) * 0.5); padding: 1px 4px;
   font-size: clamp(10px, calc(var(--sh-px) * 0.115), 15px); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff3d0; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); }
 .sh-badge.is-off .sh-name { color: #b9a898; }
 .sh-ui.is-tiny .sh-name { display: none; }

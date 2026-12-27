@@ -45,6 +45,32 @@ const SceneAchieve = (() => {
     } catch (e) { return null; }
   }
 
+  /* 大理石:暖白底、淡淡的灰色紋路,一塊一塊的石板接縫 */
+  function marbleTex(len) {
+    const t = canvasTex(1024, 512, c => { const g = c.getContext('2d'); g.fillStyle = '#efe6d6'; g.fillRect(0, 0, 1024, 512);
+      for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(120,100,80,${0.06 + (i % 5) * 0.025})`; g.lineWidth = 1 + (i % 3); g.beginPath();
+        let x = (i * 97) % 1024, y = (i * 53) % 512; g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += 40 + (i * k * 13) % 90; y += ((i + k) % 2 ? 1 : -1) * (20 + (k * i) % 40); g.lineTo(x, y); } g.stroke(); }
+      g.fillStyle = 'rgba(90,70,50,0.18)'; for (let x = 0; x <= 1024; x += 256) g.fillRect(x, 0, 2, 512); g.fillRect(0, 255, 1024, 2); });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(len / 6, 1.6); return t;
+  }
+  /* 浮雕帶:一格一格的方框,中間一朵玫瑰花飾,上下兩條齒形線腳 */
+  function reliefTex(len) {
+    const t = canvasTex(512, 256, c => { const g = c.getContext('2d'); g.fillStyle = '#e8dcc6'; g.fillRect(0, 0, 512, 256);
+      const sh = (x, y, w, h) => { g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(x, y, w, 3); g.fillRect(x, y, 3, h); g.fillStyle = 'rgba(80,60,40,0.3)'; g.fillRect(x, y + h - 3, w, 3); g.fillRect(x + w - 3, y, 3, h); };
+      for (let x = 0; x < 512; x += 16) { sh(x + 2, 8, 10, 18); sh(x + 2, 230, 10, 18); }
+      for (let x = 0; x < 512; x += 256) { sh(x + 20, 42, 216, 172); sh(x + 36, 58, 184, 140);
+        const cx = x + 128, cy = 128; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.fillStyle = 'rgba(80,60,40,0.22)'; g.beginPath(); g.ellipse(cx + Math.cos(a) * 26, cy + Math.sin(a) * 26 + 2, 16, 8, a, 0, 7); g.fill();
+          g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.ellipse(cx + Math.cos(a) * 26, cy + Math.sin(a) * 26, 14, 6, a, 0, 7); g.fill(); }
+        g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(cx, cy, 13, 0, 7); g.fill(); g.fillStyle = 'rgba(255,240,200,0.7)'; g.beginPath(); g.arc(cx - 4, cy - 4, 5, 0, 7); g.fill(); } });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(len / 3, 1); return t;
+  }
+  /* 柱身的凹槽:一條亮一條暗 */
+  function fluteTex() {
+    const t = canvasTex(256, 16, c => { const g = c.getContext('2d'); for (let i = 0; i < 16; i++) { const x = i * 16, gr = g.createLinearGradient(x, 0, x + 16, 0);
+      gr.addColorStop(0, '#f6f0e4'); gr.addColorStop(0.35, '#d8cdb8'); gr.addColorStop(0.65, '#cbbfa8'); gr.addColorStop(1, '#f6f0e4'); g.fillStyle = gr; g.fillRect(x, 0, 16, 16); } });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  }
+
   /* 展區的位置:入口在最左邊,後面一區一區往右排 */
   function layout(sections) {
     let x = ENTRY;
@@ -103,6 +129,23 @@ const SceneAchieve = (() => {
     const solid = b.build(T.id, { mat: { grain: 0.12, scale: 2.4, rough: 0.6 } });
     solid.traverse(o => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = T.shadow; } });
     grp.add(solid);
+    /* 3.59.0 牆、柱、天花板的造型:
+       · 後牆一片大理石紋(原本是平平的米色)
+       · 上面那一段做成浮雕帶:一格一格的花框 + 中間一朵玫瑰花飾
+       · 柱子外面套一層有凹槽的柱身,上下各一圈線腳,柱頭兩個金色渦卷 */
+    const marble = new THREE.Mesh(new THREE.PlaneGeometry(end + 20, 6.4), new THREE.MeshStandardMaterial({ map: marbleTex(end + 20), roughness: 0.35, metalness: 0.0, envMapIntensity: 0.6 }));
+    marble.position.set(end / 2, 4.0, -4.745); marble.receiveShadow = true; grp.add(marble);
+    const relief = new THREE.Mesh(new THREE.PlaneGeometry(end + 20, 3.0), new THREE.MeshStandardMaterial({ map: reliefTex(end + 20), roughness: 0.75 }));
+    relief.position.set(end / 2, 9.6, -4.74); grp.add(relief);
+    const flute = fluteTex(), fluteM = new THREE.MeshStandardMaterial({ map: flute, roughness: 0.5, color: lin(0xffffff) });
+    const colB = new (K().Builder)(907); colB.ao = 0.1;
+    lay.forEach(L => [L.x0 - GAP / 2, L.x0 + L.w + GAP / 2].forEach(x => {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.345, 0.37, 6.2, 24, 1, true), fluteM); c.position.set(x, 3.9, -4.3); c.castShadow = T.shadow; grp.add(c);
+      colB.add(K().torus(0.36, 0.06, 8, 24), P.marble, { x, y: 0.82, z: -4.3, rx: Math.PI / 2 }).add(K().torus(0.33, 0.05, 8, 24), P.marble, { x, y: 6.98, z: -4.3, rx: Math.PI / 2 });
+      colB.add(K().bbox(0.96, 0.12, 0.96, 0.03), P.marble, { x, y: 7.12, z: -4.3 });
+      for (const sx of [-1, 1]) colB.add(K().torus(0.13, 0.045, 6, 14), P.goldDark, { x: x + sx * 0.4, y: 7.22, z: -3.86, tone: 0 });
+    }));
+    if (lay.length) { const cg = colB.build(T.id); cg.traverse(o => { if (o.isMesh) o.castShadow = T.shadow; }); grp.add(cg); }
     /* 繩子:兩根柱子之間垂下來一點 */
     const ropeM = new THREE.MeshStandardMaterial({ color: lin(0x9a1e2e), roughness: 0.7 });
     for (let i = 0; i + 1 < posts.length; i++) {
@@ -202,14 +245,15 @@ const SceneAchieve = (() => {
       const top2 = top + (data && data.cats.length > 1 ? 48 : 0);   // 上面留一排放「學園 / 遊戲大廳」小牌的位置
       const fw = Math.max(200, w - l), fh = Math.max(200, h - top2 - 10), asp = fw / fh;
       cam.fov = asp < 1 ? 56 : 44;
-      const tv = Math.tan(cam.fov * Math.PI / 360), hh = 4.0;
+      const short = fh < 320 && asp > 1.4;   // 手機橫拿:上面的浮雕帶和天花板切掉,框放大(3.59.0)
+      const tv = Math.tan(cam.fov * Math.PI / 360), hh = short ? 3.0 : 4.0, ly = short ? 3.9 : 3.7;
       vis = Math.max(2.6, Math.min((maxX - minX) / 2 + 0.6, asp * hh * 1.02, fw < 460 ? 2.7 : 99));
       const d = Math.max(vis / (tv * fw / h), hh / (tv * fh / h)) * 1.02;
       cam.userData.d = d;
       const first = panX === 0 && panTo === 0;
       const [lo] = clampPan(); if (first) { panTo = asp < 1 && lay.length ? lay[0].cx : lo; }   // 直拿:一進來就看到第一區的徽章(入口往左滑)
       clampPan(); if (!anim || !panX) panX = panTo;
-      look.set(panX, 3.7, -4.4); cam.position.set(panX, 3.7 + Math.sin(0.05) * d, -4.4 + Math.cos(0.05) * d); cam.lookAt(look);
+      look.set(panX, ly, -4.4); cam.position.set(panX, ly + Math.sin(0.05) * d, -4.4 + Math.cos(0.05) * d); cam.lookAt(look);
       cam.setViewOffset(w, h, -l / 2, -(top2 - 10) / 2, w, h); cam.updateProjectionMatrix();
       dirty = true;
     }
@@ -226,7 +270,7 @@ const SceneAchieve = (() => {
       const bl = arL ? eL.getBoundingClientRect().right + 4 : l + 4, br = arR ? eR.getBoundingClientRect().left - 4 : W - 4;
       /* 一格在畫面上多寬 → 徽章縮放 */
       const a0 = proj(panX, 3, -4.33), a1 = proj(panX + FRAME, 3, -4.33), px = a1[0] - a0[0];
-      ui.style.setProperty('--sh-px', px.toFixed(1) + 'px'); ui.classList.toggle('is-tiny', px < 66);   // 框太小:名牌收起來,點了看卡片
+      ui.style.setProperty('--sh-px', px.toFixed(1) + 'px'); ui.classList.toggle('is-tiny', px < 32);   // 框太小:名牌收起來,點了看卡片
       ui.querySelectorAll('.sh-badge').forEach(el => { const L = lay[+el.dataset.sec]; if (!L) return; const [x, y] = cellPos(L, +el.dataset.i);
         const c = proj(x, y, -4.33); el.style.transform = `translate(${c[0].toFixed(1)}px, ${c[1].toFixed(1)}px)`;
         /* 整個框在畫面外才收起來;只露出一部分的照樣畫在框裡(不會出現空框),只是先不能點 */
