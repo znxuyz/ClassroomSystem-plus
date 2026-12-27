@@ -34,8 +34,8 @@ const BADGE_TIER = TIER_NAMES;
    沒列在這裡的照樣用 emoji —— 圖可以分批交,收到一張就把 id 加進來。 */
 const BADGE_ART = [
   'att20', 'blk1', 'blk10', 'day10', 'early', 'exp300', 'exp600', 'first', 'full1', 'full5',
-  'fullm1', 'fullm3', 'furn5', 'grown', 'guardian', 'hand20', 'hatch', 'help10', 'hw1', 'hw20',
-  'hwrun10', 'kinds5', 'named', 'pat50', 'quiz1', 'save100', 'shop1', 'skill1', 'streak20',
+  'fullm1', 'fullm3', 'furn5', 'grown', 'guardian', 'hand20', 'hatch', 'help10', 'help30', 'hw1',
+  'hw20', 'hwrun10', 'kinds5', 'named', 'pat50', 'quiz1', 'save100', 'shop1', 'skill1', 'streak20',
   'streak5', 'style', 'team1', 'team5', 'war1', 'war5'
 ];
 

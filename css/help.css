@@ -346,3 +346,10 @@
 }
 .help-copy a { color: var(--forest); }
 .help-copy a:hover { color: var(--forest-deep); }
+
+/* 意見回饋:左邊一個樹屋信箱插畫,按鈕裡的對話框圖示跟字同高 */
+.feedback-row { display: flex; gap: var(--pad-sm); align-items: center; }
+.feedback-row > div { flex: 1 1 auto; min-width: 0; }
+.feedback-art { flex: 0 0 80px; width: 80px; height: 80px; object-fit: contain; }
+.feedback-btn-wrap { margin-top: 10px; }
+.feedback-ico { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: -0.3em; margin-right: 6px; }

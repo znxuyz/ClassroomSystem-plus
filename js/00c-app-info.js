@@ -13,7 +13,7 @@
    who:'學生' / '老師' / '全部' —— 學生端只列跟學生有關的。
 ============================================ */
 const APP_INFO = {
-  version: '3.51.0',
+  version: '3.51.1',
   date: '2026-12-27',
   /* 意見回饋表單(Google 表單)。老師建好表單之後把網址貼在這裡;
      留空的話「意見回饋」那顆按鈕就不會出現。
@@ -22,6 +22,9 @@ const APP_INFO = {
 };
 
 const CHANGELOG = [
+  { version: '3.51.1', date: '2026-12-27', items: [
+    { type: '改善', who: '學生', text: '補上徽章圖:成就「百關總指揮」「雙冊收藏家」「無盡之塔」、學園徽章「班上的小天使」;說明頁的意見回饋換成樹屋信箱插畫和對話框圖示' }
+  ]},
   { version: '3.51.0', date: '2026-12-27', items: [
     { type: '改善', who: '學生', text: '成就重做成典藏展示館:每一個徽章都掛在自己的展示框裡,拿到的是金框、打著燈,還沒拿到的是深色木框、徽章是暗的;每一區上面一塊銅牌寫分類和拿到幾個。學園徽章和遊戲大廳成就全部列出來,入口的兩面旗子切換。點框跳出原本那張成就卡(條件、進度、等級)。入口的畫架就是「布置徽章牆」。不再有右邊的文字框' },
     { type: '改善', who: '老師', text: '一樣跟著「我的島」開關(設定 → 功能開關 → 兌換與守護獸 → 我的島),預設關著;成就怎麼拿和原本一樣' }
@@ -999,8 +1002,11 @@ const AppInfo = {
         ${older.join('')}</details>` : '');
     const secs = [{ icon: '🆕', title: '版本更新', items: [html] }];
     secs.push({ icon: '💬', title: '意見回饋', items: APP_INFO.feedbackUrl ? [
-      `${forStudent ? '想要什麼新功能、哪裡壞掉了、哪裡看不懂,都可以告訴老師。' : '學生和老師的建議、bug 回報都會進到這份表單。'}
-       <div style="margin-top:10px;">${this.feedbackButton()}</div>`
+      `<div class="feedback-row">
+         <img class="feedback-art" src="${ART_BASE}badges/feedback-mailbox.png" alt="" loading="lazy" onerror="this.remove()">
+         <div>${forStudent ? '想要什麼新功能、哪裡壞掉了、哪裡看不懂,都可以告訴老師。' : '學生和老師的建議、bug 回報都會進到這份表單。'}
+           <div class="feedback-btn-wrap">${this.feedbackButton()}</div></div>
+       </div>`
     ] : [forStudent ? '老師還沒開放意見回饋。' : '還沒設定意見回饋表單(設定方法見 docs/意見回饋/意見回饋表單.md)。'] });
     return secs;
   },
@@ -1013,6 +1019,7 @@ const AppInfo = {
   feedbackButton(cls) {
     if (!APP_INFO.feedbackUrl) return '';
     return `<a class="btn btn-primary ${cls || ''}" href="${escapeHtml(APP_INFO.feedbackUrl)}"
-               target="_blank" rel="noopener">💬 填寫意見回饋</a>`;
+               target="_blank" rel="noopener"><img class="feedback-ico" src="${ART_BASE}badges/feedback-bubble.png" alt=""
+               onerror="this.outerHTML='💬'">填寫意見回饋</a>`;
   }
 };
