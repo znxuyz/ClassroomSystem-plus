@@ -422,3 +422,51 @@ body.scene-native .student-view > :not(.student-main) { pointer-events: auto; }
   .sr-me { padding: 6px 24px; gap: 8px; } .sr-me b { font-size: 22px; } .sr-me span { display: none; }
 }
 .sr-card-body .my-rank-card { margin: 0 0 8px; background: linear-gradient(160deg, #7a4a2a, #4a2c18); }
+
+/* ============================================
+   3.50.0 遊戲大廳 · 傳送門大廳(js/student/13g-scene-arcade.js)
+   一個遊戲一道門;門上的名牌、門口的進度、蓋在門上的透明按鈕都對著 3D 位置
+============================================ */
+.sa-ui { position: fixed; inset: 0; z-index: 3; pointer-events: none; font-family: 'Huninn', var(--font-display, sans-serif); }
+.sa-ui button { font-family: inherit; cursor: pointer; }
+.sa-gates { position: absolute; inset: 0; }
+.sa-gate { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 0; border: 0; background: none;
+  pointer-events: auto; will-change: transform; border-radius: 40% 40% 10px 10px / 18% 18% 10px 10px; }
+.sa-gate.is-off { visibility: hidden; }
+.sa-gate.is-hover, .sa-gate:focus-visible { box-shadow: 0 0 0 3px rgba(255, 214, 107, 0.75), inset 0 0 50px rgba(255, 214, 107, 0.25); outline: none; }
+.sa-gate.is-soon { cursor: default; }
+.sa-gate.is-soon:hover { box-shadow: none; }
+.sa-plaque { transform: translateY(-62%); max-width: calc(100% + 90px); padding: 6px 16px; border-radius: var(--r-tile); color: #3a2410;
+  background: linear-gradient(#ffe9a8, #d9a43a); box-shadow: 0 0 0 3px #8a5a1c, 0 6px 14px rgba(0, 0, 0, 0.45); }
+.sa-plaque b { display: block; font-size: clamp(14px, 1.35vw, 19px); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-gate.is-locked .sa-plaque, .sa-gate.is-maint .sa-plaque, .sa-gate.is-soon .sa-plaque { background: linear-gradient(#e8e2da, #b8b0a6); box-shadow: 0 0 0 3px #5a544c, 0 6px 14px rgba(0, 0, 0, 0.45); }
+.sa-prog { max-width: calc(100% + 24px); margin-bottom: 4px; padding: 5px 14px; border-radius: var(--r-pill); font-size: 14px; font-weight: 700; color: #fff6e0;
+  background: rgba(20, 12, 24, 0.86); box-shadow: 0 0 0 1px rgba(255, 220, 150, 0.45) inset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-gate.is-maint .sa-prog { background: rgba(120, 24, 36, 0.9); }
+.sa-arrow { position: absolute; top: 50%; z-index: 2; width: 52px; height: 72px; margin-top: -36px; border: 0; border-radius: var(--r-tile); color: #fff6e0; font-size: 40px; line-height: 1;
+  background: rgba(30, 20, 40, 0.7); box-shadow: 0 0 0 2px rgba(255, 220, 150, 0.4) inset; pointer-events: auto; }
+.sa-arrow.is-l { left: calc(var(--rail-w, 158px) + 28px); } .sa-arrow.is-r { right: 16px; }
+.sa-arrow[hidden] { display: none; }
+.sa-notice { position: absolute; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--r-tile);
+  color: #fff6e0; font-size: 16px; font-weight: 700; background: linear-gradient(#a8723e, #7a4a2a); box-shadow: 0 4px 0 #4a2c18, 0 10px 20px rgba(0, 0, 0, 0.35); pointer-events: auto; }
+.sa-notice span { font-size: 20px; } .sa-notice[hidden] { display: none; }
+.sa-closed-wrap { position: absolute; inset: 0; }
+.sa-closed { position: absolute; left: 0; top: 0; display: grid; gap: 6px; padding: var(--pad-lg); text-align: center; color: #fff6e0; border-radius: var(--r-card); pointer-events: auto;
+  background: linear-gradient(#9a6338, #6b4128); box-shadow: 0 0 0 4px #4a2c18, 0 0 0 7px #c9a24a, 0 14px 30px rgba(0, 0, 0, 0.45); }
+.sa-ui.is-closed .sa-prog { display: none; }
+.sa-closed { max-width: calc(100vw - var(--rail-w, 66px) - 48px); }
+.sa-closed b { font-size: 22px; } .sa-closed span { font-size: 15px; color: #f3e2bd; }
+.sa-card { width: min(560px, 100%); }
+.sa-card-body .arc-game { display: grid; gap: 12px; border: 0; background: none; box-shadow: none; padding: 0; }
+.sa-card-body .arc-game-cover { border-radius: var(--r-card); overflow: hidden; }
+.sa-card-body .arc-game-title { color: #fff; }
+.sa-card-body .arc-game-body p { font-size: 16px; line-height: 1.6; }
+.sa-card-body .btn { min-height: 48px; padding: 0 20px; font-size: 17px; }
+.sa-card-body .arc-hub-head h2 { display: none; }
+.sa-closed-note { font-size: 16px; color: #6b5844; }
+@media (max-height: 520px) { .sa-notice { top: 56px; bottom: auto; min-height: 40px; } }
+@media (max-width: 760px) {
+  .sa-arrow.is-l { left: calc(var(--rail-w, 66px) + 14px); }
+  .sa-arrow { width: 44px; height: 60px; margin-top: -30px; font-size: 32px; }
+  .sa-prog { font-size: 13px; padding: 4px 10px; }
+}

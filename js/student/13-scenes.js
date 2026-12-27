@@ -30,10 +30,10 @@ const SceneShell = (() => {
     shopFruit: { look: '3d',    name: '技能果實', scene: 'fruit', shop: 'fruit' },
     shop:      { look: '3d',    name: '獎品',     scene: 'prize', shop: 'normal' },
     rank:      { look: '3d',    name: '排行榜',   scene: 'rank', native: 'rank' },   // 3.49.0:榮耀廣場(js/student/13f-scene-rank.js),場景本身就是排行榜
-    arcade:    { look: '3d',    name: '遊戲大廳', scene: 'arcade' },
+    arcade:    { look: '3d',    name: '遊戲大廳', scene: 'arcade', native: 'arcade' }, // 3.50.0:傳送門大廳(js/student/13g-scene-arcade.js)
     help:      { look: '3d',    name: '說明',     scene: 'help' }
   };
-  let bg = null, ui = null, cur = '', stage = null, shopKey = '', natFail = false;
+  let bg = null, ui = null, cur = '', stage = null, shopKey = '', natFail = {};
 
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
@@ -48,6 +48,7 @@ const SceneShell = (() => {
     if (!m) return null;
     if (A.tab === 'blocks' && A.bkTask) return null;
     if (A.activeQuiz) return null;      // 作答畫面是全頁的題目,不要背景
+    if (A.tab === 'arcade' && A.arcadeGame) return null;   // 已經進到遊戲裡了
     return A.tab;
   }
 
@@ -65,7 +66,12 @@ const SceneShell = (() => {
      維護中就不開店,照原本那張「維護中」 */
   const shopOn = (A, key) => !!MAP[key].shop && typeof SceneShop !== 'undefined' && !(A.tabMaint && A.tabMaint(key));
   /* 場景本身就是那一頁的(3.49.0 起排行榜):維護中就照原本那張「維護中」 */
-  const nativeOn = (A, key) => MAP[key].native === 'rank' && typeof SceneRank !== 'undefined' && !(A.tabMaint && A.tabMaint(key)) && typeof A.rankData === 'function';
+  const NATIVE = () => ({ rank: typeof SceneRank !== 'undefined' && SceneRank, arcade: typeof SceneArcade !== 'undefined' && SceneArcade });
+  const nativeOn = (A, key) => {
+    const k = MAP[key].native; if (!k || !NATIVE()[k]) return false;
+    if (k === 'rank') return typeof A.rankData === 'function' && !(A.tabMaint && A.tabMaint(key));
+    return typeof ArcHub !== 'undefined';   // 遊戲大廳沒開:場景裡每道門封著(不是退回原本那一頁)
+  };
   /* 左邊那條選單佔掉的寬度(店裡的鏡頭要讓開) */
   function railRight() {
     const r = document.querySelector('#studentView .side-rail');
@@ -101,10 +107,10 @@ const SceneShell = (() => {
     shopKey = '';
     let look = m.look;
     if (A && shopOn(A, key)) { stage = mountShop(A, key); if (stage) look = 'shop'; }
-    if (A && nativeOn(A, key)) {
-      try { stage = SceneRank.mount(bg, A, { left: railRight, top: () => (innerWidth <= 760 && innerHeight > 520 ? 112 : 76) }); }
-      catch (e) { console.warn('[場景] 榮耀廣場', e.message); stage = null; }
-      if (stage) look = 'native'; else natFail = true;   // 蓋不出來就退回原本的(不要每次 render 都重試)
+    if (A && nativeOn(A, key) && !natFail[key]) {
+      try { stage = NATIVE()[m.native].mount(bg, A, { left: railRight, top: () => (innerWidth <= 760 && innerHeight > 520 ? 112 : 76) }); }
+      catch (e) { console.warn('[場景] ' + m.name, e.message); stage = null; }
+      if (stage) look = 'native'; else natFail[key] = true;   // 蓋不出來就退回原本的(不要每次 render 都重試)
     }
     if (look === '3d') {
       stage = typeof SceneRoom3D !== 'undefined' ? SceneRoom3D.mount(bg, m.scene) : null;
@@ -150,7 +156,7 @@ const SceneShell = (() => {
     if (!key) { if (bg || cur) off(); return; }
     // 這一次 render 走的是一般頁面才有 .student-main;房間、島、全螢幕遊戲都沒有
     if (!document.querySelector('#studentView .student-main')) { off(); return; }
-    const shopNow = shopOn(A, key), natNow = nativeOn(A, key) && !natFail;
+    const shopNow = shopOn(A, key), natNow = nativeOn(A, key) && !natFail[key];
     const same = cur && MAP[cur].scene === MAP[key].scene && bg && bg.isConnected && (shopKey === key) === shopNow && !!(stage && stage.native) === natNow;
     if (!same) build(key, A); else { cur = key; if (shopKey && stage && stage.refresh) stage.refresh(); if (stage && stage.native) stage.update(A); }
     head(A, key);

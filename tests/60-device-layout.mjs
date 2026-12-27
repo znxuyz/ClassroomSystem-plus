@@ -527,6 +527,10 @@ const SCN_SCREENS = [
   { id: 'scn-rank', name: '建築內部 · 排行榜(榮耀廣場)', root: '#sceneRank',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneRank .sr-plaque', '#sceneRank .sr-all', '#sceneRank .sr-me'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneRank .sr-plaque', '#sceneRank .sr-me', '#sceneRank .sr-all'] },
+  /* 3.50.0:遊戲大廳是傳送門大廳:門上的名牌、門口的進度、箭頭、公告牌不能疊在一起、不能被牌子蓋住 */
+  { id: 'scn-arcade', name: '建築內部 · 遊戲大廳(傳送門)', root: '#sceneArcade',
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneArcade .sa-plaque'],
+    blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneArcade .sa-gate:not(.is-off) .sa-plaque', '#sceneArcade .sa-gate:not(.is-off) .sa-prog', '#sceneArcade .sa-arrow:not([hidden])', '#sceneArcade .sa-notice:not([hidden])', '#sceneArcade .sa-closed'] },
   { id: 'scn-achieve', name: '建築內部 · 成就(3D)', root: '.student-main',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main', '.scn-spots'] },
@@ -569,7 +573,9 @@ async function bootScn(page, base) {
 const scnTab = tab => async page => { await page.evaluate(t => StudentApp.setTab(t), tab); await page.waitForFunction(() => !!document.querySelector('.scn-ribbon'), null, { timeout: 8000 }); await page.waitForTimeout(500); };
 const shopTab = tab => async page => { await page.evaluate(t => StudentApp.setTab(t), tab); await page.waitForFunction(() => !!document.querySelector('#sceneUi .shp-tag'), null, { timeout: 10000 }); await page.waitForTimeout(900); };
 const rankTab = async page => { await page.evaluate(() => StudentApp.setTab('rank')); await page.waitForFunction(() => document.querySelectorAll('#sceneRank .sr-plaque.is-ready').length >= 3, null, { timeout: 12000 }); await page.waitForTimeout(500); };
-Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': rankTab, 'scn-achieve': scnTab('achieve'), 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
+const arcadeTab = async page => { await page.evaluate(() => { StudentApp.arcadeCfg = Object.assign({}, StudentApp.arcadeCfg || {}, { enabled: true }); StudentApp.setTab('arcade'); });
+  await page.waitForFunction(() => document.querySelectorAll('#sceneArcade .sa-gate').length >= 2, null, { timeout: 12000 }); await page.waitForTimeout(700); };
+Object.assign(OPEN, { 'scn-quiz': scnTab('quiz'), 'scn-rank': rankTab, 'scn-arcade': arcadeTab, 'scn-achieve': scnTab('achieve'), 'scn-room': shopTab('shopRoom'), 'scn-fruit': shopTab('shopFruit'), 'scn-prize': shopTab('shop'),
   'scn-fruit-card': async page => { await shopTab('shopFruit')(page); await page.evaluate(() => document.querySelector('#sceneUi .shp-tag').click()); await page.waitForTimeout(400); } });
 
 /* ---------- 成就頁(3.44.0 等級外框):外框不跑出卡片、卡片不重疊、沒有水平捲軸 ---------- */

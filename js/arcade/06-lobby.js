@@ -208,54 +208,73 @@ const ArcHub = {
     return { price, short: price - have };
   },
 
-  html() {
+  /* 一個遊戲現在的狀態:maint 老師關掉了、own 開啟了、locked 還沒開啟(price 價錢、short 還差幾點)。
+     大廳這一頁和島上的遊戲大廳(js/student/13g-scene-arcade.js)都讀這一份 */
+  state(g) {
     const app = StudentApp;
-    const games = ARC_GAMES.filter(g => g.ready);
-    const anyLocked = games.some(g => !app.gameOwned(g.id) && !(app.gameOff && app.gameOff(g.id)));
+    if (app.gameOff && app.gameOff(g.id)) return { state: 'maint' };
+    if (app.gameOwned(g.id)) return { state: 'own', progress: g.progress() };
+    return Object.assign({ state: 'locked' }, this.lock(g));
+  },
+  games() { return ARC_GAMES.filter(g => g.ready); },
+
+  /* 大廳上面那一段(說明、老師試玩) */
+  headHtml() {
+    const app = StudentApp;
+    const anyLocked = this.games().some(g => !app.gameOwned(g.id) && !(app.gameOff && app.gameOff(g.id)));
     return `
-      <section class="arc-hub">
         <header class="arc-hub-head">
           <h2>遊戲大廳</h2>
           <p>選一個遊戲開始玩。每個遊戲用積分分開開啟,開了之後隨時都能玩;遊戲的結果不會影響積分與守護獸(卡牌收藏的抽卡會用到可用積分)。</p>
           ${app.preview && anyLocked ? `<button class="btn btn-ghost" onclick="StudentApp.arcadeTry = true; StudentApp.render()"
               title="只在學生模擬裡出現,學生看不到">老師試玩(預覽限定)</button>` : ''}
-        </header>
+        </header>`;
+  },
+
+  html() {
+    return `
+      <section class="arc-hub">
+        ${this.headHtml()}
         <div class="arc-hub-grid">
-          ${games.map(g => {
-            /* 老師單獨把這個遊戲關掉了(設定 → 功能開關) */
-            if (app.gameOff && app.gameOff(g.id)) return this.maintCard(g);
-            const own = app.gameOwned(g.id);
-            const lk = own ? null : this.lock(g);
-            const name = escapeHtml(g.name);
-            return `
-            <article class="arc-game ${own ? '' : 'is-locked'}">
-              <button class="arc-game-cover" onclick="ArcHub.open('${g.id}')"
-                      aria-label="${own ? '進入' : '開啟'}${name}">
-                ${g.cover()}
-                ${own ? '' : `<span class="arc-game-lock" aria-hidden="true">🔒</span>`}
-                <span class="arc-game-title">${name}</span>
-              </button>
-              <div class="arc-game-body">
-                <div class="arc-game-tags">${g.tags.map(t => `<span>${escapeHtml(t)}</span>`).join('')}</div>
-                <p>${escapeHtml(g.blurb)}</p>
-                <div class="arc-game-foot">
-                  ${own ? `
-                    <span class="arc-game-prog">${escapeHtml(g.progress())}</span>
-                    <button class="btn btn-accent" onclick="ArcHub.open('${g.id}')">進入遊戲</button>` : `
-                    <span class="arc-game-prog">還沒開啟 · 用積分開啟一次就永久能玩</span>
-                    <button class="btn btn-accent" ${lk.short > 0 ? 'disabled' : ''}
-                            onclick="ArcHub.buy('${g.id}')">
-                      ${lk.short > 0 ? `還差 ${lk.short} 點` : `用 ${lk.price} 點開啟`}</button>`}
-                </div>
-              </div>
-            </article>`;
-          }).join('')}
+          ${this.games().map(g => this.cardHtml(g)).join('')}
           <article class="arc-game is-soon" aria-label="更多遊戲準備中">
             <div class="arc-game-soon"><span aria-hidden="true">＋</span>
               <strong>更多遊戲準備中</strong><small>老師之後會在這裡放新的遊戲</small></div>
           </article>
         </div>
       </section>`;
+  },
+
+  /* 一個遊戲的卡(封面、標籤、介紹、進度、開啟或進入的按鈕) */
+  cardHtml(g) {
+    /* 老師單獨把這個遊戲關掉了(設定 → 功能開關) */
+    const st = this.state(g);
+    if (st.state === 'maint') return this.maintCard(g);
+    const own = st.state === 'own';
+    const lk = own ? null : st;
+    const name = escapeHtml(g.name);
+    return `
+    <article class="arc-game ${own ? '' : 'is-locked'}">
+      <button class="arc-game-cover" onclick="ArcHub.open('${g.id}')"
+              aria-label="${own ? '進入' : '開啟'}${name}">
+        ${g.cover()}
+        ${own ? '' : `<span class="arc-game-lock" aria-hidden="true">🔒</span>`}
+        <span class="arc-game-title">${name}</span>
+      </button>
+      <div class="arc-game-body">
+        <div class="arc-game-tags">${g.tags.map(t => `<span>${escapeHtml(t)}</span>`).join('')}</div>
+        <p>${escapeHtml(g.blurb)}</p>
+        <div class="arc-game-foot">
+          ${own ? `
+            <span class="arc-game-prog">${escapeHtml(st.progress)}</span>
+            <button class="btn btn-accent" onclick="ArcHub.open('${g.id}')">進入遊戲</button>` : `
+            <span class="arc-game-prog">還沒開啟 · 用積分開啟一次就永久能玩</span>
+            <button class="btn btn-accent" ${lk.short > 0 ? 'disabled' : ''}
+                    onclick="ArcHub.buy('${g.id}')">
+              ${lk.short > 0 ? `還差 ${lk.short} 點` : `用 ${lk.price} 點開啟`}</button>`}
+        </div>
+      </div>
+    </article>`;
   },
 
   /* 維護中的遊戲:封面照樣看得到,蓋一層「維護中」,按鈕是灰的 */
