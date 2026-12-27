@@ -7,6 +7,7 @@
 
      2.5D(分層插畫,js/student/13a-scene-paint.js):測驗、積木冒險、蜂巢戰紀、作業
      3D(室內,js/student/13b-scene-3d.js):成就、家具裝飾、技能果實、獎品、排行榜、遊戲大廳、說明
+     場景裡可以點的東西(js/student/13c-scene-spots.js,3.47.0):從下面那一頁的卡片長出來
      邏輯挑戰:本來就是一張全螢幕的冒險地圖(iframe),它自己就是 2.5D 場景,這裡不再疊一層
 
    什麼時候有場景:老師打開「我的島」和「島上的建築內部」兩個開關、這台畫得出島。
@@ -47,6 +48,7 @@ const SceneShell = (() => {
     const m = MAP[A.tab];
     if (!m) return null;
     if (A.tab === 'blocks' && A.bkTask) return null;
+    if (A.activeQuiz) return null;      // 作答畫面是全頁的題目,不要背景
     return A.tab;
   }
 
@@ -55,6 +57,7 @@ const SceneShell = (() => {
     stage = null; cur = '';
     if (bg) { bg.remove(); bg = null; }
     document.body.classList.remove('has-scene', 'scene-paint', 'scene-3d');
+    delete document.body.dataset.scene;
   }
 
   function build(key) {
@@ -74,6 +77,7 @@ const SceneShell = (() => {
     if (look === 'paint') stage = ScenePaint.mount(bg, m.scene);
     bg.dataset.look = look;
     document.body.classList.add('has-scene');
+    document.body.dataset.scene = m.scene;     // 面板的樣式跟著那一棟(css/scenes.css)
     document.body.classList.toggle('scene-paint', look === 'paint');
     document.body.classList.toggle('scene-3d', look === '3d');
     cur = key;
@@ -89,6 +93,16 @@ const SceneShell = (() => {
       <button type="button" class="scn-back" onclick="StudentApp.setTab('island')">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>回到島上</button>`;
     main.insertBefore(el, main.firstChild);
+    /* 場景裡可以點的東西(3.47.0,js/student/13c-scene-spots.js):從下面那一頁長出來 */
+    const stage = document.createElement('div');
+    stage.className = 'scn-stage';
+    const sp = typeof SceneSpots !== 'undefined' ? SceneSpots.build(MAP[key].scene) : null;
+    if (sp && sp.html) {
+      stage.classList.add('has-spots');
+      stage.innerHTML = `<div class="scn-spots" role="group" aria-label="${escapeHtml(MAP[key].name)}">${sp.html}</div>`;
+      SceneSpots.bind(stage, MAP[key].scene, sp.cards);
+    }
+    el.after(stage);
   }
 
   /* render() 之後呼叫:該有場景就補上,不該有就收掉 */

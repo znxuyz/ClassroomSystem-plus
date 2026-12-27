@@ -13,6 +13,7 @@
    6. 積木冒險打開題目、回守護獸房間、到島上:沒有背景。
    7. 從島上走進建築有轉場;「回到島上」回得去。
    8. 關掉之後回到預設,不留 off.scenes。
+   9. 場景裡可以點的東西(3.47.0):一樣東西對一張卡;只替學生按「打開」,兌換只帶到那張卡。
 ============================================ */
 import { loadPlaywright, openApp, prepare, report } from './lib.mjs';
 
@@ -139,6 +140,42 @@ ok('島上的名牌是原本的功能名稱(排行榜)', enter.name === '排行�
 ok('按「進去」有轉場', enter.iris);
 ok('進去就是原本的排行榜那一頁,外面是場景', enter.tab === 'rank' && enter.bg, JSON.stringify(enter));
 ok('「回到島上」回到島上,背景收掉', enter.backTab === 'island' && enter.island && !enter.bgAfter, JSON.stringify(enter));
+
+/* ---------- 9. 場景裡可以點的東西(3.47.0):從那一頁長出來,只按「打開」,不替學生買 ---------- */
+await page.evaluate(() => {
+  state.shopItems = state.shopItems.concat(RoomShop.shopItems().slice(0, 4), SkillEngine.fruitItems().slice(0, 4));
+  state.quizzes = [{ id: 'zq', name: '數學 · 分數', title: '數學 · 分數', status: 'open', questions: [{ text: '1/2+1/4=?', options: ['3/4', '2/6'], answer: 0, points: 1 }] }];
+  StudentPreview.push();
+});
+await page.waitForTimeout(1500);
+const spots = await frame().evaluate(() => new Promise(r => {
+  const res = {};
+  StudentApp.setTab('shopRoom');
+  setTimeout(() => {
+    const cards = document.querySelectorAll('#studentView .student-pane .prize-card').length;
+    const sp = [...document.querySelectorAll('.scn-spot:not(.scn-more)')];
+    res.room = { cards, spots: sp.length };
+    const buys = (StudentApp.pendingBuys ? StudentApp.pendingBuys() : []).length;
+    const orig = StudentApp.buy; let called = 0; StudentApp.buy = function () { called++; return orig.apply(this, arguments); };
+    if (sp[0]) sp[0].click();
+    setTimeout(() => {
+      res.room.buyCalled = called; res.room.flash = !!document.querySelector('.prize-card.scn-flash');
+      res.room.buys = (StudentApp.pendingBuys ? StudentApp.pendingBuys() : []).length - buys;
+      StudentApp.buy = orig;
+      StudentApp.setTab('quiz');
+      setTimeout(() => {
+        const q = [...document.querySelectorAll('.scn-spot')];
+        res.quiz = { spots: q.length, hot: q.filter(b => b.classList.contains('is-hot')).length };
+        if (q[0]) q[0].click();
+        setTimeout(() => { res.quiz.opened = !!StudentApp.activeQuiz; res.quiz.bg = !!document.getElementById('sceneBg'); if (StudentApp.closeQuiz) StudentApp.closeQuiz(); r(res); }, 500);
+      }, 600);
+    }, 500);
+  }, 700);
+}));
+ok('家具裝飾:場景裡的家具一件對一張卡(最多 8 件)', spots.room.spots === Math.min(8, spots.room.cards) && spots.room.cards > 0, JSON.stringify(spots.room));
+ok('**點場景裡的家具不會替學生兌換**,只帶到那張卡', spots.room.buyCalled === 0 && spots.room.buys === 0 && spots.room.flash, JSON.stringify(spots.room));
+ok('測驗:待作答的卷軸會發亮', spots.quiz.spots >= 1 && spots.quiz.hot >= 1, JSON.stringify(spots.quiz));
+ok('點卷軸 = 按那張卡上的「開始作答」(作答畫面沒有場景背景)', spots.quiz.opened && !spots.quiz.bg, JSON.stringify(spots.quiz));
 
 /* ---------- 8. 關掉 ---------- */
 const shut = await page.evaluate(() => {

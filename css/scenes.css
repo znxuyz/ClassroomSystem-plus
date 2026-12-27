@@ -47,7 +47,7 @@ body.has-scene .student-main { padding-top: max(76px, 11vh); }
 .scn-back:focus-visible { outline: 3px solid #ffd66b; outline-offset: 2px; }
 @media (max-width: 760px) {
   .scn-head { justify-content: flex-start; }
-  .scn-back { position: static; transform: none; min-height: 40px; font-size: 14px; }
+  .scn-back { position: static; transform: none; min-height: 40px; font-size: 14px; order: -1; }
   .scn-ribbon { padding: 8px 26px 10px; }
   body.has-scene .student-main .student-pane { padding: 14px 12px 18px; border-radius: 16px; }
 }
@@ -61,3 +61,104 @@ body.has-scene .student-main { padding-top: max(76px, 11vh); }
 
 /* 列印、投影時不要背景 */
 @media print { #sceneBg { display: none; } }
+
+/* ============================================
+   3.47.0 場景裡可以點的東西 + 版面
+   ────────────────────────────────────────────
+   版面:上面是場景(緞帶、可以點的東西,背景露出來),下面是功能面板 ——
+   像走進一棟建築:先看到裡面的東西,底下的櫃台/桌面才是細節。
+============================================ */
+.scn-stage { max-width: 1180px; margin: 0 auto; min-height: clamp(40px, 8vh, 90px); }
+.scn-stage.has-spots { min-height: clamp(170px, 26vh, 280px); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; }
+.scn-spots { display: flex; flex-wrap: nowrap; justify-content: safe center; align-items: flex-end; gap: clamp(8px, 1.4vw, 20px); max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 12px 4px 6px; scrollbar-width: none; }
+.scn-spots::-webkit-scrollbar { display: none; }
+.scn-spot { flex: none; }
+
+.scn-spot {
+  --glow: #ffd66b;
+  position: relative; display: grid; justify-items: center; gap: 4px; width: clamp(84px, 9vw, 116px);
+  padding: 6px 4px 8px; border: 0; background: none; cursor: pointer; color: #fff;
+  font: 700 13px/1.25 var(--font-display, sans-serif); -webkit-tap-highlight-color: transparent;
+}
+.scn-spot .scn-art { position: relative; display: grid; place-items: center; width: clamp(58px, 6vw, 80px); height: clamp(58px, 6vw, 80px);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45)); transition: transform 180ms cubic-bezier(.2, .8, .2, 1);
+  animation: scn-bob 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.scn-spot .scn-art > svg { width: 100%; height: 100%; }
+.scn-spot .scn-lbl { max-width: 100%; padding: 3px 8px; border-radius: var(--r-pill); background: rgba(20, 14, 10, 0.72);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 0 0 1px rgba(255, 220, 150, 0.35) inset; }
+.scn-spot .scn-tag { padding: 2px 8px; border-radius: var(--r-pill); font-size: 12px; background: #f2c14e; color: #3a2410; }
+.scn-spot:hover .scn-art, .scn-spot:focus-visible .scn-art { transform: translateY(-6px) scale(1.06); }
+.scn-spot:focus-visible { outline: 3px solid #ffd66b; outline-offset: 2px; border-radius: var(--r-tile); }
+/* 狀態:發亮的是可以做的;做完的打勾色;鎖住的灰 */
+.scn-spot.is-hot .scn-art::after { content: ''; position: absolute; inset: -10%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, rgba(255, 214, 107, 0.55), transparent 65%); animation: scn-pulse 2.2s ease-in-out infinite; }
+.scn-spot.is-done .scn-tag { background: #5ac06a; color: #0f2a14; }
+.scn-spot.is-wait .scn-tag { background: #cfd8e0; color: #26323c; }
+.scn-spot.is-lock .scn-art, .scn-spot.is-dim .scn-art { filter: grayscale(0.85) brightness(0.75) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45)); }
+.scn-spot.is-lock .scn-tag, .scn-spot.is-dim .scn-tag { background: #8a8a8a; color: #fff; }
+.scn-spot .scn-lock { position: absolute; right: -4px; bottom: -2px; font-size: 22px; }
+.scn-more .scn-more-n { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(20, 14, 10, 0.72);
+  box-shadow: 0 0 0 2px rgba(255, 220, 150, 0.6) inset; font-size: 20px; }
+
+/* 徽章、果實、家具、獎品:用下面那張卡自己的圖 */
+.scn-medal { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, #fff6d8, #c9a24a 70%); box-shadow: 0 0 0 4px #e3b45a, 0 0 0 7px #6e2a32; }
+.scn-medal img { width: 86%; height: 86%; object-fit: contain; }
+.scn-medal > span { font-size: 34px; }
+.scn-orb { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(160, 240, 230, 0.35) 55%, rgba(40, 90, 90, 0.2));
+  box-shadow: 0 0 18px rgba(127, 255, 232, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.5) inset; font-size: 34px; }
+.scn-orb img, .scn-orb .skill-ico { max-width: 78%; max-height: 78%; }
+body[data-scene="room"] .scn-orb { border-radius: var(--r-card); background: linear-gradient(#f6e9cf, #d9bf8e); box-shadow: 0 0 0 3px #8a6038, 0 8px 0 #5a3520; }
+.scn-gift { position: relative; display: block; width: 100%; height: 100%; }
+.scn-gift > svg { width: 100%; height: 100%; }
+.scn-gift-ic { position: absolute; left: 50%; top: 4%; transform: translate(-50%, -60%); font-size: 26px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+.scn-portal { position: relative; display: block; width: 100%; height: 100%; border-radius: 50% 50% 8px 8px; background: #6a5a6a; box-shadow: 0 0 0 4px #4a3a52; overflow: hidden; }
+.scn-portal i { position: absolute; inset: 10%; border-radius: 50%; background: conic-gradient(var(--pc), #fff, var(--pc), #2a1a40, var(--pc));
+  animation: scn-spin 4s linear infinite; box-shadow: 0 0 20px var(--pc); }
+
+@keyframes scn-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes scn-pulse { 0%, 100% { opacity: 0.5; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes scn-spin { to { transform: rotate(360deg); } }
+
+/* 點場景裡的東西帶到下面那張卡時,那張卡閃一下 */
+.scn-flash { animation: scn-flash 1.4s ease-out; }
+@keyframes scn-flash { 0%, 60% { box-shadow: 0 0 0 4px #ffd66b, 0 0 24px rgba(255, 214, 107, 0.9); } 100% { box-shadow: none; } }
+
+/* ---------- 面板:每一棟的櫃台長得不一樣(只換外框,裡面的字和按鈕不動) ---------- */
+body.has-scene .student-main .student-pane {
+  --frame: rgba(201, 162, 74, 0.9);
+  --frame-edge: rgba(60, 36, 20, 0.6);
+  position: relative;
+  box-shadow: 0 0 0 3px var(--frame), 0 0 0 8px var(--frame-edge), 0 18px 48px rgba(0, 0, 0, 0.45); }
+body[data-scene="quiz"]     .student-pane { --frame: #8b7a96; --frame-edge: #3b2f4a; }
+body[data-scene="blocks"]   .student-pane { --frame: #8fd0ff; --frame-edge: #1e3a5a; }
+body[data-scene="war"]      .student-pane { --frame: #f2c14e; --frame-edge: #5a3a14; }
+body[data-scene="homework"] .student-pane { --frame: #c9925a; --frame-edge: #6b4128; }
+body[data-scene="achieve"]  .student-pane { --frame: #e3b45a; --frame-edge: #6e2a32; }
+body[data-scene="fruit"]    .student-pane { --frame: #7fffe8; --frame-edge: #2f4a46; }
+body[data-scene="room"]     .student-pane { --frame: #c9925a; --frame-edge: #8a5e36; }
+body[data-scene="prize"]    .student-pane { --frame: #d9576b; --frame-edge: #a8723e; }
+body[data-scene="rank"]     .student-pane { --frame: #f2c14e; --frame-edge: #6a5ab8; }
+body[data-scene="arcade"]   .student-pane { --frame: #b89aff; --frame-edge: #3a2a48; }
+body[data-scene="help"]     .student-pane { --frame: #5ab8d8; --frame-edge: #7a5a3a; }
+/* 面板最上面一條「櫃台的邊」 */
+body.has-scene .student-main .student-pane::before { content: ''; position: absolute; left: 18px; right: 18px; top: -8px; height: 8px;
+  border-radius: 8px 8px 0 0; background: var(--frame-edge); pointer-events: none; }
+body.has-scene .student-main { padding-top: max(64px, 8vh); }
+
+@media (max-width: 760px) {
+  .scn-stage.has-spots { min-height: 150px; }
+  .scn-spot { width: 84px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scn-spot .scn-art, .scn-spot.is-hot .scn-art::after, .scn-portal i, .scn-flash { animation: none; }
+}
+/* 很矮的畫面(手機橫拿):那一排東西縮小,功能面板早一點出現 */
+@media (max-height: 520px) {
+  .scn-stage.has-spots { min-height: 0; padding-bottom: 6px; }
+  .scn-spot { width: 76px; }
+  .scn-spot .scn-art { width: 48px; height: 48px; }
+  .scn-spot .scn-tag { display: none; }
+  body.has-scene .student-main { padding-top: 56px; }
+}
