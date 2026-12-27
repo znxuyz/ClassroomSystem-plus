@@ -849,3 +849,15 @@ html body.scene-wartable .war-target { background: rgba(255, 250, 235, 0.7); }
 @media (max-width: 760px) { .sa-dots { bottom: 22px; left: calc(var(--rail-w, 66px) + 18px); transform: none; } }
 
 @media (max-width: 760px) { .shp-arrow { width: 36px; height: 60px; font-size: 30px; } .shp-arrow.is-l { left: calc(var(--shp-left) + 2px); } .shp-arrow.is-r { right: 2px; } }
+/* 3.59.0 蜂巢戰紀 · 手機橫拿(很矮):作戰旗收成薄薄一條(規則那一段收進「規則」按鈕,本來就在裡面),地圖一進來就看得到 */
+@media (max-height: 520px) and (orientation: landscape) {
+  html body.scene-wartable .war-header { padding: 6px 12px 8px; margin-bottom: 8px; }
+  html body.scene-wartable .war-header .war-my-group { font-size: 15px; }
+  html body.scene-wartable .war-header .war-hint { font-size: 12px; line-height: 1.35; margin-top: 2px; }
+  html body.scene-wartable .war-header .war-rule-line { display: none; }
+  html body.scene-wartable .war-header .btn-small { min-height: 32px; padding: 0 10px; font-size: 12px; }
+  html body.scene-wartable .hex-map-wrap { padding: 8px; margin-bottom: 10px; }
+  html body.scene-wartable .hex-map-scroll { max-height: none; height: calc(100vh - 150px); min-height: 170px; }
+}
+/* 組名(組別色)放在淺色的小牌上:深木頭底上紅色、綠色的字原本看不清楚 */
+html body.scene-wartable .war-my-group { display: inline-block; padding: 2px 14px; border-radius: var(--r-pill, 999px); background: linear-gradient(#fff6dc, #f1dfb2); text-shadow: none; box-shadow: 0 2px 0 #2e1c06, inset 0 0 0 2px rgba(0, 0, 0, 0.12); }

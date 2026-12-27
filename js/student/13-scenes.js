@@ -132,6 +132,22 @@ const SceneShell = (() => {
     document.body.classList.toggle('scene-book', look === 'book');
     document.body.classList.toggle('scene-wartable', !!m.table && look === 'paint');
     cur = key;
+    if (m.table && look === 'paint') fitWarTable(0);
+  }
+
+  /* 3.59.0 蜂巢戰紀的作戰桌:大螢幕一進來,地圖放大到剛好填滿桌面(原本固定 100%,寬螢幕上桌子大、地圖小)。
+     只動一次、只在還是 100% 的時候(學生自己按過放大縮小就不管);手機不動。縮放本身用原本的 _territoryZoom */
+  function fitWarTable(n) {
+    if (cur !== 'war' || typeof _territoryZoom === 'undefined' || _territoryZoom !== 1 || innerWidth <= 760 || innerHeight <= 520) return;
+    const box = document.querySelector('body.scene-wartable .hex-map-scroll'), svg = box && box.querySelector('.hex-map');
+    if (!box || !svg) { if (n < 6) setTimeout(() => fitWarTable(n + 1), 250); return; }
+    const r = svg.getBoundingClientRect(), b = box.getBoundingClientRect(), cs = getComputedStyle(box);
+    const maxH = Math.min(parseFloat(cs.maxHeight) || 1e9, innerHeight - b.top - 30), aw = box.clientWidth - 40, ah = maxH - 40;
+    if (!r.width || !r.height || aw <= 0 || ah <= 0) return;
+    const z = Math.min(2, Math.floor(Math.min(aw / r.width, ah / r.height) * 20) / 20);
+    if (z < 1.15) return;
+    _territoryZoom = z; if (typeof _lastMapSig !== 'undefined') _lastMapSig = null;
+    if (typeof StudentApp !== 'undefined' && StudentApp.tab === 'war') StudentApp.render();
   }
 
   /* 標題和「回到島上」:每次 render 都會被洗掉,所以每次補回去 */
