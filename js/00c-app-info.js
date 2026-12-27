@@ -26,6 +26,9 @@ const CHANGELOG = [
     { type: '改善', who: '學生', text: '說明重做成攤開在書桌上的冒險手冊:左頁是目錄(版本更新、開始、積分⋯⋯一章一行),右頁是內文,字放大、行距拉開,兩頁各自捲。直拿和手機只攤一頁,目錄排在最上面。版本更新、意見回饋、所有說明內容都還在。不再是 3D 房間加右邊的文字框' },
     { type: '改善', who: '老師', text: '一樣跟著「我的島」開關(設定 → 功能開關 → 兌換與守護獸 → 我的島),預設關著' }
   ] },
+  { version: '3.51.1', date: '2026-12-27', items: [
+    { type: '改善', who: '學生', text: '補上徽章圖:成就「百關總指揮」「雙冊收藏家」「無盡之塔」、學園徽章「班上的小天使」;說明頁的意見回饋換成樹屋信箱插畫和對話框圖示' }
+  ]},
   { version: '3.51.0', date: '2026-12-27', items: [
     { type: '改善', who: '學生', text: '成就重做成典藏展示館:每一個徽章都掛在自己的展示框裡,拿到的是金框、打著燈,還沒拿到的是深色木框、徽章是暗的;每一區上面一塊銅牌寫分類和拿到幾個。學園徽章和遊戲大廳成就全部列出來,入口的兩面旗子切換。點框跳出原本那張成就卡(條件、進度、等級)。入口的畫架就是「布置徽章牆」。不再有右邊的文字框' },
     { type: '改善', who: '老師', text: '一樣跟著「我的島」開關(設定 → 功能開關 → 兌換與守護獸 → 我的島),預設關著;成就怎麼拿和原本一樣' }
@@ -1003,8 +1006,11 @@ const AppInfo = {
         ${older.join('')}</details>` : '');
     const secs = [{ icon: '🆕', title: '版本更新', items: [html] }];
     secs.push({ icon: '💬', title: '意見回饋', items: APP_INFO.feedbackUrl ? [
-      `${forStudent ? '想要什麼新功能、哪裡壞掉了、哪裡看不懂,都可以告訴老師。' : '學生和老師的建議、bug 回報都會進到這份表單。'}
-       <div style="margin-top:10px;">${this.feedbackButton()}</div>`
+      `<div class="feedback-row">
+         <img class="feedback-art" src="${ART_BASE}badges/feedback-mailbox.png" alt="" loading="lazy" onerror="this.remove()">
+         <div>${forStudent ? '想要什麼新功能、哪裡壞掉了、哪裡看不懂,都可以告訴老師。' : '學生和老師的建議、bug 回報都會進到這份表單。'}
+           <div class="feedback-btn-wrap">${this.feedbackButton()}</div></div>
+       </div>`
     ] : [forStudent ? '老師還沒開放意見回饋。' : '還沒設定意見回饋表單(設定方法見 docs/意見回饋/意見回饋表單.md)。'] });
     return secs;
   },
@@ -1017,6 +1023,7 @@ const AppInfo = {
   feedbackButton(cls) {
     if (!APP_INFO.feedbackUrl) return '';
     return `<a class="btn btn-primary ${cls || ''}" href="${escapeHtml(APP_INFO.feedbackUrl)}"
-               target="_blank" rel="noopener">💬 填寫意見回饋</a>`;
+               target="_blank" rel="noopener"><img class="feedback-ico" src="${ART_BASE}badges/feedback-bubble.png" alt=""
+               onerror="this.outerHTML='💬'">填寫意見回饋</a>`;
   }
 };
