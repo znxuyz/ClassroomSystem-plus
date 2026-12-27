@@ -82,8 +82,7 @@ const SceneBlocks = (() => {
     if (typeof A.blocksData !== 'function') return null;
     host.innerHTML = `<div class="sb-bg">${SEA}</div>`;
     const ui = document.createElement('div'); ui.className = 'sb-ui'; ui.id = 'sceneBlocks';
-    ui.innerHTML = `<div class="sb-view"><div class="sb-island"><div class="sb-art"></div><div class="sb-nodes"></div></div></div>
-      <div class="sb-total" aria-live="polite"></div><div class="sr-pop sb-pop" hidden></div>`;
+    ui.innerHTML = `<div class="sb-view"><div class="sb-island"><div class="sb-art"></div><div class="sb-nodes"></div><div class="sb-total"></div></div></div><div class="sr-pop sb-pop" hidden></div>`;
     document.body.appendChild(ui);
     const $ = s => ui.querySelector(s);
     const view = $('.sb-view');
@@ -103,14 +102,23 @@ const SceneBlocks = (() => {
           ${it.cur ? `<span class="sb-pet" aria-hidden="true">${data.petHtml || esc(data.petIcon)}</span>` : ''}
           <span class="sb-label"><small>第 ${it.n} 關</small><b>${esc(it.name)}</b><em class="${it.stars ? 'on' : ''}">${starText(it.stars)}</em></span></button>`;
       }).join('') : `<div class="sb-empty" style="top:${(pl.H / 2).toFixed(0)}px"><b>目前沒有積木冒險</b><small>老師開放題目時,島上的小路會多一塊石台。做出來的功能對了就有分數。</small></div>`;
+      /* 總星數掛在終點城堡下面(跟著島捲,不會蓋到木牌) */
       $('.sb-total').innerHTML = items.length ? `<span>★ ${data.total} / ${data.max}</span>` : '';
-      $('.sb-total').style.top = (top + 8) + 'px'; $('.sb-total').style.right = '16px';
+      $('.sb-total').style.left = (W / 2) + 'px'; $('.sb-total').style.top = '238px';
+      clip();
       if (first) { first = false; const k = items.findIndex(x => x.cur); requestAnimationFrame(() => focusNode(k >= 0 ? k : 0)); }
     }
+    /* 捲到畫面邊上、只露出一半的石台先收起來(不會壓到上面的按鈕) */
+    function clip() {
+      const vr = view.getBoundingClientRect();
+      ui.querySelectorAll('.sb-node').forEach(n => { const r = n.getBoundingClientRect(), lb = n.querySelector('.sb-label').getBoundingClientRect();
+        n.classList.toggle('is-clip', Math.min(r.top, lb.top) < vr.top - 1 || Math.max(r.bottom, lb.bottom) > vr.bottom + 1); });
+    }
+    let raf = 0; view.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(clip); }, { passive: true });
     function focusNode(i) {
       const el = ui.querySelector(`.sb-node[data-i="${i}"]`); if (!el) { view.scrollTop = view.scrollHeight; return; }
       const r = el.getBoundingClientRect(), vr = view.getBoundingClientRect();
-      view.scrollTop += (r.top + r.height / 2) - (vr.top + vr.height / 2);
+      view.scrollTop += (r.top + r.height / 2) - (vr.top + vr.height / 2); clip();
     }
     function petHtml(A2) {
       const s = A2.student; const src = s && typeof PetEngine !== 'undefined' && PetEngine.getImageSrc ? PetEngine.getImageSrc(s) : '';

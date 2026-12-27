@@ -756,7 +756,8 @@ body.scene-book #studentView .student-main::after { content: ''; position: absol
 .sb-label em { font-style: normal; font-size: 14px; color: #c9b08a; letter-spacing: 1px; }
 .sb-label em.on { color: #ffd66b; }
 .sb-node.is-locked .sb-label { filter: saturate(0.5) brightness(0.85); }
-.sb-total { position: absolute; padding: 6px 14px; border-radius: var(--r-pill, 999px); color: #3a2410; font-weight: 700; font-size: 16px; background: linear-gradient(#ffe7a0, #f2c14e); box-shadow: 0 0 0 2px #9a6a1e, 0 4px 8px rgba(0, 0, 0, 0.3); pointer-events: none; }
+.sb-node.is-clip { visibility: hidden; }
+.sb-total { position: absolute; transform: translateX(-50%); padding: 6px 14px; border-radius: var(--r-pill, 999px); color: #3a2410; font-weight: 700; font-size: 16px; background: linear-gradient(#ffe7a0, #f2c14e); box-shadow: 0 0 0 2px #9a6a1e, 0 4px 8px rgba(0, 0, 0, 0.3); pointer-events: none; }
 .sb-total:empty { display: none; }
 .sb-empty { position: absolute; left: 50%; transform: translate(-50%, -50%); width: min(90%, 420px); display: grid; gap: 4px; padding: 14px 18px; border-radius: var(--r-tile); text-align: center; color: #3a2410; background: linear-gradient(#fbf1d8, #efdfba); box-shadow: 0 0 0 3px #6b4128, 0 8px 16px rgba(0, 0, 0, 0.35); }
 .sb-empty b { font-size: 18px; } .sb-empty small { font-size: 14px; line-height: 1.6; color: #5a4a3a; }
