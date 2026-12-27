@@ -39,6 +39,19 @@ Object.assign(StudentApp, {
       </div>`;
   },
 
+  /* 3.54.0 島上的作業佈告欄(js/student/13j-scene-homework.js)用:每一份作業一張任務單,卡片和原本那一頁同一張。
+     state:todo 還沒交、over 已逾期、done 已繳交、up 上傳中 */
+  homeworkData() {
+    const mine = this.myHwSubs || {};
+    return { items: this.homeworkList().map(hw => {
+      const sub = mine[hw.id], up = this.hwUploading && this.hwUploading.hwId === hw.id ? this.hwUploading : null;
+      const over = hw.dueDate && !sub && Date.now() > new Date(hw.dueDate + 'T23:59:59').getTime();
+      const state = up ? 'up' : sub ? 'done' : over ? 'over' : 'todo';
+      const tag = { up: `上傳中 ${up ? up.percent : 0}%`, done: '已繳交', over: '已逾期', todo: '還沒交' }[state];
+      return { id: hw.id, name: hw.name || '', desc: hw.description || '', due: hw.dueDate || '', points: hw.submissionPoints || 0, state, tag, cardHtml: this.homeworkCard(hw, sub) };
+    }) };
+  },
+
   homeworkCard(hw, sub) {
     const up = this.hwUploading && this.hwUploading.hwId === hw.id
       ? this.hwUploading : null;
@@ -115,8 +128,8 @@ Object.assign(StudentApp, {
       await Drive.auth(false);
       const res = await Drive.upload(file, hw.driveFolderId, name, p => {
         this.hwUploading = { hwId, percent: p };
-        const bar = document.querySelector('.hw-stu-card .hw-stu-progress i');
-        if (bar) bar.style.width = p + '%';
+        // 原本那一頁和島上佈告欄的卡片都可能有這條進度(3.54.0)
+        document.querySelectorAll('.hw-stu-card .hw-stu-progress i').forEach(bar => { bar.style.width = p + '%'; });
       });
 
       await Cloud.submitHomework(this.classInfo.classId, hwId, {

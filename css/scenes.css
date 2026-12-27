@@ -662,3 +662,57 @@ body.scene-book #studentView .student-main::after { content: ''; position: absol
 .sq-ui.is-still .sq-pet, .sq-ui.is-still ~ * .sq-cloud { animation: none; }
 @media (prefers-reduced-motion: reduce) { .sq-cloud, .sq-pet, .sq-tower-art * { animation: none !important; } }
 @media (max-width: 760px) { .sq-plaque b { font-size: 15px; } .sq-plaque { padding: 6px 10px 8px; } }
+
+/* ============================================
+   3.54.0 作業 · 交作品佈告欄(2.5D,js/student/13j-scene-homework.js)
+   草地上一座有屋頂的木頭佈告欄,一份作業一張釘在軟木板上的任務單
+============================================ */
+#sceneBg .sh2-bg { position: absolute; inset: 0; overflow: hidden; }
+#sceneBg .sh2-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sh2-cloud { position: absolute; display: block; width: 320px; height: 80px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0)); animation: sq-drift 110s linear infinite; }
+.sh2-cloud.is-a { top: 8%; left: 10%; } .sh2-cloud.is-b { top: 20%; left: 55%; width: 420px; animation-duration: 140s; animation-delay: -60s; }
+.sh2-ui { position: fixed; inset: 0; z-index: 3; pointer-events: none; font-family: 'Huninn', var(--font-display, sans-serif); }
+.sh2-ui button { font-family: inherit; }
+.sh2-view { position: absolute; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; pointer-events: auto; padding: 18px 0 0; scrollbar-width: thin; }
+.sh2-stand { position: relative; width: var(--sh2-w, 900px); margin: 0 auto; padding-bottom: 120px; filter: drop-shadow(0 16px 18px rgba(30, 40, 20, 0.35)); }
+/* 屋頂:木瓦 */
+.sh2-roof { position: relative; height: 70px; margin: 0 -28px -6px; z-index: 1; }
+.sh2-roof::before { content: ''; position: absolute; inset: 0; clip-path: polygon(4% 100%, 14% 0, 86% 0, 96% 100%);
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 46px), repeating-linear-gradient(180deg, #a8452f 0 22px, #8a3424 22px 24px), #a8452f; }
+.sh2-roof i { position: absolute; left: 2%; right: 2%; bottom: -4px; height: 14px; border-radius: 6px; background: linear-gradient(#7a4a2a, #5a361e); }
+/* 板子:木框 + 軟木 */
+.sh2-board { position: relative; padding: 64px 34px 34px; border-radius: var(--r-tile); background:
+    radial-gradient(circle at 20% 30%, rgba(120, 70, 30, 0.25) 0 2px, transparent 3px) 0 0 / 23px 19px,
+    radial-gradient(circle at 70% 60%, rgba(255, 230, 180, 0.25) 0 1.5px, transparent 2.5px) 0 0 / 17px 21px,
+    linear-gradient(160deg, #d9a86a, #c08a4e);
+  box-shadow: inset 0 0 0 14px #7a4a2a, inset 0 0 0 17px #5a361e, inset 0 0 26px 18px rgba(70, 40, 15, 0.35); }
+.sh2-title { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); padding: 4px 28px 6px; border-radius: var(--r-tile); color: #fff6e0; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; white-space: nowrap;
+  background: linear-gradient(#5a8f3a, #3f6e28); box-shadow: 0 0 0 3px #2e5020, 0 4px 8px rgba(0, 0, 0, 0.3); }
+.sh2-sheets { display: grid; grid-template-columns: repeat(var(--sh2-cols, 3), minmax(0, 1fr)); gap: 26px 22px; align-items: start; }
+.sh2-sheet { position: relative; display: grid; gap: 6px; justify-items: start; min-height: 170px; padding: 26px 16px 44px; border: 0; border-radius: 3px; text-align: left; cursor: pointer; color: #2b2118;
+  background: linear-gradient(#fffdf6, #f6efdc); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.06), 0 8px 14px rgba(60, 30, 10, 0.35); transform: rotate(var(--rot, 0deg)); transition: transform .15s ease, box-shadow .15s ease; }
+.sh2-sheet::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 27px, rgba(80, 130, 200, 0.12) 27px 28px); pointer-events: none; border-radius: 3px; }
+.sh2-sheet:hover, .sh2-sheet:focus-visible { transform: rotate(0deg) translateY(-4px) scale(1.02); box-shadow: 0 14px 22px rgba(60, 30, 10, 0.4); outline: none; }
+.sh2-pin { position: absolute; top: -9px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 3px, var(--pin) 5px); box-shadow: 0 3px 4px rgba(0, 0, 0, 0.4); }
+.sh2-name { font-size: 18px; line-height: 1.35; }
+.sh2-desc { font-size: 14px; line-height: 1.6; color: #5a4a3a; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sh2-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: #6b5844; }
+.sh2-pts { color: #9a6a1e; font-weight: 700; }
+.sh2-prog { width: 100%; height: 10px; border-radius: var(--r-pill, 999px); background: #e6dcc4; overflow: hidden; }
+.sh2-prog i { display: block; height: 100%; background: linear-gradient(90deg, #1fa39d, #12706d); }
+.sh2-stamp { position: absolute; right: 12px; bottom: 10px; padding: 2px 10px; border: 3px solid currentColor; border-radius: 6px; font-style: normal; font-size: 15px; font-weight: 700; transform: rotate(-8deg); opacity: .9; }
+.sh2-stamp.is-todo { color: #12706d; } .sh2-stamp.is-over { color: #c0392b; } .sh2-stamp.is-done { color: #2f8a3a; } .sh2-stamp.is-up { color: #2a7fa8; }
+.sh2-sheet.is-done { background: linear-gradient(#f4fbef, #e4f2da); }
+.sh2-empty { grid-column: 1 / -1; display: grid; gap: 4px; justify-self: center; max-width: 420px; padding: 18px 22px; border-radius: 3px; text-align: center; background: #fffdf6; box-shadow: 0 8px 14px rgba(60, 30, 10, 0.35); }
+.sh2-empty b { font-size: 18px; } .sh2-empty small { font-size: 14px; line-height: 1.6; color: #5a4a3a; }
+/* 兩根柱子和投遞箱 */
+.sh2-legs { position: absolute; left: 6%; right: 6%; bottom: 0; height: 120px; display: flex; justify-content: space-between; }
+.sh2-legs i { width: 26px; height: 100%; background: linear-gradient(90deg, #5a361e, #8a5a34 50%, #5a361e); border-radius: 0 0 4px 4px; }
+.sh2-box { position: absolute; right: 14%; bottom: 0; width: 140px; height: 92px; display: grid; place-items: end center; padding-bottom: 10px; border-radius: 8px 8px 4px 4px; color: #fff6e0; font-size: 13px;
+  background: linear-gradient(#3a8fd8, #2a6aa8); box-shadow: inset 0 0 0 4px #1e4a78, 0 8px 10px rgba(0, 0, 0, 0.3); }
+.sh2-box::before { content: ''; position: absolute; top: 16px; left: 22px; right: 22px; height: 10px; border-radius: 5px; background: #1e2e40; }
+.sh2-note { margin: -4px 0 10px; font-weight: 700; color: #12706d; }
+.sh2-note.is-over { color: #c0392b; } .sh2-note.is-done { color: #2f8a3a; }
+.sh2-card-body .hw-stu-card { margin: 0; }
+@media (max-width: 760px) { .sh2-board { padding: 58px 18px 22px; } .sh2-sheets { gap: 20px 14px; } .sh2-name { font-size: 16px; } .sh2-box { display: none; } .sh2-title { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .sh2-cloud, .sh2-sheet { animation: none; transition: none; } }
