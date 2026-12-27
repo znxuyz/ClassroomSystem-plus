@@ -532,7 +532,7 @@ body.scene-book #sceneBg::after { background: radial-gradient(ellipse at 55% 40%
 /* 桌燈照下來的一圈光 */
 .scn-lamp { right: -6%; top: -18%; width: 52vmax; height: 52vmax; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 150, 0.32), rgba(255, 190, 110, 0.08) 45%, transparent 70%); }
 /* 角落一張捲起來的地圖、一枝羽毛筆(書蓋不到的地方才看得到) */
-.scn-map { left: calc(var(--rail-w, 158px) - 40px); bottom: -40px; width: 300px; height: 190px; transform: rotate(-9deg); border-radius: 6px;
+.scn-map { left: calc(var(--rail-w, 158px) - 40px); bottom: -40px; width: 300px; height: 190px; transform: rotate(-9deg); border-radius: var(--r-tile);
   background: radial-gradient(circle at 70% 40%, rgba(120, 80, 40, 0.18) 0 18px, transparent 19px), repeating-linear-gradient(35deg, transparent 0 26px, rgba(120, 80, 40, 0.12) 26px 28px), linear-gradient(#e9d6a6, #cdb27a);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(120, 80, 40, 0.35); }
 .scn-quill { right: 3%; bottom: 6%; width: 16px; height: 240px; transform: rotate(32deg); border-radius: 50% 50% 4px 4px / 80% 80% 4px 4px;
@@ -541,7 +541,7 @@ body.scene-book #sceneBg::after { background: radial-gradient(ellipse at 55% 40%
 
 body.scene-book #studentView .student-main {
   top: var(--scn-top); left: var(--scn-left); right: 22px; bottom: 18px; width: auto; max-height: none; height: auto; overflow: hidden;
-  border-radius: 10px; padding: 12px;
+  border-radius: var(--r-tile); padding: 12px;
   background: linear-gradient(135deg, #7a2430, #521620 55%, #3e0f16);   /* 皮革封面 */
   box-shadow: 0 0 0 2px #2a0a0e, inset 0 0 0 3px #c9973a, inset 0 0 0 5px #521620, inset 0 0 0 6px rgba(201, 151, 58, 0.6), 0 18px 40px rgba(0, 0, 0, 0.55);
   --help-ink: #2b2118;
@@ -550,7 +550,7 @@ body.scene-book #studentView .student-main .student-pane { height: 100%; padding
 body.scene-book .help-layout { display: grid; grid-template-columns: minmax(230px, 30%) minmax(0, 1fr); gap: 0; height: 100%; }
 /* 左頁:目錄 */
 body.scene-book .help-nav { position: relative; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 4px; align-items: stretch; margin: 0; height: 100%; overflow: auto;
-  padding: 26px 24px 24px 26px; border-radius: 6px 0 0 6px; background:
+  padding: 26px 24px 24px 26px; border-radius: var(--r-tile) 0 0 var(--r-tile); background:
     linear-gradient(90deg, rgba(120, 80, 40, 0.0) 80%, rgba(120, 80, 40, 0.22)),
     radial-gradient(120% 90% at 30% 10%, #fdf6e2, #efdfba);
   box-shadow: inset -1px 0 0 rgba(90, 60, 30, 0.35); counter-reset: ch; top: auto; }
@@ -564,7 +564,7 @@ body.scene-book .help-nav-btn.active { background: linear-gradient(90deg, rgba(2
 body.scene-book .help-nav-btn.active::before { background: #7a2430; color: #fff3d0; box-shadow: none; }
 body.scene-book .help-nav .nav-ind { display: none; }
 /* 右頁:內文 */
-body.scene-book .help-panels { height: 100%; overflow: auto; overscroll-behavior: contain; padding: 30px clamp(22px, 4vw, 56px) 34px clamp(26px, 3.5vw, 48px); border-radius: 0 6px 6px 0;
+body.scene-book .help-panels { height: 100%; overflow: auto; overscroll-behavior: contain; padding: 30px clamp(22px, 4vw, 56px) 34px clamp(26px, 3.5vw, 48px); border-radius: 0 var(--r-tile) var(--r-tile) 0;
   background: linear-gradient(90deg, rgba(120, 80, 40, 0.24), rgba(120, 80, 40, 0) 6%), radial-gradient(120% 90% at 70% 10%, #fdf6e2, #efdfba);
   scrollbar-width: thin; scrollbar-color: #c9a26a transparent; }
 body.scene-book .help-group { max-width: 980px; }
@@ -589,15 +589,15 @@ body.scene-book #studentView .student-main::after { content: ''; position: absol
 /* 窄的螢幕:只攤一頁。上面是目錄(章名排成幾行),下面接著內文,整頁一起捲 */
 @media (max-width: 900px), (max-aspect-ratio: 23/20) {
   body.scene-book #studentView .student-main { top: var(--scn-top); left: var(--scn-left); right: 12px; bottom: 12px; padding: 8px; max-height: none; overflow: auto; overscroll-behavior: contain; }
-  body.scene-book #studentView .student-main .student-pane { height: auto; min-height: 100%; background: radial-gradient(120% 90% at 70% 10%, #fdf6e2, #efdfba); border-radius: 6px; }
+  body.scene-book #studentView .student-main .student-pane { height: auto; min-height: 100%; background: radial-gradient(120% 90% at 70% 10%, #fdf6e2, #efdfba); border-radius: var(--r-tile); }
   body.scene-book .help-layout { display: block; height: auto; }
-  body.scene-book .help-nav { flex-direction: row; flex-wrap: wrap; height: auto; overflow: visible; gap: 6px; padding: 14px 14px 12px; border-radius: 6px 6px 0 0;
+  body.scene-book .help-nav { flex-direction: row; flex-wrap: wrap; height: auto; overflow: visible; gap: 6px; padding: 14px 14px 12px; border-radius: var(--r-tile) var(--r-tile) 0 0;
     background: linear-gradient(#efdfba, #e6d2a6); box-shadow: inset 0 -1px 0 rgba(90, 60, 30, 0.35); }
   body.scene-book .help-nav::before { flex: 0 0 100%; margin: 0 0 2px; font-size: 20px; }
   body.scene-book .help-nav-btn { flex: none; min-height: 44px; border: 0; border-radius: 8px; padding: 0 10px; gap: 6px; font-size: 15px; background: rgba(255, 255, 255, 0.4); }
   body.scene-book .help-nav-btn.active { background: #fdf6e2; box-shadow: inset 0 0 0 2px #7a2430; }
   body.scene-book .help-nav-btn::before { width: 22px; height: 22px; font-size: 12px; }
-  body.scene-book .help-panels { height: auto; overflow: visible; padding: 18px 18px 24px; border-radius: 0 0 6px 6px; background: none; }
+  body.scene-book .help-panels { height: auto; overflow: visible; padding: 18px 18px 24px; border-radius: 0 0 var(--r-tile) var(--r-tile); background: none; }
   body.scene-book #studentView .student-main::after { display: none; }
 }
 /* 手機橫拿:「回到島上」疊在標題下面,手冊從它下面開始 */

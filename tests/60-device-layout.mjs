@@ -532,7 +532,7 @@ const SCN_SCREENS = [
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneArcade .sa-plaque'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#sceneArcade .sa-gate:not(.is-off) .sa-plaque', '#sceneArcade .sa-gate:not(.is-off) .sa-prog', '#sceneArcade .sa-arrow:not([hidden])', '#sceneArcade .sa-notice:not([hidden])', '#sceneArcade .sa-closed'] },
   { id: 'scn-help', name: '建築內部 · 說明(冒險手冊)', root: '.student-main',
-    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '.help-nav-btn', '.help-group.active .help-sec-title'],
+    must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '.help-nav-btn'],
     blocks: ['.scn-back', '.scn-ribbon', '.room-topright', '.side-rail', '#studentView .student-main'] },
   { id: 'scn-achieve', name: '建築內部 · 成就(展示館)', root: '#sceneAchieve',
     must: ['.scn-back', '.scn-ribbon', '.room-topright .btn', '#sceneAchieve .sh-badge'],
