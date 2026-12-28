@@ -3371,6 +3371,13 @@ const ArcGame = {
     body.clear();
     body.add(m);
     if (!md.clip && md.skinned) e.rig = this.procRig(m);
+    /* 3.61.4 沒骨架的模型(霧魂、爆裂菇、岩甲蟲、霜翼蝠、熔岩蛞蝓…)整隻左右搖、上下輕微伸縮 */
+    if (!md.clip && !md.skinned) {
+      const pv = new T.Group();   // 支點放在腳底中間,搖和伸縮時腳才不會離地
+      body.remove(m); pv.add(m); body.add(pv);
+      pv.position.y = pb.min.y; m.position.y -= pb.min.y;
+      e.sway = { m: pv, k: 1 };
+    }
     if (md.clip) {
       e.mixer = new T.AnimationMixer(m);
       e.mixer.clipAction(md.clip).play();
@@ -3628,6 +3635,13 @@ const ArcGame = {
       const dt = Math.min(0.1, t - (e._mt == null ? t : e._mt));
       e._mt = t;
       if (!frozen) e.mixer.update(dt * this.slowK(e));
+    }
+    if (e.sway && !frozen) {
+      const w = t * 6 * this.slowK(e), W = e.sway, fly = ['wisp', 'frostbat', 'thundercloud', 'galefalcon', 'bookmon', 'prismling'].includes(e.type);
+      W.m.rotation.z = Math.sin(w) * (fly ? 0.1 : 0.14);
+      W.m.rotation.x = Math.sin(w * 0.5) * 0.05;
+      const sq = fly ? 0 : Math.abs(Math.cos(w)) * 0.07;
+      W.m.scale.set(W.k * (1 + sq * 0.5), W.k * (1 - sq), W.k * (1 + sq * 0.5));
     }
     if (e.rig && !frozen) {
       const dt = Math.min(0.1, t - (e._rt == null ? t : e._rt));
