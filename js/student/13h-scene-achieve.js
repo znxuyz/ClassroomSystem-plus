@@ -278,14 +278,14 @@ const SceneAchieve = (() => {
       cam.fov = asp < 1 ? 56 : 44;
       const short = fh < 320 && asp > 1.4, tall = asp < 0.9;
       if (gal && gal.cases) gal.cases.visible = tall;   // 手機橫拿:上面的浮雕帶和天花板切掉,框放大(3.59.0)
-      const tv = Math.tan(cam.fov * Math.PI / 360), hh = short ? 3.0 : 4.0, ly = short ? 3.9 : tall ? 3.45 : 3.7;   // 直拿:鏡頭往下一點,看得到前面的展示櫃
+      const tv = Math.tan(cam.fov * Math.PI / 360), hh = short ? 3.0 : 4.0, ly = short ? 3.9 : tall && asp < 0.52 ? 3.45 : 3.7;   // 直拿:鏡頭往下一點,看得到前面的展示櫃
       vis = Math.max(2.6, Math.min((maxX - minX) / 2 + 0.6, asp * hh * 1.02, fw < 460 ? 2.7 : 99));
       const d = Math.max(vis / (tv * fw / h), hh / (tv * fh / h)) * 1.02;
       cam.userData.d = d;
       const first = panX === 0 && panTo === 0;
       const [lo] = clampPan(); if (first) { panTo = asp < 1 && lay.length ? lay[0].cx : lo; }   // 直拿:一進來就看到第一區的徽章(入口往左滑)
       clampPan(); if (!anim || !panX) panX = panTo;
-      const el = tall ? 0.16 : 0.05; look.set(panX, ly, -4.4); cam.position.set(panX, ly + Math.sin(el) * d, -4.4 + Math.cos(el) * d); cam.lookAt(look);
+      const el = tall && asp < 0.52 ? 0.16 : 0.05; look.set(panX, ly, -4.4); cam.position.set(panX, ly + Math.sin(el) * d, -4.4 + Math.cos(el) * d); cam.lookAt(look);
       cam.setViewOffset(w, h, -l / 2, -(top2 - 10) / 2, w, h); cam.updateProjectionMatrix();
       dirty = true;
     }

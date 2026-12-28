@@ -165,11 +165,14 @@ const SceneShop = (() => {
     /* 手機橫拿(很矮):一層多放幾樣(最多 6 樣)、櫃子變矮變寬,一樣是為了東西和名牌夠大 */
     const narrowNow = () => { const f = free(), aw = f.W - f.left, ah = f.H - f.top - f.bottom; return aw < 900 && ah > aw * 1.25 ? 'tall' : ah < 330 && aw > ah * 1.5 ? 'short' : ''; };
     let narrow = narrowNow();
-    const colsOf = k => (narrow === 'tall' && COLS[k] > 2 ? 2 : narrow === 'short' ? COLS[k] * 2 : COLS[k]);
+    /* 3.61.0 手機橫拿:一層最多放「這間店最多那一區的件數」,不再一律 6 格(獎品只有 4 樣時櫃子空兩格,東西被擠小、名字只剩兩個字) */
+    let maxLen = 6;
+    const colsOf = k => (narrow === 'tall' && COLS[k] > 2 ? 2 : narrow === 'short' ? Math.min(COLS[k] * 2, Math.max(COLS[k], maxLen)) : COLS[k]);
     function build() {
       while (world.children.length) world.remove(world.children[0]);
       units = []; picks = [];
       const secs = ad.sections();
+      maxLen = Math.max(1, ...secs.map(sc => sc.items.length));
       let x = 0;
       const floorC = kind === 'fruit' ? 0x5a4030 : 0x8a5e36, wallC = kind === 'fruit' ? 0x2f4a46 : 0xd9bf8e;
       secs.forEach((sec, si) => {
@@ -336,6 +339,7 @@ const SceneShop = (() => {
         tagsEl.style.setProperty('--tag-w', tw + 'px');
         /* 很小的畫面(手機):名牌只留名字,價錢、還差多少點開卡片看 */
         tagsEl.classList.toggle('is-tight', tw < 84 || rowPx < 70);
+        tagsEl.classList.toggle('is-low', narrow === 'short');   // 手機橫拿只有一層:名字可以排兩行
       }
       picks.forEach((p, i) => {
         const el = els[i]; if (!el) return;
