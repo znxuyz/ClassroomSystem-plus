@@ -50,6 +50,8 @@ const ArcAudio = (() => {
   /* 怪在主角左右哪一邊:-1 ~ 1 */
   const panOf = x => { try { const p = ArcGame.p; return Math.max(-0.8, Math.min(0.8, (x - p.x) / 9)); } catch (e) { return 0; } };
   const sting = n => { if (unlocked && on()) safe(() => K.sting(n)); };
+  /* 3.63.0 招式音效專業版(08b-audio-pro.js)接手這一招時,舊的同一種聲音讓開 */
+  const pro = ev => typeof ArcAudioPro !== 'undefined' && !!safe(() => ArcAudioPro.owns(ev));
   const later = (ms, fn) => setTimeout(() => safe(fn), ms);
 
   /* 現在該放哪一首:先記下來,點過畫面(unlocked)而且開著才真的放 */
@@ -203,7 +205,8 @@ const ArcAudio = (() => {
       if (!pre) return;
       if (!pre.rc.ok) { if (pre.rc.why) sfx('denied'); return; }
       const school = this.opt && this.opt.school, def = pre.rc.def;
-      if (pre.rc.kind === 'combo') {
+      if (typeof ArcAudioPro !== 'undefined' && safe(() => ArcAudioPro.tookCast())) { /* 新版放了這一招自己的出手聲 */ }
+      else if (pre.rc.kind === 'combo') {
         if (K.SFX_LIST[def.id]) sfx(def.id); else sfx(def.ult ? 'ultBoom' : 'comboFire');
       } else sfx(singleSound(school, def));
       /* 干支連擊:數字往上加就升一階,斷掉就是斷鏈聲 */
@@ -237,9 +240,9 @@ const ArcAudio = (() => {
         if (p.hp > 0 && p.hp < max * 0.3) later(250, () => sfx('heartbeat'));
       } else if (p.shield < pre.sh) sfx('shield');
     }, function () { return { hp: this.p.hp, sh: this.p.shield }; });
-    wrap(G, 'heal', () => sfx('heal'));
-    wrap(G, 'addShield', () => sfx('shield'));
-    wrap(G, 'dash', () => sfx('dash'));
+    wrap(G, 'heal', () => { if (!pro('heal')) sfx('heal'); });
+    wrap(G, 'addShield', () => { if (!pro('shield')) sfx('shield'); });
+    wrap(G, 'dash', () => { if (!pro('dash')) sfx('dash'); });
 
     /* 遺物的掛勾事件:打到(含爆擊)、撿東西、擊破、超擊破 */
     wrap(G, 'emit', function (r, [hook, x, info]) {
@@ -248,7 +251,7 @@ const ArcAudio = (() => {
         const pn = { pan: x && x.x != null ? panOf(x.x) : 0 };
         if (info.src === 'follow') sfx('astroFollow');
         else if (info.crit) sfx(this.opt && this.opt.school === 'tarot' ? 'tarotCrit' : 'crit', pn);
-        else sfx('hit', pn);
+        else if (!(info.src === 'card' && pro('hit'))) sfx('hit', pn);
       }
       else if (hook === 'onPickup') { if (x !== 'gold') sfx('pickup'); }
       else if (hook === 'onGold') sfx('coin');
@@ -264,16 +267,16 @@ const ArcAudio = (() => {
       const t0 = ArcCast.trap, m0 = ArcCast.mark, b0 = ArcCast.bounce;
       ArcCast.trap = function (G2, o) {
         const tr = o && o.trigger;
-        return t0.call(this, G2, Object.assign({}, o, { trigger: (z, e) => { sfx('trapTrigger', { pan: panOf(z.x) }); if (tr) return tr(z, e); } }));
+        return t0.call(this, G2, Object.assign({}, o, { trigger: (z, e) => { if (!pro('hit')) sfx('trapTrigger', { pan: panOf(z.x) }); if (tr) return tr(z, e); } }));
       };
       ArcCast.mark = function (G2, t, o) {
         const bm = o && o.boom;
-        return m0.call(this, G2, t, Object.assign({}, o, { boom: z => { if (!z.lost) sfx('markDetonate', { pan: panOf(z.x) }); if (bm) return bm(z); } }));
+        return m0.call(this, G2, t, Object.assign({}, o, { boom: z => { if (!z.lost && !pro('hit')) sfx('markDetonate', { pan: panOf(z.x) }); if (bm) return bm(z); } }));
       };
       ArcCast.bounce = function (G2, o, n, k, range) {
         const user = o && o.onHit;
         let hits = 0;
-        return b0.call(this, G2, Object.assign({}, o, { onHit: (e, b) => { if (hits++ > 0) sfx('castBounce', { pan: panOf(e.x) }); if (user) return user(e, b); } }), n, k, range);
+        return b0.call(this, G2, Object.assign({}, o, { onHit: (e, b) => { if (hits++ > 0 && !pro('hit')) sfx('castBounce', { pan: panOf(e.x) }); if (user) return user(e, b); } }), n, k, range);
       };
     }
 
