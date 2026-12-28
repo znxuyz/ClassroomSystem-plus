@@ -3370,11 +3370,49 @@ const ArcGame = {
     m.position.set(-mc.x * k, pb.min.y - md.box.min.y * k, -mc.z * k);
     body.clear();
     body.add(m);
+    if (!md.clip && md.skinned) e.rig = this.procRig(m);
     if (md.clip) {
       e.mixer = new T.AnimationMixer(m);
       e.mixer.clipAction(md.clip).play();
       e.mixer.update(Math.random() * md.clip.duration);   // 每隻起步不同拍,不要整群同步踏步
     }
+  },
+
+  /* 3.61.3 有骨架、沒動作的模型(老師從 Meshy 網站下載的)用程式擺骨頭:
+     人形(有 LeftUpLeg)走路:大腿前後擺、膝蓋彎、手臂反向擺、身體微轉;
+     其他(Bone_000… 一串串的觸手、蟹腳、鯨尾、鐘擺)每一節照離根部的距離晚一點擺,看起來像波浪。
+     每根骨頭記住原本的姿勢 q0,每一幀 = q0 × 小角度,所以不會越擺越歪 */
+  procRig(root) {
+    const bones = [];
+    root.traverse(o => { if (o.isBone) bones.push(o); });
+    if (!bones.length) return null;
+    const human = bones.some(b => /LeftUpLeg/.test(b.name));
+    const depth = b => { let d = 0, o = b.parent; while (o && o.isBone) { d++; o = o.parent; } return d; };
+    const list = bones.map((b, i) => {
+      const n = b.name, side = /^Left/.test(n) ? 1 : /^Right/.test(n) ? -1 : 0;
+      const kind = !human ? 'chain' : /UpLeg$/.test(n) ? 'thigh' : /Leg$/.test(n) ? 'knee'
+        : /Arm$/.test(n) && !/Fore/.test(n) ? 'arm' : /ForeArm$/.test(n) ? 'fore' : /^Spine$/.test(n) ? 'spine' : '';
+      return { o: b, q0: b.quaternion.clone(), d: depth(b), side, kind, ph: (i * 2.399) % 6.283 };
+    }).filter(x => x.kind && (x.kind !== 'chain' || x.d > 0));
+    return { human, list, t: Math.random() * 6 };
+  },
+
+  poseRig(e, dt) {
+    const R = e.rig, T = THREE;
+    R.t += dt;
+    const w = R.t * (R.human ? 7 : 3.2), q = this._rq || (this._rq = new T.Quaternion()), eu = this._re || (this._re = new T.Euler());
+    R.list.forEach(b => {
+      let x = 0, z = 0, y = 0;
+      const s = Math.sin(w * (b.kind === 'chain' ? 1 : 1) + (b.side < 0 ? Math.PI : 0));
+      if (b.kind === 'thigh') x = s * 0.5;
+      else if (b.kind === 'knee') x = Math.max(0, -s) * 0.7;
+      else if (b.kind === 'arm') x = -s * 0.4;
+      else if (b.kind === 'fore') x = -0.15 - Math.max(0, s) * 0.25;
+      else if (b.kind === 'spine') y = Math.sin(w) * 0.08;
+      else { x = Math.sin(w - b.d * 0.9 + b.ph * 0.3) * 0.16; z = Math.cos(w * 0.8 - b.d * 0.9 + b.ph) * 0.1; }
+      q.setFromEuler(eu.set(x, y, z));
+      b.o.quaternion.copy(b.q0).multiply(q);
+    });
   },
 
   /* 模型的外框:有骨架的網格要照骨頭擺好的姿勢算(頂點本身是綁骨前的座標,直接量會差上百倍) */
@@ -3590,6 +3628,11 @@ const ArcGame = {
       const dt = Math.min(0.1, t - (e._mt == null ? t : e._mt));
       e._mt = t;
       if (!frozen) e.mixer.update(dt * this.slowK(e));
+    }
+    if (e.rig && !frozen) {
+      const dt = Math.min(0.1, t - (e._rt == null ? t : e._rt));
+      e._rt = t;
+      this.poseRig(e, dt * this.slowK(e));
     }
     const bob = frozen || e.mixer ? 0 : (['wisp', 'frostbat', 'jelly', 'thundercloud', 'galefalcon', 'bookmon', 'prismling'].includes(e.type) ? Math.sin(t * 5) * 0.12 + 0.1 : Math.abs(Math.sin(t * 7)) * 0.06);
     body.position.y = bob + (e.type === 'warden' && !e.mixer ? Math.sin(t * 1.5) * 0.2 : 0) + (e.hop || 0)
