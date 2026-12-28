@@ -163,7 +163,7 @@ const SceneShop = (() => {
     /* 一個分類一座貨架;貨架橫著排,鏡頭左右平移 */
     /* 3.59.0:手機直拿(很窄又很高)時一層放 2 樣、櫃子變高變窄,東西和名牌才夠大;轉成橫的再變回 3 樣 */
     /* 手機橫拿(很矮):一層多放幾樣(最多 6 樣)、櫃子變矮變寬,一樣是為了東西和名牌夠大 */
-    const narrowNow = () => { const f = free(), aw = f.W - f.left, ah = f.H - f.top - f.bottom; return aw < 520 && ah > aw * 1.25 ? 'tall' : ah < 330 && aw > ah * 1.5 ? 'short' : ''; };
+    const narrowNow = () => { const f = free(), aw = f.W - f.left, ah = f.H - f.top - f.bottom; return aw < 900 && ah > aw * 1.25 ? 'tall' : ah < 330 && aw > ah * 1.5 ? 'short' : ''; };
     let narrow = narrowNow();
     const colsOf = k => (narrow === 'tall' && COLS[k] > 2 ? 2 : narrow === 'short' ? COLS[k] * 2 : COLS[k]);
     function build() {

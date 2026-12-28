@@ -460,7 +460,7 @@ const SceneRank = (() => {
         pl.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.35 });
         pl.userData.billboard = true; pl.userData.hit = 'slot'; pl.userData.slot = s.index;
         const edge = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 0.4, color: lin(0xb9c4cc), side: THREE.DoubleSide });
-        for (let i = 1; i <= 2; i++) { const b = new THREE.Mesh(pl.geometry, edge); b.position.z = -0.022 * i;   // 兩層就看得出厚度(3.59.0 從 5 層減下來,少畫幾次)
+        for (let i = 1; i <= 2; i++) { const b = new THREE.Mesh(pl.geometry, edge); b.position.z = -0.022 * i; b.position.x = 0.018 * i; b.position.y = -0.022 * i;   // 3.60.0 往右下錯開一點:正面也看得到一圈灰色的側邊   // 兩層就看得出厚度(3.59.0 從 5 層減下來,少畫幾次)
           b.userData.hit = 'slot'; b.userData.slot = s.index; pl.add(b); }
         const g = new THREE.Group(); g.add(pl);
         const baseW = Math.min(PW * 0.62, 1.5);
@@ -542,6 +542,12 @@ const SceneRank = (() => {
 
     /* 版面:寬螢幕石碑在右、旗架在左;直拿兩個都在台的後面 */
     const v = new THREE.Vector3();
+    /* 3.60.0 直拿:台上的守護獸放大一點(寬度已經頂到,只能讓牠們自己大一點);名牌跟著抬高 */
+    function figScale(sl) {
+      if (!sl.fig) return; const fwNow = (host.clientWidth || innerWidth) - (opts && opts.left ? opts.left() : 0), k = layout === 'tall' && fwNow < 500 ? 1.12 : 1, base = sl.top - 0.88;
+      if (sl.head0 == null) sl.head0 = sl.headY;
+      sl.figK = k; sl.fig.scale.setScalar(k); sl.headY = base + (sl.head0 - base) * k;
+    }
     function relayout() {
       const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight, l = opts && opts.left ? opts.left() : 0;
       const asp = (w - l) / h, L = asp < 1.05 ? 'tall' : asp < 1.55 ? 'mid' : 'wide';
@@ -555,9 +561,10 @@ const SceneRank = (() => {
         st.userData.plinth.visible = L === 'tall'; if (L === 'tall') st.scale.setScalar(1.15);
       }
       r.setSize(w, h, false); cam.aspect = w / h; cam.fov = L === 'tall' ? 52 : L === 'mid' ? 44 : 40;
+      if (pod) pod.slots.forEach(figScale);
       const top = opts && opts.top ? opts.top() : 80;
       const fw = Math.max(200, w - l), fh = Math.max(200, h - top - 10), tv = Math.tan(cam.fov * Math.PI / 360);
-      const box = L === 'wide' ? { hw: 10.6, hh: 3.9, cy: 3.4, cz: -0.6 } : L === 'mid' ? { hw: 8.2, hh: 4.0, cy: 3.5, cz: -0.9 } : { hw: 4.4, hh: 6.2, cy: 5.6, cz: -2.6 };
+      const box = L === 'wide' ? { hw: 10.6, hh: 3.9, cy: 3.4, cz: -0.6 } : L === 'mid' ? { hw: 8.2, hh: 4.0, cy: 3.5, cz: -0.9 } : { hw: fw < 500 ? 4.15 : 4.6, hh: 6.2, cy: 5.6, cz: -2.6 };
       const d = Math.max(box.hw / (tv * fw / h), box.hh / (tv * fh / h)) * 1.02, el = L === 'tall' ? 0.16 : 0.13;
       look.set(0, box.cy, box.cz); cam.position.set(0, box.cy + Math.sin(el) * d, box.cz + Math.cos(el) * d); cam.lookAt(look);
       let oy = -(top - 10) / 2;
@@ -596,7 +603,7 @@ const SceneRank = (() => {
       if (pod) { pod.slots.forEach(s => { s.dead = true; }); scene.remove(pod.grp); disposeTree(pod.grp); }
       pod = podium(T, top, gold, metals);
       pod.slots.forEach((s, i) => { s.index = i; s.g.traverse(o => { if (o.userData.hit === 'slot') o.userData.slot = i; }); s.ring.visible = s.row.id === d.myId;
-        figure(s, Object.assign({}, who(s.row)), T, () => { s.born = t; dirty = true; place(); }); });
+        figure(s, Object.assign({}, who(s.row)), T, () => { s.born = t; figScale(s); dirty = true; place(); }); });
       scene.add(pod.grp);
       $('.sr-plaques').innerHTML = pod.slots.map((s, i) => `<button type="button" class="sr-plaque is-r${Math.min(3, s.row.rank)} ${s.row.id === d.myId ? 'is-me' : ''}" data-slot="${i}">
         <span class="sr-medal" aria-hidden="true">${MEDAL[Math.min(3, s.row.rank)]}</span><b>${esc(s.row.name)}</b><small>${esc(scoreText(s.row))}</small></button>`).join('');
@@ -657,7 +664,7 @@ const SceneRank = (() => {
     }
     function frame() {
       if (pod) pod.slots.forEach(s => { if (!s.fig) return; s.fig.children.forEach(c => { if (c.userData.billboard) { c.rotation.y = Math.atan2(cam.position.x - s.x, cam.position.z) * 0.6; } });
-        if (s.born != null && anim) { const k = Math.min(1, (t - s.born) / 0.45); s.fig.scale.setScalar(0.6 + 0.4 * (1 - Math.pow(1 - k, 3))); if (k >= 1) s.born = null; }
+        if (s.born != null && anim) { const k = Math.min(1, (t - s.born) / 0.45); s.fig.scale.setScalar((0.6 + 0.4 * (1 - Math.pow(1 - k, 3))) * (s.figK || 1)); if (k >= 1) s.born = null; }
         if (anim) s.fig.position.y = s.top - 0.88 + Math.max(0, Math.sin(t * 2 + s.x)) * 0.025; });
       r.render(scene, cam); place();
     }

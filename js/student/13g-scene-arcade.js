@@ -362,7 +362,7 @@ const SceneArcade = (() => {
       const tv = Math.tan(cam.fov * Math.PI / 360), n = list.length || 1;
       const allW = n * S, needW = allW / 2 + 0.6;
       /* 看得到的半寬。直拿一次看一道門,左右兩邊各露出旁邊那道門的一小截(3.59.0,讓人知道還有別的門可以滑過去) */
-      const vis = fw < 460 ? 3.35 : Math.max(S * 0.6, Math.min(needW, (asp < 0.8 ? 0.8 : asp < 1.2 ? 1.1 : 2.1) * S));
+      const vis = fw < 460 ? 3.95 : Math.max(S * 0.6, Math.min(needW, (asp < 0.8 ? 0.8 : asp < 1.2 ? 1.1 : 2.1) * S));
       const hh = 3.6;
       const d = Math.max(vis / (tv * fw / h), hh / (tv * fh / h)) * 1.02;
       fitW = vis; panMax = Math.max(0, allW / 2 - vis + 0.4);

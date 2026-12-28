@@ -144,7 +144,7 @@ const SceneQuiz = (() => {
     function layout() {
       const l = opts && opts.left ? opts.left() : 0, t0 = opts && opts.top ? opts.top() : 76, top = innerHeight <= 520 ? Math.max(t0, 104) : t0;   // 手機橫拿:「回到島上」疊在標題下面
       view.style.left = l + 'px'; view.style.top = top + 'px';   // 塔在標題和左邊選單讓出來的那一塊裡捲,不會蓋到上面的按鈕
-      const fw = Math.max(260, (innerWidth - l)), vh = Math.max(300, innerHeight - top), TW = Math.round(Math.min(680, Math.max(300, Math.min(fw * 0.66, vh * 0.66))));
+      const fw = Math.max(260, (innerWidth - l)), vh = Math.max(300, innerHeight - top), TW = Math.round(Math.min(680, Math.max(300, Math.min(fw * (vh > fw ? 0.84 : 0.66), vh * 0.66))));   // 3.60.0 直拿的平板:塔寬一點(窗和每層的裝飾才不會被木牌蓋住)
       scale = TW / 1000;
       return TW;
     }

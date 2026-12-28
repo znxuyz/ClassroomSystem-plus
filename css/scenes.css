@@ -889,9 +889,13 @@ body.scene-book .help-nav-btn[data-help-nav="safe"]::after { background-image: u
   linear-gradient(#7a2a32, #5a1a22) 0 0 / 100% 34px no-repeat, linear-gradient(#e9d6a6, #d9c08a) 6px 34px / 158px 6px no-repeat,
   linear-gradient(#2f5a6a, #1e3e4a) 10px 40px / 150px 36px no-repeat, linear-gradient(#e9d6a6, #d9c08a) 14px 76px / 142px 6px no-repeat,
   linear-gradient(#5a6a2a, #3e4a1a) 4px 82px / 160px 34px no-repeat; filter: drop-shadow(6px 10px 10px rgba(0, 0, 0, 0.45)); }
-.scn-compass { left: calc(var(--rail-w, 158px) + 250px); bottom: -26px; width: 92px; height: 92px; border-radius: 50%; background:
-  conic-gradient(from 0deg, transparent 0 44%, #c8323e 44% 50%, #f4ede0 50% 56%, transparent 56%) center / 46% 80% no-repeat,
-  radial-gradient(circle, #f4ead0 0 52%, #b08a40 54% 60%, #e2b448 62% 70%, #8a5a1a 72%); box-shadow: 4px 10px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 240, 200, 0.4); }
+.scn-compass { left: calc(var(--rail-w, 158px) + 250px); bottom: -26px; width: 92px; height: 92px; border-radius: 50%;
+  background: radial-gradient(circle, #f4ead0 0 50%, #d9c79a 51% 53%, #b08a40 54% 60%, #e2b448 62% 70%, #8a5a1a 72%);
+  box-shadow: 4px 10px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 240, 200, 0.4); }
+/* 指南針的指針:一根菱形,上半紅、下半白,中間一顆銅釘 */
+.scn-compass::before { content: ''; position: absolute; left: 50%; top: 14%; width: 14%; height: 72%; transform: translateX(-50%) rotate(28deg);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: linear-gradient(#c8323e 0 50%, #f4ede0 50%); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+.scn-compass::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10%; height: 10%; transform: translate(-50%, -50%); border-radius: 50%; background: #8a5a1a; }
 @media (max-width: 900px) { .scn-desk .scn-ink, .scn-desk .scn-books, .scn-desk .scn-compass { display: none; } }
 @media (min-width: 1500px) { .scn-desk .scn-books { display: block; } }
 
@@ -903,3 +907,13 @@ body.scene-book .help-nav-btn[data-help-nav="safe"]::after { background-image: u
 @media (max-width: 400px) { .sa-arrow { width: 36px; } .sa-arrow.is-r { right: 6px; } }
 /* 窄又矮的螢幕(小手機):目錄的小圖示先收起來,每一章才排得進畫面 */
 @media (max-width: 900px) and (max-height: 720px) { body.scene-book .help-nav-btn[data-help-nav]::after { display: none; } }
+/* 3.60.0 說明:寬螢幕(筆電以上)書往左收一點,右邊露出一條書桌,放著疊起來的書、指南針、墨水瓶和羽毛筆。
+   原本書蓋滿整個桌面,桌上的東西只在大螢幕看得到 */
+@media (min-width: 1100px) and (min-aspect-ratio: 23/20) {
+  body.scene-book #studentView .student-main { right: clamp(22px, 9vw, 230px); }
+  .scn-desk .scn-books { display: block; right: -24px; top: 12%; transform: rotate(10deg) scale(0.78); transform-origin: right top; }
+  .scn-desk .scn-compass { left: auto; right: 1.6vw; top: 46%; bottom: auto; width: 84px; height: 84px; }
+  .scn-desk .scn-ink { right: 3.2vw; bottom: 25%; }
+}
+/* 3.60.0 塔頂的旗子不要被上面的淡出遮掉一半 */
+.sq-view { padding-top: 26px; }
