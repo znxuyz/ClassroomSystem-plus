@@ -1,7 +1,7 @@
 # 3D 守護獸:從 Meshy 到房間
 
 房間裡的守護獸,有 3D 模型的用模型(會走路、會轉身),沒有的照舊用 2D 立牌。
-目前有:`bear-guardian`(台灣黑熊・守護神獸)、`cat-guardian`(石虎・守護神獸,四足骨架)、`salmon-guardian`(櫻花鉤吻鮭・守護神獸,沒有骨架,程式擺尾)、`pheasant-guardian`(帝雉・守護神獸,Meshy 通用骨架,程式轉骨頭飛)、`magpie-guardian`(台灣藍鵲,自己綁)、`pangolin-guardian`(穿山甲,簡化 + 自己綁)、`deer-guardian`(山羌,Meshy 四足骨架)、`macaque-guardian`(台灣獼猴,Meshy 雙足骨架)、`leopard-guardian`(台灣雲豹,Meshy 四足骨架)、`serow-guardian`(台灣長鬃山羊,Meshy 四足骨架)、`spoonbill-guardian`(黑面琵鷺,簡化 + 自己綁)。
+目前有:`bear-guardian`(台灣黑熊・守護神獸)、`cat-guardian`(石虎・守護神獸,四足骨架)、`salmon-guardian`(櫻花鉤吻鮭・守護神獸,沒有骨架,程式擺尾)、`pheasant-guardian`(帝雉・守護神獸,Meshy 通用骨架,程式轉骨頭飛)、`magpie-guardian`(台灣藍鵲,自己綁)、`pangolin-guardian`(穿山甲,簡化 + 自己綁)、`deer-guardian`(山羌,Meshy 四足骨架)、`macaque-guardian`(台灣獼猴,Meshy 雙足骨架)、`leopard-guardian`(台灣雲豹,Meshy 四足骨架)、`serow-guardian`(台灣長鬃山羊,Meshy 四足骨架)、`spoonbill-guardian`(黑面琵鷺,簡化 + 自己綁)、`dolphin-guardian`(台灣白海豚,Meshy 通用骨架,程式轉骨頭游泳)。
 
 打包完檔案還是很大(雲豹 5MB):多半是 Meshy 給的法線每個面各自獨立,頂點合不起來(10 萬多個)。
 用 `node simplify.mjs packed.glb out.glb 15000 --smooth`:拿掉法線、合併、簡化,再算平滑法線。
@@ -23,6 +23,8 @@
 5. 翅膀角度程式依「肩膀→前臂」骨頭方向自己算:收翅 = 翅膀轉到往後往下、羽毛朝下貼身體;飛 = 繞翅膀長軸轉 85° 讓翅面變水平(T-pose 的翅面是朝前的,直接拍會像拿扇子)。還是不對再調 `fold` / `foldTwist` / `twist`,從前、側、上、斜四面看。
 
 鳥(Meshy 通用骨架,骨頭只有編號):先把骨頭的階層和位置印出來,找出兩邊翅膀的肩膀、前臂和兩條腿,寫進 `PetRoom.MODELS[key].bird`(第一組翅膀是模型 +x 那邊)。
+
+海豚、鯨魚(Meshy 通用骨架,骨頭只有編號):跟鳥一樣先印出骨頭的階層和位置,把背到尾巴、胸鰭、尾鰭寫進 `PetRoom.MODELS[key].dolphin`,尾巴會上下擺。
 
 沒有骨架的(魚、靈卵):`node pack.mjs model.glb - - out.glb`,動作檔的位置傳 `-`。魚在 `PetRoom.MODELS` 加 `swim: true`(頭要朝模型的 +z)。
 

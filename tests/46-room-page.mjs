@@ -674,6 +674,36 @@ const m14 = await f().evaluate(async () => {
 });
 ok('黑面琵鷺守護神獸(自己綁的鳥骨架)停著收翅、飛的時候張開翅膀、腳往後伸', m14.model && m14.key === 'spoonbill-guardian' && m14.fx &&
    m14.wings === 2 && m14.fly.span > m14.rest.span * 1.5 && m14.rest.leg < 0.01 && m14.fly.leg > 0.5, JSON.stringify(m14));
+const m15 = await f().evaluate(async () => {
+  // 台灣白海豚:Meshy 通用骨架,程式轉骨頭;尾巴要上下擺(不是左右),游的時候擺得比停著大
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  PetRoom.setPetImage('assets/pets/dolphin-guardian.png');
+  for (let i = 0; i < 60 && !PetRoom.petModel; i++) await wait(100);
+  const out = { model: !!PetRoom.petModel, key: PetRoom._modelKey, fx: !!PetRoom.petFx };
+  const k = PetRoom._dolphin;
+  if (k) {
+    out.bones = [k.spine, ...k.fins.map(x => x.c), ...k.flukes.map(x => x.c)].flat().filter(Boolean).length;
+    const w0 = PetRoom._walking, hop0 = PetRoom._hop, m = PetRoom.petModel, tail = k.spine[k.spine.length - 1].b;
+    PetRoom._hop = 0;
+    const sweep = w => {
+      const xs = [], ys = [];
+      for (let i = 0; i < 16; i++) {
+        k.w = w; k.ph = i * Math.PI / 8; PetRoom._walking = !!w; PetRoom.driveDolphin(0, 0);
+        m.updateMatrixWorld(true);
+        const p = m.worldToLocal(tail.getWorldPosition(new THREE.Vector3()));
+        xs.push(p.x); ys.push(p.y);
+      }
+      const r = a => Math.max(...a) - Math.min(...a);
+      return { x: r(xs), y: r(ys) };
+    };
+    out.idle = sweep(0); out.swim = sweep(1);
+    PetRoom._walking = w0; PetRoom._hop = hop0; k.w = 0;
+  }
+  PetRoom.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('台灣白海豚守護神獸(Meshy 通用骨架)尾巴上下擺,游的時候擺得比較大', m15.model && m15.key === 'dolphin-guardian' && m15.fx &&
+   m15.bones === 16 && m15.swim.y > 0.05 && m15.swim.x < 0.01 && m15.swim.y > m15.idle.y * 1.5, JSON.stringify(m15));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];

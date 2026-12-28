@@ -527,6 +527,12 @@ const PetRoom = {
     /* 魚沒有骨架:swim 用程式讓身體到尾巴左右擺(頭在 +z);float 浮在離地多高;
        face 停下來時不正對學生、斜一點(弧度),正對的話只看得到一顆頭 */
     'salmon-guardian': { h: 0.5, swim: true, float: 0.4, face: 0.75, fx: 'sakuraGuardian' },
+    /* 台灣白海豚:Meshy 通用骨架(只有編號、沒有動作),程式轉骨頭游泳。海豚的尾巴是上下擺(魚是左右擺)。
+       spine 從背到尾巴根;fins 兩邊胸鰭 [根, 中, 尖];flukes 兩片尾鰭 [根, 尖] */
+    'dolphin-guardian': { h: 0.8, float: 0.35, face: 0.6, fx: 'oceanGuardian', dolphin: {
+      spine: ['Bone_006', 'Bone_005', 'Bone_004', 'Bone_003', 'Bone_002', 'Bone_001'],
+      fins: [['Bone_009', 'Bone_008', 'Bone_007'], ['Bone_012', 'Bone_011', 'Bone_010']],
+      flukes: [['Bone_018', 'Bone_017'], ['Bone_016', 'Bone_015']] } },
     /* 鳥:Meshy 的通用自動骨架(骨頭沒有名字,只有編號),哪幾根是翅膀、腳寫在這裡。
        wings:[肩膀, 前臂](哪一邊程式自己看);legs:[大腿, 小腿]。
        翅膀角度程式會依骨頭方向自己算,通常不用調;要調的話:fold 收起來翅膀指的方向 [x, y, z](預設 [-0.05, -0.85, -1],往後往下)、
@@ -635,6 +641,7 @@ const PetRoom = {
     if (spec.swim) this.addSwim(o);
     if (spec.bird) this.setupBird(o, spec.bird);
     if (spec.quad) this.setupQuad(o, spec.quad);
+    if (spec.dolphin) this.setupDolphin(o, spec.dolphin);
     /* 特效:胸口的光黏在胸口那根骨頭上,走路會跟著晃 */
     if (spec.fx && typeof PetFx !== 'undefined' && PetFx.PRESETS[spec.fx]) {
       let anchor = null;
@@ -776,6 +783,33 @@ const PetRoom = {
     return { y: k.w * Math.abs(Math.sin(k.ph)) * 0.015 };
   },
 
+  /* 海豚:一條從背傳到尾巴的上下波浪,越靠近尾巴擺越大,尾鰭再慢半拍;胸鰭輕輕划,游快時往後收。
+     身體跟尾巴反方向微微點頭。點牠:抬頭躍起、低頭入水 */
+  setupDolphin(o, cfg) {
+    const T = THREE, ctl = this.boneCtl(o);
+    const inv = o.getWorldQuaternion(new T.Quaternion()).invert();
+    const side = list => (list || []).map(p => p.map(ctl)).filter(p => p[0]).map(c => ({
+      c, sx: c[0].b.getWorldPosition(new T.Vector3()).applyQuaternion(inv).x < 0 ? -1 : 1 }));
+    this._dolphin = { spine: (cfg.spine || []).map(ctl), fins: side(cfg.fins), flukes: side(cfg.flukes),
+                      w: 0, ph: 0, q: new T.Quaternion(), e: new T.Euler() };
+  },
+  driveDolphin(sec, dt) {
+    const k = this._dolphin, D = Math.PI / 180;
+    const Q = (x, y, z) => k.q.setFromEuler(k.e.set(x * D, y * D, z * D, 'XYZ'));
+    const hop = this._hop ? Math.min(1, Math.max(0, (sec * 1000 - this._hop) / 900)) : 0;
+    const leap = Math.sin(hop * Math.PI);
+    k.w += ((this._walking ? 1 : 0) - k.w) * Math.min(1, dt * 4);
+    const go = Math.max(k.w, leap);
+    k.ph += dt * (2.2 + 6 * go);
+    const amp = 0.4 + 0.6 * go;
+    k.spine.forEach((c, i) => this.setBone(c, Q((2 + i * 1.6) * amp * Math.sin(k.ph - i * 0.45), 0, 0)));
+    k.flukes.forEach(({ c, sx }) => c.forEach((b, i) =>
+      this.setBone(b, Q(0, 0, sx * 7 * amp * Math.sin(k.ph - 3 - i * 0.6)))));
+    k.fins.forEach(({ c, sx }) => c.forEach((b, i) =>
+      this.setBone(b, Q(0, sx * 10 * go * (i ? 0.4 : 1), sx * (i ? 5 : 9) * Math.sin(k.ph * 0.5 - i * 0.6)))));
+    return { y: 0.03 * k.w * Math.sin(k.ph + 1), pitch: 0.05 * amp * Math.sin(k.ph) - 0.5 * Math.sin(hop * 2 * Math.PI) };
+  },
+
   /* 綁了骨架的模型,Box3.setFromObject 量到的是「還沒套骨架」的大小 ——
      Meshy 有的骨架單位是公分、外面再縮 0.01,那樣量會差一百倍。
      改成把每個頂點真的套上骨架之後再量。 */
@@ -834,6 +868,7 @@ const PetRoom = {
     this._swim = null;
     this._bird = null;
     this._quad = null;
+    this._dolphin = null;
     this._petSpec = null;
     this.mixer = null;
     this.petActs = {};
@@ -850,9 +885,10 @@ const PetRoom = {
     /* 魚浮在半空,慢慢上下飄 */
     const bird = this._bird ? this.driveBird(sec, dt) : null;
     const quad = this._quad ? this.driveQuad(sec, dt) : null;
-    m.position.set(p.x, lift + (spec.float ? spec.float + Math.sin(sec * 1.6) * 0.04 : 0) + (bird ? bird.y : 0) + (quad ? quad.y : 0), -p.y);
+    const dol = this._dolphin ? this.driveDolphin(sec, dt) : null;
+    m.position.set(p.x, lift + (spec.float ? spec.float + Math.sin(sec * 1.6) * 0.04 : 0) + (bird ? bird.y : 0) + (quad ? quad.y : 0) + (dol ? dol.y : 0), -p.y);
     m.rotation.order = 'YXZ';                 // 先前傾(x)再轉向(y)
-    m.rotation.x = bird ? bird.pitch : 0;
+    m.rotation.x = bird ? bird.pitch : dol ? dol.pitch : 0;
     /* 面向:走路時看前進方向,停下來轉向學生 */
     let want;
     const last = this._modelLast;

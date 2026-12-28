@@ -18,7 +18,9 @@ const lib = await import(ROOT + '/tests/lib.mjs');
 /* 網站這邊只放 gh-pages 會有的檔案:付費的圖不在這裡 */
 const SITE = fs.mkdtempSync('/tmp/sweep-');
 for (const f of ['index.html', 'privacy.html', 'js', 'css', 'logic', 'vendor']) fs.cpSync(ROOT + '/' + f, SITE + '/' + f, { recursive: true });
-fs.mkdirSync(SITE + '/assets'); fs.cpSync(ROOT + '/assets/room', SITE + '/assets/room', { recursive: true });
+fs.mkdirSync(SITE + '/assets');
+/* 免費的圖(房間、特效、段位外框)本來就在網站倉庫裡 */
+for (const d of ['room', 'vfx', 'frames']) if (fs.existsSync(ROOT + '/assets/' + d)) fs.cpSync(ROOT + '/assets/' + d, SITE + '/assets/' + d, { recursive: true });
 const T = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp', '.json':'application/json', '.svg':'image/svg+xml' };
 const serve = (root, cors) => new Promise(ok => { const s = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
   if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
