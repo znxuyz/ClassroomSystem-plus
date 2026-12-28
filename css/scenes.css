@@ -609,13 +609,14 @@ body.scene-book #studentView .student-main::after { content: ''; position: absol
 /* 手機橫拿:「回到島上」疊在標題下面,手冊從它下面開始 */
 @media (max-height: 520px) and (min-aspect-ratio: 23/20) {
   body.scene-book #studentView .student-main { top: 106px; bottom: 8px; }
-  /* 3.61.0 手機橫拿也攤成兩頁:左頁是目錄(一章一行,自己捲),右頁是內文。原本目錄排成好幾行,一打開整個畫面都是目錄 */
+  /* 3.61.0 手機橫拿也攤成兩頁:左頁是目錄(兩欄,十二章一次全看得到,行高跟著頁面高度縮),右頁是內文。原本目錄排成好幾行,一打開整個畫面都是目錄 */
   body.scene-book #studentView .student-main { overflow: hidden; }
-  body.scene-book #studentView .student-main .student-pane { height: 100%; min-height: 0; background: linear-gradient(90deg, #efdfba, #e9d6aa 31%, #b89a6a 32.2%, #f6ecd2 33.4%, #fdf6e2); }
-  body.scene-book .help-layout { display: grid; grid-template-columns: 32% minmax(0, 1fr); height: 100%; }
-  body.scene-book .help-nav { flex-direction: column; flex-wrap: nowrap; height: 100%; overflow: auto; overscroll-behavior: contain; gap: 2px; padding: 10px 10px 12px; border-radius: var(--r-tile) 0 0 var(--r-tile); background: none; box-shadow: none; }
-  body.scene-book .help-nav::before { flex: none; font-size: 17px; margin: 0 0 2px 4px; }
-  body.scene-book .help-nav-btn { min-height: 40px; padding: 0 8px; font-size: 14px; border-radius: 6px; background: none; border-bottom: 1px dashed rgba(120, 80, 40, 0.3); }
+  body.scene-book #studentView .student-main .student-pane { height: 100%; min-height: 0; background: linear-gradient(90deg, #efdfba, #e9d6aa 37%, #b89a6a 38.2%, #f6ecd2 39.4%, #fdf6e2); }
+  body.scene-book .help-layout { display: grid; grid-template-columns: 38% minmax(0, 1fr); height: 100%; }
+  body.scene-book .help-nav { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto repeat(6, minmax(26px, 1fr)); gap: 2px 4px; height: 100%; overflow: hidden; padding: 6px 8px 6px; border-radius: var(--r-tile) 0 0 var(--r-tile); background: none; box-shadow: none; }
+  body.scene-book .help-nav::before { grid-column: 1 / -1; font-size: 15px; margin: 0 0 0 4px; line-height: 1.3; }
+  body.scene-book .help-nav-btn { min-height: 0; height: auto; padding: 0 4px; gap: 5px; font-size: 13px; border-radius: 6px; background: none; border-bottom: 1px dashed rgba(120, 80, 40, 0.3); white-space: nowrap; overflow: hidden; }
+  body.scene-book .help-nav-btn::before { width: 20px; height: 20px; font-size: 11px; }
   body.scene-book .help-nav-btn.active { background: linear-gradient(90deg, rgba(201, 151, 58, 0.3), transparent); box-shadow: none; }
   body.scene-book .help-panels { height: 100%; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 18px 18px; }
 }

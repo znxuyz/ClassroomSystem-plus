@@ -339,7 +339,7 @@ const SceneShop = (() => {
         tagsEl.style.setProperty('--tag-w', tw + 'px');
         /* 很小的畫面(手機):名牌只留名字,價錢、還差多少點開卡片看 */
         tagsEl.classList.toggle('is-tight', tw < 84 || rowPx < 70);
-        tagsEl.classList.toggle('is-low', narrow === 'short');   // 手機橫拿只有一層:名字可以排兩行
+        tagsEl.classList.toggle('is-low', narrow === 'short' && rowPx >= 64 && (f.H >= 380 || units.filter(u => !u.empty).length < 2));   // 手機橫拿、下面還有空間:名字可以排兩行(更矮的畫面照舊一行,才不會壓到下面的分類鈕)
       }
       picks.forEach((p, i) => {
         const el = els[i]; if (!el) return;
