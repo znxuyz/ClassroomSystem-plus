@@ -89,7 +89,8 @@ const SceneShell = (() => {
     const narrow = () => innerWidth <= 760 && innerHeight > 520;   // 直拿的手機:牌子排在重新整理、登出下面
     const st = SceneShop.mount(bg, ui, {
       kind: m.shop, title: m.name, adapter: SceneShop.liveAdapter(A, m.shop),
-      insets: () => { const l = railRight(); ui.style.setProperty('--shp-left', l + 'px'); return { left: l, top: narrow() ? 156 : 92, bottom: 76 }; },
+      insets: () => { const l = railRight(); ui.style.setProperty('--shp-left', l + 'px'); const low = innerHeight <= 420 && innerWidth > innerHeight * 1.5;   // 3.61.1 手機橫拿:積分移到上面那一排,貨架往上長
+        return { left: l, top: narrow() ? 156 : low ? 58 : 92, bottom: low ? 60 : 76 }; },
       records: () => { const sec = [...document.querySelectorAll('#studentView .student-main .student-section')].find(x => x.querySelector('.student-history')); return sec ? sec.innerHTML : ''; },
       onBack: () => A.setTab('island')
     });

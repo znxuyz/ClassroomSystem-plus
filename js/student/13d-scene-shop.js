@@ -332,13 +332,15 @@ const SceneShop = (() => {
     function posLabels() {
       const f = free(), els = tagsEl.children;
       /* 名牌最寬只能到一格的寬度(畫面窄時兩個名牌才不會疊在一起) */
+      let ppuNow = 0;
       if (picks[0]) {
         picks[0].g.getWorldPosition(v3); v4.copy(v3); v4.x += 1; v3.project(cam); v4.project(cam);
-        const ppu = Math.abs(v4.x - v3.x) / 2 * f.W, cw = Math.min(...picks.map(p => CELL[(p.secLayout || kind)][0]));
+        const ppu = Math.abs(v4.x - v3.x) / 2 * f.W; ppuNow = ppu; const cw = Math.min(...picks.map(p => CELL[(p.secLayout || kind)][0]));
         const tw = Math.max(28, Math.min(132, Math.floor(ppu * cw - 8))), rowPx = ppu * Math.min(...picks.map(p => CELL[(p.secLayout || kind)][1]));
         tagsEl.style.setProperty('--tag-w', tw + 'px');
         /* 很小的畫面(手機):名牌只留名字,價錢、還差多少點開卡片看 */
         tagsEl.classList.toggle('is-tight', tw < 84 || rowPx < 70);
+        tagsEl.classList.toggle('is-tiny', tw < 66);   // 3.61.1 名牌很窄:字小一點、邊距收窄,四個字的名字放得下
         tagsEl.classList.toggle('is-low', narrow === 'short' && rowPx >= 64 && (f.H >= 380 || units.filter(u => !u.empty).length < 2));   // 手機橫拿、下面還有空間:名字可以排兩行(更矮的畫面照舊一行,才不會壓到下面的分類鈕)
       }
       picks.forEach((p, i) => {
@@ -349,6 +351,8 @@ const SceneShop = (() => {
         const half = (parseFloat(tagsEl.style.getPropertyValue('--tag-w')) || 132) / 2, side = units.filter(u => !u.empty).length > view.n ? (f.W - f.left < 460 ? 40 : 64) : 6;
         const off = x - half < f.left + side || x + half > f.W - side || y < f.top || y > f.H - f.bottom + 30 || v3.z > 1;
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, 0)`;
+        /* 3.61.1 每個名牌照自己那一格的寬度(房間風格的格子比家具寬,原本一律用最窄的那種) */
+        if (ppuNow) el.style.maxWidth = Math.max(28, Math.min(132, Math.floor(ppuNow * CELL[(p.secLayout || kind)][0] - 8))) + 'px';
         el.classList.toggle('is-off', off);
         el.tabIndex = off ? -1 : 0;
       });

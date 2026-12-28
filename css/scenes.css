@@ -232,6 +232,8 @@ body.scene-shop .student-view > :not(.student-main) { pointer-events: auto; }
 .shp-tags.is-tight .shp-price .is-full { display: none; } .shp-tags.is-tight .shp-price .is-short { display: inline; }
 .shp-tags.is-tight .shp-name { font-size: 12px; padding: 2px 6px; }
 .shp-tags.is-tight .shp-tag.is-owned .shp-name { box-shadow: 0 0 0 2px #4aa35a inset; }
+.shp-tags.is-tight.is-tiny .shp-name { font-size: 11px; padding: 2px 4px; letter-spacing: -0.02em; }
+.shp-tags.is-tight.is-tiny .shp-price { font-size: 10.5px; padding: 1px 3px; letter-spacing: -0.03em; }
 /* 3.61.0 手機橫拿(只有一層,上下有空間):名字最多排兩行,不再只剩兩個字 */
 .shp-tags.is-tight.is-low .shp-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-align: center; text-wrap: balance; border-radius: 9px; line-height: 1.25; padding: 2px 4px; }
 .shp-tags.is-tight.is-low .shp-price { padding: 1px 4px; letter-spacing: -0.02em; }
@@ -333,6 +335,16 @@ body.scene-shop .student-view > :not(.student-main) { pointer-events: auto; }
   .shp-ui .shp-money { top: 56px; }
   .shp-rec { top: 56px; }
   .shp-cats button { min-height: 38px; }
+}
+/* 3.61.1 手機橫拿(很矮):積分收成一顆小牌,放到上面那一排(重新整理左邊),貨架就能往上長、東西和名字變大 */
+@media (max-height: 420px) and (min-aspect-ratio: 3/2) {
+  .shp-ui .shp-money { top: 12px; right: 168px; }
+  .shp-ui .shp-coin { padding: 3px 10px 3px 4px; column-gap: 6px; border-radius: var(--r-pill); }
+  .shp-ui .shp-coin i { width: 26px; height: 26px; font-size: 13px; }
+  .shp-ui .shp-coin b { font-size: 17px; grid-row: 1 / 3; }
+  .shp-ui .shp-coin small { display: none; }
+  .shp-rec { top: 12px; }
+  .shp-cats { bottom: 10px; }
 }
 
 /* ============================================
