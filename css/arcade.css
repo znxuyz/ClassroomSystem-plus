@@ -2777,7 +2777,11 @@ body.arc-open { overflow: hidden; }
 
 @media (max-width: 760px), (max-height: 500px) {
   .arc-home-prep-head .arc-home-dust { padding: 4px 10px; font-size: 15px; }
-  .arc-home-tabs button { min-height: 40px; }
+  /* 分頁一律一行(排行榜的「流派通過層數」以前在手機直拿擠成兩行),放不下就整列橫著滑 */
+  .arc-home-tabs button { min-height: 40px; flex: none; white-space: nowrap; }
+  /* 天賦樹:說明卡蓋在樹上面(節點有 z-index:1,以前樹的字透到卡片上);跳段落的鈕加大成手指按得到 */
+  .arc-tal-card { z-index: 3; }
+  .arc-tal-jump button { min-height: 36px; padding: 0 12px; }
   .arc-dex-chips { gap: 6px; }
   .arc-dex-chip { min-height: 40px; padding: 0 10px; gap: 4px; font-size: 12.5px; min-width: 0; }
   .arc-dex-chip-ico, .arc-dex-chip-ico .arc-ico { width: 20px; height: 20px; }
@@ -2821,6 +2825,18 @@ body.arc-open { overflow: hidden; }
   .arc-dex-chip > :not(.arc-dex-chip-ico) { min-width: 0; }
   .arc-dex-chip { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .arc-home-sub { margin-top: 8px; font-size: 12px; }
+  /* 備戰 · 流派:轉盤縮小,說明、按鈕、六派的圓章一頁看完 */
+  .arc-codex { --sigil: clamp(130px, calc(var(--vh1) * 24), 200px); gap: 8px 10px; }
+  .arc-codex-core { inset: calc(var(--sigil) * 0.27); font-size: 40px; }
+  .arc-codex-ring span { width: 18px; height: 18px; margin: -9px 0 0 -9px; font-size: 12px; }
+  .arc-codex-info { gap: 5px; }
+  .arc-codex-info h3 { font-size: 21px; }
+  .arc-codex-info p { font-size: 12.5px; line-height: 1.55; }
+  .arc-codex-nums strong { font-size: 18px; }
+  .arc-codex-cats span { padding: 1px 8px; font-size: 11px; }
+  .arc-codex-go { min-height: 44px; }
+  .arc-codex-strip { margin-top: 10px; gap: 6px; flex-wrap: nowrap; }
+  .arc-medal { width: 42px; height: 42px; font-size: 18px; flex: none; }
 }
 
 /* 手機橫拿(矮):標題、分頁、星塵、關閉鈕同一排;其他照短邊縮 */

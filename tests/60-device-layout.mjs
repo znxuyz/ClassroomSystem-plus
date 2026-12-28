@@ -75,7 +75,7 @@ const SCREENS = [
     id, name, root: '.arc-home-prep', panel: true,
     must: ['.arc-home-prep .arc-home-x', '.arc-home-prep .arc-home-tabs button.is-on'],
     blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-home-prep-body'],
-    oneLine: ['.arc-home-tabs button', '.arc-home-prep .arc-dex-chip', '.arc-home-banner'],
+    textLine: ['.arc-home-tabs button', '.arc-home-prep .arc-dex-chip', '.arc-home-banner'],
     fit: [{ sel: '.arc-home-prep', minH: 330 }, ...({ 'prep-school': 1, 'sstats-sum': 1, 'prep-sound': 1, 'board': 1 }[id] ? [{ sel: '.arc-home-prep-body', minH: 330 }] : [])],
     ...(id === 'prep-school' ? { must: ['.arc-home-prep .arc-home-x', '.arc-home-prep .arc-home-tabs button.is-on', '.arc-codex-arrow', '.arc-codex-go', '.arc-medal'],
       blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-codex-arrow', '.arc-codex-sigil', '.arc-codex-info', '.arc-medal', '.arc-home-sub'] } : {})
@@ -236,6 +236,14 @@ window.__layoutCheck = function (cfg) {
     const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
     if (R(el).height > lh * 1.6) out.push('擠成兩行:' + name(el));
   }));
+  /* 7b. textLine:這些按鈕裡的字要一行放完(按鈕本身比一行高,所以量字本身排成幾行,3.62.0) */
+  (cfg.textLine || []).forEach(sel => all(sel).forEach(el => {
+    const rg = document.createRange(), tops = [];
+    const walk = n => { if (n.nodeType === 3 && n.textContent.trim()) { rg.selectNodeContents(n); [...rg.getClientRects()].forEach(r => { if (r.width > 1 && !tops.some(t => Math.abs(t - r.top) < 4)) tops.push(r.top); }); }
+      else if (n.nodeType === 1) [...n.childNodes].forEach(walk); };
+    walk(el);
+    if (tops.length > 1) out.push('字擠成兩行:' + name(el));
+  }));
   /* 8. center:圖示要在圓圈正中間(3.33.3:數據牆的圖示沒對齊) */
   (cfg.center || []).forEach(([sel, boxSel]) => all(sel).forEach(el => {
     const box = el.closest(boxSel);
@@ -359,7 +367,7 @@ const OPEN = {
         const me = StudentApp.student && StudentApp.student.id;
         ArcLobby.boardList = () => ({ me, list: names.map((n, i) => ({ studentId: i === 6 ? me : 'x' + i, name: n, cls: String(601 + (i % 5)), place: i + 1, v: 60 - i * 3 })) });
         const S = { n: 24, pick: 0.31, med: 12, ws: 36.9, cr: 0.18, hit: 18342,
-          fl: [[5, 0.12, 40], [10, 0.34, 33], [15, 0.21, 20], [20, 0.4, 12]], sh: [['card', 0.42], ['combo', 0.33], ['ult', 0.17], ['relic', 0.08]],
+          fl: [[5, 0.12, 40], [10, 0.34, 33], [15, 0.21, 20], [20, 0.4, 12]], sh: [['c:fehu', 0.42], ['c:jera', 0.33], ['c:othala', 0.17], ['c:isa', 0.08]],
           rp: ARC_RELICS.filter(d => !d.up).slice(0, 5).map((d, i) => [d.id, 30 - i * 5]) };
         const sum = { minN: 5, at: Date.now(), ep: typeof ARC_TUNE_EPOCH !== 'undefined' ? ARC_TUNE_EPOCH : 0,
           s: Object.fromEntries(ARC_SCHOOLS.map((x, i) => [x.id, i === 1 ? { n: 2 } : S])) };
