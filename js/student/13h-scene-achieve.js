@@ -163,7 +163,38 @@ const SceneAchieve = (() => {
       if (!gotN || T.id === 'low') return;
       const sp = new THREE.SpotLight(lin(0xfff0d0), 0.9, 12, 0.6, 0.6, 1.5); sp.position.set(L.cx, 7.4, -1.6); sp.target.position.set(L.cx, 3.2, -4.6); grp.add(sp, sp.target);
     });
-    return { grp, end };
+    /* 3.61.0 近景的展示櫃:每一區前面一座大理石台,上面一個玻璃罩,裡面一座獎盃(這一區有拿到的是金色,一個都沒有是灰色)。
+       只在直拿(手機、平板)時出現 —— 直拿時框照寬度放到最大,下面原本是一大片空地板 */
+    const cases = new THREE.Group(); cases.visible = false; grp.add(cases);
+    const cb = new (K().Builder)(911); cb.ao = 0.12, CZ = -2.75;
+    lay.forEach((L, k) => {
+      const got = d.sections[k].items.some(x => x.got), x = L.cx, z = CZ;
+      cb.add(K().bbox(1.1, 0.1, 0.8, 0.03), P.stone, { x, y: 0.05, z }).add(K().bbox(0.86, 0.5, 0.62, 0.04), P.marble, { x, y: 0.35, z, grad: 0.15 });
+      cb.add(K().bbox(0.98, 0.08, 0.72, 0.02), P.marble2, { x, y: 0.64, z }).add(K().bbox(0.88, 0.04, 0.64, 0.01), P.gold, { x, y: 0.56, z, tone: 0 });
+      const metal = got ? P.gold : 0x9a948a;
+      cb.add(K().bcyl(0.13, 0.17, 0.08, 16, 0.02), P.woodD, { x, y: 0.72, z, tone: 0.02 }).add(K().bcyl(0.035, 0.05, 0.18, 10, 0.01), metal, { x, y: 0.85, z, tone: 0 });
+      cb.add(K().lathe('ach-cup', [[0.02, 0], [0.16, 0.04], [0.2, 0.2], [0.17, 0.28], [0.15, 0.29]], 18), metal, { x, y: 0.94, z, tone: 0 });
+      for (const sx of [-1, 1]) cb.add(K().torus(0.065, 0.018, 6, 12), metal, { x: x + sx * 0.2, y: 1.1, z, tone: 0 });
+    });
+    if (lay.length) { const cg = cb.build(T.id); cg.traverse(o => { if (o.isMesh) { o.castShadow = T.shadow; o.receiveShadow = true; } }); cases.add(cg); }
+    const glassM = new THREE.MeshStandardMaterial({ color: lin(0xdff4ff), transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.1, depthWrite: false });
+    const edgeM = new THREE.MeshStandardMaterial({ color: lin(0xd9b24a), metalness: 0.7, roughness: 0.3 });
+    lay.forEach(L => {
+      /* 玻璃鐘罩:半球拉高,底下一圈金環 */
+      const gl = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), glassM); gl.scale.set(1, 1.55, 1); gl.position.set(L.cx, 0.68, CZ); gl.renderOrder = 2; cases.add(gl);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.025, 6, 28), edgeM); ring.rotation.x = Math.PI / 2; ring.position.set(L.cx, 0.69, CZ); cases.add(ring);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), edgeM); knob.position.set(L.cx, 0.68 + 0.34 * 1.55 + 0.02, CZ); cases.add(knob);
+    });
+    /* 展示櫃前面的地上:一塊嵌在地板裡的圓形金徽(星星 + 月桂),讓直拿時下面不是一片空地 */
+    const medTex = canvasTex(256, 256, c => { const g = c.getContext('2d'), R = 128;
+      g.fillStyle = '#7a1e2a'; g.beginPath(); g.arc(R, R, 124, 0, 7); g.fill();
+      g.strokeStyle = '#e2b448'; g.lineWidth = 10; g.beginPath(); g.arc(R, R, 116, 0, 7); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(R, R, 100, 0, 7); g.stroke();
+      g.fillStyle = '#e2b448'; for (let k = 0; k < 18; k++) { const a = Math.PI * 0.62 + k / 17 * Math.PI * 1.76, x = R + Math.cos(a) * 84, y = R + Math.sin(a) * 84; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.beginPath(); g.ellipse(0, 0, 6, 13, 0.5, 0, 7); g.fill(); g.restore(); }
+      g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 26 : 60; g.lineTo(R + Math.cos(a) * r, R + Math.sin(a) * r); } g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,240,200,0.6)'; g.beginPath(); g.arc(R - 10, R - 14, 10, 0, 7); g.fill(); });
+    const medM = new THREE.MeshStandardMaterial({ map: medTex, roughness: 0.4, metalness: 0.3, transparent: true });
+    lay.forEach(L => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.78, 40), medM); m.rotation.x = -Math.PI / 2; m.position.set(L.cx, 0.035, -1.2); m.receiveShadow = true; cases.add(m); });
+    return { grp, end, cases };
   }
   /* 學園 / 遊戲大廳:入口牆上掛的兩面旗子(點了換展區) */
   function flagStand(T, cats, active) {
@@ -245,15 +276,16 @@ const SceneAchieve = (() => {
       const top2 = top + (data && data.cats.length > 1 ? 48 : 0);   // 上面留一排放「學園 / 遊戲大廳」小牌的位置
       const fw = Math.max(200, w - l), fh = Math.max(200, h - top2 - 10), asp = fw / fh;
       cam.fov = asp < 1 ? 56 : 44;
-      const short = fh < 320 && asp > 1.4;   // 手機橫拿:上面的浮雕帶和天花板切掉,框放大(3.59.0)
-      const tv = Math.tan(cam.fov * Math.PI / 360), hh = short ? 3.0 : 4.0, ly = short ? 3.9 : 3.7;
+      const short = fh < 320 && asp > 1.4, tall = asp < 0.9;
+      if (gal && gal.cases) gal.cases.visible = tall;   // 手機橫拿:上面的浮雕帶和天花板切掉,框放大(3.59.0)
+      const tv = Math.tan(cam.fov * Math.PI / 360), hh = short ? 3.0 : 4.0, ly = short ? 3.9 : tall ? 3.45 : 3.7;   // 直拿:鏡頭往下一點,看得到前面的展示櫃
       vis = Math.max(2.6, Math.min((maxX - minX) / 2 + 0.6, asp * hh * 1.02, fw < 460 ? 2.7 : 99));
       const d = Math.max(vis / (tv * fw / h), hh / (tv * fh / h)) * 1.02;
       cam.userData.d = d;
       const first = panX === 0 && panTo === 0;
       const [lo] = clampPan(); if (first) { panTo = asp < 1 && lay.length ? lay[0].cx : lo; }   // 直拿:一進來就看到第一區的徽章(入口往左滑)
       clampPan(); if (!anim || !panX) panX = panTo;
-      look.set(panX, ly, -4.4); cam.position.set(panX, ly + Math.sin(0.05) * d, -4.4 + Math.cos(0.05) * d); cam.lookAt(look);
+      const el = tall ? 0.16 : 0.05; look.set(panX, ly, -4.4); cam.position.set(panX, ly + Math.sin(el) * d, -4.4 + Math.cos(el) * d); cam.lookAt(look);
       cam.setViewOffset(w, h, -l / 2, -(top2 - 10) / 2, w, h); cam.updateProjectionMatrix();
       dirty = true;
     }

@@ -151,7 +151,18 @@ const SceneShell = (() => {
   }
 
   /* 標題和「回到島上」:每次 render 都會被洗掉,所以每次補回去 */
+  /* 3.61.0 作戰桌上的道具(指南針、作戰令、骰子)只在地圖上下真的空著的時候擺出來;放大地圖蓋滿桌面就收起來 */
+  function warProps() {
+    if (cur !== 'war') return;
+    requestAnimationFrame(() => {
+      const box = document.querySelector('body.scene-wartable .hex-map-scroll'), svg = box && box.querySelector('.hex-map'), wrap = box && box.closest('.hex-map-wrap');
+      if (!wrap) return;
+      const room = box.clientHeight - svg.getBoundingClientRect().height;
+      document.body.classList.toggle('war-props', room > 230 && box.scrollWidth <= box.clientWidth + 2);   // 掛在 body:地圖每次重畫都換掉整個 .hex-map-wrap
+    });
+  }
   function head(A, key) {
+    if (key === 'war') warProps();
     const main = document.querySelector('#studentView .student-main');
     if (!main || main.parentNode.querySelector(':scope > .scn-head')) return;
     const el = document.createElement('div');

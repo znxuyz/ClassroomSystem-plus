@@ -550,14 +550,15 @@ const SceneRank = (() => {
     }
     function relayout() {
       const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight, l = opts && opts.left ? opts.left() : 0;
-      const asp = (w - l) / h, L = asp < 1.05 ? 'tall' : asp < 1.55 ? 'mid' : 'wide';
+      const asp = (w - l) / h, L = asp < 1.05 ? 'tall' : asp < 1.55 ? 'mid' : h <= 520 ? 'short' : 'wide';   // short:手機橫拿(3.61.0),旗架和石碑往後收,鏡頭拉近頒獎台
       if (L !== layout) {
         layout = L;
         if (L === 'wide') { st.position.set(8.0, 0, -0.4); st.rotation.y = -0.3; if (flagsG) { flagsG.position.set(-8.0, 0, -0.6); flagsG.rotation.y = 0.42; } }
+        else if (L === 'short') { st.position.set(7.0, 0, -5.2); st.rotation.y = -0.42; if (flagsG) { flagsG.position.set(-6.6, 0, -5.0); flagsG.rotation.y = 0.4; } }
         else if (L === 'mid') { st.position.set(6.4, 0, -1.6); st.rotation.y = -0.42; if (flagsG) { flagsG.position.set(-6.4, 0, -1.8); flagsG.rotation.y = 0.45; } }
         else { st.position.set(1.15, 4.55, -7.6);   // 3.60.0 抬高一點:放大的守護獸名牌才不會碰到「看完整名次」
           st.rotation.y = -0.06; if (flagsG) { flagsG.position.set(-3.3, 3.2, -8.4); flagsG.rotation.y = 0.12; flagsG.scale.setScalar(0.62); } }
-        if (L !== 'tall') { st.scale.setScalar(L === 'mid' ? 1.0 : 1.12); if (flagsG) flagsG.scale.setScalar(L === 'mid' ? 0.9 : 1); }
+        if (L !== 'tall') { st.scale.setScalar(L === 'mid' ? 1.0 : L === 'short' ? 0.82 : 1.12); if (flagsG) flagsG.scale.setScalar(L === 'mid' ? 0.9 : L === 'short' ? 0.78 : 1); }
         if (flagsG) flagsG.userData.ped.visible = L === 'tall';
         st.userData.plinth.visible = L === 'tall'; if (L === 'tall') st.scale.setScalar(1.15);
       }
@@ -565,7 +566,7 @@ const SceneRank = (() => {
       if (pod) pod.slots.forEach(figScale);
       const top = opts && opts.top ? opts.top() : 80;
       const fw = Math.max(200, w - l), fh = Math.max(200, h - top - 10), tv = Math.tan(cam.fov * Math.PI / 360);
-      const box = L === 'wide' ? { hw: 10.6, hh: 3.9, cy: 3.4, cz: -0.6 } : L === 'mid' ? { hw: 8.2, hh: 4.0, cy: 3.5, cz: -0.9 } : { hw: fw < 500 ? 4.15 : 4.6, hh: 6.2, cy: 5.6, cz: -2.6 };
+      const box = L === 'short' ? { hw: 7.0, hh: 3.55, cy: 3.25, cz: -0.6 } : L === 'wide' ? { hw: 10.6, hh: 3.9, cy: 3.4, cz: -0.6 } : L === 'mid' ? { hw: 8.2, hh: 4.0, cy: 3.5, cz: -0.9 } : { hw: fw < 500 ? 4.15 : 4.6, hh: 6.2, cy: 5.6, cz: -2.6 };
       const d = Math.max(box.hw / (tv * fw / h), box.hh / (tv * fh / h)) * 1.02, el = L === 'tall' ? 0.16 : 0.13;
       look.set(0, box.cy, box.cz); cam.position.set(0, box.cy + Math.sin(el) * d, box.cz + Math.cos(el) * d); cam.lookAt(look);
       let oy = -(top - 10) / 2;
@@ -652,7 +653,7 @@ const SceneRank = (() => {
       tabsEl.classList.toggle('is-chips', small);
       /* 旗子在畫面上太小(手機直拿):旗架上面掛一排看得清楚的牌子 */
       if (flagsG && small) { const [x0, y] = proj(0, 6.3, 0, st), half = (tabsEl.offsetWidth || 180) / 2, lo = (opts && opts.left ? opts.left() : 0) + 8 + half, hi = (host.clientWidth || innerWidth) - 8 - half;
-        const x = Math.min(hi, Math.max(lo, x0));
+        const x = layout === 'short' ? hi : Math.min(hi, Math.max(lo, x0));   // 手機橫拿:靠右上角,不要壓到第三名的名牌
         tabsEl.style.transform = `translate(${x.toFixed(1)}px, ${Math.max((opts && opts.top ? opts.top() : 76) + 44, y).toFixed(1)}px) translate(-50%, -100%)`;
         ui.querySelectorAll('.sr-tab').forEach(b => { b.style.transform = ''; b.style.width = ''; b.style.height = ''; }); }
       else tabsEl.style.transform = '';
