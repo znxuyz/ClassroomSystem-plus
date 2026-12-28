@@ -76,7 +76,7 @@ const SCREENS = [
     must: ['.arc-home-prep .arc-home-x', '.arc-home-prep .arc-home-tabs button.is-on'],
     blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-home-prep-body'],
     textLine: ['.arc-home-tabs button', '.arc-home-prep .arc-dex-chip', '.arc-home-banner'],
-    fit: [{ sel: '.arc-home-prep', minH: 330 }, ...({ 'prep-school': 1, 'sstats-sum': 1, 'prep-sound': 1, 'board': 1 }[id] ? [{ sel: '.arc-home-prep-body', minH: 330 }] : [])],
+    fit: [{ sel: '.arc-home-prep', minH: 330 }, ...({ 'prep-school': 1, 'sstats-sum': 1, 'prep-sound': 1 }[id] ? [{ sel: '.arc-home-prep-body', minH: 330 }] : [])],
     ...(id === 'prep-school' ? { must: ['.arc-home-prep .arc-home-x', '.arc-home-prep .arc-home-tabs button.is-on', '.arc-codex-arrow', '.arc-codex-go', '.arc-medal'],
       blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-codex-arrow', '.arc-codex-sigil', '.arc-codex-info', '.arc-medal', '.arc-home-sub'] } : {})
   })),

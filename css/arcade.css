@@ -2927,3 +2927,17 @@ body.arc-open { overflow: hidden; }
   .arc-tal-card h3 { font-size: 17px; }
   .arc-tal-card p { font-size: 12px; }
 }
+/* 3.62.0:不寬也不高的螢幕(iPad mini 橫拿、小筆電,高 600 上下):視窗的上下留白、標題列收一點,概況和流派頁一頁看完 */
+@media (max-height: 700px) and (min-height: 501px) and (min-width: 761px) {
+  .arc-home-prep:not(.arc-ctrl-help) { padding-top: 14px; padding-bottom: 12px; }
+  .arc-home-prep-head { margin-bottom: 6px; }
+  .arc-home-prep-body { padding-top: 10px; }
+  .arc-sstat-tile { padding: 9px 12px; gap: 4px; }
+  .arc-board-hint { margin: 8px 0; }
+  .arc-codex { --sigil: 230px; }
+  .arc-codex-strip { margin-top: 14px; }
+}
+/* 3.62.0:手機直拿的窄螢幕,四個分頁(排行榜)一排放完 */
+@media (max-width: 420px) and (min-height: 501px) {
+  .arc-home-tabs button { padding: 0 7px; font-size: 12.5px; }
+}
