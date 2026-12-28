@@ -3322,7 +3322,7 @@ const ArcGame = {
      assets/arcade3d/mon-<type>.js 是 base64 包起來的 GLB(同 pillar.js)。
      每一層開始時只載這一層會出現的怪與這一層的 Boss(全班一起連線,不要一次載 4MB)。
      載好之前、或載不到時,照舊用程式畫的幾何體;模型的大小是量那個幾何體來的,碰撞與手感不變。 */
-  MON_MODELS: ['wisp', 'archer', 'bomber', 'brute', 'caster', 'frostbat', 'lavaslug', 'shade', 'knight', 'treant', 'warden', 'jelly'],
+  MON_MODELS: ['wisp', 'archer', 'bomber', 'brute', 'caster', 'frostbat', 'lavaslug', 'shade', 'knight', 'treant', 'warden', 'jelly', 'hermit', 'windup', 'gearspider', 'whale', 'bellwarden', 'clockmaster', 'mechwarden'],
   loadMonsters() {
     if (typeof PetRoom === 'undefined' || typeof atob === 'undefined' || typeof document === 'undefined') return;
     const f = this.floor || 1;
@@ -3344,7 +3344,10 @@ const ArcGame = {
           /* 3.42.0:模型的網格是每一隻共用的(clone 不複製網格),標成 shared:打倒一隻時才不會把整群的網格丟掉、下一格又重傳 */
           g.scene.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.geometry) m.geometry.userData.shared = true; } });
           /* 有骨架的模型(Meshy 自動綁骨)會帶一段走路動作 */
-          this._mon[k] = { scene: g.scene, box: this.modelBox(g.scene), clip: (g.animations || [])[0] || null };
+          let skinned = false;
+          g.scene.traverse(m => { if (m.isSkinnedMesh) skinned = true; });
+          /* 3.59.2:老師從 Meshy 網站下載的 GLB 有骨架但沒有動作,也要照骨架的方式複製,不然每一隻都會指回第一隻的骨頭 */
+          this._mon[k] = { scene: g.scene, box: this.modelBox(g.scene), clip: (g.animations || [])[0] || null, skinned };
         }, err => { console.warn('怪物模型載入失敗,用程式畫的', k, err); drop(k); });
       }));
     });
@@ -3360,7 +3363,7 @@ const ArcGame = {
     let k = Math.min(ps.y * 1.4 / ms.y, wide / Math.max(ms.x, ms.z));
     const minH = { knight: 2.2, treant: 3.0, warden: 3.2 }[e.type] || (e.boss ? (e.def.gate ? 3.2 : 2.8) * (e.mini ? 0.85 : 1) : 0);   // Boss 要一眼看得出是 Boss
     if (minH) k = Math.max(k, minH / ms.y);
-    const m = md.clip ? this.cloneSkinned(md.scene) : md.scene.clone(true);
+    const m = (md.clip || md.skinned) ? this.cloneSkinned(md.scene) : md.scene.clone(true);
     /* 暗色的怪(影刺客、霧影騎士)在暗地板上會糊掉:補一點自發光墊底 */
     m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.emissive) { o.material.emissive.setHex(0x16141f); o.userData.em = 0x16141f; } } });
     m.scale.setScalar(k);
