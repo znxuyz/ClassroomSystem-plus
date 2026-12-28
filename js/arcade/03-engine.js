@@ -3322,7 +3322,8 @@ const ArcGame = {
      assets/arcade3d/mon-<type>.js 是 base64 包起來的 GLB(同 pillar.js)。
      每一層開始時只載這一層會出現的怪與這一層的 Boss(全班一起連線,不要一次載 4MB)。
      載好之前、或載不到時,照舊用程式畫的幾何體;模型的大小是量那個幾何體來的,碰撞與手感不變。 */
-  MON_MODELS: ['wisp', 'archer', 'bomber', 'brute', 'caster', 'frostbat', 'lavaslug', 'shade', 'knight', 'treant', 'warden', 'jelly', 'hermit', 'windup', 'gearspider', 'whale', 'bellwarden', 'clockmaster', 'mechwarden'],
+  MON_MODELS: ['wisp', 'archer', 'bomber', 'brute', 'caster', 'frostbat', 'lavaslug', 'shade', 'knight', 'treant', 'warden', 'jelly', 'hermit', 'windup', 'gearspider', 'whale', 'bellwarden', 'clockmaster', 'mechwarden',
+    'sporetoad', 'chomper', 'thundercloud', 'galefalcon', 'mushqueen', 'sporewarden', 'drumbeast', 'skywarden'],
   loadMonsters() {
     if (typeof PetRoom === 'undefined' || typeof atob === 'undefined' || typeof document === 'undefined') return;
     const f = this.floor || 1;
