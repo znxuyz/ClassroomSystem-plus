@@ -544,7 +544,7 @@ const SceneRank = (() => {
     const v = new THREE.Vector3();
     /* 3.60.0 直拿:台上的守護獸放大一點(寬度已經頂到,只能讓牠們自己大一點);名牌跟著抬高 */
     function figScale(sl) {
-      if (!sl.fig) return; const fwNow = (host.clientWidth || innerWidth) - (opts && opts.left ? opts.left() : 0), k = layout === 'tall' && fwNow < 500 ? 1.12 : 1, base = sl.top - 0.88;
+      if (!sl.fig) return; const fwNow = (host.clientWidth || innerWidth) - (opts && opts.left ? opts.left() : 0), k = layout === 'tall' && fwNow < 500 ? 1.08 : 1, base = sl.top - 0.88;
       if (sl.head0 == null) sl.head0 = sl.headY;
       sl.figK = k; sl.fig.scale.setScalar(k); sl.headY = base + (sl.head0 - base) * k;
     }
@@ -555,7 +555,8 @@ const SceneRank = (() => {
         layout = L;
         if (L === 'wide') { st.position.set(8.0, 0, -0.4); st.rotation.y = -0.3; if (flagsG) { flagsG.position.set(-8.0, 0, -0.6); flagsG.rotation.y = 0.42; } }
         else if (L === 'mid') { st.position.set(6.4, 0, -1.6); st.rotation.y = -0.42; if (flagsG) { flagsG.position.set(-6.4, 0, -1.8); flagsG.rotation.y = 0.45; } }
-        else { st.position.set(1.15, 4.2, -7.6); st.rotation.y = -0.06; if (flagsG) { flagsG.position.set(-3.3, 3.2, -8.4); flagsG.rotation.y = 0.12; flagsG.scale.setScalar(0.62); } }
+        else { st.position.set(1.15, 4.55, -7.6);   // 3.60.0 抬高一點:放大的守護獸名牌才不會碰到「看完整名次」
+          st.rotation.y = -0.06; if (flagsG) { flagsG.position.set(-3.3, 3.2, -8.4); flagsG.rotation.y = 0.12; flagsG.scale.setScalar(0.62); } }
         if (L !== 'tall') { st.scale.setScalar(L === 'mid' ? 1.0 : 1.12); if (flagsG) flagsG.scale.setScalar(L === 'mid' ? 0.9 : 1); }
         if (flagsG) flagsG.userData.ped.visible = L === 'tall';
         st.userData.plinth.visible = L === 'tall'; if (L === 'tall') st.scale.setScalar(1.15);
@@ -573,7 +574,7 @@ const SceneRank = (() => {
       {
         cam.updateMatrixWorld(); v.set(0, 0.6, 3.4).project(cam);
         const yFront = (1 - v.y) / 2 * h, want = h - 64;
-        v.set(0, L === 'tall' ? 10.6 : 10.4, L === 'tall' ? -7.6 : -14.5).project(cam);
+        v.set(0, L === 'tall' ? 10.95 : 10.4, L === 'tall' ? -7.6 : -14.5).project(cam);
         const yTop = (1 - v.y) / 2 * h, room = yTop - (top + 6);
         const sh = Math.min(want - yFront, L === 'tall' ? Infinity : room);
         if (sh > 0) { oy -= sh; cam.setViewOffset(w, h, -l / 2, oy, w, h); cam.updateProjectionMatrix(); }
