@@ -104,6 +104,22 @@ const ArcCast = {
       anim: (z) => {
         const k = 1 - Math.max(0, z.life) / z.max;
         const dt = prevT == null ? 0 : Math.max(0, G.time - prevT); prevT = G.time;
+        /* o.lock(3.62.0,使用者 12/28:鎖定敵人的鎖鏈根本沒有鎖在同一個敵人上):
+           鎖住一隻怪,鏈條(光束)每一幀從主角連到牠身上,判定也跟著;牠倒下或跑出 len + 2 格才換最近的另一隻,
+           都沒有就照原本的方向直直往前 */
+        if (o.lock) {
+          const ok = t => t && t.hp > 0 && t.spawn <= 0 && G.enemies.includes(t) && Math.hypot(t.x - G.p.x, t.z - G.p.z) <= o.len + 2;
+          if (!ok(z.lockT)) z.lockT = z.lockT === undefined
+            ? (G.nearest(G.p.x, G.p.z, o.len + 0.5, e => { const d = Math.atan2(e.x - G.p.x, e.z - G.p.z) - a0; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.6; })
+               || G.nearest(G.p.x, G.p.z, o.len) || null)
+            : (G.nearest(G.p.x, G.p.z, o.len) || null);
+          const t = z.lockT;
+          if (t) {
+            z.ang = cur = Math.atan2(t.x - G.p.x, t.z - G.p.z);
+            z.len = Math.min(o.len + 2, Math.hypot(t.x - G.p.x, t.z - G.p.z) + 0.3);
+            return;
+          }
+        }
         const tg = o.track ? G.nearest(G.p.x, G.p.z, o.len, e => {
           const d = Math.atan2(e.x - G.p.x, e.z - G.p.z) - a0; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) <= sweep / 2 + 0.25; }) : null;
         if (tg || (o.track && prevT != null && z._turned)) {
@@ -128,6 +144,8 @@ const ArcCast = {
           if (o.onHit && e.hp > 0) o.onHit(e, z);
         });
       } });
+    /* 3.62.0:放出去的那一刻就先定好方向與長度(鎖住的怪、牆),第一下判定和特效才會在同一條線上 */
+    if (z && z.anim) try { z.anim(z, 0); } catch (_) {}
     /* 3.36.6:o.sheet 給了就沿著光束平貼一張光束圖,跟著光束轉向(只改長相) */
     if (o.sheet && z) try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx(o.sheet, G.p.x, 0.5, G.p.z, { size: o.len / 4, flat: true, add: true, loop: true, life: o.dur, color: o.sheetColor,
       track: () => (z.life > 0 ? { x: G.p.x + Math.sin(z.ang) * z.len / 2, z: G.p.z + Math.cos(z.ang) * z.len / 2, rot: z.ang - Math.PI / 2 } : null) }); } catch (_) {}
@@ -515,14 +533,15 @@ Object.assign(ArcFx, {
   },
   /* 惡魔 XV:鎖鏈光束連住前方 1 秒,每 0.25 秒吸血 */
   tDevil(G, c) {
-    /* 3.62.0:跟隨型,前方 ±17° 裡有怪就自動轉向鎖住它;沒有怪就直直往前(不左右掃) */
-    const bz = ArcCast.beam(G, { ang: c.aim, sweep: 0.6, dur: 1, len: 7, w: 0.8, dmg: 4, cd: 0.25, elem: 'dark', card: 'devil', color: 0xc04060, track: true, still: true,
+    /* 3.62.0:鎖鏈鎖住前方一隻怪(使用者 12/28:鎖定敵人的鏈條沒有鎖在同一個敵人上),
+       主角邊走,鏈條一直從身上連到牠身上;牠倒下才換最近的另一隻,前方沒有怪就直直往前 */
+    const bz = ArcCast.beam(G, { ang: c.aim, dur: 1, len: 7, w: 0.8, dmg: 4, cd: 0.25, elem: 'dark', card: 'devil', color: 0xc04060, lock: true,
       onHit: () => G.heal(4) });
-    /* 3.35.2:光束上鋪一條特效庫的鎖鏈,跟著主角走(只改長相);3.62.0 起也跟著光束轉、碰到牆一起縮短 */
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && bz) { const W = 7 / 0.83, a = c.aim, off = 0.42 * W;
-      ArcVfx.sheetFx('tether_chain', G.p.x + Math.sin(a) * off, 0.8, G.p.z + Math.cos(a) * off, { size: W / 2.5, flat: true, add: true, rot: a - Math.PI / 2, life: 1.1,
-        track: () => { if (!(bz.life > 0)) return null; const o2 = off * Math.min(1, (bz.len || 7) / 7);
-          return { x: G.p.x + Math.sin(bz.ang) * o2, z: G.p.z + Math.cos(bz.ang) * o2, rot: bz.ang - Math.PI / 2 }; } }); } } catch (_) {}
+    /* 3.35.2:光束上鋪一條特效庫的鎖鏈(只改長相);3.62.0 起兩頭跟著主角和鎖住的怪,長度跟著拉長縮短 */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && bz) { const K = 1 / 0.83, a = c.aim, L0 = bz.len || 7;
+      ArcVfx.sheetFx('tether_chain', G.p.x + Math.sin(a) * 0.42 * K * L0, 0.8, G.p.z + Math.cos(a) * 0.42 * K * L0, { size: K * L0 / 2.5, flat: true, add: true, rot: a - Math.PI / 2, life: 1.1,
+        track: () => { if (!(bz.life > 0)) return null; const L = bz.len || 7, off = 0.42 * K * L;
+          return { x: G.p.x + Math.sin(bz.ang) * off, z: G.p.z + Math.cos(bz.ang) * off, rot: bz.ang - Math.PI / 2, size: K * L / 2.5 }; } }); } } catch (_) {}
     G.buff('devil', 3, { dr: -0.3, icon: 'XV' });
   },
 

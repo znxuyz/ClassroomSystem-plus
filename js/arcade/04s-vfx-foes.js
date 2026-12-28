@@ -192,7 +192,7 @@ function arcFoeVfxSetup() {
   const SH_VS = 'uniform vec4 uRect; uniform vec4 uRect2; varying vec2 vUv; varying vec2 vUv2; void main(){ vUv = uRect.xy + uv * uRect.zw; vUv2 = uRect2.xy + uv * uRect2.zw; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
   const SH_FS = 'uniform sampler2D tMap; uniform vec3 uCol; uniform float uOp; uniform float uMix; varying vec2 vUv; varying vec2 vUv2; void main(){ vec4 c = mix(texture2D(tMap, vUv), texture2D(tMap, vUv2), uMix); gl_FragColor = vec4(c.rgb * uCol, c.a * uOp); }';
   /* 在 (x, y, z) 播一次。o:size 世界大小、rot 轉角、color 染色、life 播多久、flat 平貼地上、top 蓋在最上面、alpha、from 從第幾成開始播(0~1)、
-     loop 循環播(每 frames/30 秒一輪,直到 life)、track 每一格叫一次拿 {x, z[, rot]} 跟著走(回傳 null 就提早收掉;rot 是畫面上的轉角) */
+     loop 循環播(每 frames/30 秒一輪,直到 life)、track 每一格叫一次拿 {x, z[, rot, size]} 跟著走(size 是新的世界大小,3.62.0)(回傳 null 就提早收掉;rot 是畫面上的轉角) */
   function sheet(id, x, y, z, o) {
     o = o || {};
     if (low() && !LOW_SHEETS[id]) return false;
@@ -223,7 +223,7 @@ function arcFoeVfxSetup() {
     let rotNow = o.rot || 0;
     shLive++; shOn[id] = (shOn[id] || 0) + 1;
     const it = V.add(m, life, (k) => {
-      if (o.track) { const p = o.track(); if (!p) { mat.uniforms.uOp.value = 0; return; } m.position.x = p.x; m.position.z = p.z; if (p.rot != null) { rotNow = p.rot; if (o.flat) m.rotation.set(-Math.PI / 2, 0, rotNow); } }
+      if (o.track) { const p = o.track(); if (!p) { mat.uniforms.uOp.value = 0; return; } m.position.x = p.x; m.position.z = p.z; if (p.size != null) m.scale.set(p.size * asp, p.size, 1); if (p.rot != null) { rotNow = p.rot; if (o.flat) m.rotation.set(-Math.PI / 2, 0, rotNow); } }
       const u = o.loop ? ((k * life * 30 / frames) % 1) : ((o.from || 0) + k * (1 - (o.from || 0)));
       const fp = u * frames, f = Math.min(frames - 1, Math.floor(fp)), cc = f % cols, rr = Math.floor(f / cols);
       mat.uniforms.uRect.value.set(cc / cols, 1 - (rr + 1) / rows, 1 / cols, 1 / rows);
@@ -248,6 +248,20 @@ function arcFoeVfxSetup() {
     return sheet(id, ax + Math.sin(ang) * off, o.y == null ? 0.9 : o.y, az + Math.cos(ang) * off,
       Object.assign({}, o, { size: W / d[3], flat: true, rot: ang - Math.PI / 2 }));
   };   // 其他特效檔也可以用:ArcVfx.sheetFx('hit_spark', x, y, z, { size: 2 })
+  /* 3.62.0:兩頭會動的鎖鏈(使用者 12/28:鎖定敵人的鏈條沒有鎖在同一個敵人上)。
+     ends() 每一格回傳 [ax, az, bx, bz](回傳 null 就收掉),圖的位置、方向、長度每一格照兩頭重算 */
+  V.sheetTether = function (id, ends, o) {
+    const d = SH[id]; if (!d) return false;
+    o = o || {};
+    const a0 = o.a0 == null ? 0.06 : o.a0, a1 = o.a1 == null ? 0.92 : o.a1;
+    const at = () => {
+      const e = ends(); if (!e) return null;
+      const [ax, az, bx, bz] = e, L = Math.max(0.3, Math.hypot(bx - ax, bz - az)), W = L / (a1 - a0), ang = Math.atan2(bx - ax, bz - az), off = (0.5 - a0) * W;
+      return { x: ax + Math.sin(ang) * off, z: az + Math.cos(ang) * off, rot: ang - Math.PI / 2, size: W / d[3] };
+    };
+    const p0 = at(); if (!p0) return false;
+    return sheet(id, p0.x, o.y == null ? 0.9 : o.y, p0.z, Object.assign({}, o, { size: p0.size, flat: true, rot: p0.rot, track: at }));
+  };
   const init0 = V.init;
   V.init = function () { const r = init0.apply(this, arguments); try { shLive = 0; preload(); } catch (e) { } return r; };
   const HIT_SHEET = { fire: 'slash_fire', ice: 'slash_ice', thunder: 'slash_thunder', dark: 'slash_dark', holy: 'holy_burst', water: 'hit_shock', wind: 'hit_slash_x' };

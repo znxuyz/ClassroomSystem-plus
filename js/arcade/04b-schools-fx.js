@@ -140,7 +140,8 @@ Object.assign(ArcFx, {
     G.shock(G.p.x, G.p.z, 1.8, 0xff8a7a);
   },
   tHanged(G) {
-    G.buff('hanged', 1.5, { dr: 0.8, root: true, icon: 'XII' });
+    /* 3.62.0:不再定住自己(使用者 12/28:站在原地不動就算有減傷也會直接暴斃),減傷照舊 */
+    G.buff('hanged', 1.5, { dr: 0.8, icon: 'XII' });
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_binding_curse', G.p.x, 0.4, G.p.z, { size: 3.6, life: 1.5, color: 0xd0c0ff, track: () => ({ x: G.p.x, z: G.p.z }) }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.shock(G.p.x, G.p.z, 1.2, 0xa98cff);
   },
@@ -263,7 +264,8 @@ Object.assign(ArcFx, {
   },
   tcBabel(G) {
     G.p.invuln = Math.max(G.p.invuln, 2);
-    G.buff('babel', 1.2, { root: true, icon: '🗼' });
+    /* 3.62.0:放完可以馬上走(以前定住 1.2 秒) */
+    G.buff('babel', 1.2, { icon: '🗼' });
     G.enemies.slice().forEach(e => { if (e.spawn <= 0) G.damage(e, 150, { elem: 'dark', src: 'card', card: 'tBabel' }); });
     G.shock(G.p.x, G.p.z, 10, 0x6020a0);
     G.later.push({ t: 0.15, fn: () => G.shock(G.p.x, G.p.z, 7, 0xa040ff) });

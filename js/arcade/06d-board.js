@@ -168,7 +168,7 @@ Object.assign(ArcLobby, {
                    onclick="ArcLobby.openBoard('${id}')">${n}</button>`).join('')}</div>
         <div class="arc-home-prep-body is-dex" data-key="${this.boardKeyStr()}">
           ${chips}
-          <p class="arc-board-hint" onclick="this.classList.toggle('is-open')">${hint} <span>${note}</span></p>
+          <p class="arc-board-hint" onclick="ArcLobby.openHint(this)">${hint} <span>${note}</span></p>
           ${top.length ? `<ol class="arc-board">${rows}</ol>`
             : `<p class="arc-board-empty">${k === 'school' || k === 'hit' ? '這個流派' : ''}還沒有人上榜。</p>`}
         </div>

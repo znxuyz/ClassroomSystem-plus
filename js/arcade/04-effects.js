@@ -97,7 +97,10 @@ const ArcFx = {
     const t = G.inCone(c.aim, 9, 0.6);
     if (!t) return;
     G.bolt(G.p.x, G.p.z, t.x, t.z, ARC_ELEM_COLOR.wind);
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetLink) ArcVfx.sheetLink('tether_chain', G.p.x, G.p.z, t.x, t.z, { y: 0.6, life: 0.45 }); } catch (_) {}   // 3.35.31:勾索用特效庫的鎖鏈(只改長相)
+    /* 3.35.31:勾索用特效庫的鎖鏈(只改長相);3.62.0 起兩頭跟著主角和被勾住的怪(怪被扯回來、你在走,鏈條都連著) */
+    try { if (typeof ArcVfx !== 'undefined' && (ArcVfx.sheetTether || ArcVfx.sheetLink)) {
+      if (ArcVfx.sheetTether) ArcVfx.sheetTether('tether_chain', () => (t.hp > 0 && G.enemies.includes(t) ? [G.p.x, G.p.z, t.x, t.z] : null), { y: 0.6, life: 0.45 });
+      else ArcVfx.sheetLink('tether_chain', G.p.x, G.p.z, t.x, t.z, { y: 0.6, life: 0.45 }); } } catch (_) {}
     G.damage(t, 5, { elem: 'phys', src: 'card', card: 'gebo' });
     const a = Math.atan2(G.p.x - t.x, G.p.z - t.z);
     const d = Math.min(3, Math.max(0, Math.hypot(G.p.x - t.x, G.p.z - t.z) - t.r - G.p.r - 0.2));

@@ -117,6 +117,9 @@ Object.assign(ArcLobby, {
   },
 
   /* 一排可以點的小籤(流派、遺物分組) */
+  /* 3.62.0:手機上說明文字收成一行,點一下展開、再點一下收起 */
+  openHint(el) { if (el && el.classList) el.classList.toggle('is-open'); },
+
   dexChips(list, cur, fn) {
     return `<div class="arc-dex-chips" role="tablist">${list.map(([id, label]) =>
       `<button role="tab" aria-selected="${id === cur}" class="arc-dex-chip ${id === cur ? 'is-on' : ''}"
@@ -153,7 +156,7 @@ Object.assign(ArcLobby, {
       </section>`;
     }).join('');
     return `${this.dexChips(this.schoolChipList(), school, 'setDexSchool')}
-      <p class="arc-dex-lead" onclick="this.classList.toggle('is-open')"><strong>${escapeHtml(d.title)}</strong> ${escapeHtml(d.hint)}</p>
+      <p class="arc-dex-lead" onclick="ArcLobby.openHint(this)"><strong>${escapeHtml(d.title)}</strong> ${escapeHtml(d.hint)}</p>
       ${groups}`;
   },
 
@@ -186,7 +189,7 @@ Object.assign(ArcLobby, {
       const b = this.DEX_BOSS[id] || { when: '', how: '' };
       return tile(id, ARC_BOSSES[id], b.when, b.how, true);
     }).join('');
-    return `<p class="arc-dex-lead" onclick="this.classList.toggle('is-open')">弱點屬性多 20% 傷害、削韌也多;抗性屬性少 30% 傷害。</p>
+    return `<p class="arc-dex-lead" onclick="ArcLobby.openHint(this)">弱點屬性多 20% 傷害、削韌也多;抗性屬性少 30% 傷害。</p>
       <section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#9b8cff">小怪<small>${Object.keys(ARC_ENEMIES).length} 種</small></h3>
         <div class="arc-dex-mons">${mobs}</div></section>
       <section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#ff9a3a">Boss<small>第 10 間戰鬥房</small></h3>
@@ -215,7 +218,7 @@ Object.assign(ArcLobby, {
     };
     const fixed = list.filter(r => !r.up), up = list.filter(r => r.up);
     return `${this.dexChips(pools, pool, 'setDexPool')}
-      <p class="arc-dex-lead" onclick="this.classList.toggle('is-open')">每打完一間戰鬥房,從三件遺物挑一件。遺物只在這一層有效,通關時換成星塵。</p>
+      <p class="arc-dex-lead" onclick="ArcLobby.openHint(this)">每打完一間戰鬥房,從三件遺物挑一件。遺物只在這一層有效,通關時換成星塵。</p>
       ${fixed.length ? `<section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#ffd060">固定遺物<small>${fixed.length} 件</small></h3>
         <div class="arc-dex-relics">${fixed.map(tile).join('')}</div></section>` : ''}
       ${up.length ? `<section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#7fd8ff">可升級遺物<small>${up.length} 組,同一件再拿到會升一階</small></h3>

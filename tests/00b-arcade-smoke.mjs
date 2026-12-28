@@ -699,6 +699,9 @@ ok('施放範圍形狀表(01e-cast-shapes.js)跟現在的招式一致', shapeChk
    畫出來的長條要躺在傷害判定裡、判定上要看得到長條(固定型停在原地,跟隨型一起走、一起轉) */
 const beamChk = spawnSync(process.execPath, [new URL('../tools/audit-beams.mjs', import.meta.url).pathname, '--check'], { encoding: 'utf8' });
 ok('直線光束的特效和傷害判定對齊(邊走邊放)', beamChk.status === 0, (beamChk.stdout + beamChk.stderr).trim().split('\n').slice(-8).join(' | '));
+/* 3.62.0(使用者 12/28:不要出現會把自己卡在原地的技能):每一招放完按住走路,不能被定在原地 0.3 秒以上 */
+const moveChk = spawnSync(process.execPath, [new URL('../tools/audit-move.mjs', import.meta.url).pathname, '--check'], { encoding: 'utf8' });
+ok('沒有招式會把主角定在原地(放完可以邊走)', moveChk.status === 0, (moveChk.stdout + moveChk.stderr).trim().split('\n').slice(-6).join(' | '));
 lines.push(`  (花了 ${((Date.now() - t0) / 1000).toFixed(0)} 秒)`);
 
 process.exit(report('地下城快速測試(不開瀏覽器)', lines, []) ? 0 : 1);

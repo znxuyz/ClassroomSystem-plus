@@ -117,7 +117,7 @@ Object.assign(ArcLobby, {
         </button>`;
     }).join('');
     return `<div class="arc-sstat-grid">${tiles}</div>
-      <p class="arc-board-hint" onclick="this.classList.toggle('is-open')">選用率:全部挑戰裡用這個流派的比例。到達層數:一半的同學打得到這一層。
+      <p class="arc-board-hint" onclick="ArcLobby.openHint(this)">選用率:全部挑戰裡用這個流派的比例。到達層數:一半的同學打得到這一層。
         無傷波:一波怪從出現到打完都沒受傷的比例。點一個流派看細節。</p>`;
   },
 
@@ -150,9 +150,9 @@ Object.assign(ArcLobby, {
       <div class="arc-sstat-head">${S.n} 位同學 · 選用率 ${this._pct(S.pick)} · 到達第 ${S.med == null ? '—' : S.med} 層
         · 每波 ${S.ws == null ? '—' : S.ws} 秒 · 無傷波 ${this._pct(S.cr)}${S.hit ? ` · 單次最高 ${S.hit.toLocaleString()}` : ''}</div>
       <h4 class="arc-sstat-h">每一層的陣亡率</h4>
-      ${fl ? `<ul class="arc-sstat-bars">${fl}</ul>` : `<p class="arc-board-hint" onclick="this.classList.toggle('is-open')">每一層要有 ${sum.minN} 次以上的挑戰才列出來。</p>`}
+      ${fl ? `<ul class="arc-sstat-bars">${fl}</ul>` : `<p class="arc-board-hint" onclick="ArcLobby.openHint(this)">每一層要有 ${sum.minN} 次以上的挑戰才列出來。</p>`}
       <h4 class="arc-sstat-h">傷害占比</h4>
-      ${sh ? `<ul class="arc-sstat-bars">${sh}</ul>` : '<p class="arc-board-hint" onclick="this.classList.toggle('is-open')">還沒有傷害紀錄。</p>'}
+      ${sh ? `<ul class="arc-sstat-bars">${sh}</ul>` : '<p class="arc-board-hint" onclick="ArcLobby.openHint(this)">還沒有傷害紀錄。</p>'}
       ${rp ? `<h4 class="arc-sstat-h">大家常選的遺物</h4><ul class="arc-sstat-relics">${rp}</ul>` : ''}`;
   },
 
@@ -195,7 +195,7 @@ Object.assign(ArcLobby, {
     }).join('');
     return `${chips}
       ${items ? `<ol class="arc-sstat-log">${items}</ol>` : '<p class="arc-board-empty">這一派還沒有調整過。</p>'}
-      <p class="arc-board-hint" onclick="this.classList.toggle('is-open')">每次調整流派強弱就會多一筆,每一派分開寫;上面的數字從最新那一筆開始重新算。
+      <p class="arc-board-hint" onclick="ArcLobby.openHint(this)">每次調整流派強弱就會多一筆,每一派分開寫;上面的數字從最新那一筆開始重新算。
         綠色往上是增強、紅色往下是削弱、黃色左右箭頭是換放法或換效果、強度差不多的調整。</p>`;
   },
 
@@ -223,7 +223,7 @@ Object.assign(ArcLobby, {
           `<button role="tab" aria-selected="${k === id}" class="${k === id ? 'is-on' : ''}"
                    onclick="ArcLobby.openSchoolStats('${id}')">${n}</button>`).join('')}</div>
         <div class="arc-home-prep-body is-dex" data-key="${this.sstatsKeyStr()}">
-          ${note ? `<p class="arc-board-hint" onclick="this.classList.toggle('is-open')">${note}</p>` : ''}
+          ${note ? `<p class="arc-board-hint" onclick="ArcLobby.openHint(this)">${note}</p>` : ''}
           ${body}
         </div>
       </section>
