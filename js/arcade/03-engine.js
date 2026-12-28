@@ -786,7 +786,7 @@ const ArcGame = {
     }
     if (o && o.twinOf) {
       e.twin = o.twinOf; e.shadow = true;   // 弱點抗性對調在 ArcCombat.initEnemy
-      e.mesh.traverse(c => { if (c.material && c.material.color && !c.material.userData.shared) { c.material = c.material.clone(); c.material.color.multiplyScalar(0.35).add(new THREE.Color(0x3a1a5a)); } });
+      e.mesh.traverse(c => { if (c.material && c.material.color && !c.material.userData.shared) { c.material = c.material.clone(); if (c.material.map) c.material.color.setHex(0x4a2a70); else c.material.color.multiplyScalar(0.35).add(new THREE.Color(0x3a1a5a)); } });   /* 3.61.6 有貼圖的 3D 模型直接染成深紫(乘上去才夠暗) */
     }
     return e;
   },
@@ -3323,7 +3323,8 @@ const ArcGame = {
      每一層開始時只載這一層會出現的怪與這一層的 Boss(全班一起連線,不要一次載 4MB)。
      載好之前、或載不到時,照舊用程式畫的幾何體;模型的大小是量那個幾何體來的,碰撞與手感不變。 */
   MON_MODELS: ['wisp', 'archer', 'bomber', 'brute', 'caster', 'frostbat', 'lavaslug', 'shade', 'knight', 'treant', 'warden', 'jelly', 'hermit', 'windup', 'gearspider', 'whale', 'bellwarden', 'clockmaster', 'mechwarden',
-    'sporetoad', 'chomper', 'thundercloud', 'galefalcon', 'mushqueen', 'sporewarden', 'drumbeast', 'skywarden'],
+    'sporetoad', 'chomper', 'thundercloud', 'galefalcon', 'mushqueen', 'sporewarden', 'drumbeast', 'skywarden',
+    'bookmon', 'inkquill', 'prismling', 'twins', 'owlsage', 'starwarden', 'prismdragon', 'chaostrue'],
   loadMonsters() {
     if (typeof PetRoom === 'undefined' || typeof atob === 'undefined' || typeof document === 'undefined') return;
     const f = this.floor || 1;
