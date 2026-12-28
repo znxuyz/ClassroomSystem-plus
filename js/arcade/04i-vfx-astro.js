@@ -494,18 +494,21 @@
     acNine(G, c) {
       const ids = Object.keys(PLANETS).slice(0, 9);
       const sx = Math.sin(c.aim), sz = Math.cos(c.aim);
+      /* 3.62.0:光柱是固定型(傷害定在放招的地方),行星、光痕、光柱全部用放招那一刻的起點,
+         晚一點才出來的也一樣,不跟著主角走 */
+      const x0 = G.p.x, z0 = G.p.z;
       ids.forEach((id, i) => {
         const d = 1.2 + i * 1.45;
-        V.later(i * 0.05, () => planet(id, G.p.x + sx * d, 2.2, G.p.z + sz * d, { size: 0.9, life: 3 - i * 0.05 }));
+        V.later(i * 0.05, () => planet(id, x0 + sx * d, 2.2, z0 + sz * d, { size: 0.9, life: 3 - i * 0.05 }));
       });
-      V.streak(G.p.x, G.p.z, c.aim, 14, 0xffe08a, { w: 3.4, life: 3, alpha: 0.6 });
-      V.streak(G.p.x, G.p.z, c.aim, 14, 0xffffff, { w: 1.2, life: 3, alpha: 0.8 });
-      V.aura({ life: 3, every: 0.02, follow: false, x: G.p.x, z: G.p.z, fn: (x, z) => {
-        const d = rand(0, 14), off = rand(-1.5, 1.5);
+      V.streak(x0, z0, c.aim, 14, 0xffe08a, { w: 1.6, life: 3, alpha: 0.6 });
+      V.streak(x0, z0, c.aim, 14, 0xffffff, { w: 0.7, life: 3, alpha: 0.8 });
+      V.aura({ life: 3, every: 0.02, follow: false, x: x0, z: z0, fn: (x, z) => {
+        const d = rand(0, 14), off = rand(-0.8, 0.8);
         V.emit({ x: x + sx * d + sz * off, y: rand(0.2, 2), z: z + sz * d - sx * off, vx: sx * 3, vy: 1, vz: sz * 3, cell: 'twinkle', color: 0xffffff, color1: 0xffe08a, size: 0.45, life: 0.5 });
       } });
-      for (let i = 0; i < 6; i++) V.later(i * 0.5, () => V.pillar(G.p.x + sx * 7, G.p.z + sz * 7, { r: 0.6, h: 7, color: 0xffe08a, life: 0.5 }));
-      V.light(G.p.x + sx * 6, G.p.z + sz * 6, 0xffe08a, 2, 3);
+      for (let i = 0; i < 6; i++) V.later(i * 0.5, () => V.pillar(x0 + sx * 7, z0 + sz * 7, { r: 0.6, h: 7, color: 0xffe08a, life: 0.5 }));
+      V.light(x0 + sx * 6, z0 + sz * 6, 0xffe08a, 2, 3);
     },
 
     /* ═══ v2.9.6 補的組合與大招 ═══ */

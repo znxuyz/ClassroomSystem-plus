@@ -44,16 +44,21 @@ function arcFattest(G) {
   return G.enemies.filter(e => e.spawn <= 0).sort((a, b) => b.hp - a.hp)[0] || null;
 }
 
-/* 日光束、黃道射線:一條持續的光 */
+/* 日光束、黃道射線:一條持續的光(固定型,3.62.0)。
+   放下去的那一刻就把起點和方向定住,之後主角走開,光束和傷害都留在原地;
+   特效(地上的光痕、特效庫的光束圖、各派的演出)也一律畫在同一個起點、同一個方向。
+   3.62.0 以前傷害每一跳都從主角現在的位置算,光痕卻留在原地,邊走邊放就對不上(使用者 12/28 回報)。 */
 function arcBeam(G, a, len, w, dur, tick, dmg, o) {
-  const m = G.lineMark(G.p.x, G.p.z, a, len, w, o.color, dur);
+  const x0 = G.p.x, z0 = G.p.z;
+  const m = G.lineMark(x0, z0, a, len, w, o.color, dur);
   let t = 0;
-  G.zone({ x: G.p.x, z: G.p.z, r: 0.01, life: dur, tick, color: o.color,
+  G.zone({ x: x0, z: z0, r: 0.01, life: dur, tick, color: o.color,
     onTick: () => {
-      arcInLine(G, G.p.x, G.p.z, a, len, w).forEach(e => G.damage(e, dmg, { elem: o.elem, src: 'card', card: o.card }));
+      arcInLine(G, x0, z0, a, len, w).forEach(e => G.damage(e, dmg, { elem: o.elem, src: 'card', card: o.card }));
       t += tick;
     },
     end: () => G.removeMesh(m) });
+  m.userData.beam = { x: x0, z: z0, a, len, w };
   return m;
 }
 
@@ -208,7 +213,9 @@ Object.assign(ArcFx, {
   },
   tSun(G, c) {
     arcBeam(G, c.aim, 9, 1.1, 2.5, 0.5, 8, { color: 0xffb040, elem: 'fire', card: 'sun' });
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', G.p.x + Math.sin(c.aim) * 4.5, 0.5, G.p.z + Math.cos(c.aim) * 4.5, { size: 9 / 4, flat: true, add: true, loop: true, life: 2.5, rot: c.aim - Math.PI / 2, color: 0xffc870, track: () => ({ x: G.p.x + Math.sin(c.aim) * 4.5, z: G.p.z + Math.cos(c.aim) * 4.5, rot: c.aim - Math.PI / 2 }) }); } catch (_) {}   // 3.36.4:用特效庫的序列圖(只改長相)
+    /* 3.62.0:光束圖跟傷害一樣固定在放招的地方(以前跟著主角走,走開就對不上) */
+    { const x0 = G.p.x + Math.sin(c.aim) * 4.5, z0 = G.p.z + Math.cos(c.aim) * 4.5;
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', x0, 0.5, z0, { size: 9 / 4, flat: true, add: true, loop: true, life: 2.5, rot: c.aim - Math.PI / 2, color: 0xffc870 }); } catch (_) {} }   // 3.36.4:用特效庫的序列圖(只改長相)
   },
   tJudgement(G) {
     const t = arcFattest(G);
@@ -791,7 +798,9 @@ Object.assign(ArcFx, {
   },
   acNine(G, c) {
     arcBeam(G, c.aim, 14, 1.6, 3, 0.5, 45, { color: 0xffe08a, elem: 'true', card: 'aNine' });
-    { const a = c.aim; try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', G.p.x + Math.sin(a) * 7, 0.5, G.p.z + Math.cos(a) * 7, { size: 14 / 4, flat: true, add: true, loop: true, life: 3, rot: a - Math.PI / 2, color: 0xffe08a, track: () => ({ x: G.p.x + Math.sin(a) * 7, z: G.p.z + Math.cos(a) * 7 }) }); } catch (_) {} }   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
+    /* 3.62.0:光束圖固定在放招的地方,跟傷害、九顆行星排成的那一線同一個位置(以前跟著主角走) */
+    { const a = c.aim, x0 = G.p.x + Math.sin(a) * 7, z0 = G.p.z + Math.cos(a) * 7;
+      try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('laser_beam', x0, 0.5, z0, { size: 14 / 4, flat: true, add: true, loop: true, life: 3, rot: a - Math.PI / 2, color: 0xffe08a }); } catch (_) {} }   // 3.36.13:易經、占星組合技用特效庫看板圖(只改長相)
     G.shake = 0.3;
   },
   /* v2.9.6 補的行星配對與大招 */

@@ -153,7 +153,8 @@ export async function buildCastShapes() {
     /* 光束、一瞬間的直線、陷阱 */
     tapO(ArcCast, 'beam', (G2, o) => {
       const sw = o.sweep || 0;
-      if (sw > 0.05) rec.push(['s', G.p.x, G.p.z, o.ang, o.len, sw + 2 * Math.atan2(o.w / 2, o.len)]);
+      /* still(3.62.0):沒有怪就直直往前,只有扇形裡有怪才轉過去 —— 提示畫沒有目標時的那一條直線 */
+      if (sw > 0.05 && !o.still) rec.push(['s', G.p.x, G.p.z, o.ang, o.len, sw + 2 * Math.atan2(o.w / 2, o.len)]);
       else rec.push(['l', G.p.x, G.p.z, o.ang, o.len, o.w]);
     });
     tapO(ArcCast, 'line', (G2, ang, len, w) => rec.push(['l', G.p.x, G.p.z, ang, len, w]));

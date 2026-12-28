@@ -695,6 +695,10 @@ ok('沒有 console.warn', warns.length === 0, warns.slice(0, 5).map(e => e.split
 /* 施放範圍的形狀表是產生出來的:招式改了沒重產,地上的提示就會跟實際打的不一樣 */
 const shapeChk = spawnSync(process.execPath, [new URL('../tools/build-cast-shapes.mjs', import.meta.url).pathname, '--check'], { encoding: 'utf8' });
 ok('施放範圍形狀表(01e-cast-shapes.js)跟現在的招式一致', shapeChk.status === 0, (shapeChk.stdout + shapeChk.stderr).trim());
+/* 3.62.0(使用者 12/28:柱狀技能的特效和實際傷害位置不同):直線、光束類的招式邊走邊放,
+   畫出來的長條要躺在傷害判定裡、判定上要看得到長條(固定型停在原地,跟隨型一起走、一起轉) */
+const beamChk = spawnSync(process.execPath, [new URL('../tools/audit-beams.mjs', import.meta.url).pathname, '--check'], { encoding: 'utf8' });
+ok('直線光束的特效和傷害判定對齊(邊走邊放)', beamChk.status === 0, (beamChk.stdout + beamChk.stderr).trim().split('\n').slice(-8).join(' | '));
 lines.push(`  (花了 ${((Date.now() - t0) / 1000).toFixed(0)} 秒)`);
 
 process.exit(report('地下城快速測試(不開瀏覽器)', lines, []) ? 0 : 1);

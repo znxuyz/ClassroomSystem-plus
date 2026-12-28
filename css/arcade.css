@@ -2763,3 +2763,151 @@ body.arc-open { overflow: hidden; }
   .arc-shop-bottom { gap: 8px; margin-top: 8px; }
   .arc-shop-bottom .arc-btn { min-height: 44px; }
 }
+
+/* ───────── 3.62.0 大廳的四個視窗(備戰、圖鑑、排行榜、流派數據)依載具排版 ─────────
+   使用者 12/28(iPhone 橫拿):標題、分頁、流派鈕、說明文字都是電腦的大小,內容只看得到一小段,要一直捲。
+   · iPhone 的 Safari 橫拿時會自己把字放大(text-size-adjust),地城的畫面一律關掉,字照設計的大小
+   · 手機橫拿(高 ≤500):標題、分頁、星塵、關閉鈕排成同一排,省下一整排;只有內容區捲,上面那排固定
+   · 手機直拿:分頁、流派鈕縮一級,流派鈕三個一排
+   · 說明文字縮成一行(點一下展開);卡片、數據磚多欄緊湊排;備戰的流派轉盤縮小、說明放在旁邊 */
+.arc-root, .arc-intro, .arc-home, .arc-hub, .arc-home-modal, .arc-modal { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* 點一下展開的說明(手機才會收成一行) */
+.arc-dex-lead, .arc-board-hint { overflow-wrap: anywhere; }
+
+@media (max-width: 760px), (max-height: 500px) {
+  .arc-home-prep-head .arc-home-dust { padding: 4px 10px; font-size: 15px; }
+  .arc-home-tabs button { min-height: 40px; }
+  .arc-dex-chips { gap: 6px; }
+  .arc-dex-chip { min-height: 40px; padding: 0 10px; gap: 4px; font-size: 12.5px; min-width: 0; }
+  .arc-dex-chip-ico, .arc-dex-chip-ico .arc-ico { width: 20px; height: 20px; }
+  :is(.arc-dex-lead, .arc-board-hint, .arc-home-sub) { cursor: pointer; }
+  :is(.arc-dex-lead, .arc-board-hint):not(.is-open) {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  }
+  .arc-board-hint span { display: inline; }
+  .arc-dex-lead { margin-top: 8px; font-size: 12.5px; line-height: 1.55; }
+  .arc-board-hint { margin: 8px 0; line-height: 1.5; }
+  .arc-dex-group { margin-top: 12px; }
+  .arc-dex-head { margin-bottom: 6px; font-size: 14px; }
+  .arc-dex-card, .arc-dex-mon, .arc-dex-relic { padding: 8px; gap: 10px; }
+  .arc-dex-card-pic { flex-basis: 52px; width: 52px; height: 78px; }
+  .arc-dex-card-info strong, .arc-dex-mon-info strong, .arc-dex-relic-info strong { font-size: 14px; }
+  .arc-dex-card-text, .arc-dex-mon-how, .arc-dex-relic-lv { font-size: 11.5px; line-height: 1.5; }
+  .arc-dex-mon-pic { flex-basis: 48px; width: 48px; height: 48px; font-size: 24px; }
+  .arc-dex-mon.is-boss .arc-dex-mon-pic { flex-basis: 56px; width: 56px; height: 56px; font-size: 28px; }
+  .arc-dex-relic-pic { flex-basis: 44px; width: 44px; height: 44px; font-size: 22px; }
+  .arc-board-row { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 5px 10px; min-height: 40px; box-sizing: border-box; }
+  .arc-board-place { font-size: 16px; }
+  .arc-board-name { font-size: 14px; }
+  .arc-board-v { font-size: 15px; }
+  .arc-sstat-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 6px; }
+  .arc-sstat-tile { padding: 8px 10px; gap: 4px; }
+  .arc-sstat-figs { gap: 2px 8px; }
+  .arc-sstat-figs b { font-size: 15px; }
+  .arc-sstat-figs small { font-size: 10.5px; }
+  .arc-sstat-h { margin: 10px 0 6px; font-size: 13px; }
+  .arc-sstat-head { margin: 8px 0 2px; font-size: 12px; }
+}
+
+/* 手機直拿:流派鈕三個一排,不會一排擠一顆 */
+@media (max-width: 760px) and (min-height: 501px) {
+  .arc-home-banner { font-size: 22px; letter-spacing: 0.2em; }
+  .arc-home-prep-head { margin-bottom: 6px; }
+  .arc-home-x { width: 40px; height: 40px; }
+  .arc-home-prep-body { padding-top: 10px; }
+  .arc-dex-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .arc-dex-chip { justify-content: center; }
+  .arc-dex-chip > :not(.arc-dex-chip-ico) { min-width: 0; }
+  .arc-dex-chip { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .arc-home-sub { margin-top: 8px; font-size: 12px; }
+}
+
+/* 手機橫拿(矮):標題、分頁、星塵、關閉鈕同一排;其他照短邊縮 */
+@media (max-height: 500px) {
+  .arc-home-modal { padding: 0; }
+  .arc-home-prep:not(.arc-ctrl-help), .arc-home-prep.is-dex:not(.arc-ctrl-help) {
+    width: 100%; height: 100%; border-radius: 0;
+    padding: calc(4px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 10px; align-items: center;
+  }
+  .arc-home-prep:not(.arc-ctrl-help)::before, .arc-home-prep:not(.arc-ctrl-help)::after { display: none; }
+  .arc-home-prep:not(.arc-ctrl-help) > .arc-home-prep-head { display: contents; }
+  .arc-home-prep:not(.arc-ctrl-help) .arc-home-banner { grid-column: 1; grid-row: 1; font-size: 18px; letter-spacing: 0.16em; white-space: nowrap; }
+  .arc-home-prep:not(.arc-ctrl-help) .arc-home-tabs { grid-column: 2; grid-row: 1; align-self: stretch; overflow-x: auto; scrollbar-width: none; border-bottom: 0; }
+  .arc-home-prep:not(.arc-ctrl-help) .arc-home-tabs::-webkit-scrollbar { display: none; }
+  .arc-home-prep:not(.arc-ctrl-help) .arc-home-tabs button { flex: none; padding: 0 9px; font-size: 13px; gap: 4px; white-space: nowrap; }
+  .arc-home-prep:not(.arc-ctrl-help) .arc-home-tabs button::after { left: 8px; right: 8px; bottom: 2px; }
+  .arc-home-prep:not(.arc-ctrl-help) .arc-home-tabs svg { display: none; }
+  .arc-home-prep:not(.arc-ctrl-help) .arc-home-dust { grid-column: 3; grid-row: 1; margin: 0; padding: 3px 10px; font-size: 14px; white-space: nowrap; }
+  .arc-home-prep:not(.arc-ctrl-help) .arc-home-x { grid-column: 4; grid-row: 1; margin: 0 !important; width: 40px; height: 40px; }
+  .arc-home-prep:not(.arc-ctrl-help) > .arc-home-prep-body { grid-column: 1 / -1; grid-row: 2; align-self: stretch; padding-top: 8px; border-top: 1px solid var(--arc-line); }
+  /* 流派鈕:一排放完(六派都看得到),名字放不下就省略 */
+  .arc-dex-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .arc-dex-chip { justify-content: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 6px; }
+  :is(.arc-dex-lead, .arc-board-hint):not(.is-open) { -webkit-line-clamp: 1; line-clamp: 1; }
+  .arc-dex-lead { margin-top: 6px; }
+  .arc-board-hint { margin: 6px 0; }
+  .arc-dex-cards, .arc-dex-mons, .arc-dex-relics { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 6px; }
+  .arc-dex-card-pic { flex-basis: 44px; width: 44px; height: 66px; }
+  /* 排行榜:寬的橫拿分兩欄(先往下排再換欄) */
+  .arc-board { display: block; columns: 2 300px; column-gap: 8px; }
+  .arc-board > li { break-inside: avoid; margin-bottom: 5px; }
+  /* 流派數據概況:六派三個一排,四個數字排成一列 */
+  .arc-sstat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .arc-sstat-figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .arc-sstat-figs b { font-size: 14px; }
+  /* 備戰 · 流派:轉盤在左、說明在右,一頁看完 */
+  .arc-codex { --sigil: clamp(110px, calc(var(--vh1) * 42), 190px); flex-wrap: nowrap; justify-content: center; gap: 10px; }
+  .arc-codex-sigil, .arc-codex-arrow.is-prev, .arc-codex-arrow.is-next, .arc-codex-info { order: 0; }
+  .arc-codex-ring span { width: 16px; height: 16px; margin: -8px 0 0 -8px; font-size: 11px; }
+  .arc-codex-core { inset: calc(var(--sigil) * 0.27); font-size: 40px; }
+  .arc-codex-sigil { box-shadow: inset 0 0 0 1px rgba(255, 208, 96, 0.4), inset 0 0 0 24px rgba(255, 255, 255, 0.02), inset 0 0 0 25px rgba(255, 208, 96, 0.25); }
+  .arc-codex-arrow { width: 40px; height: 56px; font-size: 26px; }
+  .arc-codex-info { flex: 1 1 auto; max-width: 420px; align-items: flex-start; text-align: left; gap: 4px; }
+  .arc-codex-info h3 { font-size: 20px; line-height: 1.2; }
+  .arc-codex-info p { font-size: 12px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .arc-codex-nums { gap: 12px; font-size: 11.5px; }
+  .arc-codex-nums strong { font-size: 16px; }
+  .arc-codex-cats { margin: 0; gap: 4px; }
+  .arc-codex-cats span { padding: 1px 8px; font-size: 11px; }
+  .arc-codex-state { font-size: 11px; padding: 1px 8px; }
+  .arc-codex-go { min-height: 40px; padding: 0 18px; font-size: 14px; }
+  .arc-codex-strip { margin-top: 8px; gap: 10px; }
+  .arc-medal { width: 40px; height: 40px; font-size: 18px; }
+  .arc-medal.is-view { transform: scale(1.08); }
+  .arc-home-sub { margin-top: 6px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 備戰 · 其他幾頁:字和間距縮一級 */
+  .arc-ctrl-lead { margin-bottom: 8px; font-size: 12.5px; line-height: 1.5; }
+  .arc-ctrl-list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+  .arc-ctrl-card { gap: 6px; padding: 8px 10px; }
+  .arc-ctrl-head strong { font-size: 15px; }
+  .arc-ctrl-steps { gap: 4px; }
+  .arc-ctrl-step { gap: 8px; padding: 3px 8px 3px 4px; }
+  .arc-ctrl-pic { flex-basis: 72px; height: 40px; }
+  .arc-ctrl-pic svg { width: 72px; height: 40px; }
+  .arc-ctrl-txt b { font-size: 13px; }
+  .arc-ctrl-txt small, .arc-ctrl-aim { font-size: 11.5px; }
+  .arc-sound { gap: 8px; max-width: 640px; }
+  .arc-sound-switch { min-height: 48px; padding: 6px 12px; }
+  .arc-guide { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; }
+  .arc-guide-item { padding: 8px 10px; gap: 8px; }
+  .arc-guide-rune { flex-basis: 32px; height: 32px; font-size: 16px; }
+  .arc-guide-item strong { font-size: 13.5px; }
+  .arc-guide-item p { font-size: 11.5px; line-height: 1.5; }
+  .arc-awk-tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .arc-awk-tier { padding: 8px; font-size: 11.5px; gap: 2px; }
+  .arc-awk-tier b { font-size: 14px; }
+  .arc-awk-tier .arc-codex-go { min-height: 40px; font-size: 13px; }
+  .arc-awk-schools { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 6px; }
+  .arc-awk-school { padding: 8px 10px; }
+  .arc-awk-school h4 { font-size: 14px; margin-bottom: 4px; }
+  .arc-awk-row { padding: 4px 0; font-size: 11.5px; }
+  .arc-awk-row b { font-size: 12.5px; }
+  .arc-tal-top { gap: 4px; margin-bottom: 6px; font-size: 12px; }
+  .arc-tal-wrap { flex-direction: row; gap: 10px; }
+  .arc-tal-card { flex: 0 0 210px; position: sticky; top: 0; order: 0; padding: 10px; gap: 4px; box-shadow: none; }
+  .arc-tal-card h3 { font-size: 17px; }
+  .arc-tal-card p { font-size: 12px; }
+}

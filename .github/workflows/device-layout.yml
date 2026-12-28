@@ -21,6 +21,11 @@ on:
       - 'tests/lib.mjs'
       - '.github/workflows/device-layout.yml'
   workflow_dispatch:
+    inputs:
+      screens:
+        description: '只跑 id 開頭是這幾個的畫面(逗號分開,空白 = 全部),例如 dex,prep'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -46,8 +51,9 @@ jobs:
         run: node tests/60-device-layout.mjs
         env:
           SHOTS_DIR: ${{ github.workspace }}/shots
+          SCREEN_ONLY: ${{ github.event.inputs.screens }}
       - name: 我的島 · 美術截圖(三種畫質、多角度、十種島)
-        if: always()
+        if: always() && github.event.inputs.screens == ''
         run: node tests/65-island-shots.mjs
         env:
           SHOTS_DIR: ${{ github.workspace }}/shots

@@ -65,6 +65,21 @@ const SCREENS = [
     blocks: ['.arc-sstat-kind', '.arc-sstat-part-sch', '.arc-sstat-log-h b', '.arc-sstat-log-h small'],
     inside: [['.arc-sstat-kind', '.arc-sstat-part'], ['.arc-sstat-part', '.arc-sstat-log li', 'x']],
     oneLine: ['.arc-sstat-kind', '.arc-sstat-part-sch'] },
+  /* 3.62.0(使用者 12/28:主畫面的幾個功能欄位都沒有依照載具調整,要盡量不需要滾動):
+     大廳的四個視窗(圖鑑、排行榜、流派數據、備戰)每一頁。標題、分頁、關閉鈕固定在上面,
+     放不下時只有內容區捲(整個視窗不能捲);分頁和流派鈕不能擠成兩行 */
+  ...[['dex-card', '圖鑑 · 卡牌'], ['dex-mon', '圖鑑 · 怪物'], ['dex-relic', '圖鑑 · 遺物'], ['board', '排行榜'],
+      ['sstats-sum', '流派數據 · 概況'], ['sstats-school', '流派數據 · 流派細節'],
+      ['prep-school', '備戰 · 流派'], ['prep-talent', '備戰 · 天賦樹'], ['prep-awaken', '備戰 · 流派覺醒'],
+      ['prep-control', '備戰 · 操作'], ['prep-sound', '備戰 · 聲音'], ['prep-guide', '備戰 · 玩法']].map(([id, name]) => ({
+    id, name, root: '.arc-home-prep', panel: true,
+    must: ['.arc-home-prep .arc-home-x', '.arc-home-prep .arc-home-tabs button.is-on'],
+    blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-home-prep-body'],
+    oneLine: ['.arc-home-tabs button', '.arc-home-prep .arc-dex-chip', '.arc-home-banner'],
+    fit: [{ sel: '.arc-home-prep', minH: 330 }, ...({ 'prep-school': 1, 'sstats-sum': 1, 'prep-sound': 1, 'board': 1 }[id] ? [{ sel: '.arc-home-prep-body', minH: 330 }] : [])],
+    ...(id === 'prep-school' ? { must: ['.arc-home-prep .arc-home-x', '.arc-home-prep .arc-home-tabs button.is-on', '.arc-codex-arrow', '.arc-codex-go', '.arc-medal'],
+      blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-codex-arrow', '.arc-codex-sigil', '.arc-codex-info', '.arc-medal', '.arc-home-sub'] } : {})
+  })),
   { id: 'fight', name: '戰鬥', root: '#arcRoot',
     must: ['.arc-hud-tr .arc-icon-btn'],
     /* .arc-joy 是看不見的觸控區(左下 45%),比對看得見的底盤 */
@@ -333,8 +348,30 @@ const OPEN = {
     await page.evaluate(() => { ArcLobby.openSchoolStats('log'); });
     await page.waitForTimeout(600);
   },
+  ...Object.fromEntries([['dex-card', 'ArcLobby.openCodex("card")'], ['dex-mon', 'ArcLobby.openCodex("mon")'], ['dex-relic', 'ArcLobby.openCodex("relic")'],
+    ['board', 'ArcLobby.openBoard("school")'], ['sstats-sum', 'ArcLobby.openSchoolStats("sum")'], ['sstats-school', 'ArcLobby.openSchoolStats("school")'],
+    ...['school', 'talent', 'awaken', 'control', 'sound', 'guide'].map(k => ['prep-' + k, `ArcLobby.openPrep("${k}")`])].map(([id, js]) => [id, async page => {
+    await page.evaluate(js => {
+      /* 排行榜:一班 20 個人(學生模擬裡沒有全校的資料);流派數據:假的全校合計 */
+      if (!ArcLobby.__fakeData) {
+        ArcLobby.__fakeData = true;
+        const names = ['王小明', '陳怡君', '林子晴', '張家豪', '李思穎', '黃柏翰', '吳佩珊', '劉宇軒', '蔡欣妤', '楊承恩', '許雅婷', '鄭冠廷', '謝宜蓁', '郭品睿', '洪詩涵', '曾柏宇', '邱語彤', '廖子軒', '賴映彤', '周昱翔'];
+        const me = StudentApp.student && StudentApp.student.id;
+        ArcLobby.boardList = () => ({ me, list: names.map((n, i) => ({ studentId: i === 6 ? me : 'x' + i, name: n, cls: String(601 + (i % 5)), place: i + 1, v: 60 - i * 3 })) });
+        const S = { n: 24, pick: 0.31, med: 12, ws: 36.9, cr: 0.18, hit: 18342,
+          fl: [[5, 0.12, 40], [10, 0.34, 33], [15, 0.21, 20], [20, 0.4, 12]], sh: [['card', 0.42], ['combo', 0.33], ['ult', 0.17], ['relic', 0.08]],
+          rp: ARC_RELICS.filter(d => !d.up).slice(0, 5).map((d, i) => [d.id, 30 - i * 5]) };
+        const sum = { minN: 5, at: Date.now(), ep: typeof ARC_TUNE_EPOCH !== 'undefined' ? ARC_TUNE_EPOCH : 0,
+          s: Object.fromEntries(ARC_SCHOOLS.map((x, i) => [x.id, i === 1 ? { n: 2 } : S])) };
+        ArcLobby.sstatsData = () => ({ cloud: true, sum });
+      }
+      ArcLobby.closePrep(); ArcLobby.closeCodex(); ArcLobby.closeBoard(); ArcLobby.closeSchoolStats();
+      (0, eval)(js);
+    }, js);
+    await page.waitForTimeout(700);
+  }])),
   fight: async page => {
-    await page.evaluate(async () => { if (ArcLobby.sstats) ArcLobby.closeSchoolStats(); await ArcLobby.launch(); });
+    await page.evaluate(async () => { ArcLobby.closePrep(); ArcLobby.closeCodex(); ArcLobby.closeBoard(); if (ArcLobby.sstats) ArcLobby.closeSchoolStats(); await ArcLobby.launch(); });
     await page.waitForTimeout(2500);
     await page.evaluate(() => { ArcGame.paused = true; });
   },
@@ -664,6 +701,9 @@ Object.assign(OPEN, {
 
 /* ---------- 跑 ---------- */
 const only = process.argv[2] || '';
+/* SCREEN_ONLY=dex,prep:只跑 id 開頭是這幾個的畫面(改畫面時在分支上快一點看截圖;正式檢查要全部跑) */
+const SCREEN_ONLY = (process.env.SCREEN_ONLY || '').split(',').map(x => x.trim()).filter(Boolean);
+const pickScreens = list => SCREEN_ONLY.length ? list.filter(sc => SCREEN_ONLY.some(p => sc.id.startsWith(p))) : list;
 const shots = process.env.SHOTS_DIR || new URL('./_shots/', import.meta.url).pathname;
 mkdirSync(shots, { recursive: true });
 const chromium = await loadPlaywright();
@@ -675,7 +715,9 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, hasTouch: !!dev.touch, isMobile: !!dev.touch && dev.w < 900, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${dev.id}: ${e.message}`); });
-  for (const [bootFn, screens] of [[boot, SCREENS], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootScn, SCN_SCREENS], [bootAch, ACH_SCREENS]]) try {
+  for (const [bootFn, all] of [[boot, SCREENS], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootScn, SCN_SCREENS], [bootAch, ACH_SCREENS]]) try {
+    const screens = pickScreens(all);
+    if (!screens.length) continue;
     await bootFn(page, base);
     for (const sc of screens) {
       try {
@@ -686,8 +728,10 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
           new Promise(r => setTimeout(r, 4000))]));
         const bad = await page.evaluate(cfg => window.__layoutCheck(cfg), sc);
         await page.screenshot({ path: `${shots}/${dev.id}--${sc.id}.png` });
-        lines.push(`${bad.length ? '✗' : '✓'} ${dev.name} ${dev.w}×${dev.h} · ${sc.name}${bad.length ? ' — ' + bad.slice(0, 6).join(';') + (bad.length > 6 ? `…(共 ${bad.length} 項)` : '') : ''}`);
-        summary.push({ device: dev.id, w: dev.w, h: dev.h, screen: sc.id, ok: !bad.length, problems: bad });
+        /* 大廳的視窗:記下內容區還要捲多少(不算錯,看截圖時對照) */
+        const more = sc.panel ? await page.evaluate(() => { const b = document.querySelector('.arc-home-prep-body'); return b ? b.scrollHeight - b.clientHeight : 0; }) : 0;
+        lines.push(`${bad.length ? '✗' : '✓'} ${dev.name} ${dev.w}×${dev.h} · ${sc.name}${more > 2 ? `(內容區還要捲 ${more}px)` : ''}${bad.length ? ' — ' + bad.slice(0, 6).join(';') + (bad.length > 6 ? `…(共 ${bad.length} 項)` : '') : ''}`);
+        summary.push({ device: dev.id, w: dev.w, h: dev.h, screen: sc.id, ok: !bad.length, problems: bad, scroll: more });
       } catch (e) {
         lines.push(`✗ ${dev.name} · ${sc.name} — 打不開:${e.message.split('\n')[0]}`);
         summary.push({ device: dev.id, screen: sc.id, ok: false, problems: ['打不開:' + e.message.split('\n')[0]] });
@@ -712,7 +756,9 @@ for (const rot of ROTATIONS.filter(d => !only || d.id.includes(only))) {
   const ctx = await browser.newContext({ viewport: { width: rot.a.w, height: rot.a.h }, hasTouch: true, isMobile: rot.mobile, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${rot.id}: ${e.message}`); });
-  for (const [bootFn, screens] of [[boot, [...SCREENS, HOME]], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootScn, SCN_SCREENS], [bootAch, ACH_SCREENS]]) try {
+  for (const [bootFn, all] of [[boot, [...SCREENS, HOME]], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootScn, SCN_SCREENS], [bootAch, ACH_SCREENS]]) try {
+    const screens = pickScreens(all).filter(sc => sc.id !== 'home' || !SCREEN_ONLY.length || SCREEN_ONLY.includes('home'));
+    if (!screens.length) continue;
     await bootFn(page, base);
     for (const sc of screens) {
       try {

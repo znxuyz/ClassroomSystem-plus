@@ -98,20 +98,22 @@ const ArcCast = {
     const last = new Map();
     const a0 = o.ang, sweep = o.sweep || 0;
     /* o.track(3.27.1):光束在提示的扇形裡(±sweep/2)自動轉向最近的怪,沒有怪才照原本左右掃 */
-    let cur = a0 - sweep / 2, prevT = null;
+    let cur = o.still ? a0 : a0 - sweep / 2, prevT = null;
     const z = G.zone({ x: G.p.x, z: G.p.z, r: 0.5, life: o.dur, tick: o.tick || 0.05, color: o.color, cast: 'beam', mech: true, follow: true,
-      len: o.len, w: o.w, ang: a0 - sweep / 2,
+      len: o.len, w: o.w, ang: cur,
       anim: (z) => {
         const k = 1 - Math.max(0, z.life) / z.max;
         const dt = prevT == null ? 0 : Math.max(0, G.time - prevT); prevT = G.time;
         const tg = o.track ? G.nearest(G.p.x, G.p.z, o.len, e => {
           const d = Math.atan2(e.x - G.p.x, e.z - G.p.z) - a0; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) <= sweep / 2 + 0.25; }) : null;
-        if (tg) {
-          const want = Math.atan2(tg.x - G.p.x, tg.z - G.p.z), d = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+        if (tg || (o.track && prevT != null && z._turned)) {
+          /* 3.62.0:會轉向的光束,目標倒下或走出扇形時也是慢慢轉回左右掃的位置,不會一下跳過去 */
+          const want = tg ? Math.atan2(tg.x - G.p.x, tg.z - G.p.z) : o.still ? a0 : a0 + (k - 0.5) * sweep, d = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
           cur += Math.max(-3 * dt, Math.min(3 * dt, d));
           const off = Math.atan2(Math.sin(cur - a0), Math.cos(cur - a0));
           cur = a0 + Math.max(-sweep / 2, Math.min(sweep / 2, off));
-        } else cur = a0 + (k - 0.5) * sweep;
+          if (tg) z._turned = true;
+        } else cur = o.still ? a0 : a0 + (k - 0.5) * sweep;
         z.ang = cur;
         /* 打到牆就停 */
         let d = o.len;
@@ -285,7 +287,8 @@ Object.assign(ArcFx, {
   /* 冰 ᛁ:寒冰射線持續 1 秒,往前左右掃過 */
   iceRay(G, c) {
     const notch = G.ownedRelic('isaNotch');
-    const bz = ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1, len: 9, w: 0.9, dmg: 3, cd: 0.2, elem: 'ice', card: 'isa', color: ARC_ELEM_COLOR.ice,
+    /* 3.62.0:跟隨型,扇形裡有怪就自動轉向它(使用者 12/28:跟隨角色的光束最好可以自動轉向) */
+    const bz = ArcCast.beam(G, { ang: c.aim, sweep: 0.7, dur: 1, len: 9, w: 0.9, dmg: 3, cd: 0.2, elem: 'ice', card: 'isa', color: ARC_ELEM_COLOR.ice, track: true,
       onHit: e => {
         const wasSlow = e.st.slow && e.st.slow.t > 0;
         G.status(e, 'slow', 2, 0.3);
@@ -512,12 +515,14 @@ Object.assign(ArcFx, {
   },
   /* 惡魔 XV:鎖鏈光束連住前方 1 秒,每 0.25 秒吸血 */
   tDevil(G, c) {
-    ArcCast.beam(G, { ang: c.aim, dur: 1, len: 7, w: 0.8, dmg: 4, cd: 0.25, elem: 'dark', card: 'devil', color: 0xc04060,
+    /* 3.62.0:跟隨型,前方 ±17° 裡有怪就自動轉向鎖住它;沒有怪就直直往前(不左右掃) */
+    const bz = ArcCast.beam(G, { ang: c.aim, sweep: 0.6, dur: 1, len: 7, w: 0.8, dmg: 4, cd: 0.25, elem: 'dark', card: 'devil', color: 0xc04060, track: true, still: true,
       onHit: () => G.heal(4) });
-    /* 3.35.2:光束上鋪一條特效庫的鎖鏈,跟著主角走(只改長相) */
-    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) { const W = 7 / 0.83, a = c.aim, off = 0.42 * W;
+    /* 3.35.2:光束上鋪一條特效庫的鎖鏈,跟著主角走(只改長相);3.62.0 起也跟著光束轉、碰到牆一起縮短 */
+    try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && bz) { const W = 7 / 0.83, a = c.aim, off = 0.42 * W;
       ArcVfx.sheetFx('tether_chain', G.p.x + Math.sin(a) * off, 0.8, G.p.z + Math.cos(a) * off, { size: W / 2.5, flat: true, add: true, rot: a - Math.PI / 2, life: 1.1,
-        track: () => ({ x: G.p.x + Math.sin(a) * off, z: G.p.z + Math.cos(a) * off }) }); } } catch (_) {}
+        track: () => { if (!(bz.life > 0)) return null; const o2 = off * Math.min(1, (bz.len || 7) / 7);
+          return { x: G.p.x + Math.sin(bz.ang) * o2, z: G.p.z + Math.cos(bz.ang) * o2, rot: bz.ang - Math.PI / 2 }; } }); } } catch (_) {}
     G.buff('devil', 3, { dr: -0.3, icon: 'XV' });
   },
 
