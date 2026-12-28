@@ -917,3 +917,7 @@ body.scene-book .help-nav-btn[data-help-nav="safe"]::after { background-image: u
 }
 /* 3.60.0 塔頂的旗子不要被上面的淡出遮掉一半 */
 .sq-view { padding-top: 26px; }
+
+/* 3.60.1 學習塔的木牌窄一點,兩邊露出每層樓的旗子、常春藤和盾牌 */
+.sq-plaque { width: min(78%, 400px); }
+@media (max-width: 760px) { .sq-plaque { width: min(88%, 400px); } }

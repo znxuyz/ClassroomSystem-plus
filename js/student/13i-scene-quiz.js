@@ -74,7 +74,7 @@ const SceneQuiz = (() => {
     if (kind === 0) return [330, 670].map(x => `<g><rect x="${x - 34}" y="${wy - 6}" width="68" height="8" rx="4" fill="#5a3a20"/>
       <path d="M${x - 28} ${wy} h56 v${wh * 0.78} l-28 -22 l-28 22 z" fill="${c}" stroke="#3a2010" stroke-width="3"/>
       <circle cx="${x}" cy="${wy + wh * 0.3}" r="12" fill="#ffe08a" opacity=".9"/></g>`).join('');
-    if (kind === 1) { const by = wy + wh + 2; return `<g><rect x="${500 - ww / 2 - 40}" y="${by}" width="${ww + 80}" height="16" rx="4" fill="#bfae92" stroke="#7a6a58" stroke-width="3"/>
+    if (kind === 1) { const by = wy + wh - 4; /* 3.60.1 陽台貼在窗台上(原本在窗下,被木牌蓋住) */ return `<g><rect x="${500 - ww / 2 - 40}" y="${by}" width="${ww + 80}" height="16" rx="4" fill="#bfae92" stroke="#7a6a58" stroke-width="3"/>
       ${Array.from({ length: 9 }, (_, i) => `<rect x="${500 - ww / 2 - 30 + i * (ww + 60) / 8 - 5}" y="${by - 34}" width="10" height="34" rx="3" fill="#d9ccb4" stroke="#7a6a58" stroke-width="2"/>`).join('')}
       <rect x="${500 - ww / 2 - 40}" y="${by - 42}" width="${ww + 80}" height="10" rx="4" fill="#d9ccb4" stroke="#7a6a58" stroke-width="2"/>
       ${[-1, 1].map(sx => `<circle cx="${500 + sx * (ww / 2 + 22)}" cy="${by - 50}" r="16" fill="#5fae55"/><circle cx="${500 + sx * (ww / 2 + 30)}" cy="${by - 58}" r="7" fill="#ff8fb0"/>`).join('')}</g>`; }
