@@ -460,12 +460,12 @@ const SceneRank = (() => {
         pl.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.35 });
         pl.userData.billboard = true; pl.userData.hit = 'slot'; pl.userData.slot = s.index;
         const edge = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 0.4, color: lin(0xb9c4cc), side: THREE.DoubleSide });
-        for (let i = 1; i <= 5; i++) { const b = new THREE.Mesh(pl.geometry, edge); b.position.z = -0.014 * i; b.userData.hit = 'slot'; b.userData.slot = s.index; pl.add(b); }
+        for (let i = 1; i <= 2; i++) { const b = new THREE.Mesh(pl.geometry, edge); b.position.z = -0.022 * i;   // 兩層就看得出厚度(3.59.0 從 5 層減下來,少畫幾次)
+          b.userData.hit = 'slot'; b.userData.slot = s.index; pl.add(b); }
         const g = new THREE.Group(); g.add(pl);
         const baseW = Math.min(PW * 0.62, 1.5);
         const base = new THREE.Mesh(new THREE.BoxGeometry(baseW, 0.1, 0.5), new THREE.MeshStandardMaterial({ color: lin(0xe8f4ff), transparent: true, opacity: 0.55, roughness: 0.08, metalness: 0.1, envMapIntensity: 1.4 }));
         base.position.y = 0.05; g.add(base);
-        const rim = new THREE.Mesh(new THREE.BoxGeometry(baseW + 0.02, 0.02, 0.52), new THREE.MeshStandardMaterial({ color: lin(0xffffff), roughness: 0.2 })); rim.position.y = 0.105; g.add(rim);
         const sh = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24), new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false, opacity: 0.45 }));
         sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; sh.scale.set(Math.max(1, baseW / 1.1), 0.55, 1); g.add(sh);
         g.position.y = s.top - 0.88; s.g.add(g); s.fig = g; s.headY = s.top + PH + 0.15; done();
