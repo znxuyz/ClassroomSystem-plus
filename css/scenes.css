@@ -346,6 +346,10 @@ body.scene-shop .student-view > :not(.student-main) { pointer-events: auto; }
   .shp-rec { top: 12px; }
   .shp-cats { bottom: 10px; }
 }
+/* 比較窄的橫拿(App 內瀏覽器 740 寬):上排放不下,小牌放到重新整理、登出下面 */
+@media (max-height: 420px) and (min-aspect-ratio: 3/2) and (max-width: 819px) {
+  .shp-ui .shp-money { top: 56px; right: 12px; }
+}
 
 /* ============================================
    3.49.0 排行榜 · 榮耀廣場(js/student/13f-scene-rank.js)
