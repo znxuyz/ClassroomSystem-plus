@@ -540,6 +540,10 @@ const PetRoom = {
     'pheasant-guardian': { h: 1.2, fx: 'thunderGuardian', bird: {
       wings: [['Bone_024', 'Bone_023'], ['Bone_020', 'Bone_019']],
       legs: [['Bone_009', 'Bone_007'], ['Bone_013', 'Bone_011']] } },
+    /* 鳳凰:跟帝雉一樣是 Meshy 通用骨架(只有編號);翅膀收得比較直才貼身,腳長所以飛的時候往後伸 */
+    'fenghuang-guardian': { h: 1.25, fx: 'phoenixGuardian', face: 0.3, bird: { fold: [-0.03, -1.25, -0.8], legFly: [35, 30],
+      wings: [['Bone_022', 'Bone_043'], ['Bone_020', 'Bone_041']],
+      legs: [['Bone_017', 'Bone_016'], ['Bone_014', 'Bone_013']] } },
     /* 台灣藍鵲:Meshy 沒綁骨架,骨架是 tools/pet3d/rig-bird.mjs 做的(骨頭有名字) */
     'magpie-guardian': { h: 1.0, fx: 'starGuardian', bird: {
       wings: [['wingR1', 'wingR2'], ['wingL1', 'wingL2']],

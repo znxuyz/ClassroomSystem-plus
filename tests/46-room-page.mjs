@@ -725,6 +725,30 @@ const m16 = await f().evaluate(async () => {
 });
 ok('麒麟守護神獸(Meshy 四足骨架、沒有動作檔)站著腳不動、走路時四隻腳都會擺', m16.model && m16.key === 'qilin-guardian' && m16.fx &&
    m16.bones === 10 && m16.rest < 0.02 && m16.walk > 0.2, JSON.stringify(m16));
+const m17 = await f().evaluate(async () => {
+  // 鳳凰:Meshy 通用骨架(只有編號);編號寫錯會找不到翅膀或腳
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  PetRoom.setPetImage('assets/pets/fenghuang-guardian.png');
+  for (let i = 0; i < 60 && !PetRoom.petModel; i++) await wait(100);
+  const out = { model: !!PetRoom.petModel, key: PetRoom._modelKey, fx: !!PetRoom.petFx,
+                wings: PetRoom._bird ? PetRoom._bird.wings.length : 0 };
+  if (PetRoom._bird) {
+    const k = PetRoom._bird, B = {}, V = n => B[n].getWorldPosition(new THREE.Vector3());
+    PetRoom.petModel.traverse(b => { if (b.isBone) B[b.name] = b; });
+    const w0 = PetRoom._walking, at = fly => {
+      k.fly = fly; k.ph = 0; PetRoom._walking = !!fly; PetRoom.driveBird(0, 0);
+      PetRoom.petModel.updateMatrixWorld(true);
+      return { span: V('Bone_051').distanceTo(V('Bone_049')), leg: k.legs[0][0].b.quaternion.angleTo(k.legs[0][0].L) };
+    };
+    const rest = at(0), fly = at(1);
+    PetRoom._walking = w0; k.fly = 0;
+    Object.assign(out, { rest, fly });
+  }
+  PetRoom.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('鳳凰守護神獸(Meshy 通用骨架)停著收翅、飛的時候張開翅膀、腳往後伸', m17.model && m17.key === 'fenghuang-guardian' && m17.fx &&
+   m17.wings === 2 && m17.fly.span > m17.rest.span * 1.5 && m17.rest.leg < 0.01 && m17.fly.leg > 0.5, JSON.stringify(m17));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];
