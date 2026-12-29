@@ -1165,7 +1165,7 @@ const SoundKit = (() => {
     },
     // 測試用:接一個現成的 AudioContext(例如離線算圖)
     // 專業版(sound-kit-pro.js)要接在同一個 AudioContext 上:共用總音量、音效音量、開關
-    out() { const c = ctx(); return c ? { ctx: c, sfx: A.sfxBus, master: A.master } : null; },
+    out() { const c = ctx(); return c ? { ctx: c, sfx: A.sfxBus, music: A.musicBus, master: A.master } : null; },
     _attach(c) { build(c); return A; },
     // 測試用:在離線算圖裡照真的排程器把一首曲子排 sec 秒(含分層、過門、隨機力度)
     _renderTrack(id, o, sec) {

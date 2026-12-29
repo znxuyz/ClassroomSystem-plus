@@ -72,7 +72,7 @@ const ARC_TAROT = [
   { id: 'sun',        glyph: 'XIX',   name: 'The Sun',         zh: '太陽',   cat: 't4', elem: 'fire',  fx: 'tSun',
     text: '日光束燒灼直線上的敵人,每 0.5 秒 8 點,2.5 秒' },
   { id: 'judgement',  glyph: 'XX',    name: 'Judgement',       zh: '審判',   cat: 't4', elem: 'holy',  fx: 'tJudgement',
-    text: '削去全場血最多的怪目前生命的 15%(Boss 減半)' },
+    text: '削去全場血最多的怪目前生命的 15%(Boss:4%,最多 90 點,越深越多)' },
   { id: 'world',      glyph: 'XXI',   name: 'The World',       zh: '世界',   cat: 't4', elem: 'none',  fx: 'tWorld',
     text: '時間停止 1.5 秒,怪物與子彈完全靜止' }
 ];
@@ -109,11 +109,11 @@ const ARC_TAROT_COMBOS = [
   { id: 'tEclipse',  name: '日月交輝',         cards: ['moon', 'sun'],                    fx: 'tcEclipse',
     text: '日蝕火霧:每 0.5 秒 15 點火傷 4 秒,怪物命中率 -50%' },
   { id: 'tStarJudge',name: '星光審判',         cards: ['star', 'judgement'],              fx: 'tcStarJudge',
-    text: '巨型流星 85 點,另削血最多的怪 10% 最大生命' },
+    text: '巨型流星 85 點,另削血最多的怪 10% 最大生命(Boss:3%,最多 150 點,越深越多)' },
   { id: 'tSupernova',name: '宇宙超新星大爆炸', cards: ['star', 'sun', 'world'],           fx: 'tcSupernova', ult: true,
     text: '時間停止 1.5 秒,結束瞬間全場 250 點並清除子彈' },
   { id: 'tDoom',     name: '末日審判‧月蝕',   cards: ['moon', 'judgement', 'world'],     fx: 'tcDoom', ult: true,
-    text: '時停 1.5 秒,全場打上月蝕印記;時間一動一起引爆:扣 30% 血(王 15%)再 60 點' }
+    text: '時停 1.5 秒,全場打上月蝕印記;時間一動一起引爆:扣 30% 血(王 8%,最多 200 點,越深越多)再 60 點' }
 ];
 
 /* ═════════ 易經卜卦 ═════════ */
@@ -373,7 +373,7 @@ const ARC_DECKS = {
   tarot:  { cats: ARC_TAROT_CATS,  cards: ARC_TAROT,  combos: ARC_TAROT_COMBOS,  title: '塔羅組合表',
             hint: '指定的 2 張是組合技,3 張是大招。每一招隨機打好幾段(牌上寫著段數,組合技 3~5 段);爆擊會多打一段;連續 3 次最少段,或打出擊破,下一招必定最多段。' },
   iching: { cats: ARC_ICHING_CATS, cards: ARC_ICHING, combos: ARC_ICHING_COMBOS, title: '卦象組合表',
-            hint: '同一組的陽爻 + 陰爻是組合技;不同組的兩卦也能疊成重卦(火天大有、地水師…);多疊一爻是大招。牌庫裡同一張卦會有好幾張。陰爻、陽爻記在打中的怪身上,每隻怪各算各的(同一招打同一隻只記一次):第一爻上身後 7 秒,在那隻怪身上依數量爆炸;湊滿三陰三陽立刻成卦、傷害兩倍;陽多是雷傷、陰多傷害小一點但會冰凍減速、一樣多兩種都有。怪死掉卦象就散掉。擊破那隻怪時牠的卦象倒數多 2 秒。',
+            hint: '同一組的陽爻 + 陰爻是組合技;不同組的兩卦也能疊成重卦(火天大有、地水師…);多疊一爻是大招。牌庫裡同一張卦會有好幾張。陰爻、陽爻記在打中的怪身上,每隻怪各算各的(同一招打同一隻只記一次):第一爻上身後 7 秒,在那隻怪身上依數量爆炸;湊滿三陰三陽立刻成卦、傷害 1.5 倍;陽多是雷傷、陰多傷害小一點但會冰凍減速、一樣多兩種都有。怪還沒成卦就倒下,一半的爻會流到 4 格內最近的怪身上。擊破那隻怪時牠的卦象倒數多 2 秒。',
             deck: ARC_ICHING_DECK },
   astro:  { cats: ARC_ASTRO_CATS,  cards: ARC_ASTRO,  combos: ARC_ASTRO_COMBOS,  title: '星盤組合表',
             hint: '同星象任選 2 張是共鳴、3 張是星河結界;行星有指定的配對,也能和自己守護的星座配對;任 3 顆行星是九星連珠。每一招讓熱度上升,熱度 40、70 以上分別多追加 1、2 道星光;滿 100 再引發超新星,之後冷卻 3 秒。打出擊破熱度 +15。' }

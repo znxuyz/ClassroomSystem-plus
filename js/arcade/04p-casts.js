@@ -622,7 +622,8 @@ Object.assign(ArcFx, {
       if (e.spawn > 0) return;
       ArcCast.mark(G, e, { dur: 1.5, color: 0x8090d0, boom: () => {
         if (e.hp <= 0 || !G.enemies.includes(e)) return;
-        G.damage(e, Math.max(5, e.hp * (e.boss ? 0.15 : 0.3)), { elem: 'true', src: 'card', card: 'tDoom', noCrit: true });
+        /* 3.70.0:對 Boss 改成目前生命 8%、最多 200 點 × 樓層加成(以前 15% 沒上限) */
+        G.damage(e, Math.max(5, e.boss ? Math.min(e.hp * 0.08, 200 * G.relicK()) : e.hp * 0.3), { elem: 'true', src: 'card', card: 'tDoom', noCrit: true });
         if (e.hp > 0) G.damage(e, 60, { elem: 'dark', src: 'card', card: 'tDoom' });
       } });
     });

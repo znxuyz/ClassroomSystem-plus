@@ -20,9 +20,9 @@ function arcDot(G, e, dmg, n, iv, o) {
 /* 天干地支「五行相生」連擊(12/15 改):
    · 這次的五行剛好是上一次「生」出來的(木→火→土→金→水→木)→ 連擊 +1,接下一招的時間 4 秒
    · 出同一個五行 → 連擊不變,接下一招的時間 3 秒
-   · 出其他五行、或時間到 → 連擊歸零
+   · 出其他五行 → 連擊掉一半(3.70.0 起,以前歸零);時間到 → 連擊歸零
    · 辰戌丑未(四庫土)不看五行,一定 +1,也不改變「下一個該出什麼」
-   每 1 連擊傷害 +4%(五行輪盤 +5%),最多算 25 連擊;傷害加成算在 03b-combat.js 的 ArcCombat.mul */
+   每 1 連擊傷害 +8%(五行輪盤 +9%;3.70.0 以前 +4%/+5%),照順序接上的那一招再 +50%,最多算 25 連擊;傷害加成算在 03b-combat.js 的 ArcCombat.mul */
 const GZ_WILD = ['dragon', 'dog', 'ox', 'goat'];
 function gzFlow(G, c) {
   const cat = c.kind === 'combo' ? c.def.el : c.def.cat;
@@ -42,7 +42,9 @@ function gzFlow(G, c) {
   else if (cat && prev === cat) { G._gzLast = cat; G._gzUntil = G.time + 3 + win; }
   else if (cat && prev && GZ_KE[cat] === prev && gzKeSave(G)) { G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
   else if (kept && cat) { G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
-  else { chain = 0; G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
+  /* 3.70.0:接錯五行不再整串歸零,只掉一半(無條件捨去);時間到沒接才歸零。
+     模擬裡干支打王的時間是六派中位數的 1.7 倍,平均連擊只有 1.5~3 段,大多是一張接錯就全沒了 */
+  else { chain = Math.floor(chain / 2); G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
   G._gzChain = chain;
   /* 天賦「三合」:連擊到 10 段時回 10 能量 */
   if (chain >= 10 && chain0 < 10 && G.stat('T_ganzhi_Three')) {
@@ -51,6 +53,8 @@ function gzFlow(G, c) {
   }
   if (!flow) return false;
   c.flow = true;
+  /* 3.70.0「相生」:照順序接上的這一招,傷害再 +50%(算在 03b-combat.js 的 ArcCombat.mul) */
+  { const lc = G.liveCast ? G.liveCast() : null; if (lc) lc.gzFlow = true; }
   if (G.run) G.run.flow = (G.run.flow || 0) + 1;
   const col = ARC_GANZHI_CATS[cat] ? ARC_GANZHI_CATS[cat].color : 0xd8b060;
   G.ringMark(G.p.x, G.p.z, 1.3, col, 0.6);

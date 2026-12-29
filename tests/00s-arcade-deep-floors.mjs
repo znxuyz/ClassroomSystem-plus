@@ -202,7 +202,7 @@ const res = await run(`(async () => {
     await start(70);
     G.clearArena(); G.phase = 'fight'; tank();
     G.spawnBoss('gate');
-    const sw = G.boss; sw.phase = 2; sw.cd = 99; sw.speed = 0;
+    const sw = G.boss; sw.phase = 2; sw.cd = 99; sw.speed = 0; sw.kitOff = true;   // 3.69.0:只看原本那一招(不放 03g 的必殺技)
     const hurtS = G.hurt; let sh = 0; G.hurt = function () { sh++; };
     G.p.x = 0; G.p.z = 0; sw.step = 0;
     G.DEEP_BOSS.sporewarden.call(G, sw, { aTo: 0, S: 1, dmgK: 1, shot: () => {}, ring: () => {}, n: 0 });
@@ -285,7 +285,8 @@ const res = await run(`(async () => {
       const r3 = { type: e.type, mini: !!e.mini, steps: 0, maxPhase: 1, hurts: 0, k: [] };
       const hurt0 = G.hurt; let hurts = 0;
       G.hurt = function () { hurts++; };
-      for (let i = 0; i < 36 * 15; i++) {
+      /* 3.69.0:第 100 層每一階段開頭都有必殺技 + 破綻,三階段要打久一點 */
+      for (let i = 0; i < (e.def.phases === 3 ? 58 : 36) * 15; i++) {
         step(1 / 15, f + ' Boss');
         if (e.def.phases === 2 && i === 15 * 15) e.hp = e.maxHp * 0.45;
         if (e.def.phases === 3 && i === 10 * 15) e.hp = e.maxHp * 0.6;

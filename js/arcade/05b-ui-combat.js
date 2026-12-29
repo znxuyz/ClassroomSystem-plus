@@ -259,8 +259,8 @@
   /* ---------- 流派相性 ---------- */
   U.affinityLine = function (a, id) {
     if (!a) return '';
-    if (a.weak === id) return `<span class="arc-aff is-good">打${escapeHtml(a.name)} +30%</span>`;
-    if (a.resist === id) return `<span class="arc-aff is-bad">打${escapeHtml(a.name)} -15%</span>`;
+    if ((a.weaks || [a.weak]).includes(id)) return `<span class="arc-aff is-good">打${escapeHtml(a.name)} +30%</span>`;
+    if ((a.resists || [a.resist]).includes(id)) return `<span class="arc-aff is-bad">打${escapeHtml(a.name)} -15%</span>`;
     return '';
   };
 
@@ -272,7 +272,7 @@
     const list = ARC_SCHOOLS.filter(s => owned.includes(s.id));
     const m = this.$('arcModal');
     const sub = m.querySelector('.arc-panel-sub');
-    if (sub) sub.insertAdjacentHTML('beforeend', `<br>這一層最後有 <strong>${escapeHtml(a.name)}</strong>:怕${escapeHtml(arcSchoolName(a.weak))}(+30%)${a.resist ? `,抗${escapeHtml(arcSchoolName(a.resist))}(-15%)` : ''}。`);
+    if (sub) sub.insertAdjacentHTML('beforeend', `<br>這一層最後有 <strong>${escapeHtml(a.name)}</strong>:怕${escapeHtml(a.weaks.map(arcSchoolName).join('、'))}(+30%)${a.resists.length ? `,抗${escapeHtml(a.resists.map(arcSchoolName).join('、'))}(-15%)` : ''}${a.type === 'chaostrue' ? '(每一階段怕的兩派不一樣)' : ''}。`);
     m.querySelectorAll('.arc-choice').forEach((b, i) => {
       const s = list[i];
       const line = s && this.affinityLine(a, s.id);

@@ -48,21 +48,21 @@ Object.assign(ArcLobby, {
     twin: '精英限定,一次兩隻,中間連著一條光線。打倒一隻後 5 秒內要打倒另一隻,不然會復活'
   },
   DEX_BOSS: {
-    knight: { when: '第 3、8、13、18… 層的 Boss', how: '先畫一條紅線再衝過來;放一圈劍氣;連續扇形斬擊' },
-    treant: { when: '第 5、15、25… 層的 Boss', how: '叫霧魂幫忙;螺旋彈幕;腳下冒出紅圈後樹根竄出' },
-    warden: { when: '第 10、20、30、40 層的守門者', how: '兩個階段。旋轉彈幕;第二階段會掃射旋轉雷射' },
-    whale: { when: '第 45 層的大 Boss;第 53、58 層的小 Boss', how: '一道浪從牆推過來,找缺口躲;跟著你冒水柱;叫泡泡水母' },
-    bellwarden: { when: '第 50 層的守門者', how: '兩個階段。三圈鐘聲往外擴,從缺口穿過去;全場落水滴;第二階段中間有漩渦會把你拉過去' },
-    clockmaster: { when: '第 55 層的大 Boss;第 63、68 層的小 Boss', how: '擺錘掃一個扇形;12 條時針光線慢慢轉,跟著空隙走;叫發條兵' },
-    mechwarden: { when: '第 60 層的守門者', how: '兩個階段。齒輪會沿著牆反彈;十字蒸汽;第二階段直線衝撞' },
-    mushqueen: { when: '第 65 層的大 Boss;第 73、78 層的小 Boss', how: '孢子雲圍住你,從缺口走出去;彈跳孢子球;叫毒菇蛙;低血會下孢子雨' },
-    sporewarden: { when: '第 70 層的守門者', how: '兩個階段。半邊房間冒毒霧;菌絲線竄出;第二階段全場毒霧,只有一個會移動的圓是安全的' },
-    drumbeast: { when: '第 75 層的大 Boss;第 83、88 層的小 Boss', how: '一圈圈雷環往外擴,從缺口穿過;腳下一路落雷,一直走就好;低血插導雷針連成雷線' },
-    skywarden: { when: '第 80 層的守門者', how: '兩個階段。天柱落下;一圈石羽;第二階段十字天柱、全場落雷、直線衝撞' },
-    owlsage: { when: '第 85 層的大 Boss;第 93、98 層的小 Boss', how: '星座連線,站在星星圍起來的圈裡面就安全;兩臂螺旋紙片;角落開黑洞把你吸過去' },
-    starwarden: { when: '第 90 層的守門者', how: '兩個階段。流星雨;慢慢轉的星環雷射;第二階段房間分四格輪流亮,流星追著你落' },
-    prismdragon: { when: '第 95 層的大 Boss', how: '稜鏡吐息會分成五道;全場水晶雨;六片水晶繞著龍轉,轉完往外飛' },
-    chaostrue: { when: '第 100 層,最後一戰', how: '三個階段,每一階段怕的流派不同(占星 → 盧恩 → 塔羅)。第二階段借用五位守門者的招,身上先亮那一位的顏色;第三階段光牆從外面往內縮' }
+    knight: { when: '第 3、8、13、18… 層的 Boss', how: '先畫一條紅線再衝過來;放一圈劍氣;連續扇形斬擊。每十層換一型:二式學會殘月斬(前方大扇形),三式學會霧影分身(兩道交叉衝過你),四式以後必殺技更長。必殺技「霧影千刃」連衝好幾次,衝完會喘(破綻)' },
+    treant: { when: '第 5、15、25… 層的 Boss', how: '叫霧魂幫忙;螺旋彈幕;腳下冒出紅圈後樹根竄出。第二型起甩三條荊棘鞭,第三型起丟種子(落地留荊棘地)。必殺技「深淵根海」整排整排竄出樹根,找空的那排站' },
+    warden: { when: '第 10、20、30、40 層的守門者', how: '兩個階段。旋轉彈幕;第二階段會掃射旋轉雷射。第二型起放混沌星(先中間後外圈),第三型起第二階段身上裂出六道裂隙。一換第二階段就放必殺技「混沌崩界」(三圈混沌環,從缺口穿過)' },
+    whale: { when: '第 45 層的大 Boss;第 53、58 層的小 Boss', how: '一道浪從牆推過來,找缺口躲;跟著你冒水柱;往你那邊一路冒噴泉;叫泡泡水母。必殺技「深海潮嘯」兩道互相垂直的浪,放完會擱淺(破綻)' },
+    bellwarden: { when: '第 50 層的守門者', how: '兩個階段。三圈鐘聲往外擴,從缺口穿過去;全場落水滴;潮線橫過房間,站空的那條;第二階段中間有漩渦會把你拉過去。必殺技「沉鐘鎮魂」大鐘砸下來,先走出鐘的範圍' },
+    clockmaster: { when: '第 55 層的大 Boss;第 63、68 層的小 Boss', how: '擺錘掃一個扇形;12 條時針光線慢慢轉,跟著空隙走;三道齒輪軌往前滾;叫發條兵。必殺技「十二時辰」十二個鐘點照順時針砸下' },
+    mechwarden: { when: '第 60 層的守門者', how: '兩個階段。齒輪會沿著牆反彈;十字蒸汽;鍛造壓床先壓三排再壓兩排,換到剛壓過的那排;第二階段直線衝撞。必殺技「萬機總動員」放完會過熱(破綻)' },
+    mushqueen: { when: '第 65 層的大 Boss;第 73、78 層的小 Boss', how: '孢子雲圍住你,從缺口走出去;彈跳孢子球;米字菌絲穿過你;叫毒菇蛙;低血會下孢子雨。必殺技「孢子女皇之舞」連三圈孢子雲,每圈出口不一樣' },
+    sporewarden: { when: '第 70 層的守門者', how: '兩個階段。半邊房間冒毒霧;菌絲線竄出;第二階段全場毒霧,只有一個會移動的圓是安全的。必殺技「萬孢歸一」中間漩渦拉人、外圈孢子雨' },
+    drumbeast: { when: '第 75 層的大 Boss;第 83、88 層的小 Boss', how: '一圈圈雷環往外擴,從缺口穿過;腳下一路落雷,一直走就好;雷十字先正後斜;低血插導雷針連成雷線。必殺技「雷神鼓陣」四角雷鼓輪流擂響,放完鼓皮破了(破綻)' },
+    skywarden: { when: '第 80 層的守門者', how: '兩個階段。天柱落下;一圈石羽;扇形三排裂羽;第二階段十字天柱、全場落雷、直線衝撞。必殺技「天穹裂羽」' },
+    owlsage: { when: '第 85 層的大 Boss;第 93、98 層的小 Boss', how: '星座連線,站在星星圍起來的圈裡面就安全;兩臂螺旋紙片;一路星落,往旁邊閃;角落開黑洞把你吸過去。必殺技「星辰預言」連三組星座' },
+    starwarden: { when: '第 90 層的守門者', how: '兩個階段。流星雨;慢慢轉的星環雷射;一路星落;第二階段房間分四格輪流亮,流星追著你落。必殺技「群星墜落」' },
+    prismdragon: { when: '第 95 層的大 Boss', how: '稜鏡吐息會分成五道;全場水晶雨;六片水晶繞著龍轉,轉完往外飛;鏡面六角圍住你(站在裡面)。必殺技「曙光審判」連吐三次,放完鱗片碎裂(破綻 3.5 秒)' },
+    chaostrue: { when: '第 100 層,最後一戰', how: '三個階段,每一階段怕的兩派不同(占星與煉金 → 盧恩與易經 → 塔羅與干支)。每個階段都有自己的必殺技,剩 10% 時放「終焉」,撐過去就是最後的破綻。第二階段借用五位守門者的招,身上先亮那一位的顏色;第三階段光牆從外面往內縮' }
   },
 
   openCodex(k) {
@@ -160,6 +160,17 @@ Object.assign(ArcLobby, {
       ${groups}`;
   },
 
+  /* 3.67.0:同一隻 Boss 在不同區怕的流派不一樣;怕與抗一樣的樓層併成一格(例:3、8 層) */
+  affGroups(list) {
+    const out = [];
+    list.forEach(x => {
+      const k = x.weaks.join() + '|' + x.resists.join();
+      const g = out.find(o => o.k === k);
+      if (g) g.fs.push(x.f); else out.push({ k, fs: [x.f], weaks: x.weaks, resists: x.resists });
+    });
+    return out;
+  },
+
   /* ---------- 怪物 ---------- */
   dexMonHtml() {
     const zh = typeof ARC_ELEM_ZH !== 'undefined' ? ARC_ELEM_ZH : {};
@@ -178,7 +189,7 @@ Object.assign(ArcLobby, {
           ${weak || (m.resist || []).length ? `<span class="arc-dex-mon-el">
             ${weak ? `<span class="arc-dex-lbl">弱點</span>${weak}` : ''}
             ${(m.resist || []).length ? `<span class="arc-dex-lbl">抗性</span>${chips(m.resist, 'is-res')}` : ''}</span>` : ''}
-          ${aff ? `<span class="arc-dex-mon-el"><span class="arc-dex-lbl">流派</span><span class="arc-dex-tag is-weak">怕${escapeHtml(arcSchoolName(aff.weak))}</span><span class="arc-dex-tag is-res">20 層起抗${escapeHtml(arcSchoolName(aff.resist))}</span></span>` : ''}
+          ${aff ? `<span class="arc-dex-mon-el"><span class="arc-dex-lbl">流派</span>${this.affGroups(aff.list).map(x => `<span class="arc-dex-tag is-weak">${x.fs.join('、')} 層怕${escapeHtml(x.weaks.map(arcSchoolName).join('、'))}</span>${x.resists.length ? `<span class="arc-dex-tag is-res">抗${escapeHtml(x.resists.map(arcSchoolName).join('、'))}</span>` : ''}`).join('')}</span>` : ''}
         </span>
       </article>`;
     };

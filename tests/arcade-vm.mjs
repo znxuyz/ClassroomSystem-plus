@@ -6,7 +6,10 @@ import vm from 'node:vm';
 const root = new URL('..', import.meta.url).pathname;
 const read = p => readFileSync(root + p, 'utf8');
 
-export function bootArcade() {
+export function bootArcade(opt = {}) {
+  /* 3.68.1:正式網站的 three.js 是進遊戲才載的(PetRoom.loadThree),網頁剛打開時沒有 THREE。
+     預設照正式網站的順序:先載完 index.html 的每一支程式,再載 three.js(ArcGame.buildScene 才裝要用 THREE 的特效)。
+     opt.earlyThree = true 才照以前先載 three.js。 */
   /* ── 假的瀏覽器環境 ──
      DOM 元素一律是「什麼都接得住」的 Proxy:讀任何屬性都有東西、呼叫任何方法都不會丟錯。
      這樣才能專心抓產品程式自己的錯,而不是假環境缺東西。 */
@@ -97,20 +100,24 @@ export function bootArcade() {
   vm.createContext(ctx);
   const run = (code, file) => vm.runInContext(code, ctx, { filename: file });
 
-  /* three.js:用真的,只把 WebGL 換成什麼都不做的替身 */
-  run(read('vendor/three/three.min.js'), 'three.min.js');
-  run(`(() => { const R = function () { this.domElement = __fake('<canvas>'); this.shadowMap = {}; this.info = { render: {}, memory: {} };
-    this.capabilities = { isWebGL2: true, getMaxAnisotropy() { return 1; } }; this.xr = {}; };
-    R.prototype = new Proxy({}, { get(t, k) { if (k in t) return t[k]; if (typeof k === 'symbol') return undefined; return function () { return __fake('r.' + String(k)); }; } });
-    THREE.WebGLRenderer = R; })();`, 'webgl-stub');
-  run(read('vendor/three/GLTFLoader.js'), 'GLTFLoader.js');
-
   /* ── 1. index.html 載入的每一支程式都跑得起來 ── */
   const html = read('index.html');
   const srcs = [...html.matchAll(/<script[^>]*src="([^"?]+)[^"]*"/g)].map(m => m[1]).filter(s => !s.startsWith('http'));
   const loadErr = [];
+  const loadThree = () => {
+    /* three.js:用真的,只把 WebGL 換成什麼都不做的替身 */
+    run(read('vendor/three/three.min.js'), 'three.min.js');
+    run(`(() => { const R = function () { this.domElement = __fake('<canvas>'); this.shadowMap = {}; this.info = { render: {}, memory: {} };
+      this.capabilities = { isWebGL2: true, getMaxAnisotropy() { return 1; } }; this.xr = {}; };
+      R.prototype = new Proxy({}, { get(t, k) { if (k in t) return t[k]; if (typeof k === 'symbol') return undefined; return function () { return __fake('r.' + String(k)); }; } });
+      THREE.WebGLRenderer = R; })();`, 'webgl-stub');
+    run(read('vendor/three/GLTFLoader.js'), 'GLTFLoader.js');
+
+  };
+  if (opt.earlyThree) loadThree();
   for (const f of srcs) {
     try { run(read(f), f); } catch (e) { loadErr.push(f + ': ' + String(e && e.message || e)); }
   }
+  if (!opt.earlyThree) loadThree();
   return { ctx, run, srcs, loadErr, errs, warns, read };
 }

@@ -101,7 +101,8 @@ const ARC_TAROT_SEG = {
 };
 
 /* 易經:幾爻爆多少 */
-const ARC_HEX_DMG = [0, 10, 24, 40, 60, 80, 120];
+const ARC_HEX_DMG = [0, 10, 22, 36, 52, 70, 100];   // 3.70.0:原本 [0,10,24,40,60,80,120](易經打王、小怪群、精英都是六派最快)
+const ARC_HEX_FULL = 1.5;   // 3.70.0:成卦倍率(原本 2)
 const ARC_HEX_TIME = 7;   // 12/18:第一爻上身後幾秒爆炸(原本 5 秒、全場共用一個)
 
 /* 精英詞綴(deep:11 層起才有) */
@@ -122,11 +123,39 @@ const ARC_AFFIXES = {
 
 /* Boss 流派相性:怕哪一派(+30%)、20 層起抗哪一派(-15%) */
 const ARC_SCHOOL_ORDER = ['rune', 'tarot', 'iching', 'astro', 'ganzhi', 'alchemy'];
-const ARC_BOSS_AFF = { knight: { weak: 'rune', resist: 'iching' }, treant: { weak: 'alchemy', resist: 'astro' },
-  /* 41 層以後的大 Boss(3.28.0):六隻各怕一派、各抗一派,六派都輪到一次(規劃文件 3.7) */
-  whale: { weak: 'iching', resist: 'alchemy' }, clockmaster: { weak: 'rune', resist: 'astro' },
-  mushqueen: { weak: 'astro', resist: 'ganzhi' }, drumbeast: { weak: 'ganzhi', resist: 'iching' },
-  owlsage: { weak: 'tarot', resist: 'rune' }, prismdragon: { weak: 'alchemy', resist: 'tarot' } };
+/* Boss 流派相性(3.67.0 重排,使用者 12/29:「不得存在某個流派長期享有系統性優勢」)
+   以前每一隻 Boss 固定怕一派,霧影騎士在 1~48 層出現 10 次都怕盧恩 → 盧恩有利 15 層、易經不利 10 層。
+   現在照「第幾區」排:每一區(10 層)的小 Boss、大 Boss、守門者各怕兩派,三組剛好把六派分完,
+   所以每一區每一派都「被怕一次」;抗性(不利)= 另一組的兩派(小 Boss 抗守門者那組、大 Boss 抗小 Boss 那組、
+   守門者抗大 Boss 那組),每一區每一派也剛好「被抗一次」,同一隻 Boss 不會又怕又抗同一派。
+   十區的分組是 tools/balance-inventory.mjs --aff 對照、用權重(小 Boss 每層 1、大 Boss 1.25、守門者 1.5)
+   讓每 20 層、全部 100 層六派的「有利 − 不利」都差不多再排的;小 Boss 一區有兩層,所以輪流給不同的兩派。
+   第 100 層三階段各怕兩派(占星+煉金 → 盧恩+易經 → 塔羅+干支),六派各一次,沒有抗性(中立)。
+   怕 → 這一派打牠 ×1.3;抗只在 20 層起生效 → ×0.85。真實傷害照樣不吃相性(秘儀地城.md 第 5 節)。 */
+const ARC_BOSS_AFF_BY_REGION = [
+  { mini: ['rune', 'iching'],    boss: ['ganzhi', 'alchemy'], gate: ['tarot', 'astro'] },     // 1–10
+  { mini: ['tarot', 'ganzhi'],   boss: ['rune', 'iching'],    gate: ['astro', 'alchemy'] },   // 11–20
+  { mini: ['ganzhi', 'alchemy'], boss: ['rune', 'tarot'],     gate: ['iching', 'astro'] },    // 21–30
+  { mini: ['rune', 'iching'],    boss: ['tarot', 'astro'],    gate: ['ganzhi', 'alchemy'] },  // 31–40
+  { mini: ['astro', 'alchemy'],  boss: ['rune', 'iching'],    gate: ['tarot', 'ganzhi'] },    // 41–50
+  { mini: ['rune', 'ganzhi'],    boss: ['tarot', 'iching'],   gate: ['astro', 'alchemy'] },   // 51–60
+  { mini: ['tarot', 'alchemy'],  boss: ['rune', 'astro'],     gate: ['iching', 'ganzhi'] },   // 61–70
+  { mini: ['iching', 'ganzhi'],  boss: ['astro', 'alchemy'],  gate: ['rune', 'tarot'] },      // 71–80
+  { mini: ['ganzhi', 'alchemy'], boss: ['tarot', 'astro'],    gate: ['rune', 'iching'] },     // 81–90
+  { mini: ['tarot', 'astro'],    boss: ['rune', 'iching'],    gate: ['ganzhi', 'alchemy'] }   // 91–100(守門者那組只在 100 層以後的循環用)
+];
+/* 第 100 層(混沌守門者·真身)每一階段怕的兩派 */
+const ARC_FINAL_AFF = [['astro', 'alchemy'], ['rune', 'iching'], ['tarot', 'ganzhi']];
+const ARC_AFF_RESIST_OF = { mini: 'gate', boss: 'mini', gate: 'boss' };
+/* 圖鑑用:這一隻 Boss 在哪幾層、各怕哪兩派(同一隻在不同區怕的流派不一樣) */
+const ARC_BOSS_AFF = new Proxy({}, { get(_, type) {
+  if (typeof type !== 'string' || typeof ArcGame === 'undefined' || !ArcGame.bossType) return undefined;
+  const list = [];
+  for (let f = 1; f <= 100; f++) if (ArcGame.floorKind(f) !== 'normal' && ArcGame.bossType(f) === type) {
+    const a = arcBossAffinity(f); if (a) list.push({ f, weaks: a.weaks, resists: a.resists });
+  }
+  return list.length ? { weak: list[0].weaks[0], resist: list[0].resists[0], list } : undefined;
+} });
 const ARC_STATUS_ICON = { freeze: '❄️', stun: '💫', slow: '🐌', vuln: '💔', wet: '💧', weaken: '🥀', charm: '💗', blind: '🌑', turn: '💞' };
 
 function arcSchoolName(id) {
@@ -134,21 +163,32 @@ function arcSchoolName(id) {
   return s ? s.name : id;
 }
 
-/* 這一層的 Boss 怕哪一派、抗哪一派;沒有 Boss 的層回 null */
-function arcBossAffinity(floor) {
-  const type = ArcGame.bossType ? ArcGame.bossType(floor) : { mini: 'knight', boss: 'treant', gate: 'warden' }[ArcGame.floorKind(floor)];
-  if (!type || !ARC_BOSSES[type]) return null;
-  let a;
-  const cyc = ARC_BOSSES[type].schoolCycle;
-  if (cyc) {
-    /* 混沌守門者·真身:每一階段怕的流派不一樣,這裡給第一階段的;換階段時 ArcCombat.tick 會改 e.schoolK */
-    const ph = ArcGame.boss && ArcGame.boss.type === type ? (ArcGame.boss.phase || 1) : 1;
-    a = { weak: cyc[Math.min(cyc.length, ph) - 1], resist: null };
-  } else if (ARC_BOSSES[type].gate) {
-    const i = ((Math.floor(floor / 10) - 1) % 6 + 6) % 6;
-    a = { weak: ARC_SCHOOL_ORDER[i], resist: ARC_SCHOOL_ORDER[(i + 3) % 6] };
-  } else a = ARC_BOSS_AFF[type] || ARC_BOSS_AFF.knight;
-  return { type, name: ARC_BOSSES[type].name, weak: a.weak, resist: floor >= 20 ? a.resist : null };
+/* 這一層的 Boss 怕哪兩派、抗哪兩派;沒有 Boss 的層回 null。
+   回傳 { type, name, weaks:[], resists:[], weak, weak2, resist, resist2 }(weak/resist 是第一個,舊的畫面還在讀) */
+function arcBossAffinity(floor, phase) {
+  const kind = ArcGame.floorKind(floor);
+  const type = ArcGame.bossType ? ArcGame.bossType(floor) : { mini: 'knight', boss: 'treant', gate: 'warden' }[kind];
+  if (!type || !ARC_BOSSES[type] || kind === 'normal') return null;
+  let weaks, resists;
+  if (ARC_BOSSES[type].schoolCycle) {
+    /* 第 100 層:每一階段怕的兩派不一樣;沒給 phase 就看場上那一隻 */
+    const ph = phase || (ArcGame.boss && ArcGame.boss.type === type ? (ArcGame.boss.phase || 1) : 1);
+    weaks = ARC_FINAL_AFF[Math.min(ARC_FINAL_AFF.length, ph) - 1].slice();
+    resists = [];
+  } else {
+    const ri = ArcGame.region ? ArcGame.region(floor) : Math.floor((floor - 1) / 10);
+    const R = ARC_BOSS_AFF_BY_REGION[Math.min(ARC_BOSS_AFF_BY_REGION.length - 1, ri)];
+    weaks = R[kind].slice();
+    resists = floor >= 20 ? R[ARC_AFF_RESIST_OF[kind]].slice() : [];
+  }
+  return { type, name: ARC_BOSSES[type].name, weaks, resists, weak: weaks[0], weak2: weaks[1] || null, resist: resists[0] || null, resist2: resists[1] || null };
+}
+/* 這一派打這一隻 Boss 的倍率(怕 1.3、抗 0.85、其他 1) */
+function arcAffK(a, school) {
+  if (!a) return 1;
+  if (a.weaks.includes(school)) return 1.3;
+  if (a.resists.includes(school)) return 0.85;
+  return 1;
 }
 
 const ArcCombat = {
@@ -238,12 +278,8 @@ const ArcCombat = {
     /* Boss 流派相性 */
     e.schoolK = 1;
     if (e.boss) {
-      const a = arcBossAffinity(f);
-      const sc = this.school(G);
-      if (a && a.type === e.type) {
-        if (a.weak === sc) e.schoolK = 1.3;
-        else if (a.resist === sc) e.schoolK = 0.85;
-      }
+      const a = arcBossAffinity(f, e.phase || 1);
+      if (a && a.type === e.type) e.schoolK = arcAffK(a, this.school(G));
     }
     e._ph = e.phase;
   },
@@ -369,10 +405,14 @@ const ArcCombat = {
     /* 正義的天秤:擲到最少段數,這一招每段 +40% */
     const per = amt / cx.seg.avg * 1.1 * (cx.seg.scales ? 1.7 : 1);
     let first = 0;
+    const fullSeg = cx.seg.n >= cx.seg.mx && cx.seg.mx >= 3 && n === cx.seg.n;
+    if (fullSeg && this.countHit(e, '_segFull', cx.serial) === 1) ArcUI.dmgNum(e.x, e.z, '命運滿段!', true, 'holy', 'info');
     for (let i = 0; i < total; i++) {
       const oo = Object.assign({}, o, { seg: true, noCrit: true, crit: false, segCrit: i >= n, noEnergy: i > 0 });
       /* 天賦「命運加冕」:爆擊多出的那一段傷害 +25% */
-      const pi = i >= n ? per * (1 + G.stat('T_tarot_Crit')) : per;
+      let pi = i >= n ? per * (1 + G.stat('T_tarot_Crit')) : per;
+      /* 3.70.0「命運滿段」:擲到最多段(上限 3 段以上)時,最後一段 +60%,打出來字比較大 */
+      if (fullSeg && i === n - 1) pi *= 1.6;
       if (i === 0) first = G.damage(e, pi, oo);
       else G.later.push({ t: i * 0.09, fn: () => { if (e.hp > 0) G.damage(e, pi, oo); } });
     }
@@ -417,7 +457,8 @@ const ArcCombat = {
 
   mul(G, e, v, o) {
     const el = o.elem, src = o.src || 'card';
-    if (el === 'true') return v;
+    /* 3.70.0:真實傷害不吃屬性弱點/抗性,但要吃 Boss 的流派相性(以前直接跳過,塔羅的 % 血真傷在怕塔羅的王和抗塔羅的王身上一樣痛) */
+    if (el === 'true') return src !== 'relic' && e.schoolK && e.schoolK !== 1 ? v * e.schoolK : v;
     let k = 1;
     if (el && el !== 'none') {
       if (e.weak && e.weak.includes(el)) {
@@ -435,7 +476,10 @@ const ArcCombat = {
     if (src !== 'relic' && e.schoolK && e.schoolK !== 1) v *= e.schoolK;
     if (src === 'card' && this.school(G) === 'ganzhi' && G._gzChain > 0) {
       const wheel = !!G.ownedRelic('gzWheel');
-      v *= 1 + (wheel ? 0.05 : 0.04) * Math.min(25, G._gzChain);
+      /* 3.70.0:每 1 連擊 +4% → +8%(五行輪盤 +5% → +9%);照順序接上的那一招(相生)再 +50%。
+         模擬(不看相性):干支打王 121 秒,六派中位數 75 秒,平均連擊 4.8 段、68% 的招有接上 */
+      v *= 1 + (wheel ? 0.09 : 0.08) * Math.min(25, G._gzChain);
+      if (o._cx && o._cx.gzFlow) v *= 1.5;
       if (wheel) G.relicFired('gzWheel', true);
       /* 天賦「五行加護」:連擊每一段再 +3%,最多 +15% */
       const gk = G.stat('T_ganzhi_Chain');
@@ -483,10 +527,14 @@ const ArcCombat = {
       if ((e.elite || e.boss) && G.ownedRelic('raven')) { amt *= 1.5; G.relicFired('raven', true); }
       /* 天賦「碎岩」(盧恩):削韌 +15% */
       if (sc === 'rune') amt *= 1 + G.stat('T_rune_Tough');
+      /* 3.69.0 Boss 破綻(必殺技放完、或蓄力被打斷):削韌 ×2(03g-boss-kit.js) */
+      if (e.boss && e.rest > 0) amt *= 2;
       if (e.tough.broken) {
         if (sc === 'rune') {
           /* 天賦「超擊破」:超擊破傷害 +30% */
-          const x = Math.round(amt * 1.2 * (o.superK || 1) * (1 + (G.goldPower ? G.goldPower() : 0)) * (1 + G.stat('T_rune_Super')));
+          /* 3.70.0:超擊破 ×1.2 → ×3,而且跟遺物一樣越深越強(×樓層加成,第 100 層 ×1.99)。
+             模擬:盧恩打王幾乎一直是擊破狀態,超擊破只占王身上傷害 8%,61~80 層打王要 179 秒(六派最慢) */
+          const x = Math.round(amt * 3 * (G.relicK ? G.relicK() : 1) * (o.superK || 1) * (1 + (G.goldPower ? G.goldPower() : 0)) * (1 + G.stat('T_rune_Super')));
           G.later.push({ t: 0.06, fn: () => {
             /* 3.36.23:超擊破閃一下特效庫新畫的金色 X 裂痕(同一隻 0.5 秒最多一次,只改長相) */
             if (e.hp > 0 && (!e._sbT || G.time - e._sbT > 0.5)) { e._sbT = G.time; try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('super_break', e.x, 1, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.7, add: true }); } catch (_) {} }
@@ -521,7 +569,9 @@ const ArcCombat = {
     T.v = 0;
     T.broken = G.time + ARC_TOUGH.refill;
     T.breaks++;
-    T.vuln = elem === 'dark' ? 0.4 : ARC_TOUGH.vuln;
+    /* 3.70.0:盧恩打出來的擊破,易傷 +25% → +35%(暗屬性 +40% → +50%);擊破是盧恩的本事 */
+    const rv = this.school(G) === 'rune' ? 0.1 : 0;
+    T.vuln = (elem === 'dark' ? 0.4 : ARC_TOUGH.vuln) + rv;
     const dur = e.boss ? 1.5 : e.elite ? 2.5 : 1.2;
     /* 擊破的僵直不吃控制抗性,Boss 也不會換成減速 */
     e.st.stun = { t: dur, p: 0 };
@@ -595,7 +645,8 @@ const ArcCombat = {
     e.charging = null;
     e.windup = false;
     if (e.blinkTo) { G.removeMesh(e.blinkTo.mark); e.blinkTo = null; e.cd = 2; }
-    if (e.boss && e.act) {
+    /* 3.69.0 Boss 的破綻(03g-boss-kit)不會被擊破打斷 */
+    if (e.boss && e.act && !e.act.rest) {
       const a = e.act;
       e.act = null;
       /* 蓄力中(run 什麼都不做)直接取消;已經在放的招式,把收尾(收雷射)做完 */
@@ -727,11 +778,11 @@ const ArcCombat = {
         e._ph = e.phase;
         if (T) { T.v = T.max; T.broken = 0; }
         if (e.def.gate) { this.rollWarden(G, e); ArcUI.toast('守門者換了弱點:' + e.weak.map(x => ARC_ELEM_ZH[x]).join('、')); }
-        const cyc = e.def.schoolCycle;
-        if (cyc) {
-          const w = cyc[Math.min(cyc.length, e.phase) - 1];
-          e.schoolK = w === this.school(G) ? 1.3 : 1;
-          ArcUI.toast('現在怕「' + arcSchoolName(w) + '」流派');
+        if (e.def.schoolCycle) {
+          const a = arcBossAffinity(G.floor, e.phase);
+          e.schoolK = a && a.type === e.type ? arcAffK(a, this.school(G)) : 1;
+          if (a && a.type === e.type) ArcUI.toast('現在怕「' + a.weaks.map(arcSchoolName).join('」「') + '」流派');
+          ArcUI.bossBar(e);
         }
       }
       /* 控制抗性慢慢退 */
@@ -847,7 +898,7 @@ const ArcCombat = {
         const h = e.hex;
         if (!h) { this.hexed.delete(e); return; }
         /* 怪死了(或消失了):卦象散掉 */
-        if (e.hp <= 0 || !G.enemies.includes(e)) { e.hex = null; this.hexed.delete(e); if (this.hexFocus === e) this.hexFocus = null; return; }
+        if (e.hp <= 0 || !G.enemies.includes(e)) { e.hex = null; this.hexed.delete(e); if (this.hexFocus === e) this.hexFocus = null; this.passYao(G, e, h); return; }
         if (pause) h.until += dt;
         else if (G.time >= h.until) this.explodeHex(G, e);
       });
@@ -896,6 +947,24 @@ const ArcCombat = {
     ArcUI.refreshSchool && ArcUI.refreshSchool();
   },
 
+  /* 3.70.0「爻氣流轉」:記著爻的怪還沒成卦就死了,一半的爻(無條件進位)流到 4 格內最近的怪身上,
+     以前直接散掉 → 小怪多的房間爻常常白疊。流過去的爻算新的一卦,重新倒數 */
+  passYao(G, e, h) {
+    if (!h || h.boom || !(h.yang + h.yin)) return;
+    const t = G.nearest(e.x, e.z, 4, o => o !== e && o.hp > 0 && o.spawn <= 0);
+    if (!t) return;
+    const yang = Math.ceil(h.yang / 2), yin = Math.ceil(h.yin / 2);
+    if (!t.hex || G.time >= t.hex.until) t.hex = { yang: 0, yin: 0, until: G.time + ARC_HEX_TIME + G.stat('T_iching_Time') };
+    const th = t.hex;
+    th.yang = Math.min(3, th.yang + yang); th.yin = Math.min(3, th.yin + yin);
+    this.hexed.add(t);
+    G.bolt(e.x, e.z, t.x, t.z, 0xe8e8f0);
+    if (th.yang >= 3 && th.yin >= 3 && !th.boom) {
+      th.boom = true;
+      G.later.push({ t: 0.3, fn: () => { if (t.hex === th) this.explodeHex(G, t); } });
+    }
+  },
+
   /* 在這隻怪身上爆開牠自己的卦象(只打牠);回傳爆了幾爻 */
   explodeHex(G, e) {
     const h = e && e.hex;
@@ -909,7 +978,8 @@ const ArcCombat = {
     const mode = h.yang > h.yin ? 'thunder' : h.yin > h.yang ? 'ice' : 'holy';
     /* 陰多:爆炸小一點(×0.8),換冰凍、減速 */
     /* 天賦「陰陽調和」:成卦 2 倍 → 2.4 倍 */
-    const k = full ? 2 + G.stat('T_iching_Full') : h.yang === h.yin ? 1.5 : mode === 'ice' ? 0.8 : 1;
+    /* 3.70.0:成卦 2 倍 → 1.5 倍(模擬不看相性:易經打王 45 秒,六派中位數 75 秒;卦象爆炸占王身上傷害 43%) */
+    const k = full ? ARC_HEX_FULL + G.stat('T_iching_Full') : h.yang === h.yin ? 1.5 : mode === 'ice' ? 0.8 : 1;
     /* 陽爻燃魂:陽 2 個以上,傷害 +50%、再疊 3 層燃燒 */
     const yangUp = h.yang >= 2 && !!G.ownedRelic('yangSoul');
     /* 陰爻藏鋒:陰 2 個以上,冰凍多 1 秒 */

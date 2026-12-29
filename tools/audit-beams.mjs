@@ -62,13 +62,15 @@ export async function auditBeams(opt = {}) {
       G.scene.traverse(o => {
         if (!o.isMesh || before.has(o) || !seeAll(o) || !opacityOk(o) || !o.geometry) return;
         const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; if (!b) return;
-        const pts = [];
-        for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+        const pts = [], PA = g.attributes.position;
+        /* 點不多(條帶、細長面片)就用每個真的點:典藏層的條帶點直接寫在世界座標,外框永遠是正的,用外框量會把斜的量成正的(3.68.0) */
+        if (PA && PA.count <= 512) for (let i = 0; i < PA.count; i++) { v3.fromBufferAttribute(PA, i).applyMatrix4(o.matrixWorld); pts.push([v3.x, v3.y, v3.z]); }
+        else for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
           v3.set(x, y, z).applyMatrix4(o.matrixWorld); pts.push([v3.x, v3.y, v3.z]);
         }
         /* 太高的(立起來的光柱、看板)不算躺在地上 */
         const ys = pts.map(p => p[1]); if (Math.max(...ys) - Math.min(...ys) > 0.8) return;
-        const cx = pts.reduce((s, p) => s + p[0], 0) / 8, cz = pts.reduce((s, p) => s + p[2], 0) / 8;
+        const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cz = pts.reduce((s, p) => s + p[2], 0) / pts.length;
         let xx = 0, zz = 0, xz = 0;
         pts.forEach(p => { const dx = p[0] - cx, dz = p[2] - cz; xx += dx * dx; zz += dz * dz; xz += dx * dz; });
         const th = 0.5 * Math.atan2(2 * xz, xx - zz);           // 主軸(x 軸起算)
