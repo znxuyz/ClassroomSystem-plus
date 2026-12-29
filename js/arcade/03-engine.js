@@ -129,6 +129,8 @@ const ArcGame = {
     s.add(this.fxLayer);
     /* 敵人特效與特效庫序列圖那一層要等 three.js 載好才裝得上(04s-vfx-foes.js) */
     if (typeof arcFoeVfxSetup === 'function') arcFoeVfxSetup();
+    /* 新版技能特效(04t / 04u)也要等 three.js 載好才裝得上 */
+    if (typeof arcVfx2Defer === 'function') arcVfx2Defer.flush();
     if (typeof ArcVfx !== 'undefined') ArcVfx.init(this);   // 特效引擎(粒子、法陣、光源)
     this.buildPlayer();
   },

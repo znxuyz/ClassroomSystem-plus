@@ -13,6 +13,14 @@ const ok = (n, c, e) => lines.push((c ? '✓ ' : '✗ ') + n + (e ? ' — ' + e 
 const { run, loadErr, read, errs } = bootArcade();
 ok('載入沒有錯誤', loadErr.length === 0, loadErr.join('; '));
 
+/* 正式網站剛打開時還沒有 three.js:新版特效要排隊,不能在載入當下就裝(3.68.0 上線後網頁跳出「THREE is not defined」) */
+const P = JSON.parse(run(`JSON.stringify({ pend: arcVfx2Defer.pending(), x: !!ArcDirector.X, errs: arcVfx2Defer.errs.length })`));
+ok('網頁剛打開(還沒載 three.js):新版特效排隊等進遊戲才裝(' + P.pend + ' 支),載入沒有錯', P.pend >= 30 && !P.x && P.errs === 0, JSON.stringify(P));
+await run(`(async () => { const G = ArcGame, schools = ARC_SCHOOLS.map(s => s.id);
+  ArcMeta.data = ArcMeta.blank(); ArcMeta.data.schools = schools.slice(); ArcMeta._key = { classId: null, uid: 'guest' }; ArcMeta.save = () => {};
+  await G.start(__fake('host'), { stats: ArcMeta.startStats(), school: 'rune', schools, picked: true, floor: 1, control: 'face', onSave: () => {}, onFloorEnd: () => ({ dust: 0, got: [] }) }); })()`);
+const Q = JSON.parse(run(`JSON.stringify({ pend: arcVfx2Defer.pending(), errs: arcVfx2Defer.errs.slice(0, 3) })`));
+ok('進遊戲蓋場景時全部裝上,裝的時候沒有錯', Q.pend === 0 && Q.errs.length === 0, JSON.stringify(Q));
 const S = JSON.parse(run(`JSON.stringify({ on: ArcDirector.on, x: !!(ArcDirector.X && ArcDirector.X.on), ver: ArcDirector.ver, v2: ARC_VFX2_VER, pre: (ArcDirector.X.PREWARM || []).length,
   guard: typeof ArcVfx2 !== 'undefined', creature: typeof ArcDirector.X.creature === 'function' })`));
 ok('預設開新版:導演層、典藏層都裝上', S.on && S.x && S.guard, JSON.stringify(S));

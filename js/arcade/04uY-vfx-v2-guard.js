@@ -58,7 +58,9 @@ const ArcVfx2 = (() => {
       if (acc > 0.5 && st.on && !st.fellBack) {
         acc = 0;
         const d = D(), x = X();
-        if (d && d.errs && d.errs.length >= ERR_MAX) fallBack('錯誤 ' + d.errs.length + ' 個:' + String(d.errs[0]).slice(0, 160));
+        const q = typeof arcVfx2Defer !== 'undefined' ? arcVfx2Defer.errs : null;
+        if (q && q.length) fallBack('裝新版特效時出錯:' + String(q[0]).slice(0, 160));
+        else if (d && d.errs && d.errs.length >= ERR_MAX) fallBack('錯誤 ' + d.errs.length + ' 個:' + String(d.errs[0]).slice(0, 160));
         else if (x && x._warn) fallBack('典藏層每格更新出錯');
       }
       return r;

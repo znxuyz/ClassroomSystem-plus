@@ -150,7 +150,7 @@ ok('大招不算進組合技(評價的招式不再算兩次)', r.ultCombo === '2
 ok('失敗星塵跟打到第幾間成正比:第 90 層 0 間 0、1 間 12、10 間 120', r.failDust === '0,12,120', r.failDust);
 ok('敵人特效層裝好了(有 three.js 就馬上裝)', r.setup);
 const eng = readFileSync(new URL('../js/arcade/03-engine.js', import.meta.url), 'utf8');
-ok('buildScene 在 ArcVfx.init 之前叫 arcFoeVfxSetup(正式網站 three.js 是進遊戲才載的)', /arcFoeVfxSetup\(\);\s*\n\s*if \(typeof ArcVfx !== 'undefined'\) ArcVfx\.init\(this\)/.test(eng));
+ok('buildScene 在 ArcVfx.init 之前叫 arcFoeVfxSetup 和新版技能特效的 arcVfx2Defer.flush(正式網站 three.js 是進遊戲才載的)', /arcFoeVfxSetup\(\);[^]{0,200}?arcVfx2Defer\.flush\(\);\s*\n\s*if \(typeof ArcVfx !== 'undefined'\) ArcVfx\.init\(this\)/.test(eng));
 ok('index.html 沒有直接載 three.js(所以一定要等進遊戲)', !/three(\.min)?\.js/.test(readFileSync(new URL('../index.html', import.meta.url), 'utf8')));
 ok('執行中沒有錯誤', r.err.length === 0, r.err.join(' | '));
 ok('沒有 console.error', errs.length === 0, errs.slice(0, 3).join(' | '));
