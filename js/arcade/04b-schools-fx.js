@@ -904,16 +904,16 @@ Object.assign(ArcRelicFx, {
     tick(G, R, dt) { R.st.cd -= dt; },
     onShieldBreak(G, R) {
       if (R.st.cd > 0) return;
-      R.st.cd = 8;
-      for (let k = 0; k < 6; k++) arcRelicShot(G, { ang: k / 6 * Math.PI * 2, dmg: 8, color: 0xb0a090, speed: 10, life: 0.6 });
+      R.st.cd = 6;   // 3.72.0:8 → 6 秒、8 → 11
+      for (let k = 0; k < 6; k++) arcRelicShot(G, { ang: k / 6 * Math.PI * 2, dmg: 11, color: 0xb0a090, speed: 10, life: 0.6 });
     }
   },
   moonMask: {
-    init(G, R) { R.st.t = 12; },
+    init(G, R) { R.st.t = 9; },
     tick(G, R, dt) {
       if ((R.st.t -= dt) > 0) return;
-      R.st.t = 12;
-      if (G.enemies.length) G.decoy(20, 2, { x: G.p.x + (G.rand() - 0.5) * 3, z: G.p.z + (G.rand() - 0.5) * 3 });
+      R.st.t = 9;   // 3.72.0:12 → 9 秒、2 → 2.5 秒
+      if (G.enemies.length) G.decoy(20, 2.5, { x: G.p.x + (G.rand() - 0.5) * 3, z: G.p.z + (G.rand() - 0.5) * 3 });
     }
   },
   empressRod: {
@@ -972,9 +972,9 @@ Object.assign(ArcRelicFx, {
     onHit(G, R, e, i) {
       if (i.src === 'relic' || !R.st.hits || G.time - R.st.t > 0.6) return;
       R.st.hits.add(e);
-      if (R.st.hits.size === 3) {
+      if (R.st.hits.size === 2) {   // 3.72.0:3 隻 → 2 隻、16 → 22
         const t = G.pick(Array.from(R.st.hits).filter(x => x.hp > 0));
-        if (t) { G.bolt(t.x, t.z - 5, t.x, t.z, ARC_ELEM_COLOR.thunder); G.damage(t, 16, { elem: 'thunder', src: 'relic' }); }
+        if (t) { G.bolt(t.x, t.z - 5, t.x, t.z, ARC_ELEM_COLOR.thunder); G.damage(t, 22, { elem: 'thunder', src: 'relic' }); }
       }
     }
   },
@@ -1067,8 +1067,8 @@ Object.assign(ArcRelicFx, {
     tick(G, R, dt) { R.st.cd -= dt; },
     onShieldBreak(G, R) {
       if (R.st.cd > 0) return;
-      R.st.cd = 15;
-      G.addShield(15);
+      R.st.cd = 12;   // 3.72.0:15 → 12 秒、15 → 20 護盾
+      G.addShield(20);
       G.puff(G.p.x, G.p.z, 0xd0e0ff, 1.6);
     }
   },

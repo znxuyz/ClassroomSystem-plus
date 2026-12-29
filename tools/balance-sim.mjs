@@ -244,7 +244,9 @@ const VM_CODE = String.raw`
       control: 'keys', onSave: () => {}, onFloorEnd: r => { ended = r; return { dust: 0, got: [] }; } });
     G._seed = (cfg.seed * 104729 + cfg.floor) | 1;
     G.enemies.slice().forEach(e => { try { G.removeMesh(e); } catch (_) {} }); G.enemies.length = 0;
-    giveRelics(cfg.tier, cfg.school);
+    /* relic-audit.mjs:只帶這一件遺物(relicLv 次 = 升到幾級) */
+    if (cfg.relic) { for (let i = 0; i < (cfg.relicLv || 1); i++) G.addRelic(cfg.relic); }
+    else giveRelics(cfg.tier, cfg.school);
     const kind = G.floorKind(cfg.floor);
     if (cfg.enc === 'boss') {
       if (kind === 'normal') return { skip: 'no boss on floor' };
@@ -356,7 +358,7 @@ export function summarize(rows) {
 }
 
 export async function runSim(o) {
-  const all = scenarios(o);
+  const all = o.list || scenarios(o);
   const jobs = Math.max(1, Math.min(o.jobs || os.cpus().length, all.length));
   const chunks = Array.from({ length: jobs }, () => []);
   all.forEach((c, i) => chunks[i % jobs].push(c));

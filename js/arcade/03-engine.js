@@ -415,7 +415,7 @@ const ArcGame = {
     this.discard = []; this.sel = []; this.hand = [];
     this.run.school = id;
     this.run.comboTotal = this.S.combos.length;
-    this._tinBoost = false; this._gzLast = null; this._gzChain = 0; this._gzKeep = false;
+    this._tinBoost = false; this._gzLast = null; this._gzChain = 0; this._gzKeep = false; this._detHealT = null;
     for (let i = 0; i < this.stat('Hand_Capacity'); i++) this.hand.push({ id: this.drawCard(), t: 0 });
     ArcUI.refreshHand();
   },

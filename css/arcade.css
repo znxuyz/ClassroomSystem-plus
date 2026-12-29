@@ -981,6 +981,17 @@ body.arc-open { overflow: hidden; }
 }
 .arc-boss span { display: block; font-family: var(--font-display); font-size: 18px; margin-bottom: 4px; text-shadow: 0 2px 4px #000; }
 .arc-boss i { background: linear-gradient(90deg, #801040, #ff4a6a); }
+/* 3.72.0 第 100 層相性輪換:血條下面一行,怕(綠)、抗(紅),自己的流派加框;換之前多一段黃字 */
+.arc-boss-aff { margin-top: 4px; font-size: 13px; line-height: 1.5; text-shadow: 0 1px 3px #000; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 6px; }
+.arc-boss-aff > span { font-weight: 700; }
+.arc-boss-aff > b { font-weight: 600; padding: 0 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); }
+.arc-boss-aff .is-good { color: #8ff0a8; }
+.arc-boss-aff .is-bad { color: #ff9a9a; }
+.arc-boss-aff b.is-me { outline: 2px solid currentColor; }
+.arc-boss-aff-next { flex-basis: 100%; font-style: normal; color: #ffd86a; animation: arcAffBlink 0.6s ease-in-out infinite alternate; }
+@keyframes arcAffBlink { from { opacity: 1; } to { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .arc-boss-aff-next { animation: none; } }
+@media (max-height: 480px) { .arc-boss-aff { font-size: 11px; } }
 
 .arc-banner {
   position: absolute; top: 28%; left: 50%;

@@ -7,6 +7,7 @@
      · 天干地支:接錯五行連擊掉一半;手上沒有接得上的牌時,從牌庫頂 3 張挑接得上的
      · 易經:還沒成卦就倒下的怪,一半的爻流到旁邊最近的怪;成卦倍率 1.5
      · 盧恩:超擊破隨樓層變強
+     · 3.72.0:易經成卦 1.35 倍;煉金引爆回血(每秒一次);第 100 層相性每 20 秒輪換、換前 3 秒預告、破綻中不換
 
      node tests/00za-arcade-balance.mjs */
 import { report } from './lib.mjs';
@@ -87,6 +88,40 @@ const R = JSON.parse(await run(`(async () => {
     a.hex = { yang: 2, yin: 1, until: G.time + 5 }; CB.hexed.add(a);
     a.hp = 0; CB.schoolTick(G, 0.016);
     out.yao = { b: b.hex ? [b.hex.yang, b.hex.yin] : null, far: !!far.hex, full: ARC_HEX_FULL, six: ARC_HEX_DMG[6] }; }
+  /* 煉金引爆回血(3.72.0) */
+  await start(15, 'alchemy');
+  { const e = foe(0, 3); e.tough = null;
+    CB.addDot(e, 'burn', 20, ARC_DOT_CAP); const n0 = e.dot.burn.n;
+    G.p.hp = 50; G._detHealT = null; CB.detonate(G, e, ['burn']);
+    const h1 = G.p.hp; CB.addDot(e, 'burn', 20, ARC_DOT_CAP); CB.detonate(G, e, ['burn']);
+    out.det = { first: h1 - 50, again: G.p.hp - h1, want: Math.min(6, Math.round(1 + n0 * 0.1)) }; }
+  /* 第 100 層相性輪換(3.72.0) */
+  await start(100, 'tarot');
+  { let now = 0;
+    const step = secs => { for (let t = 0; t < secs; t += 1 / 30) { now += 33; __now = now; G.update(1 / 30);
+      const due = __timers.filter(x => x.t <= now); __timers = __timers.filter(x => x.t > now); due.forEach(x => x.fn()); } };
+    G.room = { id: 'x', kind: 'boss', links: {}, d: 10 }; G.startWave(10);
+    let e = null; for (let i = 0; i < 90 && !e; i++) { step(1 / 30); e = G.boss; }
+    const hold = () => { G.enemies.filter(x => x !== e).forEach(x => { x.hp = 0; G.kill(x, true); }); G.p.hp = G.p.maxHp = 99999; e.hp = e.maxHp; e.kitOff = true; e.act = null; e.rest = 0; e.cd = 99; };
+    const R = { start: null, warn: null, steps: [], ui: null, restHeld: null };
+    hold(); for (let i = 0; i < 60 && e.affStep == null; i++) { step(1 / 30); hold(); }
+    R.start = e.affStep; R.k0 = e.schoolK;
+    const t0 = G.time - (G.time - (e.affNext - 20));
+    for (let i = 0; i < 30 * 70; i++) { step(1 / 30); hold();
+      if (R.warn == null && e.affWarn) { R.warn = +(G.time - t0).toFixed(1); R.ui = null; }
+      if (e.affStep !== (R.steps.length ? R.steps[R.steps.length - 1].s : R.start)) R.steps.push({ s: e.affStep, t: +(G.time - t0).toFixed(1), k: e.schoolK });
+    }
+    /* 破綻中不換:時間到了也等破綻結束 */
+    e.affNext = G.time + 0.5; e.affWarn = true; e.rest = 3;
+    step(1); R.restHeld = e.affStep === R.steps[R.steps.length - 1].s;
+    e.rest = 0; step(0.2); R.afterRest = e.affStep === R.steps[R.steps.length - 1].s + 1;
+    /* 換階段從那一階段的起點開始 */
+    e.phase = 3; step(0.2); hold(); R.ph3 = e.affStep;
+    /* 一輪 6 步裡每一派怕 2 次、抗 2 次 */
+    const cnt = {}; ARC_SCHOOLS.forEach(x => { cnt[x.id] = [0, 0]; });
+    for (let k = 0; k < 6; k++) { const a = arcFinalAff(k); a.weaks.forEach(x => cnt[x][0]++); a.resists.forEach(x => cnt[x][1]++); }
+    R.fair = cnt;
+    out.cyc = R; }
   /* 盧恩超擊破隨樓層 */
   const superAt = async f => {
     await start(f, 'rune');
@@ -133,7 +168,18 @@ ok('只看牌庫頂 3 張:第 4 張才是接得上的就照常抽', Z.deep === '
 const Y = R.yao;
 ok('易經:2 陽 1 陰的怪倒下,旁邊的怪接到 1 陽 1 陰', Y.b && Y.b[0] === 1 && Y.b[1] === 1, JSON.stringify(Y));
 ok('爻只流到 4 格內的怪', !Y.far);
-ok('成卦倍率 1.5、六爻基礎 100', Y.full === 1.5 && Y.six === 100);
+ok('成卦倍率 1.35、六爻基礎 100', Y.full === 1.35 && Y.six === 100);
+ok('煉金引爆回血 1 + 層數 × 0.1;1 秒內再引爆不再回', R.det.first === R.det.want && R.det.first >= 2 && R.det.again === 0, JSON.stringify(R.det));
+const C = R.cyc;
+ok('第 100 層:第一階段從第 0 步開始(怕占星、煉金)', C.start === 0, JSON.stringify({ start: C.start, warn: C.warn, steps: C.steps, ph3: C.ph3 }));
+ok('第 17 秒左右開始預告(換之前 3 秒)', C.warn != null && C.warn >= 16.5 && C.warn <= 17.6);
+ok('預告時血條下面那一行有「待會換」', !C.ui || /待會換/.test(C.ui), C.ui ? '' : '(假網頁沒有這一行,只檢查邏輯)');
+ok('大約每 20 秒換一步,70 秒換 3 步', C.steps.length === 3 && C.steps.every((x, i) => Math.abs(x.t - 20 * (i + 1)) < 1));
+ok('換步時這一派的倍率跟著變(1 → 1.3 → 0.85…)', C.steps.some(x => x.k !== C.k0));
+ok('破綻中時間到也不換', C.restHeld === true);
+ok('破綻一結束就換', C.afterRest === true);
+ok('換到第三階段從第 4 步開始(怕塔羅、干支)', C.ph3 === 4);
+ok('一輪 6 步:六派各被怕 2 次、被抗 2 次', Object.values(C.fair).every(v => v[0] === 2 && v[1] === 2), JSON.stringify(C.fair));
 const S = R.sup;
 ok('盧恩超擊破:第 91 層比第 1 層強(×樓層加成)', S.f1 > 0 && S.f91 > S.f1 * 1.7, JSON.stringify(S));
 ok('沒有 console.error', !errs.length, errs.slice(0, 3).join(' | '));

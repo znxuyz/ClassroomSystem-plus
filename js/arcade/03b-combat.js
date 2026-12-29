@@ -102,7 +102,7 @@ const ARC_TAROT_SEG = {
 
 /* 易經:幾爻爆多少 */
 const ARC_HEX_DMG = [0, 10, 22, 36, 52, 70, 100];   // 3.70.0:原本 [0,10,24,40,60,80,120](易經打王、小怪群、精英都是六派最快)
-const ARC_HEX_FULL = 1.5;   // 3.70.0:成卦倍率(原本 2)
+const ARC_HEX_FULL = 1.35;   // 成卦倍率:原本 2,3.70.0 1.5,3.72.0 1.35
 const ARC_HEX_TIME = 7;   // 12/18:第一爻上身後幾秒爆炸(原本 5 秒、全場共用一個)
 
 /* 精英詞綴(deep:11 層起才有) */
@@ -146,6 +146,18 @@ const ARC_BOSS_AFF_BY_REGION = [
 ];
 /* 第 100 層(混沌守門者·真身)每一階段怕的兩派 */
 const ARC_FINAL_AFF = [['astro', 'alchemy'], ['rune', 'iching'], ['tarot', 'ganzhi']];
+/* 3.72.0 第 100 層相性輪換(使用者 12/29:每過一段時間換一次怕的流派和抗的流派)。
+   三組兩派 ARC_FINAL_AFF[0..2];一輪 6 步,每一步 [怕哪一組, 抗哪一組],剩下那組中性。
+   6 步裡每一組都剛好怕 2 次、抗 2 次、中性 2 次,所以一整輪六派吃到的好處、壞處一樣多。
+   每 ARC_AFF_PERIOD 秒換一步,換之前 ARC_AFF_WARN 秒預告;必殺技蓄力 / 放招 / 破綻中不換,等結束再換。
+   換階段時從那一階段的起點重新開始:第一階段第 0 步(怕占星煉金)、第二階段第 2 步(怕盧恩易經)、第三階段第 4 步(怕塔羅干支) */
+const ARC_FINAL_CYCLE = [[0, 1], [2, 0], [1, 2], [0, 2], [2, 1], [1, 0]];
+const ARC_FINAL_START = [0, 2, 4];
+const ARC_AFF_PERIOD = 20, ARC_AFF_WARN = 3;
+function arcFinalAff(step) {
+  const c = ARC_FINAL_CYCLE[((step % 6) + 6) % 6];
+  return { weaks: ARC_FINAL_AFF[c[0]].slice(), resists: ARC_FINAL_AFF[c[1]].slice() };
+}
 const ARC_AFF_RESIST_OF = { mini: 'gate', boss: 'mini', gate: 'boss' };
 /* 圖鑑用:這一隻 Boss 在哪幾層、各怕哪兩派(同一隻在不同區怕的流派不一樣) */
 const ARC_BOSS_AFF = new Proxy({}, { get(_, type) {
@@ -171,10 +183,13 @@ function arcBossAffinity(floor, phase) {
   if (!type || !ARC_BOSSES[type] || kind === 'normal') return null;
   let weaks, resists;
   if (ARC_BOSSES[type].schoolCycle) {
-    /* 第 100 層:每一階段怕的兩派不一樣;沒給 phase 就看場上那一隻 */
-    const ph = phase || (ArcGame.boss && ArcGame.boss.type === type ? (ArcGame.boss.phase || 1) : 1);
-    weaks = ARC_FINAL_AFF[Math.min(ARC_FINAL_AFF.length, ph) - 1].slice();
-    resists = [];
+    /* 第 100 層:相性每 20 秒輪換(3.72.0)。場上那一隻有輪到第幾步就看那一步;
+       沒有(選流派畫面、圖鑑)就看那一階段的起點 */
+    const live = ArcGame.boss && ArcGame.boss.type === type ? ArcGame.boss : null;
+    const ph = phase || (live ? (live.phase || 1) : 1);
+    const step = live && live.affStep != null && (!phase || phase === live.phase) ? live.affStep : ARC_FINAL_START[Math.min(3, ph) - 1];
+    const fa = arcFinalAff(step);
+    weaks = fa.weaks; resists = fa.resists;
   } else {
     const ri = ArcGame.region ? ArcGame.region(floor) : Math.floor((floor - 1) / 10);
     const R = ARC_BOSS_AFF_BY_REGION[Math.min(ARC_BOSS_AFF_BY_REGION.length - 1, ri)];
@@ -729,6 +744,12 @@ const ArcCombat = {
     /* 天賦「催化」:引爆 +20% */
     total *= 1 + G.stat('T_alch_Det');
     if (G.run) G.run.dets = (G.run.dets || 0) + 1;   // 成就「煉成引爆」
+    /* 3.72.0「煉成回春」:引爆時回血 1 + 引爆掉的層數 × 0.1(最多 6),每秒最多一次。
+       煉金很多招要貼近(2.4~3 格),模擬裡受到的傷害是六派最多(每分鐘約 410 點,別派 230~360) */
+    if (G._detHealT == null || G.time - G._detHealT >= 1) {
+      let n = 0; types.forEach(tp => { n += had[tp] || 0; });
+      G._detHealT = G.time; G.heal(Math.min(6, Math.round(1 + n * 0.1)));
+    }
     G.shock(e.x, e.z, e.r * 2.4, ARC_DOT[main].color);
     /* 3.36.24:特效庫新畫的煉成引爆,染上這種持續傷害的顏色(同一瞬間最多 6 隻,只改長相) */
     if (G._detT !== G.time) { G._detT = G.time; G._detN = 0; }
@@ -779,11 +800,14 @@ const ArcCombat = {
         if (T) { T.v = T.max; T.broken = 0; }
         if (e.def.gate) { this.rollWarden(G, e); ArcUI.toast('守門者換了弱點:' + e.weak.map(x => ARC_ELEM_ZH[x]).join('、')); }
         if (e.def.schoolCycle) {
-          const a = arcBossAffinity(G.floor, e.phase);
-          e.schoolK = a && a.type === e.type ? arcAffK(a, this.school(G)) : 1;
-          if (a && a.type === e.type) ArcUI.toast('現在怕「' + a.weaks.map(arcSchoolName).join('」「') + '」流派');
-          ArcUI.bossBar(e);
+          e.affStep = ARC_FINAL_START[Math.min(3, e.phase || 1) - 1];
+          e.affNext = now + ARC_AFF_PERIOD; e.affWarn = false;
+          this.affApply(G, e, true);
         }
+      }
+      if (e.def.schoolCycle && e.boss) {
+        if (e.affStep == null) { e.affStep = ARC_FINAL_START[Math.min(3, e.phase || 1) - 1]; e.affNext = now + ARC_AFF_PERIOD; e.affWarn = false; this.affApply(G, e, false); }
+        else this.affTick(G, e, now);
       }
       /* 控制抗性慢慢退 */
       if (e.ccRes > e.ccBase && now - e.ccLast > 3) e.ccRes = Math.max(e.ccBase, e.ccRes - 0.1 * dt);
@@ -905,6 +929,35 @@ const ArcCombat = {
     }
     /* 天賦「餘溫」:熱度降得慢 20% */
     if (sc === 'astro' && this.heat > 0 && G.time >= this.heatLock && G.time >= this.heatHold) this.heat = Math.max(0, this.heat - (this.satRing ? 5 : 8) * (G.stat('T_astro_Warm') ? 0.8 : 1) * dt);
+  },
+
+  /* 第 100 層相性輪換(3.72.0):必殺技蓄力、放招、破綻中不換也不開始預告 */
+  affBusy(G, e) {
+    return e.rest > 0 || !!(e.act && (e.act.ult || e.act.rest)) || !!(e.kit && e.kit.ult && G.time < e.kit.ult.until);
+  },
+  affTick(G, e, now) {
+    if (!e.affWarn && now >= e.affNext - ARC_AFF_WARN) {
+      if (this.affBusy(G, e)) { e.affNext = now + ARC_AFF_WARN; return; }
+      e.affWarn = true;
+      const nx = arcFinalAff(e.affStep + 1), nm = L => L.map(arcSchoolName).join('、');
+      ArcUI.toast(ARC_AFF_WARN + ' 秒後換相性:怕' + nm(nx.weaks) + '、抗' + nm(nx.resists));
+      ArcUI.bossBar(e);
+      return;
+    }
+    if (e.affWarn && now >= e.affNext && !this.affBusy(G, e)) {
+      e.affStep++; e.affNext = now + ARC_AFF_PERIOD; e.affWarn = false;
+      this.affApply(G, e, true);
+    }
+  },
+  affApply(G, e, say) {
+    const a = arcBossAffinity(G.floor);
+    e.schoolK = a && a.type === e.type ? arcAffK(a, this.school(G)) : 1;
+    if (say && a && a.type === e.type) {
+      const k = e.schoolK > 1 ? '(怕你的流派 +30%)' : e.schoolK < 1 ? '(抗你的流派 -15%)' : '';
+      ArcUI.toast('相性換了:怕' + a.weaks.map(arcSchoolName).join('、') + ',抗' + a.resists.map(arcSchoolName).join('、') + k);
+      if (typeof ArcBossKit !== 'undefined' && ArcBossKit.onAff) try { ArcBossKit.onAff(G, e); } catch (_) {}
+    }
+    ArcUI.bossBar(e);
   },
 
   /* 易經(12/18):爻記在被打到(或碰到)的怪身上;同一招、同一隻只記一次 */

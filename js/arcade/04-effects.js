@@ -288,12 +288,12 @@ const ArcRelicFx = {
     }
   },
   eclipse: {
-    onKill(G, R) { if (++R.st.n >= 6) { R.st.n = 0; R.st.ready = true; } },
+    onKill(G, R) { if (++R.st.n >= 4) { R.st.n = 0; R.st.ready = true; } },   // 3.72.0:6 隻 → 4 隻、26 → 36(遺物審查:幾乎沒效果)
     init(G, R) { R.st.n = 0; },
     onCast(G, R, c) {
       if (!R.st.ready) return;
       R.st.ready = false;
-      arcRelicShot(G, { ang: c.aim, dmg: 26, elem: 'dark', color: ARC_ELEM_COLOR.dark, homing: true, size: 0.8 });
+      arcRelicShot(G, { ang: c.aim, dmg: 36, elem: 'dark', color: ARC_ELEM_COLOR.dark, homing: true, size: 0.8 });
     }
   },
   echoFlute: {
@@ -316,9 +316,9 @@ const ArcRelicFx = {
     tick(G, R, dt) { R.st.cd -= dt; },
     onBullet(G, R) {
       if (R.st.cd > 0) return false;
-      R.st.cd = 9;
+      R.st.cd = 6;   // 3.72.0:9 → 6 秒、18 → 26
       const t = arcNear(G, G.p.x, G.p.z);
-      if (t) arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 18, color: 0xffc070, homing: t });
+      if (t) arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 26, color: 0xffc070, homing: t });
       G.puff(G.p.x, G.p.z, 0xffc070, 1.4);
       return true;
     }
@@ -337,11 +337,11 @@ const ArcRelicFx = {
     }
   },
   bell: {
-    init(G, R) { R.st.t = 8; },
+    init(G, R) { R.st.t = 6; },
     tick(G, R, dt) {
       if ((R.st.t -= dt) > 0) return;
-      R.st.t = 8;
-      G.aoe(G.p.x, G.p.z, 2, 16, { src: 'relic', color: 0xd0a060, onHit: e => {
+      R.st.t = 6;   // 3.72.0:8 → 6 秒、2 → 2.5 公尺、16 → 22
+      G.aoe(G.p.x, G.p.z, 2.5, 22, { src: 'relic', color: 0xd0a060, onHit: e => {
         if (!e.boss) { e.windup = false; e.winding = 0; e.cd = Math.max(e.cd, 1); G.status(e, 'stun', 0.3); }
       } });
     }
@@ -399,7 +399,7 @@ const ArcRelicFx = {
   warHorn: {
     onFew(G) {
       G.hornUsed = true;
-      G.enemies.slice().forEach(e => G.damage(e, 45, { elem: 'phys', src: 'relic' }));
+      G.enemies.slice().forEach(e => G.damage(e, 70, { elem: 'phys', src: 'relic' }));   // 3.72.0:45 → 70
       G.shock(G.p.x, G.p.z, 8, 0xffd080);
     }
   },

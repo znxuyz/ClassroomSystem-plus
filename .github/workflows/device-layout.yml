@@ -18,6 +18,7 @@ on:
       - 'js/**'
       - 'tests/60-device-layout.mjs'
       - 'tests/65-island-shots.mjs'
+      - 'tests/67-boss-vfx-shots.mjs'
       - 'tests/lib.mjs'
       - '.github/workflows/device-layout.yml'
   workflow_dispatch:
@@ -55,6 +56,11 @@ jobs:
       - name: 我的島 · 美術截圖(三種畫質、多角度、十種島)
         if: always() && github.event.inputs.screens == ''
         run: node tests/65-island-shots.mjs
+        env:
+          SHOTS_DIR: ${{ github.workspace }}/shots
+      - name: 地下城 Boss 典藏特效截圖(15 種 Boss 的蓄力、放出、破綻、換階段;第 100 層三種畫質)
+        if: always() && github.event.inputs.screens == ''
+        run: node tests/67-boss-vfx-shots.mjs
         env:
           SHOTS_DIR: ${{ github.workspace }}/shots
       - name: 截圖推到 layout-shots 分支

@@ -126,12 +126,12 @@ Object.assign(ArcRelicFx, {
       if (i.elem !== 'ice' || i.src === 'relic' || !(e.st.slow && e.st.slow.t > 0)) return;
       if ((e._pin || -9) > G.time - 0.5) return;
       e._pin = G.time;
-      arcBurst(G, e.x, e.z, 5, 8, { elem: 'ice', color: ARC_ELEM_COLOR.ice });
+      arcBurst(G, e.x, e.z, 5, 11, { elem: 'ice', color: ARC_ELEM_COLOR.ice });   // 3.72.0:8 → 11
     }
   },
   inkDrop: {
     onCast(G, R, c) {
-      if (G.rand() >= 0.15) return;
+      if (G.rand() >= 0.25) return;   // 3.72.0:15% → 25%
       const t = G.inCone(c.aim, 9, 0.7);
       const x = t ? t.x : G.p.x + Math.sin(c.aim) * 3, z = t ? t.z : G.p.z + Math.cos(c.aim) * 3;
       G.zone({ x, z, r: 1.5, life: 4, tick: 0.3, relic: true, color: 0x302050,
@@ -167,7 +167,7 @@ Object.assign(ArcRelicFx, {
     onDash(G, R, o) {
       if (!R.st.n) return;
       R.st.n--;
-      arcRelicShot(G, { x: o.x, z: o.z, ang: o.ang, dmg: 26, elem: 'wind', color: ARC_ELEM_COLOR.wind, pierce: 99, speed: 14, life: 0.5, size: 1.1 });
+      arcRelicShot(G, { x: o.x, z: o.z, ang: o.ang, dmg: 34, elem: 'wind', color: ARC_ELEM_COLOR.wind, pierce: 99, speed: 14, life: 0.5, size: 1.1 });
     }
   },
   styxCoin: {
@@ -175,7 +175,7 @@ Object.assign(ArcRelicFx, {
     onPickup(G, R, kind) {
       if (kind !== 'gold' || !(R.st.until > G.time)) return;
       R.st.until = 0;
-      const over = G.heal(2);
+      const over = G.heal(5);   // 3.72.0:2 → 5
       if (over > 0) G.addShield(over);
     }
   },
@@ -488,7 +488,7 @@ Object.assign(ArcRelicFx, {
       R.st.t = 10;
       const t = arcNear(G, G.p.x, G.p.z, 10);
       if (t) G.ringMark(t.x, t.z, t.r * 1.6, 0xc8d8ff, 0.8);
-      G.addShield(1);
+      G.addShield(5);   // 3.72.0:1 → 5 護盾
     }
   },
   empressCup: {

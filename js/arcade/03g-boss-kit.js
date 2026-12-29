@@ -496,6 +496,8 @@ const ArcBossKit = (() => {
       let dur = 3;
       try { dur = ULTS[e.type](G, e, h0(G, e)) || 3; } catch (err) { console.warn('boss ult', err); }
       e.kit.ult = { until: G.time + dur, name };
+      /* 3.72.0 典藏特效(04v-vfx-boss.js):放出的那一刻 */
+      if (typeof ArcBossKit !== 'undefined' && ArcBossKit.onRelease) try { ArcBossKit.onRelease(G, e, key, name, dur); } catch (_) {}
       /* 必殺技放的期間不出別的招;spinBeams 這類會自己接手 e.act */
       if (!e.act) e.act = { t: dur, run: () => {}, ult: true, keep: true };
       e.cd = Math.max(e.cd, 0.2);
@@ -589,6 +591,6 @@ const ArcBossKit = (() => {
     };
   }
 
-  return { on: true, install, tierOf, patternOf, ultDue, ULT, ULTS, MOVES, TITLES, castUlt, startRest, onUlt: null, onRest: null };
+  return { on: true, install, tierOf, patternOf, ultDue, ULT, ULTS, MOVES, TITLES, castUlt, startRest, onUlt: null, onRest: null, onRelease: null, onAff: null };
 })();
 ArcBossKit.install(ArcGame);

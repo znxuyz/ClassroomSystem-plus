@@ -272,7 +272,7 @@
     const list = ARC_SCHOOLS.filter(s => owned.includes(s.id));
     const m = this.$('arcModal');
     const sub = m.querySelector('.arc-panel-sub');
-    if (sub) sub.insertAdjacentHTML('beforeend', `<br>這一層最後有 <strong>${escapeHtml(a.name)}</strong>:怕${escapeHtml(a.weaks.map(arcSchoolName).join('、'))}(+30%)${a.resists.length ? `,抗${escapeHtml(a.resists.map(arcSchoolName).join('、'))}(-15%)` : ''}${a.type === 'chaostrue' ? '(每一階段怕的兩派不一樣)' : ''}。`);
+    if (sub) sub.insertAdjacentHTML('beforeend', `<br>這一層最後有 <strong>${escapeHtml(a.name)}</strong>:怕${escapeHtml(a.weaks.map(arcSchoolName).join('、'))}(+30%)${a.resists.length ? `,抗${escapeHtml(a.resists.map(arcSchoolName).join('、'))}(-15%)` : ''}${a.type === 'chaostrue' ? '(這是第一階段開場的相性,之後每 20 秒輪換一次,血條下面會顯示)' : ''}。`);
     m.querySelectorAll('.arc-choice').forEach((b, i) => {
       const s = list[i];
       const line = s && this.affinityLine(a, s.id);
@@ -280,9 +280,31 @@
     });
   };
 
+  /* 3.72.0 第 100 層:血條下面常駐一行「怕哪兩派、抗哪兩派」,換之前 3 秒多一段「待會換成…」(03b-combat.js affTick) */
+  U.bossAffLine = function (e) {
+    const box = this.$('arcBoss');
+    if (!box) return;
+    let el = this.$('arcBossAff');
+    const on = !!(e && e.def && e.def.schoolCycle && e.affStep != null && typeof arcFinalAff === 'function');
+    if (!on) { if (el) el.hidden = true; return; }
+    if (!el) { el = document.createElement('div'); el.id = 'arcBossAff'; el.className = 'arc-boss-aff'; box.appendChild(el); }
+    el.hidden = false;
+    const ic = id => { const s = ARC_SCHOOLS.find(x => x.id === id); return escapeHtml((s ? s.icon + ' ' : '') + arcSchoolName(id)); };
+    const me = ArcGame.opt && ArcGame.opt.school;
+    const chip = (id, cls) => `<b class="${cls}${id === me ? ' is-me' : ''}">${ic(id)}</b>`;
+    const cur = arcFinalAff(e.affStep);
+    let h = `<span class="is-good">怕</span>${cur.weaks.map(x => chip(x, 'is-good')).join('')}<span class="is-bad">抗</span>${cur.resists.map(x => chip(x, 'is-bad')).join('')}`;
+    if (e.affWarn) {
+      const nx = arcFinalAff(e.affStep + 1);
+      h += `<em class="arc-boss-aff-next">待會換:怕${escapeHtml(nx.weaks.map(arcSchoolName).join('、'))} · 抗${escapeHtml(nx.resists.map(arcSchoolName).join('、'))}</em>`;
+    }
+    if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  };
+
   const bossBar = U.bossBar;
   U.bossBar = function (e) {
     bossBar.apply(this, arguments);
+    this.bossAffLine(e);
     if (!e || !e.schoolK || e.schoolK === 1) return;
     const n = this.$('arcBossName');
     if (n) n.textContent += e.schoolK > 1 ? ' · 怕你的流派 +30%' : ' · 抗你的流派 -15%';
