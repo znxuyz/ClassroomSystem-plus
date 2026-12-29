@@ -478,9 +478,9 @@ const res = await run(`(async () => {
     const reach = (ARC_ENEMIES.archer.range + 4) / ARC_ENEMIES.archer.bullet.speed;
     if (arrows[0] && Math.abs(arrows[0].life0 - reach) > 0.01) bad('骨弓手的箭沒有射程上限(life ' + arrows[0].life0 + ')');
     kindOf(shooter('caster'), 'hex', '咒術師');
-    kindOf(shooter('knight', true, e => { e.step = 1; }), 'blade', '霧影騎士');
-    kindOf(shooter('treant', true, e => { e.step = 1; }), 'thorn', '深淵樹妖');
-    kindOf(shooter('warden', true, e => { e.step = 0; }), 'chaos', '混沌守門者');
+    kindOf(shooter('knight', true, e => { e.step = 1; e.kitOff = true; }), 'blade', '霧影騎士');
+    kindOf(shooter('treant', true, e => { e.step = 1; e.kitOff = true; }), 'thorn', '深淵樹妖');
+    kindOf(shooter('warden', true, e => { e.step = 0; e.kitOff = true; }), 'chaos', '混沌守門者');
     fresh();
     const cap = G.low ? G.EB_CAP_LOW : G.EB_CAP;
     for (let i = 0; i < cap + 30; i++) G.enemyShot(0, -5, i * 0.1, 0.01, 1, 0xff8866, { kind: 'arrow' });

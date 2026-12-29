@@ -518,6 +518,8 @@ const ArcCombat = {
       if ((e.elite || e.boss) && G.ownedRelic('raven')) { amt *= 1.5; G.relicFired('raven', true); }
       /* 天賦「碎岩」(盧恩):削韌 +15% */
       if (sc === 'rune') amt *= 1 + G.stat('T_rune_Tough');
+      /* 3.69.0 Boss 破綻(必殺技放完、或蓄力被打斷):削韌 ×2(03g-boss-kit.js) */
+      if (e.boss && e.rest > 0) amt *= 2;
       if (e.tough.broken) {
         if (sc === 'rune') {
           /* 天賦「超擊破」:超擊破傷害 +30% */
@@ -630,7 +632,8 @@ const ArcCombat = {
     e.charging = null;
     e.windup = false;
     if (e.blinkTo) { G.removeMesh(e.blinkTo.mark); e.blinkTo = null; e.cd = 2; }
-    if (e.boss && e.act) {
+    /* 3.69.0 Boss 的破綻(03g-boss-kit)不會被擊破打斷 */
+    if (e.boss && e.act && !e.act.rest) {
       const a = e.act;
       e.act = null;
       /* 蓄力中(run 什麼都不做)直接取消;已經在放的招式,把收尾(收雷射)做完 */
@@ -764,8 +767,8 @@ const ArcCombat = {
         if (e.def.gate) { this.rollWarden(G, e); ArcUI.toast('守門者換了弱點:' + e.weak.map(x => ARC_ELEM_ZH[x]).join('、')); }
         if (e.def.schoolCycle) {
           const a = arcBossAffinity(G.floor, e.phase);
-          e.schoolK = arcAffK(a, this.school(G));
-          ArcUI.toast('現在怕「' + a.weaks.map(arcSchoolName).join('」「') + '」流派');
+          e.schoolK = a && a.type === e.type ? arcAffK(a, this.school(G)) : 1;
+          if (a && a.type === e.type) ArcUI.toast('現在怕「' + a.weaks.map(arcSchoolName).join('」「') + '」流派');
           ArcUI.bossBar(e);
         }
       }

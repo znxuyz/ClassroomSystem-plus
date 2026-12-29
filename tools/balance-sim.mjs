@@ -31,6 +31,8 @@ for (let f = 1; f <= 100; f++) if ([0, 3, 5, 8].includes(f % 10)) BOSS_FLOORS.pu
 export const PRESETS = {
   quick:   { floors: [5, 25, 55, 85, 100], tiers: ['built'], skills: ['normal'], enc: ['boss'], seeds: 2 },
   boss100: { floors: BOSS_FLOORS, tiers: ['built'], skills: ['normal'], enc: ['boss'], seeds: 2 },
+  /* 六派比較的基準:每 20 層挑一層大 Boss 或守門者 + 第 100 層,三個種子 */
+  bench:   { floors: [5, 25, 45, 65, 85, 100], tiers: ['built'], skills: ['normal'], enc: ['boss'], seeds: 3 },
   full:    { floors: [3, 10, 20, 35, 50, 65, 80, 95, 100], tiers: ['none', 'basic', 'built', 'full', 'max'], skills: ['novice', 'normal', 'skilled'],
              enc: ['boss', 'group', 'elite', 'single'], seeds: 2 }
 };
@@ -120,7 +122,10 @@ const VM_CODE = String.raw`
     const D = arcDeck(G.opt.school);
     const card = id => D.cards.find(c => c.id === id);
     const smart = Math.random() < sk.smart;
-    const cands = H.map(([id, i]) => ({ pick: [i], v: 1 + (smart ? flowOk(card(id) || {}, 'single') * 2 : 0) + Math.random() * 0.3 }));
+    /* 看得到 Boss 的弱點屬性(血條下面有寫):會玩的人挑打得到弱點的牌 */
+    const tgt = G.boss && G.boss.hp > 0 ? G.boss : null;
+    const weakOf = id => { const c = card(id); const el = c && (ARC_ELEM_SWAP && ARC_ELEM_SWAP[id] || c.elem); return tgt && el && (tgt.weak || []).includes(el) ? 1 : 0; };
+    const cands = H.map(([id, i]) => ({ pick: [i], v: 1 + (smart ? flowOk(card(id) || {}, 'single') * 2 + weakOf(id) * 0.8 : 0) + Math.random() * 0.3 }));
     if (Math.random() < sk.combo) {
       for (let a = 0; a < H.length; a++) for (let b = a + 1; b < H.length; b++) for (let c = b + 1; c <= H.length; c++) {
         const ids = c < H.length ? [H[a][0], H[b][0], H[c][0]] : [H[a][0], H[b][0]];
@@ -129,6 +134,7 @@ const VM_CODE = String.raw`
         if (cb.ult && (G.p.energy < G.ultCost() || Math.random() > sk.ult)) continue;
         let v = cb.ult ? 3.2 : 2;
         if (smart) {
+          v += ids.some(id => weakOf(id)) ? 0.6 : 0;
           v += flowOk(cb, 'combo') * 2;
           if (G.opt.school === 'alchemy' && !cb.ult && stacked() < 6) v -= 1.2;
         }

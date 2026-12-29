@@ -694,7 +694,8 @@ const ArcGame = {
     this.subN = this.plan.length;
     this.phase = 'intro';
     this.phaseT = 1.4;
-    const tag = room.kind === 'boss' ? ({ mini: '小 Boss', boss: '大 Boss', gate: '守門者 · 兩階段' }[kind] || 'Boss')
+    const bdef = room.kind === 'boss' && this.bossType ? ARC_BOSSES[this.bossType(this.floor)] : null;
+    const tag = room.kind === 'boss' ? ({ mini: '小 Boss', boss: '大 Boss', gate: bdef && bdef.phases === 3 ? '最終守門者 · 三階段' : '守門者 · 兩階段' }[kind] || 'Boss')
       : `${this.subN} 波${room.big ? ' · 精英大波' : ''}${w === 5 ? ' · 打完是存檔點' : ''}`;
     ArcUI.banner(`第 ${this.floor} 層 · 第 ${w} / ${this.WAVES} 間`, `出口關上了 · ${tag}`);
     ArcUI.refresh();
@@ -2238,6 +2239,8 @@ const ArcGame = {
     if (CB) v = CB.absorb(this, e, v, o);
     v = Math.max(o._absorbed ? 0 : 1, Math.round(v));
     e.hp -= v;
+    /* 3.69.0 多階段 Boss 的換階段必殺技還沒放之前,生命停在下一階段的門檻(03g-boss-kit.js 的 hpFloor),不會一口氣跳過一整個階段 */
+    if (e.hpFloor != null && e.hp < e.hpFloor) { v = Math.max(0, v - (e.hpFloor - e.hp)); e.hp = e.hpFloor; }
     e.flash = 0.12;
     if (this._inRelic || o.src === 'relic') this._relicAct = (this._relicAct || 0) + 1;
     if (typeof o.relic === 'string') this.relicFired(o.relic);

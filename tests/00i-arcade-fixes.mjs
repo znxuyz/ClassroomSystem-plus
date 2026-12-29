@@ -114,7 +114,7 @@ const res = await run(`(async () => {
     G.phase = 'fight';
     G.p.x = 0; G.p.z = 8;
     const k = G.spawnAt({ x: 0, z: 0 }, 'knight', { boss: true, delay: 0 });
-    k.spawn = 0; k.r = k.def.r; k.cd = 0; k.step = 0; k.act = null;
+    k.spawn = 0; k.r = k.def.r; k.cd = 0; k.step = 0; k.act = null; k.kitOff = true;   // 3.69.0:看原本那一招(不走 03g 的節奏)
     G.pillars = [];
     G.bossAI(k, 0.016);
     const hb = G.knightHalf(k);
@@ -137,7 +137,7 @@ const res = await run(`(async () => {
     G.removeMesh(k); G.enemies = G.enemies.filter(e => e !== k); G.boss = null;
 
     const w = G.spawnAt({ x: 0, z: 0 }, 'warden', { boss: true, delay: 0 });
-    w.spawn = 0; w.r = w.def.r; w.phase = 2; w.cd = 0; w.step = 1; w.act = null;
+    w.spawn = 0; w.r = w.def.r; w.phase = 2; w.cd = 0; w.step = 1; w.act = null; w.kitOff = true;
     marks.length = 0;
     G.p.x = 10; G.p.z = 10;
     G.bossAI(w, 0.016);
@@ -149,7 +149,7 @@ const res = await run(`(async () => {
 
     /* Boss 子彈的判定半徑跟著本體 */
     const kb = G.spawnAt({ x: 0, z: 0 }, 'knight', { boss: true, delay: 0 });
-    kb.spawn = 0; kb.cd = 0; kb.step = 1; kb.act = null;
+    kb.spawn = 0; kb.cd = 0; kb.step = 1; kb.act = null; kb.kitOff = true;
     const before = G.ebullets.length;
     G.bossAI(kb, 0.016);
     out.bladeR = G.ebullets.slice(before).every(b => b.r === 0.3) && G.ebullets.length > before;
