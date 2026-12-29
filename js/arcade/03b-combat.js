@@ -101,7 +101,8 @@ const ARC_TAROT_SEG = {
 };
 
 /* 易經:幾爻爆多少 */
-const ARC_HEX_DMG = [0, 10, 24, 40, 60, 80, 120];
+const ARC_HEX_DMG = [0, 10, 22, 36, 52, 70, 100];   // 3.70.0:原本 [0,10,24,40,60,80,120](易經打王、小怪群、精英都是六派最快)
+const ARC_HEX_FULL = 1.5;   // 3.70.0:成卦倍率(原本 2)
 const ARC_HEX_TIME = 7;   // 12/18:第一爻上身後幾秒爆炸(原本 5 秒、全場共用一個)
 
 /* 精英詞綴(deep:11 層起才有) */
@@ -404,10 +405,14 @@ const ArcCombat = {
     /* 正義的天秤:擲到最少段數,這一招每段 +40% */
     const per = amt / cx.seg.avg * 1.1 * (cx.seg.scales ? 1.7 : 1);
     let first = 0;
+    const fullSeg = cx.seg.n >= cx.seg.mx && cx.seg.mx >= 3 && n === cx.seg.n;
+    if (fullSeg && this.countHit(e, '_segFull', cx.serial) === 1) ArcUI.dmgNum(e.x, e.z, '命運滿段!', true, 'holy', 'info');
     for (let i = 0; i < total; i++) {
       const oo = Object.assign({}, o, { seg: true, noCrit: true, crit: false, segCrit: i >= n, noEnergy: i > 0 });
       /* 天賦「命運加冕」:爆擊多出的那一段傷害 +25% */
-      const pi = i >= n ? per * (1 + G.stat('T_tarot_Crit')) : per;
+      let pi = i >= n ? per * (1 + G.stat('T_tarot_Crit')) : per;
+      /* 3.70.0「命運滿段」:擲到最多段(上限 3 段以上)時,最後一段 +60%,打出來字比較大 */
+      if (fullSeg && i === n - 1) pi *= 1.6;
       if (i === 0) first = G.damage(e, pi, oo);
       else G.later.push({ t: i * 0.09, fn: () => { if (e.hp > 0) G.damage(e, pi, oo); } });
     }
@@ -452,7 +457,8 @@ const ArcCombat = {
 
   mul(G, e, v, o) {
     const el = o.elem, src = o.src || 'card';
-    if (el === 'true') return v;
+    /* 3.70.0:真實傷害不吃屬性弱點/抗性,但要吃 Boss 的流派相性(以前直接跳過,塔羅的 % 血真傷在怕塔羅的王和抗塔羅的王身上一樣痛) */
+    if (el === 'true') return src !== 'relic' && e.schoolK && e.schoolK !== 1 ? v * e.schoolK : v;
     let k = 1;
     if (el && el !== 'none') {
       if (e.weak && e.weak.includes(el)) {
@@ -470,7 +476,10 @@ const ArcCombat = {
     if (src !== 'relic' && e.schoolK && e.schoolK !== 1) v *= e.schoolK;
     if (src === 'card' && this.school(G) === 'ganzhi' && G._gzChain > 0) {
       const wheel = !!G.ownedRelic('gzWheel');
-      v *= 1 + (wheel ? 0.05 : 0.04) * Math.min(25, G._gzChain);
+      /* 3.70.0:每 1 連擊 +4% → +8%(五行輪盤 +5% → +9%);照順序接上的那一招(相生)再 +50%。
+         模擬(不看相性):干支打王 121 秒,六派中位數 75 秒,平均連擊 4.8 段、68% 的招有接上 */
+      v *= 1 + (wheel ? 0.09 : 0.08) * Math.min(25, G._gzChain);
+      if (o._cx && o._cx.gzFlow) v *= 1.5;
       if (wheel) G.relicFired('gzWheel', true);
       /* 天賦「五行加護」:連擊每一段再 +3%,最多 +15% */
       const gk = G.stat('T_ganzhi_Chain');
@@ -523,7 +532,9 @@ const ArcCombat = {
       if (e.tough.broken) {
         if (sc === 'rune') {
           /* 天賦「超擊破」:超擊破傷害 +30% */
-          const x = Math.round(amt * 1.2 * (o.superK || 1) * (1 + (G.goldPower ? G.goldPower() : 0)) * (1 + G.stat('T_rune_Super')));
+          /* 3.70.0:超擊破 ×1.2 → ×3,而且跟遺物一樣越深越強(×樓層加成,第 100 層 ×1.99)。
+             模擬:盧恩打王幾乎一直是擊破狀態,超擊破只占王身上傷害 8%,61~80 層打王要 179 秒(六派最慢) */
+          const x = Math.round(amt * 3 * (G.relicK ? G.relicK() : 1) * (o.superK || 1) * (1 + (G.goldPower ? G.goldPower() : 0)) * (1 + G.stat('T_rune_Super')));
           G.later.push({ t: 0.06, fn: () => {
             /* 3.36.23:超擊破閃一下特效庫新畫的金色 X 裂痕(同一隻 0.5 秒最多一次,只改長相) */
             if (e.hp > 0 && (!e._sbT || G.time - e._sbT > 0.5)) { e._sbT = G.time; try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('super_break', e.x, 1, e.z, { size: (e.r || 0.5) * 2 + 2, life: 0.7, add: true }); } catch (_) {} }
@@ -558,7 +569,9 @@ const ArcCombat = {
     T.v = 0;
     T.broken = G.time + ARC_TOUGH.refill;
     T.breaks++;
-    T.vuln = elem === 'dark' ? 0.4 : ARC_TOUGH.vuln;
+    /* 3.70.0:盧恩打出來的擊破,易傷 +25% → +35%(暗屬性 +40% → +50%);擊破是盧恩的本事 */
+    const rv = this.school(G) === 'rune' ? 0.1 : 0;
+    T.vuln = (elem === 'dark' ? 0.4 : ARC_TOUGH.vuln) + rv;
     const dur = e.boss ? 1.5 : e.elite ? 2.5 : 1.2;
     /* 擊破的僵直不吃控制抗性,Boss 也不會換成減速 */
     e.st.stun = { t: dur, p: 0 };
@@ -885,7 +898,7 @@ const ArcCombat = {
         const h = e.hex;
         if (!h) { this.hexed.delete(e); return; }
         /* 怪死了(或消失了):卦象散掉 */
-        if (e.hp <= 0 || !G.enemies.includes(e)) { e.hex = null; this.hexed.delete(e); if (this.hexFocus === e) this.hexFocus = null; return; }
+        if (e.hp <= 0 || !G.enemies.includes(e)) { e.hex = null; this.hexed.delete(e); if (this.hexFocus === e) this.hexFocus = null; this.passYao(G, e, h); return; }
         if (pause) h.until += dt;
         else if (G.time >= h.until) this.explodeHex(G, e);
       });
@@ -934,6 +947,24 @@ const ArcCombat = {
     ArcUI.refreshSchool && ArcUI.refreshSchool();
   },
 
+  /* 3.70.0「爻氣流轉」:記著爻的怪還沒成卦就死了,一半的爻(無條件進位)流到 4 格內最近的怪身上,
+     以前直接散掉 → 小怪多的房間爻常常白疊。流過去的爻算新的一卦,重新倒數 */
+  passYao(G, e, h) {
+    if (!h || h.boom || !(h.yang + h.yin)) return;
+    const t = G.nearest(e.x, e.z, 4, o => o !== e && o.hp > 0 && o.spawn <= 0);
+    if (!t) return;
+    const yang = Math.ceil(h.yang / 2), yin = Math.ceil(h.yin / 2);
+    if (!t.hex || G.time >= t.hex.until) t.hex = { yang: 0, yin: 0, until: G.time + ARC_HEX_TIME + G.stat('T_iching_Time') };
+    const th = t.hex;
+    th.yang = Math.min(3, th.yang + yang); th.yin = Math.min(3, th.yin + yin);
+    this.hexed.add(t);
+    G.bolt(e.x, e.z, t.x, t.z, 0xe8e8f0);
+    if (th.yang >= 3 && th.yin >= 3 && !th.boom) {
+      th.boom = true;
+      G.later.push({ t: 0.3, fn: () => { if (t.hex === th) this.explodeHex(G, t); } });
+    }
+  },
+
   /* 在這隻怪身上爆開牠自己的卦象(只打牠);回傳爆了幾爻 */
   explodeHex(G, e) {
     const h = e && e.hex;
@@ -947,7 +978,8 @@ const ArcCombat = {
     const mode = h.yang > h.yin ? 'thunder' : h.yin > h.yang ? 'ice' : 'holy';
     /* 陰多:爆炸小一點(×0.8),換冰凍、減速 */
     /* 天賦「陰陽調和」:成卦 2 倍 → 2.4 倍 */
-    const k = full ? 2 + G.stat('T_iching_Full') : h.yang === h.yin ? 1.5 : mode === 'ice' ? 0.8 : 1;
+    /* 3.70.0:成卦 2 倍 → 1.5 倍(模擬不看相性:易經打王 45 秒,六派中位數 75 秒;卦象爆炸占王身上傷害 43%) */
+    const k = full ? ARC_HEX_FULL + G.stat('T_iching_Full') : h.yang === h.yin ? 1.5 : mode === 'ice' ? 0.8 : 1;
     /* 陽爻燃魂:陽 2 個以上,傷害 +50%、再疊 3 層燃燒 */
     const yangUp = h.yang >= 2 && !!G.ownedRelic('yangSoul');
     /* 陰爻藏鋒:陰 2 個以上,冰凍多 1 秒 */

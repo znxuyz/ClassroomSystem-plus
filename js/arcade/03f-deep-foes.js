@@ -319,6 +319,7 @@ Object.assign(ArcGame, {
 
   /* 叫小怪 */
   callAdds(type, n) {
+    n = this.bossAdds ? this.bossAdds(n) : n;   // 3.70.0:場上小怪有上限(03-engine.js bossAdds)
     for (let i = 0; i < n; i++) this.spawnAt(this.edgeSpot(), type, { delay: 0.3 + i * 0.2 });
   },
 

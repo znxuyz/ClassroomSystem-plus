@@ -221,7 +221,9 @@ Object.assign(ArcFx, {
   tJudgement(G) {
     const t = arcFattest(G);
     if (!t) return;
-    const amt = Math.max(5, t.hp * (t.boss ? 0.075 : 0.15));
+    /* 3.70.0:對 Boss 改成目前生命 4%,而且最多 90 點 × 樓層加成(第 1 層 90、第 100 層 179);小怪照舊 15%。
+       以前 Boss 7.5% 沒有上限,越深的王血越多、這招越痛,模擬裡塔羅到 85~100 層打王比別派快一倍 */
+    const amt = Math.max(5, t.boss ? Math.min(t.hp * 0.04, 90 * G.relicK()) : t.hp * 0.15);
     G.bolt(t.x, t.z - 5, t.x, t.z, 0xfff2a0);
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_thunder_strike', t.x, 1.6, t.z, { size: (t.r || 0.5) * 2 + 3, life: 1, color: 0xfff4c0 }); } catch (_) {}   // 3.35.30:用 00GameDevs 錄成的看板圖(只改長相)
     G.damage(t, amt, { elem: 'true', src: 'card', card: 'judgement', noCrit: true });
@@ -286,7 +288,8 @@ Object.assign(ArcFx, {
       G.aoe(pt.x, pt.z, 2.8, 85, { elem: 'holy', card: 'tStarJudge', color: 0x7fd8ff });
       G.puff(pt.x, pt.z, 0xffffff, 3.5);
       const t = arcFattest(G);
-      if (t) G.damage(t, t.maxHp * 0.1, { elem: 'true', src: 'card', card: 'tStarJudge', noCrit: true });
+      /* 3.70.0:對 Boss 改成最大生命 3%,最多 150 點 × 樓層加成;小怪照舊 10% */
+      if (t) G.damage(t, t.boss ? Math.min(t.maxHp * 0.03, 150 * G.relicK()) : t.maxHp * 0.1, { elem: 'true', src: 'card', card: 'tStarJudge', noCrit: true });
       G.shake = 0.3;
     } });
   },

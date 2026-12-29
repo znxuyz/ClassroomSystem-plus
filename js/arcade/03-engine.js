@@ -585,9 +585,24 @@ const ArcGame = {
      打出去的進棄牌堆,牌庫抽完就把棄牌堆洗回來;手上的牌不在任何一堆裡。 */
   drawCard() {
     if (!this.deck.length) this.refillDeck();
+    if (this.opt.school === 'ganzhi') this.gzGuide();
     const o = { id: this.deck.pop() || this.S.cards[0].id };
     if (this.relics && this.relics.length) this.emit('onDraw', o);
     return o.id;
+  },
+
+  /* 3.70.0 干支「五行引導」:手上沒有任何一張接得上的牌(下一個該出的五行、辰戌丑未)時,
+     從牌庫最上面 3 張裡挑第一張接得上的換到最上面再抽;3 張都沒有就照常抽。
+     只看牌庫頂端 3 張,所以還是會有手氣不好的時候,但不會一整手都接不上 */
+  gzGuide() {
+    const want = this._gzLast && this._gzUntil != null && this.time <= this._gzUntil ? ARC_WUXING_NEXT[this._gzLast] : null;
+    if (!want || this.deck.length < 2) return;
+    const ok = id => { const c = this.card(id); return !!c && (c.cat === want || GZ_WILD.includes(c.id)); };
+    if (this.hand.some(h => h.id && ok(h.id))) return;
+    const L = this.deck.length;
+    for (let k = 1; k <= Math.min(3, L); k++) {
+      if (ok(this.deck[L - k])) { if (k > 1) { const t = this.deck[L - 1]; this.deck[L - 1] = this.deck[L - k]; this.deck[L - k] = t; } return; }
+    }
   },
 
   /* 棄牌堆洗進牌庫的「底部」,牌庫裡還沒抽到的順序不變 */
@@ -641,6 +656,13 @@ const ArcGame = {
 
   /* 3.11.0 遺物越深越強:每深一層,遺物的傷害與加的攻擊、生命、爆傷、護甲、房間護盾 +1%
      (第 50 層 ×1.49、第 100 層 ×1.99)。遺物每層歸零,才不會後段只剩天賦在撐 */
+  /* 3.70.0:Boss 叫小怪有上限 —— 場上(不算 Boss)最多 6 隻、第 100 層 8 隻,叫的時候只補到上限。
+     以前沒有上限,打得慢的流派小怪越堆越多(模擬第 100 層平均 21 隻、最多 34 隻),自動瞄準一直打小怪,王更打不動 */
+  bossAdds(n) {
+    const cap = (this.floor || 1) >= 100 ? 8 : 6;
+    const alive = this.enemies.filter(e => !e.boss && e.hp > 0).length;
+    return Math.max(0, Math.min(n, cap - alive));
+  },
   relicK() { return 1 + 0.01 * Math.max(0, (this.floor || 1) - 1); },
 
   /* 大招要多少能量(天賦「省力」減少) */
@@ -2058,7 +2080,7 @@ const ArcGame = {
       }
     } else if (type === 'treant') {
       if (k === 0) {                         // 叫小怪
-        for (let i = 0; i < 3; i++) this.spawnAt(this.edgeSpot(), 'wisp', { delay: 0.3 + i * 0.2 });
+        for (let i = 0, n = this.bossAdds(3); i < n; i++) this.spawnAt(this.edgeSpot(), 'wisp', { delay: 0.3 + i * 0.2 });
         e.cd = 2.5;
       } else if (k === 1) {                  // 螺旋彈幕
         let a = 0;
@@ -2117,7 +2139,7 @@ const ArcGame = {
           } };
           e.cd = 1.2;
         } else {
-          for (let i = 0; i < 4; i++) this.spawnAt(this.edgeSpot(), this.pick(['wisp', 'archer', 'bomber']), { delay: 0.3 + i * 0.2 });
+          for (let i = 0, n = this.bossAdds(4); i < n; i++) this.spawnAt(this.edgeSpot(), this.pick(['wisp', 'archer', 'bomber']), { delay: 0.3 + i * 0.2 });
           e.cd = 2.6;
         }
       } else {
@@ -2249,8 +2271,14 @@ const ArcGame = {
     ArcUI.dmgNum(e.x, e.z, v, crit || !!o.segCrit, o.elem, o._tag);
     /* 塔羅爆擊多打的那一段(segCrit)不乘爆傷,但對遺物來說也算爆擊 */
     const info = { amt: v, crit: crit || !!o.segCrit, elem: o.elem, src: o.src || 'card', card: o.card };
+    /* 3.70.0:打中回能量的兩個限制 —— 大招打中不回能量;同一招打同一隻怪只回 1 次(打到幾隻就回幾次)。
+       以前持續傷害的招每一跳都回 2 點,大招打中又回能量可以連放:模擬裡占星、易經每分鐘拿 300~360 點、
+       別的流派 115~140 點,占星一場放 6~10 次大招 */
     if (info.src === 'card' && !o.noEnergy) {
-      this.p.energy = Math.min(this.stat('Energy_Max'), this.p.energy + ARC_ENERGY.hit + this.stat('T_HitEnergy'));
+      const cx = o._cx;
+      if (!cx || (cx.kind !== 'ult' && (!CB || CB.countHit(e, '_enN', cx.serial) <= 1))) {
+        this.p.energy = Math.min(this.stat('Energy_Max'), this.p.energy + ARC_ENERGY.hit + this.stat('T_HitEnergy'));
+      }
     }
     this._lastHitSrc = info.src;
     if (typeof ArcVfx !== 'undefined' && ArcVfx.P) ArcVfx.hit(e, info);

@@ -17,6 +17,7 @@
      node tools/balance-sim.mjs --floors 5,10,15 --tiers built --skills normal --enc boss --seeds 3
      node tools/balance-sim.mjs --preset quick|boss100|full   (預設的組合,見 PRESETS)
      --schools rune,tarot   只跑幾派(預設六派);--jobs 4 平行(預設 CPU 數);--out 檔名.json
+     --neutral              把 Boss 的流派相性全部當 1(量流派本身強弱,不看這層怕誰)
    結果:每個情境一行 JSON(--out 會存成陣列);最後印六派彙總表。
    機器人不是學生,數字只拿來「互相比較」,不是學生真的會打出來的秒數(見 docs/遊戲設計/秘儀地城-平衡報告.md)。
    ============================================================ */
@@ -70,7 +71,7 @@ const VM_CODE = String.raw`
   let M = null;
   const dmg0 = G.damage;
   G.damage = function (e, amt, o) {
-    const hp0 = e && e.hp;
+    const hp0 = e && e.hp, en0 = G.p ? G.p.energy : 0;
     const v = dmg0.apply(this, arguments);
     if (M && e && typeof v === 'number' && v > 0 && hp0 > 0) {
       const info = { src: (o && o.src) || 'card', card: o && o.card };
@@ -80,10 +81,12 @@ const VM_CODE = String.raw`
         if (cx && cx.def) return ({ single: 'c:', combo: 'k:', ult: 'u:' }[cx.kind] || 'c:') + cx.def.id;
         return info.card ? 'c:' + info.card : 'c:?'; })(); } catch (_) {}
       const real = Math.min(v, hp0);
+      const de = G.p ? G.p.energy - en0 : 0;
+      if (de > 0) M.enBy[key] = (M.enBy[key] || 0) + de;
       M.dmg += real; M.by[key] = (M.by[key] || 0) + real;
       const sec = Math.floor(G.time - M.t0);
       M.sec[sec] = (M.sec[sec] || 0) + real;
-      if (e.boss) M.bossDmg += real;
+      if (e.boss) { M.bossDmg += real; M.bossBy[key] = (M.bossBy[key] || 0) + real; }
     }
     return v;
   };
@@ -265,7 +268,7 @@ const VM_CODE = String.raw`
         return e;
       };
     }
-    M = { gzMax: 0, gzSum: 0, gzN: 0, heatSum: 0, heatN: 0, dmg: 0, bossDmg: 0, taken: 0, falls: 0, by: {}, sec: {}, t0: G.time, casts: 0, combos: 0, ults: 0, energy: 0, killT: 0, started: false };
+    M = { gzMax: 0, gzSum: 0, gzN: 0, heatSum: 0, heatN: 0, dmg: 0, bossDmg: 0, bossBy: {}, enBy: {}, taken: 0, falls: 0, by: {}, sec: {}, t0: G.time, casts: 0, combos: 0, ults: 0, energy: 0, killT: 0, started: false };
     const cap = cfg.enc === 'boss' ? 240 : cfg.enc === 'single' ? 30 : 150;
     let castCd = 0.5, eLast = G.p.energy, tStart = null;
     const dt = 1 / 30;
@@ -277,9 +280,12 @@ const VM_CODE = String.raw`
       if (G.p && G.p.energy > eLast) M.energy += G.p.energy - eLast;
       if (G.p) eLast = G.p.energy;
       if (cfg.enc === 'single') G.enemies.forEach(e => { if (e.dummy && e.hp < e.maxHp * 0.5) e.hp = e.maxHp; });
+      /* --neutral:把 Boss 的流派相性全部當成 1,量流派本身的強弱(不看這一層怕誰) */
+      if (cfg.neutral) G.enemies.forEach(e => { e.schoolK = 1; });
       if (G.phase === 'fight') {
         if (G.opt.school === 'ganzhi') { const c = G._gzUntil != null && G.time <= G._gzUntil ? (G._gzChain || 0) : 0; M.gzMax = Math.max(M.gzMax, c); M.gzSum += c; M.gzN++; }
         if (G.opt.school === 'astro') { M.heatSum += ArcCombat.heat || 0; M.heatN++; }
+        { const na = G.enemies.filter(e => !e.boss && e.spawn <= 0).length; M.addSum = (M.addSum || 0) + na; M.addN = (M.addN || 0) + 1; M.addMax = Math.max(M.addMax || 0, na); }
         moveBot(sk, dt);
         if ((castCd -= dt) <= 0) {
           castCd = sk.cd * (0.85 + Math.random() * 0.3);
@@ -302,12 +308,15 @@ const VM_CODE = String.raw`
     const R = G.run || {};
     const boss = G.bossType ? G.bossType(cfg.floor) : null;
     const top = Object.entries(M.by).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => [k, Math.round(v)]);
-    return Object.assign({}, cfg, { boss: cfg.enc === 'boss' ? boss : null, t: +T.toFixed(2), timeout: !!M.timeout, dps: T ? Math.round(M.dmg / T) : 0,
+    return Object.assign({}, cfg, { boss: cfg.enc === 'boss' ? boss : null, t: +T.toFixed(2), timeout: !!M.timeout, dps: T ? Math.round(M.dmg / T) : 0, bossDps: T ? Math.round(M.bossDmg / T) : 0,
+      enTop: Object.entries(M.enBy).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [k, Math.round(v)]),
+      bossTop: Object.entries(M.bossBy).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => [k, Math.round(v)]),
       burst: Math.round(secs.length ? Math.max(...secs) : 0), taken: Math.round(M.taken), takenPerMin: T ? Math.round(M.taken / T * 60) : 0,
       falls: M.falls, maxHp: Math.round(G.stat('Max_HP')), casts: M.casts, combos: M.combos, ults: M.ults, energy: Math.round(M.energy),
       mechPct: M.dmg ? +(mech / M.dmg).toFixed(3) : 0, relicPct: M.dmg ? +(relic / M.dmg).toFixed(3) : 0,
       triggers: { breaks: R.breaks || 0, supers: R.supers || 0, dets: R.dets || 0, hexFull: R.hexFull || 0, stars: R.stars || 0, fates: R.fates || 0, flow: R.flow || 0, stones: R.stones || 0 },
       gz: M.gzN ? { max: M.gzMax, avg: +(M.gzSum / M.gzN).toFixed(1) } : null, heat: M.heatN ? +(M.heatSum / M.heatN).toFixed(0) : null,
+      adds: M.addN ? { avg: +(M.addSum / M.addN).toFixed(1), max: M.addMax } : null,
       relics: (G.relics || []).map(r => r.def.id + (r.lv ? '@' + r.lv : '')), top, err: M.err || null });
   };
   return 'ok';
@@ -330,7 +339,7 @@ export function scenarios(o) {
   for (const enc of o.enc) for (const floor of o.floors) for (const tier of o.tiers) for (const skill of o.skills) for (const school of o.schools)
     for (let seed = 1; seed <= o.seeds; seed++) {
       if (enc === 'boss' && ![0, 3, 5, 8].includes(floor % 10)) continue;
-      out.push({ school, floor, tier, skill, enc, seed });
+      out.push(o.neutral ? { school, floor, tier, skill, enc, seed, neutral: true } : { school, floor, tier, skill, enc, seed });
     }
   return out;
 }
@@ -370,7 +379,7 @@ if (process.argv[1] && process.argv[1].endsWith('balance-sim.mjs')) {
   if (a.worker) { await worker(JSON.parse(a.worker)); process.exit(0); }
   const P = a.preset ? PRESETS[a.preset] : {};
   const o = { floors: list(a.floors, P.floors || [5]).map(Number), tiers: list(a.tiers, P.tiers || ['built']), skills: list(a.skills, P.skills || ['normal']),
-    enc: list(a.enc, P.enc || ['boss']), seeds: +(a.seeds || P.seeds || 1), schools: list(a.schools, SCHOOLS), jobs: a.jobs ? +a.jobs : undefined,
+    enc: list(a.enc, P.enc || ['boss']), seeds: +(a.seeds || P.seeds || 1), schools: list(a.schools, SCHOOLS), jobs: a.jobs ? +a.jobs : undefined, neutral: !!a.neutral,
     onRow: (r, i, n) => { if (!a.quiet) process.stderr.write(`\r${i}/${n} ${r.school} f${r.floor} ${r.enc} ${r.tier}/${r.skill} t=${r.t}s dps=${r.dps}      `); } };
   const t0 = Date.now();
   const rows = await runSim(o);
