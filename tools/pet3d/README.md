@@ -1,7 +1,7 @@
 # 3D 守護獸:從 Meshy 到房間
 
 房間裡的守護獸,有 3D 模型的用模型(會走路、會轉身),沒有的照舊用 2D 立牌。
-目前有:`bear-guardian`(台灣黑熊・守護神獸)、`cat-guardian`(石虎・守護神獸,四足骨架)、`salmon-guardian`(櫻花鉤吻鮭・守護神獸,沒有骨架,程式擺尾)、`pheasant-guardian`(帝雉・守護神獸,Meshy 通用骨架,程式轉骨頭飛)、`magpie-guardian`(台灣藍鵲,自己綁)、`pangolin-guardian`(穿山甲,簡化 + 自己綁)、`deer-guardian`(山羌,Meshy 四足骨架)、`macaque-guardian`(台灣獼猴,Meshy 雙足骨架)、`leopard-guardian`(台灣雲豹,Meshy 四足骨架)、`serow-guardian`(台灣長鬃山羊,Meshy 四足骨架)、`spoonbill-guardian`(黑面琵鷺,簡化 + 自己綁)、`dolphin-guardian`(台灣白海豚,Meshy 通用骨架,程式轉骨頭游泳)。
+目前有:`bear-guardian`(台灣黑熊・守護神獸)、`cat-guardian`(石虎・守護神獸,四足骨架)、`salmon-guardian`(櫻花鉤吻鮭・守護神獸,沒有骨架,程式擺尾)、`pheasant-guardian`(帝雉・守護神獸,Meshy 通用骨架,程式轉骨頭飛)、`magpie-guardian`(台灣藍鵲,自己綁)、`pangolin-guardian`(穿山甲,簡化 + 自己綁)、`deer-guardian`(山羌,Meshy 四足骨架)、`macaque-guardian`(台灣獼猴,Meshy 雙足骨架)、`leopard-guardian`(台灣雲豹,Meshy 四足骨架)、`serow-guardian`(台灣長鬃山羊,Meshy 四足骨架)、`spoonbill-guardian`(黑面琵鷺,簡化 + 自己綁)、`dolphin-guardian`(台灣白海豚,Meshy 通用骨架,程式轉骨頭游泳)、`qilin-guardian`(麒麟,Meshy 四足骨架但沒有動作,程式走路)。
 
 打包完檔案還是很大(雲豹 5MB):多半是 Meshy 給的法線每個面各自獨立,頂點合不起來(10 萬多個)。
 用 `node simplify.mjs packed.glb out.glb 15000 --smooth`:拿掉法線、合併、簡化,再算平滑法線。
@@ -11,6 +11,7 @@
 
 四腳動物但 Meshy 沒綁骨架:`rig-quad.mjs`(用法跟 rig-bird 一樣,欄位見檔案開頭),骨頭名字 legFR1/legFR2…tail1/tail2/head,
 房間用 `PetRoom.MODELS[key].quad`。穿山甲就是這樣做的。
+有 Meshy 四足骨架、但檔案裡沒有走路動作的(麒麟)也用 `quad`,不用重綁;骨頭名字裡的點要拿掉(`frontUpr.R` 寫成 `frontUprR`)。
 
 面數太多(Meshy 有時給到幾百萬面、上百 MB,瀏覽器會當掉):先簡化到 1.5 萬面再綁:
 `node simplify.mjs model.glb simple.glb 15000`(meshoptimizer,貼圖座標會保留)。

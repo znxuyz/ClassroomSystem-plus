@@ -704,6 +704,27 @@ const m15 = await f().evaluate(async () => {
 });
 ok('台灣白海豚守護神獸(Meshy 通用骨架)尾巴上下擺,游的時候擺得比較大', m15.model && m15.key === 'dolphin-guardian' && m15.fx &&
    m15.bones === 16 && m15.swim.y > 0.05 && m15.swim.x < 0.01 && m15.swim.y > m15.idle.y * 1.5, JSON.stringify(m15));
+const m16 = await f().evaluate(async () => {
+  // 麒麟:Meshy 四足骨架但沒有動作檔,走路由程式轉骨頭;骨頭名字寫錯的話會找不到(null)
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  PetRoom.setPetImage('assets/pets/qilin-guardian.png');
+  for (let i = 0; i < 60 && !PetRoom.petModel; i++) await wait(100);
+  const out = { model: !!PetRoom.petModel, key: PetRoom._modelKey, fx: !!PetRoom.petFx };
+  const k = PetRoom._quad;
+  if (k) {
+    out.bones = [...k.legs.flat(), ...k.tail, k.head].filter(Boolean).length;
+    const w0 = PetRoom._walking, swing = w => {
+      k.w = w; k.ph = Math.PI / 2; PetRoom._walking = !!w; PetRoom.driveQuad(0, 0);
+      return k.legs.map(l => l[0].b.quaternion.angleTo(l[0].L));
+    };
+    out.rest = Math.max(...swing(0)); out.walk = Math.min(...swing(1));
+    PetRoom._walking = w0; k.w = 0;
+  }
+  PetRoom.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('麒麟守護神獸(Meshy 四足骨架、沒有動作檔)站著腳不動、走路時四隻腳都會擺', m16.model && m16.key === 'qilin-guardian' && m16.fx &&
+   m16.bones === 10 && m16.rest < 0.02 && m16.walk > 0.2, JSON.stringify(m16));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];

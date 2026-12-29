@@ -553,7 +553,12 @@ const PetRoom = {
     /* 穿山甲:Meshy 沒綁骨架,骨架是 tools/pet3d/rig-quad.mjs 做的;走路由程式轉骨頭 */
     'pangolin-guardian': { h: 0.7, fx: 'earthGuardian', quad: {
       legs: [['legFR1', 'legFR2'], ['legFL1', 'legFL2'], ['legBR1', 'legBR2'], ['legBL1', 'legBL2']],
-      tail: ['tail1', 'tail2'], head: 'head' } }
+      tail: ['tail1', 'tail2'], head: 'head' } },
+    /* 麒麟:Meshy 四足骨架(有名字),但給的檔案沒有走路動作,跟穿山甲一樣由程式轉骨頭。
+       骨頭原名有點(frontUpr.R),three.js 載入時會把點拿掉 */
+    'qilin-guardian': { h: 1.25, fx: 'fireGuardian', quad: { swing: 20, bend: 34,
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLwrL'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail2'], head: 'head' } }
   },
   GLTF_SRC: 'vendor/three/GLTFLoader.js',
 

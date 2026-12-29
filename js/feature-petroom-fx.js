@@ -355,6 +355,16 @@ PetFx.PRESETS = {
     stars: { n: 10, colors: ['255,220,110', '120,235,245', '185,140,255'], r: [0.6, 1.0], y: [0.1, 1.2], size: [0.08, 0.16], speed: 0.35 },
     drops: { n: 20, color: '180,140,255', r: [0.35, 0.85], size: 0.05, speed: 0.2 }
   },
+  /* 麒麟・守護神獸:原圖是橘金色的火焰繞身 + 金色星芒 */
+  fireGuardian: {
+    swirl: [
+      { r: 0.8, y: 0.12, w: 0.2, from: 0, to: 4.4, speed: 1.2, tiltX: 0.12, tiltZ: -0.12, color: '255,130,50', opacity: 0.9, wobble: 0.14 },
+      { r: 0.9, y: 0.38, w: 0.14, from: 2.4, to: 5.8, speed: -0.9, tiltX: -0.12, tiltZ: 0.18, color: '255,200,90', opacity: 0.75, wobble: 0.12 },
+      { r: 0.75, y: 0.24, w: 0.09, from: 4, to: 6.8, speed: 1.6, tiltX: 0.1, tiltZ: 0.12, color: '255,90,60', opacity: 0.65, wobble: 0.1 }
+    ],
+    stars: { n: 10, colors: ['255,220,110', '255,220,110', '255,160,80'], r: [0.6, 1.0], y: [0.1, 1.25], size: [0.08, 0.17], speed: 0.35 },
+    drops: { n: 24, color: '255,170,80', r: [0.35, 0.85], size: 0.055, speed: 0.28 }
+  },
   /* 台灣白海豚・守護神獸:原圖是青藍色的浪 + 粉紅水花 + 金色星芒、泡泡。身體是橫的,圈要大一點 */
   oceanGuardian: {
     swirl: [
