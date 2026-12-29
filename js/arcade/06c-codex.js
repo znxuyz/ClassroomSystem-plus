@@ -160,6 +160,17 @@ Object.assign(ArcLobby, {
       ${groups}`;
   },
 
+  /* 3.67.0:同一隻 Boss 在不同區怕的流派不一樣;怕與抗一樣的樓層併成一格(例:3、8 層) */
+  affGroups(list) {
+    const out = [];
+    list.forEach(x => {
+      const k = x.weaks.join() + '|' + x.resists.join();
+      const g = out.find(o => o.k === k);
+      if (g) g.fs.push(x.f); else out.push({ k, fs: [x.f], weaks: x.weaks, resists: x.resists });
+    });
+    return out;
+  },
+
   /* ---------- 怪物 ---------- */
   dexMonHtml() {
     const zh = typeof ARC_ELEM_ZH !== 'undefined' ? ARC_ELEM_ZH : {};
@@ -178,7 +189,7 @@ Object.assign(ArcLobby, {
           ${weak || (m.resist || []).length ? `<span class="arc-dex-mon-el">
             ${weak ? `<span class="arc-dex-lbl">弱點</span>${weak}` : ''}
             ${(m.resist || []).length ? `<span class="arc-dex-lbl">抗性</span>${chips(m.resist, 'is-res')}` : ''}</span>` : ''}
-          ${aff ? `<span class="arc-dex-mon-el"><span class="arc-dex-lbl">流派</span><span class="arc-dex-tag is-weak">怕${escapeHtml(arcSchoolName(aff.weak))}</span><span class="arc-dex-tag is-res">20 層起抗${escapeHtml(arcSchoolName(aff.resist))}</span></span>` : ''}
+          ${aff ? `<span class="arc-dex-mon-el"><span class="arc-dex-lbl">流派</span>${this.affGroups(aff.list).map(x => `<span class="arc-dex-tag is-weak">${x.fs.join('、')} 層怕${escapeHtml(x.weaks.map(arcSchoolName).join('、'))}</span>${x.resists.length ? `<span class="arc-dex-tag is-res">抗${escapeHtml(x.resists.map(arcSchoolName).join('、'))}</span>` : ''}`).join('')}</span>` : ''}
         </span>
       </article>`;
     };

@@ -122,11 +122,39 @@ const ARC_AFFIXES = {
 
 /* Boss 流派相性:怕哪一派(+30%)、20 層起抗哪一派(-15%) */
 const ARC_SCHOOL_ORDER = ['rune', 'tarot', 'iching', 'astro', 'ganzhi', 'alchemy'];
-const ARC_BOSS_AFF = { knight: { weak: 'rune', resist: 'iching' }, treant: { weak: 'alchemy', resist: 'astro' },
-  /* 41 層以後的大 Boss(3.28.0):六隻各怕一派、各抗一派,六派都輪到一次(規劃文件 3.7) */
-  whale: { weak: 'iching', resist: 'alchemy' }, clockmaster: { weak: 'rune', resist: 'astro' },
-  mushqueen: { weak: 'astro', resist: 'ganzhi' }, drumbeast: { weak: 'ganzhi', resist: 'iching' },
-  owlsage: { weak: 'tarot', resist: 'rune' }, prismdragon: { weak: 'alchemy', resist: 'tarot' } };
+/* Boss 流派相性(3.67.0 重排,使用者 12/29:「不得存在某個流派長期享有系統性優勢」)
+   以前每一隻 Boss 固定怕一派,霧影騎士在 1~48 層出現 10 次都怕盧恩 → 盧恩有利 15 層、易經不利 10 層。
+   現在照「第幾區」排:每一區(10 層)的小 Boss、大 Boss、守門者各怕兩派,三組剛好把六派分完,
+   所以每一區每一派都「被怕一次」;抗性(不利)= 另一組的兩派(小 Boss 抗守門者那組、大 Boss 抗小 Boss 那組、
+   守門者抗大 Boss 那組),每一區每一派也剛好「被抗一次」,同一隻 Boss 不會又怕又抗同一派。
+   十區的分組是 tools/balance-inventory.mjs --aff 對照、用權重(小 Boss 每層 1、大 Boss 1.25、守門者 1.5)
+   讓每 20 層、全部 100 層六派的「有利 − 不利」都差不多再排的;小 Boss 一區有兩層,所以輪流給不同的兩派。
+   第 100 層三階段各怕兩派(占星+煉金 → 盧恩+易經 → 塔羅+干支),六派各一次,沒有抗性(中立)。
+   怕 → 這一派打牠 ×1.3;抗只在 20 層起生效 → ×0.85。真實傷害照樣不吃相性(秘儀地城.md 第 5 節)。 */
+const ARC_BOSS_AFF_BY_REGION = [
+  { mini: ['rune', 'iching'],    boss: ['ganzhi', 'alchemy'], gate: ['tarot', 'astro'] },     // 1–10
+  { mini: ['tarot', 'ganzhi'],   boss: ['rune', 'iching'],    gate: ['astro', 'alchemy'] },   // 11–20
+  { mini: ['ganzhi', 'alchemy'], boss: ['rune', 'tarot'],     gate: ['iching', 'astro'] },    // 21–30
+  { mini: ['rune', 'iching'],    boss: ['tarot', 'astro'],    gate: ['ganzhi', 'alchemy'] },  // 31–40
+  { mini: ['astro', 'alchemy'],  boss: ['rune', 'iching'],    gate: ['tarot', 'ganzhi'] },    // 41–50
+  { mini: ['rune', 'ganzhi'],    boss: ['tarot', 'iching'],   gate: ['astro', 'alchemy'] },   // 51–60
+  { mini: ['tarot', 'alchemy'],  boss: ['rune', 'astro'],     gate: ['iching', 'ganzhi'] },   // 61–70
+  { mini: ['iching', 'ganzhi'],  boss: ['astro', 'alchemy'],  gate: ['rune', 'tarot'] },      // 71–80
+  { mini: ['ganzhi', 'alchemy'], boss: ['tarot', 'astro'],    gate: ['rune', 'iching'] },     // 81–90
+  { mini: ['tarot', 'astro'],    boss: ['rune', 'iching'],    gate: ['ganzhi', 'alchemy'] }   // 91–100(守門者那組只在 100 層以後的循環用)
+];
+/* 第 100 層(混沌守門者·真身)每一階段怕的兩派 */
+const ARC_FINAL_AFF = [['astro', 'alchemy'], ['rune', 'iching'], ['tarot', 'ganzhi']];
+const ARC_AFF_RESIST_OF = { mini: 'gate', boss: 'mini', gate: 'boss' };
+/* 圖鑑用:這一隻 Boss 在哪幾層、各怕哪兩派(同一隻在不同區怕的流派不一樣) */
+const ARC_BOSS_AFF = new Proxy({}, { get(_, type) {
+  if (typeof type !== 'string' || typeof ArcGame === 'undefined' || !ArcGame.bossType) return undefined;
+  const list = [];
+  for (let f = 1; f <= 100; f++) if (ArcGame.floorKind(f) !== 'normal' && ArcGame.bossType(f) === type) {
+    const a = arcBossAffinity(f); if (a) list.push({ f, weaks: a.weaks, resists: a.resists });
+  }
+  return list.length ? { weak: list[0].weaks[0], resist: list[0].resists[0], list } : undefined;
+} });
 const ARC_STATUS_ICON = { freeze: '❄️', stun: '💫', slow: '🐌', vuln: '💔', wet: '💧', weaken: '🥀', charm: '💗', blind: '🌑', turn: '💞' };
 
 function arcSchoolName(id) {
@@ -134,21 +162,32 @@ function arcSchoolName(id) {
   return s ? s.name : id;
 }
 
-/* 這一層的 Boss 怕哪一派、抗哪一派;沒有 Boss 的層回 null */
-function arcBossAffinity(floor) {
-  const type = ArcGame.bossType ? ArcGame.bossType(floor) : { mini: 'knight', boss: 'treant', gate: 'warden' }[ArcGame.floorKind(floor)];
-  if (!type || !ARC_BOSSES[type]) return null;
-  let a;
-  const cyc = ARC_BOSSES[type].schoolCycle;
-  if (cyc) {
-    /* 混沌守門者·真身:每一階段怕的流派不一樣,這裡給第一階段的;換階段時 ArcCombat.tick 會改 e.schoolK */
-    const ph = ArcGame.boss && ArcGame.boss.type === type ? (ArcGame.boss.phase || 1) : 1;
-    a = { weak: cyc[Math.min(cyc.length, ph) - 1], resist: null };
-  } else if (ARC_BOSSES[type].gate) {
-    const i = ((Math.floor(floor / 10) - 1) % 6 + 6) % 6;
-    a = { weak: ARC_SCHOOL_ORDER[i], resist: ARC_SCHOOL_ORDER[(i + 3) % 6] };
-  } else a = ARC_BOSS_AFF[type] || ARC_BOSS_AFF.knight;
-  return { type, name: ARC_BOSSES[type].name, weak: a.weak, resist: floor >= 20 ? a.resist : null };
+/* 這一層的 Boss 怕哪兩派、抗哪兩派;沒有 Boss 的層回 null。
+   回傳 { type, name, weaks:[], resists:[], weak, weak2, resist, resist2 }(weak/resist 是第一個,舊的畫面還在讀) */
+function arcBossAffinity(floor, phase) {
+  const kind = ArcGame.floorKind(floor);
+  const type = ArcGame.bossType ? ArcGame.bossType(floor) : { mini: 'knight', boss: 'treant', gate: 'warden' }[kind];
+  if (!type || !ARC_BOSSES[type] || kind === 'normal') return null;
+  let weaks, resists;
+  if (ARC_BOSSES[type].schoolCycle) {
+    /* 第 100 層:每一階段怕的兩派不一樣;沒給 phase 就看場上那一隻 */
+    const ph = phase || (ArcGame.boss && ArcGame.boss.type === type ? (ArcGame.boss.phase || 1) : 1);
+    weaks = ARC_FINAL_AFF[Math.min(ARC_FINAL_AFF.length, ph) - 1].slice();
+    resists = [];
+  } else {
+    const ri = ArcGame.region ? ArcGame.region(floor) : Math.floor((floor - 1) / 10);
+    const R = ARC_BOSS_AFF_BY_REGION[Math.min(ARC_BOSS_AFF_BY_REGION.length - 1, ri)];
+    weaks = R[kind].slice();
+    resists = floor >= 20 ? R[ARC_AFF_RESIST_OF[kind]].slice() : [];
+  }
+  return { type, name: ARC_BOSSES[type].name, weaks, resists, weak: weaks[0], weak2: weaks[1] || null, resist: resists[0] || null, resist2: resists[1] || null };
+}
+/* 這一派打這一隻 Boss 的倍率(怕 1.3、抗 0.85、其他 1) */
+function arcAffK(a, school) {
+  if (!a) return 1;
+  if (a.weaks.includes(school)) return 1.3;
+  if (a.resists.includes(school)) return 0.85;
+  return 1;
 }
 
 const ArcCombat = {
@@ -238,12 +277,8 @@ const ArcCombat = {
     /* Boss 流派相性 */
     e.schoolK = 1;
     if (e.boss) {
-      const a = arcBossAffinity(f);
-      const sc = this.school(G);
-      if (a && a.type === e.type) {
-        if (a.weak === sc) e.schoolK = 1.3;
-        else if (a.resist === sc) e.schoolK = 0.85;
-      }
+      const a = arcBossAffinity(f, e.phase || 1);
+      if (a && a.type === e.type) e.schoolK = arcAffK(a, this.school(G));
     }
     e._ph = e.phase;
   },
@@ -727,11 +762,11 @@ const ArcCombat = {
         e._ph = e.phase;
         if (T) { T.v = T.max; T.broken = 0; }
         if (e.def.gate) { this.rollWarden(G, e); ArcUI.toast('守門者換了弱點:' + e.weak.map(x => ARC_ELEM_ZH[x]).join('、')); }
-        const cyc = e.def.schoolCycle;
-        if (cyc) {
-          const w = cyc[Math.min(cyc.length, e.phase) - 1];
-          e.schoolK = w === this.school(G) ? 1.3 : 1;
-          ArcUI.toast('現在怕「' + arcSchoolName(w) + '」流派');
+        if (e.def.schoolCycle) {
+          const a = arcBossAffinity(G.floor, e.phase);
+          e.schoolK = arcAffK(a, this.school(G));
+          ArcUI.toast('現在怕「' + a.weaks.map(arcSchoolName).join('」「') + '」流派');
+          ArcUI.bossBar(e);
         }
       }
       /* 控制抗性慢慢退 */
