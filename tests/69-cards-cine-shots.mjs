@@ -183,6 +183,59 @@ ok('紀錄頁列得出抽卡紀錄', logRows >= 1, String(logRows));
 const safe = await page.evaluate(() => ({ spent: CardDemo.spent, owned: Object.keys(CardDemo.owned).length }));
 ok('驗收台與截圖都沒有扣點、沒有進圖鑑', safe.spent === 0 && safe.owned === 0, JSON.stringify(safe));
 
+/* ---- 6. 3.82.0 圖鑑搜尋篩選、商店四個分頁(只動學生模擬的假資料) ---- */
+await page.evaluate(() => {
+  const nos = CardCodes.all();
+  ['Y1-01', 'Y1-04', 'Y1-02'].forEach((p, k) => nos.forEach((no, i) => {
+    if ((i * 7 + k * 3) % 3 !== 0 || no === 'X') return;
+    CardDemo.owned[`${p}-${no}`] = 1 + ((i + k) % 3 === 0 ? 2 : 0);
+  }));
+  CardGame.bookPack = 'Y1-01'; CardGame.st = null; CardGame.setView('book');
+});
+await page.waitForTimeout(1500);
+for (const [id, w, h] of [['ipad', 1180, 680], ['phone', 390, 664]]) {
+  await page.setViewportSize({ width: w, height: h });
+  await page.waitForTimeout(700);
+  await shot(`book-${id}`, `圖鑑 ${w}×${h}`);
+}
+await page.setViewportSize({ width: 1180, height: 680 });
+await page.waitForTimeout(400);
+const allSlots = await page.evaluate(() => document.querySelectorAll('.cg-book-grid > *').length);
+await page.click('#cgQ-book');
+await page.keyboard.type('30', { delay: 40 });
+await page.waitForTimeout(700);
+const typed = await page.evaluate(() => ({ n: document.querySelectorAll('.cg-book-grid > *').length,
+  focus: document.activeElement && document.activeElement.id, val: document.getElementById('cgQ-book').value }));
+ok('圖鑑搜尋:打字篩得出來、游標還在搜尋框', typed.n >= 1 && typed.n < allSlots && typed.focus === 'cgQ-book' && typed.val === '30', JSON.stringify({ allSlots, ...typed }));
+await page.evaluate(() => { CardGame.clearFlt('book'); CardGame.setFlt('book', 'own', 'dup'); });
+await page.waitForTimeout(500);
+const dup = await page.evaluate(() => [...document.querySelectorAll('.cg-book-grid .cg-slot')].every(b => b.querySelector('.cg-card-count')));
+ok('圖鑑篩選「重複」只剩有兩張以上的', dup);
+await page.evaluate(() => { CardGame.clearFlt('book'); CardGame.setFlt('book', 'tier', 'SSR'); CardGame.pickBook('*'); });
+await page.waitForTimeout(900);
+await shot('book-all-ssr', '圖鑑:全部卡包 · 只看傳說');
+const secs = await page.evaluate(() => document.querySelectorAll('.cg-book-sec').length);
+ok('圖鑑「全部卡包」分成每包一段', secs >= 2, String(secs));
+await page.evaluate(() => { CardGame.clearFlt('book'); CardGame.pickBook('Y1-01'); });
+for (const tab of ['buyback', 'sale', 'trade', 'auction']) {
+  await page.evaluate(t => { CardGame.setView('shop'); CardGame.setShopTab(t); }, tab);
+  await page.waitForTimeout(1200);
+  for (const [id, w, h] of [['ipad', 1180, 680], ['phone', 390, 664]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(600);
+    await shot(`shop-${tab}-${id}`, `商店 ${tab} ${w}×${h}`);
+  }
+  await page.setViewportSize({ width: 1180, height: 680 });
+}
+const saleCount = await page.evaluate(async () => {
+  CardGame.setShopTab('sale'); await new Promise(r => setTimeout(r, 900));
+  const before = document.querySelectorAll('.cg-market .cg-listing').length;
+  CardGame.setFlt('sale', 'sort', 'cheap'); await new Promise(r => setTimeout(r, 300));
+  const prices = [...document.querySelectorAll('.cg-market .cg-listing .btn-accent')].map(b => parseInt(b.textContent, 10)).filter(n => n > 0);
+  return { before, prices };
+});
+ok('販售:便宜的在前', saleCount.before > 0 && saleCount.prices.every((v, i, a) => !i || a[i - 1] <= v), JSON.stringify(saleCount));
+
 const real = errors.filter(e => !/WebGL|GL_|GPU stall|swiftshader/i.test(e));
 ok('沒有錯誤', real.length === 0, real.slice(0, 5).join(' | '));
 summary.errors = errors;

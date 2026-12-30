@@ -1260,8 +1260,10 @@ const CardGame = {
   bookHtml() {
     const packs = this.knownPacks();
     if (!packs.length) return StudentApp.pageEmpty('📖', '圖鑑還是空的', '去「抽卡」抽第一張卡吧。');
-    const code = packs.includes(this.bookPack) ? this.bookPack : packs[0];
-    if (!this.info[code]) this.loadInfo(code).then(() => this.redraw());
+    const all = this.bookPack === '*';
+    const code = all ? packs[0] : packs.includes(this.bookPack) ? this.bookPack : packs[0];
+    const scope = all ? packs : [code];
+    scope.forEach(p => { if (!this.info[p]) this.loadInfo(p).then(() => this.redraw()); });
     const own = this.owned();
     const nos = CardCodes.all();
     const got = nos.filter(n => n !== 'X' && own[`${code}-${n}`]).length;
@@ -1271,33 +1273,133 @@ const CardGame = {
       const list = nos.filter(n => CardCodes.tierOf(n) === t);
       return `<span class="cg-book-tier t-${t}">${CARD_TIERS[t].name} ${list.filter(n => own[`${code}-${n}`]).length}/${list.length}</span>`;
     }).join('');
+    /* 3.82.0 搜尋、篩選、排序:先把範圍內每一張卡列出來,再照條件挑 */
+    const f = this.fltOf('book', { own: '', sort: 'no' });
+    const rows = [];
+    scope.forEach(p => nos.forEach(no => {
+      const c = `${p}-${no}`;
+      rows.push({ code: c, pack: p, no, tier: CardCodes.tierOf(no), n: own[c] || 0, hideName: no === 'X' && !own[c] });
+    }));
+    const ownOk = o => !f.own || (f.own === 'have' ? o.n > 0 : f.own === 'miss' ? !o.n : o.n > 1);
+    const base = rows.filter(o => this.fltMatch('book', o, { tier: true }));
+    const shown = this.fltSort('book', base.filter(o => ownOk(o) && (!f.tier || o.tier === f.tier)));
+    const ownChips = [['', '全部', base.length], ['have', '已收集', base.filter(o => o.n).length],
+      ['miss', '還沒有', base.filter(o => !o.n).length], ['dup', '重複', base.filter(o => o.n > 1).length]];
+    const slot = o => {
+      const inner = this.cardHtml(o.pack, o.no, { missing: !o.n, count: o.n, locked: this.lockedOf(o.code) });
+      return o.n ? `<button class="cg-slot" onclick="CardGame.view3d('${o.code}')"
+                     aria-label="看 ${escapeHtml(this.cardName(o.pack, o.no))}">${inner}</button>`
+               : `<div class="cg-slot is-empty" aria-label="還沒有這張">${inner}</div>`;
+    };
+    const grid = !shown.length
+      ? StudentApp.pageEmpty('🔍', '沒有符合的卡', '換個字找找看,或按「清除」看全部。')
+      : all ? scope.map(p => {
+          const list = shown.filter(o => o.pack === p);
+          return list.length ? `<section class="cg-book-sec"><h3>${escapeHtml(p)} ${escapeHtml(this.packName(p))}<small>${list.length} 張</small></h3>
+            <div class="cg-book-grid">${list.map(slot).join('')}</div></section>` : '';
+        }).join('')
+      : `<div class="cg-book-grid">${shown.map(slot).join('')}</div>`;
     return `
       <div class="cg-book-head">
         <label class="cg-book-pick">
           <span>卡包</span>
           <select onchange="CardGame.pickBook(this.value)">
-            ${packs.map(p => `<option value="${p}" ${p === code ? 'selected' : ''}>${p} ${escapeHtml(this.packName(p))}</option>`).join('')}
+            ${packs.map(p => `<option value="${p}" ${!all && p === code ? 'selected' : ''}>${p} ${escapeHtml(this.packName(p))}</option>`).join('')}
+            ${packs.length > 1 ? `<option value="*" ${all ? 'selected' : ''}>全部卡包(${packs.length} 包)</option>` : ''}
           </select>
         </label>
-        <div class="cg-book-prog">
+        ${all ? `<div class="cg-book-prog"><div><strong>全部卡包</strong>
+            <div class="cg-book-tiers"><span class="cg-book-tier">已收集 ${rows.filter(o => o.n && o.no !== 'X').length} / ${packs.length * 30}</span></div></div></div>`
+        : `<div class="cg-book-prog">
           <span class="cg-ring" style="--p:${pct}" role="img" aria-label="已收集 ${got} / 30"><b>${got}</b><small>/ 30</small></span>
           <div>
             <strong>${escapeHtml(this.packName(code))}</strong>
             <div class="cg-book-tiers">${byTier}<span class="cg-book-tier t-H">隱藏 ${hidden ? '1' : '0'}/1</span></div>
           </div>
-        </div>
+        </div>`}
       </div>
-      <div class="cg-book-grid">
-        ${nos.map(no => {
-          const n = own[`${code}-${no}`] || 0;
-          const inner = this.cardHtml(code, no, { missing: !n, count: n, locked: this.lockedOf(`${code}-${no}`) });
-          return n ? `<button class="cg-slot" onclick="CardGame.view3d('${code}-${no}')"
-                         aria-label="看 ${escapeHtml(this.cardName(code, no))}">${inner}</button>`
-                   : `<div class="cg-slot is-empty" aria-label="還沒有這張">${inner}</div>`;
-        }).join('')}
-      </div>`;
+      ${this.filterBar('book', {
+        chips: ownChips, chipKey: 'own',
+        tiers: CARD_TIER_ORDER.map(t => [t, base.filter(o => o.tier === t).length]),
+        sorts: [['no', '照卡號'], ['rare', '稀有的在前'], ['count', '張數多的在前']],
+        shown: shown.length, total: rows.length
+      })}
+      ${grid}`;
   },
   pickBook(code) { this.bookPack = code; this.redraw(); },
+
+  /* ----- 搜尋與篩選(3.82.0,圖鑑與卡牌商店共用) -----
+     每個清單一份條件:q 搜尋字、tier 稀有度、own(圖鑑:已收集／還沒有／重複)、sort 排序。
+     打字時等 0.18 秒再重畫,重畫完把游標放回搜尋框。條件只記在這次打開的畫面,不存起來。 */
+  flt: {},
+  fltOf(key, def) { return this.flt[key] || (this.flt[key] = Object.assign({ q: '', tier: '', own: '', sort: '' }, def)); },
+  setFlt(key, k, v) {
+    const f = this.fltOf(key);
+    f[k] = v;
+    clearTimeout(this._fltT);
+    if (k === 'q') { this._fltT = setTimeout(() => this.redrawKeep(`cgQ-${key}`), 180); return; }
+    this.redrawKeep();
+  },
+  clearFlt(key) {
+    const f = this.fltOf(key);
+    f.q = ''; f.tier = ''; f.own = '';
+    this.redrawKeep();
+  },
+  /* 重畫但留在原本捲到的位置;id 給了就把焦點和游標放回那個輸入框 */
+  redrawKeep(id) {
+    const main = document.querySelector('.cg-app .cg-main'), top = main ? main.scrollTop : 0;
+    const el = id && document.getElementById(id), had = el && document.activeElement === el, pos = el ? el.selectionStart : 0;
+    this.redraw();
+    const m2 = document.querySelector('.cg-app .cg-main');
+    if (m2) m2.scrollTop = top;
+    const n = id && document.getElementById(id);
+    if (n && had) { n.focus({ preventScroll: true }); try { n.setSelectionRange(pos, pos); } catch (e) { } }
+  },
+  /* o:{ code, pack, no, tier, hideName? }。opt.tier 為 true 時不看稀有度(讓稀有度按鈕上的數字算得出來) */
+  fltMatch(key, o, opt) {
+    const f = this.fltOf(key);
+    if (!(opt && opt.tier) && f.tier && o.tier !== f.tier) return false;
+    const q = (f.q || '').trim().toLowerCase();
+    if (!q) return true;
+    const name = o.hideName ? '' : this.cardName(o.pack, o.no);
+    const hay = `${name} ${o.code} ${o.no} ${Number(o.no) || ''} ${this.packName(o.pack)} ${CARD_TIERS[o.tier].name}`.toLowerCase();
+    return q.split(/\s+/).every(w => hay.includes(w));
+  },
+  /* 排序:no 卡號、rare 稀有的在前、count 張數多、cheap/dear 價錢、soon 快結束的在前、new 新上架的在前 */
+  fltSort(key, list, get) {
+    const f = this.fltOf(key), g = get || (o => o);
+    const rank = o => CARD_TIER_ORDER.indexOf(g(o).tier);
+    const by = {
+      no: (a, b) => g(a).code.localeCompare(g(b).code),
+      rare: (a, b) => rank(b) - rank(a) || g(a).code.localeCompare(g(b).code),
+      count: (a, b) => (g(b).n || 0) - (g(a).n || 0) || g(a).code.localeCompare(g(b).code),
+      cheap: (a, b) => (g(a).price || 0) - (g(b).price || 0),
+      dear: (a, b) => (g(b).price || 0) - (g(a).price || 0),
+      soon: (a, b) => (g(a).ends || 0) - (g(b).ends || 0),
+      new: (a, b) => (g(b).at || 0) - (g(a).at || 0)
+    }[f.sort];
+    return by ? list.slice().sort(by) : list;
+  },
+  /* 篩選列:搜尋框、稀有度按鈕(附張數)、另一組按鈕(圖鑑的已收集…)、排序、顯示幾張、清除 */
+  filterBar(key, o) {
+    const f = this.fltOf(key);
+    const chip = (k, v, label, n) => `<button class="cg-fchip ${f[k] === v ? 'is-on' : ''} ${v && k === 'tier' ? 't-' + v : ''}" aria-pressed="${f[k] === v}"
+        ${n === 0 && f[k] !== v ? 'disabled' : ''} onclick="CardGame.setFlt('${key}', '${k}', '${v}')">${label}${n != null ? `<small>${n}</small>` : ''}</button>`;
+    const active = f.q || f.tier || (o.chipKey && f[o.chipKey]);
+    return `<div class="cg-filter" role="search">
+      <label class="cg-search"><i aria-hidden="true"></i>
+        <input id="cgQ-${key}" type="search" value="${escapeHtml(f.q || '')}" placeholder="${escapeHtml(o.placeholder || '找卡名、卡號')}"
+          aria-label="搜尋卡片" autocomplete="off" oninput="CardGame.setFlt('${key}', 'q', this.value)"></label>
+      ${o.chips ? `<div class="cg-fchips" role="group" aria-label="收集狀態">${o.chips.map(([v, l, n]) => chip(o.chipKey, v, l, n)).join('')}</div>` : ''}
+      ${o.tiers ? `<div class="cg-fchips is-tiers" role="group" aria-label="稀有度">${chip('tier', '', '全部稀有度')}${o.tiers.map(([t, n]) => chip('tier', t, CARD_TIERS[t].name, n)).join('')}</div>` : ''}
+      <div class="cg-filter-end">
+        ${o.sorts ? `<label class="cg-sort"><span>排序</span><select onchange="CardGame.setFlt('${key}', 'sort', this.value)">
+          ${o.sorts.map(([v, l]) => `<option value="${v}" ${f.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
+        <span class="cg-fcount" aria-live="polite">${o.shown} / ${o.total} 張</span>
+        ${active ? `<button class="cg-fclear" onclick="CardGame.clearFlt('${key}')">清除</button>` : ''}
+      </div>
+    </div>`;
+  },
 
   /* ----- 拿起來看:跟著滑鼠／手指傾斜,轉過某個角度換成第二型態 ----- */
   view3d(code, opt) {
