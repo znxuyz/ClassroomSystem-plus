@@ -176,6 +176,24 @@ Object.assign(CardGame, {
       .sort((a, b) => b.pack.localeCompare(a.pack) || CARD_RANK[b.tier] - CARD_RANK[a.tier] || a.no.localeCompare(b.no));
   },
 
+  /* 3.82.0 市場清單的搜尋、稀有度、排序(只影響畫面,伺服器給的清單不變) */
+  mkt(key, list) {
+    if (!list) return { list: null, bar: '' };
+    const row = x => ({ ...this.split(x.card), code: x.card, price: x.price != null ? x.price : (x.topBid || x.startPrice),
+      ends: x.endsAt || x.expiresAt || 0, x });
+    const rows = list.map(row);
+    const base = rows.filter(o => this.fltMatch(key, o, { tier: true }));
+    const shown = this.fltSort(key, base.filter(o => this.fltMatch(key, o)));
+    const sorts = key === 'trade' ? [['', '新上架的在前'], ['soon', '快到期的在前'], ['rare', '稀有的在前']]
+      : [['', '新上架的在前'], ['cheap', '便宜的在前'], ['dear', '貴的在前'], ['soon', key === 'auc' ? '快結束的在前' : '快到期的在前'], ['rare', '稀有的在前']];
+    const tiers = (key === 'auc' ? ['UR', 'H'] : key === 'sale' ? ['N', 'R', 'SR', 'SSR'] : CARD_TIER_ORDER);
+    return {
+      list: shown.map(o => o.x),
+      bar: rows.length ? this.filterBar(key, { tiers: tiers.map(t => [t, base.filter(o => o.tier === t).length]), sorts, shown: shown.length, total: rows.length }) : '',
+      none: rows.length && !shown.length
+    };
+  },
+
   isMarketTab(k) { return k === 'sale' || k === 'trade' || k === 'auction'; },
   setShopTab(k) { this.shopTab = k; this.redraw(); if (this.isMarketTab(k)) this.loadMarket(k); },
 
@@ -194,8 +212,17 @@ Object.assign(CardGame, {
   },
 
   shopHtml() {
-    const sub = (k, label) => `<button class="cg-subtab ${this.shopTab === k ? 'is-on' : ''}" role="tab"
-      aria-selected="${this.shopTab === k}" onclick="CardGame.setShopTab('${k}')">${label}</button>`;
+    const ls = this.listings();
+    const mineN = { buyback: 0, sale: ls.sales.length, trade: ls.trades.length, auction: ls.auctions.length + ls.bidding.length };
+    const sub = (k, label) => `<button class="cg-subtab cg-st-${k} ${this.shopTab === k ? 'is-on' : ''}" role="tab"
+      aria-selected="${this.shopTab === k}" onclick="CardGame.setShopTab('${k}')"><i aria-hidden="true"></i>${label}${mineN[k] ? `<small>${mineN[k]}</small>` : ''}</button>`;
+    /* 3.82.0 每個分頁一條標題帶:圖示、名稱、一句話講這裡在做什麼(規則照舊) */
+    const HERO = {
+      buyback: ['收購櫃台', '把卡賣給系統,馬上拿到點數'],
+      sale: ['交易市集', '自己訂價錢賣給同學,也能買同學的卡'],
+      trade: ['交換所', '放一張卡、寫下想換的,有人剛好有就直接換'],
+      auction: ['拍賣廳', '神話與隱藏卡在這裡競標']
+    }[this.shopTab] || ['', ''];
     const body = this.shopTab === 'sale' ? this.saleHtml() : this.shopTab === 'trade' ? this.tradeHtml()
       : this.shopTab === 'auction' ? this.auctionHtml() : this.buybackHtml();
     if (this.isMarketTab(this.shopTab)) setTimeout(() => this.loadMarket(this.shopTab), 0);
@@ -203,6 +230,8 @@ Object.assign(CardGame, {
       <div class="cg-subtabs" role="tablist" aria-label="卡牌商店">
         ${sub('buyback', '收購')}${sub('sale', '販售')}${sub('trade', '交換')}${sub('auction', '拍賣')}
       </div>
+      <div class="cg-shop-hero cg-st-${this.shopTab}" aria-hidden="true"><i></i><div><strong>${HERO[0]}</strong><span>${HERO[1]}</span></div>
+        <b><i class="cg-coin"></i>${this.st.balance}</b></div>
       ${body}
     </div>`;
   },
@@ -210,7 +239,9 @@ Object.assign(CardGame, {
   /* ----- 收購 ----- */
   buybackHtml() {
     const bb = this.shopCfg().buyback;
-    const list = this.myCards(o => !this.onlyDupes || o.count > 1);
+    const all = this.myCards(o => !this.onlyDupes || o.count > 1);
+    const base = all.filter(o => this.fltMatch('bb', o, { tier: true }));
+    const list = this.fltSort('bb', base.filter(o => this.fltMatch('bb', o)), o => ({ ...o, n: o.count }));
     return `
       <p class="cg-shop-lead">把卡賣給系統,馬上拿到可用積分。收購價:
         ${CARD_TIER_ORDER.map(t => `<span class="cg-book-tier t-${t}">${CARD_TIERS[t].name} ${bb[t]} 點</span>`).join(' ')}</p>
@@ -219,10 +250,13 @@ Object.assign(CardGame, {
           onchange="CardGame.onlyDupes = this.checked; CardGame.redraw()"> 只看重複的卡</label>
         ${this.myCards(o => o.count > 1).length ? `<button class="btn btn-ghost" onclick="CardGame.sellDupes()">把重複的全部賣掉</button>` : ''}
       </div>
+      ${all.length ? this.filterBar('bb', { tiers: CARD_TIER_ORDER.map(t => [t, base.filter(o => o.tier === t).length]),
+        sorts: [['', '新的卡包在前'], ['rare', '稀有的在前'], ['count', '張數多的在前']], shown: list.length, total: all.length }) : ''}
       ${list.length ? `<div class="cg-book-grid">
         ${list.map(o => `<button class="cg-slot" onclick="CardGame.askBuyback('${o.code}')"
             aria-label="賣掉 ${escapeHtml(this.nameOf(o.code))}">${this.mini(o.code, { count: o.avail, price: bb[o.tier] })}</button>`).join('')}
-      </div>` : StudentApp.pageEmpty('🃏', this.onlyDupes ? '沒有重複的卡' : '還沒有可以賣的卡',
+      </div>` : all.length ? StudentApp.pageEmpty('🔍', '沒有符合的卡', '換個字找找看,或按「清除」看全部。')
+      : StudentApp.pageEmpty('🃏', this.onlyDupes ? '沒有重複的卡' : '還沒有可以賣的卡',
         this.onlyDupes ? '把「只看重複的卡」取消,就能看到全部的卡。' : '上架中的卡不能賣。')}`;
   },
 
@@ -284,7 +318,8 @@ Object.assign(CardGame, {
   saleHtml() {
     const cfg = this.shopCfg(), mine = this.listings().sales;
     const m = this.market.sale;
-    const list = m ? m.list.filter(x => !x.mine && (!this.onlyNeed || !this.count(x.card))) : null;
+    const F = this.mkt('sale', m ? m.list.filter(x => !x.mine && (!this.onlyNeed || !this.count(x.card))) : null);
+    const list = F.list;
     const bal = this.st.balance;
     return `
       <section class="cg-mine">
@@ -308,8 +343,10 @@ Object.assign(CardGame, {
           onchange="CardGame.onlyNeed = this.checked; CardGame.redraw()"> 只看我還沒有的</label>
         <button class="btn btn-ghost" onclick="CardGame.loadMarket('sale', true)">重新整理</button>
       </div>
+      ${F.bar}
       ${!list ? '<div class="cg-loading">讀取中……</div>'
         : m.err ? `<p class="cg-shop-lead">${escapeHtml(m.err)}</p>`
+        : F.none ? StudentApp.pageEmpty('🔍', '沒有符合的卡', '換個字找找看,或按「清除」看全部。')
         : !list.length ? StudentApp.pageEmpty('🛒', '現在沒有人在賣', '等一下再來看看,或自己上架一張。')
         : `<div class="cg-market">${list.map(x => {
             const short = x.price - bal;
@@ -367,7 +404,8 @@ Object.assign(CardGame, {
     const cfg = this.shopCfg(), mine = this.listings().trades;
     const m = this.market.trade;
     const canGive = x => (x.wants || []).filter(w => this.availOf(w) > 0);
-    const list = m ? m.list.filter(x => !x.mine && (!this.onlyCan || canGive(x).length)) : null;
+    const F = this.mkt('trade', m ? m.list.filter(x => !x.mine && (!this.onlyCan || canGive(x).length)) : null);
+    const list = F.list;
     const chip = c => `<span class="cg-want t-${this.split(c).tier}">${escapeHtml(this.nameOf(c))}</span>`;
     return `
       <section class="cg-mine">
@@ -391,8 +429,10 @@ Object.assign(CardGame, {
           onchange="CardGame.onlyCan = this.checked; CardGame.redraw()"> 只看我換得起的</label>
         <button class="btn btn-ghost" onclick="CardGame.loadMarket('trade', true)">重新整理</button>
       </div>
+      ${F.bar}
       ${!list ? '<div class="cg-loading">讀取中……</div>'
         : m.err ? `<p class="cg-shop-lead">${escapeHtml(m.err)}</p>`
+        : F.none ? StudentApp.pageEmpty('🔍', '沒有符合的卡', '換個字找找看,或按「清除」看全部。')
         : !list.length ? StudentApp.pageEmpty('🔁', this.onlyCan ? '沒有你換得起的' : '交換區現在是空的', '等一下再來看看,或自己放一張。')
         : `<div class="cg-market">${list.map(x => {
             const can = canGive(x);
@@ -529,7 +569,8 @@ Object.assign(CardGame, {
     const cfg = this.shopCfg(), ls = this.listings();
     const only = cfg.auctionOnly || ['UR', 'H'];
     const m = this.market.auction;
-    const list = m ? m.list.filter(x => !x.mine) : null;
+    const F = this.mkt('auc', m ? m.list.filter(x => !x.mine) : null);
+    const list = F.list;
     const bal = this.st.balance;
     const canSell = this.myCards(o => only.includes(o.tier)).length;
     return `
@@ -562,8 +603,10 @@ Object.assign(CardGame, {
         <h3>拍賣場</h3>
         <button class="btn btn-ghost" onclick="CardGame.loadMarket('auction', true)">重新整理</button>
       </div>
+      ${F.bar}
       ${!list ? '<div class="cg-loading">讀取中……</div>'
         : m.err ? `<p class="cg-shop-lead">${escapeHtml(m.err)}</p>`
+        : F.none ? StudentApp.pageEmpty('🔍', '沒有符合的卡', '換個字找找看,或按「清除」看全部。')
         : !list.length ? StudentApp.pageEmpty('🔨', '現在沒有拍賣', '有同學拍賣神話或隱藏卡時,會出現在這裡。')
         : `<div class="cg-market">${list.map(x => `
             <div class="cg-listing">
