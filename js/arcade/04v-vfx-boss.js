@@ -10,6 +10,7 @@
      3. 破綻(ArcBossKit.onRest):金色弱點準星圈、身上冒灰煙(喘氣)、地面裂紋;被打斷的話先碎一圈
      4. 換階段(包在 bossAI 外面看 e.phase):光柱 + 兩道衝擊環 + 地印,第 100 層更大
    規則:
+     · 3.72.1 看過雲端真的截圖後調整:能量柱改細、能量殼和法陣調暗(原本霧影騎士整隻被白光蓋掉、沉鐘守門者被粗光柱蓋住)
      · 特效只在 Boss 身邊(法陣半徑 = 身體 + 1.8 格、地印身體 + 2.6 格),不蓋住地上的預告圈 / 線:
        預告是別的物件、畫在上面;衝擊環 0.6~0.8 秒就散,地印半透明
      · 不靠「更多、更亮、更大、換顏色」:每一隻的符文字、粒子形狀、地面質感都不一樣(見 THEME)
@@ -60,7 +61,7 @@ arcVfx2Defer(function () {
   function shell(e, T, life, o) {
     o = o || {};
     if (low() && !o.force) return null;
-    const m = X.energy({ c: T.c, e: T.e, I: o.I == null ? 0.75 : o.I, rim: 2.0, core: 0.05, flow: 2.5, ns: 2.5, band: 0.35 });
+    const m = X.energy({ c: T.c, e: T.e, I: o.I == null ? 0.4 : o.I, rim: 2.0, core: 0.05, flow: 2.5, ns: 2.5, band: 0.35 });
     const g = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), m), r = R(e) * (o.s || 1.35);
     g.scale.set(r, r * 1.15, r); g.renderOrder = 18;
     X.put(g, life, (k, t) => {
@@ -76,9 +77,9 @@ arcVfx2Defer(function () {
     const T = th(e), U = ArcBossKit.ULT[e.type] || {}, dur = Math.max(0.6, U.charge || 1.5), r = R(e) + 1.8;
     const big = e.type === 'chaostrue' && key === 'last';
     /* 腳下兩層法陣:外圈慢轉帶這隻的字,內圈反轉;越接近放招越亮 */
-    X.circle(e.x, e.z, r * (big ? 1.4 : 1), { c: T.c, e: T.e, life: dur + 0.35, spin: 0.7, n: T.n, rings: 3, runes: T.runes, I: 1.3, pulse: 0.25, open: 0.35, close: 0.3,
+    X.circle(e.x, e.z, r * (big ? 1.4 : 1), { c: T.c, e: T.e, life: dur + 0.35, spin: 0.7, n: T.n, rings: 3, runes: T.runes, I: 0.85, pulse: 0.25, open: 0.35, close: 0.3,
       upd: (k, t, mesh, m) => { stick(e)(k, t, mesh); m.uniforms.uI.value = 1.0 + 1.4 * Math.min(1, t / dur); } });
-    if (!low()) X.circle(e.x, e.z, r * 0.62, { c: T.e, e: 0xffffff, life: dur + 0.3, spin: -1.6, n: Math.max(3, Math.round(T.n / 2)), rings: 1, I: 1.1, open: 0.4, upd: stick(e) });
+    if (!low()) X.circle(e.x, e.z, r * 0.62, { c: T.c, e: T.e, life: dur + 0.3, spin: -1.6, n: Math.max(3, Math.round(T.n / 2)), rings: 1, I: 0.65, open: 0.4, upd: stick(e) });
     /* 頭上浮起這隻的符文字 */
     X.sigil(T.ch, e.x, eh(e) + R(e) + 0.9, e.z, { c: T.c, e: T.e, life: dur + 0.2, s: big ? 2.2 : 1.5, rise: 0.5, grow: 0.25, follow: follow(e) });
     /* 能量往身上吸(形狀粒子 + 拉長的流光),最後 0.3 秒最密 */
@@ -90,7 +91,7 @@ arcVfx2Defer(function () {
     /* 地面一圈光點往上飄 */
     X.ringRise(e.x, e.z, r, { n: 26, c: T.c, c1: T.e, up: 2.4, life: 0.9, spreadT: dur * 0.85, size: 0.12, shape: 'spark', I: 2.2 });
     /* 細能量柱慢慢長高(放招前最後一刻最亮) */
-    if (!low()) X.pillar(e.x, e.z, 0.28 + R(e) * 0.12, 4.5 + R(e), { c: T.c, e: T.e, life: dur + 0.1, grow: dur * 0.9, I: 0.85, upd: stick(e) });
+    if (!low()) X.pillar(e.x, e.z, 0.16 + R(e) * 0.06, 4.5 + R(e), { c: T.c, e: T.e, life: dur + 0.1, grow: dur * 0.9, I: 0.45, upd: stick(e) });
     /* 補光:一明一暗,越來越快 */
     every(dur, 0.3, k => { if (alive(e)) X.light(e.x, e.z, T.c, 1 + k * 2.2, 0.22); });
     if (big) { X.later(dur * 0.5, () => X.bloom(0.35)); every(dur, 0.5, () => alive(e) && X.shock(e.x, e.z, r * 1.3, { c: T.c, e: T.e, life: 0.5, I: 0.6, dist: false })); }
@@ -113,8 +114,8 @@ arcVfx2Defer(function () {
     X.ring(x, 0.35, z, { n: 28, c: T.e, c1: T.c, shape: T.sh === 'smoke' ? 'ember' : T.sh, speed: 7.5, life: 0.7, size: 0.3, size1: 0.06, drag: 2, I: 2.2 });
     /* 地面燒出這隻的質感 */
     X.ground(x, z, R(e) + 2.6, T.gr, { c: T.c, e: T.e, d: T.d, life: 2.4, I: 1.4, hold: 0.55 });
-    /* 一根粗光柱炸開後散掉 */
-    if (!low()) X.pillar(x, z, R(e) + 0.5, 7 + (big ? 4 : 0), { c: T.c, e: T.e, life: 0.6, widen: 0.9, I: 1.25 });
+    /* 一根光柱往上衝、很快散掉(細的,不蓋住 Boss 本體:3.72.1 截圖看到粗柱把 Boss 整隻蓋掉) */
+    if (!low()) X.pillar(x, z, 0.3 + R(e) * 0.1, 7 + (big ? 4 : 0), { c: T.c, e: T.e, life: 0.4, widen: 0.5, I: 0.8 });
     X.sigil(T.ch, x, y + R(e) + 1.2, z, { c: T.e, e: 0xffffff, life: 0.6, s: big ? 3 : 2.1, rise: 1.2, grow: 0.8 });
     /* 放招期間:身上一層能量殼 + 不時冒出光點 */
     const life = Math.max(1, Math.min(8, dur || 3));
@@ -138,7 +139,7 @@ arcVfx2Defer(function () {
       X.flash(0xffffff, 0.04); X.shake(0.2);
     }
     /* 金色弱點準星:四瓣、慢轉、一閃一閃,告訴你「現在打」 */
-    X.circle(e.x, e.z, R(e) + 0.8, { c: GOLD, e: 0xffffff, life: dur, spin: -0.5, n: 4, rings: 1, I: 1.1, pulse: 0.6, open: 0.2, close: 0.4, upd: stick(e) });
+    X.circle(e.x, e.z, R(e) + 0.8, { c: GOLD, e: 0xfff0b0, life: dur, spin: -0.5, n: 4, rings: 1, I: 0.8, pulse: 0.6, open: 0.2, close: 0.4, upd: stick(e) });
     X.sigil('破', e.x, eh(e) + R(e) + 0.8, e.z, { c: GOLD, e: 0xffffff, life: Math.min(1.4, dur), s: 1.2, rise: 0.4, follow: follow(e) });
     /* 喘氣:身上冒灰煙、地面裂紋 */
     every(dur, low() ? 0.5 : 0.25, () => { if (alive(e)) X.p({ x: e.x + (Math.random() - 0.5) * R(e), y: eh(e) + R(e) * 0.5, z: e.z + (Math.random() - 0.5) * R(e), vy: 1.2, vx: (Math.random() - 0.5) * 0.4, vz: (Math.random() - 0.5) * 0.4, c: 0x8a8a9a, c1: 0x30303a, size: 0.5, size1: 1.1, life: 1.2, shape: 'smoke', I: 0.5, fadeIn: 0.2 }); });
@@ -150,14 +151,14 @@ arcVfx2Defer(function () {
     if (!alive(e)) return;
     const T = th(e), big = e.type === 'chaostrue', x = e.x, z = e.z;
     X.flash(T.e, 0.06); X.bloom(0.5); X.shake(big ? 0.5 : 0.35); X.light(x, z, T.e, 3.5, 0.6);
-    if (!low()) X.pillar(x, z, R(e) + 0.8, big ? 14 : 9, { c: T.c, e: T.e, life: 1.1, grow: 0.25, widen: 0.5, I: 1.2 });
+    if (!low()) X.pillar(x, z, 0.35 + R(e) * 0.12, big ? 14 : 9, { c: T.c, e: T.e, life: 0.8, grow: 0.25, widen: 0.5, I: 0.8 });
     X.shock(x, z, R(e) + 5, { c: T.c, e: T.e, life: 0.7, I: 1.4 });
     X.later(0.25, () => X.shock(x, z, R(e) + 9, { c: T.e, e: 0xffffff, life: 0.9, I: 0.8 }));
-    X.circle(x, z, R(e) + 2.6, { c: T.c, e: T.e, life: 1.6, spin: 1.2, n: T.n, rings: 3, runes: T.runes, I: 1.6, open: 0.25, close: 0.5, upd: stick(e) });
+    X.circle(x, z, R(e) + 2.6, { c: T.c, e: T.e, life: 1.6, spin: 1.2, n: T.n, rings: 3, runes: T.runes, I: 1.0, open: 0.25, close: 0.5, upd: stick(e) });
     X.ground(x, z, R(e) + 3.2, T.gr, { c: T.c, e: T.e, d: T.d, life: 3, I: 1.5, hold: 0.6 });
     X.burst(x, eh(e), z, { n: big ? 90 : 60, c: T.c, c1: T.e, speed: 10, shape: T.sh, size: 0.28, size1: 0.05, life: 1.1, drag: 1.4, grav: T.grav, I: 2.5 });
     X.sigil(T.ch, x, eh(e) + R(e) + 1.2, z, { c: T.c, e: T.e, life: 1.4, s: big ? 3 : 2.2, rise: 0.8, grow: 0.4, follow: follow(e) });
-    shell(e, T, 1.6, { I: 1.1, s: 1.5 });
+    shell(e, T, 1.6, { I: 0.55, s: 1.5 });
   }
 
   /* 第 100 層換相性(03b affApply):身上一圈金光,提醒「現在怕的流派變了」 */

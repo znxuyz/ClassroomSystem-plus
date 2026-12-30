@@ -81,15 +81,22 @@ async function boss(page, floor, tier) {
     for (let i = 0; i < 60 && !G.boss; i++) await new Promise(r => setTimeout(r, 50));
     const e = G.boss;
     if (!e) return null;
+    window.__b = e;
     await new Promise(r => setTimeout(r, 900));
-    e.x = 0; e.z = -1.5; G.p.x = 0; G.p.z = 4.5;
+    e.x = 0; e.z = 0.5; G.p.x = 0; G.p.z = 4.5;
+    /* 其他怪不殺(有些 Boss 的小怪死掉會連帶傷 Boss / 讓整間房結束),搬到遠處不動;Boss 血固定在九成(不會換階段) */
     window.__hold = setInterval(() => {
-      G.enemies.filter(x => x !== e).forEach(x => { x.hp = 0; G.kill(x, true); });
-      G.p.hp = G.p.maxHp = 99999; e.kitOff = true; e.cd = 99; if (e.hp < e.maxHp * 0.5) e.hp = e.maxHp;
+      G.enemies.filter(x => x !== e).forEach(x => { x.x = 40; x.z = 40; x.cd = 99; x.spd = 0; });
+      if (!G.enemies.includes(e) && e.hp > 0) G.enemies.push(e);
+      G.boss = e;
+      G.p.hp = G.p.maxHp = 99999; e.kitOff = true; e.cd = 99; e.hp = e.maxHp * 0.9;
     }, 50);
     return { type: e.type, name: e.def.name, errs: ArcDirector.errs.length };
   }, [floor, tier]);
 }
+/* 用遊戲時間等(雲端瀏覽器很慢,牆上時間跟遊戲時間對不上):等到蓄力過一半 / 等到放出後 0.15 秒 */
+const waitGame = (page, sec) => page.evaluate(async sec => { const G = ArcGame, t0 = G.time; for (let i = 0; i < 600 && G.time - t0 < sec; i++) await new Promise(r => setTimeout(r, 25)); }, sec);
+const waitRelease = page => page.evaluate(async () => { const e = window.__b; for (let i = 0; i < 800 && !(e.kit && e.kit.ult); i++) await new Promise(r => setTimeout(r, 25)); return !!(e.kit && e.kit.ult); });
 const shot = (page, name) => page.screenshot({ path: `${shots}/${name}.png`, timeout: 120000 });
 const notBlank = page => page.evaluate(() => {
   const c = ArcGame.renderer && ArcGame.renderer.domElement; if (!c) return 0;
@@ -104,18 +111,18 @@ for (const [type, f] of Object.entries(floorOf)) {
   const b = await boss(page, f, 'high');
   if (!b) { ok(`${type}(第 ${f} 層):叫得出來`, false); continue; }
   /* 蓄力:叫真的必殺技(預告 + 蓄力特效),蓄到一半拍;放出後 0.15 秒拍(這時地上有真的必殺技預告) */
-  const charge = await page.evaluate(() => { const G = ArcGame, e = G.boss, U = ArcBossKit.ULT[e.type]; e.kitOff = false; ArcBossKit.castUlt(G, e, 'h60'); e.kitOff = true; return U.charge; });
-  await page.waitForTimeout(Math.round(charge * 500));
+  const charge = await page.evaluate(() => { const G = ArcGame, e = window.__b, U = ArcBossKit.ULT[e.type]; e.kitOff = false; ArcBossKit.castUlt(G, e, 'h60'); e.kitOff = true; return U.charge; });
+  await waitGame(page, charge * 0.5);
   await shot(page, `${type}-1charge`);
-  await page.waitForTimeout(Math.round(charge * 500) + 150);
+  await waitRelease(page); await waitGame(page, 0.15);
   await shot(page, `${type}-2release`);
-  await page.waitForTimeout(1200);
+  await waitGame(page, 1.2);
   await shot(page, `${type}-3during`);
-  await page.evaluate(() => { const G = ArcGame, e = G.boss; e.act = null; ArcBossKit.startRest(G, e, 3, 'broken'); });
-  await page.waitForTimeout(600);
+  await page.evaluate(() => { const G = ArcGame, e = window.__b; e.act = null; ArcBossKit.startRest(G, e, 3, 'broken'); });
+  await waitGame(page, 0.6);
   await shot(page, `${type}-4rest`);
-  await page.evaluate(() => { const G = ArcGame, e = G.boss; e.act = null; e.rest = 0; ArcBossKit.vfx.onPhase(G, e); });
-  await page.waitForTimeout(300);
+  await page.evaluate(() => { const G = ArcGame, e = window.__b; e.act = null; e.rest = 0; ArcBossKit.vfx.onPhase(G, e); });
+  await waitGame(page, 0.3);
   await shot(page, `${type}-5phase`);
   const blank = await notBlank(page);
   const errs = await page.evaluate(n => ArcDirector.errs.slice(n), b.errs);
@@ -125,10 +132,10 @@ for (const [type, f] of Object.entries(floorOf)) {
 for (const tier of ['low', 'mid', 'high']) {
   const b = await boss(page, 100, tier);
   if (!b) { ok(`第 100 層(${tier}):叫得出來`, false); continue; }
-  const charge = await page.evaluate(() => { const G = ArcGame, e = G.boss, U = ArcBossKit.ULT[e.type]; e.kitOff = false; ArcBossKit.castUlt(G, e, 'p1'); e.kitOff = true; return U.charge; });
-  await page.waitForTimeout(Math.round(charge * 600));
+  const charge = await page.evaluate(() => { const G = ArcGame, e = window.__b, U = ArcBossKit.ULT[e.type]; e.kitOff = false; ArcBossKit.castUlt(G, e, 'p1'); e.kitOff = true; return U.charge; });
+  await waitGame(page, charge * 0.6);
   await shot(page, `final-${tier}-charge`);
-  await page.waitForTimeout(Math.round(charge * 400) + 200);
+  await waitRelease(page); await waitGame(page, 0.2);
   await shot(page, `final-${tier}-release`);
   const errs = await page.evaluate(n => ArcDirector.errs.slice(n), b.errs);
   ok(`第 100 層 · ${tier} 畫質:放得出來、沒有錯`, !errs.length, errs.join(' | '));
