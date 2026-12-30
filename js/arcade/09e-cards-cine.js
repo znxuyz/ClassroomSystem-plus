@@ -977,13 +977,13 @@ const CardCine = (() => {
     STYLE, Q,
     warm: pack => {
       const th = typeof CardTheme !== 'undefined' ? CardTheme.of(pack) : null;
-      if (!th || !th.cine || !STYLE[th.cine]) return Promise.resolve(false);
+      if (!th || !th.cine || !STYLE[th.cine] || !CardTheme.hasWorld(pack)) return Promise.resolve(false);
       const load = typeof THREE !== 'undefined' ? Promise.resolve(true)
         : (typeof PetRoom !== 'undefined' && PetRoom.loadThree ? PetRoom.loadThree() : Promise.resolve(false));
       return load.then(ok => ok ? sceneTexMark(THREE, CardTheme.sceneUrl(pack)).then(t => !!t) : false).catch(() => false);
     },
     ready,
-    has: pack => typeof CardTheme !== 'undefined' && !!STYLE[CardTheme.of(pack).cine],
+    has: pack => typeof CardTheme !== 'undefined' && !!STYLE[CardTheme.of(pack).cine] && CardTheme.hasWorld(pack),
     play,
     /* 演出需要的粒子圖集也在驗收台裡看 */
     _tex: { atlasCanvas, zodiacDial, zodiacHalo, candySwirl, candyRing, lanternTex }

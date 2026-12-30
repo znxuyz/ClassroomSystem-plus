@@ -69,14 +69,16 @@ const CardTheme = {
     return CARD_THEMES[code] || { key: 'plain', month: '', scene: null, cine: null, sub: '', desc: '', glow: '#f3d27a', accent: '#9fd8ff', ink: '#fff6e2', deep: '#141824' };
   },
   /* 場景圖網址(沒有就空字串) */
+  /* 直接用 file:// 開(本機測試)讀不到美術庫的圖,也不能拿去當 WebGL 貼圖:當成沒有場景圖,照原本的展示間 */
+  _web: typeof location === 'undefined' || location.protocol !== 'file:',
   sceneUrl(code) {
     const t = this.of(code);
-    if (!t.scene) return '';
+    if (!t.scene || !this._web) return '';
     const base = typeof ART_BASE === 'string' ? ART_BASE : 'assets/';
     try { return new URL(base + t.scene, location.href).href; }   // 寫成完整網址:放進 CSS 變數時才不會被當成相對 css/ 資料夾
     catch (e) { return base + t.scene; }
   },
-  hasWorld(code) { return !!this.of(code).scene; },
+  hasWorld(code) { return !!this.of(code).scene && this._web; },
   /* 放在 .cg-app / 浮層上的 CSS 變數 */
   css(code) {
     const t = this.of(code), url = this.sceneUrl(code);
