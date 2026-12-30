@@ -77,6 +77,7 @@ const notBlank = page => page.evaluate(() => {
 
 const page = await open(960, 600);
 /* 戰鬥房、兩隻不動的怪(有些遺物打在敵人身上),主角不會死 */
+await page.evaluate(v => { window.__relicOnly = v; }, process.env.RELIC_ONLY || '');
 const ids = await page.evaluate(async () => {
   const G = ArcGame;
   ArcVfx.setTier('high');
@@ -87,9 +88,14 @@ const ids = await page.evaluate(async () => {
     G.p.hp = G.p.maxHp = 99999; G.p.x = 0; G.p.z = 2;
     G.enemies.forEach((e, i) => { e.x = i % 2 ? 2.2 : -2.2; e.z = -1.5 - (i >> 1); e.cd = 99; e.spd = 0; e.hp = e.maxHp; });
   }, 50);
-  return Object.keys((ArcFx3.RS || {}).sig || {});
+  const all = Object.keys((ArcFx3.RS || {}).sig || {});
+  /* RELIC_ONLY=relic:rune,tarot:只拍這幾派(gen = 通用);CI 一次最多 60 分鐘,一件約一分鐘 */
+  const only = (window.__relicOnly || '').split(':')[1];
+  if (!only) return all;
+  const pools = only.split(',').map(x => x.trim()).filter(Boolean);
+  return all.filter(id => { const d = ARC_RELICS.find(r => r.id === id); return d && pools.includes(d.pool); });
 });
-ok('有專屬特效的遺物 ≥ 50 件', ids.length >= 50, String(ids.length));
+ok('有專屬特效的遺物(這次拍的)≥ 1 件', ids.length >= 1, String(ids.length));
 const n0 = await page.evaluate(() => ({ a: ArcFx3.errs.length, d: ArcDirector.errs.length }));
 for (const id of ids) {
   const r = await page.evaluate(id => { const G = ArcGame; G.relics.length = 0; try { G.addRelic(id); } catch (e) { return String(e && e.message || e); } return ''; }, id);

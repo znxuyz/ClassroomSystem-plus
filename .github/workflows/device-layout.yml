@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       screens:
-        description: '只跑 id 開頭是這幾個的畫面(逗號分開,空白 = 全部),例如 dex,prep;填 boss 只拍 Boss 特效,填 relic 只拍遺物專屬特效'
+        description: '只跑 id 開頭是這幾個的畫面(逗號分開,空白 = 全部),例如 dex,prep;填 boss 只拍 Boss 特效,填 relic 只拍遺物專屬特效(relic:rune,tarot 只拍那幾派,一次別超過 60 件,不然會超過 60 分鐘)'
         required: false
         default: ''
 
@@ -64,10 +64,11 @@ jobs:
         env:
           SHOTS_DIR: ${{ github.workspace }}/shots
       - name: 地下城遺物專屬特效截圖(有專屬特效的遺物:拿到、直接放)
-        if: always() && github.event.inputs.screens == 'relic'
+        if: always() && startsWith(github.event.inputs.screens, 'relic')
         run: node tests/68-relic-vfx-shots.mjs
         env:
           SHOTS_DIR: ${{ github.workspace }}/shots
+          RELIC_ONLY: ${{ github.event.inputs.screens }}
       - name: 截圖推到 layout-shots 分支
         if: always()
         run: |
