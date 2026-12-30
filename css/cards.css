@@ -1021,6 +1021,7 @@ a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-ligh
 .cg-prog-bar { height: 6px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .12); overflow: hidden; }
 .cg-prog-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--th-glow) 60%, #000), var(--th-glow)); box-shadow: 0 0 10px var(--th-glow); }
 .cg-side .cg-pity-badge { align-self: stretch; text-align: center; }
+.cg-app.is-world .cg-side .cg-pity-badge { background: rgba(8, 9, 16, .72); color: #fff3cf; border-color: color-mix(in srgb, var(--th-glow) 55%, transparent); }   /* 場景亮的地方也看得清楚 */
 .cg-side .cg-draw-btns { flex-direction: column; gap: 10px; }
 .cg-side .cg-draw-btn { min-width: 0; width: 100%; flex-direction: row; justify-content: space-between; padding: 0 18px; }
 .cg-side .cg-draw-btn small { display: inline-flex; align-items: center; gap: 6px; }
@@ -1171,6 +1172,7 @@ a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-ligh
   .cg-pack small { display: none; }
   .cg-pack-thumb { width: 38px; height: 38px; grid-row: 1 / span 2; }
   .cg-draw > .cg-packs { flex-wrap: nowrap; overflow-x: auto; }
+  .cg-head .cg-title, .cg-head .cg-demo { display: none; }   /* 手機橫拿:標題列排成一行,下面的抽卡鈕才不會被壓到(卡包名字在左邊大字) */
 }
 @media (prefers-reduced-motion: reduce) {
   .cg-scene-img, .cg-amb i, .cg-pack-pad { animation: none; }
@@ -1190,7 +1192,8 @@ a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-ligh
 .cg-bench header small { color: #b8b0a2; }
 .cg-bench-x { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .2); background: transparent; color: inherit; cursor: pointer; font-size: 18px; }
 .cg-bench label { display: flex; flex-direction: column; gap: 4px; }
-.cg-bench select { min-height: 36px; border-radius: 8px; background: #1e1a2e; color: inherit; border: 1px solid rgba(232, 196, 106, .3); padding: 0 8px; font: inherit; }
+.cg-bench select { min-height: 36px; border-radius: 8px; background-color: #1e1a2e; color: #f4efe4; color-scheme: dark; -webkit-appearance: none; appearance: none; border: 1px solid rgba(232, 196, 106, .3); padding: 0 8px; font: inherit; }
+.cg-bench select option { background: #1e1a2e; color: #f4efe4; }
 .cg-bench .cg-seg button { min-height: 34px; font-size: 12px; }
 .cg-bench-row { display: flex; gap: 6px; }
 .cg-bench-row.is-wrap { flex-wrap: wrap; }
