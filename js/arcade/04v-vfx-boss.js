@@ -150,13 +150,14 @@ arcVfx2Defer(function () {
   function onPhase(G, e) {
     if (!alive(e)) return;
     const T = th(e), big = e.type === 'chaostrue', x = e.x, z = e.z;
-    X.flash(T.e, 0.06); X.bloom(0.5); X.shake(big ? 0.5 : 0.35); X.light(x, z, T.e, 3.5, 0.6);
+    X.flash(T.e, 0.04); X.bloom(big ? 0.3 : 0.35); X.shake(big ? 0.5 : 0.35); X.light(x, z, T.e, 3.5, 0.6);
     if (!low()) X.pillar(x, z, 0.35 + R(e) * 0.12, big ? 14 : 9, { c: T.c, e: T.e, life: 0.8, grow: 0.25, widen: 0.2, I: 0.75, core: 0.08 });
     X.shock(x, z, R(e) + 5, { c: T.c, e: T.e, life: 0.7, I: 1.4 });
     X.later(0.25, () => X.shock(x, z, R(e) + 9, { c: T.e, e: 0xffffff, life: 0.9, I: 0.8 }));
     X.circle(x, z, R(e) + 2.6, { c: T.c, e: T.e, life: 1.6, spin: 1.2, n: T.n, rings: 3, runes: T.runes, I: 1.0, open: 0.25, close: 0.5, upd: stick(e) });
     X.ground(x, z, R(e) + 3.2, T.gr, { c: T.c, e: T.e, d: T.d, life: 3, I: 1.5, hold: 0.6 });
-    X.burst(x, eh(e), z, { n: big ? 90 : 60, c: T.c, c1: T.e, speed: 10, shape: T.sh, size: 0.28, size1: 0.05, life: 1.1, drag: 1.4, grav: T.grav, I: 2.5 });
+    /* 第 100 層原本 90 顆、亮度 2.5:截圖整片粉白蓋住 Boss → 調成 64 顆、1.8,而且往外飛快一點 */
+    X.burst(x, eh(e), z, { n: big ? 64 : 60, c: T.c, c1: T.e, speed: big ? 12 : 10, shape: T.sh, size: 0.28, size1: 0.05, life: 1.1, drag: 1.4, grav: T.grav, I: big ? 1.8 : 2.2 });
     X.sigil(T.ch, x, eh(e) + R(e) + 1.2, z, { c: T.c, e: T.e, life: 1.4, s: big ? 3 : 2.2, rise: 0.8, grow: 0.4, follow: follow(e) });
     shell(e, T, 1.6, { I: 0.55, s: 1.5 });
   }
