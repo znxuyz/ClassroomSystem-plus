@@ -92,7 +92,7 @@ const CardApi = {
     return this.demo() ? CardDemo.pack(code)
       : this.req('/v1/pack/' + code + '?classId=' + encodeURIComponent(this.classId()));
   },
-  /* 3.70.0 自己的抽卡與交易紀錄(伺服器 /v1/history,只讀) */
+  /* 3.81.0 自己的抽卡與交易紀錄(伺服器 /v1/history,只讀) */
   history() {
     return this.demo() ? CardDemo.history()
       : this.req('/v1/history?classId=' + encodeURIComponent(this.classId()));
@@ -358,7 +358,7 @@ const CardGame = {
           + `--t:${(9 + r(4) * 10).toFixed(1)}s;--d:${(-r(5) * 15).toFixed(1)}s;--dx:${((r(6) - 0.5) * 120).toFixed(0)}px"></i>`;
       }).join('');
     }
-    /* 3.70.0 主題世界:目前這一包有場景圖,整個展示間就換成那個世界(抽卡、圖鑑、商店都是);
+    /* 3.81.0 主題世界:目前這一包有場景圖,整個展示間就換成那個世界(抽卡、圖鑑、商店都是);
        沒有場景圖的包維持原本的典藏展示間 */
     const code = this.themePack(), th = CardTheme.of(code), world = CardTheme.hasWorld(code);
     return `<section class="cg-app gs-app is-${this.view}${this.railOpen ? ' is-rail' : ''} gfx-${this.gfx()}${world ? ' is-world' : ''}"
@@ -649,7 +649,7 @@ const CardGame = {
      光束一開始量到太慢(平均一幀 > 28ms)自動降一檔。 */
   SHOW_STAGE: 480,
   rankOf(tier) { return CARD_TIER_ORDER.indexOf(tier); },
-  /* 動畫設定(3.70.0,右上角 ⚙):full 完整演出、short 精簡(原本的光束)、off 直接看結果。只記在這台裝置 */
+  /* 動畫設定(3.81.0,右上角 ⚙):full 完整演出、short 精簡(原本的光束)、off 直接看結果。只記在這台裝置 */
   animMode() {
     if (this.benchMode && this.benchMode.anim) return this.benchMode.anim;     // 驗收台指定 A/B
     let v = null;
@@ -816,7 +816,7 @@ const CardGame = {
     }
     try { this.beamRun(s, wrap); } catch (e) { this.land(); }   // 畫不出來就直接攤牌,不能停在這裡
   },
-  /* 3.70.0 電影式開包(09e-cards-cine.js):進入主題世界 → 穿越 → 能量聚集 → 稀有度一階一階升 → 爆發 → 發牌。
+  /* 3.81.0 電影式開包(09e-cards-cine.js):進入主題世界 → 穿越 → 能量聚集 → 稀有度一階一階升 → 爆發 → 發牌。
      演完以後畫布不收掉,變成攤牌、特寫、總覽的背景(待機:場景暗下來、主題粒子慢慢飄) */
   cineRun(s, wrap) {
     const top = Math.min(s.best, 4), base = s.best === 0 ? 0 : 1;
@@ -1175,7 +1175,7 @@ const CardGame = {
     this.draw(n);
   },
 
-  /* ----- 紀錄(3.70.0):抽卡紀錄與交易紀錄,伺服器只給自己的 ----- */
+  /* ----- 紀錄(3.81.0):抽卡紀錄與交易紀錄,伺服器只給自己的 ----- */
   logHtml() {
     if (!this._log && !this._logLoading) {
       this._logLoading = true;
@@ -1222,7 +1222,7 @@ const CardGame = {
     </div>`;
   },
 
-  /* ----- 設定(3.70.0,右上角 ⚙):畫質、抽卡動畫、聲音。只記在這台裝置 ----- */
+  /* ----- 設定(3.81.0,右上角 ⚙):畫質、抽卡動畫、聲音。只記在這台裝置 ----- */
   openSettings() {
     const g = (() => { try { return localStorage.getItem('arc-gfx') || 'auto'; } catch (e) { return 'auto'; } })();
     const a = this.animMode();
