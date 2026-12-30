@@ -321,7 +321,7 @@ ARC_RELICS.push(
   { id: 'reaperCloak',code: '大阿爾_UP_7',   pool: 'tarot', up: true, icon: '🧥', name: '死神的破舊斗篷',
     lv: { hp: [0.2, 0.25, 0.3], dmg: [15, 20, 25] }, text: l => `命中生命低於 ${Math.round(l.hp * 100)}% 的小怪追加 ${l.dmg} 點` },
   { id: 'judgeScale', code: '大阿爾_UP_10',  pool: 'tarot', up: true, icon: '🔆', name: '審判的黃金天平',
-    lv: { need: [4, 3, 2], dmg: [25, 35, 42] }, text: l => `同一隻怪被命中 ${l.need} 次後降下審判光束 ${l.dmg} 點` },
+    lv: { need: [4, 3, 3], dmg: [25, 35, 45] }, text: l => `同一隻怪被命中 ${l.need} 次後降下審判光束 ${l.dmg} 點` },
   /* 易經卜卦 */
   { id: 'fishPair',   code: '易經卜_FIX_1',  pool: 'iching', rarity: 2, icon: '🐟', name: '太極兩儀吸血魚',
     text: '命中時 3% 生成黑白游魚,游回來回 1 血' },

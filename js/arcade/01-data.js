@@ -335,7 +335,7 @@ const ARC_RELICS = [
   { id: 'cornucopia', code: '盧恩符_UP_1',  pool: 'rune', up: true, peak: 4, icon: '🌽', name: '豐饒之角',
     lv: { every: [5, 4, 3] }, text: l => `金幣彈每命中 ${l.every} 次,噴出 3 枚散射金幣彈` },
   { id: 'thorHammer', code: '盧恩符_UP_3',  pool: 'rune', up: true, icon: '🔨', name: '索爾的風暴雷錘',
-    lv: { n: [2, 3, 4], dmg: [10, 12, 14] }, text: l => `每次施法多發 ${l.n} 顆追蹤雷球各 ${l.dmg} 點` },
+    lv: { n: [2, 3, 3], dmg: [10, 12, 14] }, text: l => `每次施法多發 ${l.n} 顆追蹤雷球各 ${l.dmg} 點` },
   { id: 'runeStele',  code: '盧恩符_UP_4',  pool: 'rune', up: true, icon: '🪨', name: '奧丁的盧恩石碑',
     lv: { dmg: [20, 30, 45] }, text: l => `敵人受兩種符文後被刻印,下次命中引爆 ${l.dmg} 點真實傷害` },
   { id: 'fimbul',     code: '盧恩符_UP_8',  pool: 'rune', up: true, icon: '❄️', name: '芬布爾之冬的寒流',

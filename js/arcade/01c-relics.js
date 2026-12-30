@@ -289,7 +289,7 @@ ARC_RELICS.push(
   { id: 'scorpioNeedle',code:'西洋占_UP_5',  pool: 'astro', up: true, icon: '🦂', name: '天蠍座的致命毒針',
     lv: { need: [3, 3, 2], dmg: [5, 7, 10], dur: [3, 4, 5] }, text: l => `同一目標被占星彈打中 ${l.need} 次,中星毒每秒 ${l.dmg} 點真實傷害 ${l.dur} 秒` },
   { id: 'blackHole',   code: '西洋占_UP_8',  pool: 'astro', up: true, peak: 4, icon: '🕳️', name: '天王星的黑洞核心',
-    lv: { need: [4, 3, 3], dur: [2, 2.5, 3], dmg: [25, 35, 55] }, text: l => `每施放 ${l.need} 次占星技能生成黑洞,牽引 ${l.dur} 秒後爆炸 ${l.dmg} 點` },
+    lv: { need: [4, 3, 3], dur: [2, 2.5, 3], dmg: [25, 35, 45] }, text: l => `每施放 ${l.need} 次占星技能生成黑洞,牽引 ${l.dur} 秒後爆炸 ${l.dmg} 點` },
   { id: 'neptuneCharm',code: '西洋占_UP_9',  pool: 'astro', up: true, icon: '🌊', name: '海王星的潮汐御守',
     lv: { dmg: [6, 8, 10], slow: [0.1, 0.15, 0.2] }, text: l => `占星地形每秒放出潮汐波 ${l.dmg} 點水傷並減速 ${Math.round(l.slow * 100)}%` },
   { id: 'plutoSoul',   code: '西洋占_UP_10', pool: 'astro', up: true, icon: '💀', name: '冥王星的冥府魂晶',

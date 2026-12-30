@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       screens:
-        description: '只跑 id 開頭是這幾個的畫面(逗號分開,空白 = 全部),例如 dex,prep'
+        description: '只跑 id 開頭是這幾個的畫面(逗號分開,空白 = 全部),例如 dex,prep;填 boss 只拍 Boss 特效'
         required: false
         default: ''
 
@@ -32,7 +32,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: device-layout-${{ github.ref }}
+  group: device-layout-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -59,7 +59,7 @@ jobs:
         env:
           SHOTS_DIR: ${{ github.workspace }}/shots
       - name: 地下城 Boss 典藏特效截圖(15 種 Boss 的蓄力、放出、破綻、換階段;第 100 層三種畫質)
-        if: always() && github.event.inputs.screens == ''
+        if: always() && (github.event.inputs.screens == '' || github.event.inputs.screens == 'boss')
         run: node tests/67-boss-vfx-shots.mjs
         env:
           SHOTS_DIR: ${{ github.workspace }}/shots
