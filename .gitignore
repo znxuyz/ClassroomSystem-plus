@@ -28,6 +28,7 @@ cards-worker/.wrangler/
 /assets/pets
 /assets/pets3d
 /assets/skill
+/assets/cards
 tests/_shots/
 __pycache__/
 

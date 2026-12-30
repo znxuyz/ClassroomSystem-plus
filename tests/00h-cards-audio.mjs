@@ -29,7 +29,10 @@ const SFX = new Set(Object.keys(real.SoundKit.SFX_LIST)), STINGS = new Set(Objec
 
 const code = src('js/arcade/09d-cards-audio.js');
 const used = name => [...code.matchAll(new RegExp(name + "\\('([A-Za-z0-9_]+)'", 'g'))].map(m => m[1]);
-const sfxUsed = [...new Set(used('sfx'))], stingUsed = [...new Set(used('sting'))];
+/* 3.70.0 主題世界的聲音對照表(THEME_SFX)裡的名字也要都在音效庫裡 */
+const themeBlock = (code.match(/const THEME_SFX = \{[\s\S]*?\n  \};/) || [''])[0];
+const themeUsed = [...themeBlock.matchAll(/'([A-Za-z0-9_]+)'/g)].map(m => m[1]);
+const sfxUsed = [...new Set(used('sfx').concat(themeUsed))], stingUsed = [...new Set(used('sting'))];
 const missing = sfxUsed.filter(n => !SFX.has(n)).concat(stingUsed.filter(n => !STINGS.has(n)));
 ok(`用到的 ${sfxUsed.length} 個音效、${stingUsed.length} 段短樂句,音效庫裡都有`, missing.length === 0, missing.join(', '));
 

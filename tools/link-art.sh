@@ -12,7 +12,7 @@ if [ ! -d "$SRC" ]; then
 fi
 SRC="$(cd "$SRC" && pwd)"
 mkdir -p assets
-for d in arcade arcade3d badges pets pets3d skill; do
+for d in arcade arcade3d badges pets pets3d skill cards; do
   if [ -L "assets/$d" ]; then rm "assets/$d"
   elif [ -e "assets/$d" ]; then echo "assets/$d 已經有真的資料夾,略過"; continue; fi
   ln -s "$SRC/$d" "assets/$d"

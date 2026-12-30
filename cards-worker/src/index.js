@@ -52,6 +52,28 @@ const json = (body, status, headers) => new Response(JSON.stringify(body), {
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers }
 });
 
+/* ---------- GET /v1/history(3.70.0):自己的抽卡紀錄與交易紀錄,只讀 ----------
+   抽卡:pulls 表最近 30 次(哪一包、幾張、花幾點、抽到什麼);
+   交易:deals 表裡自己是 a 或 b 的最近 30 筆(收購、販售、交換、拍賣),撤銷過的標 revoked。 */
+async function history(req, env) {
+  const user = await login(req, env);
+  const me = await whoInClass(env, user, checkClassId(new URL(req.url).searchParams.get('classId')));
+  const [pulls, deals] = await env.DB.batch([
+    env.DB.prepare('SELECT pack, cards, cost, at FROM pulls WHERE ckey=? AND sid=? ORDER BY at DESC LIMIT 30').bind(me.ckey, me.sid),
+    env.DB.prepare(`SELECT id, kind, card, card2, n, price, at, revoked, (a_ckey = ?1 AND a_sid = ?2) AS mineA FROM deals
+      WHERE (a_ckey = ?1 AND a_sid = ?2) OR (b_ckey = ?1 AND b_sid = ?2) ORDER BY at DESC LIMIT 30`).bind(me.ckey, me.sid)
+  ]);
+  return {
+    pulls: pulls.results.map(r => {
+      let cards = [];
+      try { cards = JSON.parse(r.cards); } catch (e) { cards = []; }
+      return { pack: r.pack, cost: r.cost, at: r.at, cards: (Array.isArray(cards) ? cards : []).map(c => (c && c.code) || String(c)) };
+    }),
+    deals: deals.results.map(r => ({ id: r.id, kind: r.kind, card: r.card, card2: r.card2, n: r.n, price: r.price, at: r.at,
+      revoked: r.revoked || 0, side: r.mineA ? 'a' : 'b' }))
+  };
+}
+
 /* ---------- GET /v1/state ---------- */
 async function state(req, env, ctx) {
   const user = await login(req, env);
@@ -307,6 +329,7 @@ export default {
       else if (req.method === 'GET' && path === '/v1/teacher/packs') out = await teacherPacks(req, env);
       else if (req.method === 'GET' && path === '/v1/teacher/deals') out = await market.teacherDeals(req, env);
       else if (req.method === 'POST' && path === '/v1/teacher/revoke') out = await market.teacherRevoke(req, env);
+      else if (req.method === 'GET' && path === '/v1/history') out = await history(req, env);
       else if (req.method === 'GET' && path === '/v1/market') out = await market.browse(req, env, ctx);
       else if (req.method === 'POST' && Object.hasOwn(MARKET, path)) out = await MARKET[path](req, env, ctx);
       else if (req.method === 'GET' && path === '/v1/arcade/board') out = await getBoard(req, env);

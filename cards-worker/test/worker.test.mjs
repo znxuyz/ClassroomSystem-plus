@@ -349,6 +349,26 @@ test('收購：照固定價收，加進可用積分，留下紀錄', async () =>
   assert.equal(st.body.shop.buyback.UR, 20);
 });
 
+test('紀錄:只看得到自己的抽卡與交易,新的在前', async () => {
+  await cleanMarket();
+  await db.prepare('DELETE FROM pulls').run();
+  const kid = await token('kid-uid', 'kid@school.tw');
+  await call('POST', '/v1/draw', kid, { classId: 'c601', pack: 'Y1-01', count: 1 });
+  await call('POST', '/v1/draw', kid, { classId: 'c601', pack: 'Y1-01', count: 10 });
+  await give(CK, 's1', 'Y1-01-001', 2);
+  await call('POST', '/v1/buyback', kid, { classId: 'c601', card: 'Y1-01-001', n: 1 });
+  const r = await call('GET', '/v1/history?classId=c601', kid);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.pulls.map(p => p.cards.length), [10, 1]);
+  assert.equal(r.body.pulls[0].cost, 45);
+  assert.ok(r.body.pulls[0].cards.every(c => c.startsWith('Y1-01-')));
+  assert.equal(r.body.deals.length, 1);
+  assert.equal(r.body.deals[0].kind, 'buyback');
+  assert.equal(r.body.deals[0].side, 'a');
+  const bad = await call('GET', '/v1/history?classId=c601');
+  assert.equal(bad.status, 401);
+});
+
 test('販售：價錢範圍、神話與隱藏不能定價、最多三張、上架中的卡鎖住', async () => {
   await cleanMarket();
   const kid = await token('kid-uid', 'kid@school.tw');
