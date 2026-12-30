@@ -581,7 +581,7 @@ const CardCine = (() => {
     const colOf = i => hex(o.cols[Math.min(i, o.cols.length - 1)] || '#ffffff');
     const glowC = hex(th.glow), accC = hex(th.accent);
     let fired = -1, burstDone = false, done = false, mode = 'play', t = 0, idleT = 0, speed = o.speed || 1, paused = false;
-    const timers = [];
+    const timers = [], cues = {};
 
     /* 這一段的鏡頭 */
     const shotAt = time => {
@@ -719,7 +719,10 @@ const CardCine = (() => {
         const dEnd = Math.abs(time - T2);
         U().flash.value = Math.max(U().flash.value * Math.exp(-dt * 4.5), dEnd < 0.18 ? (1 - dEnd / 0.18) * 0.85 : 0);
         if (dEnd < 0.18) U().flashC.value.set(...lerp3(glowC, [1, 1, 1], 0.55));
-        // 段落事件
+        // 段落事件(聲音:09d-cards-audio.js 的主題對照)
+        for (const [k, at] of [['enter', 0], ['dive', T1], ['gather', T2], ['burst', T4]]) {
+          if (time >= at && !cues[k]) { cues[k] = 1; if (o.onCue) try { o.onCue(k); } catch (e) { /* 聲音壞掉不影響演出 */ } }
+        }
         if (time >= T3) { const i = Math.min(chain.length - 1, Math.floor((time - T3) / step)); while (fired < i) rankStep(++fired); }
         if (time >= T4 && !burstDone) { burstDone = true; finale(); }
         if (time >= DUR && !done) { done = true; toIdle(); if (o.onLand) try { o.onLand(); } catch (e) { /* 演出外面的錯不影響這裡 */ } }

@@ -145,6 +145,22 @@ const CardAudio = (() => {
     }
   }
 
+  /* ---------- 3.70.0 主題世界的電影式開包:每個主題自己的聲音 ----------
+     目前都是音效庫裡已經有的聲音,挑最接近主題的;原創的主題音效與配樂列在
+     docs/美術提示詞/卡牌收藏/抽卡主題資產需求.md 第 2 節 ⑦,做好後先放進 sfx-library、量過音量,
+     複製到 vendor/sound-kit/,再改這張表(enter 進入世界、dive 穿越、gather 能量聚集、burst 爆發)。 */
+  const THEME_SFX = {
+    zodiac:    { enter: ['gzGong'], dive: ['astroFollow'], gather: ['icHexagram'], burst: ['ultBoom', 'gzGong'] },
+    candy:     { enter: ['alcBubble'], dive: ['astroFollow'], gather: ['astroStar'], burst: ['alcBurst', 'pickup'] },
+    fireworks: { enter: ['fuse'], dive: ['ultCharge'], gather: ['fuse'], burst: ['ultBoom', 'alcBurst'] }
+  };
+  function cue(pack, k) {
+    const key = typeof CardTheme !== 'undefined' ? CardTheme.of(pack).key : '';
+    const list = (THEME_SFX[key] || {})[k];
+    if (!list) return;
+    list.forEach((n, i) => (i ? later(140 * i, () => sfx(n)) : sfx(n)));
+  }
+
   if (typeof document !== 'undefined' && document.addEventListener) {
     const go = () => { if (!on()) return; unlocked = true; safe(() => K.unlock()); tick(); };
     document.addEventListener('pointerdown', go, true);
@@ -159,5 +175,5 @@ const CardAudio = (() => {
 
   install();
 
-  return { btnHtml, toggle, on, _tick: tick, _install: install };
+  return { btnHtml, toggle, on, cue, THEME_SFX, _tick: tick, _install: install };
 })();

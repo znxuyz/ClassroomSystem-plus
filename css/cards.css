@@ -1158,10 +1158,13 @@ a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-ligh
   .cg-hero-title { font-size: 26px; }
   .cg-hero-sub { font-size: 12px; }
   .cg-feature { min-height: 40px; padding: 4px 12px; margin-top: 2px; }
-  .cg-draw > .cg-pack-wrap { width: calc((var(--vh1, 1vh) * 100 - 110px) * .62); min-width: 90px; }
+  .cg-draw > .cg-pack-wrap { width: calc((var(--vh1, 1vh) * 100 - 150px) * .6); min-width: 90px; align-self: end; margin-bottom: 6px; }   /* 靠下放,上面的分頁列才不會壓到卡包 */
   .cg-prog { display: none; }
   .cg-side { align-self: center; gap: 8px; padding-bottom: 0; }
   .cg-side .cg-draw-btn { min-height: 48px; }
+  .cg-side .cg-corner { align-self: stretch; }
+  .cg-side .cg-corner .cg-info-btn { width: 100%; justify-content: center; }
+  .cg-side .cg-rates-pop { bottom: 50px; max-height: calc(var(--vh1, 1vh) * 100 - 80px); overflow: auto; }
   .cg-pack { min-height: 44px; padding: 2px 10px 2px 2px; }
   .cg-pack small { display: none; }
   .cg-pack-thumb { width: 38px; height: 38px; grid-row: 1 / span 2; }

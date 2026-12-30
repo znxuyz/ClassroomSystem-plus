@@ -346,7 +346,7 @@ const CardGame = {
     const body = this.view === 'book' ? `<div class="cg-panel">${this.bookHtml()}</div>`
       : this.view === 'shop' ? `<div class="cg-panel">${this.shopHtml()}</div>`
       : this.view === 'log' ? `<div class="cg-panel">${this.logHtml()}</div>` : this.drawHtml();
-    return this.shell(this.head(), body, this.view === 'draw' ? this.ratesHtml() : '');
+    return this.shell(this.head(), body);
   },
 
   /* 全螢幕的典藏展示間:深色舞台、上方聚光燈、底下圓形絲絨台、慢慢飄的金箔 */
@@ -480,6 +480,7 @@ const CardGame = {
           </div>
           <span class="cg-pity-badge ${pity.c10 >= 9 ? 'is-sure' : ''}">${pity.c10 >= 9 ? '下一抽一定有史詩以上!' : `再 ${10 - Math.min(9, pity.c10)} 抽一定有史詩以上`}</span>
           <div class="cg-draw-btns">${btn(1, cfg.single)}${btn(10, cfg.ten)}</div>
+          ${this.ratesHtml()}
         </div>
         <div class="cg-packs" role="radiogroup" aria-label="選卡包">
           ${packs.map(p => {
@@ -497,7 +498,7 @@ const CardGame = {
       </div>`;
   },
 
-  /* 左下角:機率與保底(收起來,不佔畫面中間) */
+  /* 機率與保底:放在抽卡按鈕下面,按了才展開 */
   ratesHtml() {
     const cur = this.curPack();
     if (!cur) return '';
@@ -830,6 +831,7 @@ const CardGame = {
         s.L.style.setProperty('--cg-glow', cols[i]);
         this.quake();
       },
+      onCue: k => { if (this.show === s && typeof CardAudio !== 'undefined' && CardAudio.cue) CardAudio.cue(s.pack, k); },
       onLand: () => { if (this.show === s) this.land(); }
     });
     wrap.classList.add('is-out');
