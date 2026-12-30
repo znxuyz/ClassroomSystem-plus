@@ -75,7 +75,9 @@ async function boss(page, floor, tier) {
     const G = ArcGame;
     if (window.__hold) clearInterval(window.__hold);
     ArcVfx.setTier(tier);
-    G.enemies.slice().forEach(e => { e.hp = 0; G.kill(e, true); });
+    /* 上一隻 Boss 有生命鎖殺不死:整個拿掉,特效等 1.5 秒散掉 */
+    G.enemies.forEach(x => G.removeMesh(x)); G.enemies = []; G.boss = null; window.__b = null;
+    await new Promise(r => setTimeout(r, 1500));
     G.floor = floor; G.phase = 'fight';
     G.room = { id: 'shot', kind: 'boss', links: {}, d: 10 }; G.startWave(10);
     for (let i = 0; i < 60 && !G.boss; i++) await new Promise(r => setTimeout(r, 50));
@@ -88,7 +90,7 @@ async function boss(page, floor, tier) {
     window.__hold = setInterval(() => {
       G.enemies.filter(x => x !== e).forEach(x => { x.x = 40; x.z = 40; x.cd = 99; x.spd = 0; });
       if (!G.enemies.includes(e) && e.hp > 0) G.enemies.push(e);
-      G.boss = e;
+      G.boss = e; e.x = 0; e.z = 0.5;
       G.p.hp = G.p.maxHp = 99999; e.kitOff = true; e.cd = 99; e.hp = e.maxHp * 0.9;
     }, 50);
     return { type: e.type, name: e.def.name, errs: ArcDirector.errs.length };
@@ -109,7 +111,7 @@ const page = await open(1280, 800);
 const floorOf = await page.evaluate(() => { const o = {}; for (let f = 1; f <= 100; f++) { if (ArcGame.floorKind(f) === 'normal') continue; const t = ArcGame.bossType(f); if (!o[t]) o[t] = f; } return o; });
 for (const [type, f] of Object.entries(floorOf)) {
   const b = await boss(page, f, 'high');
-  if (!b) { ok(`${type}(第 ${f} 層):叫得出來`, false); continue; }
+  if (!b || b.type !== type) { ok(`${type}(第 ${f} 層):叫得出來`, false, b ? '叫出來的是 ' + b.type : ''); continue; }
   /* 蓄力:叫真的必殺技(預告 + 蓄力特效),蓄到一半拍;放出後 0.15 秒拍(這時地上有真的必殺技預告) */
   const charge = await page.evaluate(() => { const G = ArcGame, e = window.__b, U = ArcBossKit.ULT[e.type]; e.kitOff = false; ArcBossKit.castUlt(G, e, 'h60'); e.kitOff = true; return U.charge; });
   await waitGame(page, charge * 0.5);
@@ -144,10 +146,12 @@ for (const tier of ['low', 'mid', 'high']) {
 {
   const p2 = await open(844, 390);
   await boss(p2, 100, 'mid');
-  await p2.waitForTimeout(500);
+  /* 等第一次相性輪換的狀態建好(雲端瀏覽器慢,牆上 0.5 秒可能還沒跑到一幀) */
+  await p2.evaluate(async () => { for (let i = 0; i < 400 && !(window.__b && window.__b.affStep != null && document.getElementById('arcBossAff')); i++) await new Promise(r => setTimeout(r, 25)); });
+  await waitGame(p2, 0.3);
   await shot(p2, 'final-phone-aff');
   const box = await p2.evaluate(() => { const a = document.getElementById('arcBossAff'); if (!a || a.hidden) return null; const r = a.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, w: r.width, h: innerHeight }; });
-  ok('手機橫拿:第 100 層血條下面有怕 / 抗那一行,在畫面上方 30% 以內', !!box && box.bottom < box.h * 0.3, JSON.stringify(box));
+  ok('手機橫拿:第 100 層血條下面有怕 / 抗那一行,在畫面上方 30% 以內', !!box && box.w > 50 && box.bottom < box.h * 0.3, JSON.stringify(box));
   await p2.close();
 }
 await page.close();

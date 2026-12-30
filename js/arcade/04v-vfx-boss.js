@@ -10,7 +10,7 @@
      3. 破綻(ArcBossKit.onRest):金色弱點準星圈、身上冒灰煙(喘氣)、地面裂紋;被打斷的話先碎一圈
      4. 換階段(包在 bossAI 外面看 e.phase):光柱 + 兩道衝擊環 + 地印,第 100 層更大
    規則:
-     · 3.72.1 看過雲端真的截圖後調整:能量柱改細、能量殼和法陣調暗(原本霧影騎士整隻被白光蓋掉、沉鐘守門者被粗光柱蓋住)
+     · 3.72.1 看過雲端真的截圖後調整:能量柱改細、中間透明(只亮邊)、能量殼和法陣調暗(原本霧影騎士整隻被白光蓋掉、沉鐘守門者被粗光柱蓋住)
      · 特效只在 Boss 身邊(法陣半徑 = 身體 + 1.8 格、地印身體 + 2.6 格),不蓋住地上的預告圈 / 線:
        預告是別的物件、畫在上面;衝擊環 0.6~0.8 秒就散,地印半透明
      · 不靠「更多、更亮、更大、換顏色」:每一隻的符文字、粒子形狀、地面質感都不一樣(見 THEME)
@@ -91,7 +91,7 @@ arcVfx2Defer(function () {
     /* 地面一圈光點往上飄 */
     X.ringRise(e.x, e.z, r, { n: 26, c: T.c, c1: T.e, up: 2.4, life: 0.9, spreadT: dur * 0.85, size: 0.12, shape: 'spark', I: 2.2 });
     /* 細能量柱慢慢長高(放招前最後一刻最亮) */
-    if (!low()) X.pillar(e.x, e.z, 0.16 + R(e) * 0.06, 4.5 + R(e), { c: T.c, e: T.e, life: dur + 0.1, grow: dur * 0.9, I: 0.45, upd: stick(e) });
+    if (!low()) X.pillar(e.x, e.z, 0.16 + R(e) * 0.06, 4.5 + R(e), { c: T.c, e: T.e, life: dur + 0.1, grow: dur * 0.9, I: 0.45, core: 0.1, upd: stick(e) });
     /* 補光:一明一暗,越來越快 */
     every(dur, 0.3, k => { if (alive(e)) X.light(e.x, e.z, T.c, 1 + k * 2.2, 0.22); });
     if (big) { X.later(dur * 0.5, () => X.bloom(0.35)); every(dur, 0.5, () => alive(e) && X.shock(e.x, e.z, r * 1.3, { c: T.c, e: T.e, life: 0.5, I: 0.6, dist: false })); }
@@ -115,7 +115,7 @@ arcVfx2Defer(function () {
     /* 地面燒出這隻的質感 */
     X.ground(x, z, R(e) + 2.6, T.gr, { c: T.c, e: T.e, d: T.d, life: 2.4, I: 1.4, hold: 0.55 });
     /* 一根光柱往上衝、很快散掉(細的,不蓋住 Boss 本體:3.72.1 截圖看到粗柱把 Boss 整隻蓋掉) */
-    if (!low()) X.pillar(x, z, 0.3 + R(e) * 0.1, 7 + (big ? 4 : 0), { c: T.c, e: T.e, life: 0.4, widen: 0.5, I: 0.8 });
+    if (!low()) X.pillar(x, z, 0.3 + R(e) * 0.1, 7 + (big ? 4 : 0), { c: T.c, e: T.e, life: 0.4, widen: 0.2, I: 0.8, core: 0.08 });
     X.sigil(T.ch, x, y + R(e) + 1.2, z, { c: T.e, e: 0xffffff, life: 0.6, s: big ? 3 : 2.1, rise: 1.2, grow: 0.8 });
     /* 放招期間:身上一層能量殼 + 不時冒出光點 */
     const life = Math.max(1, Math.min(8, dur || 3));
@@ -124,7 +124,7 @@ arcVfx2Defer(function () {
     if (big && key === 'last') {
       /* 終焉:四道往外推的光環 + 天上落下的光柱 */
       [0.3, 0.7, 1.1, 1.5].forEach((t, i) => X.later(t, () => X.shock(x, z, 6 + i * 3, { c: T.c, e: T.e, life: 0.9, I: 1.1 - i * 0.15 })));
-      if (!low()) for (let i = 0; i < 6; i++) X.later(0.2 + i * 0.15, () => { const a = i / 6 * TAU; X.pillar(x + Math.sin(a) * 5, z + Math.cos(a) * 5, 0.5, 10, { c: T.e, e: 0xffffff, life: 0.5, widen: 0.4, I: 1 }); });
+      if (!low()) for (let i = 0; i < 6; i++) X.later(0.2 + i * 0.15, () => { const a = i / 6 * TAU; X.pillar(x + Math.sin(a) * 5, z + Math.cos(a) * 5, 0.5, 10, { c: T.e, e: 0xffffff, life: 0.5, widen: 0.2, I: 0.9, core: 0.1 }); });
     }
   }
 
@@ -151,7 +151,7 @@ arcVfx2Defer(function () {
     if (!alive(e)) return;
     const T = th(e), big = e.type === 'chaostrue', x = e.x, z = e.z;
     X.flash(T.e, 0.06); X.bloom(0.5); X.shake(big ? 0.5 : 0.35); X.light(x, z, T.e, 3.5, 0.6);
-    if (!low()) X.pillar(x, z, 0.35 + R(e) * 0.12, big ? 14 : 9, { c: T.c, e: T.e, life: 0.8, grow: 0.25, widen: 0.5, I: 0.8 });
+    if (!low()) X.pillar(x, z, 0.35 + R(e) * 0.12, big ? 14 : 9, { c: T.c, e: T.e, life: 0.8, grow: 0.25, widen: 0.2, I: 0.75, core: 0.08 });
     X.shock(x, z, R(e) + 5, { c: T.c, e: T.e, life: 0.7, I: 1.4 });
     X.later(0.25, () => X.shock(x, z, R(e) + 9, { c: T.e, e: 0xffffff, life: 0.9, I: 0.8 }));
     X.circle(x, z, R(e) + 2.6, { c: T.c, e: T.e, life: 1.6, spin: 1.2, n: T.n, rings: 3, runes: T.runes, I: 1.0, open: 0.25, close: 0.5, upd: stick(e) });
