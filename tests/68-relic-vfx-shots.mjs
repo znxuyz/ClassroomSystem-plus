@@ -67,6 +67,8 @@ async function open(width, height) {
 }
 
 const waitGame = (page, sec) => page.evaluate(async sec => { const G = ArcGame, t0 = G.time; for (let i = 0; i < 600 && G.time - t0 < sec; i++) await new Promise(r => setTimeout(r, 25)); }, sec);
+/* 特效時間(ArcDirector.X.now)跟遊戲時間在雲端軟體算圖時會差很多(一格很慢、遊戲時間每格有上限):發動後的截圖用特效時間等 */
+const waitFx = (page, sec) => page.evaluate(async sec => { const X = ArcDirector.X, t0 = X.now; for (let i = 0; i < 800 && X.now - t0 < sec; i++) await new Promise(r => setTimeout(r, 15)); }, sec);
 const shot = (page, name) => page.screenshot({ path: `${shots}/${name}.png`, timeout: 120000 });
 const notBlank = page => page.evaluate(() => {
   const c = ArcGame.renderer && ArcGame.renderer.domElement; if (!c) return 0;
@@ -103,9 +105,9 @@ for (const id of ids) {
   await shot(page, `${id}-1get`);
   await waitGame(page, 1.4);
   await page.evaluate(id => { try { ArcFx3.K.relicFire(id, 'direct'); } catch (e) { } }, id);
-  await waitGame(page, 0.6);
+  await waitFx(page, 0.3);
   await shot(page, `${id}-2fire`);
-  await waitGame(page, 0.7);
+  await waitFx(page, 0.4);
   await shot(page, `${id}-3fire`);
   const blank = await notBlank(page);
   if (r || blank <= 40) ok(`${id}:拿到、直接放,畫面不是空白`, false, r || 'blank=' + blank);
@@ -115,7 +117,7 @@ const errs = await page.evaluate(n => ArcFx3.errs.slice(n.a).concat(ArcDirector.
 ok(`${ids.length} 件遺物拿到與直接放都拍了,特效沒有錯`, !errs.length, errs.slice(0, 6).join(' | '));
 /* 低畫質:同樣幾件不出錯 */
 await page.evaluate(() => ArcVfx.setTier('low'));
-for (const id of ids.slice(0, 6)) { await page.evaluate(id => { ArcGame.relics.length = 0; ArcGame.addRelic(id); }, id); await waitGame(page, 1.6); await page.evaluate(id => ArcFx3.K.relicFire(id, 'direct'), id); await waitGame(page, 0.6); await shot(page, `low-${id}`); await waitGame(page, 1); }
+for (const id of ids.slice(0, 6)) { await page.evaluate(id => { ArcGame.relics.length = 0; ArcGame.addRelic(id); }, id); await waitGame(page, 1.6); await page.evaluate(id => ArcFx3.K.relicFire(id, 'direct'), id); await waitFx(page, 0.35); await shot(page, `low-${id}`); await waitGame(page, 1); }
 const errs2 = await page.evaluate(n => ArcFx3.errs.slice(n.a).concat(ArcDirector.errs.slice(n.d)), n0);
 ok('低畫質 6 件也沒有錯', !errs2.length, errs2.slice(0, 4).join(' | '));
 await page.close();
