@@ -162,6 +162,8 @@ const CardCine = (() => {
     uniform sampler2D atlas; varying vec4 vC; varying float vT; varying float vR;
     void main(){
       vec2 p = gl_PointCoord - 0.5; float c = cos(vR), s = sin(vR); p = mat2(c, -s, s, c) * p + 0.5;
+      if (p.x < 0.0 || p.y < 0.0 || p.x > 1.0 || p.y > 1.0) discard;     // 轉過的方塊角落不取隔壁格
+      p = clamp(p, 0.02, 0.98);
       float t = floor(vT + 0.5); vec2 cell = vec2(mod(t, 4.0), 2.0 - floor(t / 4.0));
       vec4 tx = texture2D(atlas, (cell + vec2(p.x, 1.0 - p.y)) * vec2(0.25, 1.0 / 3.0));
       gl_FragColor = vec4(vC.rgb * tx.rgb, tx.a * vC.a);
@@ -231,7 +233,10 @@ const CardCine = (() => {
   /* 粒子圖集 4×3:0 柔光、1 十字星芒、2 細環、3 雲絲、4 彩色糖粒、5 糖晶、6 星星糖、7 火星、8 天燈 */
   function atlasCanvas() {
     const S = 256, c = canvas(S * 4, S * 3), g = c.getContext('2d');
-    const cell = (i, fn) => { g.save(); g.translate((i % 4) * S + S / 2, Math.floor(i / 4) * S + S / 2); fn(g); g.restore(); };
+    const cell = (i, fn) => {     // 每一格都剪在自己的框裡,畫出界不會漏到隔壁格(漏過去會變成方塊)
+      const x = (i % 4) * S, y = Math.floor(i / 4) * S;
+      g.save(); g.beginPath(); g.rect(x + 2, y + 2, S - 4, S - 4); g.clip(); g.translate(x + S / 2, y + S / 2); fn(g); g.restore();
+    };
     const rad = (r, stops) => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); stops.forEach(([o, col]) => gr.addColorStop(o, col)); return gr; };
     cell(0, g => { g.fillStyle = rad(128, [[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(255,255,255,.62)'], [0.45, 'rgba(255,255,255,.16)'], [1, 'rgba(255,255,255,0)']]); g.fillRect(-128, -128, 256, 256); });
     cell(1, g => {
@@ -524,7 +529,7 @@ const CardCine = (() => {
     /* 特效層 */
     const fx = new T.Scene();
     const cam = new T.PerspectiveCamera(40, 1, 0.1, 100); cam.position.set(0, 0, 10);
-    const atlas = texOf(T, 'atlas', atlasCanvas);
+    const atlas = texOf(T, 'atlas', atlasCanvas, { mip: false });
     const add = new Pool(T, Math.round(2600 * q.n) + 200, atlas, true);
     const norm = new Pool(T, Math.round(900 * q.n) + 100, atlas, false);
     fx.add(norm.pts); fx.add(add.pts);
@@ -953,7 +958,7 @@ const CardCine = (() => {
   const CELLS = {};
   function atlasCell(T, i) {
     if (CELLS[i]) return CELLS[i];
-    const src = texOf(T, 'atlas', atlasCanvas).image, c = canvas(256, 256);
+    const src = texOf(T, 'atlas', atlasCanvas, { mip: false }).image, c = canvas(256, 256);
     c.getContext('2d').drawImage(src, (i % 4) * 256, Math.floor(i / 4) * 256, 256, 256, 0, 0, 256, 256);   // 畫布上第一列是 0~3
     const t = new T.CanvasTexture(c); t.needsUpdate = true;
     CELLS[i] = t; return t;

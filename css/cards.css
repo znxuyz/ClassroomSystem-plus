@@ -1084,6 +1084,8 @@ a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-ligh
 .cg-show.is-world .cg-reveal { background: radial-gradient(55% 65% at 40% 50%, color-mix(in srgb, var(--cg-glow) 26%, transparent), transparent 70%), rgba(4, 4, 8, .6); }
 .cg-show.is-world .cg-reveal.is-dark { background: radial-gradient(55% 65% at 40% 50%, color-mix(in srgb, var(--cg-glow) 20%, transparent), transparent 70%), rgba(2, 2, 4, .86); }
 .cg-show.is-world .cg-summary h3 { text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
+.cg-show.is-world .cg-summary h3, .cg-show.is-world .cg-summary > .cg-note {    /* 場景很亮的時候字也看得清楚 */
+  align-self: center; padding: 4px 16px; border-radius: var(--r-pill); background: rgba(6, 8, 14, .55); color: #f4efe4; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .cg-show.is-world .cg-flash { background: radial-gradient(circle at 50% 45%, #fff 0%, var(--th-glow) 40%, transparent 80%); }
 
 /* ───── 紀錄 ───── */

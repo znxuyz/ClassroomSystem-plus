@@ -73,7 +73,8 @@ const CardTheme = {
     const t = this.of(code);
     if (!t.scene) return '';
     const base = typeof ART_BASE === 'string' ? ART_BASE : 'assets/';
-    return base + t.scene;
+    try { return new URL(base + t.scene, location.href).href; }   // 寫成完整網址:放進 CSS 變數時才不會被當成相對 css/ 資料夾
+    catch (e) { return base + t.scene; }
   },
   hasWorld(code) { return !!this.of(code).scene; },
   /* 放在 .cg-app / 浮層上的 CSS 變數 */
