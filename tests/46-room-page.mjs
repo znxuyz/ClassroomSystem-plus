@@ -761,6 +761,27 @@ const m18 = await f().evaluate(async () => {
 });
 ok('貔貅守護神獸是 3D 的(Meshy 四足骨架,有 walk、run、水晶珠特效)', m18.model && m18.key === 'pixiu-guardian' && m18.fx &&
    /walk/.test(m18.acts) && /run/.test(m18.acts), JSON.stringify(m18));
+const m19 = await f().evaluate(async () => {
+  // 九尾狐:Meshy 把後腳認成尾巴、附的走路後腳不動,所以四隻腳和五串尾巴都由程式轉
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  PetRoom.setPetImage('assets/pets/ninetail-guardian.png');
+  for (let i = 0; i < 60 && !PetRoom.petModel; i++) await wait(100);
+  const out = { model: !!PetRoom.petModel, key: PetRoom._modelKey, fx: !!PetRoom.petFx,
+                acts: Object.keys(PetRoom.petActs || {}).length };
+  const k = PetRoom._quad;
+  if (k) {
+    const w0 = PetRoom._walking, all = [...k.legs.flat(), ...k.fan.flat()];
+    out.bones = all.length; out.found = all.filter(Boolean).length;
+    k.w = 1; k.ph = Math.PI / 2; PetRoom._walking = true; PetRoom.driveQuad(0, 0);
+    out.legs = k.legs.map(([up]) => +up.b.quaternion.angleTo(up.L).toFixed(2));
+    k.w = 0; PetRoom._walking = w0;
+  }
+  PetRoom.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('九尾狐守護神獸四隻腳都會動(後腳不靠 Meshy 的動作)、九條尾巴的骨頭都找得到',
+   m19.model && m19.key === 'ninetail-guardian' && m19.fx && m19.acts === 0 && m19.bones === 33 && m19.found === 33 &&
+   m19.legs.every(a => a > 0.2), JSON.stringify(m19));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];

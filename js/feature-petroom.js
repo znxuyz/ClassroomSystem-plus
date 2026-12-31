@@ -560,6 +560,14 @@ const PetRoom = {
       tail: ['tail1', 'tail2'], head: 'head' } },
     /* 貔貅:Meshy 四足骨架,檔案裡就有走路、跑步 */
     'pixiu-guardian': { h: 1.05, fx: 'pearlGuardian', face: 0.5 },
+    /* 九尾狐:Meshy 四足骨架,但後腳被認成尾巴(spine_03~08),附的走路後腳不動 →
+       不用它的動作,四隻腳由程式走;尾巴分五串(中間一串、左右各兩串),各自飄 */
+    'ninetail-guardian': { h: 1.2, fx: 'foxfireGuardian', face: 0.45, quad: { swing: 22, bend: 32,
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLwrL'], ['spine_08', 'spine_07'], ['spine_05', 'spine_04']],
+      fan: [['spine_13', 'spine_12', 'spine_11', 'spine_10', 'spine_09'],
+        ['spine_18', 'spine_17', 'spine_16', 'spine_15', 'spine_14'], ['spine_23', 'spine_22', 'spine_21', 'spine_20', 'spine_19'],
+        ['spine_28', 'spine_27', 'spine_26', 'spine_25', 'spine_24'], ['spine_33', 'spine_32', 'spine_31', 'spine_30', 'spine_29']],
+      head: 'head' } },
     /* 麒麟:Meshy 四足骨架(有名字),但給的檔案沒有走路動作,跟穿山甲一樣由程式轉骨頭。
        骨頭原名有點(frontUpr.R),three.js 載入時會把點拿掉 */
     'qilin-guardian': { h: 1.25, fx: 'fireGuardian', quad: { swing: 20, bend: 34,
@@ -775,6 +783,7 @@ const PetRoom = {
   setupQuad(o, cfg) {
     const T = THREE, ctl = this.boneCtl(o);
     this._quad = { legs: (cfg.legs || []).map(p => p.map(ctl)), tail: (cfg.tail || []).map(ctl),
+                   fan: (cfg.fan || []).map(p => p.map(ctl)),
                    head: cfg.head ? ctl(cfg.head) : null, w: 0, ph: 0,
                    swing: cfg.swing || 26, bend: cfg.bend || 35,
                    q: new T.Quaternion(), e: new T.Euler() };
@@ -790,6 +799,14 @@ const PetRoom = {
       this.setBone(lo, Q(Math.max(0, -Math.cos(ph)) * k.bend * k.w, 0, 0));
     });
     k.tail.forEach((c, i) => this.setBone(c, Q(0, (Math.sin(sec * 2.2 - i * 0.8) * 8 + Math.sin(k.ph - i) * 10 * k.w) * (i + 1), 0)));
+    // 很多條尾巴(九尾狐):每一串慢半拍,從尾巴根往尾巴尖傳一條波;左右的往外開合,不會撞在一起
+    k.fan.forEach((c, n) => {
+      const sx = n === 0 ? 0 : n % 2 ? 1 : -1, amp = 1 + 0.5 * k.w;
+      c.forEach((b, i) => {
+        const wave = Math.sin(sec * 1.7 + k.ph * 0.25 - i * 0.7 - n * 0.9);
+        this.setBone(b, Q(wave * 2.5 * amp, (sx ? sx * wave * 2.5 : wave * 4.5) * amp, 0));
+      });
+    });
     this.setBone(k.head, Q(Math.sin(k.ph * 2) * 3 * k.w + Math.sin(sec * 1.3) * 2, Math.sin(sec * 0.7) * 6, 0));
     return { y: k.w * Math.abs(Math.sin(k.ph)) * 0.015 };
   },

@@ -9,7 +9,7 @@
      stars   身邊一閃一閃的四角星芒(金色、青色)
      gem     胸口寶石的光暈 + 一圈小金環(黏在胸口的骨頭上,走路會跟著晃)
      drops   往上飄、慢慢淡掉的小光點
-     orbs    飄在身邊慢慢繞的水晶珠
+     orbs    飄在身邊慢慢繞的水晶珠(fire:狐火;at:固定在身體前面不繞)
    換一隻守護神獸只要換顏色、換組合,不用寫新的程式。
 
    省電畫質時:不畫光點、星芒減半。
@@ -81,6 +81,31 @@ const PetFx = {
       g.beginPath(); g.arc(c, c, R * 0.84, 0.25, 1.35); g.stroke();
       g.fillStyle = 'rgba(255,255,255,.9)';
       g.beginPath(); g.ellipse(c * 0.68, c * 0.55, R * 0.2, R * 0.11, -0.6, 0, Math.PI * 2); g.fill();
+    }, 128, 128);
+  },
+
+  /* 狐火:水滴形的火焰,尖端往上飄;一層一層往裡面變亮,邊緣是柔的 */
+  fireTex(rgb, dark) {
+    return this.tex('fire' + rgb + dark, (g, w) => {
+      const c = w / 2, base = w * 0.66;
+      const halo = g.createRadialGradient(c, base, 0, c, base, w * 0.34);
+      halo.addColorStop(0, `rgba(${rgb},.6)`);
+      halo.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = halo;
+      g.fillRect(0, 0, w, w);
+      const drop = (r, top, color) => {      // 圓底 + 往上收成一個微微歪的尖
+        g.fillStyle = color;
+        g.beginPath();
+        g.moveTo(c - r, base);
+        g.bezierCurveTo(c - r, base + r * 1.33, c + r, base + r * 1.33, c + r, base);
+        g.bezierCurveTo(c + r, base - r * 0.9, c + r * 0.15, base - top * 0.5, c + r * 0.35, base - top);
+        g.bezierCurveTo(c - r * 0.35, base - top * 0.65, c - r, base - r * 0.8, c - r, base);
+        g.fill();
+      };
+      for (let k = 0; k < 14; k++) {
+        const t = k / 13, r = w * (0.25 - t * 0.17);
+        drop(r, r * (2.35 - t * 0.7), t < 0.45 ? `rgba(${dark},.16)` : t < 0.8 ? `rgba(${rgb},.32)` : 'rgba(240,253,255,.5)');
+      }
     }, 128, 128);
   },
 
@@ -244,16 +269,24 @@ const PetFx = {
       /* 一般疊色才像實心的珠子(疊加在淺色房間裡會變白) */
       const list = ob.list.map((o, i) => {
         const sp = this.noPick(new T.Sprite(new T.SpriteMaterial({
-          map: this.orbTex(ob.color, ob.dark), transparent: true, depthWrite: false, toneMapped: false })));
+          map: o.fire ? this.fireTex(ob.color, ob.dark) : this.orbTex(ob.color, ob.dark), transparent: true, depthWrite: false, toneMapped: false })));
         sp.scale.setScalar(h * o.size);
         fx.add(sp);
         return { sp, o, a: i / ob.list.length * Math.PI * 2 };
       });
       parts.push((sec, k, low) => list.forEach(({ sp, o, a }, i) => {
         sp.visible = !(low && i % 2 === 1);
+        sp.scale.setScalar(h * o.size * (0.9 + 0.1 * k));
+        if (o.fire) {                     // 火苗一晃一晃、一高一矮
+          sp.material.rotation = Math.sin(sec * 3.1 + i * 2) * 0.14;
+          sp.scale.y *= 1 + 0.1 * Math.sin(sec * 7 + i * 3);
+        }
+        if (o.at) {                       // 固定在身體前面的(九尾狐胸前的狐火)
+          sp.position.set(h * o.at[0], h * (o.at[1] + Math.sin(sec * 1.8) * 0.015), h * o.at[2]);
+          return;
+        }
         const t = a + sec * ob.speed;
         sp.position.set(Math.cos(t) * h * o.r, h * (o.y + Math.sin(sec * 1.1 + i * 2) * 0.04), Math.sin(t) * h * o.r);
-        sp.scale.setScalar(h * o.size * (0.9 + 0.1 * k));
       }));
     }
 
@@ -402,6 +435,18 @@ PetFx.PRESETS = {
     ],
     stars: { n: 10, colors: ['255,220,110', '255,220,110', '255,160,80'], r: [0.6, 1.0], y: [0.1, 1.25], size: [0.08, 0.17], speed: 0.35 },
     drops: { n: 24, color: '255,170,80', r: [0.35, 0.85], size: 0.055, speed: 0.28 }
+  },
+  /* 九尾狐・守護神獸:原圖是胸前一團藍色狐火 + 藍色、紫色的靈氣 + 粉紅星芒 */
+  foxfireGuardian: {
+    swirl: [
+      { r: 0.85, y: 0.25, w: 0.18, from: 0, to: 4.4, speed: 0.9, tiltX: 0.2, tiltZ: -0.18, color: '70,190,255', opacity: 0.85, wobble: 0.12 },
+      { r: 0.95, y: 0.55, w: 0.13, from: 2.4, to: 5.8, speed: -0.7, tiltX: -0.18, tiltZ: 0.22, color: '185,130,255', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '80,205,255', dark: '40,110,235', speed: 0.45, list: [
+      { at: [0, 0.33, 0.5], size: 0.36, fire: true }, { r: 0.9, y: 0.75, size: 0.24, fire: true },
+      { r: 0.95, y: 0.5, size: 0.18, fire: true }, { r: 0.9, y: 0.95, size: 0.16, fire: true }] },
+    stars: { n: 10, colors: ['255,170,215', '255,170,215', '150,215,255'], r: [0.7, 1.1], y: [0.1, 1.1], size: [0.08, 0.16], speed: 0.3 },
+    drops: { n: 22, color: '110,205,255', r: [0.4, 0.95], size: 0.055, speed: 0.22 }
   },
   /* 貔貅・守護神獸:原圖是身邊飄著幾顆藍色水晶珠 + 金色的光帶 + 金色星芒。
      身體比高長很多,半徑要大一點才不會穿過身體 */

@@ -7,6 +7,10 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const doc = await io.read(base);
 const root = doc.getRoot();
 const byName = new Map(root.listNodes().map(n => [n.getName(), n]));
+/* --no-anim:丟掉原檔的動作(例如九尾狐:Meshy 把後腳認成尾巴,走路時後腳不動),改由房間程式轉骨頭 */
+if (process.argv.includes('--no-anim')) root.listAnimations().forEach(a => {
+  a.listChannels().forEach(c => c.dispose()); a.listSamplers().forEach(s => s.dispose()); a.dispose();
+});
 /* 原檔自己帶動作的(Meshy 匯出成一個 *_animate.glb):名字改成網站認得的 walk、run */
 for (const a of root.listAnimations()) {
   const label = /walk/i.test(a.getName()) ? 'walk' : /run/i.test(a.getName()) ? 'run' : null;
