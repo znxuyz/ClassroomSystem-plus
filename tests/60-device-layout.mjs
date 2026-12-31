@@ -102,6 +102,8 @@ const SCREENS = [
     must: ['.arc-home-prep .arc-home-x', '.arc-tree-card-path', '.arc-tal-card h3', '.arc-tree-card-note'],
     blocks: ['.arc-home-tabs', '.arc-home-prep-body', '.arc-home-prep .arc-home-x'],
     textLine: ['.arc-tal-card .arc-codex-go'], inside: [['.arc-tal-card .arc-codex-go', '.arc-tal-card']],
+    /* 星塵不夠、字最長、點滿:版面和「可以點」同一套,只在最擠的手機橫拿看,不然 GitHub 的檢查會超過時間 */
+    ...(['poor', 'long', 'max'].includes(id) ? { maxH: 500 } : {}),
     fit: [{ sel: '.arc-home-prep', minH: 290 }], ...TAL_MAIN })),
   { id: 'prep-awk-ready', name: '備戰 · 流派覺醒 · 可以覺醒', root: '.arc-home-prep', panel: true,
     must: ['.arc-home-prep .arc-home-x'], textLine: ['.arc-awk-tier .arc-codex-go'], main: ['.arc-awk-tier .arc-codex-go'] },
@@ -797,7 +799,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${dev.id}: ${e.message}`); });
   for (const [bootFn, all] of [[boot, SCREENS], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootScn, SCN_SCREENS], [bootAch, ACH_SCREENS]]) try {
-    const screens = pickScreens(all).filter(sc => !dev.only || dev.only.some(p => sc.id.startsWith(p)));
+    const screens = pickScreens(all).filter(sc => (!dev.only || dev.only.some(p => sc.id.startsWith(p))) && !(sc.maxH < dev.h));
     if (!screens.length) continue;
     await bootFn(page, base);
     for (const sc of screens) {
@@ -838,7 +840,7 @@ for (const rot of ROTATIONS.filter(d => !only || d.id.includes(only))) {
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${rot.id}: ${e.message}`); });
   for (const [bootFn, all] of [[boot, [...SCREENS, HOME]], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootScn, SCN_SCREENS], [bootAch, ACH_SCREENS]]) try {
-    const screens = pickScreens(all).filter(sc => sc.id !== 'home' || !SCREEN_ONLY.length || SCREEN_ONLY.includes('home'));
+    const screens = pickScreens(all).filter(sc => !sc.maxH).filter(sc => sc.id !== 'home' || !SCREEN_ONLY.length || SCREEN_ONLY.includes('home'));
     if (!screens.length) continue;
     await bootFn(page, base);
     for (const sc of screens) {
