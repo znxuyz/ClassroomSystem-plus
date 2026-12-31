@@ -826,6 +826,24 @@ ok('年獸、玄武、白虎守護神獸是 3D 的(有 walk、run、特效)',
 ok('朱雀停著站在地上、鯤鵬一直浮在空中(翅膀、尾巴的骨頭都找得到)',
    ['zhuque', 'kunpeng'].every(k => m21[k].model && m21[k].fx && m21[k].bones) && m21.zhuque.restY === 0 && m21.kunpeng.restY > 0.05);
 ok('青龍停著尾巴盤起來、移動時身體拉直', m21.qinglong.model && m21.qinglong.fx && m21.qinglong.bones && m21.qinglong.straight > m21.qinglong.curled * 1.1);
+const m22 = await f().evaluate(async () => {
+  // 白澤:Meshy 四足骨架、沒有動作檔,四隻腳由程式走
+  const wait = ms => new Promise(r => setTimeout(r, ms)), P = PetRoom;
+  P.setPetImage('assets/pets/baize-guardian.png');
+  for (let i = 0; i < 60 && !P.petModel; i++) await wait(100);
+  const k = P._quad, out = { model: !!P.petModel, key: P._modelKey, fx: !!P.petFx };
+  if (k) {
+    const w0 = P._walking;
+    out.bones = [...k.legs.flat(), ...k.tail, k.head].every(Boolean);
+    k.w = 1; k.ph = Math.PI / 2; P._walking = true; P.driveQuad(0, 0);
+    out.legs = out.bones && k.legs.map(([up]) => +up.b.quaternion.angleTo(up.L).toFixed(2));
+    k.w = 0; P._walking = w0;
+  }
+  P.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('白澤守護神獸是 3D 的,走路時四隻腳都會擺', m22.model && m22.key === 'baize-guardian' && m22.fx && m22.bones &&
+   m22.legs.every(a => a > 0.2), JSON.stringify(m22));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];

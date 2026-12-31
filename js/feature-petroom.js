@@ -566,6 +566,10 @@ const PetRoom = {
     'nian-guardian': { h: 1.2, fx: 'festivalGuardian', face: 0.4 },
     'xuanwu-guardian': { h: 0.95, fx: 'tideGuardian', face: 0.5 },
     'baihu-guardian': { h: 1.1, fx: 'galeGuardian', face: 0.5 },
+    /* 白澤:Meshy 四足骨架(有名字)、沒有動作,跟麒麟一樣程式走路 */
+    'baize-guardian': { h: 1.25, fx: 'wisdomGuardian', face: 0.45, quad: { swing: 20, bend: 32,
+      legs: [['frontLwrR', 'frontHorselinkR'], ['frontLwrL', 'frontHorselinkL'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail2', 'tail4'], head: 'head' } },
     /* 朱雀:Meshy 通用骨架(只有編號),跟鳳凰一樣程式轉骨頭飛 */
     'zhuque-guardian': { h: 1.15, fx: 'emberGuardian', face: 0.4, bird: { fold: [-0.03, -1, -0.9], legFly: [40, 30],
       wings: [['Bone_024', 'Bone_022'], ['Bone_020', 'Bone_018']],

@@ -5,7 +5,7 @@
    這裡用 three.js 畫:半透明、疊加變亮、會轉、會閃,而且幾乎不佔檔案。
 
    一隻守護神獸的特效 = 幾種零件的組合,寫在 PetRoom.MODELS[key].fx:
-     swirl   繞著身體轉的水流(彎彎的光帶,兩端變細)
+     swirl   繞著身體轉的水流(彎彎的光帶,兩端變細;scroll:寫滿字的金色長卷)
      stars   身邊一閃一閃的四角星芒(金色、青色)
      gem     胸口寶石的光暈 + 一圈小金環(黏在胸口的骨頭上,走路會跟著晃)
      drops   往上飄、慢慢淡掉的小光點
@@ -136,6 +136,33 @@ const PetFx = {
     }, 128, 128);
   },
 
+  /* 金色長卷:寫著千字文開頭的字,上下金邊,尾端慢慢透明變青色。
+     flip:左右反過來的一張,貼在另一面 —— 光帶兩面共用一張圖的話,有一面的字會是反的 */
+  scrollTex(flip) {
+    return this.tex('scroll' + (flip ? 'F' : ''), (g, w, h) => {
+      if (flip) { g.translate(w, 0); g.scale(-1, 1); }
+      const bg = g.createLinearGradient(0, 0, w, 0);
+      bg.addColorStop(0, 'rgba(110,235,215,0)');
+      bg.addColorStop(0.1, 'rgba(205,215,130,.85)');
+      bg.addColorStop(0.25, 'rgba(240,200,105,.96)');
+      bg.addColorStop(0.75, 'rgba(232,184,88,.96)');
+      bg.addColorStop(0.9, 'rgba(205,215,130,.85)');
+      bg.addColorStop(1, 'rgba(110,235,215,0)');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, w, h);
+      const line = g.createLinearGradient(0, 0, w, 0);
+      [[0, 0], [0.12, 0.9], [0.88, 0.9], [1, 0]].forEach(([p, a]) => line.addColorStop(p, `rgba(140,88,25,${a})`));
+      g.fillStyle = line;
+      g.fillRect(0, h * 0.07, w, h * 0.05);
+      g.fillRect(0, h * 0.88, w, h * 0.05);
+      g.font = `700 ${Math.round(h * 0.56)}px "Noto Serif TC", serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      const t = '天地玄黃宇宙洪荒日月盈昃辰宿列張', n = t.length;
+      for (let i = 0; i < n; i++) g.fillText(t[i], w * (0.08 + 0.84 * (i + 0.5) / n), h * 0.51);
+    }, 1024, 64);
+  },
+
   /* 水流的貼圖:橫的(沿著光帶)幾條亮紋,上下兩邊淡掉 */
   streakTex(rgb) {
     return this.tex('streak' + rgb, (g, w, h) => {
@@ -213,7 +240,14 @@ const PetFx = {
     (spec.swirl || []).forEach(s => {
       const m = this.noPick(new T.Mesh(
         this.ribbon(h * s.r, s.from, s.to, h * s.w, s.wobble),
-        this.glowMat(this.streakTex(s.color), s.opacity, true)));
+        this.glowMat(s.scroll ? this.scrollTex() : this.streakTex(s.color), s.opacity, true)));
+      let back = null;
+      if (s.scroll) {                     // 內外兩面各貼一張,字都是正的
+        m.material.side = T.BackSide;
+        back = this.noPick(new T.Mesh(m.geometry, this.glowMat(this.scrollTex(true), s.opacity, true)));
+        back.material.side = T.FrontSide;
+        m.add(back);
+      }
       const pivot = new T.Group();
       pivot.position.y = h * s.y;
       pivot.rotation.set(s.tiltX || 0, 0, s.tiltZ || 0);
@@ -222,6 +256,7 @@ const PetFx = {
       parts.push((sec, k) => {
         m.rotation.y = sec * s.speed;
         m.material.opacity = s.opacity * k * (0.85 + Math.sin(sec * 2 + s.from) * 0.15);
+        if (back) back.material.opacity = m.material.opacity;
       });
     });
 
@@ -526,6 +561,15 @@ PetFx.PRESETS = {
       { r: 1.25, y: 0.95, size: 0.22 }] },
     stars: { n: 11, colors: ['255,220,110', '255,220,110', '130,235,255'], r: [0.8, 1.4], y: [0.1, 1.2], size: [0.09, 0.18], speed: 0.3 },
     drops: { n: 26, color: '110,225,245', r: [0.5, 1.2], size: 0.06, speed: 0.22 }
+  },
+  /* 白澤・守護神獸:原圖是一條寫滿字的金色長卷繞著身體 + 青綠色的光 */
+  wisdomGuardian: {
+    swirl: [
+      { r: 0.88, y: 0.34, w: 0.15, from: 0, to: 4.9, speed: 0.5, tiltX: 0.1, tiltZ: -0.13, color: '240,200,105', opacity: 0.97, wobble: 0.05, scroll: true },
+      { r: 0.98, y: 0.12, w: 0.14, from: 2.4, to: 5.9, speed: -0.7, tiltX: -0.06, tiltZ: 0.08, color: '60,215,195', opacity: 0.75, wobble: 0.12 }
+    ],
+    stars: { n: 10, colors: ['255,220,120', '255,220,120', '120,245,220'], r: [0.65, 1.05], y: [0.15, 1.2], size: [0.08, 0.16], speed: 0.3 },
+    drops: { n: 24, color: '100,235,205', r: [0.4, 0.95], size: 0.055, speed: 0.22 }
   },
   /* 獬豸・守護神獸:原圖是青藍色的靈氣往上竄 + 金色星芒 + 腳邊揚起的沙塵 */
   justiceGuardian: {
