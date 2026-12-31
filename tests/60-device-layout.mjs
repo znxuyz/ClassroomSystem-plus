@@ -41,11 +41,11 @@ export const DEVICES = [
      寬 ≤760 又很矮,以前同時吃到「直拿」和「橫拿」兩套規則,天賦的說明欄被拉成跟整棵樹一樣長,按鈕掉到畫面外 */
   { id: 'phone-landscape-notch', name: '手機橫拿(iPhone 動態島)',    w: 734,  h: 393,  touch: true,
     /* 地下城、卡牌、成就。還沒放進來的:拼圖指揮隊「三層重複又很長的程式」在這個寬度會超出積木列(另外處理);島和建築內部沒量過 */
-    only: ['lobby', 'tunelog', 'dex', 'board', 'sstats', 'prep', 'fight', 'relic', 'pause', 'shop', 'event', 'camp', 'settle', 'cards', 'ach'] },
-  /* 下面三種只看備戰(only:只跑 id 開頭是這幾個的畫面):整個 852 寬都給網頁、動態島加上 Safari 工具列、最小最矮的 iPhone SE */
-  { id: 'phone-landscape-852', name: '手機橫拿(852×393)',            w: 852,  h: 393,  touch: true, only: ['prep'] },
-  { id: 'phone-landscape-bar', name: '手機橫拿(動態島+Safari 工具列)', w: 734, h: 331,  touch: true, only: ['prep'] },
-  { id: 'phone-landscape-se',  name: 'iPhone SE 橫拿(工具列+分頁列)', w: 667,  h: 300,  touch: true, only: ['prep'] },
+    only: ['lobby', 'help', 'controls', 'tunelog', 'dex', 'board', 'sstats', 'prep', 'fight', 'relic', 'pause', 'shop', 'event', 'camp', 'settle', 'cards', 'ach'] },
+  /* 下面三種只看備戰和「怎麼玩」(only:只跑 id 開頭是這幾個的畫面):整個 852 寬都給網頁、動態島加上 Safari 工具列、最小最矮的 iPhone SE */
+  { id: 'phone-landscape-852', name: '手機橫拿(852×393)',            w: 852,  h: 393,  touch: true, only: ['prep', 'help'] },
+  { id: 'phone-landscape-bar', name: '手機橫拿(動態島+Safari 工具列)', w: 734, h: 331,  touch: true, only: ['prep', 'help'] },
+  { id: 'phone-landscape-se',  name: 'iPhone SE 橫拿(工具列+分頁列)', w: 667,  h: 300,  touch: true, only: ['prep', 'help'] },
   { id: 'ipad-landscape',     name: 'iPad 橫拿(Safari 分頁列+網址列)', w: 1180, h: 680,  touch: true },
   { id: 'ipad-mini-landscape', name: 'iPad mini 橫拿(Safari)',        w: 1133, h: 606,  touch: true },
   { id: 'ipad-portrait',      name: 'iPad 直拿(Safari 分頁列+網址列)', w: 820,  h: 1040, touch: true },
@@ -107,6 +107,15 @@ const SCREENS = [
     fit: [{ sel: '.arc-home-prep', minH: 290 }], ...TAL_MAIN })),
   { id: 'prep-awk-ready', name: '備戰 · 流派覺醒 · 可以覺醒', root: '.arc-home-prep', panel: true,
     must: ['.arc-home-prep .arc-home-x'], textLine: ['.arc-awk-tier .arc-codex-go'], main: ['.arc-awk-tier .arc-codex-go'] },
+  /* 3.89.1(使用者 12/31:「『怎麼玩』也一起修」):第一次出發的說明,每一頁的圖和字都要整塊看得到,按鈕固定在下面 */
+  ...[['help', '手機平板'], ['help-key', '鍵盤動作']].map(([id, name]) => ({
+    id, name: '怎麼玩 · ' + name, root: '.arc-ctrl-help',
+    must: ['.arc-ctrl-help .arc-home-x', '.arc-ctrl-help-mode button', '#arcCtrlNext'],
+    blocks: ['.arc-ctrl-help .arc-home-banner', '.arc-ctrl-help-mode', '.arc-ctrl-help .arc-home-x', '.arc-ctrl-pages', '.arc-ctrl-help-foot', '.arc-ctrl-help > .arc-home-sub'],
+    textLine: ['#arcCtrlNext', '.arc-ctrl-help-mode button'],
+    fit: [{ sel: '.arc-ctrl-help' }], main: ['#arcCtrlNext'],
+    pages: { scroller: '#arcCtrlPages', parts: ['.arc-ctrl-page-pic svg', '.arc-ctrl-page-txt'], minFont: ['.arc-ctrl-page-txt span', 15] },
+    ...(id === 'help-key' ? { maxH: 500 } : {}) })),
   { id: 'fight', name: '戰鬥', root: '#arcRoot',
     must: ['.arc-hud-tr .arc-icon-btn'],
     /* .arc-joy 是看不見的觸控區(左下 45%),比對看得見的底盤 */
@@ -118,6 +127,10 @@ const SCREENS = [
     must: ['#arcModal .arc-btn'],
     blocks: ['#arcModal .arc-btn'],
     fit: [{ sel: '#arcModal .arc-panel', minH: 360 }] },
+  /* 3.89.1:遊戲中的操作說明(和備戰「操作」頁同一份圖),捲到哪裡「回到設定」都要在 */
+  { id: 'controls', name: '遊戲中 · 操作說明', root: '#arcModal',
+    main: ['#arcModal .arc-panel-foot .arc-btn'], mainScroll: ['#arcModal .arc-panel'],
+    sticky: { scroller: '#arcModal .arc-panel', bar: '#arcModal .arc-panel-foot' } },
   /* 3.30.0(使用者 12/23:手機上事件、商店的提示框要滾動才看得完):商店、事件、營火每一種載具都要整個放得下 */
   { id: 'shop', name: '商店', root: '#arcModal',
     must: ['#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'],
@@ -260,6 +273,21 @@ window.__layoutCheck = function (cfg) {
     });
     scs.forEach((x, i) => { x.scrollTo({ top: keep[i], behavior: 'instant' }); });
   }
+  /* 10. 一頁一頁左右滑的說明:每一頁的圖和字都整塊看得到,字不能縮太小 */
+  if (cfg.pages) {
+    const sc = document.querySelector(cfg.pages.scroller), keep = sc ? sc.scrollLeft : 0;
+    if (!sc) out.push('找不到 ' + cfg.pages.scroller);
+    else [...sc.children].forEach((pg, i) => {
+      sc.scrollTo({ left: i * sc.clientWidth, behavior: 'instant' });
+      const b = R(sc), bot = Math.min(b.bottom, H), top = Math.max(b.top, 0);
+      cfg.pages.parts.forEach(q => { const el = pg.querySelector(q), r = el && R(el);
+        if (!r || r.height < 24) out.push('第 ' + (i + 1) + ' 頁看不到 ' + q);
+        else if (r.top < top - 1 || r.bottom > bot + 1 || r.left < b.left - 1 || r.right > b.right + 1) out.push('第 ' + (i + 1) + ' 頁被切掉:' + q + ' 底部 ' + Math.round(r.bottom) + ' > ' + Math.round(bot)); });
+      const f = pg.querySelector(cfg.pages.minFont[0]);
+      if (f && parseFloat(getComputedStyle(f).fontSize) < cfg.pages.minFont[1]) out.push('第 ' + (i + 1) + ' 頁的字太小');
+    });
+    if (sc) sc.scrollTo({ left: keep, behavior: 'instant' });
+  }
   /* 3. 區塊互不重疊 */
   const items = [];
   (cfg.blocks || []).forEach((sel, gi) => all(sel).forEach(el => items.push({ el, gi })));
@@ -310,6 +338,7 @@ window.__layoutCheck = function (cfg) {
       if (alpha < 0.98) out.push('黏住的按鈕列底色會透:' + bg);
       const r = R(bar);
       if (r.bottom > H + 1) out.push('捲到一半時按鈕列超出視窗');
+      if (r.bottom < R(sc).bottom - 4) out.push('按鈕列下面還有空隙,字會露出來:' + Math.round(R(sc).bottom - r.bottom) + 'px');
       [0.1, 0.3, 0.5, 0.7, 0.9].forEach(fx => {
         const x = r.left + r.width * fx, y = r.top + 3;
         const hit = document.elementFromPoint(x, y);
@@ -453,8 +482,16 @@ const OPEN = {
     await page.waitForTimeout(400);
     await page.evaluate(() => { ArcMeta.data.dust = 0; });
   },
+  ...Object.fromEntries([['help', 'touch'], ['help-key', 'keyboard']].map(([id, mode]) => [id, async page => {
+    await page.evaluate(mode => { ArcLobby.closePrep(); ArcLobby.closeCtrlHelp(); const c = ArcMeta.ctrl(); ArcMeta.setCtrl(mode); ArcLobby.openCtrlHelp(); window.__ctrlWas = window.__ctrlWas || c; }, mode);
+    await page.waitForTimeout(500);
+  }])),
+  controls: async page => {
+    await page.evaluate(() => { ArcUI.closeModal(); ArcUI.settings(); ArcUI.showControls(); });
+    await page.waitForTimeout(400);
+  },
   fight: async page => {
-    await page.evaluate(async () => { ArcLobby.closePrep(); ArcLobby.closeCodex(); ArcLobby.closeBoard(); if (ArcLobby.sstats) ArcLobby.closeSchoolStats(); await ArcLobby.launch(); });
+    await page.evaluate(async () => { ArcLobby.closeCtrlHelp(); if (window.__ctrlWas) { ArcMeta.setCtrl(window.__ctrlWas); window.__ctrlWas = null; } ArcLobby.closePrep(); ArcLobby.closeCodex(); ArcLobby.closeBoard(); if (ArcLobby.sstats) ArcLobby.closeSchoolStats(); await ArcLobby.launch(); });
     await page.waitForTimeout(2500);
     await page.evaluate(() => { ArcGame.paused = true; });
   },
@@ -826,7 +863,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   await ctx.close();
 }
 /* ---------- 轉向:玩到一半轉成橫的、再轉回來 ---------- */
-const CANVAS = { lobby: '.arc-home-canvas', tunelog: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', settle: '.arc-canvas', settle100: '.arc-canvas', home: '.arc-home-canvas' };
+const CANVAS = { lobby: '.arc-home-canvas', tunelog: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', controls: '.arc-canvas', settle: '.arc-canvas', settle100: '.arc-canvas', home: '.arc-home-canvas' };
 const HOME = { id: 'home', name: '打完回大廳', root: '.arc-home', must: SCREENS[0].must, blocks: SCREENS[0].blocks };
 OPEN.home = async page => {
   await page.evaluate(() => { ArcUI.closeModal(); ArcLobby.exit(); });

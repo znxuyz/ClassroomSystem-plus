@@ -723,6 +723,7 @@
 /* 第一次按出發跳出來的操作說明:一張選中的操作卡 + 確認鈕 */
 .arc-home-prep.arc-ctrl-help { width: min(560px, 100%); height: auto; max-height: 100%; gap: 14px; overflow-y: auto; }
 .arc-ctrl-help .arc-ctrl-lead { margin: 0; }
+.arc-ctrl-help .arc-home-x { margin-left: auto; }
 .arc-ctrl-card.is-static { cursor: default; }
 .arc-ctrl-card.is-static:hover { transform: none; background: rgba(255, 208, 96, 0.08); border-color: var(--arc-gold); }
 
@@ -1208,6 +1209,10 @@ body.arc-open { overflow: hidden; }
 .arc-panel-sub { font-size: 14px; color: var(--arc-muted); line-height: 1.7; margin-bottom: 18px; }
 .arc-panel-sub strong { color: var(--arc-gold); }
 .arc-panel-foot { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+/* 遊戲設定 → 操作說明:內容長一定要捲,「回到設定」黏在底部(3.89.1) */
+.arc-modal[data-kind="controls"] .arc-panel:not(.arc-settle) { padding-bottom: 0; }   /* 有留白的話,字會從按鈕列下面露出來 */
+.arc-modal[data-kind="controls"] .arc-panel-foot .arc-btn { min-height: 44px; }
+.arc-modal[data-kind="controls"] .arc-panel-foot { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 8px 0 10px; background: var(--arc-panel-solid); border-top: 1px solid var(--arc-line); }
 .arc-choice-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .arc-choice {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -2096,6 +2101,8 @@ body.arc-open { overflow: hidden; }
 .arc-ctrl-page.is-combo { color: var(--arc-energy); }
 .arc-ctrl-page-pic.arc-ctrl-pic { flex: none; height: auto; aspect-ratio: 120 / 64; padding: var(--pad-sm); border-radius: var(--r-card); border: 1px solid var(--arc-line);
   background: radial-gradient(80% 90% at 50% 70%, rgba(80, 60, 140, 0.45), rgba(20, 16, 34, 0.6)); }
+/* 小圖的固定大小(.arc-ctrl-pic svg,手機 96 / 72px)不能套到這張大圖 */
+.arc-ctrl-page-pic.arc-ctrl-pic svg { width: 100%; height: 100%; }
 .arc-ctrl-page-txt { display: flex; flex-direction: column; gap: 6px; color: var(--arc-ink); }
 .arc-ctrl-page-txt small { font-size: 13px; color: var(--arc-muted); }
 .arc-ctrl-page-txt strong { font-family: var(--font-display); font-size: clamp(26px, 5vw, 38px); line-height: 1.1; }
@@ -2142,6 +2149,7 @@ body.arc-open { overflow: hidden; }
 .arc-ctrl-pins { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .arc-ctrl-pins li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 10px; border-radius: var(--r-tile); background: rgba(255, 255, 255, 0.04); }
 .arc-ctrl-pins i { width: 26px; height: 26px; border-radius: 50%; background: var(--arc-accent); color: var(--arc-bg); font-style: normal; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.arc-ctrl-pins span { text-align: left; }   /* 遊戲中的視窗預設置中 */
 .arc-ctrl-pins b { display: block; font-size: 14px; }
 .arc-ctrl-pins small { display: block; font-size: 12px; color: var(--arc-muted); line-height: 1.4; }
 .arc-ctrl-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
@@ -2149,7 +2157,7 @@ body.arc-open { overflow: hidden; }
 .arc-ctrl-tile svg { width: 100%; max-width: 120px; height: 64px; }
 .arc-ctrl-tile b { font-size: 14px; }
 .arc-ctrl-tile small { font-size: 12px; color: var(--arc-muted); line-height: 1.4; }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 501px) {   /* 只有直拿:橫拿的 iPhone 寬度也 ≤760 */
   .arc-ctrl-page { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .arc-ctrl-screen { grid-template-columns: minmax(0, 1fr); }
 }
@@ -2928,11 +2936,18 @@ body.arc-open { overflow: hidden; }
   .arc-ctrl-txt small, .arc-ctrl-aim { font-size: 11.5px; }
   .arc-sound { gap: 8px; max-width: 640px; }
   .arc-sound-switch { min-height: 48px; padding: 6px 12px; }
-  .arc-guide { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; }
-  .arc-guide-item { padding: 8px 10px; gap: 8px; }
-  .arc-guide-rune { flex-basis: 32px; height: 32px; font-size: 16px; }
+  /* 玩法(3.89.1):上排三格、下排「存檔」字最多給一半寬,六條一個畫面看完(很矮的 iPhone SE 仍要捲一點) */
+  .arc-guide { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  .arc-guide-item { grid-column: span 4; }
+  .arc-guide-item:nth-child(4) { grid-column: span 6; }
+  .arc-guide-item:nth-child(n + 5) { grid-column: span 3; }
+  .is-guide > :is(.arc-lobby-series, .arc-guide-note) { margin: 6px 0 0; }
+  .is-guide > .arc-home-mini { margin-top: 6px; }
+  .arc-guide-item { padding: 7px 9px; gap: 8px; }
+  .arc-guide-rune { flex-basis: 26px; height: 26px; font-size: 14px; }
   .arc-guide-item strong { font-size: 13.5px; }
-  .arc-guide-item p { font-size: 11.5px; line-height: 1.5; }
+  .arc-guide-item p { margin-top: 2px; font-size: 12px; line-height: 1.45; }
+  .arc-guide-item p strong { font-size: inherit; }
   .arc-awk-tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
   .arc-awk-tier { padding: 8px; font-size: 11.5px; gap: 2px; }
   .arc-awk-tier b { font-size: 14px; }
@@ -2942,6 +2957,39 @@ body.arc-open { overflow: hidden; }
   .arc-awk-school h4 { font-size: 14px; margin-bottom: 4px; }
   .arc-awk-row { padding: 4px 0; font-size: 11.5px; }
   .arc-awk-row b { font-size: 12.5px; }
+  /* 第一次出發的「怎麼玩」(3.89.1,使用者 12/31:「『怎麼玩』也一起修」):佔滿畫面,
+     標題、操作方式、關閉鈕同一排;圖在左、字在右,高度跟著剩下的空間;進度點和按鈕固定在最下面一排 */
+  .arc-home-prep.arc-ctrl-help {
+    width: 100%; height: 100%; border-radius: 0; overflow: hidden;
+    padding: calc(6px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center;
+  }
+  .arc-ctrl-help::before, .arc-ctrl-help::after { display: none; }
+  .arc-ctrl-help > .arc-home-prep-head { display: contents; }
+  .arc-ctrl-help .arc-home-banner { grid-column: 1; grid-row: 1; font-size: 18px; letter-spacing: 0.16em; white-space: nowrap; }
+  .arc-ctrl-help-mode { grid-column: 2; grid-row: 1; flex-wrap: nowrap; }
+  .arc-ctrl-help-mode .arc-home-chip { min-height: 40px; }
+  .arc-ctrl-help .arc-home-x { grid-column: 3; grid-row: 1; margin: 0; width: 40px; height: 40px; }
+  .arc-ctrl-pages { grid-column: 1 / -1; grid-row: 2; height: 100%; min-height: 0; }
+  .arc-ctrl-page { height: 100%; min-height: 0; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 18px; }
+  .arc-ctrl-page-pic.arc-ctrl-pic { box-sizing: border-box; height: 100%; min-height: 0; aspect-ratio: auto; padding: 10px; }
+  .arc-ctrl-page-txt strong { font-size: 26px; }
+  .arc-ctrl-help-foot { grid-column: 1 / -1; grid-row: 3; flex-wrap: nowrap; }
+  .arc-ctrl-help-foot .arc-home-chip { min-height: 44px; }
+  .arc-ctrl-help-foot .arc-codex-go { margin-left: 0; min-width: 132px; }
+  .arc-ctrl-help > .arc-home-sub { grid-column: 1 / -1; grid-row: 4; margin: 0; font-size: 12px; }
+  .arc-modal[data-kind="controls"] .arc-panel:not(.arc-settle) { padding-top: 6px; }
+  .arc-modal[data-kind="controls"] :is(.arc-panel-title, .arc-ctrl-guide) { margin: 0; }
+  .arc-modal[data-kind="controls"] .arc-panel-foot { margin-top: 8px; padding: 5px 0 6px; }
+  /* 操作頁的「看懂戰鬥畫面」:示意圖和編號說明並排,一個畫面看完一段 */
+  .arc-ctrl-guide { gap: 8px; margin-top: 10px; }
+  .arc-ctrl-h { font-size: 16px; }
+  .arc-ctrl-screen { gap: 10px; }
+  .arc-ctrl-pins { gap: 4px; }
+  .arc-ctrl-pins li { grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 1px 8px; }
+  .arc-ctrl-pins i { width: 22px; height: 22px; font-size: 12px; }
+  .arc-ctrl-pins b { font-size: 13px; line-height: 1.25; }
+  .arc-ctrl-pins small { font-size: 12px; line-height: 1.25; }
   /* 備戰 · 天賦樹(3.88.1,使用者 12/31:「載具大部分都是橫向螢幕遊玩 他的天賦升級按鈕要看得到」):
      左邊上面一排樓層、下面樹自己捲;右邊整欄是說明欄,不跟著捲,按鈕固定在欄底。
      .arc-tal-wrap 用 display: contents 拆開,說明欄才能從分頁列正下方開始,用滿高度 */
