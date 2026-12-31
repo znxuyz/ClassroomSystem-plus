@@ -53,7 +53,7 @@ const PET_SPECIES = [
   { id: 'pixiu',    series: 'china', name: '貔貅',   icon: '🦁', desc: '只進不出的招財獸' },
   { id: 'ninetail', series: 'china', name: '九尾狐', icon: '🦊', desc: '九條尾巴的靈狐' },
   { id: 'baize',    series: 'china', name: '白澤',   icon: '🐐', desc: '通曉萬物的智慧神獸' },
-  { id: 'xiezhi',   series: 'china', name: '獬豸',   icon: '🐏', desc: '明辨是非的獨角神獸' },
+  { id: 'xiezhi',   series: 'china', name: '獬豸',   icon: '🐏', desc: '明辨是非的神獸' },
   { id: 'nian',     series: 'china', name: '年獸',   icon: '🏮', desc: '最怕紅色和鞭炮' },
   { id: 'xuanwu',   series: 'china', name: '玄武',   icon: '🐢', desc: '守護北方的龜與蛇' },
   { id: 'qinglong', series: 'china', name: '青龍',   icon: '🐉', desc: '守護東方的神龍' },

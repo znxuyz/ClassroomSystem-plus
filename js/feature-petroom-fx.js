@@ -9,7 +9,9 @@
      stars   身邊一閃一閃的四角星芒(金色、青色)
      gem     胸口寶石的光暈 + 一圈小金環(黏在胸口的骨頭上,走路會跟著晃)
      drops   往上飄、慢慢淡掉的小光點
-     orbs    飄在身邊慢慢繞的水晶珠(fire:狐火;lantern:紅燈籠;at:固定在身體前面不繞)
+     orbs    飄在身邊慢慢繞的水晶珠(fire:狐火;lantern:紅燈籠;at:固定在身體前面不繞;
+             art:泡泡、雪花、羽毛…,畫法在 ART)
+     circle  腳下慢慢轉的魔法陣
    換一隻守護神獸只要換顏色、換組合,不用寫新的程式。
 
    省電畫質時:不畫光點、星芒減半。
@@ -163,6 +165,100 @@ const PetFx = {
     }, 1024, 64);
   },
 
+  /* 飄在身邊的小東西(orbs 裡寫 art: '名字')。g 畫布、w 邊長、c 中心,rgb 主色、dark 深色 */
+  ART: {
+    bubble(g, w, c, rgb) {                 // 泡泡:中間透明、邊緣亮
+      const R = c * 0.9, b = g.createRadialGradient(c, c, R * 0.55, c, c, R);
+      b.addColorStop(0, `rgba(${rgb},.08)`); b.addColorStop(0.85, `rgba(${rgb},.55)`); b.addColorStop(1, 'rgba(255,255,255,.95)');
+      g.fillStyle = b; g.beginPath(); g.arc(c, c, R, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.95)';
+      g.beginPath(); g.ellipse(c * 0.62, c * 0.55, R * 0.2, R * 0.12, -0.7, 0, 7); g.fill();
+    },
+    snow(g, w, c, rgb, dark) {             // 六角雪花
+      [[`rgba(${dark},.9)`, 0.085], ['rgba(245,252,255,1)', 0.045]].forEach(([col, lw]) => {
+        g.strokeStyle = col; g.lineWidth = w * lw; g.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          g.save(); g.translate(c, c); g.rotate(i * Math.PI / 3);
+          g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -c * 0.85);
+          [0.4, 0.62].forEach(k => { g.moveTo(-c * 0.2, -c * (k + 0.17)); g.lineTo(0, -c * k); g.lineTo(c * 0.2, -c * (k + 0.17)); });
+          g.stroke(); g.restore();
+        }
+      });
+    },
+    feather(g, w, c, rgb, dark) {          // 一根羽毛
+      const f = g.createLinearGradient(0, w * 0.05, 0, w * 0.9);
+      f.addColorStop(0, `rgba(${dark},1)`); f.addColorStop(0.45, `rgba(${rgb},1)`); f.addColorStop(1, 'rgba(255,240,205,1)');
+      g.translate(c, c); g.rotate(0.5); g.translate(-c, -c);
+      g.fillStyle = f; g.beginPath(); g.moveTo(c, w * 0.04);
+      g.bezierCurveTo(c + w * 0.24, w * 0.3, c + w * 0.17, w * 0.65, c, w * 0.8);
+      g.bezierCurveTo(c - w * 0.17, w * 0.65, c - w * 0.24, w * 0.3, c, w * 0.04); g.fill();
+      g.strokeStyle = 'rgba(255,250,230,.95)'; g.lineWidth = w * 0.02;
+      g.beginPath(); g.moveTo(c, w * 0.12); g.lineTo(c, w * 0.96); g.stroke();
+    },
+    peacock(g, w, c, rgb, dark) {          // 一根孔雀尾羽:細長的羽枝 + 上面一顆藍紫色的圓斑
+      const y = w * 0.33;
+      g.translate(c, c); g.rotate(0.35); g.translate(-c, -c);
+      g.lineCap = 'round';
+      for (let i = 0; i < 26; i++) {
+        const t = i / 25, py = w * (0.9 - t * 0.55), L = w * (0.1 + 0.2 * Math.sin(Math.PI * (0.15 + t * 0.75)));
+        g.strokeStyle = i % 3 ? `rgba(${rgb},.95)` : 'rgba(226,178,72,.95)'; g.lineWidth = w * 0.018;
+        [-1, 1].forEach(q => { g.beginPath(); g.moveTo(c, py); g.quadraticCurveTo(c + q * L * 0.6, py - w * 0.03, c + q * L, py - w * 0.13); g.stroke(); });
+      }
+      g.strokeStyle = 'rgba(250,225,150,1)'; g.lineWidth = w * 0.022;
+      g.beginPath(); g.moveTo(c, w * 0.98); g.lineTo(c, y); g.stroke();
+      [[0.25, 0.29, rgb], [0.2, 0.235, '226,178,72'], [0.155, 0.18, '70,215,215']].forEach(([a, b, col]) => {
+        g.fillStyle = `rgba(${col},1)`; g.beginPath(); g.ellipse(c, y, w * a, w * b, 0, 0, 7); g.fill();
+      });
+      g.fillStyle = `rgba(${dark},1)`; g.beginPath();                 // 圓斑中間是愛心形,不是圓的瞳孔
+      g.moveTo(c, y + w * 0.13); g.bezierCurveTo(c - w * 0.2, y, c - w * 0.08, y - w * 0.13, c, y - w * 0.04);
+      g.bezierCurveTo(c + w * 0.08, y - w * 0.13, c + w * 0.2, y, c, y + w * 0.13); g.fill();
+    },
+    moon(g, w, c, rgb, dark) {             // 彎彎的月亮
+      const h = g.createRadialGradient(c, c, 0, c, c, c);
+      h.addColorStop(0, `rgba(${rgb},.55)`); h.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = h; g.fillRect(0, 0, w, w);
+      const m = g.createLinearGradient(0, w * 0.2, w, w * 0.8);
+      m.addColorStop(0, `rgba(${rgb},1)`); m.addColorStop(1, `rgba(${dark},1)`);
+      g.fillStyle = m; g.beginPath();
+      g.arc(c, c, c * 0.62, -1.9, 1.9, true); g.arc(c + c * 0.24, c, c * 0.6, 1.75, -1.75, false); g.fill();
+      g.strokeStyle = 'rgba(255,250,225,.9)'; g.lineWidth = w * 0.02; g.stroke();
+    },
+    riddle(g, w, c, rgb, dark) {           // 謎語的問號
+      const h = g.createRadialGradient(c, c, 0, c, c, c);
+      h.addColorStop(0, `rgba(${rgb},.5)`); h.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = h; g.fillRect(0, 0, w, w);
+      g.font = `900 ${Math.round(w * 0.74)}px "Noto Sans TC", Arial, sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.lineWidth = w * 0.11; g.strokeStyle = `rgba(${dark},1)`; g.strokeText('?', c, c * 1.04);
+      g.fillStyle = `rgba(${rgb},1)`; g.fillText('?', c, c * 1.04);
+    }
+  },
+  artTex(name, rgb, dark) {
+    return this.tex(name + rgb + dark, (g, w) => this.ART[name](g, w, w / 2, rgb, dark), 128, 128);
+  },
+
+  /* 腳下的魔法陣:兩圈細線 + 一圈刻度 + 八角星 */
+  circleTex(rgb) {
+    return this.tex('circle' + rgb, (g, w) => {
+      const c = w / 2, ring = (r, lw, a) => { g.lineWidth = lw; g.strokeStyle = `rgba(${rgb},${a})`; g.beginPath(); g.arc(c, c, c * r, 0, 7); g.stroke(); };
+      const h = g.createRadialGradient(c, c, 0, c, c, c);
+      h.addColorStop(0, `rgba(${rgb},.35)`); h.addColorStop(0.9, `rgba(${rgb},.18)`); h.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = h; g.fillRect(0, 0, w, w);
+      ring(0.93, 7, 1); ring(0.77, 4, 0.95); ring(0.4, 4, 0.9);
+      g.lineWidth = 4;
+      for (let i = 0; i < 48; i++) {
+        const a = i / 48 * Math.PI * 2, r = i % 4 ? 0.83 : 0.8, s = i % 4 ? 0.87 : 0.9;
+        g.beginPath(); g.moveTo(c + Math.cos(a) * c * r, c + Math.sin(a) * c * r); g.lineTo(c + Math.cos(a) * c * s, c + Math.sin(a) * c * s); g.stroke();
+      }
+      g.lineWidth = 3;
+      for (let n = 0; n < 2; n++) {
+        g.beginPath();
+        for (let i = 0; i <= 4; i++) { const a = (i / 4 + n / 8) * Math.PI * 2; g.lineTo(c + Math.cos(a) * c * 0.76, c + Math.sin(a) * c * 0.76); }
+        g.stroke();
+      }
+    }, 512, 512);
+  },
+
   /* 水流的貼圖:橫的(沿著光帶)幾條亮紋,上下兩邊淡掉 */
   streakTex(rgb) {
     return this.tex('streak' + rgb, (g, w, h) => {
@@ -260,6 +356,20 @@ const PetFx = {
       });
     });
 
+    const cr = spec.circle;
+    if (cr) {
+      const m = this.noPick(new T.Mesh(new T.PlaneGeometry(2, 2), this.glowMat(this.circleTex(cr.color), 0.9, true)));
+      m.scale.setScalar(h * cr.r);
+      m.rotation.order = 'YXZ';
+      m.position.y = 0.015;                // 貼著地板,高一點點才不會閃
+      m.rotation.x = -Math.PI / 2;
+      fx.add(m);
+      parts.push((sec, k) => {
+        m.rotation.y = sec * cr.speed;
+        m.material.opacity = Math.min(1, (0.7 + 0.15 * Math.sin(sec * 1.8)) * k);
+      });
+    }
+
     const st = spec.stars;
     if (st) {
       const list = [];
@@ -331,7 +441,7 @@ const PetFx = {
       /* 一般疊色才像實心的珠子(疊加在淺色房間裡會變白) */
       const list = ob.list.map((o, i) => {
         const sp = this.noPick(new T.Sprite(new T.SpriteMaterial({
-          map: o.lantern ? this.lanternTex(ob.color, ob.dark) : o.fire ? this.fireTex(ob.color, ob.dark) : this.orbTex(ob.color, ob.dark), transparent: true, depthWrite: false, toneMapped: false })));
+          map: o.art ? this.artTex(o.art, ob.color, ob.dark) : o.lantern ? this.lanternTex(ob.color, ob.dark) : o.fire ? this.fireTex(ob.color, ob.dark) : this.orbTex(ob.color, ob.dark), transparent: true, depthWrite: false, toneMapped: false })));
         sp.scale.setScalar(h * o.size);
         fx.add(sp);
         return { sp, o, a: i / ob.list.length * Math.PI * 2 };
@@ -343,6 +453,7 @@ const PetFx = {
           sp.material.rotation = Math.sin(sec * 3.1 + i * 2) * 0.14;
           sp.scale.y *= 1 + 0.1 * Math.sin(sec * 7 + i * 3);
         }
+        if (o.art) sp.material.rotation = Math.sin(sec * 0.9 + i * 2) * 0.22;
         if (o.at) {                       // 固定在身體前面的(九尾狐胸前的狐火)
           sp.position.set(h * o.at[0], h * (o.at[1] + Math.sin(sec * 1.8) * 0.015), h * o.at[2]);
           return;
@@ -561,6 +672,136 @@ PetFx.PRESETS = {
       { r: 1.25, y: 0.95, size: 0.22 }] },
     stars: { n: 11, colors: ['255,220,110', '255,220,110', '130,235,255'], r: [0.8, 1.4], y: [0.1, 1.2], size: [0.09, 0.18], speed: 0.3 },
     drops: { n: 26, color: '110,225,245', r: [0.5, 1.2], size: 0.06, speed: 0.22 }
+  },
+  /* ── 希臘神話 ── */
+  /* 天馬:原圖是青藍色的星光 + 腳下金色的光 */
+  pegasusGuardian: {
+    circle: { r: 0.78, color: '255,200,80', speed: 0.25 },
+    swirl: [
+      { r: 0.85, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.0, tiltX: 0.12, tiltZ: -0.12, color: '70,175,255', opacity: 0.85, wobble: 0.12 },
+      { r: 0.97, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.75, tiltX: -0.1, tiltZ: 0.14, color: '255,214,90', opacity: 0.7, wobble: 0.1 }
+    ],
+    stars: { n: 10, colors: ['255,214,90', '255,214,90', '150,225,255'], r: [0.6, 1.05], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '130,210,255', r: [0.4, 0.85], size: 0.052, speed: 0.24 }
+  },
+  /* 雅典娜的貓頭鷹:原圖是一圈金色的光,上面有迷宮花紋 */
+  owlGuardian: {
+    circle: { r: 0.8, color: '235,165,40', speed: 0.25 },
+    swirl: [
+      { r: 0.85, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.0, tiltX: 0.12, tiltZ: -0.12, color: '245,180,50', opacity: 0.85, wobble: 0.12 },
+      { r: 0.97, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.75, tiltX: -0.1, tiltZ: 0.14, color: '255,215,120', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '225,165,75', dark: '120,75,35', speed: 0.4, list: [
+      { r: 0.9, y: 0.85, size: 0.27, art: 'feather' }, { r: 1.0, y: 0.45, size: 0.22, art: 'feather' }] },
+    stars: { n: 10, colors: ['255,214,90', '255,214,90', '255,240,190'], r: [0.6, 1.05], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '255,205,100', r: [0.4, 0.85], size: 0.052, speed: 0.24 }
+  },
+  /* 獅鷲:原圖是金色的光帶和星星 + 藍橘色羽毛 */
+  griffinGuardian: {
+    swirl: [
+      { r: 0.88, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.0, tiltX: 0.12, tiltZ: -0.12, color: '255,185,60', opacity: 0.85, wobble: 0.12 },
+      { r: 1.0, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.75, tiltX: -0.1, tiltZ: 0.14, color: '70,180,240', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '255,150,60', dark: '40,90,200', speed: 0.4, list: [
+      { r: 0.95, y: 0.9, size: 0.27, art: 'feather' }, { r: 1.0, y: 0.5, size: 0.23, art: 'feather' }, { r: 0.95, y: 0.7, size: 0.19, art: 'feather' }] },
+    stars: { n: 10, colors: ['255,214,90', '255,214,90', '255,170,90'], r: [0.63, 1.08], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '255,200,90', r: [0.4, 0.88], size: 0.052, speed: 0.24 }
+  },
+  /* 海馬駒:原圖是水花、泡泡 + 粉紅色的浪 */
+  seafoamGuardian: {
+    swirl: [
+      { r: 0.95, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 0.9, tiltX: 0.12, tiltZ: -0.12, color: '80,205,240', opacity: 0.85, wobble: 0.12 },
+      { r: 1.07, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.68, tiltX: -0.1, tiltZ: 0.14, color: '255,140,185', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '130,220,250', dark: '60,150,220', speed: 0.3, list: [
+      { r: 0.95, y: 0.8, size: 0.23, art: 'bubble' }, { r: 1.05, y: 0.45, size: 0.16, art: 'bubble' }, { r: 0.95, y: 1.0, size: 0.14, art: 'bubble' }, { r: 1.05, y: 0.25, size: 0.19, art: 'bubble' }] },
+    stars: { n: 10, colors: ['255,190,215', '190,240,255', '255,214,90'], r: [0.7, 1.15], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '150,230,250', r: [0.4, 0.95], size: 0.052, speed: 0.24 }
+  },
+  /* 奇美拉:會噴火,原圖是紫色的火 + 青色、粉紅色的光 */
+  chimeraGuardian: {
+    swirl: [
+      { r: 1.0, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.1, tiltX: 0.12, tiltZ: -0.12, color: '165,95,240', opacity: 0.85, wobble: 0.12 },
+      { r: 1.12, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.83, tiltX: -0.1, tiltZ: 0.14, color: '255,140,60', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '185,110,255', dark: '110,50,200', speed: 0.5, list: [
+      { r: 1.0, y: 0.8, size: 0.3, fire: true }, { r: 1.05, y: 0.5, size: 0.23, fire: true }, { r: 1.0, y: 1.0, size: 0.2, fire: true }] },
+    stars: { n: 10, colors: ['255,214,90', '205,150,255', '255,214,90'], r: [0.75, 1.2], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '190,130,255', r: [0.4, 1.0], size: 0.052, speed: 0.24 }
+  },
+  /* 斯芬克斯:最愛出謎語 → 問號繞著飄;原圖是藍色的水 + 金色的光 */
+  riddleGuardian: {
+    swirl: [
+      { r: 0.95, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.0, tiltX: 0.12, tiltZ: -0.12, color: '60,165,245', opacity: 0.85, wobble: 0.12 },
+      { r: 1.07, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.75, tiltX: -0.1, tiltZ: 0.14, color: '245,190,80', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '255,200,80', dark: '40,85,165', speed: 0.35, list: [
+      { r: 0.98, y: 0.95, size: 0.32, art: 'riddle' }, { r: 1.05, y: 0.6, size: 0.26, art: 'riddle' }, { r: 1.0, y: 0.8, size: 0.22, art: 'riddle' }] },
+    stars: { n: 10, colors: ['255,214,90', '255,214,90', '140,215,255'], r: [0.7, 1.15], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '120,205,255', r: [0.4, 0.95], size: 0.052, speed: 0.24 }
+  },
+  /* 厄律曼托斯野豬:雪山上的野豬,原圖是冰藍色的水花 + 雪花 */
+  snowGuardian: {
+    swirl: [
+      { r: 1.0, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.0, tiltX: 0.12, tiltZ: -0.12, color: '90,195,245', opacity: 0.85, wobble: 0.12 },
+      { r: 1.12, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.75, tiltX: -0.1, tiltZ: 0.14, color: '190,230,255', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '150,220,255', dark: '70,150,215', speed: 0.25, list: [
+      { r: 1.0, y: 0.95, size: 0.24, art: 'snow' }, { r: 1.1, y: 0.6, size: 0.19, art: 'snow' }, { r: 1.0, y: 0.35, size: 0.16, art: 'snow' }, { r: 1.1, y: 1.1, size: 0.15, art: 'snow' }] },
+    stars: { n: 10, colors: ['200,240,255', '200,240,255', '255,214,90'], r: [0.75, 1.2], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '200,238,255', r: [0.4, 1.0], size: 0.052, speed: 0.24 }
+  },
+  /* 金羊:原圖是腳下一個金色的魔法陣 + 金色星芒 */
+  fleeceGuardian: {
+    circle: { r: 0.92, color: '240,170,30', speed: 0.25 },
+    swirl: [
+      { r: 0.95, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.0, tiltX: 0.12, tiltZ: -0.12, color: '250,190,50', opacity: 0.85, wobble: 0.12 },
+      { r: 1.07, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.75, tiltX: -0.1, tiltZ: 0.14, color: '255,225,130', opacity: 0.7, wobble: 0.1 }
+    ],
+    stars: { n: 10, colors: ['255,214,90', '255,214,90', '255,240,180'], r: [0.7, 1.15], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '255,210,100', r: [0.4, 0.95], size: 0.052, speed: 0.24 }
+  },
+  /* 涅墨亞獅:原圖是金色的光 + 藍色的電光 */
+  nemeanGuardian: {
+    swirl: [
+      { r: 0.98, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.3, tiltX: 0.12, tiltZ: -0.12, color: '250,190,50', opacity: 0.85, wobble: 0.12 },
+      { r: 1.1, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.98, tiltX: -0.1, tiltZ: 0.14, color: '70,190,255', opacity: 0.7, wobble: 0.1 }
+    ],
+    stars: { n: 10, colors: ['255,214,90', '255,214,90', '140,220,255'], r: [0.73, 1.18], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '255,205,90', r: [0.4, 0.98], size: 0.052, speed: 0.24 }
+  },
+  /* 金角鹿:月亮女神的鹿,原圖是粉紫色、薄荷綠的星雲 + 月亮 */
+  moonGuardian: {
+    swirl: [
+      { r: 0.82, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 0.8, tiltX: 0.12, tiltZ: -0.12, color: '195,140,245', opacity: 0.85, wobble: 0.12 },
+      { r: 0.94, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.6, tiltX: -0.1, tiltZ: 0.14, color: '120,220,205', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '255,205,80', dark: '225,120,190', speed: 0.3, list: [
+      { r: 0.85, y: 0.95, size: 0.32, art: 'moon' }, { r: 0.9, y: 0.5, size: 0.2, art: 'moon' }] },
+    stars: { n: 10, colors: ['255,205,130', '235,200,255', '255,205,130'], r: [0.57, 1.02], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '215,175,255', r: [0.4, 0.82], size: 0.052, speed: 0.24 }
+  },
+  /* 銅羽鳥:原圖是金色、藍色兩道風 + 像銅片的羽毛 */
+  bronzeGuardian: {
+    swirl: [
+      { r: 0.85, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.2, tiltX: 0.12, tiltZ: -0.12, color: '240,165,55', opacity: 0.85, wobble: 0.12 },
+      { r: 0.97, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.9, tiltX: -0.1, tiltZ: 0.14, color: '60,165,245', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '225,140,60', dark: '130,70,30', speed: 0.5, list: [
+      { r: 0.9, y: 0.9, size: 0.27, art: 'feather' }, { r: 1.0, y: 0.55, size: 0.24, art: 'feather' }, { r: 0.92, y: 0.7, size: 0.19, art: 'feather' }] },
+    stars: { n: 10, colors: ['255,214,90', '255,214,90', '140,215,255'], r: [0.6, 1.05], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '255,190,90', r: [0.4, 0.85], size: 0.052, speed: 0.24 }
+  },
+  /* 赫拉的孔雀:尾羽上有好多眼睛 → 尾羽繞著飄;原圖是金色、紫藍色的光 */
+  peacockGuardian: {
+    swirl: [
+      { r: 0.82, y: 0.2, w: 0.17, from: 0, to: 4.4, speed: 1.0, tiltX: 0.12, tiltZ: -0.12, color: '90,95,235', opacity: 0.85, wobble: 0.12 },
+      { r: 0.94, y: 0.34, w: 0.13, from: 2.4, to: 5.8, speed: -0.75, tiltX: -0.1, tiltZ: 0.14, color: '245,195,95', opacity: 0.7, wobble: 0.1 }
+    ],
+    orbs: { color: '20,150,140', dark: '60,35,150', speed: 0.4, list: [
+      { r: 0.88, y: 0.9, size: 0.23, art: 'peacock' }, { r: 0.95, y: 0.55, size: 0.19, art: 'peacock' }, { r: 0.88, y: 0.72, size: 0.16, art: 'peacock' }] },
+    stars: { n: 10, colors: ['255,214,90', '255,214,90', '190,150,255'], r: [0.57, 1.02], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.33 },
+    drops: { n: 22, color: '130,170,255', r: [0.4, 0.82], size: 0.052, speed: 0.24 }
   },
   /* 白澤・守護神獸:原圖是一條寫滿字的金色長卷繞著身體 + 青綠色的光 */
   wisdomGuardian: {

@@ -570,6 +570,54 @@ const PetRoom = {
     'baize-guardian': { h: 1.25, fx: 'wisdomGuardian', face: 0.45, quad: { swing: 20, bend: 32,
       legs: [['frontLwrR', 'frontHorselinkR'], ['frontLwrL', 'frontHorselinkL'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
       tail: ['tail2', 'tail4'], head: 'head' } },
+    /* ── 希臘神話:都是 Meshy 骨架、沒有動作,程式走路或飛 ──
+       quad.wings:[肩膀, 翅膀中段, 翅尖…],停著輕輕搧、移動時大力拍;
+       quad.fly:移動時離地多高(天馬、獅鷲、金羊跑著跑著飛起來) */
+    'pegasus-guardian': { h: 1.35, fx: 'pegasusGuardian', face: 0.45, quad: { swing: 20, bend: 32, fly: 0.3,
+      wings: [['spine_08', 'spine_06', 'spine_05'], ['spine_12', 'spine_10', 'spine_09']],
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLwrL'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail2', 'tail4'], head: 'head' } },
+    'griffin-guardian': { h: 1.15, fx: 'griffinGuardian', face: 0.4, quad: { swing: 20, bend: 32, fly: 0.25,
+      wings: [['spine_16', 'spine_14', 'spine_13'], ['spine_10', 'spine_08', 'spine_07']],
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLwrL'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail1', 'tail3'], head: 'head' } },
+    'goldenram-guardian': { h: 1.15, fx: 'fleeceGuardian', face: 0.4, quad: { swing: 20, bend: 32, fly: 0.25,
+      wings: [['spine_07', 'spine_06', 'spine_13'], ['spine_05', 'spine_04', 'spine_09']],
+      legs: [['frontLwrR', 'frontLegR_03'], ['frontLwrL', 'frontLegL_03'], ['rearLegR_01', 'rearLwrR'], ['rearLegL_01', 'rearLwrL']],
+      tail: ['tail2'], head: 'head' } },
+    /* 斯芬克斯的翅膀(wingL1…)、海馬駒的尾巴(tailB、tailC):Meshy 沒綁好,用 tools/pet3d/rig-fix.mjs 加骨頭 */
+    'sphinx-guardian': { h: 1.05, fx: 'riddleGuardian', face: 0.45, quad: { swing: 20, bend: 32,
+      wings: [['wingL1', 'wingL2'], ['wingR1', 'wingR2']],
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLwrL'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail2', 'tail4'], head: 'head' } },
+    'hippocampus-guardian': { h: 1.15, fx: 'seafoamGuardian', face: 0.45, quad: { swing: 20, bend: 32,
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLegL_03'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail_02', 'tailB'], head: 'head' } },
+    'chimera-guardian': { h: 1.05, fx: 'chimeraGuardian', face: 0.45, quad: { swing: 20, bend: 32,
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLwrL'], ['rearUprR', 'rearHorselinkR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail2', 'tail4'], head: 'head' } },
+    'boar-guardian': { h: 1.05, fx: 'snowGuardian', face: 0.5, quad: { swing: 20, bend: 32,
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLwrL'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail1'], head: 'head' } },
+    'nemean-guardian': { h: 1.05, fx: 'nemeanGuardian', face: 0.45, quad: { swing: 20, bend: 32,
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLwrL'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail2', 'tail4'], head: 'head' } },
+    'hind-guardian': { h: 1.35, fx: 'moonGuardian', face: 0.45, quad: { swing: 20, bend: 32,
+      legs: [['frontUprR', 'frontLwrR'], ['frontUprL', 'frontLwrL'], ['rearUprR', 'rearLwrR'], ['rearUprL', 'rearLwrL']],
+      tail: ['tail1', 'tail3'], head: 'head' } },
+    /* 雅典娜的貓頭鷹、銅羽鳥、赫拉的孔雀:Meshy 通用骨架(只有編號),跟帝雉一樣 */
+    'owl-guardian': { h: 1.1, fx: 'owlGuardian', face: 0.3, bird: { legFly: [45, 25],
+      wings: [['Bone_011', 'Bone_017'], ['Bone_013', 'Bone_021']],
+      legs: [['Bone_005', 'Bone_004'], ['Bone_008', 'Bone_007']],
+      tail: ['Bone_010', 'Bone_009'] } },
+    'stymphalian-guardian': { h: 1.15, fx: 'bronzeGuardian', face: 0.35, bird: { legFly: [45, 25],
+      wings: [['Bone_011', 'Bone_026'], ['Bone_013', 'Bone_029']],
+      legs: [['Bone_007', 'Bone_006'], ['Bone_010', 'Bone_009']],
+      tail: ['Bone_025', 'Bone_024'] } },
+    'argus-guardian': { h: 1.3, fx: 'peacockGuardian', face: 0.3, bird: { legFly: [40, 30],
+      wings: [['Bone_029', 'Bone_039'], ['Bone_027', 'Bone_034']],
+      legs: [['Bone_005', 'Bone_004'], ['Bone_008', 'Bone_007']],
+      tail: ['Bone_010', 'Bone_009'] } },
     /* 朱雀:Meshy 通用骨架(只有編號),跟鳳凰一樣程式轉骨頭飛 */
     'zhuque-guardian': { h: 1.15, fx: 'emberGuardian', face: 0.4, bird: { fold: [-0.03, -1, -0.9], legFly: [40, 30],
       wings: [['Bone_024', 'Bone_022'], ['Bone_020', 'Bone_018']],
@@ -847,10 +895,13 @@ const PetRoom = {
      往前擺的那一半抬腳彎膝蓋;尾巴和頭跟著輕輕晃。legs 順序:右前、左前、右後、左後 */
   setupQuad(o, cfg) {
     const T = THREE, ctl = this.boneCtl(o);
+    const inv = o.getWorldQuaternion(new T.Quaternion()).invert();
+    const side = n => { const c = ctl(n); return c && c.b.getWorldPosition(new T.Vector3()).applyQuaternion(inv).x < 0 ? -1 : 1; };
     this._quad = { legs: (cfg.legs || []).map(p => p.map(ctl)), tail: (cfg.tail || []).map(ctl),
                    fan: (cfg.fan || []).map(p => p.map(ctl)),
                    head: cfg.head ? ctl(cfg.head) : null, w: 0, ph: 0,
-                   swing: cfg.swing || 26, bend: cfg.bend || 35,
+                   swing: cfg.swing || 26, bend: cfg.bend || 35, fly: cfg.fly || 0, wph: 0,
+                   wings: (cfg.wings || []).map(p => ({ c: p.map(ctl), sx: side(p[1]) })),
                    q: new T.Quaternion(), e: new T.Euler() };
   },
   driveQuad(sec, dt) {
@@ -873,7 +924,14 @@ const PetRoom = {
       });
     });
     this.setBone(k.head, Q(Math.sin(k.ph * 2) * 3 * k.w + Math.sin(sec * 1.3) * 2, Math.sin(sec * 0.7) * 6, 0));
-    return { y: k.w * Math.abs(Math.sin(k.ph)) * 0.015 };
+    /* 翅膀:停著慢慢小幅搧,移動或點牠跳的時候大力拍,翅尖慢半拍 */
+    if (k.wings.length) {
+      const hop = this._hop ? Math.max(0, 1 - (sec * 1000 - this._hop) / 900) : 0, go = Math.max(k.w, hop);
+      k.wph += dt * (2 + 8 * go);
+      k.wings.forEach(({ c, sx }) => c.forEach((b, i) =>
+        this.setBone(b, Q(0, 0, sx * Math.sin(k.wph - i * 0.7) * (i ? 3 + 9 * go : 4 + 18 * go)))));
+    }
+    return { y: k.w * (Math.abs(Math.sin(k.ph)) * 0.015 + k.fly * (1 + 0.12 * Math.sin(k.wph))) };
   },
 
   /* 海豚:一條從背傳到尾巴的上下波浪,越靠近尾巴擺越大,尾鰭再慢半拍;胸鰭輕輕划,游快時往後收。

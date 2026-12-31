@@ -844,6 +844,42 @@ const m22 = await f().evaluate(async () => {
 });
 ok('白澤守護神獸是 3D 的,走路時四隻腳都會擺', m22.model && m22.key === 'baize-guardian' && m22.fx && m22.bones &&
    m22.legs.every(a => a > 0.2), JSON.stringify(m22));
+const m23 = await f().evaluate(async () => {
+  // 希臘神話十二隻:都沒有動作檔,四足獸程式走路(有的會拍翅膀、離地),鳥程式飛。骨頭名字寫錯會找不到
+  const wait = ms => new Promise(r => setTimeout(r, ms)), out = {}, P = PetRoom;
+  for (const id of ['pegasus', 'owl', 'griffin', 'hippocampus', 'chimera', 'sphinx', 'boar', 'goldenram', 'nemean', 'hind', 'stymphalian', 'argus']) {
+    P.setPetImage(`assets/pets/${id}-guardian.png`);
+    for (let i = 0; i < 60 && !(P.petModel && P._modelKey === id + '-guardian'); i++) await wait(50);
+    const r = out[id] = { model: !!P.petModel && P._modelKey === id + '-guardian', fx: !!P.petFx };
+    const k = P._quad, b = P._bird, w0 = P._walking;
+    if (k) {
+      r.bones = [...k.legs.flat(), ...k.tail, k.head, ...k.wings.flatMap(w => w.c)].every(Boolean);
+      if (r.bones) {
+        k.w = 1; k.ph = k.wph = Math.PI / 2; P._walking = true;
+        r.up = +P.driveQuad(0, 0).y.toFixed(2);
+        r.legs = Math.min(...k.legs.map(([up]) => up.b.quaternion.angleTo(up.L)));
+        r.wings = k.wings.map(w => +w.c[0].b.quaternion.angleTo(w.c[0].L).toFixed(2));
+        r.sides = k.wings.map(w => w.sx).sort().join();
+        k.w = 0; P._walking = false;
+        r.rest = +P.driveQuad(0, 0).y.toFixed(2);
+      }
+    }
+    if (b) {
+      r.bones = b.wings.length === 2 && [...b.legs.flat(), ...b.tail].every(Boolean);
+      P._walking = false; b.fly = 0; b.ph = 0; r.rest = +P.driveBird(0, 0).y.toFixed(2);
+      P._walking = true; b.fly = 1; r.up = +P.driveBird(0, 0).y.toFixed(2); b.fly = 0;
+    }
+    P._walking = w0;
+  }
+  P.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('希臘神話十二隻守護神獸都是 3D 的(有特效、骨頭都找得到、停著站在地上)',
+   Object.keys(m23).length === 12 && Object.values(m23).every(r => r.model && r.fx && r.bones && r.rest === 0), JSON.stringify(m23));
+ok('希臘神話的四足獸走路四隻腳都會擺', ['pegasus', 'griffin', 'hippocampus', 'chimera', 'sphinx', 'boar', 'goldenram', 'nemean', 'hind'].every(k => m23[k].legs > 0.2));
+ok('天馬、獅鷲、金羊、斯芬克斯兩邊翅膀都會拍;前三隻移動時離地,三隻鳥會飛',
+   ['pegasus', 'griffin', 'goldenram', 'sphinx'].every(k => m23[k].sides === '-1,1' && m23[k].wings.every(a => a > 0.2)) &&
+   ['pegasus', 'griffin', 'goldenram', 'owl', 'stymphalian', 'argus'].every(k => m23[k].up > 0.2) && m23.sphinx.up < 0.1);
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];
