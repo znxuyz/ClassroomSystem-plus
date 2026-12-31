@@ -261,6 +261,7 @@ const ArcRoomDecor = {
     const th = G.theme = this.theme(G);
     const s = G.scene;
     if (tier === 'high') this.loadKit();
+    if (typeof ArcRegion !== 'undefined') ArcRegion.prepare(G);   // 這一區自己的模型
     /* 上一層的畫布貼圖要放掉(材質 dispose 不會放貼圖) */
     if (G._floorTex) G._floorTex.dispose();
     if (G._glowTex) G._glowTex.dispose();
@@ -282,7 +283,7 @@ const ArcRoomDecor = {
     G._floorC = c; G._floorTex = tex;
     /* 凹凸(法線)畫布:中、高畫質 */
     G._normC = null;
-    if (tier !== 'low') {
+    if (tier !== 'low' && (typeof ArcRegion === 'undefined' || ArcRegion.off)) {
       const nc = document.createElement('canvas');
       nc.width = tier === 'high' ? 1024 : 768; nc.height = Math.round(nc.width * G.H / G.W);
       G._normC = nc;
@@ -424,9 +425,10 @@ const ArcRoomDecor = {
     g.save();
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     /* 1. 底:材質圖鋪滿再染地區的顏色;圖還沒好就畫程式石磚 */
+    let pat = null;
     if (img && img.complete && img.naturalWidth && typeof DOMMatrix !== 'undefined') {
       const s = 340 * (c.width / 1024) * (13 / W) / img.naturalWidth;
-      const pat = g.createPattern(img, 'repeat');
+      pat = g.createPattern(img, 'repeat');
       /* 每間房錯開一點,看起來不像同一張貼圖 */
       /* 每間房轉 0/90/180/270 度、再錯開一點,同一張貼圖看起來不像重複 */
       const rot = Math.floor(R() * 4) * Math.PI / 2, cs = Math.round(Math.cos(rot)) * s, sn = Math.round(Math.sin(rot)) * s;
@@ -457,23 +459,27 @@ const ArcRoomDecor = {
     /* 2. 大塊深淺:打散重複的磚紋 */
     for (let i = 0; i < 16; i++) blob(rr(-W, W), rr(-H, H), rr(3, 9), i % 3 ? th.dark : th.light, i % 3 ? rr(0.18, 0.32) : rr(0.04, 0.08));
     /* 2b. 房間的格局:門口到中間的走道、中間一塊圓形廣場(每間房不一樣,看得出是設計過的房間) */
-    if (room) this.layout(G, g, room, R, rr, X, Z, k, th);
-    if (room) this.furnish(G, g, room, R, rr, X, Z, k, th);
+    const rf = typeof ArcRegion !== 'undefined' && !ArcRegion.off ? ArcRegion.FLOOR[th.id] : null;   // 這一區自己的地板圖案(03h)
+    if (room && rf) {
+      ArcRegion.floorArt(G, g, room, R, k, th);
+      if (pat) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = rf.sl || 0.5; g.fillStyle = pat; g.fillRect(0, 0, c.width, c.height); g.restore(); }   // 石磚的紋理透上來,圖案像刻在地上
+    }
+    else if (room) this.layout(G, g, room, R, rr, X, Z, k, th);
+    if (room) this.furnish(G, g, room, R, rr, X, Z, k, th, rf);
     /* 3. 地區花紋 */
     this.patches(g, th, R, rr, X, Z, k, W, H, blob);
     /* 4. 裂縫 */
-    const nCr = tier === 'low' ? 8 : 14;
+    const nCr = rf ? (rf.crack ? 5 : 0) : tier === 'low' ? 8 : 14;
     for (let i = 0; i < nCr; i++) this.crack(g, X(rr(-W + 2, W - 2)), Z(rr(-H + 2, H - 2)), rr(1.5, 4.5) * k, R, th.crack, k);
     /* 5. 碎石 */
-    const nCh = tier === 'low' ? 40 : 90;
+    const nCh = rf && !rf.crack ? 0 : tier === 'low' ? 40 : 90;
     for (let i = 0; i < nCh; i++) {
       const near = R() < 0.6, x = near ? (R() < 0.5 ? -1 : 1) * rr(W - 3.5, W - 0.5) : rr(-W, W), z = near ? rr(-H, H) : rr(-H, H);
       const sx = R() < 0.5 ? x : rr(-W, W), sz = R() < 0.5 ? z : (R() < 0.5 ? -1 : 1) * rr(H - 3, H - 0.4);
       this.chip(g, X(sx), Z(sz), rr(0.08, 0.28) * k, R, th);
     }
-    /* 5b. 到這裡畫的都是「地面本身」(磚、磚縫、走道、裂縫、碎石):拿它算凹凸(法線貼圖),
-          後面的影子、光、符文不算進去 */
-    { const t0 = performance.now(); this.bakeNormal(G); G._bakeMs = performance.now() - t0; }
+    /* 5b. 舊的地板(沒有 03h 的圖案時):拿地面算凹凸烘進去。新的不用:材質圖本來的樣子比較清楚,換房間也快四倍 */
+    if (!rf) this.bakeNormal(G);
     /* 6. 柱子與擺設腳下的影子 */
     (G.pillars || []).forEach(p => {
       if (p.prop) return;
@@ -629,11 +635,11 @@ const ArcRoomDecor = {
   },
 
   /* 地上的東西:地毯(霧之迴廊、血影深淵)、鐵格柵(底下透光,發光層另外畫) */
-  furnish(G, g, room, R, rr, X, Z, k, th) {
+  furnish(G, g, room, R, rr, X, Z, k, th, rf) {
     const W = G.W, H = G.H, dirs = Object.keys(room.links);
     G._grates = [];
     /* 地毯:鋪在其中一條走道上,有花邊和流蘇 */
-    if (th.rug && dirs.length && R() < 0.75) {
+    if (!rf && th.rug && dirs.length && R() < 0.75) {
       const dir = dirs[Math.floor(R() * dirs.length)], [dx, dz] = ArcMaze.DIRS[dir];
       /* 從中央廣場的邊緣鋪到離牆 2 公尺(不蓋到中間的符文陣) */
       const kind = room.kind, R1 = kind === 'boss' ? 7.5 : kind === 'start' ? 4.6 : 5.4;
@@ -667,7 +673,7 @@ const ArcRoomDecor = {
       g.restore();
     }
     /* 鐵格柵:1~2 個,放在空地(避開中間廣場與走道),底下透出地區的光 */
-    const n = 1 + (R() < 0.5 ? 1 : 0);
+    const n = rf && !rf.vent ? 0 : 1 + (R() < 0.5 ? 1 : 0);
     for (let i = 0, tries = 0; i < n && tries < 30; tries++) {
       const x = rr(-W + 5, W - 5), z = rr(-H + 4, H - 4);
       if (Math.hypot(x, z) < 10 || Math.abs(x) < 3 || Math.abs(z) < 3) continue;
@@ -983,6 +989,8 @@ const ArcRoomDecor = {
     const doors = Object.keys(room.links).map(d => { const [dx, dz] = ArcMaze.DIRS[d]; return { x: dx * W, z: dz * H }; });
     /* Boss 房暗一點、亮的範圍小一點,比較有壓迫感 */
     if (G._floorU) G._floorU.uA.value = (room.kind === 'boss' ? 0.15 : 0) + (tier === 'high' ? 0.5 : tier === 'mid' ? 0.45 : 0.38);
+    /* 有這一區自己的模型:牆、柱子、擺設、壁燈、遠景一次蓋好(03h-room-region.js) */
+    if (G._regKit) { ArcRegion.finish(G, grp, room, art); art.anim.push(t => ArcRegion.tick(G, t)); return; }
     /* 柱子(位置 03c 已經放好) */
     this.pillars(G, grp, art, th, tier, R);
     if (tier === 'low') return;
@@ -1337,6 +1345,7 @@ const ArcRoomDecor = {
 
   /* ---------- 商店、事件、營火中間的擺設(碰撞還是 03c 的那一根隱形柱子) ---------- */
   special(G, g, kind, used, col, art) {
+    if (typeof ArcRegion !== 'undefined' && ArcRegion.special(G, g, kind, used, col, art)) return true;   // 新的模型(03h);還沒載好才用下面的
     const T = THREE, th = G.theme || this.theme(G), tier = G.gfx || this.tier(G);
     const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.85, flatShading: true }, extra || {}));
     const add = (geo, mat, x, y, z, o) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (o) { if (o.rx) m.rotation.x = o.rx; if (o.ry) m.rotation.y = o.ry; if (o.rz) m.rotation.z = o.rz; if (o.s) m.scale.set(...o.s); }

@@ -142,8 +142,8 @@ const ArcRoomArt = {
   door(ctx, g, o) {
     const T = ctx.T, M = ctx.mats, D = o.D, col = o.color, inward = o.inward;
     const add = (geo, mat, x, y, z, shadow) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (shadow) m.castShadow = true; g.add(m); return m; };
-    const kit = ctx.kit && ctx.kit.doorFrame && D === 2.6 ? ctx.kit : null;   // 模型照 DOOR = 2.6 做的
-    if (kit) this.kitMesh(ctx, g, o.lowArch ? kit.doorFrameLow : kit.doorFrame, M.light.color.clone().multiplyScalar(1.15));
+    const kit = o.region || (ctx.kit && ctx.kit.doorFrame && D === 2.6 ? ctx.kit : null);   // 模型照 DOOR = 2.6 做的
+    if (kit && !o.region) this.kitMesh(ctx, g, o.lowArch ? kit.doorFrameLow : kit.doorFrame, M.light.color.clone().multiplyScalar(1.15));
     const box = (w, h, d) => new T.BoxGeometry(w, h, d);
     const runeMat = M.glowAdd(col, 0.85);
     const px = D + 0.35;
@@ -153,6 +153,14 @@ const ArcRoomArt = {
     seam.rotation.x = -Math.PI / 2;
     [-1, 1].forEach(s => {
       const x = s * px;
+      if (o.region) {
+        /* 地區門框(03h-room-region.js):兩邊柱子前面各一顆燈,顏色 = 門通往哪裡 */
+        const lg = add(new T.OctahedronGeometry(0.16, 0), new T.MeshBasicMaterial({ color: col }), x, 1.75, inward * 0.72); lg.scale.y = 1.7;
+        const gs = new T.Sprite(ctx.glowMat(col, 0.7)); gs.scale.setScalar(1.3); gs.position.copy(lg.position); g.add(gs);
+        const ph = s * 1.7;
+        ctx.anim.push(t => { gs.scale.setScalar(1.25 + Math.sin(t * 3 + ph) * 0.1); lg.rotation.y = t; });
+        return;
+      }
       if (!kit) {
         add(box(1.3, 0.35, 1.3), M.dark, x, 0.175, 0, true);
         add(box(0.9, 2.1, 0.9), M.light, x, 1.4, 0, true);
@@ -182,7 +190,7 @@ const ArcRoomArt = {
       m.rotation.z = -a;
     }
     /* 拱心寶石(顏色 = 門通往哪裡) */
-    const gem = add(new T.OctahedronGeometry(0.26, 0), new T.MeshBasicMaterial({ color: col }), 0, top + rise + 0.2, inward * 0.55);
+    const gem = add(new T.OctahedronGeometry(0.26, 0), new T.MeshBasicMaterial({ color: col }), 0, o.region ? o.region.gem * (o.lowArch ? 0.82 : 1) : top + rise + 0.2, inward * (o.region ? 0.62 : 0.55));
     const gl = new T.Sprite(ctx.glowMat(col, 0.8));
     gl.scale.setScalar(1.6); gl.position.copy(gem.position);
     g.add(gl);

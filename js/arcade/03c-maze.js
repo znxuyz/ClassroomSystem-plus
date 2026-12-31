@@ -316,9 +316,12 @@ Object.assign(ArcGame, {
       else { wall(0.6, seg, pos, -c); wall(0.6, seg, pos, c); }
       this.buildDoor(grp, dir, pos, open, this.maze.rooms[room.links[dir]]);
     };
+    /* 這一區自己的模型(03h-room-region.js);還沒載好就用 03d 的城牆 */
+    const rk = this._regKit = typeof ArcRegion !== 'undefined' ? ArcRegion.of(this) : null;
     ['n', 's', 'w', 'e'].forEach(side);
     const cx = W + 0.3, cz = H + 0.3;
-    ArcRoomArt.walls(art, grp, segs, [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ x: a * cx, z: b * cz })), this.roomRand(room));
+    if (rk) ArcRegion.walls(this, rk, segs, this.roomRand(room));
+    else ArcRoomArt.walls(art, grp, segs, [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ x: a * cx, z: b * cz })), this.roomRand(room));
     /* 柱子:同一間每次一樣(房間自己的種子),避開門口、正中間。
        這裡只決定擺哪裡(碰撞);長相在 03e-room-decor.js */
     const R = this.roomRand(room);
@@ -352,7 +355,8 @@ Object.assign(ArcGame, {
     const known = to && (this.mz.seen.has(to.id) || ['shop', 'event', 'camp', 'portal'].includes(to.kind));
     const color = !isOpen ? 0xff4a5a : known && to.kind !== 'fight' && to.kind !== 'start' ? hexOf(ArcMaze.COLOR[to.kind]) : 0xffd060;
     const inward = dir === 'n' || dir === 'w' ? 1 : -1;   // 群組自己的 z 方向上,房間在哪一邊
-    ArcRoomArt.door(this._art, g, { D, color, isOpen, inward, lowArch: dir === 's' });
+    ArcRoomArt.door(this._art, g, { D, color, isOpen, inward, lowArch: dir === 's', region: this._regKit ? ArcRegion.CFG[this.theme.id] : null });
+    if (this._regKit) ArcRegion.door(this, dir, pos, color);
     /* 門口透進來的光,地板畫布要用(03e-room-decor.js) */
     const lim = k => Math.sign(k) * (Math.abs(k) - 0.6);
     this._doors.push(horiz ? { x: 0, z: lim(pos), color } : { x: lim(pos), z: 0, color });

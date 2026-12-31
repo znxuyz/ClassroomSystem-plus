@@ -1211,6 +1211,8 @@ const ArcGame = {
     this.camera.aspect = w / h;
     /* 窄螢幕把鏡頭拉高一點,左右兩邊才看得到 */
     this._camK = Math.max(1, 1.55 / Math.max(0.6, w / h));
+    /* 3.88.0:遠處變暗的距離跟著鏡頭拉遠。以前沒跟,手機直拿時整間房都在「遠處」,幾乎全黑 */
+    if (this.scene && this.scene.fog) { this.scene.fog.near = 22 * this._camK; this.scene.fog.far = 42 * this._camK; }
     this.camera.updateProjectionMatrix();
   },
 
