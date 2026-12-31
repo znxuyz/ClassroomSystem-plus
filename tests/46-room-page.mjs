@@ -794,6 +794,38 @@ const m20 = await f().evaluate(async () => {
 });
 ok('獬豸守護神獸是 3D 的(Meshy 四足骨架,有 walk、run、特效)', m20.model && m20.key === 'xiezhi-guardian' && m20.fx &&
    /walk/.test(m20.acts) && /run/.test(m20.acts), JSON.stringify(m20));
+const m21 = await f().evaluate(async () => {
+  // 年獸、玄武、白虎(自帶 walk、run);朱雀、鯤鵬(鳥的程式);青龍(長身體的程式)。骨頭編號寫錯會找不到
+  const wait = ms => new Promise(r => setTimeout(r, ms)), out = {}, P = PetRoom;
+  for (const id of ['nian', 'xuanwu', 'baihu', 'zhuque', 'kunpeng', 'qinglong']) {
+    P.setPetImage(`assets/pets/${id}-guardian.png`);
+    for (let i = 0; i < 60 && !(P.petModel && P._modelKey === id + '-guardian'); i++) await wait(100);
+    const r = out[id] = { model: !!P.petModel && P._modelKey === id + '-guardian', fx: !!P.petFx,
+                          acts: Object.keys(P.petActs || {}).sort().join(',') };
+    const b = P._bird, d = P._dragon, spec = P.MODELS[id + '-guardian'], w0 = P._walking;
+    if (b) {
+      r.bones = b.wings.length === 2 && [...b.legs.flat(), ...b.tail].every(Boolean);
+      P._walking = false; b.fly = 0; b.ph = 0;
+      r.restY = +P.driveBird(0, 0).y.toFixed(2);
+    }
+    if (d) {
+      r.bones = d.front.length === spec.dragon.front.length && d.neck.length === spec.dragon.neck.length &&
+                d.tail.length === spec.dragon.tail.length && d.legs.flat().every(Boolean);
+      const V = n => { let x; P.petModel.traverse(q => { if (q.name === n) x = q; }); return x.getWorldPosition(new THREE.Vector3()); };
+      const at = w => { d.w = w; d.ph = 0; P._walking = !!w; P.driveDragon(0, 0); P.petModel.updateMatrixWorld(true);
+                        return +V('Bone_063').distanceTo(V('Bone_010')).toFixed(2); };
+      r.curled = at(0); r.straight = at(1); d.w = 0;
+    }
+    P._walking = w0;
+  }
+  P.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('年獸、玄武、白虎守護神獸是 3D 的(有 walk、run、特效)',
+   ['nian', 'xuanwu', 'baihu'].every(k => m21[k].model && m21[k].fx && m21[k].acts === 'run,walk'), JSON.stringify(m21));
+ok('朱雀停著站在地上、鯤鵬一直浮在空中(翅膀、尾巴的骨頭都找得到)',
+   ['zhuque', 'kunpeng'].every(k => m21[k].model && m21[k].fx && m21[k].bones) && m21.zhuque.restY === 0 && m21.kunpeng.restY > 0.05);
+ok('青龍停著尾巴盤起來、移動時身體拉直', m21.qinglong.model && m21.qinglong.fx && m21.qinglong.bones && m21.qinglong.straight > m21.qinglong.curled * 1.1);
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];

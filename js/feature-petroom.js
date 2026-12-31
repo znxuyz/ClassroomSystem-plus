@@ -562,6 +562,24 @@ const PetRoom = {
     'pixiu-guardian': { h: 1.05, fx: 'pearlGuardian', face: 0.5 },
     /* 獬豸:Meshy 四足骨架,檔案裡就有走路、跑步 */
     'xiezhi-guardian': { h: 1.15, fx: 'justiceGuardian', face: 0.45 },
+    /* 年獸、玄武、白虎:Meshy 四足骨架,檔案裡就有走路、跑步 */
+    'nian-guardian': { h: 1.2, fx: 'festivalGuardian', face: 0.4 },
+    'xuanwu-guardian': { h: 0.95, fx: 'tideGuardian', face: 0.5 },
+    'baihu-guardian': { h: 1.1, fx: 'galeGuardian', face: 0.5 },
+    /* 朱雀:Meshy 通用骨架(只有編號),跟鳳凰一樣程式轉骨頭飛 */
+    'zhuque-guardian': { h: 1.15, fx: 'emberGuardian', face: 0.4, bird: { fold: [-0.03, -1, -0.9], legFly: [40, 30],
+      wings: [['Bone_024', 'Bone_022'], ['Bone_020', 'Bone_018']],
+      legs: [['Bone_012', 'Bone_010'], ['Bone_007', 'Bone_005']] } },
+    /* 鯤鵬:有翅膀、沒有腳、一條長尾巴 → hover:一直浮在空中拍翅膀,不落地;tail:從腰到尾巴尖,一條波往後傳 */
+    'kunpeng-guardian': { h: 1.3, fx: 'skyseaGuardian', face: 0.4, bird: { hover: 0.12, twist: 40,
+      wings: [['Bone_013', 'Bone_012'], ['Bone_010', 'Bone_009']],
+      tail: ['Bone_008', 'Bone_007', 'Bone_006', 'Bone_005', 'Bone_004', 'Bone_003'] } },
+    /* 青龍:Meshy 通用骨架。身體很長,停下來尾巴盤到身邊,移動時拉直、像蛇一樣左右擺著游。
+       front 從腰往胸口、neck 脖子根到頭、tail 從腰到尾巴尖、legs [上臂, 前臂] */
+    'qinglong-guardian': { h: 0.9, float: 0.3, face: 0.35, fx: 'azureGuardian', dragon: {
+      front: ['Bone_001', 'Bone_022', 'Bone_048', 'Bone_051'], neck: ['Bone_066', 'Bone_065', 'Bone_064'],
+      tail: ['Bone_021', 'Bone_020', 'Bone_019', 'Bone_018', 'Bone_017', 'Bone_016', 'Bone_015', 'Bone_014', 'Bone_013', 'Bone_012', 'Bone_011', 'Bone_010'],
+      legs: [['Bone_057', 'Bone_056'], ['Bone_062', 'Bone_061'], ['Bone_005', 'Bone_004'], ['Bone_009', 'Bone_008']] } },
     /* 九尾狐:Meshy 四足骨架,但後腳被認成尾巴(spine_03~08),附的走路後腳不動 →
        不用它的動作,四隻腳由程式走;尾巴分五串(中間一串、左右各兩串),各自飄 */
     'ninetail-guardian': { h: 1.2, fx: 'foxfireGuardian', face: 0.45, quad: { swing: 22, bend: 32,
@@ -663,6 +681,7 @@ const PetRoom = {
     if (spec.bird) this.setupBird(o, spec.bird);
     if (spec.quad) this.setupQuad(o, spec.quad);
     if (spec.dolphin) this.setupDolphin(o, spec.dolphin);
+    if (spec.dragon) this.setupDragon(o, spec.dragon);
     /* 特效:胸口的光黏在胸口那根骨頭上,走路會跟著晃 */
     if (spec.fx && typeof PetFx !== 'undefined' && PetFx.PRESETS[spec.fx]) {
       let anchor = null;
@@ -745,7 +764,7 @@ const PetRoom = {
       const twist = new T.Quaternion().setFromAxisAngle(out, (cfg.twist == null ? 85 : cfg.twist) * D);
       return { sh, fore, sx, fold, twist, twistI: twist.clone().invert() };
     }).filter(Boolean);
-    this._bird = { wings, legs: (cfg.legs || []).map(p => p.map(ctl)), fly: 0, ph: 0, flyH: cfg.flyH || 0.55, legFly: cfg.legFly || [55, -45],
+    this._bird = { wings, legs: (cfg.legs || []).map(p => p.map(ctl)), tail: (cfg.tail || []).map(ctl), hover: cfg.hover || 0, fly: 0, ph: 0, flyH: cfg.flyH || 0.55, legFly: cfg.legFly || [55, -45],
                    q: [new T.Quaternion(), new T.Quaternion(), new T.Quaternion()], e: new T.Euler(),
                    id: new T.Quaternion() };
   },
@@ -760,8 +779,8 @@ const PetRoom = {
     k.fly += (to - k.fly) * Math.min(1, dt * (to ? 2.5 : 1.6));
     const fly = k.fly * k.fly * (3 - 2 * k.fly);
     const hop = this._hop ? Math.max(0, 1 - (sec * 1000 - this._hop) / 900) : 0;
-    const open = Math.max(fly, Math.sin(hop * Math.PI));
-    k.ph += dt * (5 + 7 * Math.max(fly, hop));
+    const open = k.hover ? 1 : Math.max(fly, Math.sin(hop * Math.PI));
+    k.ph += dt * ((k.hover ? 3 : 5) + 7 * Math.max(fly, hop));
     const flap = 5 + 35 * Math.sin(k.ph), flap2 = 10 + 25 * Math.sin(k.ph - 0.7);
     k.wings.forEach(w => {
       // 肩膀:收好的姿勢 ↔(翅面放平 + 上下拍)
@@ -777,7 +796,47 @@ const PetRoom = {
       set(thigh, Q(k.legFly[0] * fly, 0, 0, qc));
       set(shin, Q(k.legFly[1] * fly, 0, 0, qc));
     });
-    return { y: fly * k.flyH + fly * Math.sin(k.ph) * 0.04, pitch: fly * 0.3 };
+    k.tail.forEach((c, i) => set(c, Q((3 + 2 * fly) * Math.sin(sec * 1.8 - i * 0.7), (4 + 4 * fly) * Math.sin(sec * 1.3 - i * 0.6), 0, qc)));
+    const air = k.hover ? k.hover + fly * 0.25 : fly * k.flyH;
+    return { y: air + Math.max(fly, k.hover ? 0.7 : 0) * Math.sin(k.ph) * 0.04, pitch: fly * 0.3 };
+  },
+
+  /* 長身體的東方龍:胸口微微抬高、頭保持朝前;一條左右擺的波從胸口傳到尾巴尖。
+     停下來尾巴慢慢盤到身邊(不然身體太長會伸到牆裡),移動時拉直。四隻腳輕輕划 */
+  setupDragon(o, cfg) {
+    const T = THREE, ctl = this.boneCtl(o), list = a => (a || []).map(ctl).filter(Boolean);
+    this._dragon = { front: list(cfg.front), neck: list(cfg.neck), tail: list(cfg.tail),
+                     legs: (cfg.legs || []).map(p => p.map(ctl)), curl: cfg.curl || 17, w: 0, ph: 0,
+                     q: new T.Quaternion(), e: new T.Euler() };
+  },
+  driveDragon(sec, dt) {
+    const k = this._dragon, D = Math.PI / 180;
+    const Q = (x, y, z) => k.q.setFromEuler(k.e.set(x * D, y * D, z * D, 'XYZ'));
+    const hop = this._hop ? Math.min(1, Math.max(0, (sec * 1000 - this._hop) / 900)) : 0;
+    k.w += ((this._walking ? 1 : 0) - k.w) * Math.min(1, dt * 2.2);
+    const w = k.w * k.w * (3 - 2 * k.w);
+    k.ph += dt * (1.6 + 3.4 * w);
+    const lift = 7 + 5 * Math.sin(hop * Math.PI);
+    let yaw = 0;
+    k.front.forEach((c, i) => {
+      const a = (2 + 2 * w) * Math.sin(k.ph + i * 0.5);
+      yaw += a;
+      this.setBone(c, Q(-lift, a, 0));
+    });
+    // 脖子把身體的抬高和擺動轉回來,頭才會一直看前面
+    const n = k.neck.length || 1;
+    k.neck.forEach(c => this.setBone(c, Q((lift * k.front.length + Math.sin(sec * 1.2) * 3) / n, (-yaw + Math.sin(sec * 0.7) * 6) / n, 0)));
+    k.tail.forEach((c, i) => {
+      const far = i / (k.tail.length || 1);
+      this.setBone(c, Q((1 + far * 2) * Math.sin(k.ph * 0.8 - i * 0.5),
+        k.curl * (0.35 + far) * (1 - w) + (2 + (4 + 7 * far) * w) * Math.sin(k.ph - 0.5 - i * 0.55), 0));
+    });
+    k.legs.forEach(([up, lo], i) => {
+      const s = Math.sin(k.ph + (i === 0 || i === 3 ? 0 : Math.PI));
+      this.setBone(up, Q((5 + 9 * w) * s + 14 * w, 0, 0));
+      this.setBone(lo, Q((4 + 6 * w) * s, 0, 0));
+    });
+    return { y: 0.04 * w * Math.sin(k.ph * 0.8), pitch: -0.35 * Math.sin(hop * 2 * Math.PI) };
   },
 
   /* 四腳動物(自己綁的骨架,沒有動作檔):對角的兩隻腳一起往前(右前+左後、左前+右後),
@@ -899,6 +958,7 @@ const PetRoom = {
     this._bird = null;
     this._quad = null;
     this._dolphin = null;
+    this._dragon = null;
     this._petSpec = null;
     this.mixer = null;
     this.petActs = {};
@@ -915,7 +975,7 @@ const PetRoom = {
     /* 魚浮在半空,慢慢上下飄 */
     const bird = this._bird ? this.driveBird(sec, dt) : null;
     const quad = this._quad ? this.driveQuad(sec, dt) : null;
-    const dol = this._dolphin ? this.driveDolphin(sec, dt) : null;
+    const dol = this._dolphin ? this.driveDolphin(sec, dt) : this._dragon ? this.driveDragon(sec, dt) : null;
     m.position.set(p.x, lift + (spec.float ? spec.float + Math.sin(sec * 1.6) * 0.04 : 0) + (bird ? bird.y : 0) + (quad ? quad.y : 0) + (dol ? dol.y : 0), -p.y);
     m.rotation.order = 'YXZ';                 // 先前傾(x)再轉向(y)
     m.rotation.x = bird ? bird.pitch : dol ? dol.pitch : 0;

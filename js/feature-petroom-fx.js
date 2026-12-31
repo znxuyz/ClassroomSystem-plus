@@ -9,7 +9,7 @@
      stars   身邊一閃一閃的四角星芒(金色、青色)
      gem     胸口寶石的光暈 + 一圈小金環(黏在胸口的骨頭上,走路會跟著晃)
      drops   往上飄、慢慢淡掉的小光點
-     orbs    飄在身邊慢慢繞的水晶珠(fire:狐火;at:固定在身體前面不繞)
+     orbs    飄在身邊慢慢繞的水晶珠(fire:狐火;lantern:紅燈籠;at:固定在身體前面不繞)
    換一隻守護神獸只要換顏色、換組合,不用寫新的程式。
 
    省電畫質時:不畫光點、星芒減半。
@@ -106,6 +106,33 @@ const PetFx = {
         const t = k / 13, r = w * (0.25 - t * 0.17);
         drop(r, r * (2.35 - t * 0.7), t < 0.45 ? `rgba(${dark},.16)` : t < 0.8 ? `rgba(${rgb},.32)` : 'rgba(240,253,255,.5)');
       }
+    }, 128, 128);
+  },
+
+  /* 紅燈籠:金色上下蓋、直的骨架線、下面一條流蘇 */
+  lanternTex(rgb, dark) {
+    return this.tex('lantern' + rgb + dark, (g, w) => {
+      const c = w / 2, y = w * 0.42, rx = w * 0.29, ry = w * 0.22;
+      const halo = g.createRadialGradient(c, y, 0, c, y, w * 0.42);
+      halo.addColorStop(0, `rgba(${rgb},.55)`);
+      halo.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = halo;
+      g.fillRect(0, 0, w, w);
+      const body = g.createRadialGradient(c, y, 0, c, y, rx);
+      body.addColorStop(0, 'rgba(255,205,120,1)');
+      body.addColorStop(0.5, `rgba(${rgb},1)`);
+      body.addColorStop(1, `rgba(${dark},1)`);
+      g.fillStyle = body;
+      g.beginPath(); g.ellipse(c, y, rx, ry, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = `rgba(${dark},.75)`;
+      g.lineWidth = w * 0.012;
+      [0.35, 0.72].forEach(k => { g.beginPath(); g.ellipse(c, y, rx * k, ry, 0, 0, Math.PI * 2); g.stroke(); });
+      g.fillStyle = '#e0a83a';
+      g.fillRect(c - w * 0.12, y - ry - w * 0.03, w * 0.24, w * 0.055);
+      g.fillRect(c - w * 0.12, y + ry - w * 0.025, w * 0.24, w * 0.055);
+      g.fillRect(c - w * 0.008, y - ry - w * 0.13, w * 0.016, w * 0.1);
+      g.fillStyle = `rgba(${dark},1)`;
+      g.fillRect(c - w * 0.03, y + ry + w * 0.03, w * 0.06, w * 0.24);
     }, 128, 128);
   },
 
@@ -269,7 +296,7 @@ const PetFx = {
       /* 一般疊色才像實心的珠子(疊加在淺色房間裡會變白) */
       const list = ob.list.map((o, i) => {
         const sp = this.noPick(new T.Sprite(new T.SpriteMaterial({
-          map: o.fire ? this.fireTex(ob.color, ob.dark) : this.orbTex(ob.color, ob.dark), transparent: true, depthWrite: false, toneMapped: false })));
+          map: o.lantern ? this.lanternTex(ob.color, ob.dark) : o.fire ? this.fireTex(ob.color, ob.dark) : this.orbTex(ob.color, ob.dark), transparent: true, depthWrite: false, toneMapped: false })));
         sp.scale.setScalar(h * o.size);
         fx.add(sp);
         return { sp, o, a: i / ob.list.length * Math.PI * 2 };
@@ -435,6 +462,70 @@ PetFx.PRESETS = {
     ],
     stars: { n: 10, colors: ['255,220,110', '255,220,110', '255,160,80'], r: [0.6, 1.0], y: [0.1, 1.25], size: [0.08, 0.17], speed: 0.35 },
     drops: { n: 24, color: '255,170,80', r: [0.35, 0.85], size: 0.055, speed: 0.28 }
+  },
+  /* 年獸・守護神獸:原圖是一盞紅燈籠 + 金色的光帶和星星 */
+  festivalGuardian: {
+    swirl: [
+      { r: 0.85, y: 0.3, w: 0.17, from: 0, to: 4.4, speed: 1.0, tiltX: 0.18, tiltZ: -0.16, color: '255,190,60', opacity: 0.85, wobble: 0.1 },
+      { r: 0.95, y: 0.18, w: 0.13, from: 2.4, to: 5.8, speed: -0.8, tiltX: -0.1, tiltZ: 0.12, color: '255,70,50', opacity: 0.75, wobble: 0.1 }
+    ],
+    orbs: { color: '255,80,50', dark: '190,25,25', speed: 0.3, list: [
+      { r: 0.95, y: 0.95, size: 0.42, lantern: true }, { r: 1.0, y: 0.75, size: 0.3, lantern: true }] },
+    stars: { n: 11, colors: ['255,214,80', '255,214,80', '255,140,80'], r: [0.65, 1.1], y: [0.1, 1.2], size: [0.08, 0.17], speed: 0.35 },
+    drops: { n: 24, color: '255,170,60', r: [0.4, 0.95], size: 0.055, speed: 0.3 }
+  },
+  /* 玄武・守護神獸:原圖是腳下一大片藍綠色的浪 + 白色十字星芒。身體長、矮,半徑大一點 */
+  tideGuardian: {
+    swirl: [
+      { r: 1.05, y: 0.08, w: 0.3, from: 0, to: 4.6, speed: 0.8, tiltX: 0.05, tiltZ: -0.05, color: '40,190,220', opacity: 0.9, wobble: 0.12 },
+      { r: 1.2, y: 0.22, w: 0.2, from: 2.2, to: 5.8, speed: -0.6, tiltX: -0.08, tiltZ: 0.1, color: '50,120,240', opacity: 0.75, wobble: 0.12 }
+    ],
+    orbs: { color: '70,200,230', dark: '25,90,170', speed: 0.4, list: [
+      { r: 1.1, y: 0.7, size: 0.12 }, { r: 1.2, y: 0.4, size: 0.08 }, { r: 1.05, y: 0.95, size: 0.07 }] },
+    stars: { n: 11, colors: ['200,245,255', '200,245,255', '255,205,110'], r: [0.8, 1.3], y: [0.1, 1.2], size: [0.09, 0.19], speed: 0.25 },
+    drops: { n: 24, color: '90,215,240', r: [0.5, 1.1], size: 0.055, speed: 0.22 }
+  },
+  /* 白虎・守護神獸:原圖是冰藍色、銀白色的風 */
+  galeGuardian: {
+    swirl: [
+      { r: 0.95, y: 0.32, w: 0.18, from: 0, to: 4.4, speed: 1.4, tiltX: 0.18, tiltZ: -0.16, color: '90,220,250', opacity: 0.85, wobble: 0.1 },
+      { r: 1.05, y: 0.16, w: 0.14, from: 2.4, to: 5.8, speed: -1.1, tiltX: -0.08, tiltZ: 0.12, color: '150,170,210', opacity: 0.75, wobble: 0.1 }
+    ],
+    stars: { n: 10, colors: ['190,240,255', '190,240,255', '255,215,130'], r: [0.7, 1.15], y: [0.1, 1.15], size: [0.08, 0.17], speed: 0.4 },
+    drops: { n: 22, color: '140,230,255', r: [0.4, 1.0], size: 0.05, speed: 0.3 }
+  },
+  /* 朱雀・守護神獸:紅色羽毛的火鳥,繞著紅橘色的火和小火苗(跟鳳凰的金色火焰分開) */
+  emberGuardian: {
+    swirl: [
+      { r: 0.85, y: 0.2, w: 0.18, from: 0, to: 4.5, speed: 1.2, tiltX: 0.12, tiltZ: -0.12, color: '255,80,50', opacity: 0.85, wobble: 0.14 },
+      { r: 0.95, y: 0.34, w: 0.12, from: 2.4, to: 5.8, speed: -0.9, tiltX: -0.12, tiltZ: 0.16, color: '255,160,70', opacity: 0.7, wobble: 0.12 }
+    ],
+    orbs: { color: '255,150,50', dark: '235,50,30', speed: 0.55, list: [
+      { r: 0.95, y: 0.8, size: 0.2, fire: true }, { r: 1.0, y: 0.5, size: 0.16, fire: true }, { r: 0.95, y: 1.0, size: 0.14, fire: true }] },
+    stars: { n: 9, colors: ['255,225,140', '255,225,140', '255,130,90'], r: [0.6, 1.05], y: [0.1, 1.2], size: [0.08, 0.16], speed: 0.4 },
+    drops: { n: 24, color: '255,130,60', r: [0.35, 0.9], size: 0.055, speed: 0.32 }
+  },
+  /* 鯤鵬・守護神獸:原圖是一圈水花 + 水珠 + 金色星芒 */
+  skyseaGuardian: {
+    swirl: [
+      { r: 0.75, y: 0.12, w: 0.2, from: 0, to: 4.6, speed: 1.0, tiltX: 0.1, tiltZ: -0.1, color: '70,170,255', opacity: 0.9, wobble: 0.12 },
+      { r: 0.85, y: 0.3, w: 0.13, from: 2.3, to: 5.8, speed: -0.8, tiltX: -0.15, tiltZ: 0.16, color: '255,205,110', opacity: 0.65, wobble: 0.1 }
+    ],
+    orbs: { color: '110,200,255', dark: '40,110,220', speed: 0.45, list: [
+      { r: 0.8, y: 0.75, size: 0.1 }, { r: 0.85, y: 0.35, size: 0.075 }, { r: 0.8, y: 0.95, size: 0.055 }, { r: 0.9, y: 0.55, size: 0.065 }] },
+    stars: { n: 10, colors: ['255,214,90', '255,214,90', '150,225,255'], r: [0.55, 0.95], y: [0.1, 1.15], size: [0.07, 0.15], speed: 0.3 },
+    drops: { n: 24, color: '120,210,255', r: [0.35, 0.85], size: 0.05, speed: 0.25 }
+  },
+  /* 青龍・守護神獸:原圖是青色的雲氣 + 金色的圓月、星芒;月亮做成繞著飄的龍珠 */
+  azureGuardian: {
+    swirl: [
+      { r: 1.15, y: 0.2, w: 0.24, from: 0, to: 4.5, speed: 0.8, tiltX: 0.08, tiltZ: -0.08, color: '60,205,235', opacity: 0.85, wobble: 0.14 },
+      { r: 1.3, y: 0.45, w: 0.15, from: 2.4, to: 5.8, speed: -0.6, tiltX: -0.1, tiltZ: 0.12, color: '255,205,100', opacity: 0.65, wobble: 0.1 }
+    ],
+    orbs: { color: '255,205,80', dark: '225,140,40', speed: 0.35, list: [
+      { r: 1.25, y: 0.95, size: 0.22 }] },
+    stars: { n: 11, colors: ['255,220,110', '255,220,110', '130,235,255'], r: [0.8, 1.4], y: [0.1, 1.2], size: [0.09, 0.18], speed: 0.3 },
+    drops: { n: 26, color: '110,225,245', r: [0.5, 1.2], size: 0.06, speed: 0.22 }
   },
   /* 獬豸・守護神獸:原圖是青藍色的靈氣往上竄 + 金色星芒 + 腳邊揚起的沙塵 */
   justiceGuardian: {
