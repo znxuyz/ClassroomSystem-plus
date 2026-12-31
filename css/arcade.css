@@ -634,7 +634,17 @@
 .arc-awk-row small { font-size: 12px; }
 .arc-awk-row.is-on span:first-child, .arc-awk-row.is-on b { color: #7fe0b4; }
 .arc-awk-row.is-on b::after { content: ' ✓'; }
-.arc-tal-card { position: sticky; top: 0; }
+/* 說明欄(3.88.1):字在上面(放不下時只有字捲),狀態和按鈕在下面一塊、不會被壓縮也不會被推出去。
+   不要再用「說明字 flex: 1 把按鈕推到底」的寫法:欄位一被拉長(align-items: stretch),按鈕就掉到畫面外。 */
+.arc-tal-card { position: sticky; top: 0; align-self: flex-start; max-height: min(440px, calc(var(--vh1) * 100 - 190px)); }
+.arc-tal-card-txt { flex: 0 1 auto; min-height: 0; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; overflow-y: auto; }
+.arc-tal-card-txt > * { flex-shrink: 0; }
+.arc-tal-card-foot { flex: none; align-self: stretch; display: flex; flex-direction: column; gap: 8px; }
+.arc-tal-card .arc-codex-go { min-height: 48px; padding: 0 12px; }
+.arc-tal-card .arc-codex-go span { margin-left: 4px; white-space: nowrap; }
+.arc-tal-card.is-ready .arc-tree-card-note { color: var(--arc-gold); }
+.arc-tal-jump i { font-style: normal; }
+.arc-tal-root em { display: none; }
 .arc-tal-card h3 small { font-size: 15px; color: var(--arc-muted); font-family: inherit; }
 .arc-tree-card {
   flex: 0 0 240px;
@@ -816,7 +826,7 @@
   .arc-codex-strip { gap: 8px; flex-wrap: wrap; }
   .arc-medal { width: 46px; height: 46px; font-size: 20px; }
   .arc-tal-wrap { flex-direction: column; align-items: stretch; }
-  .arc-tal-card { flex-basis: auto; top: auto; bottom: 0; order: 2; padding: 12px 14px; gap: 4px;
+  .arc-tal-card { flex-basis: auto; align-self: stretch; top: auto; bottom: 0; order: 2; padding: 12px 14px; gap: 6px; max-height: calc(var(--vh1) * 45);
                   background: rgba(20, 16, 36, 0.97); box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5); }
   .arc-tal-card h3 { font-size: 20px; }
   .arc-tal-card p { font-size: 14px; }
@@ -2900,7 +2910,7 @@ body.arc-open { overflow: hidden; }
   .arc-codex-cats { margin: 0; gap: 4px; }
   .arc-codex-cats span { padding: 1px 8px; font-size: 11px; }
   .arc-codex-state { font-size: 11px; padding: 1px 8px; }
-  .arc-codex-go { min-height: 40px; padding: 0 18px; font-size: 14px; }
+  .arc-codex-go { min-height: 44px; padding: 0 18px; font-size: 14px; }
   .arc-codex-strip { margin-top: 8px; gap: 10px; }
   .arc-medal { width: 40px; height: 40px; font-size: 18px; }
   .arc-medal.is-view { transform: scale(1.08); }
@@ -2926,17 +2936,44 @@ body.arc-open { overflow: hidden; }
   .arc-awk-tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
   .arc-awk-tier { padding: 8px; font-size: 11.5px; gap: 2px; }
   .arc-awk-tier b { font-size: 14px; }
-  .arc-awk-tier .arc-codex-go { min-height: 40px; font-size: 13px; }
+  .arc-awk-tier .arc-codex-go { min-height: 44px; font-size: 13px; }
   .arc-awk-schools { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 6px; }
   .arc-awk-school { padding: 8px 10px; }
   .arc-awk-school h4 { font-size: 14px; margin-bottom: 4px; }
   .arc-awk-row { padding: 4px 0; font-size: 11.5px; }
   .arc-awk-row b { font-size: 12.5px; }
-  .arc-tal-top { gap: 4px; margin-bottom: 6px; font-size: 12px; }
-  .arc-tal-wrap { flex-direction: row; gap: 10px; }
-  .arc-tal-card { flex: 0 0 210px; position: sticky; top: 0; order: 0; padding: 10px; gap: 4px; box-shadow: none; }
-  .arc-tal-card h3 { font-size: 17px; }
-  .arc-tal-card p { font-size: 12px; }
+  /* 備戰 · 天賦樹(3.88.1,使用者 12/31:「載具大部分都是橫向螢幕遊玩 他的天賦升級按鈕要看得到」):
+     左邊上面一排樓層、下面樹自己捲;右邊整欄是說明欄,不跟著捲,按鈕固定在欄底。
+     .arc-tal-wrap 用 display: contents 拆開,說明欄才能從分頁列正下方開始,用滿高度 */
+  .arc-home-prep:not(.arc-ctrl-help) > .arc-home-prep-body.is-talent {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 30%, 280px); grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px 10px; overflow: hidden;
+  }
+  .arc-tal-wrap { display: contents; }
+  .arc-tal-top { gap: 4px; margin-bottom: 6px; font-size: 12px; }   /* 流派覺醒頁也用這一排 */
+  .is-talent > .arc-tal-top { grid-column: 1; grid-row: 1; margin: 0; min-width: 0; }
+  .is-talent > .arc-tal-top > span, .arc-tal-to-awk { display: none; }   /* 總數搬到「起點」那一排;流派覺醒上面就有分頁 */
+  .arc-tal-jump { flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .arc-tal-jump::-webkit-scrollbar { display: none; }
+  .arc-tal-jump button { flex: 1 0 auto; min-width: 40px; min-height: 40px; padding: 0 3px; font-size: 11.5px; white-space: nowrap; }
+  .arc-tal-jump i { display: none; }
+  .arc-tal-tree { grid-column: 1; grid-row: 2; min-height: 0; gap: 8px; overflow-y: auto; overscroll-behavior: contain; }
+  .arc-tal-tree > * { flex-shrink: 0; }
+  .arc-tal-root { flex-direction: row; justify-content: center; gap: 8px; }
+  .arc-tal-root span { width: 28px; height: 28px; font-size: 14px; box-shadow: none; }
+  .arc-tal-root em { display: inline; font-style: normal; font-size: 12px; color: var(--arc-muted); }
+  .arc-tal-stage { padding: 8px 10px; }
+  .arc-tal-stage-head { margin-bottom: 6px; }
+  .arc-tal-stage-head b { font-size: 16px; }
+  .arc-tal-lane { gap: 8px; }
+  .arc-tal-core { margin-top: 8px; }
+  .arc-tal-card { grid-column: 2; grid-row: 1 / -1; position: static; align-self: stretch; order: 0; max-height: none; min-height: 0; padding: 10px; gap: 8px; box-shadow: none; }
+  .arc-tal-card-txt { flex: 1 1 auto; gap: 4px; }
+  .arc-tal-card-foot { gap: 6px; }
+  .arc-tal-card h3 { font-size: 18px; line-height: 1.3; }
+  .arc-tal-card p { font-size: 13px; line-height: 1.5; }
+  .arc-tal-card .arc-tree-card-note { font-size: 12px; }
+  .arc-tal-card .arc-codex-go { min-height: 48px; padding: 0 8px; font-size: 15px; }
 }
 /* 3.62.0:不寬也不高的螢幕(iPad mini 橫拿、小筆電,高 600 上下):視窗的上下留白、標題列收一點,概況和流派頁一頁看完 */
 @media (max-height: 700px) and (min-height: 501px) and (min-width: 761px) {

@@ -384,6 +384,18 @@ const ArcLobby = {
     this.sstats = null;
     this.prep = k || this.prep || 'school';
     this.redraw();
+    if (typeof ArcViewport !== 'undefined' && !this._talVp) {
+      this._talLow = innerHeight <= 500;
+      this._talVp = ArcViewport.on(() => this.talKeepSel());
+    }
+  },
+  /* 轉向:橫拿捲的是樹、直拿捲的是整個內容區,捲動位置接不起來 —— 轉完把選到的那一格帶回畫面中間 */
+  talKeepSel() {
+    const low = innerHeight <= 500;
+    if (low === this._talLow) return;
+    this._talLow = low;
+    const el = this.prep === 'talent' && document.querySelector('.arc-home .arc-tal-node.is-sel');
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' });
   },
   closePrep() { this.prep = null; this.redraw(); },
 
@@ -410,9 +422,14 @@ const ArcLobby = {
       const body = oldM.querySelector('.arc-home-prep-body'), nbody = newM.querySelector('.arc-home-prep-body');
       const sameTab = body && (body.dataset.key ? !!nbody && body.dataset.key === nbody.dataset.key
                                                  : body.classList.contains('is-' + this.prep));
-      const top = body ? body.scrollTop : 0;
+      /* 天賦樹在手機橫拿時是「樹自己捲、說明欄不動」(3.88.1),所以樹和段落鈕的捲動位置也要留著 */
+      const KEEP = ['.arc-home-prep-body', '.arc-tal-tree', '.arc-tal-jump'];
+      const pos = KEEP.map(sel => { const el = a.querySelector(sel); return el ? [el.scrollTop, el.scrollLeft] : null; });
       a.innerHTML = b.innerHTML;
-      if (sameTab) { const nb = a.querySelector('.arc-home-prep-body'); if (nb) nb.scrollTop = top; }
+      if (sameTab) KEEP.forEach((sel, i) => {
+        const el = pos[i] && a.querySelector(sel);
+        if (el) { el.scrollTop = pos[i][0]; el.scrollLeft = pos[i][1]; }
+      });
     } else if (newM) {
       const btn = pick(home, '.arc-home-prep-btn');
       if (btn) btn.after(newM); else home.appendChild(newM);
@@ -883,7 +900,8 @@ const ArcLobby = {
 
   /* ---------- 備戰 → 天賦樹(3.11.0):一棵往下長的樹,做到第 100 層 ----------
      十段,每段對應 10 層;每段三條路(生命 / 力量 / 秘儀)各 3 格小天賦 + 1 格大天賦,
-     最下面一格核心天賦。點一格看詳細,下面那塊才有「點一級」的按鈕 —— 不會一點就扣星塵。
+     最下面一格核心天賦。點一格看詳細,說明欄才有「點一級」的按鈕 —— 不會一點就扣星塵。
+     說明欄(3.88.1)分兩塊:上面的字放不下時自己捲,下面的狀態和按鈕永遠看得到。
      資料在 01g-talent-tree.js,買和算屬性在 ArcMeta(02-meta.js)。 */
   TAL_ICON: { life: '❤️', might: '⚔️', arcane: '✨' },
   talSel: null,
@@ -946,28 +964,30 @@ const ArcLobby = {
     const ss = this.talState(sel), lv = M.talLv(sel.id);
     const kindT = { small: '小天賦', big: '大天賦', core: '核心天賦', end: '無盡' }[sel.kind];
     const needN = sel.need && sel.need !== 'root' ? arcTalNode(sel.need) : null;
+    const lock = ss === 'is-max' || (M.talGateOk(sel) && M.talNeedOk(sel)) ? '' : '🔒 ';
     const note = ss === 'is-max' ? (sel.max > 1 ? '已經點滿,永久生效。' : '已經點亮,永久生效。')
       : !M.talGateOk(sel) ? `通關 ${sel.gate} 層開放(現在 ${cleared} 層)。`
       : !M.talNeedOk(sel) ? (sel.needAny ? '同一段任一顆大天賦點亮後就能點。' : `要先點「${escapeHtml(needN ? needN.name : '')}」。`)
-      : ss === 'is-ready' ? '星塵夠了,可以點。' : `還差 ✦ ${M.talNextCost(sel) - m.dust}。`;
+      : ss === 'is-ready' ? '星塵夠了,可以點。' : `星塵不夠,還差 ✦ ${(M.talNextCost(sel) - m.dust).toLocaleString()}。`;
     const btn = ss === 'is-max' ? (sel.max > 1 ? '✦ 已點滿' : '✦ 已點亮')
-      : `${sel.max > 1 ? '點一級' : '點亮'} ✦ ${M.talNextCost(sel).toLocaleString()}`;
+      : `${sel.max > 1 ? '點一級' : '點亮'} <span>✦ ${M.talNextCost(sel).toLocaleString()} 星塵</span>`;
     const tags = [kindT, sel.lane ? ARC_TAL_LANES[sel.lane] : '', sel.kind === 'end' ? '' : `第 ${sel.stage + 1} 段`,
       sel.series ? `${sel.series}系列` : ''].filter(Boolean);
     const total = ARC_TREE.filter(n => n.kind !== 'end').length;
     const got = ARC_TREE.filter(n => n.kind !== 'end' && M.talLv(n.id) > 0).length;
     const refund = m.talRefund > 0 ? `<div class="arc-tal-refund">✦ 天賦樹改版了:以前的天賦和基礎修練退回 <b>${m.talRefund.toLocaleString()}</b> 星塵,可以在新的樹重新點。
         <button class="arc-home-chip" onclick="ArcLobby.talRefundOk()">知道了</button></div>` : '';
-    return `${refund}
-      <div class="arc-tal-top">
-        <span>點了 ${got} / ${total} 格 · 花了 ✦ ${M.talSpent().toLocaleString()}</span>
+    const sum = `點了 ${got} / ${total} 格 · 花了 ✦ ${M.talSpent().toLocaleString()}`;
+    return `<div class="arc-tal-top">
+        <span>${sum}</span>
         <nav class="arc-tal-jump">${ARC_TAL_STAGES.map((S, k) => `<button class="${cleared >= S.gate ? '' : 'is-shut'}"
-          onclick="ArcLobby.talJump('arcTalStage${k + 1}')">${S.gate + 1}~${S.gate + 10} 層</button>`).join('')}
-          <button onclick="ArcLobby.openPrep('awaken')">流派覺醒 ›</button></nav>
+          onclick="ArcLobby.talJump('arcTalStage${k + 1}')" aria-label="跳到第 ${S.gate + 1} 到 ${S.gate + 10} 層">${S.gate + 1}~${S.gate + 10}<i> 層</i></button>`).join('')}
+          <button class="arc-tal-to-awk" onclick="ArcLobby.openPrep('awaken')">流派覺醒 ›</button></nav>
       </div>
       <div class="arc-tal-wrap">
         <div class="arc-tal-tree">
-          <div class="arc-tal-root"><span>✦</span><small>起點</small></div>
+          ${refund}
+          <div class="arc-tal-root"><span>✦</span><small>起點</small><em>${sum}</em></div>
           ${stages}
           <section class="arc-tal-stage arc-tal-end ${cleared >= end.gate ? '' : 'is-shut'}">
             <header class="arc-tal-stage-head"><b>第 100 層之後</b><em>${cleared >= end.gate ? '已開放' : `通關 ${end.gate} 層開放`}</em></header>
@@ -975,11 +995,15 @@ const ArcLobby = {
           </section>
         </div>
         <aside class="arc-tree-card arc-tal-card ${ss}">
-          <span class="arc-tree-card-path">${tags.map(escapeHtml).join(' · ')}</span>
-          <h3>${escapeHtml(sel.name)}${sel.max > 1 ? ` <small>${lv} / ${sel.max}</small>` : ''}</h3>
-          <p>${escapeHtml(this.talEffect(sel))}</p>
-          <p class="arc-tree-card-note">${note}</p>
-          <button class="arc-codex-go" ${ss === 'is-ready' ? '' : 'disabled'} onclick="ArcLobby.buyTalent('${sel.id}')">${btn}</button>
+          <div class="arc-tal-card-txt">
+            <span class="arc-tree-card-path">${tags.map(escapeHtml).join(' · ')}</span>
+            <h3>${escapeHtml(sel.name)}${sel.max > 1 ? ` <small>${lv} / ${sel.max}</small>` : ''}</h3>
+            <p>${escapeHtml(this.talEffect(sel))}</p>
+          </div>
+          <div class="arc-tal-card-foot">
+            <p class="arc-tree-card-note">${lock}${note}</p>
+            <button class="arc-codex-go" ${ss === 'is-ready' ? '' : 'disabled'} onclick="ArcLobby.buyTalent('${sel.id}')">${btn}</button>
+          </div>
         </aside>
       </div>`;
   },

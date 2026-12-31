@@ -10,6 +10,8 @@
      3. 列在 blocks 裡的各區塊彼此不重疊(祖先/子孫之間不算)
      4. inside:某些東西一定要在某個框裡(例如遺物要在遺物區裡,不能掉到數據上)
      5. fit:某些框要整個放得下、不用捲(視窗高度 ≥ minH 的載具才要求)
+     9. main(3.88.1):主要按鈕(天賦的點一級、流派的使用、覺醒)整顆看得到、點得到、高 ≥44,
+        而且把 mainScroll 列的捲動區捲到最上面、中間、最下面都還在(使用者 12/31:「天賦升級按鈕要看得到」)
      6. 轉向(ROTATIONS,3.18.2):手機與 iPad 在每個畫面打開後轉成橫的、再轉回直的,
         每次都照 1~5 再檢查一次,另外 3D 畫布要填滿畫面、比例沒被拉長
 
@@ -35,6 +37,15 @@ export const DEVICES = [
   { id: 'phone-landscape',    name: '手機橫拿(iPhone Safari)',        w: 844,  h: 340,  touch: true },
   /* 3.19.3:使用者的 iPhone 橫拿,扣掉兩側安全區與 App 內瀏覽器,寬度不到 760 —— 結算變一欄、要捲 */
   { id: 'phone-landscape-narrow', name: '手機橫拿(App 內瀏覽器)',  w: 740,  h: 360,  touch: true },
+  /* 3.88.1:使用者的 iPhone 橫拿(852×393),沒有瀏覽器的列;左右各讓開動態島 59,網頁只拿到 734 寬。
+     寬 ≤760 又很矮,以前同時吃到「直拿」和「橫拿」兩套規則,天賦的說明欄被拉成跟整棵樹一樣長,按鈕掉到畫面外 */
+  { id: 'phone-landscape-notch', name: '手機橫拿(iPhone 動態島)',    w: 734,  h: 393,  touch: true,
+    /* 地下城、卡牌、成就。還沒放進來的:拼圖指揮隊「三層重複又很長的程式」在這個寬度會超出積木列(另外處理);島和建築內部沒量過 */
+    only: ['lobby', 'tunelog', 'dex', 'board', 'sstats', 'prep', 'fight', 'relic', 'pause', 'shop', 'event', 'camp', 'settle', 'cards', 'ach'] },
+  /* 下面三種只看備戰(only:只跑 id 開頭是這幾個的畫面):整個 852 寬都給網頁、動態島加上 Safari 工具列、最小最矮的 iPhone SE */
+  { id: 'phone-landscape-852', name: '手機橫拿(852×393)',            w: 852,  h: 393,  touch: true, only: ['prep'] },
+  { id: 'phone-landscape-bar', name: '手機橫拿(動態島+Safari 工具列)', w: 734, h: 331,  touch: true, only: ['prep'] },
+  { id: 'phone-landscape-se',  name: 'iPhone SE 橫拿(工具列+分頁列)', w: 667,  h: 300,  touch: true, only: ['prep'] },
   { id: 'ipad-landscape',     name: 'iPad 橫拿(Safari 分頁列+網址列)', w: 1180, h: 680,  touch: true },
   { id: 'ipad-mini-landscape', name: 'iPad mini 橫拿(Safari)',        w: 1133, h: 606,  touch: true },
   { id: 'ipad-portrait',      name: 'iPad 直拿(Safari 分頁列+網址列)', w: 820,  h: 1040, touch: true },
@@ -51,6 +62,9 @@ export const ROTATIONS = [
   { id: 'phone-rotate', name: '手機轉向(iPhone Safari)', a: { w: 390, h: 664 }, b: { w: 844, h: 340 }, mobile: true },
   { id: 'ipad-rotate',  name: 'iPad 轉向(Safari 分頁列+網址列)', a: { w: 820, h: 1040 }, b: { w: 1180, h: 680 }, mobile: false }
 ];
+
+/* 天賦樹:按鈕不管樹捲到哪裡都要在(橫拿捲的是樹,直拿、平板、電腦捲的是整個內容區) */
+const TAL_MAIN = { main: ['.arc-tal-card .arc-codex-go'], mainScroll: ['.arc-tal-tree', '.arc-home-prep-body'] };
 
 /* 每一個畫面:怎麼打開、根元素、要檢查什麼 */
 const SCREENS = [
@@ -78,8 +92,19 @@ const SCREENS = [
     textLine: ['.arc-home-tabs button', '.arc-home-prep .arc-dex-chip', '.arc-home-banner'],
     fit: [{ sel: '.arc-home-prep', minH: 330 }, ...({ 'prep-school': 1, 'sstats-sum': 1, 'prep-sound': 1 }[id] ? [{ sel: '.arc-home-prep-body', minH: 330 }] : [])],
     ...(id === 'prep-school' ? { must: ['.arc-home-prep .arc-home-x', '.arc-home-prep .arc-home-tabs button.is-on', '.arc-codex-arrow', '.arc-codex-go', '.arc-medal'],
-      blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-codex-arrow', '.arc-codex-sigil', '.arc-codex-info', '.arc-medal', '.arc-home-sub'] } : {})
+      blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-codex-arrow', '.arc-codex-sigil', '.arc-codex-info', '.arc-medal', '.arc-home-sub'],
+      main: ['.arc-codex-go'] } : id === 'prep-talent' ? TAL_MAIN : {})
   })),
+  /* 3.88.1(使用者 12/31,iPhone 橫拿看不到天賦的升級按鈕):選了節點之後的每一種狀態,
+     說明欄和按鈕都要在畫面裡,樹捲到最上面、中間、最下面都一樣;流派覺醒的按鈕打開就看得到 */
+  ...[['ready', '可以點'], ['poor', '星塵不夠'], ['gated', '還沒開放(捲到第 10 段)'], ['long', '字最長的一格'], ['max', '點滿'], ['end', '最下面的無盡星輝']].map(([id, name]) => ({
+    id: 'prep-tal-' + id, name: '備戰 · 天賦樹 · ' + name, root: '.arc-home-prep', panel: true,
+    must: ['.arc-home-prep .arc-home-x', '.arc-tree-card-path', '.arc-tal-card h3', '.arc-tree-card-note'],
+    blocks: ['.arc-home-tabs', '.arc-home-prep-body', '.arc-home-prep .arc-home-x'],
+    textLine: ['.arc-tal-card .arc-codex-go'], inside: [['.arc-tal-card .arc-codex-go', '.arc-tal-card']],
+    fit: [{ sel: '.arc-home-prep', minH: 290 }], ...TAL_MAIN })),
+  { id: 'prep-awk-ready', name: '備戰 · 流派覺醒 · 可以覺醒', root: '.arc-home-prep', panel: true,
+    must: ['.arc-home-prep .arc-home-x'], textLine: ['.arc-awk-tier .arc-codex-go'], main: ['.arc-awk-tier .arc-codex-go'] },
   { id: 'fight', name: '戰鬥', root: '#arcRoot',
     must: ['.arc-hud-tr .arc-icon-btn'],
     /* .arc-joy 是看不見的觸控區(左下 45%),比對看得見的底盤 */
@@ -212,6 +237,27 @@ window.__layoutCheck = function (cfg) {
       }
     });
   });
+  /* 9. 主要按鈕:整顆(四個角往內一點 + 中間)都點得到、高 ≥44,捲到哪裡都一樣 */
+  if (cfg.main) {
+    const scs = (cfg.mainScroll || []).map(q => document.querySelector(q)).filter(Boolean), keep = scs.map(x => x.scrollTop);
+    (scs.length ? [['最上面', 0], ['中間', 0.5], ['最下面', 1]] : [['', 0]]).forEach(([at, k]) => {
+      scs.forEach(x => { x.scrollTo({ top: Math.round((x.scrollHeight - x.clientHeight) * k), behavior: 'instant' }); });
+      const tag = at ? '(捲到' + at + ')' : '';
+      cfg.main.forEach(sel => {
+        const els = all(sel);
+        if (!els.length) out.push('找不到主要按鈕 ' + sel + tag);
+        els.forEach(el => {
+          const r = R(el);
+          if (!k && r.height < 43.5) out.push('主要按鈕太矮:' + name(el) + ' 高 ' + Math.round(r.height));
+          if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) { out.push('主要按鈕不在畫面裡' + tag + ':' + name(el) + ' 底部 ' + Math.round(r.bottom) + ' > ' + H); return; }
+          const pts = [[0.5, 0.5], [0.12, 0.15], [0.88, 0.15], [0.12, 0.85], [0.88, 0.85]];
+          if (!pts.every(([fx, fy]) => { const h = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); return h && (h === el || el.contains(h)); }))
+            out.push('主要按鈕被切掉或蓋住' + tag + ':' + name(el));
+        });
+      });
+    });
+    scs.forEach((x, i) => { x.scrollTo({ top: keep[i], behavior: 'instant' }); });
+  }
   /* 3. 區塊互不重疊 */
   const items = [];
   (cfg.blocks || []).forEach((sel, gi) => all(sel).forEach(el => items.push({ el, gi })));
@@ -378,6 +424,33 @@ const OPEN = {
     }, js);
     await page.waitForTimeout(700);
   }])),
+  /* 天賦樹:真的點那一格(不是直接改 talSel),再看說明欄 */
+  ...Object.fromEntries([
+    ['ready', 502, 20, () => 's0might0'],
+    ['poor', 3, 20, () => 's0might0'],
+    ['gated', 502, 20, () => 's9arcane2'],
+    ['long', 502, 100, () => ARC_TREE.slice().sort((a, b) => (b.text || '').length - (a.text || '').length)[0].id],
+    ['max', 502, 20, () => 's0life0'],
+    ['end', 502, 100, () => 'end']
+  ].map(([id, dust, cleared, pick]) => ['prep-tal-' + id, async page => {
+    await page.evaluate(([id, dust, cleared, src]) => {
+      const m = ArcMeta.data;
+      ArcLobby.closePrep(); ArcLobby.closeCodex(); ArcLobby.closeBoard(); ArcLobby.closeSchoolStats();
+      m.dust = dust; m.cleared = cleared; m.tal = id === 'max' ? { s0life0: 3 } : {};
+      ArcLobby.openPrep('talent');
+      const nid = (0, eval)('(' + src + ')')();
+      const node = document.querySelector(`.arc-tal-node[onclick*="'${nid}'"]`);
+      node.scrollIntoView({ block: 'center', behavior: 'instant' });
+      node.click();
+    }, [id, dust, cleared, pick.toString()]);
+    await page.waitForTimeout(400);
+    if (await page.evaluate(() => !document.querySelector('.arc-tal-node.is-sel'))) throw new Error('點了節點沒有選到');
+  }])),
+  'prep-awk-ready': async page => {
+    await page.evaluate(() => { const m = ArcMeta.data; m.dust = 9999; m.cleared = 20; ArcLobby.closePrep(); ArcLobby.openPrep('awaken'); });
+    await page.waitForTimeout(400);
+    await page.evaluate(() => { ArcMeta.data.dust = 0; });
+  },
   fight: async page => {
     await page.evaluate(async () => { ArcLobby.closePrep(); ArcLobby.closeCodex(); ArcLobby.closeBoard(); if (ArcLobby.sstats) ArcLobby.closeSchoolStats(); await ArcLobby.launch(); });
     await page.waitForTimeout(2500);
@@ -724,7 +797,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!/Failed to fetch|NetworkError|ERR_/.test(e.message)) errors.push(`${dev.id}: ${e.message}`); });
   for (const [bootFn, all] of [[boot, SCREENS], [bootCards, CARD_SCREENS], [bootPuz, PUZ_SCREENS], [bootIsl, ISL_SCREENS], [bootScn, SCN_SCREENS], [bootAch, ACH_SCREENS]]) try {
-    const screens = pickScreens(all);
+    const screens = pickScreens(all).filter(sc => !dev.only || dev.only.some(p => sc.id.startsWith(p)));
     if (!screens.length) continue;
     await bootFn(page, base);
     for (const sc of screens) {
