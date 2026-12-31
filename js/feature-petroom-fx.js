@@ -436,6 +436,16 @@ PetFx.PRESETS = {
     stars: { n: 10, colors: ['255,220,110', '255,220,110', '255,160,80'], r: [0.6, 1.0], y: [0.1, 1.25], size: [0.08, 0.17], speed: 0.35 },
     drops: { n: 24, color: '255,170,80', r: [0.35, 0.85], size: 0.055, speed: 0.28 }
   },
+  /* 獬豸・守護神獸:原圖是青藍色的靈氣往上竄 + 金色星芒 + 腳邊揚起的沙塵 */
+  justiceGuardian: {
+    swirl: [
+      { r: 0.85, y: 0.36, w: 0.2, from: 0, to: 4.4, speed: 1.1, tiltX: 0.22, tiltZ: -0.16, color: '40,205,245', opacity: 0.9, wobble: 0.14 },
+      { r: 0.95, y: 0.28, w: 0.12, from: 2.4, to: 5.6, speed: -0.8, tiltX: 0.1, tiltZ: 0.14, color: '60,130,255', opacity: 0.7, wobble: 0.1 },
+      { r: 0.85, y: 0.06, w: 0.13, from: 1, to: 6, speed: 0.6, tiltX: 0.03, tiltZ: -0.03, color: '225,185,130', opacity: 0.6, wobble: 0.1 }
+    ],
+    stars: { n: 11, colors: ['255,214,80', '255,214,80', '120,235,255'], r: [0.65, 1.05], y: [0.15, 1.2], size: [0.08, 0.17], speed: 0.3 },
+    drops: { n: 24, color: '90,225,255', r: [0.4, 0.9], size: 0.055, speed: 0.3 }
+  },
   /* 九尾狐・守護神獸:原圖是胸前一團藍色狐火 + 藍色、紫色的靈氣 + 粉紅星芒 */
   foxfireGuardian: {
     swirl: [

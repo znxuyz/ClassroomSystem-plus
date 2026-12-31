@@ -560,6 +560,8 @@ const PetRoom = {
       tail: ['tail1', 'tail2'], head: 'head' } },
     /* 貔貅:Meshy 四足骨架,檔案裡就有走路、跑步 */
     'pixiu-guardian': { h: 1.05, fx: 'pearlGuardian', face: 0.5 },
+    /* 獬豸:Meshy 四足骨架,檔案裡就有走路、跑步 */
+    'xiezhi-guardian': { h: 1.15, fx: 'justiceGuardian', face: 0.45 },
     /* 九尾狐:Meshy 四足骨架,但後腳被認成尾巴(spine_03~08),附的走路後腳不動 →
        不用它的動作,四隻腳由程式走;尾巴分五串(中間一串、左右各兩串),各自飄 */
     'ninetail-guardian': { h: 1.2, fx: 'foxfireGuardian', face: 0.45, quad: { swing: 22, bend: 32,
