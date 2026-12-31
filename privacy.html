@@ -10,6 +10,7 @@
      這一頁也要一起改。 -->
 <style>
   :root { color-scheme: light dark; }
+  * { touch-action: manipulation; }   /* 連點不放大,兩指照常(遊戲畫面規範 11.2) */
   body {
     margin: 0; padding: 24px 16px 48px;
     font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -144,5 +145,6 @@
     document.getElementById('contactLine').hidden = false;
   })();
 </script>
+<script>document.documentElement.addEventListener("click", function () {});</script>
 </body>
 </html>

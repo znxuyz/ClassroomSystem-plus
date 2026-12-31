@@ -42,7 +42,7 @@
 }
 .pz-app *, .pz-app *::before, .pz-app *::after { box-sizing: border-box; min-width: 0; }
 .pz-app [hidden] { display: none !important; }
-.pz-stage button, .pz-over button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.pz-stage button, .pz-over button { font: inherit; color: inherit; cursor: pointer; }
 .pz-stage button:disabled, .pz-over button:disabled { opacity: 0.4; cursor: default; }
 .pz-stage :focus-visible, .pz-over :focus-visible { outline: 3px solid var(--pz-gold); outline-offset: 2px; }
 .pz-app h2, .pz-app h3 { margin: 0; font-family: var(--font-display); line-height: 1.25; color: var(--pz-ink); }

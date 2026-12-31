@@ -54,6 +54,9 @@ jobs:
         env:
           SHOTS_DIR: ${{ github.workspace }}/shots
           SCREEN_ONLY: ${{ github.event.inputs.screens }}
+      - name: 連點、兩指不放大(遊戲畫面規範 11.2)
+        if: always() && github.event.inputs.screens == ''
+        run: node tests/74-touch-zoom.mjs
       - name: 我的島 · 美術截圖(三種畫質、多角度、十種島)
         if: always() && github.event.inputs.screens == ''
         run: node tests/65-island-shots.mjs

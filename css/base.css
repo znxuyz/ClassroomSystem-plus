@@ -163,9 +163,55 @@
   --dur:      200ms;
   --dur-slow: 500ms;
   --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 手指在畫面上預設能做什麼,見下面「觸控」 */
+  --touch-base: manipulation;
 }
 
 * { box-sizing: border-box; }
+
+/* ============================================
+   觸控:連點不放大(3.89.2;遊戲畫面規範 11.2,js/00f-touch-zoom.js)
+   ────────────────────────────────────────────
+   touch-action 不會繼承,而且每一個會捲的框都會重新算起,所以用 * 給每一個元素。
+   · 一般頁面 manipulation:捲動、兩指放大照常,只關掉「連點兩下放大」
+   · 遊戲和 3D 畫面 pan-x pan-y:連兩指放大也關(兩隻手指同時按會被當成放大)
+   要自己接管拖曳的(搖桿、積木、轉鏡頭)在自己那裡寫 touch-action: none。
+   ⚠️ 元件裡不要再寫 manipulation 或 pan-y:Safari 遇到內外兩層寫法不同時會當成 none,那一塊就捲不動。
+   新的全螢幕遊戲:最外層掛 .gs-app 就會自動算進來。
+============================================ */
+* { touch-action: var(--touch-base); }
+html:has(.gs-app, .arc-root, .arc-home, .arc-hub, .arc-intro, .cg-layer, .room-page, .bk-editor, .hex-map-wrap),
+html:has(body.has-scene:not(.scene-book)),
+html:has(body.logic-on) { --touch-base: pan-x pan-y; }
+/* 帶著放大的畫面走進遊戲:先讓兩指可以縮回去(TouchZoom.hold 掛的) */
+html.is-zoomed, html.is-zoomed * { touch-action: manipulation !important; }
+
+/* TouchZoom 在 <html> 掛了 click,點空白處時不要整頁閃一下灰;按鈕、連結照瀏覽器原本的樣子 */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, input, select, textarea, label, summary, [role="button"], [onclick] { -webkit-tap-highlight-color: initial; }
+
+.zoom-tip {
+  position: fixed;
+  z-index: 99999;
+  transform-origin: 50% 0;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  background: var(--forest-deep);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+}
+
+/* iPhone 點到字小於 16px 的欄位會把整頁放大。只管手機(直拿寬 ≤500、橫拿高 ≤500),平板和電腦維持原本的字級。
+   本來就比 16px 大的欄位在下面那一行排除 */
+@media (pointer: coarse) and (max-width: 500px), (pointer: coarse) and (max-height: 500px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], .shop-item-icon-input),
+  select, textarea, [contenteditable="true"] { font-size: 16px !important; }
+}
 
 body {
   margin: 0;

@@ -8,6 +8,7 @@
      美術與 3D 的放法改了(docs/倉庫分家.md)、第三方套件換了,這一頁要一起改。 -->
 <style>
   :root { color-scheme: light dark; }
+  * { touch-action: manipulation; }   /* 連點不放大,兩指照常(遊戲畫面規範 11.2) */
   body {
     margin: 0; padding: 24px 16px 48px;
     font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -82,5 +83,6 @@
   <p>網站用到的開源程式庫(three.js、SheetJS、Firebase 等)與特效素材,各自依原本的授權使用,
      清單與授權見 <a href="privacy.html">隱私說明</a> 的最後一節。</p>
 </main>
+<script>document.documentElement.addEventListener("click", function () {});</script>
 </body>
 </html>

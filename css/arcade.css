@@ -2265,7 +2265,6 @@ body.arc-open { overflow: hidden; }
 }
 .arc-root.is-touch .arc-card {
   flex: none; width: var(--tc-cw); height: var(--tc-ch); padding: 0;
-  touch-action: manipulation;
 }
 .arc-root.is-touch .arc-card:hover { transform: none; }
 .arc-root.is-touch .arc-card.is-fit { transform: translateY(-6%); }

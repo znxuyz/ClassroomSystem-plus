@@ -1,5 +1,9 @@
 /* 色票照學園 aurora 主題;學園本身只有亮色,電腦是深色模式也一樣 */
 :root{color-scheme:light!important;--blue:#2f4bd8;--blue-2:#4f6bf0;--navy:#0a1020;--paper:#fff;--warm:#eef1f6;--line:#dde3ec;--ink:#0b1220;--soft:#47536b;--muted:#5f6977;--gold:#b78b2a;--gold-ink:#7f5d1c;--ok:#0f7a60;--ok-bg:#e3f3ee;--bad:#b1301f;--bad-bg:#fbeae7;--serif:'Noto Serif TC',serif;--sh:0 1px 2px rgba(11,18,32,.05),0 4px 10px -3px rgba(11,18,32,.08)}
+/* 連點、兩指都不放大(遊戲畫面規範 11.2;js/00f-touch-zoom.js)。拖積木的地方 Scratch 自己寫 none */
+*{touch-action:pan-x pan-y}
+html.is-zoomed,html.is-zoomed *{touch-action:manipulation!important}
+html{-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
