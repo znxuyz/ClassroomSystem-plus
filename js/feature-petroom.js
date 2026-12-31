@@ -558,6 +558,8 @@ const PetRoom = {
     'pangolin-guardian': { h: 0.7, fx: 'earthGuardian', quad: {
       legs: [['legFR1', 'legFR2'], ['legFL1', 'legFL2'], ['legBR1', 'legBR2'], ['legBL1', 'legBL2']],
       tail: ['tail1', 'tail2'], head: 'head' } },
+    /* 貔貅:Meshy 四足骨架,檔案裡就有走路、跑步 */
+    'pixiu-guardian': { h: 1.05, fx: 'pearlGuardian', face: 0.5 },
     /* 麒麟:Meshy 四足骨架(有名字),但給的檔案沒有走路動作,跟穿山甲一樣由程式轉骨頭。
        骨頭原名有點(frontUpr.R),three.js 載入時會把點拿掉 */
     'qilin-guardian': { h: 1.25, fx: 'fireGuardian', quad: { swing: 20, bend: 34,

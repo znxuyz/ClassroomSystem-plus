@@ -7,6 +7,11 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const doc = await io.read(base);
 const root = doc.getRoot();
 const byName = new Map(root.listNodes().map(n => [n.getName(), n]));
+/* 原檔自己帶動作的(Meshy 匯出成一個 *_animate.glb):名字改成網站認得的 walk、run */
+for (const a of root.listAnimations()) {
+  const label = /walk/i.test(a.getName()) ? 'walk' : /run/i.test(a.getName()) ? 'run' : null;
+  if (label) { console.log('自帶動作', a.getName(), '→', label); a.setName(label); }
+}
 for (const [file, label] of [[walk, 'walk'], [run, 'run']]) {
   if (!file || file === '-') continue;   // 沒骨架的(魚、靈卵)沒有動作檔,傳 -
   const src = await io.read(file);

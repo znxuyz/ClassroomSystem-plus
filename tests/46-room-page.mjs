@@ -749,6 +749,18 @@ const m17 = await f().evaluate(async () => {
 });
 ok('鳳凰守護神獸(Meshy 通用骨架)停著收翅、飛的時候張開翅膀、腳往後伸', m17.model && m17.key === 'fenghuang-guardian' && m17.fx &&
    m17.wings === 2 && m17.fly.span > m17.rest.span * 1.5 && m17.rest.leg < 0.01 && m17.fly.leg > 0.5, JSON.stringify(m17));
+const m18 = await f().evaluate(async () => {
+  // 貔貅:Meshy 四足骨架,走路、跑步在同一個檔裡(打包時改名成 walk、run)
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  PetRoom.setPetImage('assets/pets/pixiu-guardian.png');
+  for (let i = 0; i < 60 && !PetRoom.petModel; i++) await wait(100);
+  const out = { model: !!PetRoom.petModel, key: PetRoom._modelKey, fx: !!PetRoom.petFx,
+                acts: Object.keys(PetRoom.petActs || {}).sort().join(',') };
+  PetRoom.setPetImage(PetEngine.getImageSrc(StudentApp.student));
+  return out;
+});
+ok('貔貅守護神獸是 3D 的(Meshy 四足骨架,有 walk、run、水晶珠特效)', m18.model && m18.key === 'pixiu-guardian' && m18.fx &&
+   /walk/.test(m18.acts) && /run/.test(m18.acts), JSON.stringify(m18));
 const m5 = await f().evaluate(async () => {
   // 模型檔載不到:要退回 2D 立牌,不能整隻不見
   const keep = PetRoom.MODELS['cat-adult'];
