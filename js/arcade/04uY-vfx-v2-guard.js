@@ -17,8 +17,10 @@ const ArcVfx2 = (() => {
   const X = () => { const d = D(); return d && d.X; };
 
   /* 關掉新版:之後出手走原本的特效;已經在畫面上的新版物件自己放完 */
+  let keep = null;     // 太慢才關的:留著原本的樣子,玩家自己重選等級時裝回去
   function off(reason) {
     const d = D(), x = X();
+    keep = reason === 'slow' ? { lp: x && x.LP ? x.LP.ok : null, dim: x && x.DIM ? Object.assign({}, x.DIM) : null } : null;
     if (d) d.on = false;
     if (x) { if (x.LP) x.LP.ok = false; if (x.DIM) Object.keys(x.DIM).forEach(k => { delete x.DIM[k]; }); }
     st.on = false;
@@ -39,6 +41,16 @@ const ArcVfx2 = (() => {
     st.fellBack = true; st.errs.push('slow ' + Math.round(avg * 1000) + 'ms'); off('slow');
     try { if (typeof ArcUI !== 'undefined' && ArcUI.toast) ArcUI.toast('這台裝置跑新版特效比較吃力,這一局先換回原本的特效'); } catch (e) { }
   }
+  /* 玩家自己重選特效等級:因為太慢換回原本的那一次可以再試(出錯退回的、玩家選「原本的」不算) */
+  function retrySlow() {
+    if (!keep || st.on || !st.fellBack) return;
+    const d = D(), x = X();
+    if (d) d.on = true;
+    if (x && x.LP) x.LP.ok = keep.lp;
+    if (x && x.DIM && keep.dim) Object.assign(x.DIM, keep.dim);
+    keep = null; st.on = true; st.fellBack = false; st.errs = [];
+  }
+  if (typeof ArcVfx !== 'undefined' && ArcVfx.onPick) ArcVfx.onPick.push(retrySlow);
   /* 每 0.5 秒看一次導演層、典藏層收集到的錯誤 */
   function watch() {
     if (typeof ArcVfx === 'undefined' || ArcVfx.__vfx2Guard) return;

@@ -268,8 +268,14 @@ const SoundKitPro = (() => {
     const des = typeof SfxDesigns !== 'undefined' && SfxDesigns.L[id];
     const C = { id, ready: false, on: () => [], stop() { } };
     if (!des || !S.ctx) return C;
-    const q = o.q || S.q, item = S.cache.get(keyOf(id, q, 0));
-    if (!item) { if (!o.noLoad) request([id], q); return C; }
+    const q = o.q || S.q;
+    let item = S.cache.get(keyOf(id, q, 0));
+    if (!item) {
+      if (!o.noLoad) request([id], q);
+      // 剛換等級、新的還在算:先用別的等級算好的那一份,不要掉回舊版的聲音
+      item = ['high', 'mid', 'low'].map(k => S.cache.get(keyOf(id, k, 0))).find(Boolean);
+      if (!item) return C;
+    }
     const t0 = S.ctx.currentTime + (o.when || 0), n = {}, hs = [];
     let lastHit = -9;
     const base = { kind: o.kind || des.kind, pan: o.pan || 0, vol: o.vol == null ? 1 : o.vol };
@@ -301,7 +307,8 @@ const SoundKitPro = (() => {
     setBudget(mb) { S.budget = mb; trim(); },
     get ctx() { return S.ctx; }, get inputExt() { return S.bus.ext; }, get stats() { return S.stats; }, get cache() { return S.cache; },
     get spectrum() { return S.anSpec; }, get scope() { return S.anL; },
-    setQuality(q) { if (QCAP[q]) S.q = q; }, quality: () => S.q,
+    // 換等級:還在排隊、等級不對的就不算了
+    setQuality(q) { if (QCAP[q] && S.q !== q) { S.q = q; S.queue = S.queue.filter(j => j.q === q); trim(); } }, quality: () => S.q,
     setWet(x) { S.wet = Math.max(0, x); },
     setLayer(key, g) { S.layer[key] = g; },
     setVolume(kind, v) { const n = kind === 'sfx' ? S.sfx : S.bus[kind]; if (n) n.gain.setTargetAtTime(v, S.ctx.currentTime, 0.03); },

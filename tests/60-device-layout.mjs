@@ -41,11 +41,11 @@ export const DEVICES = [
      寬 ≤760 又很矮,以前同時吃到「直拿」和「橫拿」兩套規則,天賦的說明欄被拉成跟整棵樹一樣長,按鈕掉到畫面外 */
   { id: 'phone-landscape-notch', name: '手機橫拿(iPhone 動態島)',    w: 734,  h: 393,  touch: true,
     /* 地下城、卡牌、成就。還沒放進來的:拼圖指揮隊「三層重複又很長的程式」在這個寬度會超出積木列(另外處理);島和建築內部沒量過 */
-    only: ['lobby', 'help', 'controls', 'tunelog', 'dex', 'board', 'sstats', 'prep', 'fight', 'relic', 'pause', 'shop', 'event', 'camp', 'settle', 'cards', 'ach'] },
+    only: ['lobby', 'help', 'controls', 'tunelog', 'dex', 'board', 'sstats', 'prep', 'fight', 'relic', 'pause', 'settings', 'shop', 'event', 'camp', 'settle', 'cards', 'ach'] },
   /* 下面三種只看備戰和「怎麼玩」(only:只跑 id 開頭是這幾個的畫面):整個 852 寬都給網頁、動態島加上 Safari 工具列、最小最矮的 iPhone SE */
-  { id: 'phone-landscape-852', name: '手機橫拿(852×393)',            w: 852,  h: 393,  touch: true, only: ['prep', 'help'] },
-  { id: 'phone-landscape-bar', name: '手機橫拿(動態島+Safari 工具列)', w: 734, h: 331,  touch: true, only: ['prep', 'help'] },
-  { id: 'phone-landscape-se',  name: 'iPhone SE 橫拿(工具列+分頁列)', w: 667,  h: 300,  touch: true, only: ['prep', 'help'] },
+  { id: 'phone-landscape-852', name: '手機橫拿(852×393)',            w: 852,  h: 393,  touch: true, only: ['prep', 'help', 'settings'] },
+  { id: 'phone-landscape-bar', name: '手機橫拿(動態島+Safari 工具列)', w: 734, h: 331,  touch: true, only: ['prep', 'help', 'settings'] },
+  { id: 'phone-landscape-se',  name: 'iPhone SE 橫拿(工具列+分頁列)', w: 667,  h: 300,  touch: true, only: ['prep', 'help', 'settings'] },
   { id: 'ipad-landscape',     name: 'iPad 橫拿(Safari 分頁列+網址列)', w: 1180, h: 680,  touch: true },
   { id: 'ipad-mini-landscape', name: 'iPad mini 橫拿(Safari)',        w: 1133, h: 606,  touch: true },
   { id: 'ipad-portrait',      name: 'iPad 直拿(Safari 分頁列+網址列)', w: 820,  h: 1040, touch: true },
@@ -85,7 +85,7 @@ const SCREENS = [
   ...[['dex-card', '圖鑑 · 卡牌'], ['dex-mon', '圖鑑 · 怪物'], ['dex-relic', '圖鑑 · 遺物'], ['board', '排行榜'],
       ['sstats-sum', '流派數據 · 概況'], ['sstats-school', '流派數據 · 流派細節'],
       ['prep-school', '備戰 · 流派'], ['prep-talent', '備戰 · 天賦樹'], ['prep-awaken', '備戰 · 流派覺醒'],
-      ['prep-control', '備戰 · 操作'], ['prep-sound', '備戰 · 聲音'], ['prep-guide', '備戰 · 玩法']].map(([id, name]) => ({
+      ['prep-control', '備戰 · 操作'], ['prep-sound', '備戰 · 聲音特效'], ['prep-guide', '備戰 · 玩法']].map(([id, name]) => ({
     id, name, root: '.arc-home-prep', panel: true,
     must: ['.arc-home-prep .arc-home-x', '.arc-home-prep .arc-home-tabs button.is-on'],
     blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-home-prep-body'],
@@ -93,7 +93,10 @@ const SCREENS = [
     fit: [{ sel: '.arc-home-prep', minH: 330 }, ...({ 'prep-school': 1, 'sstats-sum': 1, 'prep-sound': 1 }[id] ? [{ sel: '.arc-home-prep-body', minH: 330 }] : [])],
     ...(id === 'prep-school' ? { must: ['.arc-home-prep .arc-home-x', '.arc-home-prep .arc-home-tabs button.is-on', '.arc-codex-arrow', '.arc-codex-go', '.arc-medal'],
       blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-codex-arrow', '.arc-codex-sigil', '.arc-codex-info', '.arc-medal', '.arc-home-sub'],
-      main: ['.arc-codex-go'] } : id === 'prep-talent' ? TAL_MAIN : {})
+      main: ['.arc-codex-go'] } : id === 'prep-talent' ? TAL_MAIN
+      /* 3.91.0(使用者 12/31):特效、音效兩條低中高滑桿,打開不用捲就整條看得到、按得到 */
+      : id === 'prep-sound' ? { main: ['.arc-lv-ctl'], textLine: ['.arc-home-tabs button', '.arc-home-banner', '.arc-lv-stops > span'],
+        blocks: ['.arc-home-banner', '.arc-home-tabs', '.arc-home-prep .arc-home-x', '.arc-home-prep-head .arc-home-dust', '.arc-lv', '.arc-sound-switch', '.arc-sound-row'] } : {})
   })),
   /* 3.88.1(使用者 12/31,iPhone 橫拿看不到天賦的升級按鈕):選了節點之後的每一種狀態,
      說明欄和按鈕都要在畫面裡,樹捲到最上面、中間、最下面都一樣;流派覺醒的按鈕打開就看得到 */
@@ -127,6 +130,9 @@ const SCREENS = [
     must: ['#arcModal .arc-btn'],
     blocks: ['#arcModal .arc-btn'],
     fit: [{ sel: '#arcModal .arc-panel', minH: 360 }] },
+  /* 3.91.0:遊戲設定最上面就是特效、音效兩條滑桿,不用捲 */
+  { id: 'settings', name: '遊戲中 · 遊戲設定', root: '#arcModal', main: ['#arcModal .arc-lv-ctl'],
+    blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-lv', '#arcModal .arc-set-row'], textLine: ['#arcModal .arc-lv-stops > span'] },
   /* 3.89.1:遊戲中的操作說明(和備戰「操作」頁同一份圖),捲到哪裡「回到設定」都要在 */
   { id: 'controls', name: '遊戲中 · 操作說明', root: '#arcModal',
     main: ['#arcModal .arc-panel-foot .arc-btn'], mainScroll: ['#arcModal .arc-panel'],
@@ -486,6 +492,11 @@ const OPEN = {
     await page.evaluate(mode => { ArcLobby.closePrep(); ArcLobby.closeCtrlHelp(); const c = ArcMeta.ctrl(); ArcMeta.setCtrl(mode); ArcLobby.openCtrlHelp(); window.__ctrlWas = window.__ctrlWas || c; }, mode);
     await page.waitForTimeout(500);
   }])),
+  settings: async page => {
+    if (await page.evaluate(() => !ArcGame.running)) await OPEN.fight(page);
+    await page.evaluate(() => { ArcUI.closeModal(); ArcUI.settings(); });
+    await page.waitForTimeout(500);
+  },
   controls: async page => {
     await page.evaluate(() => { ArcUI.closeModal(); ArcUI.settings(); ArcUI.showControls(); });
     await page.waitForTimeout(400);
@@ -863,7 +874,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   await ctx.close();
 }
 /* ---------- 轉向:玩到一半轉成橫的、再轉回來 ---------- */
-const CANVAS = { lobby: '.arc-home-canvas', tunelog: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', controls: '.arc-canvas', settle: '.arc-canvas', settle100: '.arc-canvas', home: '.arc-home-canvas' };
+const CANVAS = { lobby: '.arc-home-canvas', tunelog: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', controls: '.arc-canvas', settings: '.arc-canvas', settle: '.arc-canvas', settle100: '.arc-canvas', home: '.arc-home-canvas' };
 const HOME = { id: 'home', name: '打完回大廳', root: '.arc-home', must: SCREENS[0].must, blocks: SCREENS[0].blocks };
 OPEN.home = async page => {
   await page.evaluate(() => { ArcUI.closeModal(); ArcLobby.exit(); });

@@ -1051,6 +1051,7 @@ const ArcUI = {
         <span class="arc-toggle-knob" aria-hidden="true"></span>${on ? '開' : '關'}</button>`;
     this.openModal('settings', `
       <div class="arc-panel-title">遊戲設定</div>
+      ${typeof ArcLevels === 'undefined' ? '' : ArcLevels.panelHtml()}
       <div class="arc-set">
         <div class="arc-set-row">
           <span class="arc-set-label">操作方式<small>${escapeHtml((ARC_CONTROLS.find(c => c.id === G.opt.control) || ARC_CONTROLS[0]).short)}</small></span>

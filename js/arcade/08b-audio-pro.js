@@ -40,7 +40,8 @@ const ArcAudioPro = (() => {
   const G = () => typeof ArcGame !== 'undefined' ? ArcGame : null;
   const audioOn = () => typeof ArcAudio !== 'undefined' && ArcAudio.on();
   const panOf = x => { try { const p = G().p; return Math.max(-0.7, Math.min(0.7, (x - p.x) / 9)); } catch (e) { return 0; } };
-  const tier = () => { try { return typeof ArcRoomDecor !== 'undefined' ? ArcRoomDecor.tier(G()) : 'mid'; } catch (e) { return 'mid'; } };
+  /* 玩家在「音效」滑桿選過(08e-levels.js)就用那一檔;沒選過照場地畫質 */
+  const tier = () => { try { const v = typeof ArcLevels !== 'undefined' && ArcLevels.picked('sfx'); if (v) return v; return typeof ArcRoomDecor !== 'undefined' ? ArcRoomDecor.tier(G()) : 'mid'; } catch (e) { return 'mid'; } };
   const fighting = () => { const g = G(); return !!(g && g.running && g.phase === 'fight'); };
 
   /* ---------- 載入(第一次進地下城才載,一般頁面不多下載 0.5 MB) ---------- */
@@ -191,6 +192,12 @@ const ArcAudioPro = (() => {
       ArcAudio.tabHtml.__pro = true;
     }
   }
+  /* 換音效等級:之後出的招用新的一檔。還沒重新算好之前先放原本那一檔算好的,不會掉回舊版的聲音 */
+  function setLevel(q) {
+    if (!P) return;
+    P.setQuality(q);
+    warm();
+  }
   function setEnabled(v) {
     try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { }
     if (v) { load(); if (ok()) warm(); }
@@ -198,7 +205,7 @@ const ArcAudioPro = (() => {
 
   install();
 
-  return { tookCast, owns, setEnabled, enabled, warm, load, state: () => state, ready: () => !!P,
+  return { tookCast, owns, setEnabled, setLevel, enabled, warm, load, state: () => state, ready: () => !!P,
     /* 測試用:VM 裡沒有 <script> 載入,檔案自己塞進去之後叫這個 */
     _boot() { if (typeof SoundKitPro !== 'undefined') { state = 'ready'; return boot(); } return false; }, _install: install };
 })();

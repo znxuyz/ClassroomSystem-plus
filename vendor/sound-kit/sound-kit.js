@@ -33,7 +33,8 @@ const SoundKit = (() => {
   const A = {
     ctx: null, master: null, comp: null, musicBus: null, sfxBus: null, rev: null, revIn: null, noiseBuf: null,
     cfg: null, cur: null, timer: null, last: {}, voices: 0,
-    q: null,              // 音效畫質 low / mid / high(跟遊戲的 arc-gfx 同一個選擇)
+    q: null,              // 音樂和音效的品質 low / mid / high(跟遊戲的 arc-gfx 同一個選擇)
+    qs: null,             // 只給音效的等級(玩家在「音效」滑桿選的);null = 跟 q 一樣
     active: [],           // 正在響的音效 { end, pri, g }:超過上限就讓小聲的讓位
     intensity: 1,         // 音樂的戰鬥強度 0(探索)~1(打起來)
     _pf: 1                // 這一次音效的音高倍數(每次播放隨機一點,同一個音不會像機關槍)
@@ -53,7 +54,9 @@ const SoundKit = (() => {
     try { touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; } catch (e) { }
     return (A.q = touch ? 'mid' : 'high');
   }
-  const lowQ = () => quality() === 'low';
+  const sfxQ = () => A.qs || quality();
+  // 正在畫音效(A._out 有東西)就看音效的等級,其他(音樂、短樂句)看 q
+  const lowQ = () => (A._out ? sfxQ() : quality()) === 'low';
 
   /* ---------- 設定(記在這台裝置) ---------- */
   function defaultOn() {
@@ -87,7 +90,7 @@ const SoundKit = (() => {
 
   function build(c) {
     A.ctx = c;
-    const k = cfg(), q = quality();
+    const k = cfg();
     A.master = c.createGain(); A.master.gain.value = k.on ? 0.9 : 0;
     A.comp = c.createDynamicsCompressor();
     A.comp.threshold.value = -16; A.comp.knee.value = 10; A.comp.ratio.value = 5;
@@ -102,20 +105,8 @@ const SoundKit = (() => {
     A.musicBus = c.createGain(); A.musicBus.gain.value = k.music * 0.6; A.musicBus.connect(A.duckG);
     A.sfxBus = c.createGain(); A.sfxBus.gain.value = k.sfx; A.sfxBus.connect(A.master);
     // 殘響:自己做一段兩聲道衰減噪音當脈衝響應(省電畫質不做)
-    A.revIn = c.createGain(); A.revIn.gain.value = 0.32;
-    if (q !== 'low') {
-      A.rev = c.createConvolver();
-      const sec = q === 'high' ? 2.4 : 1.7;
-      const len = Math.floor(c.sampleRate * sec), ir = c.createBuffer(2, len, c.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = ir.getChannelData(ch);
-        // 前 12 毫秒幾乎沒有(像空間的預延遲),左右不一樣 → 寬一點
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * Math.min(1, i / (c.sampleRate * 0.012));
-      }
-      A.rev.buffer = ir;
-      const revOut = c.createGain(); revOut.gain.value = 0.9;
-      A.revIn.connect(A.rev).connect(revOut).connect(A.master);
-    }
+    A.revIn = c.createGain(); A.revIn.gain.value = 0.32; A.rev = A.revOut = null; A.revSec = 0;
+    reverb();
     const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = nb.getChannelData(0);
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     A.noiseBuf = nb;
@@ -123,6 +114,23 @@ const SoundKit = (() => {
     const n = 1024, cv = new Float32Array(n);
     for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(x * 2.2) / Math.tanh(2.2); }
     A.sat = cv;
+  }
+
+  // 殘響:音樂和音效裡比較高的那一檔決定做不做、多長(中 1.7 秒、高 2.4 秒;兩個都低就不做)。
+  // 玩家把音效從低往上拉時才補做;往下拉不拆(低的音效自己不送過去)
+  function reverb() {
+    const c = A.ctx, q = [quality(), sfxQ()], sec = q.includes('high') ? 2.4 : q.includes('mid') ? 1.7 : 0;
+    if (!sec || (A.rev && A.revSec >= sec)) return;
+    const len = Math.floor(c.sampleRate * sec), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      // 前 12 毫秒幾乎沒有(像空間的預延遲),左右不一樣 → 寬一點
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * Math.min(1, i / (c.sampleRate * 0.012));
+    }
+    if (A.rev) A.rev.disconnect();
+    A.rev = c.createConvolver(); A.rev.buffer = ir; A.revSec = sec;
+    if (!A.revOut) { A.revOut = c.createGain(); A.revOut.gain.value = 0.9; A.revOut.connect(A.master); }
+    A.revIn.disconnect(); A.revIn.connect(A.rev).connect(A.revOut);
   }
 
   /* ---------- 小零件 ---------- */
@@ -152,7 +160,7 @@ const SoundKit = (() => {
   }
   function out(node, bus, send) {
     node.connect(bus);
-    if (send && A.rev) { const s = A.ctx.createGain(); s.gain.value = send; node.connect(s); s.connect(A.revIn); }
+    if (send && A.rev && !lowQ()) { const s = A.ctx.createGain(); s.gain.value = send; node.connect(s); s.connect(A.revIn); }
   }
   function osc(type, f, t, end) {
     const o = A.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
@@ -1027,7 +1035,7 @@ const SoundKit = (() => {
     o = o || {};
     const g = gain((LV[name] || 1) * (o.vol == null ? 1 : o.vol));
     let head = g;
-    if (o.pan && !lowQ() && A.ctx.createStereoPanner) { const p = A.ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); g.connect(p); head = p; }
+    if (o.pan && sfxQ() !== 'low' && A.ctx.createStereoPanner) { const p = A.ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); g.connect(p); head = p; }
     head.connect(A.sfxBus);
     A._out = g;
     const v = VAR[name];
@@ -1043,7 +1051,7 @@ const SoundKit = (() => {
   // 現在同時在響幾個;超過上限就決定要不要讓位
   function admit(name, now) {
     A.active = A.active.filter(a => a.end > now);
-    const cap = QCAP[quality()], pri = PRI[name] || 2, n = A.active.length;
+    const cap = QCAP[sfxQ()], pri = PRI[name] || 2, n = A.active.length;
     if (n < cap) return true;
     if (pri <= 1) return false;
     if (pri === 2 && n >= cap + 4) return false;
@@ -1083,6 +1091,9 @@ const SoundKit = (() => {
     // 畫質:'low' | 'mid' | 'high';要在第一次出聲前設(殘響長短在建立音訊時決定)
     setQuality(q) { if (q === 'low' || q === 'mid' || q === 'high') A.q = q; return api; },
     quality() { return quality(); },
+    // 只換音效的等級(音樂不變),玩的時候隨時可以換,下一聲就是新的;null = 跟 setQuality 一樣
+    setSfxQuality(q) { A.qs = QCAP[q] ? q : null; if (A.ctx) reverb(); return api; },
+    sfxQuality() { return sfxQ(); },
     // 戰鬥強度 0~1:0 = 探索(鼓和低音收起來),1 = 打起來。慢慢變,不會突然跳
     setIntensity(x) {
       A.intensity = Math.max(0, Math.min(1, +x || 0));

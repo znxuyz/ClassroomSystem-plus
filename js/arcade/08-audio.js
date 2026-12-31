@@ -6,6 +6,7 @@
    把 ArcGame、ArcCombat、ArcUI、ArcLobbyScene 的幾個方法包一層,
    原本的方法照常跑完,再依結果出聲。
 
+   · 「音效」低中高滑桿(3.91.0)在 08e-levels.js;這裡只多一個拉完放的示範 demo()。
    · 預設:老師端開、學生端關(和 SFX.defaultOn() 一樣),記在這台裝置
      (localStorage 'arc_audio')。開關與兩個音量在備戰視窗「聲音」分頁,
      暫停 → 遊戲設定裡也有一顆開關。
@@ -108,9 +109,20 @@ const ArcAudio = (() => {
     else safe(() => K.sfx('crit'));
   }
 
-  /* 備戰視窗「聲音」分頁 */
+  /* 拉完「音效」滑桿放一小段:打中、爆擊、倒下、撿錢、一招大的,聽得出低中高差在哪 */
+  let demoT = 0;
+  function demo() {
+    if (!K || !on()) return;
+    const t = Date.now(); if (t - demoT < 700) return; demoT = t;
+    unlocked = true; safe(() => K.unlock());
+    [[0, 'hit', -0.4], [90, 'crit', 0.3], [190, 'enemyDie', 0.5], [260, 'hit', -0.2], [330, 'coin', 0], [430, has('ultBoom') ? 'ultBoom' : 'crit', 0]]
+      .forEach(([ms, n, pan]) => later(ms, () => { if (on()) K.sfx(n, { pan }); }));
+  }
+
+  /* 備戰視窗「聲音特效」分頁:左邊(手機直拿在上面)兩條低中高滑桿(08e-levels.js),右邊聲音開關和音量 */
   function tabHtml() {
-    if (!K) return '<p class="arc-home-sub">這台裝置的瀏覽器放不出聲音。</p>';
+    const lv = typeof ArcLevels !== 'undefined' ? ArcLevels.panelHtml() : '';
+    if (!K) return `<div class="arc-sound">${lv}<p class="arc-home-sub">這台裝置的瀏覽器放不出聲音。</p></div>`;
     const c = K.cfg(), isOn = !!c.on;
     const vol = (kind, label, val) => `
       <div class="arc-sound-row ${isOn ? '' : 'is-off'}">
@@ -120,17 +132,16 @@ const ArcAudio = (() => {
                onchange="ArcAudio.test('${kind}')" aria-describedby="arcVol${kind === 'music' ? 'Music' : 'Sfx'}Out">
         <output id="arcVol${kind === 'music' ? 'Music' : 'Sfx'}Out">${Math.round(val * 100)}</output>
       </div>`;
-    return `<div class="arc-sound">
-      <p class="arc-ctrl-lead">背景音樂和招式音效都在這裡調。只會記在<strong>這一台</strong>裝置上。</p>
+    return `<div class="arc-sound">${lv}<div class="arc-sound-main">
       <button class="arc-sound-switch ${isOn ? 'is-on' : ''}" role="switch" aria-checked="${isOn}"
               onclick="ArcAudio.toggle()">
         <span class="arc-sound-knob" aria-hidden="true"></span>
         <span><strong>聲音${isOn ? '開著' : '關著'}</strong><small>${isOn ? '點一下關掉' : '點一下打開'}</small></span>
       </button>
-      ${vol('music', '背景音樂', c.music)}
-      ${vol('sfx', '招式音效', c.sfx)}
-      <p class="arc-home-sub">在教室裡記得戴耳機。遊戲中按 Esc 暫停 → 遊戲設定,也可以開關聲音。</p>
-    </div>`;
+      ${vol('music', '音樂音量', c.music)}
+      ${vol('sfx', '音效音量', c.sfx)}
+      <p class="arc-home-sub">在教室裡記得戴耳機。設定只記在這台裝置。</p>
+    </div></div>`;
   }
   const pauseBtnHtml = () => K
     ? `<button class="arc-btn" aria-pressed="${on()}" onclick="ArcAudio.toggle(this)">聲音:${on() ? '開' : '關'}</button>` : '';
@@ -382,5 +393,5 @@ const ArcAudio = (() => {
 
   install();
 
-  return { setOn, toggle, setVol, test, tabHtml, pauseBtnHtml, on, unlock, sfx, _music: () => want, _install: install };
+  return { setOn, toggle, setVol, test, demo, tabHtml, pauseBtnHtml, on, unlock, sfx, _music: () => want, _install: install };
 })();
