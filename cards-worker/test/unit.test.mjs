@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPacks, packCode, packNumber, parseCard, monthIndex, packOrder, packSchedule } from '../src/packs.js';
 import { pullOne, pullMany, rollTier } from '../src/gacha.js';
+import { list } from '../src/core.js';
 
 const tw = s => Date.parse(s + '+08:00');
 
@@ -75,16 +76,49 @@ test('ORDER：照指定順序開包，其他照編號接在後面', () => {
   assert.deepEqual(openPacks(tw('2026-11-30T23:59:00'), '2026-12', null, order), []);
 });
 
-test('wrangler.toml 的設定：12 月生肖瑞獸、1 月糖果王國、2 月煙火龍族', async () => {
+test('wrangler.toml 的設定：2027/1/1 起 Y1-01 第一包，照編號每月一包、每包 3 個月，24 包一輪', async () => {
   const { readFileSync } = await import('node:fs');
   const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
   const v = k => (new RegExp(`^${k} = "([^"]*)"`, 'm').exec(toml) || [])[1];
-  const ready = v('READY_PACKS').split(','), order = v('ORDER').split(',');
+  assert.equal(v('START'), '2027-01');
+  assert.equal(v('ORDER'), '', '不再指定順序');
+  const ready = list(v('READY_PACKS')), order = list(v('ORDER'));
+  assert.deepEqual(order, [], '空的 ORDER 讀起來是空清單');
   const at = d => openPacks(tw(d), v('START'), ready, order).map(p => p.code);
-  assert.deepEqual(at('2026-12-18T12:00:00'), ['Y1-01']);
-  assert.deepEqual(at('2027-01-15T12:00:00'), ['Y1-04', 'Y1-01']);
-  assert.deepEqual(at('2027-02-15T12:00:00'), ['Y1-02', 'Y1-04', 'Y1-01']);
+  assert.deepEqual(at('2026-12-31T23:59:00'), [], '12/31 23:59(台灣)還沒開');
+  assert.deepEqual(at('2027-01-01T00:00:00'), ['Y1-01'], '1/1 00:00(台灣)開 Y1-01');
+  assert.deepEqual(at('2027-01-31T23:59:00'), ['Y1-01']);
+  assert.deepEqual(at('2027-02-01T00:00:00'), ['Y1-02', 'Y1-01']);
+  assert.deepEqual(at('2027-03-15T12:00:00'), ['Y1-03', 'Y1-02', 'Y1-01']);
+  assert.deepEqual(at('2027-03-31T23:59:00'), ['Y1-03', 'Y1-02', 'Y1-01'], 'Y1-01 開滿 3 個月');
+  assert.deepEqual(at('2027-04-01T00:00:00'), ['Y1-04', 'Y1-03', 'Y1-02'], '4/1 Y1-01 關、Y1-04 開');
+  assert.deepEqual(at('2027-12-01T00:00:00'), ['Y1-12', 'Y1-11', 'Y1-10']);
+  assert.deepEqual(at('2028-01-01T00:00:00'), ['Y2-01', 'Y1-12', 'Y1-11'], '2028-01 Y2-01');
+  assert.deepEqual(at('2028-12-10T00:00:00'), ['Y2-12', 'Y2-11', 'Y2-10'], '2028-12 Y2-12');
+  assert.deepEqual(at('2029-01-01T00:00:00'), ['Y1-01', 'Y2-12', 'Y2-11'], '2029-01 從 Y1-01 再輪一次');
+  assert.deepEqual(at('2029-03-01T00:00:00'), ['Y1-03', 'Y1-02', 'Y1-01']);
+  // 每包都剛好開 3 個月、一輪 24 包每包出現一次
+  const first = openPacks(tw('2027-01-01T00:00:00'), v('START'), ready, order)[0];
+  assert.equal(first.opensAt, tw('2027-01-01T00:00:00'));
+  assert.equal(first.closesAt, tw('2027-04-01T00:00:00'));
+  const seen = [];
+  for (let k = 0; k < 24; k++) { const d = new Date(Date.UTC(2027, k, 10)); seen.push(openPacks(d.getTime(), v('START'), ready, order).find(p => p.isNew).code); }
+  assert.deepEqual(seen, Array.from({ length: 24 }, (_, i) => packCode(i + 1)));
   assert.equal(ready.length, 24, '24 包的圖都到齊了，都要列進 READY_PACKS');
+});
+
+test('開包只看日期：老師關掉抽卡遊戲幾個月再打開，開著的包跟一直開著一樣', () => {
+  /* 時程是純粹用日期算的(沒有存「開到第幾包」),功能開關不影響輪到哪一包 */
+  const start = '2027-01', ready = null, order = [];
+  const months = ['2027-01-05', '2027-02-05', '2027-03-05', '2027-04-05', '2027-05-05', '2027-06-05', '2027-07-05'];
+  const always = months.map(d => openPacks(tw(d + 'T09:00:00'), start, ready, order));
+  // 關掉的月份不問伺服器(什麼都不算),打開後第一次問
+  const gameOn = [true, false, false, false, false, true, true];
+  months.forEach((d, i) => {
+    if (!gameOn[i]) return;
+    assert.deepEqual(openPacks(tw(d + 'T09:00:00'), start, ready, order), always[i], d);
+  });
+  assert.deepEqual(always[5].map(p => p.code), ['Y1-06', 'Y1-05', 'Y1-04'], '6 月打開看到的是 6 月該開的包');
 });
 
 test('前端那一份時程（老師的學生模擬用）跟 wrangler.toml、packs.js 一樣', async () => {
@@ -98,7 +132,7 @@ test('前端那一份時程（老師的學生模擬用）跟 wrangler.toml、pac
   assert.equal(cfg.start, v('START'), 'js/arcade/09-cards-schedule.js 的 start 要跟 wrangler.toml 的 START 一樣');
   assert.equal(cfg.order.join(','), v('ORDER'), 'order 要跟 ORDER 一樣');
   assert.equal(cfg.ready.join(','), v('READY_PACKS'), 'ready 要跟 READY_PACKS 一樣');
-  const ready = v('READY_PACKS').split(','), order = v('ORDER').split(',');
+  const ready = list(v('READY_PACKS')), order = list(v('ORDER'));
   // 從開始前一個月起，每個月月初、月中、月底前一分鐘都比一次，跑超過兩輪
   for (let k = -1; k < 52; k++) {
     for (const t of [packMonth(v('START'), k), packMonth(v('START'), k) + 15 * 864e5, packMonth(v('START'), k + 1) - 60e3]) {

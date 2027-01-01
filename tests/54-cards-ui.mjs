@@ -112,14 +112,15 @@ ok('卡包照 24 包輪流時程:代號、名稱、還剩幾天都對', d.chips.
    JSON.stringify({ chips: d.chips, want: d.want }));
 const sched = await frame().evaluate(() => {
   const tw = s => Date.parse(s + '+08:00'), at = s => CardSchedule.open(tw(s)).map(p => p.code).join(',');
-  const dec = CardSchedule.open(tw('2026-12-25T21:00:00'))[0];
-  return { dec: at('2026-12-25T21:00:00'), decClose: dec.closesAt === tw('2027-03-01T00:00:00'),
-    jan: at('2027-01-01T00:00:00'), feb: at('2027-02-10T00:00:00'), mar: at('2027-03-01T00:00:00'),
-    before: at('2026-11-30T23:59:00'), names: Object.keys(CARD_PACK_NAMES).length };
+  const jan = CardSchedule.open(tw('2027-01-01T00:00:00'))[0];
+  return { dec: at('2026-12-31T23:59:00'), jan: at('2027-01-01T00:00:00'), janClose: jan.closesAt === tw('2027-04-01T00:00:00'),
+    feb: at('2027-02-10T00:00:00'), mar: at('2027-03-01T00:00:00'), apr: at('2027-04-01T00:00:00'),
+    y2: at('2028-01-05T00:00:00'), again: at('2029-01-05T00:00:00'), names: Object.keys(CARD_PACK_NAMES).length };
 });
-ok('時程:12 月生肖瑞獸、1 月糖果王國、2 月煙火龍族、3 月春櫻花精,生肖瑞獸 3/1 下架',
-   sched.dec === 'Y1-01' && sched.decClose && sched.jan === 'Y1-04,Y1-01' && sched.feb === 'Y1-02,Y1-04,Y1-01'
-   && sched.mar === 'Y1-03,Y1-02,Y1-04' && sched.before === '' && sched.names === 24, JSON.stringify(sched));
+/* 2027-01-01 使用者:從 2027/1/1 開始,Y1-01 是第一包,照編號每月一包、每包開 3 個月,24 包輪完再從頭 */
+ok('時程:1 月生肖瑞獸、2 月煙火龍族、3 月春櫻花精、4 月糖果王國,生肖瑞獸 4/1 下架,兩年後再輪一次',
+   sched.dec === '' && sched.jan === 'Y1-01' && sched.janClose && sched.feb === 'Y1-02,Y1-01' && sched.mar === 'Y1-03,Y1-02,Y1-01'
+   && sched.apr === 'Y1-04,Y1-03,Y1-02' && sched.y2 === 'Y2-01,Y1-12,Y1-11' && sched.again === 'Y1-01,Y2-12,Y2-11' && sched.names === 24, JSON.stringify(sched));
 ok('單抽 5 點、十連 45 點', d.btns[0].includes('5 點') && d.btns[1].includes('45 點'), d.btns.join(' | '));
 ok('顯示可用積分', d.bal === '120', d.bal);
 
