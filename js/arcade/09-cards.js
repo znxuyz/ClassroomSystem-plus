@@ -470,7 +470,10 @@ const CardGame = {
     };
     if (CardCine.has(cur.code)) CardCine.warm(cur.code);     // 先把 three.js 和場景圖拿好,按下去就能演
     const film = typeof CardFilm !== 'undefined' ? CardFilm.look(cur.code) : null;
-    if (film) CardFilm.warm(cur.code, this.gfx());            // 3.92.0 當月素材先下載(只有這一個月)
+    if (film) {                                               // 3.92.0 當月素材先下載(只有這一個月)
+      const c = CardFilm.cur;                                  // 已經是這個月就不重下載(驗收台指定的畫質不要被抽卡頁蓋掉)
+      if (!c || c.id !== cur.code || (!this.benchMode && c.gfx !== this.gfx())) CardFilm.warm(cur.code, this.gfx());
+    }
     return `
       <div class="cg-draw">
         <div class="cg-hero">

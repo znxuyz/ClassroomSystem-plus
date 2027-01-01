@@ -208,7 +208,15 @@ const CardFilm = (() => {
       .then(ab => new Promise((ok, no) => o.ctx.decodeAudioData(ab, ok, no)));
     /* 舊版 iPhone、iPad 的 Safari 可能解不開 OGG:解不開就試同一個名字的 .m4a(美術庫有放才會用到),都不行這一軌就不放,演出照跑 */
     const dec = (k, p) => one(p).catch(e => (/\.ogg$/i.test(p) ? one(p.replace(/\.ogg$/i, '.m4a')) : Promise.reject(e)))
-      .then(b => { rec.snd[k] = b; }).catch(() => { rec.sndMiss = (rec.sndMiss || []).concat(k); });
+      .then(b => { rec.snd[k] = /^bgm:/.test(k) ? trim(b, rec.gfx === 'low' ? 36 : 60) : b; }).catch(() => { rec.sndMiss = (rec.sndMiss || []).concat(k); });
+    /* 三軌配樂各約 183 秒,整首解開要 200 多 MB:只留前面一段(演出加上看卡夠用),播到尾巴前慢慢收掉 */
+    function trim(b, sec) {
+      const len = Math.min(b.length, Math.round(sec * b.sampleRate));
+      if (len >= b.length) return b;
+      const nb = o.ctx.createBuffer(b.numberOfChannels, len, b.sampleRate);
+      for (let ch = 0; ch < b.numberOfChannels; ch++) nb.copyToChannel(b.getChannelData(ch).subarray(0, len), ch);
+      return nb;
+    }
     Object.entries(man.bgm || {}).forEach(([k, p]) => jobs.push(dec('bgm:' + k, p)));
     Object.entries(man.sfx || {}).forEach(([k, p]) => jobs.push(dec(k, p)));
     await Promise.all(jobs);
@@ -321,8 +329,10 @@ const CardFilm = (() => {
     const au = audioOut(), shots = [];
     let stems = null;
     const sfxGain = 0.85, musGain = 0.65;
+    let lead = 0;
     function sfx(key, delay) {
       if (!au || !key) return;
+      delay = (delay || 0) + lead;
       const b = rec.snd[key]; if (!b) return;
       try {
         const s = au.ctx.createBufferSource(), g = au.ctx.createGain();
@@ -330,7 +340,7 @@ const CardFilm = (() => {
         s.start(au.ctx.currentTime + (delay || 0)); shots.push(s);
         s.onended = () => { const i = shots.indexOf(s); if (i >= 0) shots.splice(i, 1); try { g.disconnect(); } catch (e) { } };
       } catch (e) { /* 聲音壞了演出照跑 */ }
-      if (o.onCue) o.onCue('♪' + key + (delay ? '+' + delay.toFixed(2) : ''));
+      if (o.onCue) o.onCue('♪' + key + (delay ? '+' + delay.toFixed(2) : ''));   // +秒數 = 提早排、再等這麼久才響
     }
     function startStems() {
       if (!au || still) return;
@@ -341,16 +351,22 @@ const CardFilm = (() => {
       stems = {};
       keys.forEach(k => {
         const s = au.ctx.createBufferSource(), g = au.ctx.createGain();
-        s.buffer = rec.snd['bgm:' + k]; s.loop = true;
+        const b = rec.snd['bgm:' + k]; s.buffer = b;
         g.gain.value = k === 'base' ? musGain : 0.0001;
         s.connect(g).connect(au.music); s.start(at);
-        stems[k] = { s, g };
+        const end = at + b.duration;                                  // 剪短的配樂:最後 5 秒淡出,不會在半句突然停
+        try { g.gain.setValueAtTime(k === 'base' ? musGain : 0.0001, Math.max(at, end - 5)); g.gain.linearRampToValueAtTime(0.0001, end); } catch (e) { }
+        stems[k] = { s, g, end };
       });
     }
     function stem(k, v, sec) {
       if (!stems || !stems[k]) return;
       const g = stems[k].g.gain, now = au.ctx.currentTime;
-      try { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(Math.max(0.0001, v * musGain), now + (sec || 0.8)); } catch (e) { }
+      const to = Math.max(0.0001, v * musGain), end = stems[k].end, done = now + (sec || 0.8);
+      try {
+        g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(to, done);
+        if (end && end - 5 > done) { g.setValueAtTime(to, end - 5); g.linearRampToValueAtTime(0.0001, end); }   // 還是要在尾巴淡出
+      } catch (e) { }
     }
     function stopAudio(fade) {
       shots.splice(0).forEach(s => { try { s.stop(); } catch (e) { } });
@@ -363,36 +379,36 @@ const CardFilm = (() => {
       }
     }
 
-    /* ---- 事件表:時間 → 一次 ---- */
-    const ev = [];
+    /* ---- 事件表:時間 → 一次 ----
+       畫面的事件(鏡頭震、光環、onCue)到點才做;聲音的事件(atA)提早 0.15 秒排進 AudioContext 的時鐘,
+       所以畫面偶爾卡一格,音效還是準時(聲畫同步看的是音效有沒有照分鏡的秒數響) */
+    const ev = [], LA = 0.15;
     const at = (time, fn) => ev.push({ time, fn, done: false });
+    const atA = (time, fn) => ev.push({ time, fn, done: false, audio: true });
     const n = chain.length;
     const rankAt = i => Y.charge[0] + (Y.charge[1] - Y.charge[0]) * (n <= 1 ? 0.5 : i / (n - 1));
     if (!still) {
-      at(0, () => { startStems(); if (rec.y === 1 && Ys.enter) sfx(Ys.enter); if (o.onCue) o.onCue('enter'); });
-      at(Y.trav[0], () => {
-        if (o.onCue) o.onCue('dive');
-        if (rec.y === 1) { [].concat(Ys.trav || []).forEach((k, i) => sfx(k, i * 0.12)); }
-      });
-      if (rec.y === 1 && Ys.fw) [1.47, 1.92, 2.17].forEach((tt, i) => at(tt, () => sfx(Ys.fw[i])));
-      at(Y.open, () => sfx(rec.y === 1 ? Ys.open : 'open'));
-      at(Y.core, () => { if (rec.y === 1 && Ys.core) sfx(Ys.core); if (rec.y === 2) sfx('gather'); stem('energy', 1, 1.6); if (o.onCue) o.onCue('gather'); });
+      at(0, () => { startStems(); if (o.onCue) o.onCue('enter'); });
+      if (rec.y === 1 && Ys.enter) atA(0, () => sfx(Ys.enter));
+      at(Y.trav[0], () => { if (o.onCue) o.onCue('dive'); });
+      if (rec.y === 1) [].concat(Ys.trav || []).forEach((k, i) => atA(Y.trav[0] + i * 0.12, () => sfx(k)));
+      if (rec.y === 1 && Ys.fw) [1.47, 1.92, 2.17].forEach((tt, i) => atA(tt, () => sfx(Ys.fw[i])));
+      atA(Y.open, () => sfx(rec.y === 1 ? Ys.open : 'open'));
+      at(Y.core, () => { stem('energy', 1, 1.6); if (o.onCue) o.onCue('gather'); });
+      atA(Y.core, () => { if (rec.y === 1 && Ys.core) sfx(Ys.core); if (rec.y === 2) sfx('gather'); });
       if (rec.y === 1) {
-        (Ys.beat || []).forEach(([tt, k]) => at(tt, () => sfx(k)));
-        if (Ys.gather) at(6.6, () => sfx(Ys.gather));
+        (Ys.beat || []).forEach(([tt, k]) => atA(tt, () => sfx(k)));
+        if (Ys.gather) atA(6.6, () => sfx(Ys.gather));
       }
-      chain.forEach((rk, i) => at(rankAt(i), () => {
-        if (o.onStep) o.onStep(i);
-        if (rec.y === 2) sfx('rank' + Math.max(1, Math.min(5, rk)));
-        else if (Ys.rank) sfx('rank' + Math.max(1, Math.min(5, rk)));
-        else if (Ys.rank1 && i === n - 1) sfx(Ys.rank1);
-        pulses.push({ t0: t, col: cols[i] || col2, big: false });
-      }));
-      at(Y.burst, () => {
-        if (o.onCue) o.onCue('burst');
-        [].concat(rec.y === 2 ? 'burst' : Ys.burst).forEach((k, i) => sfx(k, i * 0.14));
-        stem('reveal', 1, 0.5); stem('energy', 0.6, 1.2);
+      chain.forEach((rk, i) => {
+        at(rankAt(i), () => { if (o.onStep) o.onStep(i); pulses.push({ t0: t, col: cols[i] || col2, big: false }); });
+        atA(rankAt(i), () => {
+          if (rec.y === 2 || Ys.rank) sfx('rank' + Math.max(1, Math.min(5, rk)));
+          else if (Ys.rank1 && i === n - 1) sfx(Ys.rank1);
+        });
       });
+      at(Y.burst, () => { if (o.onCue) o.onCue('burst'); stem('reveal', 1, 0.5); stem('energy', 0.6, 1.2); });
+      [].concat(rec.y === 2 ? 'burst' : Ys.burst).forEach((k, i) => atA(Y.burst + i * 0.14, () => sfx(k)));
     }
 
     /* ---- 一格 ---- */
@@ -691,7 +707,14 @@ const CardFilm = (() => {
     function step(dt, silent) {
       if (mode === 'play') {
         t += dt;
-        ev.forEach(x => { if (!x.done && t >= x.time) { x.done = true; if (!silent) { stats.lag = Math.max(stats.lag || 0, t - x.time); try { x.fn(); } catch (e) { } } } });   // lag:事件比分鏡時間晚了多少(聲畫同步,驗收台看)   // 快轉(驗收台跳段)時不放聲音
+        ev.forEach(x => {
+          if (x.done || t + (x.audio ? LA * speed : 0) < x.time) return;
+          x.done = true; if (silent) return;
+          lead = x.audio ? Math.max(0, (x.time - t) / speed) : 0;                  // 音效照分鏡的秒數排進聲音時鐘
+          if (x.audio) stats.alag = Math.max(stats.alag || 0, t - x.time);          // 晚於分鏡才排到(> 0 才算晚)
+          else stats.lag = Math.max(stats.lag || 0, t - x.time);                    // 畫面事件比分鏡晚多少(約一格)
+          try { x.fn(); } catch (e) { } lead = 0;
+        });   // 快轉(驗收台跳段)時不放聲音
         if (t >= END) toIdle();
       } else { t += dt; idleT += dt; }
     }
