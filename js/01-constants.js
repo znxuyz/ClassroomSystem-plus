@@ -289,7 +289,7 @@ const ART_BASE = (ART_CDN && typeof location !== 'undefined' && /\.github\.io$/.
    (state.arcade.off[id] === false 才算打開) */
 /* 一個遊戲裡面還分好幾款的(拼圖指揮隊),每一款也有自己的開關,id 是「遊戲.款」。
    新加的一款寫進來(預設關);3.37.0 就在用的 push、duel、pen 不寫,不會因為更新突然關掉。 */
-const ARCADE_DEFAULT_OFF = ['cards', 'puzzle',
+const ARCADE_DEFAULT_OFF = ['cards', 'cards.film', 'puzzle',
   'puzzle.tile', 'puzzle.music', 'puzzle.guard', 'puzzle.farm', 'puzzle.sort', 'puzzle.race'];
 
 const ARCADE_DEFAULTS = { enabled: false, price: 100, prices: {} };

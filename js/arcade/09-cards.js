@@ -360,11 +360,15 @@ const CardGame = {
     }
     /* 3.81.0 主題世界:目前這一包有場景圖,整個展示間就換成那個世界(抽卡、圖鑑、商店都是);
        沒有場景圖的包維持原本的典藏展示間 */
-    const code = this.themePack(), th = CardTheme.of(code), world = CardTheme.hasWorld(code);
+    const code = this.themePack(), th = CardTheme.of(code);
+    const film = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;   // 3.92.0 星藏 24 個月(開關打開才有)
+    const world = CardTheme.hasWorld(code) || !!(film && film.scene);
+    const still = this.gfx() === 'low' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     return `<section class="cg-app gs-app is-${this.view}${this.railOpen ? ' is-rail' : ''} gfx-${this.gfx()}${world ? ' is-world' : ''}"
-        data-theme="${th.key}" style="${CardTheme.css(code)}">
+        data-theme="${th.key}" style="${CardTheme.css(code)}${film && film.scene ? `;--th-scene:url('${film.scene}')` : ''}"${film ? ' data-film="1"' : ''}>
       <div class="cg-bg" aria-hidden="true"><i class="cg-cone"></i><i class="cg-floor"></i><span class="cg-dust">${this._dust}</span></div>
-      ${world ? `<div class="cg-scene" aria-hidden="true"><i class="cg-scene-img"></i><i class="cg-scene-shade"></i><span class="cg-amb">${this.ambHtml(th.key)}</span></div>` : ''}
+      ${world ? `<div class="cg-scene" aria-hidden="true"><i class="cg-scene-img"></i>${film && film.loop && !still && this.view === 'draw'
+          ? `<video class="cg-scene-loop" src="${film.loop}" muted playsinline loop autoplay preload="metadata"></video>` : ''}<i class="cg-scene-shade"></i><span class="cg-amb">${film ? '' : this.ambHtml(th.key)}</span></div>` : ''}
       ${head}
       <div class="cg-main">${body}</div>
       ${corner || ''}
@@ -418,7 +422,11 @@ const CardGame = {
   PACK_SHOW: ['027', '030', '028', '030', '029', '030'],
   packHtml(code) {
     const at = (this._showAt || 0) % this.PACK_SHOW.length;
-    return `<div class="cg-pk">
+    /* 3.92.0 星藏 24 個月:卡包用當月的封口與包身(切線 192/1480 = 上面 13%),中間照舊放卡圖 */
+    const f = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;
+    const skin = f && f.top && f.body ? ` has-skin" style="--pk-top:url('${f.top}');--pk-body:url('${f.body}')` : '';
+    return `<div class="cg-pk${skin}">
+      ${skin && f.title ? `<img class="cg-pk-ttl" src="${f.title}" alt="" aria-hidden="true">` : ''}
       <div class="cg-pk-top"><i class="cg-sheen"></i></div>
       <div class="cg-pk-body">
         ${this.PACK_SHOW.map((no, i) => `<div class="cg-pk-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
@@ -462,11 +470,14 @@ const CardGame = {
         <small>${short > 0 ? `還差 ${short} 點` : `<i class="cg-coin" aria-hidden="true"></i>${cost} 點`}</small></button>`;
     };
     if (CardCine.has(cur.code)) CardCine.warm(cur.code);     // 先把 three.js 和場景圖拿好,按下去就能演
+    const film = typeof CardFilm !== 'undefined' ? CardFilm.look(cur.code) : null;
+    if (film) CardFilm.warm(cur.code, this.gfx());            // 3.92.0 當月素材先下載(只有這一個月)
     return `
       <div class="cg-draw">
         <div class="cg-hero">
           <div class="cg-kicker"><i aria-hidden="true"></i>${escapeHtml(cur.code)}${cur.isNew ? ' · 本月新包' : ''} · 還剩 ${this.daysLeft(cur.closesAt)} 天</div>
-          <h2 class="cg-hero-title">${escapeHtml(this.packName(cur.code))}</h2>
+          ${film && film.title ? `<h2 class="cg-hero-title has-art"><img src="${film.title}" alt="${escapeHtml(this.packName(cur.code))}"></h2>`
+            : `<h2 class="cg-hero-title">${escapeHtml(this.packName(cur.code))}</h2>`}
           ${th.sub ? `<p class="cg-hero-sub">${escapeHtml(th.sub)}</p>` : ''}
           ${th.desc ? `<p class="cg-hero-desc">${escapeHtml(th.desc)}</p>` : ''}
           <button class="cg-feature" onclick="CardGame.view3d('${cur.code}-030')">
@@ -724,13 +735,26 @@ const CardGame = {
     this.show = { L, cards, best, order, at: 0, cur: null, step: 'pack', timers: [], raf: 0, fx: 0, lit: true,
                   up: cards.map(() => false), queue: [], cut: 0, pack: res.pack, cine: null,
                   /* 有主題世界(場景圖到了、three.js 載好了、設定是完整演出)就演電影式開包 */
-                  world: this.animMode() === 'full' && CardCine.ready(res.pack) };
+                  world: this.animMode() === 'full' && CardCine.ready(res.pack),
+                  /* 3.92.0 星藏 24 個月(功能開關 cards.film,當月素材已經載好):卡包、撕封都在演出裡,跳過 CSS 卡包 */
+                  film: this.animMode() !== 'off' && typeof CardFilm !== 'undefined' && CardFilm.ready(res.pack) };
     this.setGfx(this.show, this.gfx());
     L.style.setProperty('--cg-cut', best >= 3 ? 'var(--cg-gold-hi)' : '#ffffff');
     /* 蓋著的卡用使用者 12/17 選定的「電路晶片」卡背(和拿起來看翻到背面是同一張) */
     const back = typeof CardHolo !== 'undefined' && CardHolo.backImage ? CardHolo.backImage() : '';
     if (back) { L.style.setProperty('--cg-back', `url("${back}")`); L.classList.add('has-back'); }
     this.hydrate(L);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || this.animMode() === 'short';
+    if (this.show.film) {
+      /* 低動態(系統設定減少動態,或動畫選「精簡」):只放當月的靜態場景,直接攤牌 */
+      this.show.step = 'cut';
+      L.querySelector('.cg-show').classList.add('is-film');
+      L.querySelector('.cg-show').classList.remove('is-cutting');
+      this.show.timers.push(setTimeout(() => this.land(), still ? 4000 : 16000));   // 保險:演出出錯也一定會攤牌
+      this.beam(L.querySelector('.cg-show-pack'), still);
+      L.querySelector('.cg-skip').focus();
+      return;
+    }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || this.animMode() === 'off') { this.endShow(); return; }
     this.bindCut(L);
     L.querySelector('.cg-skip').focus();
@@ -807,14 +831,37 @@ const CardGame = {
   },
   /* 光束的顏色從 CSS 拿(--cg-glow-*),神話與隱藏是赤金虹光:在紅與金之間流動 */
   glow(tier) { return getComputedStyle(this.show.L).getPropertyValue('--cg-glow-' + tier.toLowerCase()).trim(); },
-  beam(wrap) {
+  beam(wrap, still) {
     const s = this.show;
     if (!s || (s.step !== 'cut' && s.step !== 'pack')) return;
     s.step = 'beam';
+    if (s.film) {
+      try { this.filmRun(s, !!still); return; } catch (e) { s.cine = null; s.film = false; s.L.querySelector('.cg-show').classList.remove('is-film'); }
+    }
     if (s.world) {
       try { this.cineRun(s, wrap); return; } catch (e) { s.cine = null; s.world = false; }   // 演不出來就回到光束
     }
     try { this.beamRun(s, wrap); } catch (e) { this.land(); }   // 畫不出來就直接攤牌,不能停在這裡
+  },
+  /* 3.92.0 星藏 24 個月演出(09h-cards-film.js):分鏡腳本移植,揭曉時交回這裡的正式攤牌 */
+  filmRun(s, still) {
+    const top = Math.min(s.best, 4), base = s.best === 0 ? 0 : 1;
+    const chain = []; for (let k = base; k <= Math.max(base, top); k++) chain.push(k);
+    const cols = chain.map(k => this.glow(CARD_TIER_ORDER[k]));
+    const allCols = CARD_TIER_ORDER.map(t => this.glow(t));
+    const stage = s.L.querySelector('.cg-show');
+    s.cine = CardFilm.play({
+      layer: stage, pack: s.pack, best: s.best, count: s.cards.length, chain, cols, allCols, gfx: s.gfx, still,
+      speed: this.benchMode && this.benchMode.speed || 1, noAuto: !!(this.benchMode && this.benchMode.noAuto),
+      onStep: i => {
+        if (this.show !== s) return;
+        s.L.style.setProperty('--cg-glow', cols[i]);
+        this.quake();
+      },
+      onCue: k => { if (this.show === s && this.benchMode && typeof CardBench !== 'undefined' && CardBench.cue) CardBench.cue(k, s.cine); },
+      onLand: () => { if (this.show === s) this.land(); }
+    });
+    stage.classList.add('is-world');
   },
   /* 3.81.0 電影式開包(09e-cards-cine.js):進入主題世界 → 穿越 → 能量聚集 → 稀有度一階一階升 → 爆發 → 發牌。
      演完以後畫布不收掉,變成攤牌、特寫、總覽的背景(待機:場景暗下來、主題粒子慢慢飄) */
@@ -1490,6 +1537,7 @@ const CardGame = {
     if (!v) return;
     v.forced = true;
     this.setForm(!v.flip);
+    if (v.flip && this.show && this.show.cine && this.show.cine.form) { try { this.show.cine.form(); } catch (e) { /* 沒有覺醒音效 */ } }
   },
 
   closeViewer() {
@@ -1553,6 +1601,8 @@ ARC_GAMES.push({
       || !!(typeof StudentApp !== 'undefined' && StudentApp.preview);
   },
   tags: ['收藏', '抽卡', '圖鑑'],
+  /* 3.92.0:功能開關裡卡牌收藏底下的一款(新功能,預設關著) */
+  parts() { return [{ id: 'film', name: '星藏 24 個月主題演出', hint: '每個月自己的場景、卡包、核心物件、爆發特效與配樂;素材還沒上美術庫前打開也只會看到原本的演出(新功能,預設關著)' }]; },
   blurb: '每個月一個新卡包,每包 30 張卡加一張隱藏卡。抽卡用可用積分,收集滿一整本圖鑑!',
   shelfNote: '開啟遊戲大廳的「守護獸卡牌收藏」。抽卡另外用可用積分(單抽、十連的價錢老師可以調)。',
   cover() {

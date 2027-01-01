@@ -11,11 +11,14 @@
    · 用的是正式的同一套程式(09-cards.js 的開包流程 + 09e-cards-cine.js 的電影演出 +
      09d-cards-audio.js 的聲音),不是另外做一份。
    · A 原版 = 3.33 的光束演出(animMode short);B 新版 = 主題世界電影演出(animMode full)。
+   · C 星藏 = 3.92.0 的 24 個月主題演出(09h-cards-film.js,不看功能開關;素材要在美術庫裡);
+     「低動態」= 只放靜態場景、直接攤牌。音效時間點記在下面,可以對分鏡。
 ============================================ */
 
 const CardBench = {
   open: false,
-  o: { pack: '', no: '030', count: 10, ver: 'B', gfx: '', speed: 1, auto: true },
+  o: { pack: '', no: '030', count: 10, ver: 'B', gfx: '', speed: 1, auto: true, still: false },
+  cues: [],
   _tick: 0,
 
   can() { return !!(CardGame.st && CardGame.st.demo); },
@@ -50,7 +53,8 @@ const CardBench = {
       <label>卡號(等級)<select onchange="CardBench.set('no', this.value)">${nos.map(n =>
         `<option value="${n}" ${n === o.no ? 'selected' : ''}>${n} · ${CARD_TIERS[CardCodes.tierOf(n)].name}</option>`).join('')}</select></label>
       ${seg('count', o.count, [[1, '單抽'], [10, '十連']])}
-      ${seg('ver', o.ver, [['A', 'A 原版光束'], ['B', 'B 新版電影']])}
+      ${seg('ver', o.ver, [['A', 'A 原版光束'], ['B', 'B 樣板電影'], ['C', 'C 星藏 24 月']])}
+      ${o.ver === 'C' ? seg('still', o.still ? 1 : 0, [[0, '完整演出'], [1, '低動態']]) : ''}
       ${seg('gfx', o.gfx, [['', '照設定'], ['low', '低'], ['mid', '中'], ['high', '高']])}
       ${seg('speed', o.speed, [[0.25, '¼ 倍'], [0.5, '½ 倍'], [1, '1 倍'], [1.5, '1.5 倍']])}
       <div class="cg-bench-row"><button class="btn btn-accent" onclick="CardBench.play()">▶ 播放</button>
@@ -59,11 +63,13 @@ const CardBench = {
       <div class="cg-bench-row is-wrap">${marks.map(([k, l]) => `<button class="cg-chip" onclick="CardBench.play('${k}')">${l}</button>`).join('')}
         <button class="cg-chip" onclick="CardBench.reveal()">揭曉</button></div>
       <label class="cg-bench-chk"><input type="checkbox" ${o.auto ? 'checked' : ''} onchange="CardBench.o.auto=this.checked"> 自動劃開封口</label>
-      <dl class="cg-bench-perf" id="cgBenchPerf"></dl>`;
+      <dl class="cg-bench-perf" id="cgBenchPerf"></dl>
+      <pre class="cg-bench-cues" id="cgBenchCues"></pre>`;
     if (!this._tick) this._tick = setInterval(() => this.perf(), 300);
   },
   set(k, v) {
     if (k === 'count' || k === 'speed') v = Number(v);
+    if (k === 'still') v = v === '1' || v === 1 || v === true;
     this.o[k] = v;
     if (k === 'speed') { const c = CardGame.show && CardGame.show.cine; if (c) c.setSpeed(v); }
     this.render();
@@ -87,13 +93,19 @@ const CardBench = {
   async play(from) {
     const o = this.o;
     CardGame.closeLayer(true);
-    CardGame.benchMode = { anim: from ? 'full' : (o.ver === 'A' ? 'short' : 'full'), gfx: o.gfx || null };
+    const C = o.ver === 'C';
+    CardGame.benchMode = { anim: C ? (o.still ? 'short' : 'full') : from ? 'full' : (o.ver === 'A' ? 'short' : 'full'), gfx: o.gfx || null,
+      film: C, speed: o.speed };
+    this.cues = []; this.showCues();
     if (!CardGame.info[o.pack]) await CardGame.loadInfo(o.pack).catch(() => {});
-    if (o.ver === 'B' || from) await CardCine.warm(o.pack);
+    if (C) {
+      const ok = await CardFilm.warm(o.pack, o.gfx || CardGame.gfx());
+      if (!ok) { toast(`${o.pack} 的星藏素材讀不到(美術庫還沒有這個月,或網路斷了),先用原本的演出`); }
+    } else if (o.ver === 'B' || from) await CardCine.warm(o.pack);
     CardGame.showResult(this.result());
     const s = CardGame.show;
     if (!s) return;
-    if (o.auto || from) setTimeout(() => { if (CardGame.show === s) CardGame.cut(); }, from ? 50 : 500);
+    if (!s.film && (o.auto || from)) setTimeout(() => { if (CardGame.show === s) CardGame.cut(); }, from ? 50 : 500);
     if (from) {
       const wait = () => {
         if (CardGame.show !== s) return;
@@ -123,6 +135,9 @@ const CardBench = {
       setTimeout(() => { if (CardGame.show === s) CardGame.tapCard(s.order[s.order.length - 1]); }, 700);
     }, 700);
   },
+  /* 音效時間點(09h 的 onCue):時間 · 事件,跟分鏡的節點對照 */
+  cue(k, c) { this.cues.push(`${(c ? c.t : 0).toFixed(2)}s  ${k}`); this.showCues(); },
+  showCues() { const el = document.getElementById('cgBenchCues'); if (el) el.textContent = this.cues.length ? '聲音時間點\n' + this.cues.join('\n') : ''; },
   perf() {
     const box = document.getElementById('cgBenchPerf');
     if (!box) return;
@@ -131,6 +146,7 @@ const CardBench = {
       <dt>每秒畫面</dt><dd>${st.fps ? Math.round(st.fps) : '—'}</dd>
       <dt>一幀</dt><dd>平均 ${st.ms.toFixed(1)} ms · 最慢 ${st.worst.toFixed(1)} ms</dd>
       <dt>粒子</dt><dd>${st.parts}</dd><dt>繪製次數</dt><dd>${st.calls}</dd><dt>畫質</dt><dd>${c.gfx}</dd>`
-      : `<dt>狀態</dt><dd>${s ? (s.world ? '準備中' : '原版光束(沒有電影演出)') : '還沒播'}</dd>`;
+      : `<dt>狀態</dt><dd>${s ? (s.world || s.film ? '準備中' : '原版光束(沒有電影演出)') : '還沒播'}</dd>`;
+    if (c && c.film) box.innerHTML += `<dt>月份</dt><dd>第 ${c.year} 年 ${c.month} 月${st.downgraded ? ` · 自動降到${st.downgraded}` : ''}${st.err ? ` · 錯誤 ${escapeHtml(st.err)}` : ''}</dd>`;
   }
 };

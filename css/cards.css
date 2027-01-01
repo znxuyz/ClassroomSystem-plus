@@ -1306,3 +1306,25 @@ html body .cg-bench select { min-height: 36px; border-radius: 8px; background-co
 @media (max-width: 760px) {
   .cg-head .cg-bench-btn { position: fixed; z-index: 30; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 8px 20px rgba(0, 0, 0, .5); }
 }
+
+/* ═════════════════════════════════════════════
+   3.92.0 星藏 24 個月主題演出(09h-cards-film.js,功能開關 cards.film,預設關著)
+   · 演出畫在 canvas.cg-film(開包、撕封、核心物件、爆發都在裡面),CSS 卡包不出場。
+   · 抽卡頁:當月場景圖、背景循環影片、標題圖、卡包封口與包身(素材都在私人美術庫)。
+═════════════════════════════════════════════ */
+.cg-film { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; background: #000; }
+.cg-show.is-film .cg-show-pack, .cg-show.is-film .cg-cut-hint, .cg-show.is-film .cg-cine-title { display: none; }
+.cg-layer.is-show:has(.cg-show.is-film) { background: #000; }
+.cg-scene-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.cg-app.is-world:not(.is-draw) .cg-scene-loop { display: none; }
+.cg-hero-title.has-art { line-height: 0; background: none; -webkit-text-fill-color: initial; filter: none; }
+.cg-hero-title.has-art img { display: block; width: min(100%, 420px); height: auto; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .6)); }
+/* 卡包材質:封口(1000×192)與包身(1000×1288),切線在 13%;原本的箔面與虛線框拿掉,中間的卡圖縮進包身的窗 */
+.cg-pk.has-skin .cg-pk-top { background: var(--pk-top) 50% 100% / 100% 100% no-repeat; clip-path: none; }
+.cg-pk.has-skin .cg-pk-body { top: 13%; background: var(--pk-body) 50% 0 / 100% 100% no-repeat; clip-path: none; }
+.cg-pk.has-skin .cg-pk-top::before, .cg-pk.has-skin .cg-pk-body::before { display: none; }
+.cg-pk.has-skin .cg-pk-label { display: none; }
+.cg-pk.has-skin .cg-pk-art { inset: 7% 9% 24%; border-radius: 4px; overflow: hidden; opacity: 0; }
+.cg-pk.has-skin .cg-pk-art.is-on { opacity: .9; }
+.cg-pk-ttl { position: absolute; left: 9%; right: 9%; bottom: 7%; z-index: 4; width: 82%; height: auto; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .55)); }
+@media (prefers-reduced-motion: reduce) { .cg-scene-loop { display: none; } }
