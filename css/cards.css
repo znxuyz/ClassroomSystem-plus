@@ -1331,6 +1331,7 @@ html body .cg-bench select { min-height: 36px; border-radius: 8px; background-co
 /* 低閃光:星藏演出時,揭曉的白光與神話的裂縫光收小、收暗 */
 .cg-show.is-film .cg-flash.is-on { animation-name: cg-flash-soft; }
 @keyframes cg-flash-soft { 0% { opacity: 0; } 15% { opacity: .42; } 100% { opacity: 0; } }
+.cg-show.is-film .cg-reveal.is-myth .cg-rift { background: rgba(0, 0, 0, .8); }
 .cg-show.is-film .cg-reveal.is-myth .cg-rift::before { animation-name: cg-rift-soft; background: linear-gradient(transparent, color-mix(in srgb, #fff 55%, var(--cg-gold-hi)) 18%, var(--cg-gold-hi) 50%, color-mix(in srgb, #fff 55%, var(--cg-gold-hi)) 82%, transparent); }
-@keyframes cg-rift-soft { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); } 85% { transform: scaleX(26); opacity: .6; } 100% { transform: scaleX(34); opacity: 0; } }
+@keyframes cg-rift-soft { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); } 85% { transform: scaleX(16); opacity: .45; } 100% { transform: scaleX(22); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cg-scene-loop { display: none; } }

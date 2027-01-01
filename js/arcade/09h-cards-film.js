@@ -688,7 +688,7 @@ const CardFilm = (() => {
     function step(dt, silent) {
       if (mode === 'play') {
         t += dt;
-        ev.forEach(x => { if (!x.done && t >= x.time) { x.done = true; if (!silent) { try { x.fn(); } catch (e) { } } } });   // 快轉(驗收台跳段)時不放聲音
+        ev.forEach(x => { if (!x.done && t >= x.time) { x.done = true; if (!silent) { stats.lag = Math.max(stats.lag || 0, t - x.time); try { x.fn(); } catch (e) { } } } });   // lag:事件比分鏡時間晚了多少(聲畫同步,驗收台看)   // 快轉(驗收台跳段)時不放聲音
         if (t >= END) toIdle();
       } else { t += dt; idleT += dt; }
     }
@@ -705,7 +705,7 @@ const CardFilm = (() => {
     }
     function loop(now) {
       if (disposed) return;
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;   // 慢的裝置跳格、不放慢(音效照演出的時間點,配樂照真實時間)
       if (!paused) step(dt * speed);
       drawFrame(dt);
       raf = requestAnimationFrame(loop);
@@ -713,7 +713,7 @@ const CardFilm = (() => {
     if (still) { mode = 'idle'; drawFrame(0); setTimeout(() => { if (!disposed && o.onLand) { landed = true; o.onLand(); } }, 60); }
     else raf = requestAnimationFrame(loop);
 
-    function setQuality(g) { if (!Q[g]) return; gfx = g; q = Q[g]; W = 0; fit(); }
+    function setQuality(g) { if (!Q[g]) return; gfx = g; q = Q[g]; W = 0; }   // 下一格畫之前才換畫布大小(換大小會清空畫布,當場換會閃一格黑)
     function dispose() {
       if (disposed) return;
       disposed = true; cancelAnimationFrame(raf); stopAudio(0.5); cv.remove();
