@@ -143,7 +143,8 @@ const r = await frame().evaluate(async () => {
   await wait(250);
   const sunk = !!document.querySelector('.cg-layer .cg-show-pack.is-sink');
   /* 撕開、光束跑完之後是攤牌:十張蓋著,卡背有等級的光 */
-  await wait(4200);
+  for (let i = 0; i < 60 && !(CardGame.show && CardGame.show.step === 'spread'); i++) await wait(250);   // 樣板月份的電影開包約 8 秒,等到攤牌為止
+  await wait(300);
   const spread = CardGame.show && CardGame.show.step === 'spread';
   const down = document.querySelectorAll('.cg-layer .cg-res.is-down').length;
   const backImg = document.querySelector('.cg-layer').classList.contains('has-back')

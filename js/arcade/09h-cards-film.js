@@ -4,6 +4,10 @@
    素材全部在私人美術庫 guardian-art 的 site/cards/(不進這個公開倉庫),經 ART_BASE 載入:
      cards/themes/index.json → 每月 cards/themes/<月>.json(layers、traverse、pack、cores、rig、effects、bgm、sfx、title、scene、loop)
    只載當月,換月先放掉上一個月(單張 4096² 圖集解碼約 64 MiB)。
+   平板小圖(3.93.0):清單的 small 把原圖對到 cards/sm/ 底下先縮好的一份(照中畫質的寬,圖集格子整除),
+   畫質低、中(平板、手機)只抓小的,高(電腦)只抓原圖,同一台不會兩份都下載;小的讀不到才退回原圖,
+   原圖也不行就退回舊場景。配樂的 small 是剪成 62 秒的同一首(演出只用前 60 秒);
+   aac 是同一段的 .m4a,瀏覽器不會播 OGG(舊版 iPhone、iPad)就直接抓它。
 
    演出照 GPT 素材庫的分鏡腳本移植(ClassroomSystem-GPT-Assets integration/y1-y2):
      第一年 videos/Y1/render.py 的 cine();第二年 videos/Y2/story.cjs 的 action(f)
@@ -100,6 +104,18 @@ const CardFilm = (() => {
     return MAN[id];
   }
 
+  /* 平板小圖:畫質不是高就用清單 small 對到的那一份 */
+  const smallOk = gfx => gfx !== 'high';
+  const pick = (man, p, gfx) => (p && smallOk(gfx) && man && man.small && man.small[p]) || p;
+  /* 先抓 pick 出來的那張,讀不到再抓原圖(只有小的壞了才會兩張都抓) */
+  function bitmap2(man, p, maxW, gfx, rec, k) {
+    const a = pick(man, p, gfx);
+    return bitmap(a, maxW).then(b => { if (rec && k) (rec.src || (rec.src = {}))[k] = a; return b; }, e => {
+      if (a === p) throw e;
+      if (rec) rec.smallMiss = (rec.smallMiss || []).concat(k || p);
+      return bitmap(p, maxW).then(b => { if (rec && k) (rec.src || (rec.src = {}))[k] = p; return b; });
+    });
+  }
   /* 一張圖:解碼後照畫質縮小(ImageBitmap;舊瀏覽器退回 <img> + canvas) */
   async function bitmap(path, maxW) {
     const res = await fetch(url(path));
@@ -149,7 +165,7 @@ const CardFilm = (() => {
     const q = Q[gfx] || Q.mid;
     const rec = CUR = { id, gfx, man: null, img: {}, fx: {}, snd: {}, rig: null, ready: false, full: false, err: null, y: id[1] === '2' ? 2 : 1, m: +id.slice(3) };
     const mine = () => CUR === rec;
-    const put = (k, p, w) => p ? bitmap(p, w).then(b => { if (mine()) rec.img[k] = b; else free(b); }).catch(e => { rec.miss = (rec.miss || []).concat(k); }) : null;
+    const put = (k, p, w) => p ? bitmap2(rec.man, p, w, gfx, rec, k).then(b => { if (mine()) rec.img[k] = b; else free(b); }).catch(e => { rec.miss = (rec.miss || []).concat(k); }) : null;
     rec.loading = (async () => {
       await loadIndex();
       const man = await manifest(id);
@@ -179,7 +195,7 @@ const CardFilm = (() => {
       const rig = man.rig ? fetch(url(man.rig)).then(r => r.json()).then(j => { rec.rig = j; }).catch(() => { rec.rig = {}; }) : null;
       const fx = Object.entries(man.effects || {}).map(([k, f]) => {
         const lim = Math.min(q.atlas, MAXTEX || 4096);
-        return bitmap(f.url, lim).then(b => {
+        return bitmap2(man, f.url, lim, gfx, rec, 'fx:' + k).then(b => {
           if (!mine()) { free(b); return; }
           rec.fx[k] = { ...f, im: b, fw: b.width / f.columns, fh: b.height / f.rows };
         }).catch(() => { rec.miss = (rec.miss || []).concat('fx:' + k); });
@@ -202,12 +218,19 @@ const CardFilm = (() => {
     rec.sndJob = loadSound2(rec, o);
     return rec.sndJob;
   }
+  let OGG = null;
+  function oggOk() {
+    if (OGG == null) { try { OGG = !!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); } catch (e) { OGG = true; } }
+    return OGG;
+  }
   async function loadSound2(rec, o) {
     const man = rec.man, jobs = [];
     const one = p => fetch(url(p)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(ab => new Promise((ok, no) => o.ctx.decodeAudioData(ab, ok, no)));
     /* 舊版 iPhone、iPad 的 Safari 可能解不開 OGG:解不開就試同一個名字的 .m4a(美術庫有放才會用到),都不行這一軌就不放,演出照跑 */
-    const dec = (k, p) => one(p).catch(e => (/\.ogg$/i.test(p) ? one(p.replace(/\.ogg$/i, '.m4a')) : Promise.reject(e)))
+    const aac = p => (man.aac && man.aac[p]) || p.replace(/\.ogg$/i, '.m4a');
+    const src = p => (/\.ogg$/i.test(p) && !oggOk() ? aac(p) : pick(man, p, rec.gfx));
+    const dec = (k, p) => one(src(p)).catch(e => (src(p) !== pick(man, p, rec.gfx) ? one(p) : /\.ogg$/i.test(p) ? one(aac(p)).catch(() => one(p)) : Promise.reject(e)))
       .then(b => { rec.snd[k] = /^bgm:/.test(k) ? trim(b, rec.gfx === 'low' ? 36 : 60) : b; }).catch(() => { rec.sndMiss = (rec.sndMiss || []).concat(k); });
     /* 三軌配樂各約 183 秒,整首解開要 200 多 MB:只留前面一段(演出加上看卡夠用),播到尾巴前慢慢收掉 */
     function trim(b, sec) {
@@ -797,9 +820,12 @@ const CardFilm = (() => {
     /* 場景:新場景讀不到(當月素材失敗)就不給,抽卡頁退回原本的主題場景(三個樣板月份的舊圖)。
        低畫質:等縮好的小圖;iPad、筆電照原圖(4096)。 */
     const failed = mineNow && (CUR.err || (CUR.miss || []).includes('scene'));
-    const low = typeof CardGame !== 'undefined' && CardGame.gfx && CardGame.gfx() === 'low';
-    const scene = failed ? '' : mineNow && CUR.sceneUrl ? CUR.sceneUrl : low ? '' : u(row.scene);
-    return { scene, top: u(man && man.pack && man.pack.top), body: u(man && man.pack && man.pack.body),
+    const g = typeof CardGame !== 'undefined' && CardGame.gfx ? CardGame.gfx() : 'mid', low = g === 'low';
+    const sm = smallOk(g) && row.small ? row.small : row.scene;          // 平板小場景;演出載過就用真的讀到的那一張
+    const got = mineNow && CUR.src && CUR.src.scene;
+    const scene = failed ? '' : mineNow && CUR.sceneUrl ? CUR.sceneUrl : low ? '' : u(got || sm);
+    const pk = k => man && man.pack && man.pack[k] ? (mineNow && CUR.src && CUR.src['pack-' + k]) || pick(man, man.pack[k], g) : '';
+    return { scene, top: u(pk('top')), body: u(pk('body')),
       title: u(man && man.title), loop: u(man && man.loop), name: row.name };
   }
   function indexReady(cb) { loadIndex().then(cb); }
