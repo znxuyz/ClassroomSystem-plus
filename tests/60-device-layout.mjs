@@ -43,9 +43,9 @@ export const DEVICES = [
     /* 地下城、卡牌、成就。還沒放進來的:拼圖指揮隊「三層重複又很長的程式」在這個寬度會超出積木列(另外處理);島和建築內部沒量過 */
     only: ['lobby', 'help', 'controls', 'tunelog', 'dex', 'board', 'sstats', 'prep', 'fight', 'relic', 'pause', 'settings', 'shop', 'event', 'camp', 'settle', 'cards', 'ach'] },
   /* 下面三種只看備戰和「怎麼玩」(only:只跑 id 開頭是這幾個的畫面):整個 852 寬都給網頁、動態島加上 Safari 工具列、最小最矮的 iPhone SE */
-  { id: 'phone-landscape-852', name: '手機橫拿(852×393)',            w: 852,  h: 393,  touch: true, only: ['prep', 'help', 'settings'] },
-  { id: 'phone-landscape-bar', name: '手機橫拿(動態島+Safari 工具列)', w: 734, h: 331,  touch: true, only: ['prep', 'help', 'settings'] },
-  { id: 'phone-landscape-se',  name: 'iPhone SE 橫拿(工具列+分頁列)', w: 667,  h: 300,  touch: true, only: ['prep', 'help', 'settings'] },
+  { id: 'phone-landscape-852', name: '手機橫拿(852×393)',            w: 852,  h: 393,  touch: true, only: ['prep', 'help', 'settings', 'fight', 'relic', 'pause', 'shop', 'settle'] },
+  { id: 'phone-landscape-bar', name: '手機橫拿(動態島+Safari 工具列)', w: 734, h: 331,  touch: true, only: ['prep', 'help', 'settings', 'fight', 'relic', 'pause', 'shop', 'settle'] },
+  { id: 'phone-landscape-se',  name: 'iPhone SE 橫拿(工具列+分頁列)', w: 667,  h: 300,  touch: true, only: ['prep', 'help', 'settings', 'fight', 'relic', 'pause', 'shop', 'settle'] },
   { id: 'ipad-landscape',     name: 'iPad 橫拿(Safari 分頁列+網址列)', w: 1180, h: 680,  touch: true },
   { id: 'ipad-mini-landscape', name: 'iPad mini 橫拿(Safari)',        w: 1133, h: 606,  touch: true },
   { id: 'ipad-portrait',      name: 'iPad 直拿(Safari 分頁列+網址列)', w: 820,  h: 1040, touch: true },
@@ -122,10 +122,11 @@ const SCREENS = [
   { id: 'fight', name: '戰鬥', root: '#arcRoot',
     must: ['.arc-hud-tr .arc-icon-btn'],
     /* .arc-joy 是看不見的觸控區(左下 45%),比對看得見的底盤 */
-    blocks: ['.arc-hud-tl', '.arc-hud-tr', '.arc-minimap', '.arc-hand', '.arc-joy-base'] },
+    /* 右上角比對看得見的按鈕和遺物(3.93.1):遺物換行後,外框左下角是空的,小地圖在那裡不算疊到 */
+    blocks: ['.arc-hud-tl', '.arc-hud-tr .arc-icon-btn', '.arc-hud-tr .arc-relic', '.arc-minimap', '.arc-hand', '.arc-joy-base'], tag: ['.arc-relic .arc-rlv'], tagText: ['.arc-bar span'] },
   { id: 'relic', name: '選遺物', root: '#arcModal',
     must: ['#arcModal .arc-choice'],
-    blocks: ['#arcModal .arc-choice'] },
+    blocks: ['#arcModal .arc-choice'], tag: ['#arcModal .arc-rlv'] },
   { id: 'pause', name: '暫停', root: '#arcModal',
     must: ['#arcModal .arc-btn'],
     blocks: ['#arcModal .arc-btn'],
@@ -140,7 +141,7 @@ const SCREENS = [
   /* 3.30.0(使用者 12/23:手機上事件、商店的提示框要滾動才看得完):商店、事件、營火每一種載具都要整個放得下 */
   { id: 'shop', name: '商店', root: '#arcModal',
     must: ['#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'],
-    blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-panel-sub', '#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'],
+    blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-panel-sub', '#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'], tag: ['#arcModal .arc-rlv'],
     fit: [{ sel: '#arcModal .arc-panel', minH: 330 }] },
   { id: 'event', name: '事件', root: '#arcModal',
     must: ['#arcModal .arc-event-choices .arc-btn'],
@@ -161,6 +162,7 @@ const SCREENS = [
     fit: [{ sel: '.arc-panel.arc-settle', minH: 330 }],
     /* 3.19.2:捲到一半時,黏在底部的按鈕列要整條不透明、蓋得住下面的字(使用者在手機橫拿看到按鈕疊在字上) */
     sticky: { scroller: '.arc-panel.arc-settle', bar: '.arc-st-foot' },
+    tag: ['.arc-st-relic .arc-rlv'],
     oneLine: ['.arc-st-parts > div', '.arc-st-stat > div > span', '.arc-st-gl'],
     center: [['.arc-st-ic svg', '.arc-st-ic']] },
   /* 3.42.3:第 100 層通關的結局(標題、按鈕比較長,外加結局的那一條) */
@@ -325,6 +327,14 @@ window.__layoutCheck = function (cfg) {
       else if (n.nodeType === 1) [...n.childNodes].forEach(walk); };
     walk(el);
     if (tops.length > 1) out.push('字擠成兩行:' + name(el));
+  }));
+  /* 7c. tag(3.93.1):小標籤要貼著自己的字,不能被撐成一大塊空的(使用者 1/1:可升級遺物的等級變成空白色塊),
+        字也不能被切掉;tagText:條子裡的字上下不能被框切掉(血條、護盾、能量) */
+  (cfg.tag || []).concat(cfg.tagText || []).forEach((sel, n) => all(sel).forEach(el => {
+    const rg = document.createRange(); rg.selectNodeContents(el); const t = rg.getBoundingClientRect(), r = R(el), box = n < (cfg.tag || []).length;
+    if (!el.textContent.trim() || t.width < 2) return out.push('標籤是空的:' + name(el));
+    if (box && (r.width > t.width + 40 || r.height > t.height + 24)) out.push('標籤被撐大:' + name(el) + ' ' + Math.round(r.width) + '×' + Math.round(r.height) + ',字只有 ' + Math.round(t.width) + '×' + Math.round(t.height));
+    const b = box ? r : R(el.parentElement); if (t.top < b.top - 2 || t.bottom > b.bottom + 2 || t.left < b.left - 2 || t.right > b.right + 2) out.push('標籤的字被切掉:' + name(el));
   }));
   /* 8. center:圖示要在圓圈正中間(3.33.3:數據牆的圖示沒對齊) */
   (cfg.center || []).forEach(([sel, boxSel]) => all(sel).forEach(el => {
@@ -504,10 +514,14 @@ const OPEN = {
   fight: async page => {
     await page.evaluate(async () => { ArcLobby.closeCtrlHelp(); if (window.__ctrlWas) { ArcMeta.setCtrl(window.__ctrlWas); window.__ctrlWas = null; } ArcLobby.closePrep(); ArcLobby.closeCodex(); ArcLobby.closeBoard(); if (ArcLobby.sstats) ArcLobby.closeSchoolStats(); await ArcLobby.launch(); });
     await page.waitForTimeout(2500);
+    /* 3.93.1:帶九件可升級遺物(I、II、III 各三件,打到最後的樣子),看戰鬥中那一排的等級角標 */
+    await page.evaluate(() => { ARC_RELICS.filter(d => d.up && d.pool === 'gen').slice(0, 9).forEach((d, i) => { for (let k = 0; k <= i % 3; k++) ArcGame.addRelic(d.id); }); ArcUI.refresh && ArcUI.refresh(); });
+    await page.waitForTimeout(300);
     await page.evaluate(() => { ArcGame.paused = true; });
   },
   relic: async page => {
-    await page.evaluate(() => { ArcUI.relicChoice(ArcGame.relicOffer(3), () => {}); });
+    /* 三件都給可升級的:新的、II、III(3.93.1:隨機挑常常沒抽到,等級標籤壞了看不出來) */
+    await page.evaluate(() => { const o = ArcGame.relicOffer(3), up = ARC_RELICS.filter(d => d.up && o.every(x => x.id !== d.id)); ArcUI.relicChoice(o.map((x, i) => Object.assign({}, x, { id: up[i].id, lv: i + 1 })), () => {}); });
     await page.waitForTimeout(500);
   },
   pause: async page => {
@@ -532,11 +546,11 @@ const OPEN = {
        3.30.0 再照手機回報:起點兩件、第 7 間兩件(以前會壓著疊) */
     await page.evaluate(() => {
       ArcUI.closeModal();
-      const G = ArcGame, rel = ARC_RELICS.filter(d => !d.up).slice(0, 14);
+      const G = ArcGame, ups = ARC_RELICS.filter(d => d.up), rel = ARC_RELICS.filter(d => !d.up).slice(0, 14).map((d, i) => (i % 2 ? ups[i] : d));
       const run = Object.assign(G.blankRun(20, 'astro'), { cleared: true, wavesDone: 10, ults: 45, cleanWaves: 2, secs: 42194 });
       run.st = Object.assign(ArcRunStats.blank(), { mob: 199, elite: 22, boss: 96, dmg: 40811, taken: 488, heal: 0, shield: 1404,
         casts: 228, cards: 374, combos: 101, best: 263, bestKey: 'u:aSunReturn', gold: 413, play: 1394 });
-      run.st.picks = [0, 0, 1, 2, 3, 4, 5, 5, 6, 7, 7, 8, 9, 10].map((room, i) => ({ id: rel[i].id, lv: 0, room }));
+      run.st.picks = [0, 0, 1, 2, 3, 4, 5, 5, 6, 7, 7, 8, 9, 10].map((room, i) => ({ id: rel[i].id, lv: rel[i].up ? 1 + i % 3 : 0, room }));
       ArcSettle.show(run, { dust: 218, relicDust: 94, got: [], ticket: true });
       ArcSettle.skip();
     });

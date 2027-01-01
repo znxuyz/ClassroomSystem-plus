@@ -63,6 +63,7 @@ export function bootArcade(opt = {}) {
     fonts: { ready: Promise.resolve(), load: () => Promise.resolve() }
   });
   const store = new Map();
+  if (opt.store) Object.entries(opt.store).forEach(([k, v]) => store.set(k, String(v)));   // 載入前先放好的設定(例如 arc_vfx_v2 = 0 → 原本的特效)
   const localStorage = { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)),
     removeItem: k => store.delete(k), clear: () => store.clear(), key: i => [...store.keys()][i], get length() { return store.size; } };
   const str = a => a.map(x => (x && x.stack) || String(x)).join(' ');

@@ -119,7 +119,7 @@ const ArcSettle = {
       const tier = arcRelicTier(p.def, p.lv);
       const name = p.def.name + (p.def.up ? ' ' + 'I'.repeat(Math.max(1, p.lv || 1)) : '');
       return `<span class="arc-st-relic arc-relic-big r${tier}${c > 1 ? ' is-multi' : ''}" data-k="${k}" data-room="${p.room}"
-        style="${m.strip ? '' : `--x:${this.nx(p.room)}%;--pc:${pc};--pr:${row};--cr:${i}`}" title="${escapeHtml(name)}(${ARC_RARITY[tier]})">${U.relicIcon(p.def)}</span>`;
+        style="${m.strip ? '' : `--x:${this.nx(p.room)}%;--pc:${pc};--pr:${row};--cr:${i}`}" title="${escapeHtml(name)}(${ARC_RARITY[tier]})">${U.relicIcon(p.def)}${p.def.up ? U.relicLv(p.lv, 'is-mini') : ''}</span>`;
     }).join('');
     const most = Math.max(1, ...Object.values(cnt));
     const multi = Object.values(cnt).some(c => c > 1);

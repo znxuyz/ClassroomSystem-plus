@@ -27,7 +27,9 @@ function arcAhead(G, a, d) {
 /* 鎖定點:有怪就落在怪身上,沒有就落在前方 */
 function arcTargetPoint(G, a, d) {
   const t = G.inCone(a, d + 2, 0.6);
-  return t ? { x: t.x, z: t.z } : arcAhead(G, a, d);
+  const p = t ? { x: t.x, z: t.z } : arcAhead(G, a, d);
+  G._tp = { x: p.x, z: p.z, t: G.time };   /* 這一招真正的落點,特效(X.front)照這個擺,才不會砸在旁邊 */
+  return p;
 }
 
 /* 一排地刺:沿著方向依序冒出來,同一隻怪只吃一次 */

@@ -177,7 +177,7 @@ const ArcUI = {
       `<span class="arc-buff" title="${escapeHtml(b.id)}">${b.icon || '✦'}<i style="width:${Math.max(0, b.t / b.max * 100)}%"></i></span>`).join('');
     /* 12/18:內容有變才重畫,不然遺物發動時的閃光(relicPing)會被每 0.1 秒的重畫洗掉 */
     const relicHtml = G.relics.map(R =>
-      `<span class="arc-relic r${arcRelicTier(R.def, R.lv)}" data-relic="${R.def.id}" title="${escapeHtml(R.def.name + (R.def.up ? ' ' + 'I'.repeat(R.lv) : '') + '\n' + G.relicText(R.def, R.lv))}">${this.relicIcon(R.def)}${R.def.up ? `<sub>${'I'.repeat(R.lv)}</sub>` : ''}</span>`).join('');
+      `<span class="arc-relic r${arcRelicTier(R.def, R.lv)}" data-relic="${R.def.id}" title="${escapeHtml(R.def.name + (R.def.up ? ' ' + 'I'.repeat(R.lv) : '') + '\n' + G.relicText(R.def, R.lv))}">${this.relicIcon(R.def)}${R.def.up ? this.relicLv(R.lv, 'is-mini') : ''}</span>`).join('');
     if (relicHtml !== this._relicHtml) { this.$('arcRelics').innerHTML = relicHtml; this._relicHtml = relicHtml; }
     this._lastRefresh = performance.now();
   },
@@ -602,12 +602,20 @@ const ArcUI = {
     if (b) b.classList.remove('is-down', 'is-aim');
   },
 
+  /* 可升級遺物的等級標籤(3.93.1):所有畫面都用這一個,class 是 arc-rlv。
+     不要叫 arc-lv —— 那是「特效/音效」低中高滑桿的整塊面板,3.91.0 撞名,等級標籤被撐成跟名字一樣寬的空框。
+     kind:'' 一般(等級 II)、'is-up' 這次會升級(I → II)、'is-mini' 貼在小圖示角落(只有數字) */
+  relicLv(lv, kind) {
+    const n = Math.max(1, Math.min(3, lv || 1)), R = k => 'I'.repeat(k);
+    const txt = kind === 'is-mini' ? `<b>${R(n)}</b>` : kind === 'is-up' && n > 1 ? `升級 <b>${R(n - 1)}</b> → <b>${R(n)}</b>` : `等級 <b>${R(n)}</b>`;
+    return `<span class="arc-rlv lv-${n}${kind ? ' ' + kind : ''}" aria-label="等級 ${n}">${txt}</span>`;
+  },
+
   relicCard(o, extra) {
     const G = ArcGame, def = ARC_RELICS.find(d => d.id === o.id);
-    const lvTag = def.up ? `<span class="arc-lv">${o.lv > 1 ? '升級 → ' : ''}${'I'.repeat(o.lv)}</span>` : '';
     return `
       <span class="arc-relic-big is-lg r${arcRelicTier(def, o.lv)}">${this.relicIcon(def)}</span>
-      <span class="arc-relic-name">${escapeHtml(def.name)} ${lvTag}</span>
+      <span class="arc-relic-name">${escapeHtml(def.name)}${def.up ? '<br>' + this.relicLv(o.lv, o.lv > 1 ? 'is-up' : '') : ''}</span>
       <span class="arc-relic-meta">${this.relicMeta(def, o.lv)}</span>
       <span class="arc-relic-text">${escapeHtml(G.relicText(def, o.lv))}</span>
       ${extra || ''}`;
@@ -683,7 +691,7 @@ const ArcUI = {
       return `<div class="arc-held">
         <span class="arc-relic-big r${arcRelicTier(def, lv)}">${this.relicIcon(def)}</span>
         <div class="arc-held-body">
-          <span class="arc-relic-name">${escapeHtml(def.name)}${def.up ? ` <span class="arc-lv">${'I'.repeat(Math.min(3, lv))}</span>` : ''}</span>
+          <span class="arc-relic-name">${escapeHtml(def.name)}${def.up ? this.relicLv(lv) : ''}</span>
           <span class="arc-relic-meta">${this.relicMeta(def, lv)}</span>
           <span class="arc-relic-text">${escapeHtml(G.relicText(def, lv))}</span>
         </div>
