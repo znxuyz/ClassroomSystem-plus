@@ -426,7 +426,6 @@ const CardGame = {
     const f = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;
     const skin = f && f.top && f.body ? ` has-skin" style="--pk-top:url('${f.top}');--pk-body:url('${f.body}')` : '';
     return `<div class="cg-pk${skin}">
-      ${skin && f.title ? `<img class="cg-pk-ttl" src="${f.title}" alt="" aria-hidden="true">` : ''}
       <div class="cg-pk-top"><i class="cg-sheen"></i></div>
       <div class="cg-pk-body">
         ${this.PACK_SHOW.map((no, i) => `<div class="cg-pk-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
@@ -851,7 +850,7 @@ const CardGame = {
     const allCols = CARD_TIER_ORDER.map(t => this.glow(t));
     const stage = s.L.querySelector('.cg-show');
     s.cine = CardFilm.play({
-      layer: stage, pack: s.pack, best: s.best, count: s.cards.length, chain, cols, allCols, gfx: s.gfx, still,
+      layer: stage, pack: s.pack, best: s.best, count: s.cards.length, chain, cols, allCols, gfx: s.gfx, still, cover: this.coverArt(s.pack),
       speed: this.benchMode && this.benchMode.speed || 1, noAuto: !!(this.benchMode && this.benchMode.noAuto),
       onStep: i => {
         if (this.show !== s) return;
@@ -862,6 +861,12 @@ const CardGame = {
       onLand: () => { if (this.show === s) this.land(); }
     });
     stage.classList.add('is-world');
+  },
+  /* 卡包封面卡圖(抽卡頁輪播的那幾張,拿得到哪張用哪張) */
+  coverArt(pack) {
+    for (const no of ['030', ...this.PACK_SHOW]) { const src = CardApi.artNow.get(`${pack}/${no}`); if (src) return src; }
+    for (const [k, v] of CardApi.artNow) if (k.startsWith(pack + '/')) return v;
+    return '';
   },
   /* 3.81.0 電影式開包(09e-cards-cine.js):進入主題世界 → 穿越 → 能量聚集 → 稀有度一階一階升 → 爆發 → 發牌。
      演完以後畫布不收掉,變成攤牌、特寫、總覽的背景(待機:場景暗下來、主題粒子慢慢飄) */

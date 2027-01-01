@@ -1324,7 +1324,13 @@ html body .cg-bench select { min-height: 36px; border-radius: 8px; background-co
 .cg-pk.has-skin .cg-pk-body { top: 13%; background: var(--pk-body) 50% 0 / 100% 100% no-repeat; clip-path: none; }
 .cg-pk.has-skin .cg-pk-top::before, .cg-pk.has-skin .cg-pk-body::before { display: none; }
 .cg-pk.has-skin .cg-pk-label { display: none; }
-.cg-pk.has-skin .cg-pk-art { inset: 7% 9% 24%; border-radius: 4px; overflow: hidden; opacity: 0; }
-.cg-pk.has-skin .cg-pk-art.is-on { opacity: .9; }
-.cg-pk-ttl { position: absolute; left: 9%; right: 9%; bottom: 7%; z-index: 4; width: 82%; height: auto; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .55)); }
+/* 中央 700×1036 是插圖的位置(包身 1000×1288,窗從 150,30 起) */
+.cg-pk.has-skin .cg-pk-art { inset: 2.33% 15% 17.24%; overflow: hidden; opacity: 0; }
+.cg-pk.has-skin .cg-pk-art.is-on { opacity: 1; }
+.cg-pk.has-skin .cg-pk-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, .28), transparent 18%, transparent 80%, rgba(0, 0, 0, .34)); }
+/* 低閃光:星藏演出時,揭曉的白光與神話的裂縫光收小、收暗 */
+.cg-show.is-film .cg-flash.is-on { animation-name: cg-flash-soft; }
+@keyframes cg-flash-soft { 0% { opacity: 0; } 15% { opacity: .42; } 100% { opacity: 0; } }
+.cg-show.is-film .cg-reveal.is-myth .cg-rift::before { animation-name: cg-rift-soft; background: linear-gradient(transparent, color-mix(in srgb, #fff 55%, var(--cg-gold-hi)) 18%, var(--cg-gold-hi) 50%, color-mix(in srgb, #fff 55%, var(--cg-gold-hi)) 82%, transparent); }
+@keyframes cg-rift-soft { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); } 85% { transform: scaleX(26); opacity: .6; } 100% { transform: scaleX(34); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cg-scene-loop { display: none; } }

@@ -123,6 +123,8 @@ const CardBench = {
     const c = CardGame.show && CardGame.show.cine;
     if (!c) return;
     this._paused = !this._paused; c.pause(this._paused);
+    const s = CardGame.show;   // 暫停時把「保險攤牌」的計時拿掉,不然停太久會自己攤牌
+    if (this._paused && s && s.timers) { s.timers.forEach(clearTimeout); s.timers = []; }
   },
   /* 直接看揭曉:跳過開包,攤牌後把最好的那張拿去特寫 */
   async reveal() {

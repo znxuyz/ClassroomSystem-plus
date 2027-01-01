@@ -271,6 +271,19 @@ const CardFilm = (() => {
     const stats = { ms: 0, worst: 0, fps: 0, parts: 0, calls: 0, frames: 0, year: rec.y, month: m };
     let t = 0, mode = 'play', idleT = 0, speed = o.speed || 1, paused = false, disposed = false, landed = false, raf = 0;
     let last = performance.now(), slow = 0, pulses = [];
+    /* 卡包中央 700×1036 放插圖(交接文件:空白包只用在分鏡):用抽卡頁同一張封面卡圖 */
+    let cover = null;
+    if (o.cover) { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!disposed) cover = im; }; im.src = o.cover; }
+    function packArt(x, y, w, a) {     // x,y = 包身左上角,w = 包身寬(包身是 1000×1288,窗在 150,30 起 700×1036)
+      if (!cover || a <= 0.01) return;
+      const k = w / 1000, wx = x + 150 * k, wy = y + 30 * k, ww = 700 * k, wh = 1036 * k;
+      const r = Math.max(ww / cover.width, wh / cover.height), sw = ww / r, sh = wh / r;
+      c.save(); c.globalAlpha *= Math.min(1, a); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip();
+      c.drawImage(cover, (cover.width - sw) / 2, (cover.height - sh) / 2, sw, sh, wx, wy, ww, wh); calls++;
+      const g = c.createLinearGradient(0, wy, 0, wy + wh);           // 上下壓暗一點,像印在包膜底下
+      g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(0.18, 'rgba(0,0,0,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.34)');
+      c.fillStyle = g; c.fillRect(wx, wy, ww, wh); c.restore();
+    }
     const END = Y.reveal, DUR = Y.reveal + 0.05;
 
     /* 四層:畫的順序固定 sky → far → mid → near(Y2-12:sky aurora ridge mid near) */
@@ -402,7 +415,11 @@ const CardFilm = (() => {
         let y = 1024 * (1 - v) + C.target * 2.133 * v;
         if (m === 12) y -= 380 * Math.sin(v * Math.PI);
         drawLayersY1(z, 2048 + dx, y, 1);
-        if (tt > 1.68) { const u = ease((tt - 1.68) / 1.12); drawClose(1 + u * 0.55, u); }
+        if (tt > 1.68) {
+          const u = ease((tt - 1.68) / 1.12), a = ease((tt - 2.2) / 0.36);   // 兩張門不要重疊太久(會看到兩個拱門錯開)
+          if (a > 0) drawClose(1 + u * 0.55, a);
+          glow(c, 960, 500, 760, 0.42 * Math.sin(Math.PI * Math.max(0, Math.min(1, (tt - 2.08) / 0.6))), C.halo);
+        }
       } else {
         stageY1(1);
         if (tt < 3.38) drawClose(1.55 + (tt - 2.85) * 0.92, 1 - ease((tt - 2.85) / 0.53));
@@ -421,7 +438,7 @@ const CardFilm = (() => {
         const y = 505 - 710 * (1 - u) + 341 * w + 12 * Math.sin(5 * tt);
         glow(c, 960, y, 300, 0.6 * u, C.halo);
         put(c, body, 960, y + th / 2, pw, u * (1 - w) * (1 - w));   // 沉下去時淡得快,核心物件出來時不要疊著半透明的包身
-        if (IM.title) put(c, IM.title, 960, y + th / 2 + bh * 0.2, pw * 0.82, u * (1 - w) * (1 - w) * (1 - 0.6 * v));   // 包身的窗放當月標題
+        packArt(960 - pw / 2, y + th / 2 - bh / 2, pw, u * (1 - w) * (1 - w));
         put(c, top, 960 + 378 * v, y - bh / 2 - 341 * v, pw, u * (1 - v * v), 47 * v);
       }
       if (tt > 4.5 && tt < 8.6) coreY1(tt);
@@ -514,12 +531,17 @@ const CardFilm = (() => {
           part('pin'); part('qi-ring', e(149, 152), 0, 0, 0, e(149, 162)); break;
         }
         case 7: {
-          /* 滑板翻轉:分鏡用 Blender 算的 49 格;這裡沿長軸翻一圈(正面 ↔ 底面),輪子跟著轉,第 156 格落地 */
-          const k = e(114, 156), flip = k * TAU, sy = cos(flip), hop = -520 * sin(PI * k);
-          const face = sy >= 0 ? ['skateboard', 'skateboard-wheels'] : ['underside'];
-          c.save(); c.translate(1024, 1024 + hop); c.rotate(0.35 * sin(PI * k)); c.scale(1, Math.max(0.04, Math.abs(sy))); c.translate(-1024, -1024);
-          face.forEach(nm => part(nm)); c.restore();
-          part('glow', lit * (1 - bang)); break;
+          /* 滑板翻轉:分鏡用 flip.blend 算的 49 格(第 114–162 格,沒有交付成圖);這裡用正面、底面、輪子三張分件沿長軸翻一圈,
+             發光層跟著同一個變形走(不再留在原地),第 156 格落地、壓一下再彈回 */
+          const k = e(114, 156), land = e(156, 160) * (1 - e(160, 168)), gl = lit * (1 - bang);
+          if (k <= 0 || k >= 1) {
+            c.save(); c.translate(1024, 1324); c.scale(1 + 0.05 * land, 1 - 0.09 * land); c.translate(-1024, -1324);
+            part('normal'); part('glow', gl); c.restore(); break;
+          }
+          const flip = k * TAU, sy = cos(flip), hop = -520 * sin(PI * k), tilt = 0.32 * sin(PI * k);
+          c.save(); c.translate(1024, 1024 + hop); c.rotate(tilt); c.scale(1, Math.max(0.05, Math.abs(sy))); c.translate(-1024, -1024);
+          if (sy >= 0) { part('skateboard'); part('skateboard-wheels'); } else part('underside');
+          part('glow', gl * Math.abs(sy)); c.restore(); break;
         }
         case 8:
           part('neon-sign'); part('steamer'); for (let i = 1; i <= 3; i++) part('tube-' + i, e(115 + i * 7, 120 + i * 7));
@@ -556,6 +578,7 @@ const CardFilm = (() => {
         const g = 0.75 + 0.63 * e(40, 77), v = e(44, 63);
         c.save(); c.globalAlpha = e(36, 50) * (1 - e(62, 76)); c.translate(960, 540); c.scale(g * 2560 / trav.width, g * 2560 / trav.width); c.translate(-trav.width / 2, -trav.height / 2);
         V(trav, 0, 0);
+        c.fillStyle = 'rgba(24,16,10,.2)'; c.fillRect(0, 0, trav.width, trav.height);   // 很亮的特寫(Y2-01 艙門)壓一點,低閃光
         const sc = trav.width / 2560;
         if (m === 3 && IM['T:traverse-left']) { V(IM['T:traverse-left'], -724 * v * sc, 0, 724 * sc, trav.height); V(IM['T:traverse-right'], (1836 + 724 * v) * sc, 0, 724 * sc, trav.height); }   // 03:左右葉片滑開
         if (m === 9 && IM['C:door-left']) {
@@ -566,7 +589,7 @@ const CardFilm = (() => {
         }
         c.restore();
       }
-      glow(c, 960, 510, 1250, 0.86 * Math.sin(Math.PI * e(55, 81)), col2);
+      glow(c, 960, 510, 980, 0.42 * Math.sin(Math.PI * e(55, 81)), col2);   // 低閃光:不要整片白
       const dim = 0.44 * e(69, 89) + 0.14 * (1 - e(18, 36));
       c.fillStyle = `rgba(9,12,36,${dim})`; c.fillRect(0, 0, VW, VH);
       if (f < 35 && IM.title) { c.globalAlpha = 1 - e(16, 35); V(IM.title, 460, 660 - 60 * e(0, 34), 1000, 300); c.globalAlpha = 1; }
@@ -575,7 +598,7 @@ const CardFilm = (() => {
         c.save(); c.translate(960, -500 + d * 1000 - 37 * Math.sin(Math.PI * e(91, 98))); c.rotate((1 - d) * -0.27);
         glow(c, 0, -264, 480, tear * (1 - exit), col2);
         c.globalAlpha = (1 - exit) * (1 - exit); V(body, -250, -274 + 750 * exit, 500, 500 * body.height / body.width);   // 包身往下退時淡得快一點,不要在核心物件底下留一塊半透明
-        if (IM.title) { c.globalAlpha = (1 - exit) * (1 - exit) * (1 - 0.6 * tear); V(IM.title, -205, -274 + 750 * exit + 380, 410, 123); }
+        packArt(-250, -274 + 750 * exit, 500, (1 - exit) * (1 - exit));
         c.save(); c.globalAlpha = 1 - tear; c.translate(755 * tear, -470 * tear); c.rotate(1.4 * tear); V(top, -250, -370, 500, 96); c.restore();
         c.restore();
       }
@@ -629,7 +652,7 @@ const CardFilm = (() => {
       pulses = pulses.filter(p => t - p.t0 < (p.big ? 3 : 0.9));
       pulses.forEach(p => {
         const k = t - p.t0;
-        glow(c, 960, 520, p.big ? 900 : 700, (p.big ? 0.75 : 0.5) * (1 - k / (p.big ? 3 : 0.9)), p.col);
+        glow(c, 960, 520, p.big ? 760 : 620, (p.big ? 0.42 : 0.3) * (1 - k / (p.big ? 3 : 0.9)), p.col);   // 低閃光:揭曉的光不蓋滿畫面
         if (p.big && p.fx) frame(c, p.fx, k * (p.fx.fps || 24), 960, 540, p.fx.columns > 8 ? 1600 : 1130);
       });
     }
