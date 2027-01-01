@@ -198,7 +198,8 @@ const all = await frame().evaluate(async () => {
   await wait(300);
   CardGame.keyShow();                                             // 空白鍵 = 劃開
   out.cut = CardGame.show.step;
-  await wait(4300);
+  /* 等到攤牌(光束約 4 秒;樣板月份的電影開包約 8 秒,保險 14 秒),不要只等固定秒數 */
+  for (let k = 0; k < 160 && CardGame.show && CardGame.show.step !== 'spread'; k++) await wait(100);
   out.spread = CardGame.show.step;
   const hi = CardGame.show.cards.filter(c => CardGame.rankOf(c.tier) >= 2).length;
   document.getElementById('cgFlipAll').click();
