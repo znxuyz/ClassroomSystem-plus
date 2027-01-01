@@ -204,7 +204,10 @@ const CardFilm = (() => {
   }
   async function loadSound2(rec, o) {
     const man = rec.man, jobs = [];
-    const dec = (k, p) => fetch(url(p)).then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => o.ctx.decodeAudioData(ab, ok, no)))
+    const one = p => fetch(url(p)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, no) => o.ctx.decodeAudioData(ab, ok, no)));
+    /* 舊版 iPhone、iPad 的 Safari 可能解不開 OGG:解不開就試同一個名字的 .m4a(美術庫有放才會用到),都不行這一軌就不放,演出照跑 */
+    const dec = (k, p) => one(p).catch(e => (/\.ogg$/i.test(p) ? one(p.replace(/\.ogg$/i, '.m4a')) : Promise.reject(e)))
       .then(b => { rec.snd[k] = b; }).catch(() => { rec.sndMiss = (rec.sndMiss || []).concat(k); });
     Object.entries(man.bgm || {}).forEach(([k, p]) => jobs.push(dec('bgm:' + k, p)));
     Object.entries(man.sfx || {}).forEach(([k, p]) => jobs.push(dec(k, p)));
