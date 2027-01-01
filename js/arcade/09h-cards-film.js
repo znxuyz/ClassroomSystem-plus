@@ -729,15 +729,16 @@ const CardFilm = (() => {
         if (o.onLand) { try { o.onLand(); } catch (e) { } }
       }
     }
+    let first = true;
     function loop(now) {
       if (disposed) return;
-      const dt = Math.min(0.1, (now - last) / 1000); last = now;   // 慢的裝置跳格、不放慢(音效照演出的時間點,配樂照真實時間)
+      const dt = first ? 0 : Math.min(0.1, (now - last) / 1000); last = now; first = false;   // 第一格常常很慢(圖剛上傳),不算進時間   // 慢的裝置跳格、不放慢(音效照演出的時間點,配樂照真實時間)
       if (!paused) step(dt * speed);
       drawFrame(dt);
       raf = requestAnimationFrame(loop);
     }
     if (still) { mode = 'idle'; drawFrame(0); setTimeout(() => { if (!disposed && o.onLand) { landed = true; o.onLand(); } }, 60); }
-    else raf = requestAnimationFrame(loop);
+    else { step(0); raf = requestAnimationFrame(loop); }   // 0 秒的事件(配樂、開場音效)現在就排好,不等第一格
 
     function setQuality(g) { if (!Q[g]) return; gfx = g; q = Q[g]; W = 0; }   // 下一格畫之前才換畫布大小(換大小會清空畫布,當場換會閃一格黑)
     function dispose() {
