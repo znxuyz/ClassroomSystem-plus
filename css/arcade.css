@@ -2795,6 +2795,9 @@ body.arc-open { overflow: hidden; }
   .arc-modal[data-kind="shop"] .arc-choice-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .arc-modal[data-kind="shop"] .arc-choice { padding: 6px 12px; gap: 0; }
   .arc-modal[data-kind="shop"] .arc-relic-name { font-size: 15px; }
+  /* 3.93.2:等級標籤接在名字後面,不自己佔一行(3.93.1 每張可升級的卡高 27px,三張加起來商店就要捲) */
+  .arc-modal[data-kind="shop"] .arc-relic-name br { display: none; }
+  .arc-modal[data-kind="shop"] .arc-choice .arc-rlv { margin: 0 0 0 2px; padding-block: 0; vertical-align: 1px; }
   .arc-modal[data-kind="shop"] .arc-choice.is-rar { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; align-items: center; align-content: center; text-align: left; }
   .arc-modal[data-kind="shop"] .arc-choice.is-rar > .arc-relic-big.is-lg { grid-row: 1 / span 4; width: 56px; height: 56px; font-size: 28px; }
   .arc-modal[data-kind="shop"] .arc-choice.is-rar > :not(.arc-relic-big) { grid-column: 2; }
@@ -2807,6 +2810,7 @@ body.arc-open { overflow: hidden; }
 /* 3.35.32:小手機直拿(360×640 一類)商店偶爾抽到字多的三件貨會多出十幾 px 要捲動:插畫再矮一點、說明行距收一點 */
 @media (max-width: 560px) and (max-height: 680px) {
   .arc-modal[data-kind="shop"] .arc-scene-art { height: clamp(44px, calc(var(--vw1) * 13), 80px); }
+  .arc-modal[data-kind="shop"] .arc-event-icon { font-size: 28px; line-height: 40px; margin: 0; }      /* 3.93.2:插畫載不到時,圖示不可以比插畫高 */
   .arc-modal[data-kind="shop"] .arc-relic-text { line-height: 1.3; }
   .arc-modal[data-kind="shop"] .arc-panel-sub { margin-bottom: 6px; }
 }
@@ -2820,6 +2824,7 @@ body.arc-open { overflow: hidden; }
   }
   .arc-modal[data-kind="shop"] .arc-panel > * { flex-shrink: 0; }
   .arc-modal[data-kind="shop"] .arc-panel > .arc-panel-title { margin-top: auto; }
+  .arc-modal[data-kind="shop"] .arc-event-icon { display: none; }      /* 3.93.2:橫拿沒有地方放,插畫載不到就不放圖示 */
   .arc-modal[data-kind="shop"] .arc-panel:has(> .arc-event-icon) { height: auto; }   /* 插畫載不到:框照內容高 */
   .arc-modal[data-kind="shop"] .arc-scene-art {
     position: absolute; inset: 0; z-index: -1; height: auto; margin: 0;
@@ -2863,6 +2868,8 @@ body.arc-open { overflow: hidden; }
   .arc-modal[data-kind="shop"] .arc-choice.is-rar > .arc-relic-big.is-lg { grid-row: 1 / span 4; width: 48px; height: 48px; font-size: 24px; }
   .arc-modal[data-kind="shop"] .arc-choice.is-rar > :not(.arc-relic-big) { grid-column: 2; }
   .arc-modal[data-kind="shop"] .arc-relic-name { font-size: 14px; }
+  .arc-modal[data-kind="shop"] .arc-relic-name br { display: none; }      /* 等級標籤接在名字後面,放不下才換行(3.93.2) */
+  .arc-modal[data-kind="shop"] .arc-choice .arc-rlv { margin: 0; padding: 0 7px; vertical-align: 1px; }
   .arc-modal[data-kind="shop"] .arc-relic-text { font-size: 11.5px; line-height: 1.4; }
   .arc-modal[data-kind="shop"] .arc-price { margin-top: 2px; }
   .arc-modal[data-kind="shop"] .arc-choice.is-sold { min-height: 0; }
@@ -3118,7 +3125,13 @@ body.arc-open { overflow: hidden; }
 /* iPhone SE 橫拿(667×300):商店的卡片再矮一點,下面三顆按鈕要整顆在畫面裡;第二排遺物讓開小地圖 */
 @media (max-height: 320px) {
   .arc-modal[data-kind="shop"] .arc-relic-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .arc-modal[data-kind="shop"] .arc-choice { padding-block: 4px; }
+  .arc-modal[data-kind="shop"] .arc-choice { padding-block: 4px; gap: 0; }
+  .arc-modal[data-kind="shop"] .arc-panel-title { font-size: 16px; margin-bottom: 0; }      /* 3.93.2:名字長又可升級的遺物,標籤還是會換行 */
+  .arc-modal[data-kind="shop"] .arc-panel-sub { margin-bottom: 3px; }
+  .arc-modal[data-kind="shop"] .arc-panel { padding-block: 8px; }
+  .arc-modal[data-kind="shop"] .arc-shop-bottom { margin-top: 4px; }
+  .arc-modal[data-kind="shop"] .arc-relic-text { line-height: 1.25; }
+  .arc-modal[data-kind="shop"] .arc-price { margin-top: 0; }
   .arc-relics { margin-right: 6px; }
 }
 @media (max-height: 700px) and (min-height: 501px) and (min-width: 761px) {

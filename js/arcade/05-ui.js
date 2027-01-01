@@ -615,7 +615,7 @@ const ArcUI = {
     const G = ArcGame, def = ARC_RELICS.find(d => d.id === o.id);
     return `
       <span class="arc-relic-big is-lg r${arcRelicTier(def, o.lv)}">${this.relicIcon(def)}</span>
-      <span class="arc-relic-name">${escapeHtml(def.name)}${def.up ? '<br>' + this.relicLv(o.lv, o.lv > 1 ? 'is-up' : '') : ''}</span>
+      <span class="arc-relic-name">${escapeHtml(def.name)}${def.up ? ' <br>' + this.relicLv(o.lv, o.lv > 1 ? 'is-up' : '') : ''}</span>
       <span class="arc-relic-meta">${this.relicMeta(def, o.lv)}</span>
       <span class="arc-relic-text">${escapeHtml(G.relicText(def, o.lv))}</span>
       ${extra || ''}`;

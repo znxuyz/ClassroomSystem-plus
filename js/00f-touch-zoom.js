@@ -16,10 +16,12 @@
         還是大的話把兩指放大暫時打開,並顯示一行「兩指往內捏」的提示,縮回去就收掉。
 
    logic/index.html、privacy.html、copyright.html 也各載入一次(各自是獨立的一頁)。
-   遊戲畫面規範 11.2。檢查:tests/67-touch-zoom.mjs。
+   遊戲畫面規範 11.2。檢查:tests/74-touch-zoom.mjs。
 ============================================ */
 const TouchZoom = {
   LIMIT: 1.05,          // 比這個大才算「被放大」
+  WAIT: 600,            // 請瀏覽器縮回去,每一步最多等這麼久(毫秒)
+  FRAMES: 12,           // 而且至少要畫過這麼多格
   _tip: null,
   _trying: false,
 
@@ -64,12 +66,23 @@ const TouchZoom = {
     });
   },
 
-  /* 把比例夾回 1 再放開。iPhone Safari 會忽略,其他瀏覽器有效 */
+  /* 請瀏覽器縮回原本大小:先夾到 1.01、再夾到 1,每一步都等到真的縮了才往下。
+     不能直接夾到 1:Chrome 有時以為自己已經是 1,就什麼都不做,畫面一直是大的(3.93.1 的自動檢查抓到,大約一半的機會)。
+     iPhone Safari 兩步都會忽略,等 WAIT 還沒縮回去就放棄 */
   reset(done) {
     if (!this.meta) { done(); return; }
     const old = this.meta.content;
-    this.meta.content = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1';
-    setTimeout(() => { this.meta.content = old; setTimeout(done, 80); }, 160);
+    const pin = (n, next) => {
+      const end = Date.now() + this.WAIT;
+      this.meta.content = `width=device-width, initial-scale=${n}, minimum-scale=${n}, maximum-scale=${n}`;
+      let frames = 0;      // 慢的裝置剛進 3D 房間會卡住,時間到了也要先真的畫過幾格才算數(最多再等 4 秒)
+      const count = () => { if (++frames < this.FRAMES) requestAnimationFrame(count); };
+      requestAnimationFrame(count);
+      const late = () => Date.now() > end && (frames >= this.FRAMES || Date.now() > end + 4000);
+      const wait = () => (Math.abs(this.scale() - n) > .004 && !late() ? setTimeout(wait, 40) : next());
+      setTimeout(wait, 40);
+    };
+    pin(1.01, () => pin(1, () => { this.meta.content = old; setTimeout(done, 80); }));
   },
 
   /* 縮不回來:兩指暫時打開(css/base.css 的 .is-zoomed),告訴學生怎麼縮 */

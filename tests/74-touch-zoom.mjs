@@ -247,7 +247,7 @@ jobs.push(async () => {
   await pinch(p, 5);
   const a = await scale(p);
   await p.evaluate(() => { StudentApp.setTab('pet'); document.body.click(); });
-  await p.waitForFunction(() => visualViewport.scale < 1.02 && !TouchZoom._trying, null, { timeout: 6000 }).catch(() => {});
+  await p.waitForFunction(() => visualViewport.scale < 1.02 && !TouchZoom._trying, null, { timeout: 15000 }).catch(() => {});
   const b = await scale(p);
   ok('在文字頁放大後走進房間,自動回到原本大小', a > 1.2 && b < 1.02, `${a.toFixed(2)} → ${b.toFixed(2)}`);
   ok('viewport 設定有還原', await p.evaluate(() => document.querySelector('meta[name="viewport"]').content) === 'width=device-width, initial-scale=1.0');
