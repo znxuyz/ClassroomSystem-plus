@@ -137,6 +137,7 @@ const CardFilm = (() => {
   let MAXTEX = 0;
   function release() {
     if (!CUR) return;
+    if (CUR.sceneUrl) { try { URL.revokeObjectURL(CUR.sceneUrl); } catch (e) { } }
     Object.values(CUR.img).forEach(free);
     Object.values(CUR.fx).forEach(f => free(f && f.im));
     CUR.img = {}; CUR.fx = {}; CUR.snd = {};
@@ -164,6 +165,14 @@ const CardFilm = (() => {
         put('scene', man.scene, q.layer)
       ]);
       if (!mine()) return false;
+      /* 抽卡頁的場景:低畫質(多半是手機)用已經縮好的那張轉成小圖,不讓頁面再下載、解碼 4096 的原圖 */
+      if (gfx === 'low' && rec.img.scene) {
+        try {
+          const im = rec.img.scene, cv = document.createElement('canvas');
+          cv.width = im.width; cv.height = im.height; cv.getContext('2d').drawImage(im, 0, 0);
+          cv.toBlob(b => { if (b && mine()) { rec.sceneUrl = URL.createObjectURL(b); if (typeof CardGame !== 'undefined' && CardGame.redraw) CardGame.redraw(); } }, 'image/webp', 0.86);
+        } catch (e) { /* 轉不成就用原圖 */ }
+      }
       /* 第二批:核心分件、分件座標、圖集、聲音 */
       const C = man.cores || {};
       const coreW = rec.y === 2 ? q.core : Math.min(1024, q.core);
@@ -750,7 +759,13 @@ const CardFilm = (() => {
     const row = INDEX.find(x => x.id === id), man = MANR[id];
     if (!man && !LOOKQ.has(id)) { LOOKQ.add(id); manifest(id).then(j => { if (j && typeof CardGame !== 'undefined' && CardGame.redraw) CardGame.redraw(); }); }
     const u = p => (p ? url(p) : '');
-    return { scene: u(row.scene), top: u(man && man.pack && man.pack.top), body: u(man && man.pack && man.pack.body),
+    const mineNow = CUR && CUR.id === id;
+    /* 場景:新場景讀不到(當月素材失敗)就不給,抽卡頁退回原本的主題場景(三個樣板月份的舊圖)。
+       低畫質:等縮好的小圖;iPad、筆電照原圖(4096)。 */
+    const failed = mineNow && (CUR.err || (CUR.miss || []).includes('scene'));
+    const low = typeof CardGame !== 'undefined' && CardGame.gfx && CardGame.gfx() === 'low';
+    const scene = failed ? '' : mineNow && CUR.sceneUrl ? CUR.sceneUrl : low ? '' : u(row.scene);
+    return { scene, top: u(man && man.pack && man.pack.top), body: u(man && man.pack && man.pack.body),
       title: u(man && man.title), loop: u(man && man.loop), name: row.name };
   }
   function indexReady(cb) { loadIndex().then(cb); }
