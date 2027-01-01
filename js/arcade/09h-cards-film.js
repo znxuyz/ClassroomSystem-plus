@@ -646,8 +646,15 @@ const CardFilm = (() => {
         const burst = Object.keys(FX).find(k2 => k2 !== 'rare' && k2 !== 'ambient');
         const [ex, ey] = Y2.emit[m] || [1024, 1024];
         if (burst) {
-          if (m === 8) frame(c, FX[burst], f - 156, 1004, 328, 800);
-          else frame(c, FX[burst], f - 156, 960 + (ex - 1024) * s, m === 7 ? 645 : cy + (ey - 1024) * s, 1110);
+          const B = FX[burst];
+          if (m === 7 || m === 8) {
+            /* 交接文件:07、08 主爆發的 pivot 有偏移,發射點要對齊輪子著地(07)與蒸籠口(08)。
+               分鏡把 08 放在 (1004,328),會衝出畫面上緣;這裡從分件座標算發射點,大小再照這台裝置看得到的上緣收,整團留在畫面裡 */
+            const [ax, ay] = m === 7 ? [1024, 1324] : [956, 1060];                 // 07 輪子底、08 蒸籠口(核心畫布 2048 座標)
+            const x = 960 + (ax - 1024) * s, y = cy + (ay - 1024) * s, py = (B.pivot || [0.5, 0.5])[1];
+            const top = Math.max(0, -OY / S) + 28;                                  // 這台裝置畫面上緣在分鏡座標的位置
+            frame(c, B, f - 156, x, y, Math.max(360, Math.min(m === 7 ? 1110 : 800, (y - top) / py)));
+          } else frame(c, B, f - 156, 960 + (ex - 1024) * s, cy + (ey - 1024) * s, 1110);
         }
         if (best >= 3 && FX.rare && f >= 176) frame(c, FX.rare, f - 176, 960, 540, 1130);
       }
