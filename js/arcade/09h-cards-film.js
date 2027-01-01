@@ -305,7 +305,7 @@ const CardFilm = (() => {
         s.start(au.ctx.currentTime + (delay || 0)); shots.push(s);
         s.onended = () => { const i = shots.indexOf(s); if (i >= 0) shots.splice(i, 1); try { g.disconnect(); } catch (e) { } };
       } catch (e) { /* 聲音壞了演出照跑 */ }
-      if (o.onCue) o.onCue(key);
+      if (o.onCue) o.onCue('♪' + key + (delay ? '+' + delay.toFixed(2) : ''));
     }
     function startStems() {
       if (!au || still) return;
@@ -420,8 +420,8 @@ const CardFilm = (() => {
         const top = IM['pack-top'], body = IM['pack-body'], pw = 419, th = 81, bh = pw * body.height / body.width;
         const y = 505 - 710 * (1 - u) + 341 * w + 12 * Math.sin(5 * tt);
         glow(c, 960, y, 300, 0.6 * u, C.halo);
-        put(c, body, 960, y + th / 2, pw, u * (1 - w));
-        if (IM.title) put(c, IM.title, 960, y + th / 2 + bh * 0.2, pw * 0.82, u * (1 - w) * (1 - 0.6 * v));   // 包身的窗放當月標題
+        put(c, body, 960, y + th / 2, pw, u * (1 - w) * (1 - w));   // 沉下去時淡得快,核心物件出來時不要疊著半透明的包身
+        if (IM.title) put(c, IM.title, 960, y + th / 2 + bh * 0.2, pw * 0.82, u * (1 - w) * (1 - w) * (1 - 0.6 * v));   // 包身的窗放當月標題
         put(c, top, 960 + 378 * v, y - bh / 2 - 341 * v, pw, u * (1 - v * v), 47 * v);
       }
       if (tt > 4.5 && tt < 8.6) coreY1(tt);
