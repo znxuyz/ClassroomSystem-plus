@@ -80,7 +80,7 @@
   測試 `tests/54-cards-ui.mjs`。**卡牌收藏預設關著**(`ARCADE_DEFAULT_OFF`),功能開關打開才會
   `arcade.off.cards = false`,伺服器也只認這個值。
 - 卡圖放私人倉庫 `znxuyz/guardian-art` 的 `raw/`(推上去自動轉 webp 上傳 R2),範本在 `docs/卡牌收藏/卡圖倉庫範本/`。
-- **開包時程(2026-12-18)**:`wrangler.toml` 的 `START = 2026-12`、`ORDER = Y1-01,Y1-04,Y1-02`(列出的先開,其他照編號接,`packOrder()`),`READY_PACKS = Y1-01,Y1-04`。12 月生肖瑞獸、1 月糖果王國、2 月煙火龍族(圖放好再加進 `READY_PACKS`)。
+- **開包時程(2027-01-01 使用者改)**:`wrangler.toml` 的 `START = 2027-01`、`ORDER = ""`(不指定,照編號),`READY_PACKS` 列 24 包。2027/1/1 Y1-01 生肖瑞獸第一包,之後每月照編號開一包(2 月 Y1-02、3 月 Y1-03、4 月 Y1-04 …)、每包開 3 個月,24 包輪完再從 Y1-01 開始。只看日期,老師有沒有開抽卡功能都照月份輪。前端 `js/arcade/09-cards-schedule.js` 的 `CARD_SCHEDULE` 要一樣(`cards-worker/test/unit.test.mjs` 比對)。(2026-12-18 到 12-31 用過 `START = 2026-12`、`ORDER = Y1-01,Y1-04,Y1-02` 先開測試。)
 - **倉庫分家(2026-12-17)**:開發在公開的 `znxuyz/ClassroomSystem-plus`(這裡),Pages 從 main 發布;
   `ClassroomManagementSystem2.0` 是老師演講分享用的,不要動。見 `docs/倉庫分家.md`。
   網站用的圖與 3D 都走 `ART_BASE`(`js/01-constants.js`),來源是 guardian-art 的 `site/`;本機用 `tools/link-art.sh`。
