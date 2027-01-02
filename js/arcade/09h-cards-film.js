@@ -358,27 +358,28 @@ const CardFilm = (() => {
     let t = 0, mode = 'play', idleT = 0, speed = o.speed || 1, paused = false, disposed = false, landed = false, raf = 0;
     let last = performance.now(), slow = 0, pulses = [], wantQ = null, prevT = 0;
     const CUTS = [Y.trav[0], Y.trav[1], Y.open, Y.core, Y.burst, Y.reveal];
-    /* 卡包中央 700×1036 放插圖(交接文件:空白包只用在分鏡):用抽卡頁正在亮的那張卡圖。
-       讀到圖時先合成一次(裁切 → 上下壓暗 → 四周漸淡,和抽卡頁同一張遮罩),之後每一格只貼這一張 */
+    /* 卡包插圖:用抽卡頁正在亮的那張卡圖(o.cover = { no, src },src 可以是還在讀的 Promise)。
+       放哪裡、怎麼裁、外圈漸淡都照清單的 pack.art(和抽卡頁同一組);沒有 pack.art 的月份是原本中央 700×1036 的窗。
+       讀到時先合成一次(裁切 → 上下壓暗 → 遮罩),之後每一格只貼這一張 */
+    const ART = artOf(rec.man), BOX = ART ? ART.box : [150, 222, 700, 1036];      // 整包 1000×1480 的座標,包身從 192 起
     let cover = null;
-    if (o.cover) Promise.resolve(o.cover).then(src => {
-      if (!src || disposed) return;
-      const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!disposed) cover = bakeArt(im); }; im.src = src;
-    });
-    function bakeArt(im) {
-      const k = gfx === 'low' ? 0.6 : 1, cv = document.createElement('canvas'), w = cv.width = Math.round(700 * k), h = cv.height = Math.round(1036 * k), g = cv.getContext('2d');
-      const r = Math.max(w / im.width, h / im.height), sw = w / r, sh = h / r;
-      g.imageSmoothingQuality = 'high'; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 0, 0, w, h);
+    const pic = src => new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = no; im.src = src; });
+    if (o.cover) Promise.all([Promise.resolve(o.cover.src).then(pic), ART ? pic(ART.mask) : null])
+      .then(([im, mask]) => { if (!disposed) cover = bakeArt(im, mask); }).catch(() => { /* 沒有圖就是空白包 */ });
+    function bakeArt(im, mask) {
+      const k = gfx === 'low' ? 0.6 : 1, cv = document.createElement('canvas'), w = cv.width = Math.round(BOX[2] * k), h = cv.height = Math.round(BOX[3] * k), g = cv.getContext('2d');
+      const r = Math.max(w / im.width, h / im.height), sw = w / r, sh = h / r;     // 等比例填滿(和 object-fit: cover 一樣),上下照焦點裁
+      g.imageSmoothingQuality = 'high'; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) * (ART ? artFocus(ART, o.cover.no) : 0.5), sw, sh, 0, 0, w, h);
       const lg = g.createLinearGradient(0, 0, 0, h);           // 上下壓暗一點,像印在包膜底下(和抽卡頁 .cg-pk-art::after 一樣)
       lg.addColorStop(0, 'rgba(0,0,0,.28)'); lg.addColorStop(0.18, 'rgba(0,0,0,0)'); lg.addColorStop(0.8, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.34)');
       g.fillStyle = lg; g.fillRect(0, 0, w, h);
-      const m = fadeMask(o.pack); if (m) { g.globalCompositeOperation = 'destination-in'; g.drawImage(m.cv, 0, 0, w, h); }
+      if (mask) { g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0, w, h); }
       return cv;
     }
-    function packArt(x, y, w, a) {     // x,y = 包身左上角,w = 包身寬(包身是 1000×1288,窗在 150,30 起 700×1036)
+    function packArt(x, y, w, a) {     // x,y = 包身左上角,w = 包身寬
       if (!cover || a <= 0.01) return;
       const k = w / 1000;
-      c.save(); c.globalAlpha *= Math.min(1, a); c.drawImage(cover, x + 150 * k, y + 30 * k, 700 * k, 1036 * k); calls++; c.restore();
+      c.save(); c.globalAlpha *= Math.min(1, a); c.drawImage(cover, x + BOX[0] * k, y + (BOX[1] - 192) * k, BOX[2] * k, BOX[3] * k); calls++; c.restore();
     }
     const END = Y.reveal, DUR = Y.reveal + 0.05;
 
@@ -869,26 +870,12 @@ const CardFilm = (() => {
     };
   }
 
-  /* ───── 卡包插畫四周漸淡(3.94.0,使用者 1/2:插畫不重畫,只讓四邊像融進卡包) ─────
-     FADE[主題] = 漸淡寬度,占插畫寬、高的比例(使用者定 10~15%);沒列的主題照舊不漸淡。
-     遮罩只有這一張:抽卡頁當 CSS mask(--pk-fade)、開包動畫 destination-in,兩邊一定一樣;
-     不用兩道漸層相疊(mask-composite),舊的 iOS Safari 寫法不同、四角也會有折痕。
-     離邊 0 → 全透明,離邊一個漸淡寬度 → 100% 不透明,中間用偏軟的 S 形(smoothstep 混一點直線,整段寬度都看得到在變淡);四角照圓角矩形算距離,不留直角。 */
-  const FADE = { 'Y1-01': 0.15 }, FADES = new Map();
-  function fadeMask(id) {
-    const f = FADE[id]; if (!(f > 0)) return null;
-    if (!FADES.has(f)) {
-      const W = 350, H = 518, K = 1.5, cv = document.createElement('canvas'); cv.width = W; cv.height = H;   // K = 圓角半徑(幾個漸淡寬度)
-      const g = cv.getContext('2d'), d = g.createImageData(W, H);
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const u = Math.min(x + 0.5, W - x - 0.5) / (W * f), v = Math.min(y + 0.5, H - y - 0.5) / (H * f);
-        const t = Math.max(0, Math.min(1, u < K && v < K ? K - Math.hypot(K - u, K - v) : Math.min(u, v)));
-        d.data[(y * W + x) * 4 + 3] = Math.round(255 * (0.35 * t + 0.65 * t * t * (3 - 2 * t)));
-      }
-      g.putImageData(d, 0, 0); FADES.set(f, { cv, url: cv.toDataURL('image/png') });
-    }
-    return FADES.get(f);
-  }
+  /* ───── 卡包插畫滿版(3.94.0,使用者 1/2) ─────
+     清單 pack.art = { box:[x,y,w,h], mask, focus }:插畫等比例填滿卡包內部,只有最外圈漸淡,金飾一點都不蓋到。
+     mask 是照卡包底圖量出來的內部輪廓(guardian-art tools/pack-art/build.py,PNG data URI,不用另外下載、也沒有跨網域遮罩的問題);
+     抽卡頁當 CSS mask、開包動畫 destination-in,兩邊讀同一份,一定一樣。沒有 pack.art 的月份照舊。 */
+  const artOf = man => { const a = man && man.pack && man.pack.art; return a && a.mask && a.box ? a : null; };
+  const artFocus = (a, no) => { const f = a.focus || {}, v = f[no] != null ? f[no] : f['*']; return v == null ? 0.5 : v; };
 
   /* 抽卡頁用(同步,拿不到就回空字串):場景、卡包上下兩段、標題、背景循環影片 */
   const LOOKQ = new Set(); let IDX_FAIL = 0, HOOKED = null;
@@ -920,9 +907,9 @@ const CardFilm = (() => {
     const scene = failed || waitLow ? '' : mineNow && CUR.sceneUrl ? CUR.sceneUrl : u(got || sm);
     const pk = k => man && man.pack && man.pack[k] ? (mineNow && CUR.src && CUR.src['pack-' + k]) || pick(man, man.pack[k], g) : '';
     return { scene, waitScene: waitLow, top: u(pk('top')), body: u(pk('body')),
-      fade: (fadeMask(id) || {}).url || '', title: u(man && man.title), loop: u(man && man.loop), name: row.name };
+      art: artOf(man), title: u(man && man.title), loop: u(man && man.loop), name: row.name };
   }
   function indexReady(cb) { loadIndex().then(cb); }
 
-  return { look, FADE, fadeMask, indexReady, Q, YEAR, Y1, Y1SFX, Y2, warm, ready, has, enabled, play, release, loadIndex, tier, get last() { return LAST; }, get cur() { return CUR; }, _url: url, _tierKey: TIER_KEY };
+  return { look, artFocus, indexReady, Q, YEAR, Y1, Y1SFX, Y2, warm, ready, has, enabled, play, release, loadIndex, tier, get last() { return LAST; }, get cur() { return CUR; }, _url: url, _tierKey: TIER_KEY };
 })();

@@ -426,11 +426,14 @@ const CardGame = {
     const at = (this._showAt || 0) % this.PACK_SHOW.length;
     /* 3.92.0 星藏 24 個月:卡包用當月的封口與包身(切線 192/1480 = 上面 13%),中間照舊放卡圖 */
     const f = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;
-    const skin = f && f.top && f.body ? ` has-skin" style="--pk-top:url('${f.top}');--pk-body:url('${f.body}')${f.fade ? `;--pk-fade:url('${f.fade}')` : ''}` : '';
-    return `<div class="cg-pk${skin && f.fade ? ' has-fade' : ''}${skin}">
+    const A = f && f.top && f.body && f.art, pc = (v, t) => (v / t * 100).toFixed(3) + '%';
+    /* 3.94.0 插畫滿版:範圍、遮罩、焦點照清單的 pack.art(整包 1000×1480 的座標,包身從 192 起高 1288) */
+    const art = A ? `;--pk-art:${pc(A.box[1] - 192, 1288)} ${pc(1000 - A.box[0] - A.box[2], 1000)} ${pc(1480 - A.box[1] - A.box[3], 1288)} ${pc(A.box[0], 1000)};--pk-mask:url('${A.mask}')` : '';
+    const skin = f && f.top && f.body ? ` has-skin${A ? ' has-art' : ''}" style="--pk-top:url('${f.top}');--pk-body:url('${f.body}')${art}` : '';
+    return `<div class="cg-pk${skin}">
       <div class="cg-pk-top"><i class="cg-sheen"></i></div>
       <div class="cg-pk-body">
-        ${this.PACK_SHOW.map((no, i) => `<div class="cg-pk-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
+        ${this.PACK_SHOW.map((no, i) => `<div class="cg-pk-art ${i === at ? 'is-on' : ''}"${A ? ` style="--fy:${CardFilm.artFocus(A, no) * 100}%"` : ''}>${this.cardHtml(code, no)}</div>`).join('')}
         <i class="cg-sheen"></i>
         <div class="cg-pk-label"><span>${escapeHtml(code)}</span><strong>${escapeHtml(this.packName(code))}</strong></div>
       </div>
@@ -884,12 +887,11 @@ const CardGame = {
     });
     stage.classList.add('is-world');
   },
-  /* 卡包封面卡圖:抽卡頁現在亮的那一張(開包前後同一張圖);還沒讀到就拿別張,都沒有就等它讀到(回傳 Promise) */
+  /* 卡包封面卡圖 { no, src }:抽卡頁現在亮的那一張(開包前後同一張圖);還沒讀到就拿別張,都沒有就等它讀到(src 是 Promise) */
   coverArt(pack) {
     const now = this.PACK_SHOW[(this._showAt || 0) % this.PACK_SHOW.length];
-    for (const no of [now, '030', ...this.PACK_SHOW]) { const src = CardApi.artNow.get(`${pack}/${no}`); if (src) return src; }
-    for (const [k, v] of CardApi.artNow) if (k.startsWith(pack + '/')) return v;
-    return CardApi.art(pack, now, '', (this.info[pack] && this.info[pack].ver) || 1);
+    for (const no of [now, '030', ...this.PACK_SHOW]) { const src = CardApi.artNow.get(`${pack}/${no}`); if (src) return { no, src }; }
+    return { no: now, src: CardApi.art(pack, now, '', (this.info[pack] && this.info[pack].ver) || 1) };
   },
   /* 3.81.0 電影式開包(09e-cards-cine.js):進入主題世界 → 穿越 → 能量聚集 → 稀有度一階一階升 → 爆發 → 發牌。
      演完以後畫布不收掉,變成攤牌、特寫、總覽的背景(待機:場景暗下來、主題粒子慢慢飄) */
