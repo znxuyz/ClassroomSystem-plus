@@ -21,30 +21,26 @@ function arcDot(G, e, dmg, n, iv, o) {
    · 這次的五行剛好是上一次「生」出來的(木→火→土→金→水→木)→ 連擊 +1,接下一招的時間 4 秒
    · 出同一個五行 → 連擊不變,接下一招的時間 3 秒
    · 出其他五行 → 連擊掉一半(3.70.0 起,以前歸零);時間到 → 連擊歸零
-   · 辰戌丑未(四庫土)不看五行,一定 +1,也不改變「下一個該出什麼」
+   · 辰戌丑未(四庫土)不看五行,一定 +1,也不改變「下一個該出什麼」(只有單張)
+   · 組合技(3.95.0):素材裡任何一張、或組合技自己的五行接得上就算相生一次(+1),不逐張罰;判定在 01d-decks2.js 的 arcGzJudge
    每 1 連擊傷害 +8%(五行輪盤 +9%;3.70.0 以前 +4%/+5%),照順序接上的那一招再 +50%,最多算 25 連擊;傷害加成算在 03b-combat.js 的 ArcCombat.mul */
-const GZ_WILD = ['dragon', 'dog', 'ox', 'goat'];
-function gzFlow(G, c) {
-  const cat = c.kind === 'combo' ? c.def.el : c.def.cat;
+/* 現在的連擊狀態(只讀):出牌和選牌提示都用這一份丟給 arcGzJudge(01d-decks2.js) */
+function gzState(G) {
   const alive = G._gzUntil != null && G.time <= G._gzUntil;
-  const prev = alive ? G._gzLast : null;
-  c.wx = cat; c.prevWx = G._gzLast;
-  let chain = alive ? (G._gzChain || 0) : 0;
-  const wild = c.kind !== 'combo' && GZ_WILD.includes(c.def.id);
-  let flow = false;
-  /* 流派覺醒「五行歸元」:斷掉後留下一半段數,下一招不管什麼五行都接得上 */
-  const kept = alive && G._gzKeep && !prev;
+  return { last: G._gzLast || null, alive, chain: G._gzChain || 0, kept: !!G._gzKeep, save: gzKeReady(G) };
+}
+/* 選牌時的預覽:這一招放出去連擊會變怎樣(不扣冷卻、不改狀態) */
+function gzPreview(G, rc) { return rc && rc.def ? arcGzJudge(gzState(G), rc) : null; }
+
+function gzFlow(G, c) {
+  const s = gzState(G), J = arcGzJudge(s, c), cat = J.el;
+  /* c.wx 是技能自己的五行(遺物看這個);c.link 是這一招的連擊屬性(接上的那個五行) */
+  c.wx = cat; c.prevWx = G._gzLast; c.link = J.last; c.gzKind = J.kind;
+  const chain = J.chain, chain0 = s.alive ? s.chain : 0, flow = J.flow;
+  if (J.kind === 'save') gzKeSave(G);
   G._gzKeep = false;
   /* 天賦「生生不息」:連擊斷掉的時間多 1.5 秒 */
-  const win = G.stat('T_ganzhi_Window'), chain0 = alive ? (G._gzChain || 0) : 0;
-  if (wild) { chain++; flow = true; if (!prev) G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
-  else if (cat && prev && ARC_WUXING_NEXT[prev] === cat) { chain++; flow = true; G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
-  else if (cat && prev === cat) { G._gzLast = cat; G._gzUntil = G.time + 3 + win; }
-  else if (cat && prev && GZ_KE[cat] === prev && gzKeSave(G)) { G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
-  else if (kept && cat) { G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
-  /* 3.70.0:接錯五行不再整串歸零,只掉一半(無條件捨去);時間到沒接才歸零。
-     模擬裡干支打王的時間是六派中位數的 1.7 倍,平均連擊只有 1.5~3 段,大多是一張接錯就全沒了 */
-  else { chain = Math.floor(chain / 2); G._gzLast = cat; G._gzUntil = G.time + 4 + win; }
+  G._gzLast = J.last; G._gzUntil = G.time + J.win + G.stat('T_ganzhi_Window');
   G._gzChain = chain;
   /* 天賦「三合」:連擊到 10 段時回 10 能量 */
   if (chain >= 10 && chain0 < 10 && G.stat('T_ganzhi_Three')) {
@@ -56,7 +52,8 @@ function gzFlow(G, c) {
   /* 3.70.0「相生」:照順序接上的這一招,傷害再 +50%(算在 03b-combat.js 的 ArcCombat.mul) */
   { const lc = G.liveCast ? G.liveCast() : null; if (lc) lc.gzFlow = true; }
   if (G.run) G.run.flow = (G.run.flow || 0) + 1;
-  const col = ARC_GANZHI_CATS[cat] ? ARC_GANZHI_CATS[cat].color : 0xd8b060;
+  const lk = J.wild ? cat : J.last;   // 腳下的相生圈用接上的那個五行
+  const col = ARC_GANZHI_CATS[lk] ? ARC_GANZHI_CATS[lk].color : 0xd8b060;
   G.ringMark(G.p.x, G.p.z, 1.3, col, 0.6);
   G.puff(G.p.x, G.p.z, col, 1.4);
   /* 3.36.26:腳下亮一圈特效庫新畫的五行相生,染上這一招的五行色;每 5 連擊大一圈(只改長相) */
@@ -65,13 +62,17 @@ function gzFlow(G, c) {
 }
 
 /* 相剋玉環:這次的五行剋上一次的,連擊不歸零(8 秒一次) */
-function gzKeSave(G) {
+const GZ_KE_CD = 8;
+function gzKeCd(G) { return GZ_KE_CD; }
+function gzKeReady(G) {
   const R = G.ownedRelic && G.ownedRelic('gzKeRing');
-  if (!R || (R.st.saveAt != null && G.time - R.st.saveAt < 8)) return false;
+  return !!R && !(R.st.saveAt != null && G.time >= R.st.saveAt && G.time - R.st.saveAt < gzKeCd(G));
+}
+function gzKeSave(G) {
+  const R = G.ownedRelic('gzKeRing');
   R.st.saveAt = G.time;
   ArcUI.dmgNum(G.p.x, G.p.z, '剋而不斷', false, null, 'info');
   G.relicFired('gzKeRing', true);
-  return true;
 }
 
 /* 帶著字的召喚獸彈 */
@@ -800,7 +801,6 @@ Object.assign(ArcFx, {
 
 /* ═════════ 兩派專用遺物 ═════════ */
 const GZ_STEMS = ['jia', 'yi', 'bing', 'ding', 'wu', 'ji', 'geng', 'xin', 'ren', 'gui'];
-const GZ_KE = { wood: 'earth', earth: 'water', water: 'fire', fire: 'metal', metal: 'wood' };   // 剋
 const GZ_SAN = ['gzSanWater', 'gzSanWood', 'gzSanFire', 'gzSanMetal'];
 const GZ_HE5 = ['gzHeEarth', 'gzHeMetal', 'gzHeWater', 'gzHeWood', 'gzHeFire'];
 const GZ_HE6 = ['gzRatOx', 'gzTigerPig', 'gzRabbitDog', 'gzDragonRooster', 'gzSnakeMonkey', 'gzHorseGoat'];
@@ -828,6 +828,7 @@ Object.assign(ArcRelicFx, {
   gzWheel: {},                                   // 效果寫在 03b-combat.js 的連擊加成裡
   gzKeRing: {
     onCast(G, R, c) {
+      if (c.kind === 'combo' && c.flow) return;   // 組合技靠素材接上相生了,同一招不再算相剋(3.95.0)
       if (!c.wx || !c.prevWx || GZ_KE[c.wx] !== c.prevWx) return;
       const t = arcNear(G, G.p.x, G.p.z, 9);
       if (!t) return;

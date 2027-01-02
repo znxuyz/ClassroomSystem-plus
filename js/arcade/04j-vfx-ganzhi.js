@@ -193,7 +193,9 @@
       const def = ctx.def || {};
       const cat = catOf(ctx);
       /* 先判斷這次會不會「五行相生」(castFx 之後才會記下來,這裡先算) */
-      const flow = cat && G._gzLast && typeof ARC_WUXING_NEXT !== 'undefined' && ARC_WUXING_NEXT[G._gzLast] === cat;
+      /* 3.95.0:跟判定用同一份(組合技靠素材接上時,寫接上的那個五行) */
+      const J = typeof gzPreview === 'function' ? gzPreview(G, ctx) : null;
+      const flow = !!(J && J.flow && J.prev && !J.wild), lk = flow ? J.last : cat;
       if (ctx.kind === 'combo') {
         const deck = arcDeck('ganzhi');
         (ctx.cards || []).forEach((id, i, a) => {
@@ -206,8 +208,8 @@
         if (ANIMAL[def.id]) shadow(G.p.x, G.p.z, ANIMAL[def.id], C[def.cat] || GOLD, { follow: true });
       }
       if (flow) {
-        ground(wuxingTex(), G.p.x, G.p.z, { r: 2.2, r0: 1, life: 1, spin: 2.5, color: C[cat] || GOLD, follow: true });
-        V.glyph(G.p.x, 3.2, G.p.z, WX[G._gzLast] + '生' + WX[cat], C[cat] || GOLD, { size: 1.3, life: 0.9, rise: 0.6 });
+        ground(wuxingTex(), G.p.x, G.p.z, { r: 2.2, r0: 1, life: 1, spin: 2.5, color: C[lk] || GOLD, follow: true });
+        V.glyph(G.p.x, 3.2, G.p.z, WX[G._gzLast] + '生' + WX[lk], C[lk] || GOLD, { size: 1.3, life: 0.9, rise: 0.6 });
       }
     },
     hit(x, y, z) {

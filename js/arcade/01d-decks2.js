@@ -30,6 +30,36 @@ const ARC_GANZHI_CATS = {
 };
 /* 五行相生:木生火、火生土、土生金、金生水、水生木 */
 const ARC_WUXING_NEXT = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood' };
+/* 五行相剋(剋):木剋土、土剋水、水剋火、火剋金、金剋木 */
+const GZ_KE = { wood: 'earth', earth: 'water', water: 'fire', fire: 'metal', metal: 'wood' };
+const GZ_WILD = ['dragon', 'dog', 'ox', 'goat'];   // 辰戌丑未(四庫土)單張:不看五行一定接得上
+const ARC_WUXING_ZH = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+
+/* 天干地支的連擊判定(3.95.0 抽出來):只算、不改任何狀態,出牌(gzFlow)、選牌提示、出手特效共用同一份。
+   s:{ last 上一招的連擊屬性, alive 還在時間內, chain 現在幾段, kept 五行歸元留著, save 相剋玉環現在能不能保住 }
+   c:{ kind, def }(cast 的 ctx 或 recipe() 的結果都行)
+   組合技:任何一張素材的五行、或組合技自己的五行,只要有一個剛好是「上一招生出來的」就算接上,
+     整招只加 1(不逐張算、不逐張罰),連擊屬性記成接上的那個五行;技能自己的五行(傷害、特效)不變。
+     四庫土的萬用只在單張時有效,放進組合技就照土算。
+   回傳 { kind: start 起手 / flow 相生 / same 同屬 / save 相剋玉環保住 / kept 五行歸元 / break 接錯,
+          flow, wild, el 這一招自己的五行, need 本來該接什麼, last 這一招之後記成什麼, chain 之後幾段, win 接下一招的秒數(不含天賦) } */
+function arcGzJudge(s, c) {
+  const combo = c.kind === 'combo', def = c.def || {};
+  const el = combo ? def.el : def.cat;
+  const prev = s.alive ? s.last || null : null, chain = s.alive ? s.chain || 0 : 0;
+  const need = prev ? ARC_WUXING_NEXT[prev] : null;
+  const r = (kind, last, n, win, o) => Object.assign({ kind, flow: kind === 'flow', wild: false, el, need, prev, last, chain: n, win }, o || {});
+  if (!combo && GZ_WILD.includes(def.id)) return r('flow', prev || el, chain + 1, 4, { wild: true });
+  if (need) {
+    const cats = [el];
+    if (combo) (def.cards || c.cards || []).forEach(id => { const k = ARC_GANZHI.find(x => x.id === id); if (k) cats.push(k.cat); });
+    if (cats.includes(need)) return r('flow', need, chain + 1, 4);
+  }
+  if (el && prev === el) return r('same', el, chain, 3);
+  if (el && prev && GZ_KE[el] === prev && s.save) return r('save', el, chain, 4);
+  if (el && s.alive && s.kept && !prev) return r('kept', el, chain, 4);
+  return r(prev ? 'break' : 'start', el, Math.floor(chain / 2), 4);
+}
 
 const ARC_GANZHI = [
   /* 十天干 */

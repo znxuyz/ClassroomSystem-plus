@@ -181,7 +181,7 @@
       const alive = G._gzUntil != null && G.time <= G._gzUntil;
       const chain = alive ? (G._gzChain || 0) : 0;
       const next = alive && G._gzLast ? ARC_WUXING_NEXT[G._gzLast] : null;
-      const k = G.ownedRelic && G.ownedRelic('gzWheel') ? 5 : 4;
+      const k = G.ownedRelic && G.ownedRelic('gzWheel') ? 9 : 8;   // 3.95.0:3.70.0 改成每段 +8% / +9%,這裡一直還寫 4 / 5
       html = `<span class="arc-school-k">連擊 <strong>${chain}</strong>${chain ? ` <small>傷害 +${Math.min(25, chain) * k}%</small>` : ''}</span>
         ${next ? `<span class="arc-school-next">下一個 <b class="arc-wx wx-${next}">${ARC_GANZHI_CATS[next].name}</b></span>` : '<span class="arc-school-next">先出任一張</span>'}
         ${alive ? `<i class="arc-school-time" style="width:${pct(G._gzUntil - G.time, 4)}%"></i>` : ''}`;
@@ -206,6 +206,49 @@
     }
     box.hidden = !html;
     if (html !== box._html) { box._html = html; box.innerHTML = html; }
+    this.gzHint();
+  };
+
+  /* ---------- 干支:選牌時的相生接續提示(3.95.0) ----------
+     選好能放的招,說明列多一塊小標籤:這一招放出去是相生、同屬還是接不上,連擊幾段 → 幾段,下一招該接什麼。
+     判定和真的出牌同一份(gzPreview → arcGzJudge),只看不改。時間一直在走,refreshSchool 每 0.1 秒叫一次更新。 */
+  const wxChip = k => `<b class="arc-wx wx-${k}">${ARC_WUXING_ZH[k]}</b>`;
+  U.gzHintHtml = function () {
+    const G = ArcGame;
+    if (!G.opt || G.opt.school !== 'ganzhi' || !G.sel || !G.sel.length) return '';
+    const rc = G.recipe(), J = gzPreview(G, rc);
+    if (!J) return '';
+    const was = J.prev || J.kind === 'kept' || G._gzUntil != null && G.time <= G._gzUntil ? G._gzChain || 0 : 0;
+    const next = `下一招接 ${wxChip(ARC_WUXING_NEXT[J.last])}`;
+    const chain = J.chain === was ? `連擊 ${was} 不變` : `連擊 ${was} → ${J.chain}`;
+    const head = J.kind === 'flow' ? (J.wild ? '✓ 四庫土,怎麼接都行' : `✓ 相生 ${wxChip(J.prev)}生${wxChip(J.last)}`)
+      : J.kind === 'same' ? '同五行' : J.kind === 'save' ? '相剋玉環保住連擊' : J.kind === 'kept' ? '五行歸元,接著算'
+      : J.kind === 'start' ? '第一招' : `✕ 接不上(要 ${wxChip(J.need)})`;
+    return `<span class="arc-gzhint is-${J.kind}"><span>${head}</span>${J.kind === 'start' ? '' : `<span>${chain}</span>`}<span>${next}</span></span>`;
+  };
+  U.gzHint = function () {
+    const box = this.root && this.$('arcRecipe');
+    if (!box || !box.querySelector) return;
+    const html = ArcGame.opt && ArcGame.opt.school === 'ganzhi' ? this.gzHintHtml() : '';
+    if (box._gz === html && (!html || box.querySelector('.arc-gzhint'))) return;
+    box._gz = html;
+    const old = box.querySelector('.arc-gzhint');
+    if (old && old.remove) old.remove();
+    if (html) box.insertAdjacentHTML('afterbegin', html);
+  };
+  /* 選了 1~2 張時,手上哪幾張湊成組合技之後接得上相生(湊兩張、三張都算) */
+  U.gzFits = function () {
+    const G = ArcGame, sel = G.sel || [], out = new Set(), idOf = i => G.hand[i] && G.hand[i].id;
+    if (!sel.length || sel.length >= 3) return out;
+    const base = sel.map(idOf).filter(Boolean);
+    if (base.length !== sel.length) return out;
+    const good = ids => { const d = arcFindCombo('ganzhi', ids), J = d && gzPreview(G, { kind: 'combo', def: d }); return !!(J && J.flow); };
+    const free = G.hand.map((h, i) => i).filter(i => idOf(i) && !sel.includes(i));
+    free.forEach(i => {
+      if (good(base.concat(idOf(i)))) out.add(i);
+      else if (base.length === 1 && free.some(k => k !== i && good(base.concat(idOf(i), idOf(k))))) out.add(i);
+    });
+    return out;
   };
 
   const refresh = U.refresh;
@@ -246,11 +289,14 @@
     if (!this.root || G.opt.school !== 'ganzhi') return;
     const alive = G._gzUntil != null && G.time <= G._gzUntil;
     const next = alive && G._gzLast ? ARC_WUXING_NEXT[G._gzLast] : null;
+    this.gzHint();
     if (!next) return;
+    const link = this.hintOn() ? this.gzFits() : new Set();
     this.$('arcHand').querySelectorAll('.arc-card[data-i]').forEach(b => {
       const h = G.hand[+b.dataset.i];
       const r = h && h.id && G.card(h.id);
       if (!r) return;
+      if (link.has(+b.dataset.i)) { b.classList.add('is-link'); b.insertAdjacentHTML('beforeend', '<span class="arc-card-link" title="湊成組合技就接得上相生">生</span>'); }
       if (r.cat === next || GZ_WILD.includes(r.id)) b.classList.add('is-next');
       else if (r.cat === G._gzLast) b.classList.add('is-keep');
     });

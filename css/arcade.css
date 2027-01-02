@@ -1725,6 +1725,18 @@ body.arc-open { overflow: hidden; }
 .arc-school small { font-size: 11px; color: var(--arc-muted); }
 .arc-school-k strong { font-size: 16px; color: var(--arc-gold); }
 .arc-school-time { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--arc-accent); }
+/* 干支選牌時的相生接續提示(3.95.0,05b gzHint):說明列最上面一小條;手牌角落的「生」= 湊成組合技就接得上 */
+.arc-recipe:has(.arc-gzhint) { flex-wrap: wrap; row-gap: 2px; border-radius: var(--r-card); }
+.arc-gzhint { flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 4px 12px; font-size: 13px; font-weight: 700; color: var(--arc-ink); white-space: nowrap; }
+.arc-gzhint.is-flow > span:first-child { color: #9ff0b0; }
+.arc-gzhint.is-break > span:first-child { color: #ffb0a0; }
+.arc-gzhint :is(.arc-wx) { padding: 0 5px; }
+.arc-card-link {
+  position: absolute; left: 3px; bottom: 24px; z-index: 2;
+  width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: #9ff0b0; color: #12301c; font-size: 12px; font-weight: 800; line-height: 1;
+  box-shadow: 0 0 0 2px rgba(12, 9, 22, 0.75), 0 0 10px rgba(159, 240, 176, 0.8); pointer-events: none;
+}
 .arc-wx { padding: 0 6px; border-radius: var(--r-pill); color: #14101e; font-weight: 700; }
 .wx-wood { background: #6fd08a; }
 .wx-fire { background: #ff7a4a; }
@@ -2300,6 +2312,10 @@ body.arc-open { overflow: hidden; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .arc-root.is-touch .arc-cast-btn, .arc-root.is-touch .arc-keys { display: none; }
+.arc-root.is-touch .arc-gzhint { flex: none; max-width: 100%; gap: 0 8px; font-size: 0.92em; line-height: 1.5; }
+.arc-root.is-touch .arc-recipe:has(.arc-gzhint) { flex-wrap: nowrap; }
+.arc-root.is-touch .arc-recipe:has(.arc-gzhint) .arc-recipe-text { display: none; }   /* 手機只有兩行的高度:名字、接續;說明按住牌看 */
+.arc-root.is-touch .arc-card-link { width: max(16px, calc(var(--tc-cw) * 0.28)); height: max(16px, calc(var(--tc-cw) * 0.28)); bottom: calc(var(--tc-ch) * 0.22); font-size: max(10px, calc(var(--tc-cw) * 0.17)); }
 /* 按住牌跳出的說明(3.18.3,ArcUI.holdTip / showTip):貼在那張牌上面,不擋點擊,放開就收 */
 .arc-cardtip { display: none; }
 .arc-root.is-touch .arc-cardtip:not([hidden]) {
