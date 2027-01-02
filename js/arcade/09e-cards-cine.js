@@ -156,7 +156,11 @@ const CardCine = (() => {
     void main(){
       vC = rgba; vT = tex; vR = rot;
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
-      gl_PointSize = size * px / max(0.1, -mv.z);
+      /* 3.93.3 遠處的粒子小於 2 像素時,iPad 會把它畫成一顆顆彩色硬點(看起來像雜訊):
+         最小畫 2 像素,越小越淡,不再是實心的單一像素 */
+      float ps = size * px / max(0.1, -mv.z);
+      vC.a *= clamp(ps * ps / 4.0, 0.0, 1.0);
+      gl_PointSize = max(ps, 2.0);
       gl_Position = projectionMatrix * mv;
     }`;
   const PFRAG = `

@@ -327,6 +327,7 @@ const CardGame = {
 
   html() {
     if (!this.st && !this.err) {
+      if (typeof CardFilm !== 'undefined' && CardFilm.enabled()) CardFilm.loadIndex();   // 卡冊讀進來之前先拿主題索引,抽卡頁一出來就是新場景
       this.load();
       return this.shell(this.head(), '<div class="cg-loading">正在打開卡冊……</div>');
     }
@@ -361,14 +362,15 @@ const CardGame = {
     /* 3.81.0 主題世界:目前這一包有場景圖,整個展示間就換成那個世界(抽卡、圖鑑、商店都是);
        沒有場景圖的包維持原本的典藏展示間 */
     const code = this.themePack(), th = CardTheme.of(code);
-    const film = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;   // 3.92.0 星藏 24 個月(開關打開才有)
-    const world = CardTheme.hasWorld(code) || !!(film && film.scene);
+    const film = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;   // 3.92.0 星藏 24 個月(3.93.3 起不用開關)
+    const wait = !!(film && (film.pending || film.waitScene));                  // 主題索引或簡化版場景還沒到:星藏的等待畫面,不先閃舊場景
+    const world = CardTheme.hasWorld(code) || !!(film && (film.scene || wait));
     const still = this.gfx() === 'low' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return `<section class="cg-app gs-app is-${this.view}${this.railOpen ? ' is-rail' : ''} gfx-${this.gfx()}${world ? ' is-world' : ''}"
-        data-theme="${th.key}" style="${CardTheme.css(code)}${film && film.scene ? `;--th-scene:url('${film.scene}')` : ''}"${film ? ' data-film="1"' : ''}>
+    return `<section class="cg-app gs-app is-${this.view}${this.railOpen ? ' is-rail' : ''} gfx-${this.gfx()}${world ? ' is-world' : ''}${wait ? ' is-film-wait' : ''}"
+        data-theme="${th.key}" style="${CardTheme.css(code)}${film && film.scene ? `;--th-scene:url('${film.scene}')` : wait ? ';--th-scene:none' : ''}"${film && !wait ? ' data-film="1"' : ''}>
       <div class="cg-bg" aria-hidden="true"><i class="cg-cone"></i><i class="cg-floor"></i><span class="cg-dust">${this._dust}</span></div>
       ${world ? `<div class="cg-scene" aria-hidden="true"><i class="cg-scene-img"></i>${film && film.loop && !still && this.view === 'draw'
-          ? `<video class="cg-scene-loop" src="${film.loop}" muted playsinline loop autoplay preload="metadata"></video>` : ''}<i class="cg-scene-shade"></i><span class="cg-amb">${film ? '' : this.ambHtml(th.key)}</span></div>` : ''}
+          ? `<video class="cg-scene-loop" src="${film.loop}" muted playsinline loop autoplay preload="metadata"></video>` : ''}<i class="cg-scene-shade"></i><span class="cg-amb">${film ? '' : this.ambHtml(th.key)}</span>${wait ? '<span class="cg-film-wait">星藏準備中</span>' : ''}</div>` : ''}
       ${head}
       <div class="cg-main">${body}</div>
       ${corner || ''}
@@ -393,7 +395,7 @@ const CardGame = {
           <span>可用積分</span><strong>${bal == null ? '—' : bal}</strong>
         </div>
         ${typeof CardAudio !== 'undefined' ? CardAudio.btnHtml() : ''}
-        <button class="cg-set-btn" id="cgSetBtn" onclick="CardGame.openSettings()" title="畫質、音量、動畫" aria-label="設定:畫質、音量、動畫">
+        <button class="cg-set-btn" id="cgSetBtn" onclick="CardGame.openSettings()" title="動畫、音量" aria-label="設定:動畫、音量">
           <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7.2"/></svg></button>
         ${this.st && this.st.demo ? '<span class="cg-demo" title="學生模擬:在這台電腦上抽,不扣點、不存檔">示範</span>' : ''}
         ${typeof CardBench !== 'undefined' ? CardBench.btnHtml() : ''}
@@ -472,7 +474,7 @@ const CardGame = {
     const film = typeof CardFilm !== 'undefined' ? CardFilm.look(cur.code) : null;
     if (film) {                                               // 3.92.0 當月素材先下載(只有這一個月)
       const c = CardFilm.cur;                                  // 已經是這個月就不重下載(驗收台指定的畫質不要被抽卡頁蓋掉)
-      if (!c || c.id !== cur.code || (!this.benchMode && c.gfx !== this.gfx())) CardFilm.warm(cur.code, this.gfx());
+      if (!film.pending && !this.benchMode && !this.show && (!c || c.id !== cur.code || c.gfx !== this.filmGfx())) CardFilm.warm(cur.code, this.filmGfx());   // 驗收台、開包中由它們自己載,抽卡頁重畫不能把那一份換掉
     }
     return `
       <div class="cg-draw">
@@ -594,6 +596,13 @@ const CardGame = {
         await this.loadInfo(pack, true);      // 隱藏卡的名字現在可以看了
       }
       res.cards.filter(c => ['SSR', 'UR'].includes(c.tier)).forEach(c => CardApi.forget(pack, CardCodes.split(c.code).no));
+      /* 3.93.3 星藏素材還在下載(剛打開就按抽卡、平板網路慢):卡已經抽好了,最多再等 15 秒讓星藏趕上,
+         素材真的讀不到才演原本的開包(console 會寫原因) */
+      if (typeof CardFilm !== 'undefined' && this.animMode() !== 'off' && !CardFilm.ready(pack)) {
+        await CardFilm.loadIndex();
+        if (CardFilm.has(pack)) await Promise.race([CardFilm.warm(pack, this.filmGfx()), new Promise(r => setTimeout(r, 15000))]).catch(() => {});
+        if (CardFilm.has(pack) && !CardFilm.ready(pack)) console.warn('[卡牌] 星藏演出的素材還沒好,這次用原本的開包', CardFilm.cur && (CardFilm.cur.err || CardFilm.cur.miss));
+      }
       this.showResult(res);
     } catch (e) {
       toast(e.message || '抽卡失敗,請再試一次');
@@ -669,6 +678,16 @@ const CardGame = {
     try { v = localStorage.getItem('cg-anim'); } catch (e) { /* 無痕模式 */ }
     return v === 'short' || v === 'off' ? v : 'full';
   },
+  /* 3.93.3 星藏的級別(09h CardFilm.tier):完整版 = 中(觸控)/高(電腦),簡化版 = 低。驗收台可以指定 */
+  filmGfx() {
+    if (this.benchMode && this.benchMode.gfx && !this.benchMode.tier) return this.benchMode.gfx;
+    return typeof CardFilm !== 'undefined' && CardFilm.tier ? CardFilm.tier().gfx : this.gfx();
+  },
+  filmWhy() { return typeof CardFilm !== 'undefined' && CardFilm.tier ? CardFilm.tier().why : ''; },
+  filmScene(code) {
+    const f = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;
+    return f && f.scene ? `;--th-scene:url('${f.scene}')` : f && (f.pending || f.waitScene) ? ';--th-scene:none' : '';
+  },
   gfx() {
     if (this.benchMode && this.benchMode.gfx) return this.benchMode.gfx;       // 驗收台指定畫質
     let o = null;
@@ -697,7 +716,7 @@ const CardGame = {
     const th = CardTheme.of(res.pack);
     this.openLayer(`
       <div class="cg-show is-cutting" role="dialog" aria-modal="true" aria-label="抽卡結果" data-best="${CARD_TIER_ORDER[best]}"
-           data-theme="${th.key}" style="${CardTheme.css(res.pack)}" onclick="CardGame.tapShow(event)">
+           data-theme="${th.key}" style="${CardTheme.css(res.pack)}${this.filmScene(res.pack)}" onclick="CardGame.tapShow(event)">
         <button class="cg-chip cg-skip" onclick="CardGame.endShow()">跳過動畫 ›</button>
         <div class="cg-cine-title" aria-hidden="true"><small>${escapeHtml(res.pack)} · ${escapeHtml(this.packName(res.pack))}</small><strong>${escapeHtml(CardCine.STYLE[th.cine] ? CardCine.STYLE[th.cine].title : '')}</strong><span>${escapeHtml(th.sub || '')}</span></div>
         <div class="cg-show-pack cg-pack-wrap">${this.packHtml(res.pack)}
@@ -738,7 +757,7 @@ const CardGame = {
                   up: cards.map(() => false), queue: [], cut: 0, pack: res.pack, cine: null,
                   /* 有主題世界(場景圖到了、three.js 載好了、設定是完整演出)就演電影式開包 */
                   world: this.animMode() === 'full' && CardCine.ready(res.pack),
-                  /* 3.92.0 星藏 24 個月(功能開關 cards.film,當月素材已經載好):卡包、撕封都在演出裡,跳過 CSS 卡包 */
+                  /* 3.92.0 星藏 24 個月(3.93.3 起不用開關;當月素材已經載好):卡包、撕封都在演出裡,跳過 CSS 卡包 */
                   film: this.animMode() !== 'off' && typeof CardFilm !== 'undefined' && CardFilm.ready(res.pack) };
     this.setGfx(this.show, this.gfx());
     L.style.setProperty('--cg-cut', best >= 3 ? 'var(--cg-gold-hi)' : '#ffffff');
@@ -853,7 +872,7 @@ const CardGame = {
     const allCols = CARD_TIER_ORDER.map(t => this.glow(t));
     const stage = s.L.querySelector('.cg-show');
     s.cine = CardFilm.play({
-      layer: stage, pack: s.pack, best: s.best, count: s.cards.length, chain, cols, allCols, gfx: s.gfx, still, cover: this.coverArt(s.pack),
+      layer: stage, pack: s.pack, best: s.best, count: s.cards.length, chain, cols, allCols, gfx: this.filmGfx(), why: this.filmWhy(), still, cover: this.coverArt(s.pack),
       speed: this.benchMode && this.benchMode.speed || 1, noAuto: !!(this.benchMode && this.benchMode.noAuto),
       onStep: i => {
         if (this.show !== s) return;
@@ -1041,6 +1060,7 @@ const CardGame = {
     const b = s.L.querySelector(`.cg-res[data-i="${i}"]`);
     if (!b) return;
     b.classList.remove('is-down');
+    if (quiet) b.classList.add('is-quiet');    // 特寫看完回來、跳過:直接是正面,不再轉一次(轉的途中正面會朝背後)
     b.classList.add('is-up');
     b.setAttribute('aria-label', '拿起來看 ' + (b.dataset.name || ''));
     if (quiet) return;
@@ -1279,7 +1299,6 @@ const CardGame = {
 
   /* ----- 設定(3.81.0,右上角 ⚙):畫質、抽卡動畫、聲音。只記在這台裝置 ----- */
   openSettings() {
-    const g = (() => { try { return localStorage.getItem('arc-gfx') || 'auto'; } catch (e) { return 'auto'; } })();
     const a = this.animMode();
     const K = typeof SoundKit !== 'undefined' ? SoundKit : null, c = K ? K.cfg() : null;
     const seg = (name, cur, opts) => `<div class="cg-seg" role="radiogroup" aria-label="${name}">${opts.map(([v, label, sub]) =>
@@ -1290,11 +1309,9 @@ const CardGame = {
       <output>${Math.round(val * 100)}</output></label>`;
     this.openLayer(`<div class="cg-modal cg-settings" role="dialog" aria-modal="true" aria-label="卡牌收藏設定">
       <h3>設定</h3>
-      <p class="cg-note">只記在這一台裝置上。畫質和秘儀地城是同一個設定。</p>
-      <h4>畫質</h4>
-      ${seg('gfx', g, [['auto', '自動', '照裝置'], ['low', '省電', '低'], ['mid', '標準', '中'], ['high', '精緻', '高']])}
+      <p class="cg-note">只記在這一台裝置上。畫面會照這台裝置跑得動的程度自動調整。</p>
       <h4>抽卡動畫</h4>
-      ${seg('anim', a, [['full', '完整演出', '主題世界'], ['short', '精簡', '只有光束'], ['off', '直接看結果', '']])}
+      ${seg('anim', a, [['full', '完整演出', '當月主題'], ['short', '精簡', '靜態場景'], ['off', '直接看結果', '']])}
       <h4>聲音</h4>
       ${K ? `<button class="cg-sw ${c.on ? 'is-on' : ''}" role="switch" aria-checked="${!!c.on}" onclick="CardGame.setPref('sound')">
           <i aria-hidden="true"></i><span>聲音${c.on ? '開著' : '關著'}</span></button>
@@ -1609,8 +1626,7 @@ ARC_GAMES.push({
       || !!(typeof StudentApp !== 'undefined' && StudentApp.preview);
   },
   tags: ['收藏', '抽卡', '圖鑑'],
-  /* 3.92.0:功能開關裡卡牌收藏底下的一款(新功能,預設關著) */
-  parts() { return [{ id: 'film', name: '星藏 24 個月主題演出', hint: '每個月自己的場景、卡包、核心物件、爆發特效與配樂;素材還沒上美術庫前打開也只會看到原本的演出(新功能,預設關著)' }]; },
+  /* 3.92.0 的「星藏 24 個月主題演出」子開關 3.93.3 拿掉了:卡牌收藏開著就用星藏(使用者 1/2) */
   blurb: '每個月一個新卡包,每包 30 張卡加一張隱藏卡。抽卡用可用積分,收集滿一整本圖鑑!',
   shelfNote: '開啟遊戲大廳的「守護獸卡牌收藏」。抽卡另外用可用積分(單抽、十連的價錢老師可以調)。',
   cover() {

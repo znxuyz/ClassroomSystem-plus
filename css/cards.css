@@ -498,6 +498,16 @@
 .cg-flip { position: relative; display: block; z-index: 1; transform-style: preserve-3d; transition: transform 460ms cubic-bezier(.3, 1.35, .5, 1); }
 .cg-res.is-down .cg-flip { transform: rotateY(180deg); }
 .cg-face { display: block; position: relative; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+/* 3.93.3 iPad Safari 背面的子元素(有自己 transform 的 NEW 章)不會跟著 backface 藏起來,會左右顛倒露出來。
+   不靠 backface:蓋著時正面整個 visibility:hidden,翻到一半(轉過 90 度約 60ms)之後才換面;NEW 等翻完才蓋下來 */
+.cg-res.is-down .cg-front, .cg-res.is-up .cg-back { visibility: hidden; }
+.cg-res.is-up .cg-front { visibility: visible; transition: visibility 0s linear 90ms; }
+.cg-res.is-up .cg-back { transition: visibility 0s linear 90ms; }
+.cg-res.is-quiet .cg-flip, .cg-res.is-quiet .cg-front, .cg-res.is-quiet .cg-back { transition: none; }
+.cg-show .cg-res.is-quiet.is-up .cg-new { animation: none; }   /* 特寫看完、跳過:NEW 直接在,不再等 */
+.cg-res.is-down .cg-new { visibility: hidden; opacity: 0; }
+.cg-show .cg-res.is-up .cg-new { animation: cg-new-in 240ms cubic-bezier(.2, .9, .3, 1.2) 380ms both; }
+@keyframes cg-new-in { from { opacity: 0; transform: rotate(-8deg) scale(1.6); } to { opacity: 1; transform: rotate(-8deg) scale(1); } }
 .cg-back { position: absolute; inset: 0; transform: rotateY(180deg); border-radius: 8px; overflow: hidden;
   background:
     radial-gradient(circle at 50% 50%, rgba(232, 196, 106, .22) 0 20%, transparent 21%),
@@ -666,6 +676,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cg-dust, .cg-sheen { display: none; }
+  .cg-show .cg-res.is-up .cg-new,
   .cg-pk, .cg-res, .cg-rv-card, .cg-rv-info > *, .cg-rays, .cg-aura, .cg-flip, .cg-show .cg-res.is-deal, .cg-rv-stars i, .cg-rv-big, .cg-rift, .cg-rift::before { animation: none !important; }
   .cg-reveal.is-myth .cg-rift { display: none; }
   .cg-flip { transition: none; }
@@ -959,6 +970,22 @@ a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-ligh
 .cg-app.is-world:not(.is-draw) .cg-scene-shade { background: rgba(6, 8, 14, .45); }
 .cg-app.is-world:not(.is-draw) .cg-amb { display: none; }
 .cg-app.gfx-low .cg-scene-img { animation: none; }
+/* 3.93.3 星藏等待畫面:主題索引或簡化版場景還沒到時,用星空底色等著,不先閃舊的主題場景 */
+.cg-app.is-film-wait .cg-scene-img {
+  background:
+    radial-gradient(1.5px 1.5px at 18% 22%, rgba(255, 255, 255, .8), transparent 60%),
+    radial-gradient(1px 1px at 72% 14%, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 84% 58%, rgba(190, 220, 255, .75), transparent 60%),
+    radial-gradient(1px 1px at 36% 70%, rgba(255, 240, 200, .7), transparent 60%),
+    radial-gradient(1px 1px at 58% 38%, rgba(255, 255, 255, .6), transparent 60%),
+    radial-gradient(120% 90% at 50% 100%, #1b2446 0%, #0b1024 55%, #05070f 100%);
+  animation: cg-wait-glow 3.2s ease-in-out infinite alternate;
+}
+@keyframes cg-wait-glow { from { filter: brightness(.9); } to { filter: brightness(1.15); } }
+.cg-film-wait { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; padding: 4px 14px; border-radius: var(--r-pill);
+  color: rgba(230, 236, 255, .78); font-size: 13px; letter-spacing: .2em; background: rgba(8, 12, 28, .45);
+  animation: cg-wait-glow 1.6s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .cg-app.is-film-wait .cg-scene-img, .cg-film-wait { animation: none; } }
 /* 環境動畫 */
 .cg-amb i { position: absolute; left: var(--x); top: var(--y); opacity: 0; will-change: transform, opacity; }
 .cg-amb-zodiac:nth-child(3n) { width: 220px; height: 60px; margin: -30px -110px; border-radius: 50%; filter: blur(14px);

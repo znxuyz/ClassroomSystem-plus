@@ -99,7 +99,7 @@ const CardFilm = (() => {
     if (MAN[id]) return MAN[id];
     const row = INDEX && INDEX.find(x => x.id === id);
     if (!row) return Promise.resolve(null);
-    MAN[id] = fetch(url(row.manifest)).then(r => (r.ok ? r.json() : null)).catch(() => null)
+    MAN[id] = fetch(url(row.manifest), { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
       .then(j => { if (j) MANR[id] = j; return j; });
     return MAN[id];
   }
@@ -160,7 +160,7 @@ const CardFilm = (() => {
     CUR = null;
   }
   function load(id, gfx) {
-    if (CUR && CUR.id === id && CUR.gfx === gfx) return CUR.loading;
+    if (CUR && CUR.id === id && CUR.gfx === gfx && !(CUR.err && Date.now() - (CUR.errAt || 0) > 20000)) return CUR.loading;
     release();
     const q = Q[gfx] || Q.mid;
     const rec = CUR = { id, gfx, man: null, img: {}, fx: {}, snd: {}, rig: null, ready: false, full: false, err: null, y: id[1] === '2' ? 2 : 1, m: +id.slice(3) };
@@ -206,6 +206,7 @@ const CardFilm = (() => {
       rec.full = true;
       return rec.ready;
     })().catch(e => { rec.err = e.message; return false; });
+    rec.loading.then(() => { if (rec.err) rec.errAt = Date.now(); });
     return rec.loading;
   }
 
@@ -246,11 +247,52 @@ const CardFilm = (() => {
   }
 
   /* ---------- 給 09-cards.js 與驗收台 ---------- */
+  /* 3.93.3 使用者 1/2:「不要那麼多開關,跑得動就用星藏,跑不動再用簡化版,以星藏為主」。
+     功能開關 cards.film 拿掉了,以前存過的關閉值也不看;只有驗收台的 A、B(原本的演出)會關掉它 */
   function enabled() {
     if (typeof CardGame !== 'undefined' && CardGame.benchMode && CardGame.benchMode.film != null) return !!CardGame.benchMode.film;
-    if (typeof StudentApp !== 'undefined' && StudentApp.gameOff) { try { return !StudentApp.gameOff('cards.film'); } catch (e) { return false; } }
-    return false;
+    return true;
   }
+
+  /* ---------- 三級:完整版 → 簡化版 → 舊場景 ----------
+     完整版:畫質中(觸控)或高(電腦),所有粒子、視差、特效。
+     簡化版:同一套當月場景、卡包、標題、核心物件,畫質低(粒子 35%、圖集 1024、四層 1600、不做視差、畫布 1 倍)。
+     舊場景:當月素材真的讀不到才用;不記下來,下次打開再試星藏。
+     起始級別看裝置(地下城那邊選了省電、記憶體 ≤ 2 GB、核心 ≤ 2、省流量 → 簡化版);
+     播放時持續太慢會在鏡頭交接處降級,降到簡化版就記在這台裝置(7 天或改版後重新評估)。 */
+  const TIER_KEY = 'cg-film-tier', TIER_DAYS = 7;
+  const appVer = () => (typeof APP_INFO !== 'undefined' && APP_INFO.version) || '';
+  function tierSaved() {
+    try {
+      const j = JSON.parse(localStorage.getItem(TIER_KEY) || 'null');
+      if (j && j.t === 'lite' && j.v === appVer() && Date.now() - j.at < TIER_DAYS * 864e5) return j;
+    } catch (e) { /* 無痕模式 */ }
+    return null;
+  }
+  function tier() {
+    const B = typeof CardGame !== 'undefined' && CardGame.benchMode;
+    if (B && B.tier) return { t: B.tier, why: '驗收台指定', gfx: B.tier === 'lite' ? 'low' : (B.gfx || (touch() ? 'mid' : 'high')) };
+    const coarse = touch();
+    const full = { t: 'full', why: coarse ? '觸控裝置,完整版(中畫質)' : '電腦,完整版(高畫質)', gfx: coarse ? 'mid' : 'high' };
+    const lite = why => ({ t: 'lite', why, gfx: 'low' });
+    const sv = tierSaved(); if (sv) return lite('這台裝置上次播放太慢(' + (sv.why || '') + '),' + new Date(sv.at).toLocaleDateString() + ' 起用簡化版');
+    let o = null; try { o = localStorage.getItem('arc-gfx'); } catch (e) { }
+    if (o === 'low') return lite('畫質選了省電');
+    if (o === 'mid' || o === 'high') return { ...full, gfx: o, why: '完整版(畫質設定 ' + o + ')' };
+    try { if (typeof PetRoom !== 'undefined' && PetRoom.savedLow && PetRoom.savedLow()) return lite('這台裝置量過比較慢'); } catch (e) { }
+    const nv = typeof navigator !== 'undefined' ? navigator : {};
+    if (nv.deviceMemory && nv.deviceMemory <= 2) return lite('記憶體 ' + nv.deviceMemory + ' GB');
+    if (nv.hardwareConcurrency && nv.hardwareConcurrency <= 2) return lite('處理器 ' + nv.hardwareConcurrency + ' 核');
+    if (nv.connection && nv.connection.saveData) return lite('開著省流量');
+    return full;
+  }
+  function touch() { try { return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
+  function noteSlow(why) {
+    const B = typeof CardGame !== 'undefined' && CardGame.benchMode;
+    if (B) return;                                       // 驗收台上的試播不記
+    try { localStorage.setItem(TIER_KEY, JSON.stringify({ t: 'lite', why, v: appVer(), at: Date.now() })); } catch (e) { }
+  }
+  let LAST = null;   // 最近一次演出用的級別與原因(驗收台顯示)
   const has = id => enabled() && inIndex(id);
   function warm(id, gfx) {
     if (!enabled()) return Promise.resolve(false);
@@ -311,9 +353,11 @@ const CardFilm = (() => {
     const chain = o.chain && o.chain.length ? o.chain : [1];
     const cols = o.cols || [];
     const best = o.best || 0;
-    const stats = { ms: 0, worst: 0, fps: 0, parts: 0, calls: 0, frames: 0, year: rec.y, month: m };
+    const stats = { ms: 0, worst: 0, fps: 0, parts: 0, calls: 0, frames: 0, year: rec.y, month: m, tier: gfx === 'low' ? 'lite' : 'full', why: o.why || '' };
+    LAST = stats;
     let t = 0, mode = 'play', idleT = 0, speed = o.speed || 1, paused = false, disposed = false, landed = false, raf = 0;
-    let last = performance.now(), slow = 0, pulses = [];
+    let last = performance.now(), slow = 0, pulses = [], wantQ = null, prevT = 0;
+    const CUTS = [Y.trav[0], Y.trav[1], Y.open, Y.core, Y.burst, Y.reveal];
     /* 卡包中央 700×1036 放插圖(交接文件:空白包只用在分鏡):用抽卡頁同一張封面卡圖 */
     let cover = null;
     if (o.cover) { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!disposed) cover = im; }; im.src = o.cover; }
@@ -731,8 +775,15 @@ const CardFilm = (() => {
       stats.frames++; stats.ms = stats.ms * 0.9 + ms * 0.1; stats.worst = Math.max(stats.worst * 0.995, ms); stats.calls = calls;
       stats.fps = dt > 0 ? stats.fps * 0.9 + (1 / dt) * 0.1 : stats.fps;
       /* 太慢就自己降一級(高 → 中 → 低):只降畫布解析度與粒子,不重新下載 */
-      if (!paused && dt > 0.045 && mode === 'play') slow += dt; else slow = Math.max(0, slow - dt * 0.5);
-      if (slow > 1.2 && gfx !== 'low' && !o.noAuto) { setQuality(gfx === 'high' ? 'mid' : 'low'); slow = 0; stats.downgraded = gfx; }
+      /* 3.93.3:開演前 0.6 秒不算(第一格解碼);量到持續太慢先記著,等下一個鏡頭交接(穿越、拆封、核心、爆發、揭曉)才換 */
+      if (!paused && dt > 0.045 && mode === 'play' && t > 0.6) slow += dt; else slow = Math.max(0, slow - dt * 0.5);
+      if (slow > 1.2 && gfx !== 'low' && !o.noAuto && !wantQ) { wantQ = gfx === 'high' ? 'mid' : 'low'; slow = 0; stats.slowMs = Math.round(stats.ms); }
+      if (wantQ && (mode !== 'play' || CUTS.some(x => prevT < x && t >= x))) {
+        stats.downgraded = gfx; stats.to = wantQ; setQuality(wantQ);
+        if (wantQ === 'low') { stats.tier = 'lite'; noteSlow('每格約 ' + (stats.slowMs || Math.round(stats.ms)) + ' 毫秒'); }
+        wantQ = null;
+      }
+      prevT = t;
     }
     function step(dt, silent) {
       if (mode === 'play') {
@@ -810,9 +861,20 @@ const CardFilm = (() => {
   }
 
   /* 抽卡頁用(同步,拿不到就回空字串):場景、卡包上下兩段、標題、背景循環影片 */
-  const LOOKQ = new Set();
+  const LOOKQ = new Set(); let IDX_FAIL = 0, HOOKED = null;
   function look(id) {
-    if (!enabled() || !inIndex(id)) return null;
+    if (!enabled()) return null;
+    /* 3.93.3 開關打開後沒有別的地方會去讀索引(只有驗收台和測試會先讀),正式頁面一直停在舊場景:
+       這裡第一次就去讀,讀到了重畫抽卡頁;讀不到 30 秒後下一次重畫再試 */
+    if (!INDEX) {
+      const P = loadIndex();                       // 抽卡頁可能已經先叫過(卡冊還在讀的時候);每一個讀取只掛一次重畫
+      if (HOOKED !== P) (HOOKED = P).then(j => {
+        if (!j) { IDX_FAIL = Date.now(); setTimeout(() => { if (!INDEX) INDEX_P = null; }, 30000); }
+        if (typeof CardGame !== 'undefined' && CardGame.redraw) CardGame.redraw();   // 讀到 → 星藏場景;讀不到 → 退回舊場景
+      });
+      return IDX_FAIL && Date.now() - IDX_FAIL < 30000 ? null : { pending: true, scene: '', top: '', body: '', title: '', loop: '', name: '' };
+    }
+    if (!inIndex(id)) return null;
     const row = INDEX.find(x => x.id === id), man = MANR[id];
     if (!man && !LOOKQ.has(id)) { LOOKQ.add(id); manifest(id).then(j => { if (j && typeof CardGame !== 'undefined' && CardGame.redraw) CardGame.redraw(); }); }
     const u = p => (p ? url(p) : '');
@@ -820,15 +882,17 @@ const CardFilm = (() => {
     /* 場景:新場景讀不到(當月素材失敗)就不給,抽卡頁退回原本的主題場景(三個樣板月份的舊圖)。
        低畫質:等縮好的小圖;iPad、筆電照原圖(4096)。 */
     const failed = mineNow && (CUR.err || (CUR.miss || []).includes('scene'));
-    const g = typeof CardGame !== 'undefined' && CardGame.gfx ? CardGame.gfx() : 'mid', low = g === 'low';
+    const g = typeof CardGame !== 'undefined' && CardGame.filmGfx ? CardGame.filmGfx() : 'mid', low = g === 'low';
     const sm = smallOk(g) && row.small ? row.small : row.scene;          // 平板小場景;演出載過就用真的讀到的那一張
     const got = mineNow && CUR.src && CUR.src.scene;
-    const scene = failed ? '' : mineNow && CUR.sceneUrl ? CUR.sceneUrl : low ? '' : u(got || sm);
+    /* 簡化版:有小場景就直接用;沒有就等演出縮好的那張(不下載 4096 原圖),等的時候是星藏等待畫面,不是舊場景 */
+    const waitLow = !failed && low && !(mineNow && CUR.sceneUrl) && !got && !row.small;
+    const scene = failed || waitLow ? '' : mineNow && CUR.sceneUrl ? CUR.sceneUrl : u(got || sm);
     const pk = k => man && man.pack && man.pack[k] ? (mineNow && CUR.src && CUR.src['pack-' + k]) || pick(man, man.pack[k], g) : '';
-    return { scene, top: u(pk('top')), body: u(pk('body')),
+    return { scene, waitScene: waitLow, top: u(pk('top')), body: u(pk('body')),
       title: u(man && man.title), loop: u(man && man.loop), name: row.name };
   }
   function indexReady(cb) { loadIndex().then(cb); }
 
-  return { look, indexReady, Q, YEAR, Y1, Y1SFX, Y2, warm, ready, has, enabled, play, release, loadIndex, get cur() { return CUR; }, _url: url };
+  return { look, indexReady, Q, YEAR, Y1, Y1SFX, Y2, warm, ready, has, enabled, play, release, loadIndex, tier, get last() { return LAST; }, get cur() { return CUR; }, _url: url, _tierKey: TIER_KEY };
 })();

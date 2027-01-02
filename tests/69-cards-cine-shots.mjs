@@ -105,7 +105,7 @@ async function play(pack, no, count, gfx) {
   await page.evaluate(async ({ pack, no, count, gfx }) => {
     CardGame.closeLayer(true);
     Object.assign(CardBench.o, { pack, no, count, ver: 'B', gfx, speed: 1, auto: false });
-    CardGame.benchMode = { anim: 'full', gfx };
+    CardGame.benchMode = { anim: 'full', gfx, film: false };   // 3.93.3 起星藏不用開關:這一套專看 B 樣板電影
     await CardGame.loadInfo(pack).catch(() => {});
     await CardCine.warm(pack);
     CardGame.showResult(CardBench.result());

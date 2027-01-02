@@ -11,13 +11,13 @@
    · 用的是正式的同一套程式(09-cards.js 的開包流程 + 09e-cards-cine.js 的電影演出 +
      09d-cards-audio.js 的聲音),不是另外做一份。
    · A 原版 = 3.33 的光束演出(animMode short);B 新版 = 主題世界電影演出(animMode full)。
-   · C 星藏 = 3.92.0 的 24 個月主題演出(09h-cards-film.js,不看功能開關;素材要在美術庫裡);
+   · C 星藏 = 3.92.0 的 24 個月主題演出(09h-cards-film.js,素材要在美術庫裡);3.93.3 起可指定三級(自動、完整版、簡化版、舊場景);
      「低動態」= 只放靜態場景、直接攤牌。音效時間點記在下面,可以對分鏡。
 ============================================ */
 
 const CardBench = {
   open: false,
-  o: { pack: '', no: '030', count: 10, ver: 'B', gfx: '', speed: 1, auto: true, still: false },
+  o: { pack: '', no: '030', count: 10, ver: 'C', gfx: '', speed: 1, auto: true, still: false, tier: '' },
   cues: [],
   _tick: 0,
 
@@ -54,6 +54,8 @@ const CardBench = {
         `<option value="${n}" ${n === o.no ? 'selected' : ''}>${n} · ${CARD_TIERS[CardCodes.tierOf(n)].name}</option>`).join('')}</select></label>
       ${seg('count', o.count, [[1, '單抽'], [10, '十連']])}
       ${seg('ver', o.ver, [['A', 'A 原版光束'], ['B', 'B 樣板電影'], ['C', 'C 星藏 24 月']])}
+      ${o.ver === 'C' ? seg('tier', o.tier, [['', '自動'], ['full', '完整版'], ['lite', '簡化版'], ['old', '舊場景']]) : ''}
+      ${o.ver === 'C' ? `<p class="cg-bench-lbl" id="cgBenchTier">${this.tierLine()}</p>` : ''}
       ${o.ver === 'C' ? seg('still', o.still ? 1 : 0, [[0, '完整演出'], [1, '低動態']]) : ''}
       ${seg('gfx', o.gfx, [['', '照設定'], ['low', '低'], ['mid', '中'], ['high', '高']])}
       ${seg('speed', o.speed, [[0.25, '¼ 倍'], [0.5, '½ 倍'], [1, '1 倍'], [1.5, '1.5 倍']])}
@@ -93,13 +95,15 @@ const CardBench = {
   async play(from) {
     const o = this.o;
     CardGame.closeLayer(true);
-    const C = o.ver === 'C';
+    const old = o.ver === 'C' && o.tier === 'old';            // 三級裡的「舊場景」= 素材讀不到時的備援(樣板電影或光束)
+    const C = o.ver === 'C' && !old;
     CardGame.benchMode = { anim: C ? (o.still ? 'short' : 'full') : from ? 'full' : (o.ver === 'A' ? 'short' : 'full'), gfx: o.gfx || null,
-      film: C, speed: o.speed };
+      film: C, speed: o.speed, tier: C && o.tier ? o.tier : null };
+    if (old && CardCine.has(o.pack)) await CardCine.warm(o.pack);
     this.cues = []; this.showCues();
     if (!CardGame.info[o.pack]) await CardGame.loadInfo(o.pack).catch(() => {});
     if (C) {
-      const ok = await CardFilm.warm(o.pack, o.gfx || CardGame.gfx());
+      const ok = await CardFilm.warm(o.pack, CardGame.filmGfx());
       if (!ok) { toast(`${o.pack} 的星藏素材讀不到(美術庫還沒有這個月,或網路斷了),先用原本的演出`); }
     } else if (o.ver === 'B' || from) await CardCine.warm(o.pack);
     CardGame.showResult(this.result());
@@ -140,6 +144,16 @@ const CardBench = {
   /* 音效時間點(09h 的 onCue):時間 · 事件,跟分鏡的節點對照 */
   cue(k, c) { this.cues.push(`${(c ? c.t : 0).toFixed(2)}s  ${k}`); this.showCues(); },
   showCues() { const el = document.getElementById('cgBenchCues'); if (el) el.textContent = this.cues.length ? '聲音時間點\n' + this.cues.join('\n') : ''; },
+  /* 星藏三級:目前用哪一級、為什麼(自動判斷的結果,或這次指定的) */
+  tierLine() {
+    if (typeof CardFilm === 'undefined' || !CardFilm.tier) return '';
+    const o = this.o, name = { full: '完整版', lite: '簡化版', old: '舊場景' };
+    const B = CardGame.benchMode; CardGame.benchMode = o.tier && o.tier !== 'old' ? { tier: o.tier, gfx: o.gfx || null } : null;
+    let t; try { t = CardFilm.tier(); } finally { CardGame.benchMode = B; }
+    const auto = (() => { const k = CardGame.benchMode; CardGame.benchMode = null; try { return CardFilm.tier(); } finally { CardGame.benchMode = k; } })();
+    return o.tier === 'old' ? '這次指定:舊場景(素材讀不到時的備援)' : o.tier ? `這次指定:${name[t.t]}(畫質${t.gfx})· 這台自動會用 ${name[auto.t]}:${auto.why}`
+      : `這台自動會用 ${name[auto.t]}(畫質${auto.gfx}):${auto.why}`;
+  },
   perf() {
     const box = document.getElementById('cgBenchPerf');
     if (!box) return;
@@ -149,6 +163,7 @@ const CardBench = {
       <dt>一幀</dt><dd>平均 ${st.ms.toFixed(1)} ms · 最慢 ${st.worst.toFixed(1)} ms</dd>
       <dt>粒子</dt><dd>${st.parts}</dd><dt>繪製次數</dt><dd>${st.calls}</dd><dt>畫質</dt><dd>${c.gfx}</dd>`
       : `<dt>狀態</dt><dd>${s ? (s.world || s.film ? '準備中' : '原版光束(沒有電影演出)') : '還沒播'}</dd>`;
-    if (c && c.film) box.innerHTML += `<dt>月份</dt><dd>第 ${c.year} 年 ${c.month} 月${st.downgraded ? ` · 自動降到${st.downgraded}` : ''}${st.err ? ` · 錯誤 ${escapeHtml(st.err)}` : ''}</dd>`;
+    if (c && c.film) box.innerHTML += `<dt>月份</dt><dd>第 ${c.year} 年 ${c.month} 月${st.err ? ` · 錯誤 ${escapeHtml(st.err)}` : ''}</dd>
+      <dt>級別</dt><dd>${st.tier === 'lite' ? '簡化版' : '完整版'}${st.to ? `(播放時太慢,在鏡頭交接處從${st.downgraded}降到${st.to})` : ''}</dd>`;
   }
 };
