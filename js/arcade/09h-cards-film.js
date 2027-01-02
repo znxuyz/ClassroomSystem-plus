@@ -177,7 +177,11 @@ const CardFilm = (() => {
       await Promise.all([
         ...Object.keys(L).map(k => put('L:' + k, L[k], q.layer)),
         ...Object.keys(T).map(k => put('T:' + k, T[k], q.trav)),
-        put('pack-top', P.top, 1000), put('pack-body', P.body, 1000), put('title', man.title, 1600),
+        /* 有印好的整包就只讀那一張(和反光遮罩),讀不到才退回分開的封口、包身 */
+        P.print ? Promise.all([put('pack-print', P.print, 1000), gfx === 'low' ? null : put('pack-sheen', P.sheen, 500)])
+          .then(() => (!mine() || rec.img['pack-print'] ? null : Promise.all([put('pack-top', P.top, 1000), put('pack-body', P.body, 1000)])))
+          : Promise.all([put('pack-top', P.top, 1000), put('pack-body', P.body, 1000)]),
+        put('title', man.title, 1600),
         put('scene', man.scene, q.layer)
       ]);
       if (!mine()) return false;
@@ -202,7 +206,7 @@ const CardFilm = (() => {
       });
       await Promise.all([...Object.keys(C).map(k => put('C:' + k, C[k], coreW)), rig, ...fx, loadSound(rec)]);
       if (!mine()) return false;
-      rec.ready = !!(rec.img['L:mid'] || rec.img.scene) && !!rec.img['pack-top'];
+      rec.ready = !!(rec.img['L:mid'] || rec.img.scene) && !!(rec.img['pack-print'] || rec.img['pack-top']);
       rec.full = true;
       return rec.ready;
     })().catch(e => { rec.err = e.message; return false; });
@@ -359,8 +363,30 @@ const CardFilm = (() => {
     let last = performance.now(), slow = 0, pulses = [], wantQ = null, prevT = 0;
     const CUTS = [Y.trav[0], Y.trav[1], Y.open, Y.core, Y.burst, Y.reveal];
     /* 卡包中央 700×1036 放插圖(交接文件:空白包只用在分鏡):用抽卡頁同一張封面卡圖 */
+    /* 印好的整包(3.94.0):有這一張就只畫它 —— 落下、撕開、沉下去都是同一個印刷,和抽卡頁一模一樣;撕開時照切線分成上下兩段 */
+    const PR = IM['pack-print'] || null, CUTK = 192 / 1480;
+    function printPart(top, cx, cy, w, a, ang) {   // cx,cy = 那一段自己的中心
+      if (a <= 0.003) return;
+      const ih = PR.height, cut = Math.round(ih * CUTK), sy = top ? 0 : cut, sh = top ? cut : ih - cut, h = w * sh / PR.width;
+      c.save(); c.globalAlpha *= Math.min(1, a); c.translate(cx, cy); if (ang) c.rotate(ang);
+      c.drawImage(PR, 0, sy, PR.width, sh, -w / 2, -h / 2, w, h); calls++; c.restore();
+    }
+    /* 金屬反光掃過:先在小畫布上用反光遮罩裁好(只在卡包輪廓裡、亮的地方亮),再疊上去。簡化版不做 */
+    let gloss = null;
+    function printGloss(cx, cy, w, k, a, ang) {
+      const ms = IM['pack-sheen']; if (!PR || !ms || gfx === 'low' || a <= 0.01 || k <= 0 || k >= 1) return;
+      if (!gloss) { gloss = document.createElement('canvas'); gloss.width = 250; gloss.height = 370; }
+      const g = gloss.getContext('2d'), x = -190 + 630 * k;
+      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 250, 370);
+      const lg = g.createLinearGradient(x - 70, 0, x + 70, 64);
+      [[0, 0], [0.34, 0.08], [0.5, 0.46], [0.6, 0.12], [1, 0]].forEach(([p, v]) => lg.addColorStop(p, `rgba(255,248,222,${v})`));
+      g.fillStyle = lg; g.fillRect(0, 0, 250, 370);
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(ms, 0, 0, 250, 370);
+      const h = w * 1.48; c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha *= a; c.translate(cx, cy); if (ang) c.rotate(ang);
+      c.drawImage(gloss, -w / 2, -h / 2, w, h); calls++; c.restore();
+    }
     let cover = null;
-    if (o.cover) { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!disposed) cover = im; }; im.src = o.cover; }
+    if (o.cover && !PR) { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!disposed) cover = im; }; im.src = o.cover; }
     function packArt(x, y, w, a) {     // x,y = 包身左上角,w = 包身寬(包身是 1000×1288,窗在 150,30 起 700×1036)
       if (!cover || a <= 0.01) return;
       const k = w / 1000, wx = x + 150 * k, wy = y + 30 * k, ww = 700 * k, wh = 1036 * k;
@@ -529,12 +555,21 @@ const CardFilm = (() => {
       /* 卡包:落下、撕開封口(上 top 下 body,切線 192),包身沉下去 */
       if (tt > 2.9 && tt < 5.68) {
         const u = ease((tt - 2.9) / 0.94), v = ease((tt - 4.18) / 0.72), w = ease((tt - 4.75) / 0.93);
-        const top = IM['pack-top'], body = IM['pack-body'], pw = 419, th = 81, bh = pw * body.height / body.width;
+        const top = IM['pack-top'], body = IM['pack-body'], pw = 419, th = 81, bh = body ? pw * body.height / body.width : 0;
         const y = 505 - 710 * (1 - u) + 341 * w + 12 * Math.sin(5 * tt);
         glow(c, 960, y, 300, 0.6 * u, C.halo);
+        if (PR) {
+          if (v <= 0 && w <= 0) { const a0 = Math.min(1, u / 0.12); put(c, PR, 960, y, pw, a0); printGloss(960, y, pw, (tt - 3.3) / 0.9, a0); }   // 還沒撕:整包一張,中間沒有接縫;從畫面上緣外掉進來,是實心的商品,不用半透明淡入
+          else {
+            const H2 = pw * PR.height / PR.width, t2 = H2 * CUTK, y0 = y - H2 / 2;
+            printPart(false, 960, y0 + t2 + (H2 - t2) / 2, pw, u * (1 - w) * (1 - w));
+            printPart(true, 960 + 378 * v, y0 + t2 / 2 - 341 * v, pw, u * (1 - v * v), 47 * v * Math.PI / 180);
+          }
+        } else {
         put(c, body, 960, y + th / 2, pw, u * (1 - w) * (1 - w));   // 沉下去時淡得快,核心物件出來時不要疊著半透明的包身
         packArt(960 - pw / 2, y + th / 2 - bh / 2, pw, u * (1 - w) * (1 - w));
         put(c, top, 960 + 378 * v, y - bh / 2 - 341 * v, pw, u * (1 - v * v), 47 * v);
+        }
       }
       if (tt > 4.5 && tt < 8.6) coreY1(tt);
       if (tt >= Y.burst && FX[C.burst]) frame(c, FX[C.burst], (tt - Y.burst) * (FX[C.burst].fps || 24), 960, 523, 1024);
@@ -692,9 +727,17 @@ const CardFilm = (() => {
         const d = e(70, 91), tear = e(98, 114), exit = e(108, 126), top = IM['pack-top'], body = IM['pack-body'];
         c.save(); c.translate(960, -500 + d * 1000 - 37 * Math.sin(Math.PI * e(91, 98))); c.rotate((1 - d) * -0.27);
         glow(c, 0, -264, 480, tear * (1 - exit), col2);
+        if (PR) {
+          if (tear <= 0 && exit <= 0) { V(PR, -250, -370, 500, 740); printGloss(0, 0, 500, e(86, 100), 1); }
+          else {
+            printPart(false, 0, -274 + 322 + 750 * exit, 500, (1 - exit) * (1 - exit));
+            printPart(true, 755 * tear, -322 - 470 * tear, 500, 1 - tear, 1.4 * tear);
+          }
+        } else {
         c.globalAlpha = (1 - exit) * (1 - exit); V(body, -250, -274 + 750 * exit, 500, 500 * body.height / body.width);   // 包身往下退時淡得快一點,不要在核心物件底下留一塊半透明
         packArt(-250, -274 + 750 * exit, 500, (1 - exit) * (1 - exit));
         c.save(); c.globalAlpha = 1 - tear; c.translate(755 * tear, -470 * tear); c.rotate(1.4 * tear); V(top, -250, -370, 500, 96); c.restore();
+        }
         c.restore();
       }
       const enter = e(107, 124), leave = e(159, 179);
@@ -889,7 +932,9 @@ const CardFilm = (() => {
     const waitLow = !failed && low && !(mineNow && CUR.sceneUrl) && !got && !row.small;
     const scene = failed || waitLow ? '' : mineNow && CUR.sceneUrl ? CUR.sceneUrl : u(got || sm);
     const pk = k => man && man.pack && man.pack[k] ? (mineNow && CUR.src && CUR.src['pack-' + k]) || pick(man, man.pack[k], g) : '';
-    return { scene, waitScene: waitLow, top: u(pk('top')), body: u(pk('body')),
+    /* 印好的整包:抽卡頁和演出讀同一張;演出那邊讀失敗過就退回分開的兩段 */
+    const noPrint = mineNow && (CUR.miss || []).includes('pack-print');
+    return { scene, waitScene: waitLow, print: noPrint ? '' : u(pk('print')), sheen: noPrint || !man || !man.pack ? '' : u(man.pack.sheen), top: u(pk('top')), body: u(pk('body')),
       title: u(man && man.title), loop: u(man && man.loop), name: row.name };
   }
   function indexReady(cb) { loadIndex().then(cb); }
