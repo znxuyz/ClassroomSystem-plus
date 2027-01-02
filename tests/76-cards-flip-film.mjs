@@ -190,5 +190,15 @@ async function scene(opt) {
   ok('手機直拿:齒輪不會壓到主題標題', r.gear[3] <= r.title[1], JSON.stringify([r.gear, r.title]));
   await ctx.close();
 }
+/* ---------- 5. 底圖已經印好裝飾的包,不再疊程式畫的舊裝飾(3.94.1):糖果蝴蝶結、煙火流蘇;「瑞」印章照舊;沒有底圖的備援卡包還是要畫 ---------- */
+{
+  const { page, ctx } = await student({ off: { cards: false } });
+  const r = await page.evaluate(() => {
+    const look = (theme, cls) => { const d = document.createElement('div'); d.dataset.theme = theme; d.innerHTML = `<div class="cg-pk ${cls}"><div class="cg-pk-body"></div></div>`; document.body.append(d); const v = getComputedStyle(d.querySelector('.cg-pk-body'), '::after').display; d.remove(); return v; };
+    return ['zodiac', 'candy', 'fireworks'].map(t => [look(t, 'has-skin has-art') !== 'none', look(t, '') !== 'none']);
+  });
+  ok('底圖有印的裝飾不再疊一份,瑞印章照舊,備援卡包照畫', JSON.stringify(r) === '[[true,true],[false,true],[false,true]]', JSON.stringify(r));
+  await ctx.close();
+}
 await browser.close(); srv.close();
 process.exit(report('卡牌:蓋著看不到正面、開關打開就換場景', lines, errors) ? 0 : 1);

@@ -1382,6 +1382,8 @@ html body .cg-bench select { min-height: 36px; border-radius: 8px; background-co
 .cg-pk.has-skin .cg-pk-top { background: var(--pk-top) 50% 100% / 100% 100% no-repeat; clip-path: none; }
 .cg-pk.has-skin .cg-pk-body { top: 13%; background: var(--pk-body) 50% 0 / 100% 100% no-repeat; clip-path: none; }
 .cg-pk.has-skin .cg-pk-top::before, .cg-pk.has-skin .cg-pk-body::before { display: none; }
+/* 3.94.1 使用者 1/2「兩個小瑕疵都清掉」:糖果的蝴蝶結、煙火的流蘇已經印在卡包底圖上,程式另外畫的那一份不再疊(變成蝴蝶結下兩個粉紅圓點、右下一小截流蘇);沒有底圖的備援卡包照舊要畫 */
+[data-theme="candy"] .cg-pk.has-skin .cg-pk-body::after, [data-theme="fireworks"] .cg-pk.has-skin .cg-pk-body::after { display: none; }
 .cg-pk.has-skin .cg-pk-label { display: none; }
 /* 中央 700×1036 是插圖的位置(包身 1000×1288,窗從 150,30 起) */
 .cg-pk.has-skin .cg-pk-art { inset: 2.33% 15% 17.24%; overflow: hidden; opacity: 0; }
@@ -1392,7 +1394,6 @@ html body .cg-bench select { min-height: 36px; border-radius: 8px; background-co
 .cg-pk.has-art .cg-card-art img { position: absolute; inset: 0; object-fit: cover; object-position: 50% var(--fy, 50%); }   /* 絕對定位:格線裡的 height:100% 算不出來,圖會照原比例溢出去、焦點沒作用 */
 /* 插畫可以超過切線、一直到封口下緣:包身疊在封口上面、不裁切;反光改成整包一塊(封口+包身兩張圖合起來當遮罩),掃過去不會斷 */
 .cg-pk.has-art .cg-pk-body { z-index: 3; overflow: visible; }
-[data-theme="fireworks"] .cg-pk.has-art .cg-pk-body::after { clip-path: inset(-12px -12px 14px); }   /* 春節的小流蘇:原本被包身裁掉的那一截照樣不露出來 */
 .cg-pk.has-art .cg-pk-top .cg-sheen-clip { display: none; }
 .cg-pk.has-art .cg-pk-body .cg-sheen-clip { top: -14.94%; -webkit-mask-image: var(--pk-top), var(--pk-body); mask-image: var(--pk-top), var(--pk-body);
   -webkit-mask-size: 100% 13%, 100% 87%; mask-size: 100% 13%, 100% 87%; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
