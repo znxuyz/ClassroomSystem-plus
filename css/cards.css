@@ -1354,6 +1354,8 @@ html body .cg-bench select { min-height: 36px; border-radius: 8px; background-co
 /* 中央 700×1036 是插圖的位置(包身 1000×1288,窗從 150,30 起) */
 .cg-pk.has-skin .cg-pk-art { inset: 2.33% 15% 17.24%; overflow: hidden; opacity: 0; }
 .cg-pk.has-skin .cg-pk-art.is-on { opacity: 1; }
+/* 3.94.0 插畫四周漸淡:只遮插畫這一層(印章、邊框、卡包都在外面);遮罩圖由 CardFilm.fadeMask 產生,和開包動畫同一張 */
+.cg-pk.has-fade .cg-pk-art { -webkit-mask: var(--pk-fade) 0 0 / 100% 100% no-repeat; mask: var(--pk-fade) 0 0 / 100% 100% no-repeat; }
 .cg-pk.has-skin .cg-pk-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, .28), transparent 18%, transparent 80%, rgba(0, 0, 0, .34)); }
 /* 低閃光:星藏演出時,揭曉的白光與神話的裂縫光收小、收暗 */
 .cg-show.is-film .cg-flash.is-on { animation-name: cg-flash-soft; }

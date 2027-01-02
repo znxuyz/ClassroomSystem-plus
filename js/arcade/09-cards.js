@@ -426,8 +426,8 @@ const CardGame = {
     const at = (this._showAt || 0) % this.PACK_SHOW.length;
     /* 3.92.0 星藏 24 個月:卡包用當月的封口與包身(切線 192/1480 = 上面 13%),中間照舊放卡圖 */
     const f = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;
-    const skin = f && f.top && f.body ? ` has-skin" style="--pk-top:url('${f.top}');--pk-body:url('${f.body}')` : '';
-    return `<div class="cg-pk${skin}">
+    const skin = f && f.top && f.body ? ` has-skin" style="--pk-top:url('${f.top}');--pk-body:url('${f.body}')${f.fade ? `;--pk-fade:url('${f.fade}')` : ''}` : '';
+    return `<div class="cg-pk${skin && f.fade ? ' has-fade' : ''}${skin}">
       <div class="cg-pk-top"><i class="cg-sheen"></i></div>
       <div class="cg-pk-body">
         ${this.PACK_SHOW.map((no, i) => `<div class="cg-pk-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
@@ -884,11 +884,12 @@ const CardGame = {
     });
     stage.classList.add('is-world');
   },
-  /* 卡包封面卡圖(抽卡頁輪播的那幾張,拿得到哪張用哪張) */
+  /* 卡包封面卡圖:抽卡頁現在亮的那一張(開包前後同一張圖);還沒讀到就拿別張,都沒有就等它讀到(回傳 Promise) */
   coverArt(pack) {
-    for (const no of ['030', ...this.PACK_SHOW]) { const src = CardApi.artNow.get(`${pack}/${no}`); if (src) return src; }
+    const now = this.PACK_SHOW[(this._showAt || 0) % this.PACK_SHOW.length];
+    for (const no of [now, '030', ...this.PACK_SHOW]) { const src = CardApi.artNow.get(`${pack}/${no}`); if (src) return src; }
     for (const [k, v] of CardApi.artNow) if (k.startsWith(pack + '/')) return v;
-    return '';
+    return CardApi.art(pack, now, '', (this.info[pack] && this.info[pack].ver) || 1);
   },
   /* 3.81.0 電影式開包(09e-cards-cine.js):進入主題世界 → 穿越 → 能量聚集 → 稀有度一階一階升 → 爆發 → 發牌。
      演完以後畫布不收掉,變成攤牌、特寫、總覽的背景(待機:場景暗下來、主題粒子慢慢飄) */

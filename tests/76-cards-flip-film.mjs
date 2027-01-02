@@ -49,7 +49,7 @@ async function student(opt, w = 1180, h = 820) {
     await new Promise(r => setTimeout(r, 800)); ArcHub.open('cards');
     const now = Date.now();
     CardDemo.packs = () => [{ code: 'Y1-01', isNew: true, opensAt: now - 864e5 * 3, closesAt: now + 864e5 * 25 }];
-    CardGame.st = null; CardGame.pack = 'Y1-01'; CardGame.owned = {}; CardGame.redraw();
+    CardGame.st = null; CardGame.pack = 'Y1-01'; CardGame.redraw();
   }, opt.off);
   await page.waitForTimeout(opt.slow ? 300 : 1200);
   return { page, ctx };
@@ -152,6 +152,27 @@ async function scene(opt) {
   await page.waitForTimeout(800);
   const r = await st();
   ok('素材讀不到:退回原本的場景(最後的備援)', r && !r.film && !r.wait && /scenes\/Y1-01\.webp/.test(r.scene), JSON.stringify(r));
+  await ctx.close();
+}
+/* ---------- 3. 卡包插畫四周漸淡(3.94.0,使用者 1/2):只遮插畫這一層,中央 100%、四邊到 0;抽卡頁和開包動畫同一張遮罩、同一張插畫 ---------- */
+{
+  const { page, ctx } = await student({ off: { cards: false } });
+  const r = await page.evaluate(async () => {
+    const m = CardFilm.look, px = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    CardFilm.look = id => ({ ...(m(id) || {}), top: px, body: px }); CardGame.redraw(); await new Promise(r => setTimeout(r, 200));
+    const pk = document.querySelector('#cgPackWrap .cg-pk'), css = e => { const c = getComputedStyle(e); return c.maskImage && c.maskImage !== 'none' ? c.maskImage : c.webkitMaskImage || 'none'; };
+    const k = CardFilm.fadeMask('Y1-01'), W = k.cv.width, H = k.cv.height, d = k.cv.getContext('2d').getImageData(0, 0, W, H).data, A = (x, y) => d[(Math.round(y * (H - 1)) * W + Math.round(x * (W - 1))) * 4 + 3];
+    const f = CardFilm.FADE['Y1-01'], row = Array.from({ length: 40 }, (_, i) => A(i / 39 * 0.5, .5)), col = Array.from({ length: 40 }, (_, i) => A(.5, i / 39 * 0.5));
+    for (const no of ['027', '028', '030']) CardApi.artNow.set('Y1-01/' + no, 'x' + no);
+    const cov = [0, 1, 2].map(i => { CardGame._showAt = i; return CardGame.coverArt('Y1-01'); });
+    return { f, cls: pk.className, arts: [...pk.querySelectorAll('.cg-pk-art')].map(e => css(e).includes(k.url)), others: [pk, pk.querySelector('.cg-pk-top'), pk.querySelector('.cg-pk-body')].map(css),
+      mid: A(.5, .5), inner: [A(f + .01, .5), A(1 - f - .01, .5), A(.5, f + .01), A(.5, 1 - f - .01)], edge: [A(0, .5), A(1, .5), A(.5, 0), A(.5, 1), A(0, 0), A(1, 1), A(.03, .03)],
+      mono: [row, col].every(a => a.every((v, i) => !i || v >= a[i - 1])), other: CardFilm.fadeMask('Y1-02'), cov };
+  });
+  ok('漸淡寬度在 10~15% 之間', r.f >= 0.1 && r.f <= 0.15, r.f);
+  ok('每張輪播插畫都套同一張遮罩,卡包、封口、包身不遮', /has-fade/.test(r.cls) && r.arts.length === 6 && r.arts.every(Boolean) && r.others.every(x => x === 'none'), JSON.stringify([r.cls, r.arts, r.others]));
+  ok('中央 100% 不透明,四邊和四角到 0,中間只會越來越實', r.mid === 255 && r.inner.every(x => x === 255) && r.edge.every(x => x <= 4) && r.mono, JSON.stringify([r.mid, r.inner, r.edge, r.mono]));
+  ok('開包動畫用抽卡頁正在亮的那一張插畫', r.cov.join() === 'x027,x030,x028', r.cov.join());
   await ctx.close();
 }
 await browser.close(); srv.close();

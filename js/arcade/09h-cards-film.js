@@ -358,18 +358,27 @@ const CardFilm = (() => {
     let t = 0, mode = 'play', idleT = 0, speed = o.speed || 1, paused = false, disposed = false, landed = false, raf = 0;
     let last = performance.now(), slow = 0, pulses = [], wantQ = null, prevT = 0;
     const CUTS = [Y.trav[0], Y.trav[1], Y.open, Y.core, Y.burst, Y.reveal];
-    /* 卡包中央 700×1036 放插圖(交接文件:空白包只用在分鏡):用抽卡頁同一張封面卡圖 */
+    /* 卡包中央 700×1036 放插圖(交接文件:空白包只用在分鏡):用抽卡頁正在亮的那張卡圖。
+       讀到圖時先合成一次(裁切 → 上下壓暗 → 四周漸淡,和抽卡頁同一張遮罩),之後每一格只貼這一張 */
     let cover = null;
-    if (o.cover) { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!disposed) cover = im; }; im.src = o.cover; }
+    if (o.cover) Promise.resolve(o.cover).then(src => {
+      if (!src || disposed) return;
+      const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!disposed) cover = bakeArt(im); }; im.src = src;
+    });
+    function bakeArt(im) {
+      const k = gfx === 'low' ? 0.6 : 1, cv = document.createElement('canvas'), w = cv.width = Math.round(700 * k), h = cv.height = Math.round(1036 * k), g = cv.getContext('2d');
+      const r = Math.max(w / im.width, h / im.height), sw = w / r, sh = h / r;
+      g.imageSmoothingQuality = 'high'; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 0, 0, w, h);
+      const lg = g.createLinearGradient(0, 0, 0, h);           // 上下壓暗一點,像印在包膜底下(和抽卡頁 .cg-pk-art::after 一樣)
+      lg.addColorStop(0, 'rgba(0,0,0,.28)'); lg.addColorStop(0.18, 'rgba(0,0,0,0)'); lg.addColorStop(0.8, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.34)');
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+      const m = fadeMask(o.pack); if (m) { g.globalCompositeOperation = 'destination-in'; g.drawImage(m.cv, 0, 0, w, h); }
+      return cv;
+    }
     function packArt(x, y, w, a) {     // x,y = 包身左上角,w = 包身寬(包身是 1000×1288,窗在 150,30 起 700×1036)
       if (!cover || a <= 0.01) return;
-      const k = w / 1000, wx = x + 150 * k, wy = y + 30 * k, ww = 700 * k, wh = 1036 * k;
-      const r = Math.max(ww / cover.width, wh / cover.height), sw = ww / r, sh = wh / r;
-      c.save(); c.globalAlpha *= Math.min(1, a); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip();
-      c.drawImage(cover, (cover.width - sw) / 2, (cover.height - sh) / 2, sw, sh, wx, wy, ww, wh); calls++;
-      const g = c.createLinearGradient(0, wy, 0, wy + wh);           // 上下壓暗一點,像印在包膜底下
-      g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(0.18, 'rgba(0,0,0,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.34)');
-      c.fillStyle = g; c.fillRect(wx, wy, ww, wh); c.restore();
+      const k = w / 1000;
+      c.save(); c.globalAlpha *= Math.min(1, a); c.drawImage(cover, x + 150 * k, y + 30 * k, 700 * k, 1036 * k); calls++; c.restore();
     }
     const END = Y.reveal, DUR = Y.reveal + 0.05;
 
@@ -860,6 +869,27 @@ const CardFilm = (() => {
     };
   }
 
+  /* ───── 卡包插畫四周漸淡(3.94.0,使用者 1/2:插畫不重畫,只讓四邊像融進卡包) ─────
+     FADE[主題] = 漸淡寬度,占插畫寬、高的比例(使用者定 10~15%);沒列的主題照舊不漸淡。
+     遮罩只有這一張:抽卡頁當 CSS mask(--pk-fade)、開包動畫 destination-in,兩邊一定一樣;
+     不用兩道漸層相疊(mask-composite),舊的 iOS Safari 寫法不同、四角也會有折痕。
+     離邊 0 → 全透明,離邊一個漸淡寬度 → 100% 不透明,中間用偏軟的 S 形(smoothstep 混一點直線,整段寬度都看得到在變淡);四角照圓角矩形算距離,不留直角。 */
+  const FADE = { 'Y1-01': 0.15 }, FADES = new Map();
+  function fadeMask(id) {
+    const f = FADE[id]; if (!(f > 0)) return null;
+    if (!FADES.has(f)) {
+      const W = 350, H = 518, K = 1.5, cv = document.createElement('canvas'); cv.width = W; cv.height = H;   // K = 圓角半徑(幾個漸淡寬度)
+      const g = cv.getContext('2d'), d = g.createImageData(W, H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const u = Math.min(x + 0.5, W - x - 0.5) / (W * f), v = Math.min(y + 0.5, H - y - 0.5) / (H * f);
+        const t = Math.max(0, Math.min(1, u < K && v < K ? K - Math.hypot(K - u, K - v) : Math.min(u, v)));
+        d.data[(y * W + x) * 4 + 3] = Math.round(255 * (0.35 * t + 0.65 * t * t * (3 - 2 * t)));
+      }
+      g.putImageData(d, 0, 0); FADES.set(f, { cv, url: cv.toDataURL('image/png') });
+    }
+    return FADES.get(f);
+  }
+
   /* 抽卡頁用(同步,拿不到就回空字串):場景、卡包上下兩段、標題、背景循環影片 */
   const LOOKQ = new Set(); let IDX_FAIL = 0, HOOKED = null;
   function look(id) {
@@ -890,9 +920,9 @@ const CardFilm = (() => {
     const scene = failed || waitLow ? '' : mineNow && CUR.sceneUrl ? CUR.sceneUrl : u(got || sm);
     const pk = k => man && man.pack && man.pack[k] ? (mineNow && CUR.src && CUR.src['pack-' + k]) || pick(man, man.pack[k], g) : '';
     return { scene, waitScene: waitLow, top: u(pk('top')), body: u(pk('body')),
-      title: u(man && man.title), loop: u(man && man.loop), name: row.name };
+      fade: (fadeMask(id) || {}).url || '', title: u(man && man.title), loop: u(man && man.loop), name: row.name };
   }
   function indexReady(cb) { loadIndex().then(cb); }
 
-  return { look, indexReady, Q, YEAR, Y1, Y1SFX, Y2, warm, ready, has, enabled, play, release, loadIndex, tier, get last() { return LAST; }, get cur() { return CUR; }, _url: url, _tierKey: TIER_KEY };
+  return { look, FADE, fadeMask, indexReady, Q, YEAR, Y1, Y1SFX, Y2, warm, ready, has, enabled, play, release, loadIndex, tier, get last() { return LAST; }, get cur() { return CUR; }, _url: url, _tierKey: TIER_KEY };
 })();
