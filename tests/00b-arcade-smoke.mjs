@@ -587,7 +587,7 @@ const dex = run(`(() => {
       const h = ArcLobby.codexHtml();
       chk(h, '遺物圖鑑 ' + pool);
       const k = (h.match(/class="arc-dex-relic /g) || []).length;
-      const want = ARC_RELICS.filter(r => r.pool === pool).length;
+      const want = ARC_RELICS.filter(r => r.pool === pool).length + ARC_FUSIONS.filter(r => r.pool === pool).length;   // 3.95.0:最下面多合成限定
       if (k !== want) bad.push('遺物圖鑑 ' + pool + ' ' + k + ' / ' + want);
     });
     ArcLobby.codex = null;

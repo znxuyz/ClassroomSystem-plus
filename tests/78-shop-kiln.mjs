@@ -67,8 +67,10 @@ const shop = await run(`(async () => {
   out.re = G.shopRefresh(v0); fees.push(g1 - G.p.gold);
   const af = G.shopStock();
   out.keep = af[1].id === before[1].id && af[1].lock && af[2].id === before[2].id && af[2].lock;
-  out.fill = af[0] && !af[0].sold && af[0].id !== before[0].id;
-  out.fresh = [3, 4, 5].every(i => af[i] && !before.some(b => b.id === af[i].id));
+  /* 買到的是可升級遺物時,同一件的下一階可以再上架(等級不同),所以連等級一起比 */
+  const key = o => o.id + ':' + o.lv;
+  out.fill = af[0] && !af[0].sold && key(af[0]) !== key(before[0]);
+  out.fresh = [3, 4, 5].every(i => af[i] && !before.some(b => key(b) === key(af[i])));
   out.stale = G.shopRefresh(v0) === false;             /* 舊畫面的按鈕(連點)不會再扣一次 */
   for (let i = 0; i < 5; i++) { const g = G.p.gold; G.shopRefresh(G.shopState().v); fees.push(g - G.p.gold); }
   out.fees = fees.join();
