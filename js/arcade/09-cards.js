@@ -426,13 +426,6 @@ const CardGame = {
     const at = (this._showAt || 0) % this.PACK_SHOW.length;
     /* 3.92.0 星藏 24 個月:卡包用當月的封口與包身(切線 192/1480 = 上面 13%),中間照舊放卡圖 */
     const f = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;
-    /* 3.94.0 印好的整包:主視覺已經離線印進鋁箔(金飾、皺褶、反光都在同一張),不再疊卡圖、不輪播 —— 一個月就是一個固定的商品,和開包動畫同一張。
-       上下兩段是同一張圖用 clip-path 切的,位置完全相同,所以中間不會有縫;反光另外一層,用反光遮罩裁在卡包輪廓裡 */
-    if (f && f.print) {
-      return `<div class="cg-pk has-print" role="img" aria-label="${escapeHtml(this.packName(code))}卡包" style="--pk-print:url('${f.print}')${f.sheen ? `;--pk-sheen:url('${f.sheen}')` : ''}">
-        <div class="cg-pk-body"></div><div class="cg-pk-top"></div>${f.sheen ? '<div class="cg-pk-gloss" aria-hidden="true"><i></i></div>' : ''}
-      </div>`;
-    }
     const skin = f && f.top && f.body ? ` has-skin" style="--pk-top:url('${f.top}');--pk-body:url('${f.body}')` : '';
     return `<div class="cg-pk${skin}">
       <div class="cg-pk-top"><i class="cg-sheen"></i></div>

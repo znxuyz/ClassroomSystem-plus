@@ -1170,7 +1170,7 @@ a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-ligh
   .cg-hero-title { font-size: 30px; }
   .cg-hero-sub { font-size: 13px; }
   .cg-feature { align-self: center; min-height: 40px; margin-top: 4px; padding: 4px 14px; }
-  .cg-draw > .cg-pack-wrap { width: clamp(100px, calc((var(--vh1, 1vh) * 100 - 455px) * .66), 240px); }
+  .cg-draw > .cg-pack-wrap { width: clamp(100px, calc((var(--vh1, 1vh) * 100 - 480px) * .66), 220px); }
   .cg-side { width: 100%; max-width: 420px; padding-bottom: 0; gap: 8px; }
   .cg-prog { display: none; }
   .cg-side .cg-draw-btns { flex-direction: row; }
@@ -1180,37 +1180,6 @@ a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-ligh
   .cg-draw > .cg-packs { justify-content: center; }
   .cg-pack { padding: 4px 10px 4px 4px; }
   .cg-pack-thumb { width: 36px; height: 36px; }
-}
-/* 3.94.0 手機直拿(使用者 1/2 iPhone 截圖):齒輪掉到第二排壓住標題、副標看不清楚、十連抽被 iPhone 底部橫條壓到 */
-@media (max-width: 760px) and (min-height: 501px) {
-  /* 標題列固定兩排:上排 選單+標題+喇叭+齒輪,下排 分頁+積分。積分變五位數也不會把齒輪擠下去 */
-  .cg-head { gap: 8px 8px; }
-  .cg-head-r { display: contents; }
-  .cg-head-l { order: 1; flex: 1 1 calc(100% - 120px); flex-wrap: nowrap; }
-  .cg-title { white-space: nowrap; font-size: clamp(17px, 5.4vw, 22px); }
-  .cg-sound-btn { order: 2; } .cg-set-btn { order: 3; }
-  .cg-tabs { order: 4; } .cg-balance { order: 5; min-height: 44px; } .cg-demo { order: 6; }
-  .cg-app.is-draw .cg-main { padding-top: calc(120px + env(safe-area-inset-top));
-    padding-bottom: max(34px, calc(14px + env(safe-area-inset-bottom))); }   /* 頁面沒有開 viewport-fit=cover,iPhone 的 env() 是 0,底部橫條的 34px 要自己留 */
-  .cg-side .cg-draw-btns { flex-wrap: nowrap; }
-  .cg-side .cg-draw-btn { width: auto; flex: 1 1 0; }                        /* 單抽、十連並排(原本寬 100% 又會折行,變成上下兩顆,十連掉到畫面外) */
-  .cg-app.is-world .cg-hero-sub { color: #fff4cf; padding: 3px 26px; margin: -2px 0 2px;
-    text-shadow: 0 0 3px rgba(0, 0, 0, .9), 0 1px 4px rgba(0, 0, 0, .9);
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--th-deep) 88%, transparent) 35%, color-mix(in srgb, var(--th-deep) 50%, transparent) 68%, transparent); }
-  /* 保底提示和「機率與保底」排同一排,抽卡鈕下面不再多一排掉到畫面外 */
-  .cg-draw .cg-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "badge corner" "btns btns"; align-items: center; }
-  .cg-side .cg-pity-badge { grid-area: badge; align-self: center; min-height: 36px; display: flex; align-items: center; justify-content: center; }
-  .cg-side .cg-draw-btns { grid-area: btns; }
-  .cg-side .cg-corner { grid-area: corner; align-self: center; }
-  .cg-side .cg-rates-pop { left: auto; right: 0; transform: none; }
-  /* 同時開好幾包:選卡包排成一排可以左右滑,卡包縮一點讓它也在畫面裡 */
-  .cg-draw > .cg-packs { flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; max-width: 100%; scrollbar-width: none; }
-  .cg-draw > .cg-packs::-webkit-scrollbar { display: none; }
-  .cg-pack { flex: none; } .cg-pack small { display: none; }
-  .cg-draw:not(:has(.cg-pack + .cg-pack)) > .cg-packs { display: none; }      /* 只開一包時沒得選,不佔位置 */
-  .cg-draw:has(.cg-pack + .cg-pack) > .cg-pack-wrap { width: clamp(100px, calc((var(--vh1, 1vh) * 100 - 510px) * .66), 240px); }
-  /* 老師的驗收台按鈕(學生看不到)不要壓在十連抽上:抽卡頁移到「看卡」那一排的右邊 */
-  .cg-app.is-draw .cg-head .cg-bench-btn { bottom: auto; top: calc(150px + (100vw - 28px) * .3 + env(safe-area-inset-top)); padding: 0 12px; }
 }
 @media (max-height: 500px) {
   .cg-app.is-draw .cg-main { padding: calc(60px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom)); }
@@ -1224,7 +1193,6 @@ a.cpv-pic:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--forest-ligh
   .cg-prog { display: none; }
   .cg-side { align-self: center; gap: 8px; padding-bottom: 0; }
   .cg-side .cg-draw-btn { min-height: 48px; }
-  .cg-side .cg-draw-btns { align-self: stretch; }                               /* 抽卡鈕跟上下的提示一樣寬,「十連抽」不會貼到點數 */
   .cg-side .cg-corner { align-self: stretch; }
   .cg-side .cg-corner .cg-info-btn { width: 100%; justify-content: center; }
   .cg-side .cg-rates-pop { bottom: 50px; max-height: calc(var(--vh1, 1vh) * 100 - 80px); overflow: auto; }
@@ -1387,26 +1355,6 @@ html body .cg-bench select { min-height: 36px; border-radius: 8px; background-co
 .cg-pk.has-skin .cg-pk-art { inset: 2.33% 15% 17.24%; overflow: hidden; opacity: 0; }
 .cg-pk.has-skin .cg-pk-art.is-on { opacity: 1; }
 .cg-pk.has-skin .cg-pk-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, .28), transparent 18%, transparent 80%, rgba(0, 0, 0, .34)); }
-/* 3.94.0 印好的整包(--pk-print,1000×1480):主視覺離線印進鋁箔,上下兩段是同一張圖切的(切線 192/1480 = 12.97%),包身多留 1px 墊在封口下面 */
-.cg-pk.has-print .cg-pk-top, .cg-pk.has-print .cg-pk-body { inset: 0; height: auto; overflow: visible; background: var(--pk-print) 0 0 / 100% 100% no-repeat; }
-.cg-pk.has-print .cg-pk-top { clip-path: inset(-2% -2% 87.03%); transform-origin: 85% 13%; }
-.cg-pk.has-print .cg-pk-body { clip-path: inset(calc(12.97% - 1px) -2% -2%); }
-.cg-pk.has-print .cg-pk-top::before, .cg-pk.has-print .cg-pk-body::before, .cg-pk.has-print .cg-pk-body::after { display: none; }
-.cg-pk.has-print.is-edge .cg-pk-top::after { bottom: auto; top: 12.4%; left: 9%; right: 9%; }
-/* 動態反光:裁在卡包輪廓裡,金飾、燙金、皺褶亮面反得多,深色地方反得少;沒有遮罩圖就整層不出現。省電畫質與減少動態時關掉,印刷本身已經有光影 */
-.cg-pk-gloss { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; mix-blend-mode: screen;
-  -webkit-mask: var(--pk-sheen) 0 0 / 100% 100% no-repeat; mask: var(--pk-sheen) 0 0 / 100% 100% no-repeat; }
-.cg-pk-gloss > i { position: absolute; inset: -10% -60%; transform: translateX(calc(var(--mx) * 16%)); animation: cg-gloss 5.2s ease-in-out infinite;
-  background: linear-gradient(112deg, transparent 42%, rgba(255, 246, 214, .08) 46%, rgba(255, 246, 214, .46) 50%, rgba(255, 246, 214, .12) 52.5%, transparent 58%); }
-@keyframes cg-gloss { 0%, 12% { translate: -55% 0; } 62%, 100% { translate: 55% 0; } }
-.cg-pk.is-torn .cg-pk-gloss, .gfx-low .cg-pk-gloss { display: none; }
-/* 影子另外一塊(不會動,瀏覽器留著用):反光每一格在動,影子如果掛在整包的 filter 上,平板要每一格重算一次模糊 */
-.cg-pk.has-print { filter: none; transform-style: flat; }
-.cg-pk.has-print::before { content: ""; position: absolute; inset: 5% 4% -6%; border-radius: 12px; background: rgba(0, 0, 0, .62); filter: blur(20px); pointer-events: none; }
-.gfx-low .cg-pk.has-print::before { filter: none; inset: auto 6% -3%; height: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); }
-.cg-pack-wrap.is-sure .cg-pk.has-print .cg-pk-body { box-shadow: none; }
-.cg-pack-wrap.is-sure .cg-pk.has-print::before { inset: -2% -3%; background: var(--cg-glow-sr); }   /* 下一抽保底史詩以上:紫光從卡包後面透出來 */
-@media (prefers-reduced-motion: reduce) { .cg-pk-gloss { display: none; } }
 /* 低閃光:星藏演出時,揭曉的白光與神話的裂縫光收小、收暗 */
 .cg-show.is-film .cg-flash.is-on { animation-name: cg-flash-soft; }
 @keyframes cg-flash-soft { 0% { opacity: 0; } 15% { opacity: .42; } 100% { opacity: 0; } }
