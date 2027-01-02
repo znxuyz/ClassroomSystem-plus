@@ -78,9 +78,8 @@ Object.assign(ArcUI, {
         : empty('從左邊選一個配方看看。集滿兩件素材就可以合成。');
     } else {
       const rows = this.kilnRelics(kind), cur = rows.find(r => r.R.def.id === v.sel);
-      list = rows.length ? rows.map(({ R, p }) => `<button class="arc-kchip${v.sel === R.def.id ? ' is-on' : ''}${p.ok ? '' : ' is-no'}" data-fk="c-${R.def.id}" aria-pressed="${v.sel === R.def.id}" onclick="ArcUI.kilnPick('${R.def.id}')">
-          ${this.relicPic(R.def, R.lv)}<span><b>${escapeHtml(R.def.name)}</b><small>${R.def.up ? `等級 ${'I'.repeat(R.lv)}` : ARC_RARITY[arcRelicTier(R.def, R.lv)]}${p.ok ? '' : ' · ' + p.why}</small></span></button>`).join('')
-        : empty('身上沒有可以放進去的遺物。');
+      list = rows.map(({ R, p }) => `<button class="arc-kchip${v.sel === R.def.id ? ' is-on' : ''}${p.ok ? '' : ' is-no'}" data-fk="c-${R.def.id}" aria-pressed="${v.sel === R.def.id}" onclick="ArcUI.kilnPick('${R.def.id}')">
+          ${this.relicPic(R.def, R.lv)}<span><b>${escapeHtml(R.def.name)}</b><small>${R.def.up ? `等級 ${'I'.repeat(R.lv)}` : ARC_RARITY[arcRelicTier(R.def, R.lv)]}${p.ok ? '' : ' · ' + p.why}</small></span></button>`).join('');
       if (cur) {
         const d = cur.R.def, lv = cur.R.lv, p = cur.p;
         let to = empty(p.why);
@@ -88,9 +87,9 @@ Object.assign(ArcUI, {
         else if (p.ok && kind === 'upgrade') to = `<div class="arc-kodds"><b>隨機變成一件${ARC_RARITY[arcRelicTier(d, lv) + 1]}遺物</b><small>${p.list.length} 件裡面抽一件,越常掉的機會越大</small>${this.kilnPool(p.list)}</div>`;
         else if (p.ok) to = `<div class="arc-kodds"><b>隨機變成另一件</b>${this.kilnOdds(p.odds)}<small>從 ${p.list.length} 件裡面抽</small></div>`;
         main = `<div class="arc-kview">${this.kilnCard(d.id, lv, '放進去')}<div class="arc-karrow" aria-hidden="true">▼</div>${to}</div><footer>${btn(p.ok, p.why)}</footer>`;
-      } else main = empty(rows.length ? '從左邊選一件遺物。' : '先去打怪、逛商店拿幾件遺物再來。');
+      } else main = empty(rows.length ? '從左邊選一件遺物。' : '身上還沒有可以放進去的遺物。先去打怪、逛商店,爐子會一直在。');
     }
-    this.nodeModal('kiln', `<div class="af arc-kiln${v.out ? ' is-out' : ''}" data-kind="${kind}">
+    this.nodeModal('kiln', `<div class="af arc-kiln${v.out ? ' is-out' : list ? '' : ' is-empty'}" data-kind="${kind}">
       ${this.kilnHead(kind, ArcMaze.KILN_NAME[kind], SUB[kind])}
       <div class="arc-kbody">${list ? `<div class="arc-klist" data-keep-scroll="1">${list}</div>` : ''}<div class="arc-kmain">${main}</div></div></div>`);
   },

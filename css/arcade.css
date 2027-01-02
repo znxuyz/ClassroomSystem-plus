@@ -3315,7 +3315,7 @@ body.arc-open { overflow: hidden; }
 ============================================ */
 .arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) { transition: background-color 0.2s; }
 .arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) .arc-panel { width: min(980px, 100%); height: min(640px, 100%); padding: 0; background: none; border: 0; box-shadow: none; overflow: hidden; display: flex; text-align: left; }
-.arc-modal[data-kind="kiln"] .arc-panel:has(.is-out) { width: min(560px, 100%); height: auto; }
+.arc-modal[data-kind="kiln"] .arc-panel:has(.is-out, .is-empty) { width: min(560px, 100%); height: auto; }
 .arc-modal.is-forging { background: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; }
 .arc-modal.is-forging .arc-panel { opacity: 0; transform: translateY(24px); transition: opacity 0.15s, transform 0.15s; animation: none; }
 .arc-kiln {
@@ -3333,7 +3333,7 @@ body.arc-open { overflow: hidden; }
 .arc-kiln button:disabled { opacity: 0.55; cursor: default; }
 .arc-kiln button.primary { background: linear-gradient(#fff6da, var(--kac)); color: #211829; font-weight: 800; flex: 1 1 auto; }
 .arc-kbody { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(230px, 5fr) minmax(0, 7fr); gap: 14px; padding-top: 12px; }
-.arc-kiln.is-out .arc-kbody { grid-template-columns: minmax(0, 1fr); }
+.arc-kiln:is(.is-out, .is-empty) .arc-kbody { grid-template-columns: minmax(0, 1fr); }
 .arc-klist { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-auto-rows: max-content; align-content: start; gap: 6px; padding: 2px 6px 2px 2px; }
 .arc-kmain { min-height: 0; display: flex; flex-direction: column; }
 .arc-kview { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
@@ -3413,13 +3413,13 @@ body.arc-open { overflow: hidden; }
   .arc-kpart .arc-relic-big { width: 40px; height: 40px; }
   .arc-kpart > div > span { font-size: 12px; line-height: 1.35; }
   .arc-kiln footer { margin-top: 6px; }
-  .arc-kiln.is-out .arc-kbody { grid-template-rows: auto; }
+  .arc-kiln:is(.is-out, .is-empty) .arc-kbody { grid-template-rows: auto; }
   .arc-kcard .arc-relic-big { width: 50px; height: 50px; font-size: 25px; }
 }
 @media (max-height: 500px) {
   .arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) { padding: 4px calc(4px + env(safe-area-inset-right)) 4px calc(4px + env(safe-area-inset-left)); }
   .arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) .arc-panel:not(.arc-settle) { height: 100%; padding: 0; }
-  .arc-modal[data-kind="kiln"] .arc-panel:not(.arc-settle):has(.is-out) { height: auto; max-height: 100%; }
+  .arc-modal[data-kind="kiln"] .arc-panel:not(.arc-settle):has(.is-out, .is-empty) { height: auto; max-height: 100%; }
   .arc-kiln { padding: 6px 10px; }
   .arc-kiln .arc-khead { padding-bottom: 4px; }
   .arc-kiln h2 { font-size: 17px; }
