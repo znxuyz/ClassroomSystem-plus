@@ -49,7 +49,7 @@ async function student(opt, w = 1180, h = 820) {
     await new Promise(r => setTimeout(r, 800)); ArcHub.open('cards');
     const now = Date.now();
     CardDemo.packs = () => [{ code: 'Y1-01', isNew: true, opensAt: now - 864e5 * 3, closesAt: now + 864e5 * 25 }];
-    CardGame.st = null; CardGame.pack = 'Y1-01'; CardGame.owned = {}; CardGame.redraw();
+    CardGame.st = null; CardGame.pack = 'Y1-01'; CardGame.redraw();
   }, opt.off);
   await page.waitForTimeout(opt.slow ? 300 : 1200);
   return { page, ctx };
@@ -152,6 +152,42 @@ async function scene(opt) {
   await page.waitForTimeout(800);
   const r = await st();
   ok('素材讀不到:退回原本的場景(最後的備援)', r && !r.film && !r.wait && /scenes\/Y1-01\.webp/.test(r.scene), JSON.stringify(r));
+  await ctx.close();
+}
+/* ---------- 3. 卡包插畫滿版(3.94.0,使用者 1/2):清單有 pack.art 的月份,插畫等比例填滿卡包內部、外圈漸淡;只遮插畫這一層;開包動畫用抽卡頁正在亮的那一張 ---------- */
+{
+  const { page, ctx } = await student({ off: { cards: false } });
+  const r = await page.evaluate(async () => {
+    const m = CardFilm.look, cv = document.createElement('canvas'); cv.width = 20; cv.height = 30; const g = cv.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, 20, 30);
+    const px = cv.toDataURL(), art = { box: [77, 72, 849, 1333], mask: px, focus: { '*': 0.4, '027': 0.6 } };
+    const R = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }, css = e => { const c = getComputedStyle(e); return c.maskImage && c.maskImage !== 'none' ? c.maskImage : c.webkitMaskImage || 'none'; };
+    const st = document.createElement('style'); st.textContent = '.cg-pk{animation:none!important;transform:none!important}'; document.head.append(st);
+    for (const no of ['027', '028', '030']) CardApi.artNow.set('Y1-01/' + no, px);
+    const look = async a => { CardFilm.look = id => ({ ...(m(id) || {}), top: px, body: px, art: a }); CardGame.redraw(); await new Promise(r => setTimeout(r, 200)); return document.querySelector('#cgPackWrap .cg-pk'); };
+    const pk = await look(art), P = R(pk), arts = [...pk.querySelectorAll('.cg-pk-art')], A = R(arts[0]), I = R(arts[0].querySelector('img')), ic = arts.map(a => getComputedStyle(a.querySelector('img') || a));
+    const out = { cls: pk.className, masks: arts.map(e => css(e).includes(px)), others: [pk, pk.querySelector('.cg-pk-top'), pk.querySelector('.cg-pk-body')].map(css),
+      box: [(A[0] - P[0]) / P[2] * 1000, (A[1] - P[1]) / P[3] * 1480, A[2] / P[2] * 1000, A[3] / P[3] * 1480].map(Math.round), img: I.every((v, k) => Math.abs(v - A[k]) < 1), fit: ic[0].objectFit, pos: [ic[0].objectPosition, ic[1].objectPosition] };
+    out.over = [getComputedStyle(pk.querySelector('.cg-pk-body')).overflow, +getComputedStyle(pk.querySelector('.cg-pk-body')).zIndex > +getComputedStyle(pk.querySelector('.cg-pk-top')).zIndex];
+    const old = await look(null); out.old = [old.className, css(old.querySelector('.cg-pk-art'))];
+    for (const no of ['027', '028', '030']) CardApi.artNow.set('Y1-01/' + no, 'x' + no);
+    out.cov = [0, 1, 2].map(i => { CardGame._showAt = i; const c = CardGame.coverArt('Y1-01'); return c.no + c.src; });
+    return out;
+  });
+  ok('插畫範圍就是清單的 pack.art(金邊內側),圖填滿整個範圍', /has-art/.test(r.cls) && r.box.every((v, i) => Math.abs(v - [77, 72, 849, 1333][i]) <= 4) && r.img, JSON.stringify([r.box, r.img]));
+  ok('插畫超過切線、到封口下緣的包:包身不裁切、疊在封口上面', r.over.join() === 'visible,true', r.over.join());
+  ok('等比例裁切(cover),不拉伸;每張照自己的焦點', r.fit === 'cover' && r.pos.join() === '50% 60%,50% 40%', JSON.stringify([r.fit, r.pos]));
+  ok('遮罩只在插畫這一層,卡包、封口、包身不遮', r.masks.length === 6 && r.masks.every(Boolean) && r.others.every(x => x === 'none'), JSON.stringify([r.masks, r.others]));
+  ok('清單沒有 pack.art 的月份照舊', !/has-art/.test(r.old[0]) && r.old[1] === 'none', JSON.stringify(r.old));
+  ok('開包動畫用抽卡頁正在亮的那一張插畫', r.cov.join() === '027x027,030x030,028x028', r.cov.join());
+  await ctx.close();
+}
+/* ---------- 4. 手機直拿的抽卡頁(使用者 1/2 iPhone 截圖):單抽、十連並排、完整在畫面裡;齒輪不壓標題 ---------- */
+{
+  const { page, ctx } = await student({ off: { cards: false } }, 390, 664);
+  const r = await page.evaluate(() => { const R = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+    return { btn: [...document.querySelectorAll('.cg-draw-btn')].map(R), gear: R(document.querySelector('#cgSetBtn')), title: R(document.querySelector('.cg-hero-title')), h: innerHeight, scroll: document.querySelector('.cg-main').scrollHeight - document.querySelector('.cg-main').clientHeight }; });
+  ok('手機直拿:單抽、十連並排,底部留 34px 給 iPhone 橫條,不用捲動', r.btn.length === 2 && r.btn[0][1] === r.btn[1][1] && r.btn[1][3] <= r.h - 34 && r.scroll <= 1, JSON.stringify([r.btn, r.h, r.scroll]));
+  ok('手機直拿:齒輪不會壓到主題標題', r.gear[3] <= r.title[1], JSON.stringify([r.gear, r.title]));
   await ctx.close();
 }
 await browser.close(); srv.close();

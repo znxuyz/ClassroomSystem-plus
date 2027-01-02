@@ -358,18 +358,31 @@ const CardFilm = (() => {
     let t = 0, mode = 'play', idleT = 0, speed = o.speed || 1, paused = false, disposed = false, landed = false, raf = 0;
     let last = performance.now(), slow = 0, pulses = [], wantQ = null, prevT = 0;
     const CUTS = [Y.trav[0], Y.trav[1], Y.open, Y.core, Y.burst, Y.reveal];
-    /* 卡包中央 700×1036 放插圖(交接文件:空白包只用在分鏡):用抽卡頁同一張封面卡圖 */
+    /* 卡包插圖:用抽卡頁正在亮的那張卡圖(o.cover = { no, src },src 可以是還在讀的 Promise)。
+       放哪裡、怎麼裁、外圈漸淡都照清單的 pack.art(和抽卡頁同一組);沒有 pack.art 的月份是原本中央 700×1036 的窗。
+       讀到時先合成一次(裁切 → 上下壓暗 → 遮罩),之後每一格只貼這一張 */
+    const ART = artOf(rec.man), BOX = ART ? ART.box : [150, 222, 700, 1036];      // 整包 1000×1480 的座標,包身從 192 起
     let cover = null;
-    if (o.cover) { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!disposed) cover = im; }; im.src = o.cover; }
-    function packArt(x, y, w, a) {     // x,y = 包身左上角,w = 包身寬(包身是 1000×1288,窗在 150,30 起 700×1036)
+    const pic = src => new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = no; im.src = src; });
+    if (o.cover) Promise.all([Promise.resolve(o.cover.src).then(pic), ART ? pic(ART.mask) : null])
+      .then(([im, mask]) => { if (!disposed) cover = bakeArt(im, mask); }).catch(() => { /* 沒有圖就是空白包 */ });
+    function bakeArt(im, mask) {
+      const k = gfx === 'low' ? 0.6 : 1, cv = document.createElement('canvas'), w = cv.width = Math.round(BOX[2] * k), h = cv.height = Math.round(BOX[3] * k), g = cv.getContext('2d');
+      const r = Math.max(w / im.width, h / im.height), sw = w / r, sh = h / r;     // 等比例填滿(和 object-fit: cover 一樣),上下照焦點裁
+      g.imageSmoothingQuality = 'high'; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) * (ART ? artFocus(ART, o.cover.no) : 0.5), sw, sh, 0, 0, w, h);
+      const lg = g.createLinearGradient(0, 0, 0, h);           // 上下壓暗一點,像印在包膜底下(和抽卡頁 .cg-pk-art::after 一樣)
+      lg.addColorStop(0, 'rgba(0,0,0,.28)'); lg.addColorStop(0.18, 'rgba(0,0,0,0)'); lg.addColorStop(0.8, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.34)');
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+      if (mask) { g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0, w, h); }
+      return cv;
+    }
+    /* x,y = 整包左上角、w = 整包寬(1000×1480 的比例)。插畫可以超過切線(192)到封口下緣:
+       還沒撕時整張貼上去;撕開後照切線分兩段,part 1 = 跟著封口飛走的上段、2 = 留在包身的下段 */
+    function packArt(x, y, w, a, part) {
       if (!cover || a <= 0.01) return;
-      const k = w / 1000, wx = x + 150 * k, wy = y + 30 * k, ww = 700 * k, wh = 1036 * k;
-      const r = Math.max(ww / cover.width, wh / cover.height), sw = ww / r, sh = wh / r;
-      c.save(); c.globalAlpha *= Math.min(1, a); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip();
-      c.drawImage(cover, (cover.width - sw) / 2, (cover.height - sh) / 2, sw, sh, wx, wy, ww, wh); calls++;
-      const g = c.createLinearGradient(0, wy, 0, wy + wh);           // 上下壓暗一點,像印在包膜底下
-      g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(0.18, 'rgba(0,0,0,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.34)');
-      c.fillStyle = g; c.fillRect(wx, wy, ww, wh); c.restore();
+      const k = w / 1000, up = Math.max(0, 192 - BOX[1]), t0 = part === 2 ? up : 0, t1 = part === 1 ? up : BOX[3]; if (t1 <= t0) return;
+      const r = cover.height / BOX[3];
+      c.save(); c.globalAlpha *= Math.min(1, a); c.drawImage(cover, 0, t0 * r, cover.width, (t1 - t0) * r, x + BOX[0] * k, y + (BOX[1] + t0) * k, BOX[2] * k, (t1 - t0) * k); calls++; c.restore();
     }
     const END = Y.reveal, DUR = Y.reveal + 0.05;
 
@@ -533,8 +546,14 @@ const CardFilm = (() => {
         const y = 505 - 710 * (1 - u) + 341 * w + 12 * Math.sin(5 * tt);
         glow(c, 960, y, 300, 0.6 * u, C.halo);
         put(c, body, 960, y + th / 2, pw, u * (1 - w) * (1 - w));   // 沉下去時淡得快,核心物件出來時不要疊著半透明的包身
-        packArt(960 - pw / 2, y + th / 2 - bh / 2, pw, u * (1 - w) * (1 - w));
+        const px = 960 - pw / 2, py = y + th / 2 - bh / 2 - 192 * pw / 1000;
+        if (v > 0 || w > 0) packArt(px, py, pw, u * (1 - w) * (1 - w), 2);
         put(c, top, 960 + 378 * v, y - bh / 2 - 341 * v, pw, u * (1 - v * v), 47 * v);
+        if (v <= 0 && w <= 0) packArt(px, py, pw, u);
+        else {                                                        // 封口上那一段插畫跟著封口一起轉、一起飛
+          c.save(); c.translate(960 + 378 * v, y - bh / 2 - 341 * v); c.rotate(47 * v * Math.PI / 180);
+          packArt(-pw / 2, -96 * pw / 1000, pw, u * (1 - v * v), 1); c.restore();
+        }
       }
       if (tt > 4.5 && tt < 8.6) coreY1(tt);
       if (tt >= Y.burst && FX[C.burst]) frame(c, FX[C.burst], (tt - Y.burst) * (FX[C.burst].fps || 24), 960, 523, 1024);
@@ -693,8 +712,10 @@ const CardFilm = (() => {
         c.save(); c.translate(960, -500 + d * 1000 - 37 * Math.sin(Math.PI * e(91, 98))); c.rotate((1 - d) * -0.27);
         glow(c, 0, -264, 480, tear * (1 - exit), col2);
         c.globalAlpha = (1 - exit) * (1 - exit); V(body, -250, -274 + 750 * exit, 500, 500 * body.height / body.width);   // 包身往下退時淡得快一點,不要在核心物件底下留一塊半透明
-        packArt(-250, -274 + 750 * exit, 500, (1 - exit) * (1 - exit));
-        c.save(); c.globalAlpha = 1 - tear; c.translate(755 * tear, -470 * tear); c.rotate(1.4 * tear); V(top, -250, -370, 500, 96); c.restore();
+        const whole = tear <= 0 && exit <= 0;
+        if (!whole) packArt(-250, -370 + 750 * exit, 500, (1 - exit) * (1 - exit), 2);
+        c.save(); c.globalAlpha = 1 - tear; c.translate(755 * tear, -470 * tear); c.rotate(1.4 * tear); V(top, -250, -370, 500, 96); c.globalAlpha = 1; if (!whole) packArt(-250, -370, 500, 1 - tear, 1); c.restore();
+        if (whole) packArt(-250, -370, 500, 1);
         c.restore();
       }
       const enter = e(107, 124), leave = e(159, 179);
@@ -860,6 +881,13 @@ const CardFilm = (() => {
     };
   }
 
+  /* ───── 卡包插畫滿版(3.94.0,使用者 1/2) ─────
+     清單 pack.art = { box:[x,y,w,h], mask, focus }:插畫等比例填滿卡包內部,只有最外圈漸淡,金飾一點都不蓋到。
+     mask 是照卡包底圖量出來的內部輪廓(guardian-art tools/pack-art/build.py,PNG data URI,不用另外下載、也沒有跨網域遮罩的問題);
+     抽卡頁當 CSS mask、開包動畫 destination-in,兩邊讀同一份,一定一樣。沒有 pack.art 的月份照舊。 */
+  const artOf = man => { const a = man && man.pack && man.pack.art; return a && a.mask && a.box ? a : null; };
+  const artFocus = (a, no) => { const f = a.focus || {}, v = f[no] != null ? f[no] : f['*']; return v == null ? 0.5 : v; };
+
   /* 抽卡頁用(同步,拿不到就回空字串):場景、卡包上下兩段、標題、背景循環影片 */
   const LOOKQ = new Set(); let IDX_FAIL = 0, HOOKED = null;
   function look(id) {
@@ -890,9 +918,9 @@ const CardFilm = (() => {
     const scene = failed || waitLow ? '' : mineNow && CUR.sceneUrl ? CUR.sceneUrl : u(got || sm);
     const pk = k => man && man.pack && man.pack[k] ? (mineNow && CUR.src && CUR.src['pack-' + k]) || pick(man, man.pack[k], g) : '';
     return { scene, waitScene: waitLow, top: u(pk('top')), body: u(pk('body')),
-      title: u(man && man.title), loop: u(man && man.loop), name: row.name };
+      art: artOf(man), title: u(man && man.title), loop: u(man && man.loop), name: row.name };
   }
   function indexReady(cb) { loadIndex().then(cb); }
 
-  return { look, indexReady, Q, YEAR, Y1, Y1SFX, Y2, warm, ready, has, enabled, play, release, loadIndex, tier, get last() { return LAST; }, get cur() { return CUR; }, _url: url, _tierKey: TIER_KEY };
+  return { look, artFocus, indexReady, Q, YEAR, Y1, Y1SFX, Y2, warm, ready, has, enabled, play, release, loadIndex, tier, get last() { return LAST; }, get cur() { return CUR; }, _url: url, _tierKey: TIER_KEY };
 })();
