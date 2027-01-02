@@ -1,0 +1,9128 @@
+[
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 5049
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 6465
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 5837
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 497
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 138
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 4366
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 1628
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 1733
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 315
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 4366
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 4366
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 4388
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 1628
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-portrait",
+  "w": 390,
+  "h": 664,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 5142
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 6593
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 6034
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 539
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 162
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 4468
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 1652
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 1740
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 361
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 4468
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 4468
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 4461
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 1652
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-small",
+  "w": 360,
+  "h": 640,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 3336
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 2836
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 2391
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 241
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 309
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 489
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 803
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 1
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-tal-poor",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-tal-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-tal-max",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 489
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "help-key",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape",
+  "w": 844,
+  "h": 340,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 3351
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 3122
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 2578
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 221
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 289
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 616
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 776
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-tal-poor",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-tal-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-tal-max",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 616
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "help-key",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-narrow",
+  "w": 740,
+  "h": 360,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 3318
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 3106
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 2545
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 188
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 256
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 603
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 743
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-tal-poor",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-tal-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-tal-max",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 603
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "help-key",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-notch",
+  "w": 734,
+  "h": 393,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 436
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 753
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-tal-poor",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-tal-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-tal-max",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 436
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "help-key",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-852",
+  "w": 852,
+  "h": 393,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 665
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 805
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 28
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-tal-poor",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-tal-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-tal-max",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 665
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "help-key",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-bar",
+  "w": 734,
+  "h": 331,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 24
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 696
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 851
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 76
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-tal-poor",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-tal-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-tal-max",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 696
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "help-key",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-landscape-se",
+  "w": 667,
+  "h": 300,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 3350
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 2762
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 2489
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 671
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 109
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 4187
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 609
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 884
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 4187
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 4187
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 4187
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 609
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-landscape",
+  "w": 1180,
+  "h": 680,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 3424
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 2836
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 2563
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 745
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 183
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 4253
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 675
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 950
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 36
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 4253
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 4253
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 4253
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 675
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-mini-landscape",
+  "w": 1133,
+  "h": 606,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 3867
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 3596
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 3143
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 637
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 75
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 4217
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 660
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 948
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 27
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 4217
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 4217
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 4217
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 660
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "ipad-portrait",
+  "w": 820,
+  "h": 1040,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 3390
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 2802
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 2529
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 711
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 149
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 4219
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 641
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 859
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 2
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 4219
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 4219
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 4219
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 641
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop",
+  "w": 1366,
+  "h": 640,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 3430
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 2842
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 2569
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 751
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 189
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 4259
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 681
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 899
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 42
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 4259
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 4259
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 4259
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 681
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "laptop-small",
+  "w": 1280,
+  "h": 600,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "lobby",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "tunelog",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "dex-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 3308
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "dex-mon",
+  "ok": true,
+  "problems": [],
+  "scroll": 2720
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "dex-relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 2447
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "board",
+  "ok": true,
+  "problems": [],
+  "scroll": 637
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "sstats-sum",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "sstats-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 75
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-talent",
+  "ok": true,
+  "problems": [],
+  "scroll": 4217
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-awaken",
+  "ok": true,
+  "problems": [],
+  "scroll": 639
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-control",
+  "ok": true,
+  "problems": [],
+  "scroll": 857
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-sound",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-guide",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-tal-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 4217
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-tal-gated",
+  "ok": true,
+  "problems": [],
+  "scroll": 4217
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-tal-end",
+  "ok": true,
+  "problems": [],
+  "scroll": 4217
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "prep-awk-ready",
+  "ok": true,
+  "problems": [],
+  "scroll": 639
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "fight",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "relic",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "settings",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "controls",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "shop",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "event",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "camp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "settle",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "settle100",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "cards-draw",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "cards-cut",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "cards-spread",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "cards-closeup",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "cards-summary",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-levels",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-push",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-long",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-duel",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-pen",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-music",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-farm",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-lead",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-race",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-pause",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "puz-win",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "isl-home",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "isl-sheet",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "isl-tp",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-quiz",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-rank",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-homework",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-blocks",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-war",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-help",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-achieve",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-room",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-fruit",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-prize",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "scn-fruit-card",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "ach-school",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "desktop",
+  "w": 1920,
+  "h": 950,
+  "screen": "ach-arcade",
+  "ok": true,
+  "problems": [],
+  "scroll": 0
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "lobby",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "lobby",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "tunelog",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "tunelog",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "dex-card",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "dex-card",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "dex-mon",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "dex-mon",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "dex-relic",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "dex-relic",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "board",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "board",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "sstats-sum",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "sstats-sum",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "sstats-school",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "sstats-school",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-school",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-school",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-talent",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-talent",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-awaken",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-awaken",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-control",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-control",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-sound",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-sound",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-guide",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-guide",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-tal-ready",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-tal-ready",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-tal-gated",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-tal-gated",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-tal-end",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-tal-end",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "prep-awk-ready",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "prep-awk-ready",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "help",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "help",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "fight",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "fight",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "relic",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "relic",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "pause",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "pause",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "settings",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "settings",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "controls",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "controls",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "shop",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "shop",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "event",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "event",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "camp",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "camp",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "settle",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "settle",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "settle100",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "settle100",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "home",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "home",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-draw",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-draw",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-cut",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-cut",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-spread",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-spread",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-closeup",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-closeup",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "cards-summary",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "cards-summary",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-home",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-home",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-levels",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-levels",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-push",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-push",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-long",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-long",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-duel",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-duel",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-pen",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-pen",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-music",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-music",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-farm",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-farm",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-lead",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-lead",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-race",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-race",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-help",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-help",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-pause",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-pause",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "puz-win",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "puz-win",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "isl-home",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "isl-home",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "isl-sheet",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "isl-sheet",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "isl-tp",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "isl-tp",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-quiz",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-quiz",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-rank",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-rank",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-arcade",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-arcade",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-homework",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-homework",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-blocks",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-blocks",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-war",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-war",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-help",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-help",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-achieve",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-achieve",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-room",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-room",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-fruit",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-fruit",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-prize",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-prize",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "scn-fruit-card",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "scn-fruit-card",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "ach-school",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "ach-school",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 844,
+  "h": 340,
+  "screen": "ach-arcade",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "phone-rotate",
+  "w": 390,
+  "h": 664,
+  "screen": "ach-arcade",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "lobby",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "lobby",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "tunelog",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "tunelog",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "dex-card",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "dex-card",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "dex-mon",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "dex-mon",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "dex-relic",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "dex-relic",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "board",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "board",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "sstats-sum",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "sstats-sum",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "sstats-school",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "sstats-school",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-school",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-school",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-talent",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-talent",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-awaken",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-awaken",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-control",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-control",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-sound",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-sound",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-guide",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-guide",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-tal-ready",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-tal-ready",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-tal-gated",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-tal-gated",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-tal-end",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-tal-end",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "prep-awk-ready",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "prep-awk-ready",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "help",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "help",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "fight",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "fight",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "relic",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "relic",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "pause",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "pause",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "settings",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "settings",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "controls",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "controls",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "shop",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "shop",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "event",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "event",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "camp",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "camp",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "settle",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "settle",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "settle100",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "settle100",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "home",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "home",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-draw",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-draw",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-cut",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-cut",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-spread",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-spread",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-closeup",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-closeup",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "cards-summary",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "cards-summary",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-home",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-home",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-levels",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-levels",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-push",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-push",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-long",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-long",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-duel",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-duel",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-pen",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-pen",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-music",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-music",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-farm",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-farm",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-lead",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-lead",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-race",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-race",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-help",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-help",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-pause",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-pause",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "puz-win",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "puz-win",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "isl-home",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "isl-home",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "isl-sheet",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "isl-sheet",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "isl-tp",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "isl-tp",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-quiz",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-quiz",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-rank",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-rank",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-arcade",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-arcade",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-homework",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-homework",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-blocks",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-blocks",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-war",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-war",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-help",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-help",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-achieve",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-achieve",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-room",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-room",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-fruit",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-fruit",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-prize",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-prize",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "scn-fruit-card",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "scn-fruit-card",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "ach-school",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "ach-school",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 1180,
+  "h": 680,
+  "screen": "ach-arcade",
+  "rotate": "轉成橫的",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "device": "ipad-rotate",
+  "w": 820,
+  "h": 1040,
+  "screen": "ach-arcade",
+  "rotate": "轉回直的",
+  "ok": true,
+  "problems": []
+ }
+]
