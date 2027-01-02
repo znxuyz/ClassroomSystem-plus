@@ -428,10 +428,10 @@ const CardGame = {
     const f = typeof CardFilm !== 'undefined' ? CardFilm.look(code) : null;
     const skin = f && f.top && f.body ? ` has-skin" style="--pk-top:url('${f.top}');--pk-body:url('${f.body}')` : '';
     return `<div class="cg-pk${skin}">
-      <div class="cg-pk-top"><i class="cg-sheen"></i></div>
+      <div class="cg-pk-top"><i class="cg-sheen-clip"><i class="cg-sheen"></i></i></div>
       <div class="cg-pk-body">
         ${this.PACK_SHOW.map((no, i) => `<div class="cg-pk-art ${i === at ? 'is-on' : ''}">${this.cardHtml(code, no)}</div>`).join('')}
-        <i class="cg-sheen"></i>
+        <i class="cg-sheen-clip"><i class="cg-sheen"></i></i>
         <div class="cg-pk-label"><span>${escapeHtml(code)}</span><strong>${escapeHtml(this.packName(code))}</strong></div>
       </div>
     </div>`;
