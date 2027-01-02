@@ -227,12 +227,14 @@ Object.assign(ArcLobby, {
         </span>
       </article>`;
     };
-    const fixed = list.filter(r => !r.up), up = list.filter(r => r.up);
+    const fixed = list.filter(r => !r.up), up = list.filter(r => r.up), fuse = ARC_FUSIONS.filter(d => d.pool === pool);
     return `${this.dexChips(pools, pool, 'setDexPool')}
       <p class="arc-dex-lead" onclick="ArcLobby.openHint(this)">每打完一間戰鬥房,從三件遺物挑一件。遺物只在這一層有效,通關時換成星塵。</p>
       ${fixed.length ? `<section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#ffd060">固定遺物<small>${fixed.length} 件</small></h3>
         <div class="arc-dex-relics">${fixed.map(tile).join('')}</div></section>` : ''}
       ${up.length ? `<section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#7fd8ff">可升級遺物<small>${up.length} 組,同一件再拿到會升一階</small></h3>
-        <div class="arc-dex-relics">${up.map(tile).join('')}</div></section>` : ''}`;
+        <div class="arc-dex-relics">${up.map(tile).join('')}</div></section>` : ''}
+      ${fuse.length ? `<section class="arc-dex-group"><h3 class="arc-dex-head" style="--cat:#c79bff">合成限定<small>${fuse.length} 件,把兩件素材帶到合成爐熔成一件,兩件的能力都留著,再多一個</small></h3>
+        <div class="arc-dex-relics">${fuse.map(tile).join('')}</div></section>` : ''}`;
   }
 });

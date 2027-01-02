@@ -12,7 +12,11 @@ const out = await run(`(async () => {
     const due = __timers.filter(x => x.t <= now); __timers = __timers.filter(x => x.t > now); due.forEach(x => { try { x.fn(); } catch (e) {} }); } };
   const ui = (k, fn) => { const orig = ArcUI[k].bind(ArcUI); ArcUI[k] = (...a) => fn(orig, ...a); };
   ui('relicChoice', (o, offers, done) => { ArcUI.closeModal(); done(offers[0] && offers[0].id); });
-  ui('shop', (o, s, go) => { ArcUI.closeModal(); go(); });
+  /* 3.95.0:商店、工坊不會變成「用過」,自己記去過哪幾間 */
+  const been = new Set(), toVisit = r => ['shop', 'event', 'camp', 'kiln'].includes(r.kind) && !G.mz.used.has(r.id) && !been.has(G.floor + ':' + r.id);
+  const seen = () => been.add(G.floor + ':' + G.mz.cur);
+  ui('shop', (o, s, go) => { seen(); ArcUI.closeModal(); go(); });
+  ui('kiln', (o, k, go) => { seen(); ArcUI.closeModal(); go(); });
   ui('event', (o, s, go) => { ArcUI.closeModal(); go(); });
   ui('camp', (o, go) => { ArcUI.closeModal(); go(); });
   ArcUI.toast = () => {}; ArcUI.banner = () => {};
@@ -43,7 +47,7 @@ const out = await run(`(async () => {
     }
     if (G.phase === 'explore' && f % 15 === 0) {
       const m = G.mz, here = G.room;
-      if (['shop', 'event', 'camp'].includes(here.kind) && !m.used.has(here.id)) { G.p.x = 0; G.p.z = 0.5; }
+      if (toVisit(here)) { G.p.x = 0; G.p.z = 0.5; }
       else if (here.kind === 'portal') { G.p.x = 0; G.p.z = 0.5; }
       else { const dir = route(here.id, r => (r.kind === 'fight' || r.kind === 'boss') && !m.done.has(r.id)) || route(here.id, r => r.kind === 'portal');
         if (dir) { const [dx, dz] = ArcMaze.DIRS[dir]; G.p.x = dx * G.W; G.p.z = dz * G.H; G.moveCircle(G.p, 0, 0); } }
@@ -52,7 +56,7 @@ const out = await run(`(async () => {
   }
   const r = ended || G.run;
   return JSON.stringify({ school: '${school}', floor: ${floor}, done: !!ended, cleared: r.cleared, rooms: G.mz ? G.mz.done.size : 0, casts, combos,
-    supers: r.supers, dets: r.dets, hexFull: r.hexFull, stars: r.stars, fates: r.fates, flow: r.flow, stones: r.stones, breaks: r.breaks, kills: r.kills, errs: errs.slice(0, 3) });
+    supers: r.supers, dets: r.dets, hexFull: r.hexFull, stars: r.stars, fates: r.fates, flow: r.flow, stones: r.stones, breaks: r.breaks, kills: r.kills, gold: r.st && r.st.gold, errs: errs.slice(0, 3) });
 })()`);
 console.log(out);
 process.exit(0);

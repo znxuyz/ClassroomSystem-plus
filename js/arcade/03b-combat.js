@@ -740,7 +740,7 @@ const ArcCombat = {
     /* 凝結:這隻的下一次引爆 ×1.5 */
     if (e._coag > G.time) { total *= 1.5; e._coag = 0; ArcUI.dmgNum(e.x, e.z, '凝結', false, 'phys', 'info'); }
     /* 煉金坩堝:引爆 +20% */
-    if (G.ownedRelic('arCrucible')) { total *= 1.2; G.relicFired('arCrucible'); }
+    if (G.ownedRelic('arCrucible')) { total *= 1.2 + G.fuse('arCrucible', 'det'); G.relicFired('arCrucible'); }
     /* 天賦「催化」:引爆 +20% */
     total *= 1 + G.stat('T_alch_Det');
     if (G.run) G.run.dets = (G.run.dets || 0) + 1;   // 成就「煉成引爆」
@@ -1054,6 +1054,7 @@ const ArcCombat = {
       ArcUI.refresh && ArcUI.refresh();
     }
     G.damage(e, dmg, { elem: mode, src: 'hex', noCrit: true });
+    G.fuse('yinBlade', 'hex', e, h);      // 合成「兩儀斷月刃」:有陰有陽再 +25
     /* 天賦「卦象擴散」:30% 機率把一爻傳給 3 格內最近的另一隻怪 */
     if (G.stat('T_iching_Spread') && G.rand() < G.stat('T_iching_Spread')) {
       const t = G.nearest(x, z, 3, o => o !== e && o.hp > 0 && o.spawn <= 0);
@@ -1137,6 +1138,7 @@ const ArcCombat = {
       if (!best) return;
       G.bolt(t.x, t.z, best.x, best.z, c2);
       G.damage(best, dmg, { elem: el2, src: 'follow', noCrit: true });
+      G.fuse('cometBow', 'pierce', best);
       G.relicFired('cometBow');
     };
     if (!n) return;
@@ -1178,7 +1180,7 @@ const ArcCombat = {
       /* 太陽耀斑核心:超新星傷害 +30%、範圍 +1 */
       const flare = !!G.ownedRelic('sunFlare');
       /* 天賦「超新星」:傷害 +30% */
-      const R0 = flare ? 6 : 5, D0 = (flare ? 45 * 1.3 : 45) * (1 + G.stat('T_astro_Nova'));
+      const R0 = flare ? 6 : 5, D0 = (flare ? 45 * (1.3 + G.fuse('sunFlare', 'nova')) : 45) * (1 + G.stat('T_astro_Nova'));
       if (flare) G.relicFired('sunFlare');
       G.later.push({ t: 0.6, fn: () => {
         const x = G.p.x, z = G.p.z;

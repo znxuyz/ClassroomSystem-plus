@@ -176,7 +176,7 @@ const ArcUI = {
     this.$('arcBuffs').innerHTML = p.buffs.map(b =>
       `<span class="arc-buff" title="${escapeHtml(b.id)}">${b.icon || '✦'}<i style="width:${Math.max(0, b.t / b.max * 100)}%"></i></span>`).join('');
     /* 12/18:內容有變才重畫,不然遺物發動時的閃光(relicPing)會被每 0.1 秒的重畫洗掉 */
-    const relicHtml = G.relics.map(R =>
+    const relicHtml = G.shownRelics().map(R =>
       `<span class="arc-relic r${arcRelicTier(R.def, R.lv)}" data-relic="${R.def.id}" title="${escapeHtml(R.def.name + (R.def.up ? ' ' + 'I'.repeat(R.lv) : '') + '\n' + G.relicText(R.def, R.lv))}">${this.relicIcon(R.def)}${R.def.up ? this.relicLv(R.lv, 'is-mini') : ''}</span>`).join('');
     if (relicHtml !== this._relicHtml) { this.$('arcRelics').innerHTML = relicHtml; this._relicHtml = relicHtml; }
     this._lastRefresh = performance.now();
@@ -198,6 +198,12 @@ const ArcUI = {
       onerror="this.parentNode.outerHTML='<div class=&quot;arc-event-icon&quot;>'+this.dataset.e+'</div>'"></div>`;
   },
   relicIcon(def) {
+    /* 合成限定(3.95.0):先試正式的圖(recipes.json 的檔名),還沒畫好就用兩件素材的圖並排;試過載不到的這次開著就不再試 */
+    if (def.fusion) {
+      const pair = `<span class="arc-ico-pair">${def.of.map(x => this.relicIcon(arcRelicDef(x))).join('')}</span>`;
+      if ((this._noArt || (this._noArt = new Set())).has(def.id)) return pair;
+      return `<img class="arc-ico" src="${ART_BASE}arcade/relics/relic-${def.id}.webp" alt="" data-e="${escapeHtml(pair)}" onerror="ArcUI._noArt.add('${def.id}');this.outerHTML=this.dataset.e">`;
+    }
     return ARC_RELIC_NOART.includes(def.id) ? def.icon : this.iconImg(`${ART_BASE}arcade/relics/relic-${def.id}.webp`, def.icon);
   },
   schoolIcon(s) {
@@ -632,6 +638,7 @@ const ArcUI = {
 
   relicMeta(def, lv) {
     const rar = ARC_RARITY[arcRelicTier(def, lv)];
+    if (def.fusion) return `合成限定 · ${def.of.map(x => arcRelicDef(x).name).join(' + ')}`;
     return `${def.pool === 'gen' ? '通用' : ((ARC_SCHOOLS.find(x => x.id === def.pool) || {}).name || '') + '專用'} · ${def.up ? '可升級' : '固定'} · ${rar}`;
   },
 
@@ -650,7 +657,7 @@ const ArcUI = {
     this.openModal('relic', `
       <div class="arc-relic-head">
         <div class="arc-panel-title">${escapeHtml((this._relicOpts && this._relicOpts.title) || '這一間打完了!選一件遺物(只在這一層有效)')}</div>
-        <button class="arc-btn arc-held-btn" onclick="ArcUI.relicHeld()">🎒 我的遺物 ${ArcGame.relics.length} 件</button>
+        <button class="arc-btn arc-held-btn" onclick="ArcUI.relicHeld()">🎒 我的遺物 ${ArcGame.shownRelics().length} 件</button>
       </div>
       ${ArcGame.canRelicReroll && ArcGame.canRelicReroll() ? `<div class="arc-panel-foot"><button class="arc-btn" onclick="ArcUI.relicReroll()">🔄 再看看(天賦:這一層還能換 ${ArcGame.canRelicReroll()} 次)</button></div>` : ''}
       <div class="arc-choice-row arc-relic-row">
@@ -687,7 +694,7 @@ const ArcUI = {
   heldRelicsHtml() {
     const G = ArcGame;
     if (!G.relics.length) return `<div class="arc-held-empty">還沒有遺物,這次選的就是你的第一件!</div>`;
-    return `<div class="arc-held-list">${G.relics.map(R => {
+    return `<div class="arc-held-list">${G.shownRelics().map(R => {
       const def = R.def, lv = R.lv || 1;
       return `<div class="arc-held">
         <span class="arc-relic-big r${arcRelicTier(def, lv)}">${this.relicIcon(def)}</span>
@@ -929,12 +936,13 @@ const ArcUI = {
   },
 
   /* ---------- 暫停 ----------
-     暫停放四件事:繼續遊戲、遊戲設定、先離開(下次接著打)、離開並結算(3.14.0)。
+     暫停放五件事:繼續遊戲、合成配方(3.95.0)、遊戲設定、先離開(下次接著打)、離開並結算(3.14.0)。
      操作方式、組合表、聲音、出牌提示都收在「遊戲設定」裡。
      Esc:組合表(從設定打開的)→ 設定 → 暫停 → 回到戰鬥 */
   togglePause() {
     const G = ArcGame;
     if (this._modal === 'relic-held') { this.relicPick(); return; }  /* Esc = 回去選遺物 */
+    if (this._modal === 'fuse-book') { this.fuseBookBack(); return; }  /* Esc = 從合成配方回到暫停 */
     if (this._modal === 'result') { ArcSettle.skip(); return; }      /* Esc = 跳過結算動畫 */
     if (this._modal && !['pause', 'settings', 'recipes', 'settle', 'controls'].includes(this._modal)) return;
     if (this._modal === 'settings' || this._modal === 'settle') { this.pauseMenu(); return; }
@@ -950,6 +958,7 @@ const ArcUI = {
       <div class="arc-panel-title">暫停</div>
       <div class="arc-event-choices">
         <button class="arc-btn is-main" onclick="ArcUI.resume()">繼續遊戲</button>
+        <button class="arc-btn" onclick="ArcUI.fuseBook(() => ArcUI.pauseMenu())">合成配方</button>
         <button class="arc-btn" onclick="ArcUI.settings()">遊戲設定</button>
         <button class="arc-btn" onclick="ArcUI.quit()">先離開(下次從這一間接著打)</button>
         <button class="arc-btn is-danger" onclick="ArcUI.askSettle()">離開並結算(這一層重新開始,可以換流派)</button>

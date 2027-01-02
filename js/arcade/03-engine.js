@@ -506,7 +506,7 @@ const ArcGame = {
       hpBonus: (this.base.Max_HP || 0) - ((this.opt.stats || {}).Max_HP || 0),
       hp: Math.max(1, Math.ceil(p.hp)), shield: Math.ceil(p.shield), energy: Math.floor(p.energy),
       gold: p.gold, extraAtk: p.extraAtk || 0,
-      relics: this.relics.map(R => ({ id: R.def.id, lv: R.lv, st: keep(R) })),
+      relics: this.relics.map(R => Object.assign({ id: R.def.id, lv: R.lv, st: keep(R) }, R.in ? { in: R.in } : null)),   // in:熔進哪一件合成遺物(3.95.0)
       run: { kills: r.kills, bosses: r.bosses, ults: r.ults, maxGold: r.maxGold, cleanWaves: r.cleanWaves, hurt: r.hurt,
              combos: Object.assign({}, r.combos), gate10: r.gate10, t0: r.t0, shopBuys: r.shopBuys, flow: r.flow,
              stones: r.stones, maxLv: r.maxLv, combosSeen: r.combosSeen,
@@ -527,7 +527,7 @@ const ArcGame = {
     this.setSchool(ARC_DECKS[sv.school] ? sv.school : 'rune');
     (sv.relics || []).forEach(o => {
       const def = arcRelicDef(o.id);
-      if (!def) return;
+      if (!def || def.fusion || this.ownedRelic(def.id)) return;
       const R = { def, lv: def.up ? Math.max(1, Math.min(3, o.lv || 1)) : 0, st: o.st || {}, mod: null };
       R.L = this.relicLevelData(def, R.lv);
       this.relics.push(R);
@@ -535,7 +535,8 @@ const ArcGame = {
       if (h && h.init) h.init(this, R);
       this.relicStatMod(R);
     });
-    this.run.relics = this.relics.length;
+    this.fuseRestore(sv.relics);
+    this.run.relics = this.relicCount();
     Object.assign(this.p, { hp: Math.min(this.stat('Max_HP'), sv.hp || 1), shield: sv.shield || 0, energy: sv.energy || 0,
                             gold: sv.gold || 0, extraAtk: sv.extraAtk || 0 });
     this.rerolls = sv.rerolls || 0;
@@ -888,7 +889,7 @@ const ArcGame = {
     r.cleared = true;
     r.cleanFloor = !this.floorHurt;
     r.secs = Math.round((Date.now() - r.t0) / 1000);
-    r.relicList = this.relics.map(R => ({ up: !!R.def.up, lv: R.lv, rarity: R.def.rarity || 1 }));
+    r.relicList = this.relics.filter(R => !R.def.fusion).map(R => ({ up: !!R.def.up, lv: R.lv, rarity: R.def.rarity || 1 }));
     const res = this.opt.onFloorEnd ? this.opt.onFloorEnd(r) : { dust: 0, got: [] };
     ArcUI.floorResult(r, res);
   },
@@ -1029,7 +1030,7 @@ const ArcGame = {
       if (h && h.init) h.init(this, R);
       this.relicStatMod(R);
     }
-    this.run.relics = this.relics.length;
+    this.run.relics = this.relicCount();
     /* 3.36.28:拿到(或升級)遺物時,腳下衝起一道特效庫新畫的光柱,染上遺物的稀有度色(只改長相) */
     try {
       const R2 = this.ownedRelic(id), tier = R2 ? arcRelicTier(def, R2.lv) : 1;
@@ -1046,7 +1047,7 @@ const ArcGame = {
     const R = this.relics[i];
     Object.values(R.st || {}).forEach(v => { if (v && typeof v === 'object' && 'life' in v && 'mesh' in v) v.dead = true; });
     this.relics.splice(i, 1);
-    this.run.relics = this.relics.length;
+    this.run.relics = this.relicCount();
     if (typeof ArcUI !== 'undefined') ArcUI.refresh();
     return true;
   },

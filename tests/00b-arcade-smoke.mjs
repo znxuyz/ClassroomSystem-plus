@@ -90,7 +90,10 @@ const res = await run(`(async () => {
     ArcUI.closeModal(); done(offers[0] && offers[0].id);
   });
   R.nodes = [];
-  ui('shop', (o, s, go) => { R.nodes.push('shop'); try { o(s, () => {}); } catch (e) { note('商店', e); } ArcUI.closeModal(); go(); });
+  /* 3.95.0:商店、工坊可以反覆進出,不會變成「用過」→ 自動走的人自己記去過哪幾間 */
+  const been = new Set(), toVisit = r => ['shop', 'event', 'camp', 'kiln'].includes(r.kind) && !G.mz.used.has(r.id) && !been.has(r.id);
+  ui('kiln', (o, k, go) => { R.nodes.push('kiln:' + k); been.add(G.mz.cur); try { G.p.gold += 100; o(k, () => {}); ArcUI.kilnDo(G.kilnState().v); if (ArcUI._kv && ArcUI._kv.sel && !ArcUI._kv.out && k !== 'fusion') note('熔爐', new Error('沒有做成')); ArcUI.fuseBook(() => {}); } catch (e) { note('熔爐', e); } ArcUI._kv = null; ArcUI.closeModal(); go(); });
+  ui('shop', (o, s, go) => { R.nodes.push('shop'); been.add(G.mz.cur); try { o(s, () => {}); } catch (e) { note('商店', e); } ArcUI.closeModal(); go(); });
   ui('event', (o, s, go) => { R.nodes.push('event'); try { o(s, () => {}); } catch (e) { note('事件', e); } ArcUI.closeModal(); go(); });
   ui('camp', (o, go) => { R.nodes.push('camp'); try { o(() => {}); } catch (e) { note('營火', e); } ArcUI.closeModal(); go(); });
   ArcMeta.data = ArcMeta.blank(); ArcMeta.data.schools = schools.slice(); ArcMeta._key = { classId: null, uid: 'guest' };
@@ -112,7 +115,7 @@ const res = await run(`(async () => {
     if (ArcUI._modal !== 'pause' || !G.paused) bad('Esc 沒有打開暫停');
     ['繼續遊戲', '遊戲設定', '先離開', '離開並結算'].forEach(t => { if (!ph.includes(t)) bad('暫停少了「' + t + '」'); });
     ['組合表', '換成', '聲音', '出牌提示'].forEach(t => { if (ph.includes(t)) bad('暫停上不該有「' + t + '」'); });
-    if ((ph.match(/class="arc-btn/g) || []).length !== 4) bad('暫停不是四顆按鈕(3.14.0 多了離開並結算)');
+    if ((ph.match(/class="arc-btn/g) || []).length !== 5) bad('暫停不是五顆按鈕(3.14.0 多了離開並結算、3.95.0 多了合成配方)');
     ArcUI.settings();
     const sh = seen.settings || '';
     ['操作方式', '出牌提示', '組合表', '聲音'].concat(ARC_CONTROLS.map(c => c.name)).forEach(t => { if (!sh.includes(t)) bad('設定少了「' + t + '」'); });
@@ -300,11 +303,11 @@ const res = await run(`(async () => {
     if (G.phase === 'explore' && f % 15 === 0) {
       try {
         const m = G.mz, here = G.room;
-        if (['shop', 'event', 'camp'].includes(here.kind) && !m.used.has(here.id)) { G.p.x = 0; G.p.z = 0.5; /* 走去碰攤位/石碑/營火 */ }
+        if (toVisit(here)) { G.p.x = 0; G.p.z = 0.5; /* 走去碰攤位/石碑/營火 */ }
         else if (here.kind === 'portal') { G.p.x = 0; G.p.z = 0.5; }
         else {
           if (m.done.has(here.id)) R.maze.doorsOpen++;
-          const dir = route(here.id, r => ['shop', 'event', 'camp'].includes(r.kind) && !m.used.has(r.id))
+          const dir = route(here.id, r => toVisit(r))
             || route(here.id, r => (r.kind === 'fight' || r.kind === 'boss') && !m.done.has(r.id))
             || route(here.id, r => r.kind === 'portal');
           if (!dir) note('迷宮', new Error('找不到路 在第 ' + here.id + ' 間'));

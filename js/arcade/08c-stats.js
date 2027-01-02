@@ -91,8 +91,10 @@ const ArcStats = (() => {
      之後它們打到人時(updateBullets 的 vcx、updateZone、later)再換回那一件。 */
   function wrapRelics(G) {
     if (typeof ArcRelicFx === 'undefined') return;
-    Object.keys(ArcRelicFx).forEach(id => {
-      const h = ArcRelicFx[id];
+    Object.keys(ArcRelicFx).forEach(key => {
+      const h = ArcRelicFx[key];
+      /* 合成遺物(3.95.0)額外加成的傷害算在第一件素材頭上:統計的代碼維持原本那一份,不送新代碼上去 */
+      const fu = typeof ARC_FUSION_BY !== 'undefined' && ARC_FUSION_BY[key], id = fu ? fu.of[0] : key;
       if (!h || typeof h !== 'object' || h.__stat) return;
       Object.defineProperty(h, '__stat', { value: true, enumerable: false });
       Object.keys(h).forEach(k => {

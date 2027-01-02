@@ -57,7 +57,9 @@
      一直在加成的被動(quiet)只閃圖示 */
   U.relicPing = function (G, id, quiet) {
     if (!this.root || !G || !G.p) return;
-    const R = G.relics.find(x => x.def.id === id);
+    let R = G.relics.find(x => x.def.id === id);
+    /* 已經熔進合成遺物的素材(3.95.0):畫面上只有合成那一件,閃它、飄它的名字 */
+    if (R && R.in) { id = R.in; R = G.ownedRelic(id); }
     if (!R) return;
     const st = this._relicPing || (this._relicPing = {});
     const s = st[id] || (st[id] = { flash: -9, text: -9 });

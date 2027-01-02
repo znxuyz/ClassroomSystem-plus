@@ -63,7 +63,7 @@ function gzFlow(G, c) {
 
 /* 相剋玉環:這次的五行剋上一次的,連擊不歸零(8 秒一次) */
 const GZ_KE_CD = 8;
-function gzKeCd(G) { return GZ_KE_CD; }
+function gzKeCd(G) { const R = G.ownedRelic && G.ownedRelic('gzKeRing'); return GZ_KE_CD - (R && R.in === 'fusionGanzhi01' ? ArcRelicFx.fusionGanzhi01.keCd() : 0); }   // 合成「太極生剋盤」:6 秒
 function gzKeReady(G) {
   const R = G.ownedRelic && G.ownedRelic('gzKeRing');
   return !!R && !(R.st.saveAt != null && G.time >= R.st.saveAt && G.time - R.st.saveAt < gzKeCd(G));
@@ -73,6 +73,7 @@ function gzKeSave(G) {
   R.st.saveAt = G.time;
   ArcUI.dmgNum(G.p.x, G.p.z, '剋而不斷', false, null, 'info');
   G.relicFired('gzKeRing', true);
+  if (R.in) G.relicFired(R.in, true);
 }
 
 /* 帶著字的召喚獸彈 */
@@ -863,7 +864,8 @@ Object.assign(ArcRelicFx, {
   /* 12/21:原本 20% 立刻補一張牌,改成敲鈴震一圈 */
   gzBell: {
     onCast(G, R, c) {
-      if (!c.flow || G.rand() >= 0.2) return;
+      const sure = G.fuse('gzBell', 'five', !!c.flow);
+      if (!c.flow || (!sure && G.rand() >= 0.2)) return;
       G.aoe(G.p.x, G.p.z, 2.5, 15, { elem: 'phys', src: 'relic', color: GZ_C.metal, onHit: e => { if (!e.boss) G.status(e, 'stun', 0.5); } });
     }
   },
@@ -1030,6 +1032,7 @@ Object.assign(ArcRelicFx, {
       if (i.src === 'relic' || !(e.st.freeze && e.st.freeze.t > 0) || (e._mirror || -9) > G.time - 1) return;
       e._mirror = G.time;
       G.aoe(e.x, e.z, 1.3, 15, { elem: 'ice', src: 'relic', color: ARC_ELEM_COLOR.ice });
+      G.fuse('arSilverMirror', 'shatter');
     }
   },
   arGoldLeaf: { onPickup(G, R, kind) { if (kind === 'gold' && G.rand() < 0.07) G.heal(1); } },
@@ -1040,6 +1043,7 @@ Object.assign(ArcRelicFx, {
       if (R.st.used || v <= 0) return v;
       R.st.used = true;
       G.puff(G.p.x, G.p.z, 0xffffff, 1.6);
+      G.fuse('arDove', 'dove');
       return 0;
     }
   },

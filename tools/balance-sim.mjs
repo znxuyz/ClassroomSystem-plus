@@ -18,6 +18,7 @@
      node tools/balance-sim.mjs --preset quick|boss100|full   (預設的組合,見 PRESETS)
      --schools rune,tarot   只跑幾派(預設六派);--jobs 4 平行(預設 CPU 數);--out 檔名.json
      --neutral              把 Boss 的流派相性全部當 1(量流派本身強弱,不看這層怕誰)
+     --fuse 0 | 1           每一派都帶同樣的六件(自己這一派三個合成配方的素材);0 = 不合成、1 = 三組都合成(3.95.0)
    結果:每個情境一行 JSON(--out 會存成陣列);最後印六派彙總表。
    機器人不是學生,數字只拿來「互相比較」,不是學生真的會打出來的秒數(見 docs/遊戲設計/秘儀地城-平衡報告.md)。
    ============================================================ */
@@ -246,6 +247,11 @@ const VM_CODE = String.raw`
     G.enemies.slice().forEach(e => { try { G.removeMesh(e); } catch (_) {} }); G.enemies.length = 0;
     /* relic-audit.mjs:只帶這一件遺物(relicLv 次 = 升到幾級) */
     if (cfg.relic) { for (let i = 0; i < (cfg.relicLv || 1); i++) G.addRelic(cfg.relic); }
+    else if (cfg.fuse != null) {
+      const L = ARC_FUSIONS.filter(d => d.pool === cfg.school);
+      L.forEach(d => d.of.forEach(x => G.addRelic(x)));
+      if (cfg.fuse) L.forEach(d => { G.p.gold += 60; const r = G.forgeFuse(d.id); if (!r.ok) throw new Error('合成失敗 ' + d.id + ' ' + r.why); });
+    }
     else giveRelics(cfg.tier, cfg.school);
     const kind = G.floorKind(cfg.floor);
     if (cfg.enc === 'boss') {
@@ -341,7 +347,7 @@ export function scenarios(o) {
   for (const enc of o.enc) for (const floor of o.floors) for (const tier of o.tiers) for (const skill of o.skills) for (const school of o.schools)
     for (let seed = 1; seed <= o.seeds; seed++) {
       if (enc === 'boss' && ![0, 3, 5, 8].includes(floor % 10)) continue;
-      out.push(o.neutral ? { school, floor, tier, skill, enc, seed, neutral: true } : { school, floor, tier, skill, enc, seed });
+      out.push(Object.assign({ school, floor, tier, skill, enc, seed }, o.neutral ? { neutral: true } : null, o.fuse != null ? { fuse: +o.fuse } : null));
     }
   return out;
 }
@@ -381,7 +387,7 @@ if (process.argv[1] && process.argv[1].endsWith('balance-sim.mjs')) {
   if (a.worker) { await worker(JSON.parse(a.worker)); process.exit(0); }
   const P = a.preset ? PRESETS[a.preset] : {};
   const o = { floors: list(a.floors, P.floors || [5]).map(Number), tiers: list(a.tiers, P.tiers || ['built']), skills: list(a.skills, P.skills || ['normal']),
-    enc: list(a.enc, P.enc || ['boss']), seeds: +(a.seeds || P.seeds || 1), schools: list(a.schools, SCHOOLS), jobs: a.jobs ? +a.jobs : undefined, neutral: !!a.neutral,
+    enc: list(a.enc, P.enc || ['boss']), seeds: +(a.seeds || P.seeds || 1), schools: list(a.schools, SCHOOLS), jobs: a.jobs ? +a.jobs : undefined, neutral: !!a.neutral, fuse: a.fuse,
     onRow: (r, i, n) => { if (!a.quiet) process.stderr.write(`\r${i}/${n} ${r.school} f${r.floor} ${r.enc} ${r.tier}/${r.skill} t=${r.t}s dps=${r.dps}      `); } };
   const t0 = Date.now();
   const rows = await runSim(o);

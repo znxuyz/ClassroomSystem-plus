@@ -280,6 +280,7 @@ const ArcRelicFx = {
       G.p.hp = 1; G.p.invuln = 3;
       G.shock(G.p.x, G.p.z, 3, 0xffffff);
       ArcUI.toast('破曉生命石碎了 —— 保住一命');
+      G.fuse('dawnStone', 'saved');
     }
   },
   turtle: {
@@ -296,6 +297,7 @@ const ArcRelicFx = {
       if (!R.st.ready) return;
       R.st.ready = false;
       arcRelicShot(G, { ang: c.aim, dmg: 36, elem: 'dark', color: ARC_ELEM_COLOR.dark, homing: true, size: 0.8 });
+      G.fuse('eclipse', 'blade', c.aim);
     }
   },
   echoFlute: {
@@ -320,7 +322,7 @@ const ArcRelicFx = {
       if (R.st.cd > 0) return false;
       R.st.cd = 6;   // 3.72.0:9 → 6 秒、18 → 26
       const t = arcNear(G, G.p.x, G.p.z);
-      if (t) arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 26, color: 0xffc070, homing: t });
+      if (t) { arcRelicShot(G, { ang: arcAngTo(G, t), dmg: 26, color: 0xffc070, homing: t }); G.fuse('dreamNet', 'reflect'); }
       G.puff(G.p.x, G.p.z, 0xffc070, 1.4);
       return true;
     }
@@ -375,6 +377,7 @@ const ArcRelicFx = {
         onBlock: b => {
           const back = Math.atan2(-b.vx, -b.vz);
           arcRelicShot(G, { x: b.x, z: b.z, ang: back, dmg: 24, color: 0xd0e8ff });
+          G.fuse('mirror', 'reflect');
         } });
     }
   },
@@ -403,6 +406,7 @@ const ArcRelicFx = {
       G.hornUsed = true;
       G.enemies.slice().forEach(e => G.damage(e, 70, { elem: 'phys', src: 'relic' }));   // 3.72.0:45 → 70
       G.shock(G.p.x, G.p.z, 8, 0xffd080);
+      G.fuse('warHorn', 'horn');
     }
   },
   candle: {
@@ -747,7 +751,7 @@ const ArcEvents = [
   { id: 'wish', from: 91, band: 9, icon: '💎', title: '許願水晶', text: '一顆巨大的彩虹水晶。輕聲說:「獻上一件寶物,我還你一件更好的。」',
     prep(G) {
       const tier = R => arcRelicTier(R.def, R.lv);
-      const mine = G.relics.slice().sort((a, b) => tier(a) - tier(b)).slice(0, 3);
+      const mine = G.looseRelics().sort((a, b) => tier(a) - tier(b)).slice(0, 3);
       const offer = mine.map(R => ({ label: `獻上「${R.def.name}」換一件更好的`, go: G2 => {
         const t = tier(R);
         let o = G2.relicOffer(1, null, { minTier: Math.min(4, t + 1) }).filter(x => x.id !== R.def.id);

@@ -3306,3 +3306,162 @@ body.arc-open { overflow: hidden; }
   .arc-slot .arc-relic-text { font-size: 11px; line-height: 1.2; }
   .arc-modal[data-kind="six"] .arc-shop-bottom { margin-top: 3px; }
 }
+
+/* ============================================
+   3.95.0 三座熔爐、合成配方(js/arcade/05f-forge-ui.js)
+   · 外框、標題、主按鈕的樣子照美術庫的 forge-v1/forge.css(.af);這裡排版,並且在它載不到時有一樣的底
+   · 電腦、平板、手機橫拿:左邊清單自己捲、右邊說明,按鈕永遠在右下看得到;手機直拿:清單在上
+   · is-forging:按下去的 1.2 秒,整個畫面讓開看爐子
+============================================ */
+.arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) { transition: background-color 0.2s; }
+.arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) .arc-panel { width: min(980px, 100%); height: min(640px, 100%); padding: 0; background: none; border: 0; box-shadow: none; overflow: hidden; display: flex; text-align: left; }
+.arc-modal[data-kind="kiln"] .arc-panel:has(.is-out) { width: min(560px, 100%); height: auto; }
+.arc-modal.is-forging { background: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; }
+.arc-modal.is-forging .arc-panel { opacity: 0; transform: translateY(24px); transition: opacity 0.15s, transform 0.15s; animation: none; }
+.arc-kiln {
+  --kac: #ffd379;      /* 這座爐子的主色(跟 forge.css 的 --accent 同一組) */
+  flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 0%, #383045, transparent 58%), #161421; border: 1px solid #85704f; border-radius: var(--r-card); padding: var(--pad-sm) var(--pad); color: #fff1d3; font-size: 14px; line-height: 1.5; }
+.arc-kiln[data-kind="fusion"] { --kac: #dfa8ff; }
+.arc-kiln[data-kind="reforge"] { --kac: #ff9873; }
+.arc-kiln .arc-khead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; padding: 0 0 10px; flex-wrap: nowrap; }
+.arc-kiln h2 { margin: 0; font-size: 21px; color: var(--kac); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.arc-kiln h2 .arc-ico { width: 28px; height: 28px; margin: 0; }
+.arc-khead small { color: #bfbaca; font-size: 13px; line-height: 1.4; }
+.arc-kiln .arc-purse { grid-column: auto; grid-row: auto; align-self: center; font-size: 17px; padding: 2px 12px; }
+.arc-kiln button { cursor: pointer; font: inherit; color: inherit; min-height: 44px; border-radius: 10px; border: 1px solid #695978; background: #262233; padding: 8px 14px; }
+.arc-kiln button:focus-visible { outline: 2px solid var(--kac); outline-offset: 1px; }
+.arc-kiln button:disabled { opacity: 0.55; cursor: default; }
+.arc-kiln button.primary { background: linear-gradient(#fff6da, var(--kac)); color: #211829; font-weight: 800; flex: 1 1 auto; }
+.arc-kbody { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(230px, 5fr) minmax(0, 7fr); gap: 14px; padding-top: 12px; }
+.arc-kiln.is-out .arc-kbody { grid-template-columns: minmax(0, 1fr); }
+.arc-klist { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-auto-rows: max-content; align-content: start; gap: 6px; padding: 2px 6px 2px 2px; }
+.arc-kmain { min-height: 0; display: flex; flex-direction: column; }
+.arc-kview { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+.arc-kiln footer { flex: none; display: flex; flex-wrap: nowrap; gap: 10px; margin-top: 10px; }
+.arc-kempty { padding: 18px; color: #bfbaca; text-align: center; margin: auto; }
+.arc-kiln .arc-kchip { display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 10px; width: 100%; background: linear-gradient(140deg, #383247, #1c1927); border-color: #534655; }
+.arc-kchip > span:last-child { min-width: 0; flex: 1 1 auto; }
+.arc-kchip b { display: block; font-size: 14px; line-height: 1.3; }
+.arc-kchip small { display: block; font-size: 12px; line-height: 1.3; color: #bfbaca; }
+.arc-kiln .arc-kchip.is-on { border-color: var(--kac); box-shadow: inset 0 0 0 1px var(--kac); }
+.arc-kchip.is-no > *, .arc-kchip.is-none > *, .arc-kchip.is-done > * { opacity: 0.6; }
+.arc-kchip.is-ready small { color: var(--kac); font-weight: 700; }
+.arc-kiln .arc-relic-big { flex: none; width: 48px; height: 48px; font-size: 24px; }
+.arc-kiln .arc-relic-big .arc-ico { width: 84%; height: 84%; margin: 0; }
+.arc-kchip .arc-relic-big { width: 42px; height: 42px; }
+.arc-kpair { flex: none; display: flex; }
+.arc-kpair i { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px dashed #6c6078; background: #14111e; font-style: normal; font-size: 18px; filter: grayscale(1) brightness(0.55); }
+.arc-kpair i + i { margin-left: -8px; }
+.arc-kpair i.has { border: 1px solid var(--kac); filter: none; }
+.arc-kiln .arc-kpair .arc-ico { width: 30px; height: 30px; margin: 0; }
+.arc-kcard { display: flex; gap: 12px; align-items: center; padding: var(--pad-sm); border: 1px solid #534655; border-radius: var(--r-card); background: rgba(16, 14, 28, 0.55); }
+.arc-kcard .arc-relic-big { width: 64px; height: 64px; font-size: 32px; }
+.arc-kcard-b { min-width: 0; flex: 1 1 auto; }
+.arc-kcard .arc-relic-name { font-size: 16px; line-height: 1.35; }
+.arc-kcard .arc-rlv { margin-left: 4px; }
+.arc-kcard .arc-relic-text { font-size: 13.5px; line-height: 1.45; }
+.arc-kcard em, .arc-kpart em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #211829; background: var(--kac); border-radius: 6px; padding: 1px 7px; margin-right: 6px; vertical-align: 1px; }
+.arc-kcard.is-fuse { border-color: var(--kac); }
+.arc-karrow { text-align: center; color: var(--kac); line-height: 1; font-size: 13px; }
+.arc-kodds { padding: var(--pad-sm); border: 1px solid var(--kac); border-radius: var(--r-card); background: rgba(16, 14, 28, 0.55); display: flex; flex-direction: column; gap: 6px; }
+.arc-kodds small { color: #bfbaca; font-size: 12px; }
+.arc-kpool { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.arc-kpool .arc-relic { position: static; width: 34px; height: 34px; }
+.arc-kiln .arc-kpool .arc-ico { width: 84%; height: 84%; margin: 0; }
+.arc-kbars { display: grid; gap: 4px; }
+.arc-kbar { --c: #d79a62; display: grid; grid-template-columns: 3em minmax(0, 1fr) 4em; align-items: center; gap: 8px; font-size: 13px; }
+.arc-kbar.r2 { --c: #c8d0e0; } .arc-kbar.r3 { --c: #ffd060; } .arc-kbar.r4 { --c: #ff8cff; }
+.arc-kbar i { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.arc-kbar u { display: block; height: 100%; border-radius: 5px; background: var(--c); }
+.arc-kbar b { text-align: right; color: var(--c); }
+.arc-kparts { display: grid; gap: 6px; }
+.arc-kpart { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border: 1px solid #534655; border-radius: 10px; background: #282333; }
+.arc-kpart > div { min-width: 0; }
+.arc-kpart b { display: block; font-size: 14px; line-height: 1.3; }
+.arc-kpart b small { margin-left: 8px; font-size: 12px; color: var(--kac); font-weight: 600; }
+.arc-kpart > div > span { display: block; font-size: 12.5px; line-height: 1.4; }
+.arc-kiln.is-out .arc-kx { display: none; }
+.arc-kpart.is-miss { border-style: dashed; }
+.arc-kpart.is-miss > * { opacity: 0.62; }
+.arc-kpart.is-miss b small { color: #ffb4a0; }
+.arc-kout { display: flex; flex-direction: column; gap: 8px; }
+.arc-kgot { text-align: center; font-size: 20px; font-weight: 800; color: var(--kac); }
+/* 還沒有正式圖的合成遺物:兩件素材的圖並排 */
+.arc-ico-pair { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.arc-ico-pair > .arc-ico, .arc-relic-big .arc-ico-pair > .arc-ico, .arc-kiln .arc-ico-pair > .arc-ico { width: 62%; height: 62%; margin: 0 -9%; flex: none; }
+.arc-ico-pair > .arc-ico:first-child { transform: translate(6%, -14%); }
+.arc-ico-pair > .arc-ico:last-child { transform: translate(-6%, 14%); }
+@media (max-width: 560px) {
+  .arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) { padding: 6px; }
+  .arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) .arc-panel { height: 100%; }
+  .arc-kiln { padding: 10px; }
+  .arc-kiln .arc-khead { grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 8px; padding-bottom: 6px; }
+  .arc-kiln h2 { font-size: 18px; }
+  .arc-khead small { grid-row: 2; grid-column: 1 / -1; font-size: 12px; }
+  .arc-kbody { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 7fr); gap: 8px; padding-top: 8px; }
+  .arc-klist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arc-kiln .arc-kchip { padding: 4px 8px; gap: 8px; }
+  .arc-kchip b { font-size: 13px; }
+  .arc-kchip small { font-size: 11.5px; }
+  .arc-kpair i { width: 30px; height: 30px; }
+  .arc-kpair i + i { margin-left: -12px; }
+  .arc-kiln .arc-kpair .arc-ico { width: 25px; height: 25px; }
+  .arc-kchip .arc-relic-big { width: 36px; height: 36px; }
+  .arc-kcard { padding: 8px 10px; gap: 10px; }
+  .arc-kcard .arc-relic-text { font-size: 12.5px; }
+  .arc-kpart { padding: 5px 8px; gap: 8px; }
+  .arc-kpart .arc-relic-big { width: 40px; height: 40px; }
+  .arc-kpart > div > span { font-size: 12px; line-height: 1.35; }
+  .arc-kiln footer { margin-top: 6px; }
+  .arc-kiln.is-out .arc-kbody { grid-template-rows: auto; }
+  .arc-kcard .arc-relic-big { width: 50px; height: 50px; font-size: 25px; }
+}
+@media (max-height: 500px) {
+  .arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) { padding: 4px calc(4px + env(safe-area-inset-right)) 4px calc(4px + env(safe-area-inset-left)); }
+  .arc-modal:is([data-kind="kiln"], [data-kind="fuse-book"]) .arc-panel:not(.arc-settle) { height: 100%; padding: 0; }
+  .arc-modal[data-kind="kiln"] .arc-panel:not(.arc-settle):has(.is-out) { height: auto; max-height: 100%; }
+  .arc-kiln { padding: 6px 10px; }
+  .arc-kiln .arc-khead { padding-bottom: 4px; }
+  .arc-kiln h2 { font-size: 17px; }
+  .arc-kiln h2 .arc-ico { width: 22px; height: 22px; }
+  .arc-khead small { font-size: 11.5px; line-height: 1.3; }
+  .arc-kiln .arc-purse { font-size: 15px; padding: 0 10px; }
+  .arc-kiln .arc-kx { padding: 0 14px; }
+  .arc-kbody { grid-template-columns: minmax(190px, 4fr) minmax(0, 7fr); gap: 8px; padding-top: 6px; }
+  .arc-kiln footer { margin-top: 5px; }
+  .arc-kview { gap: 3px; }
+  .arc-kcard { padding: 5px 10px; gap: 10px; }
+  .arc-kcard .arc-relic-big { width: 44px; height: 44px; font-size: 22px; }
+  .arc-kcard .arc-relic-name { font-size: 14px; }
+  .arc-kcard .arc-relic-meta { font-size: 11px; line-height: 1.3; }
+  .arc-kcard .arc-relic-text { font-size: 12px; line-height: 1.3; }
+  .arc-kodds { padding: 6px 10px; gap: 3px; }
+  .arc-kbars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+  .arc-kbar { grid-template-columns: 2.4em minmax(0, 1fr) 3.4em; font-size: 12px; }
+  .arc-kparts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arc-kpart { padding: 4px 8px; gap: 8px; }
+  .arc-kpart .arc-relic-big { width: 34px; height: 34px; font-size: 17px; }
+  .arc-kpart b { font-size: 12.5px; }
+  .arc-kpart b small { font-size: 11px; margin-left: 4px; }
+  .arc-kpart > div > span { font-size: 11.5px; line-height: 1.3; }
+  .arc-kchip .arc-relic-big { width: 36px; height: 36px; font-size: 18px; }
+  .arc-kchip b { font-size: 13px; }
+  .arc-karrow { font-size: 10px; }
+  .arc-kgot { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .arc-modal.is-forging .arc-panel { transition: none; } }
+@media (max-height: 340px) {      /* iPhone SE、有工具列的橫拿 */
+  .arc-kiln { padding: 3px 8px 5px; }
+  .arc-kiln .arc-khead { padding-bottom: 2px; }
+  .arc-kbody { padding-top: 4px; }
+  .arc-kiln .arc-kchip { padding-block: 3px; }
+  .arc-kcard, .arc-kodds, .arc-kpart { padding-block: 3px; }
+  .arc-kcard .arc-relic-big { width: 38px; height: 38px; }
+  .arc-kcard .arc-relic-text, .arc-kpart > div > span { line-height: 1.22; }
+  .arc-kview { gap: 1px; }
+  .arc-karrow { font-size: 8px; }
+  .arc-kpool .arc-relic { width: 26px; height: 26px; }
+  .arc-kodds { flex-flow: row wrap; align-items: baseline; gap: 2px 10px; }
+  .arc-kodds > div { flex: 1 1 100%; }
+  .arc-kiln footer { margin-top: 3px; }
+}

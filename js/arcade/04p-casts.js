@@ -310,7 +310,7 @@ Object.assign(ArcFx, {
       onHit: e => {
         const wasSlow = e.st.slow && e.st.slow.t > 0;
         G.status(e, 'slow', 2, 0.3);
-        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.4); G.relicFired('isaNotch'); }
+        if (notch && wasSlow && (e._notch || -9) < G.time - 4) { e._notch = G.time; G.status(e, 'freeze', 0.4); G.relicFired('isaNotch'); if (e.st.freeze && e.st.freeze.t > 0) G.fuse('isaNotch', 'freeze', e); }
       } });
     /* 3.35.3:光束上鋪一條特效庫為這招畫的寒冰射線,跟著光束轉、碰到牆就縮短(只改長相) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx && bz) ArcVfx.sheetFx('frost_beam', G.p.x, 0.9, G.p.z, { size: 9.5 / 4, flat: true, add: true, loop: true, life: 1.05,
@@ -344,6 +344,7 @@ Object.assign(ArcFx, {
         G.later.push({ t: 0.12, fn: () => {
           try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('gd_shockwave', (from.x + G.p.x) / 2, 0.5, (from.z + G.p.z) / 2, { size: 4.4, life: 1 }); } catch (_) {}   // 3.35.37:用 00GameDevs 錄成的看板圖(只改長相)
           const a = c.aim, sa = Math.cos(a), ca = -Math.sin(a);
+          G.fuse('uruzHorn', 'charge', new Set(hits).size);
           hits.forEach(e => {
             if (e.hp <= 0) return;
             /* 12/15:衝過擊破中的怪,擊破時間 +1 秒(僵直也 +1 秒) */

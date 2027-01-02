@@ -25,7 +25,7 @@ Object.assign(ArcUI, {
     const m = this.$('arcModal');
     if (this._modal !== kind || !m || !m.querySelector('.arc-panel')) { this.openModal(kind, html, true); return; }
     const a = document.activeElement, key = a && a.dataset ? a.dataset.fk : null, pan = m.querySelector('.arc-panel');
-    const sc = pan.querySelector('[data-keep-scroll]'), top = sc ? sc.scrollTop : 0;
+    const sc = pan.querySelector('[data-keep-scroll]'), top = sc ? sc.scrollTop : 0;      // 清單捲到哪裡也留著
     pan.innerHTML = html;
     const sc2 = pan.querySelector('[data-keep-scroll]');
     if (sc2) sc2.scrollTop = top;

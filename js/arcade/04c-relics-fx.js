@@ -63,6 +63,7 @@ Object.assign(ArcRelicFx, {
     onHit(G, R, e, i) {
       if (!e._compass || i.src === 'relic') return;
       e._compass = false;
+      G.fuse('compass', 'mark', e);
       G.damage(e, 20, { elem: 'phys', src: 'relic' });
     }
   },
@@ -146,7 +147,7 @@ Object.assign(ArcRelicFx, {
       if (R.st.sum < 200) return;
       R.st.sum -= 200;
       const t = arcNear(G, G.p.x, G.p.z);
-      if (t) R.st.link = { e: t, until: G.time + 4, tt: 0 };
+      if (t) { R.st.link = { e: t, until: G.time + 4, tt: 0 }; G.fuse('silverNeedle', 'link', t); }
     },
     tick(G, R, dt) {
       const L = R.st.link;
@@ -177,6 +178,7 @@ Object.assign(ArcRelicFx, {
       R.st.until = 0;
       const over = G.heal(5);   // 3.72.0:2 → 5
       if (over > 0) G.addShield(over);
+      G.fuse('styxCoin', 'coin');
     }
   },
   emberSeed: {
@@ -227,7 +229,7 @@ Object.assign(ArcRelicFx, {
   /* 12/21 使用者:學生不看下一張牌,拿掉複製牌;改成出招 15% 傷害 ×2 */
   fateShard: {
     preCast(G, R) {
-      if (G.rand() >= 0.15) return;
+      if (G.rand() >= 0.15 + G.fuse('fateShard', 'luck')) return;
       G.addBoost({ dmg: 2 });
       G.puff(G.p.x, G.p.z, 0xc9a2f0, 1.4);
       ArcUI.dmgNum(G.p.x, G.p.z, '命運:傷害 ×2', false, 'holy', 'info');
@@ -370,7 +372,7 @@ Object.assign(ArcRelicFx, {
       if ((R.st.n = (R.st.n || 0) + 1) < 4) return;
       R.st.n = 0;
       G.aoe(G.p.x, G.p.z, 2.8, 18, { elem: 'fire', src: 'relic', color: ARC_ELEM_COLOR.fire,
-        onHit: t => G.knock(t, Math.atan2(t.x - G.p.x, t.z - G.p.z), 2) });
+        onHit: t => { G.knock(t, Math.atan2(t.x - G.p.x, t.z - G.p.z), 2); if (t._wick > G.time - 2) G.fuse('sowiloBadge', 'pulse', t); } });
     }
   },
   runeStone: {
@@ -569,6 +571,7 @@ Object.assign(ArcRelicFx, {
       if (R.st.last && R.st.last !== el) {
         G.zone({ x: G.p.x, z: G.p.z, r: 1.6, life: 2, tick: 0.5, relic: true, color: 0xc0a0ff,
           onTick: z => { if (arcInZone(z, G.p.x, G.p.z)) G.addShield(1); } });
+        G.fuse('twoVials', 'zone');
       }
       R.st.last = el;
     }
@@ -595,7 +598,7 @@ Object.assign(ArcRelicFx, {
     onHit(G, R, e, i) {
       if (i.src === 'relic' || !/star/i.test(i.card || '') || !(R.st.left > 0)) return;
       R.st.left--;
-      G.pickup(e.x, e.z, 'energy', 3);
+      G.pickup(e.x, e.z, 'energy', 3, { star: true });      // star:合成遺物「晨星願羽」認得這一份是星塵
     }
   },
   sunFeather: {
@@ -603,7 +606,7 @@ Object.assign(ArcRelicFx, {
       if (i.src === 'relic' || (i.elem !== 'fire' && i.elem !== 'holy')) return;
       if (R.st.ready) {
         R.st.ready = false;
-        G.aoe(e.x, e.z, 2.2, 45, { elem: 'holy', src: 'relic', color: 0xffd060 });
+        G.aoe(e.x, e.z, 2.2, 45 + G.fuse('sunFeather', 'flare'), { elem: 'holy', src: 'relic', color: 0xffd060 });
         return;
       }
       if ((R.st.n = (R.st.n || 0) + 1) >= 4) { R.st.n = 0; R.st.ready = true; }
@@ -693,6 +696,7 @@ Object.assign(ArcRelicFx, {
     onZone(G, R, z) {
       if (z.follow) return;
       G.spikeFx(z.x, z.z, 0xb0a080);
+      G.fuse('kunPillar', 'pillar');
       G.aoe(z.x, z.z, z.r, 10, { elem: 'phys', src: 'relic', onHit: e => { if (!e.boss) G.status(e, 'stun', 1.5); } });
     }
   },
@@ -703,7 +707,7 @@ Object.assign(ArcRelicFx, {
   kanMirror: {
     onHit(G, R, e, i) {
       if (i.card !== 'kan' || (R.st.m && !R.st.m.dead)) return;
-      R.st.m = G.orbitAdd({ rad: 1, speed: 2.4, life: 8, blocks: true, color: ARC_ELEM_COLOR.water, size: 0.8 });
+      R.st.m = G.orbitAdd({ rad: 1, speed: 2.4, life: 8, blocks: true, color: ARC_ELEM_COLOR.water, size: 0.8, onBlock: b => G.fuse('kanMirror', 'block', b) });
     }
   },
   liSpark: {
@@ -918,6 +922,7 @@ Object.assign(ArcRelicFx, {
       R.st.on = false; R.st.t = 9;
       if (R.st.orb) R.st.orb.dead = true;
       G.aoe(G.p.x, G.p.z, 2, 10, { elem: 'water', src: 'relic', color: ARC_ELEM_COLOR.water });
+      G.fuse('moonTide', 'tide');
       return 0;
     },
     onRoom(G, R) { if (R.st.orb) R.st.orb.dead = true; R.st.on = false; R.st.t = 2; }
@@ -982,7 +987,7 @@ Object.assign(ArcRelicFx, {
       e._bub = G.time;
       G.status(e, 'stun', 1.2);
       G.ringMark(e.x, e.z, e.r * 1.6, 0xa0e8ff, 1.2);
-      G.later.push({ t: 1.2, fn: () => { if (e.hp > 0) { G.puff(e.x, e.z, ARC_ELEM_COLOR.water, 1.3); G.damage(e, 10, { elem: 'water', src: 'relic' }); } } });
+      G.later.push({ t: 1.2, fn: () => { if (e.hp > 0) { G.puff(e.x, e.z, ARC_ELEM_COLOR.water, 1.3); G.damage(e, 10, { elem: 'water', src: 'relic' }); G.fuse('piscesBubble', 'pop', e); } } });
     }
   },
 

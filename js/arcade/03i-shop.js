@@ -136,6 +136,6 @@ Object.assign(ArcGame, {
       m.shops[id] = { n: num(s.n), v: num(s.v), slots: Array.isArray(s.slots) ? Array.from({ length: ARC_SHOP_CFG.slots }, (_, i) => slot(s.slots[i])) : null,
         cash: !!s.cash, forged: arr(s.forged), traded: !!s.traded, trade: tr && tr.offer.length ? tr : null, blessed: arr(s.blessed) };
     });
-    m.kiln = o && o.kiln && typeof o.kiln === 'object' ? { n: num(o.kiln.n), v: num(o.kiln.v) } : null;
+    m.kiln = o && o.kiln && typeof o.kiln === 'object' ? { n: num(o.kiln.n), k: num(o.kiln.k), v: num(o.kiln.v) } : null;
   }
 });

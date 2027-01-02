@@ -61,8 +61,9 @@ const ArcSettle = {
     const school = run.school || (G.opt && G.opt.school);
     /* 每一件拿到的遺物(可升級的每升一次也算一次);舊存檔沒有 picks,就用現在身上的(不知道是哪一間) */
     let picks = (st.picks || []).map(p => Object.assign({}, p, { def: ARC_RELICS.find(d => d.id === p.id) })).filter(p => p.def);
-    const strip = !picks.length && (G.relics || []).length > 0;
-    if (strip) picks = G.relics.map(R => ({ id: R.def.id, lv: R.lv, room: 0, def: R.def }));
+    const mine = (G.relics || []).filter(R => !R.in);
+    const strip = !picks.length && mine.length > 0;
+    if (strip) picks = mine.map(R => ({ id: R.def.id, lv: R.lv, room: 0, def: R.def }));
     const secs = st.play > 0 ? Math.round(st.play) : (run.secs || 0);
     const falls = G.falls ? (G.falls.a || 0) + (G.falls.b || 0) : 0;
     /* 3.20.0 以前的存檔沒有 hpLost / light:扣血用承受傷害代替、輕傷房間用無傷房間代替 */

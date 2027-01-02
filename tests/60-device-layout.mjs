@@ -41,11 +41,11 @@ export const DEVICES = [
      寬 ≤760 又很矮,以前同時吃到「直拿」和「橫拿」兩套規則,天賦的說明欄被拉成跟整棵樹一樣長,按鈕掉到畫面外 */
   { id: 'phone-landscape-notch', name: '手機橫拿(iPhone 動態島)',    w: 734,  h: 393,  touch: true,
     /* 地下城、卡牌、成就。還沒放進來的:拼圖指揮隊「三層重複又很長的程式」在這個寬度會超出積木列(另外處理);島和建築內部沒量過 */
-    only: ['lobby', 'help', 'controls', 'tunelog', 'dex', 'board', 'sstats', 'prep', 'fight', 'relic', 'pause', 'settings', 'shop', 'event', 'camp', 'settle', 'cards', 'ach'] },
+    only: ['lobby', 'help', 'controls', 'tunelog', 'dex', 'board', 'sstats', 'prep', 'fight', 'relic', 'pause', 'settings', 'shop', 'kiln', 'fuse-book', 'event', 'camp', 'settle', 'cards', 'ach'] },
   /* 下面三種只看備戰和「怎麼玩」(only:只跑 id 開頭是這幾個的畫面):整個 852 寬都給網頁、動態島加上 Safari 工具列、最小最矮的 iPhone SE */
-  { id: 'phone-landscape-852', name: '手機橫拿(852×393)',            w: 852,  h: 393,  touch: true, only: ['prep', 'help', 'settings', 'fight', 'relic', 'pause', 'shop', 'settle'] },
-  { id: 'phone-landscape-bar', name: '手機橫拿(動態島+Safari 工具列)', w: 734, h: 331,  touch: true, only: ['prep', 'help', 'settings', 'fight', 'relic', 'pause', 'shop', 'settle'] },
-  { id: 'phone-landscape-se',  name: 'iPhone SE 橫拿(工具列+分頁列)', w: 667,  h: 300,  touch: true, only: ['prep', 'help', 'settings', 'fight', 'relic', 'pause', 'shop', 'settle'] },
+  { id: 'phone-landscape-852', name: '手機橫拿(852×393)',            w: 852,  h: 393,  touch: true, only: ['prep', 'help', 'settings', 'fight', 'relic', 'pause', 'shop', 'kiln', 'fuse-book', 'settle'] },
+  { id: 'phone-landscape-bar', name: '手機橫拿(動態島+Safari 工具列)', w: 734, h: 331,  touch: true, only: ['prep', 'help', 'settings', 'fight', 'relic', 'pause', 'shop', 'kiln', 'fuse-book', 'settle'] },
+  { id: 'phone-landscape-se',  name: 'iPhone SE 橫拿(工具列+分頁列)', w: 667,  h: 300,  touch: true, only: ['prep', 'help', 'settings', 'fight', 'relic', 'pause', 'shop', 'kiln', 'fuse-book', 'settle'] },
   { id: 'ipad-landscape',     name: 'iPad 橫拿(Safari 分頁列+網址列)', w: 1180, h: 680,  touch: true },
   { id: 'ipad-mini-landscape', name: 'iPad mini 橫拿(Safari)',        w: 1133, h: 606,  touch: true },
   { id: 'ipad-portrait',      name: 'iPad 直拿(Safari 分頁列+網址列)', w: 820,  h: 1040, touch: true },
@@ -140,10 +140,23 @@ const SCREENS = [
     sticky: { scroller: '#arcModal .arc-panel', bar: '#arcModal .arc-panel-foot' } },
   /* 3.30.0(使用者 12/23:手機上事件、商店的提示框要滾動才看得完):商店、事件、營火每一種載具都要整個放得下 */
   /* 3.95.0:一次六件,字最長的六件也要整個看得到、不用捲;每張卡角落的鎖也要點得到 */
-  ...[['shop', '商店(六件,字最長)'], ['shop-heart', '紅心商人(六件)']].map(([id, name]) => ({ id, name, root: '#arcModal',
+  ...[['shop', 'kiln', 'fuse-book', '商店(六件,字最長)'], ['shop-heart', '紅心商人(六件)']].map(([id, name]) => ({ id, name, root: '#arcModal',
     must: ['#arcModal .arc-slot > .arc-choice', '#arcModal .arc-lock', '#arcModal .arc-shop-bottom .arc-btn'],
     blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-purse', '#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'], tag: ['#arcModal .arc-rlv'],
     fit: [{ sel: '#arcModal .arc-panel', minH: 290 }] })),
+  /* 3.95.0 熔爐與配方:選字最長的那一件,右邊說明、花錢的大按鈕、離開都要看得到(左邊的清單自己捲) */
+  ...[['kiln-up', '升級爐(固定遺物)', '#arcModal .arc-kcard'], ['kiln-up2', '升級爐(可升級遺物)', '#arcModal .arc-kcard'], ['kiln-fuse', '合成爐(可以合成)', '#arcModal .arc-kpart'], ['kiln-re', '重鑄爐', '#arcModal .arc-kcard']].map(([id, name, el]) => ({ id, name, root: '#arcModal',
+    must: ['#arcModal .arc-kgo', '#arcModal .arc-kx', el],
+    blocks: ['#arcModal .arc-khead h2', '#arcModal .arc-purse', '#arcModal .arc-kx', '#arcModal .arc-kcard', '#arcModal .arc-kpart', '#arcModal .arc-kodds', '#arcModal .arc-kgo'], tag: ['#arcModal .arc-rlv'],
+    fit: [{ sel: '#arcModal .arc-panel', minH: 290 }, { sel: '#arcModal .arc-kview', minH: 290 }] })),
+  { id: 'kiln-out', name: '合成完成', root: '#arcModal',
+    must: ['#arcModal footer button', '#arcModal .arc-kcard'],
+    blocks: ['#arcModal .arc-khead h2', '#arcModal .arc-kcard', '#arcModal .arc-kpart', '#arcModal footer button'],
+    fit: [{ sel: '#arcModal .arc-panel', minH: 290 }] },
+  { id: 'fuse-book', name: '合成配方圖鑑', root: '#arcModal',
+    must: ['#arcModal .arc-kx', '#arcModal .arc-kpart', '#arcModal .arc-kcard'],
+    blocks: ['#arcModal .arc-khead h2', '#arcModal .arc-kx', '#arcModal .arc-kcard', '#arcModal .arc-kpart'],
+    fit: [{ sel: '#arcModal .arc-panel', minH: 290 }, { sel: '#arcModal .arc-kview', minH: 290 }] },
   { id: 'event', name: '事件', root: '#arcModal',
     must: ['#arcModal .arc-event-choices .arc-btn'],
     blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-panel-sub', '#arcModal .arc-event-choices .arc-btn'],
@@ -446,6 +459,20 @@ async function boot(page, base) {
         .map((d, i) => { const o = { id: d.id, lv: d.up ? 1 : 0, sold: false, lock: i === 1 }; o.price = G.shopPrice(o); return o; });
       ArcUI.shop(G.shopStock(), () => {}, type);
     };
+    /* 熔爐:身上放字最長的固定遺物、可升級遺物、一對素材;選字最長的那一件 */
+    window.__kiln = (kind, up, done) => {
+      const G = ArcGame, len = d => G.relicText(d, 1).length, mine = ARC_RELICS.filter(d => d.pool === 'gen' || d.pool === G.opt.school);
+      ArcUI.closeModal(); ArcForgeKit.LEN = 0.05;
+      G.relics = []; G.p.gold = 288; delete G.maze.kiln;
+      const F = G.fuseRecipes().slice().sort((a, b) => (b.text.length + len(arcRelicDef(b.of[0])) + len(arcRelicDef(b.of[1]))) - (a.text.length + len(arcRelicDef(a.of[0])) + len(arcRelicDef(a.of[1]))))[0];
+      F.of.forEach(x => G.addRelic(x));
+      const pick = mine.filter(d => !!d.up === !!up && !F.of.includes(d.id) && !/凡爾賽|心臟/.test(d.name) && (d.up || arcRelicTier(d, 0) < 3)).sort((a, b) => len(b) - len(a))[0];
+      G.addRelic(pick.id);
+      if (kind === 'book') { ArcUI._fbSel = F.id; ArcUI.fuseBook(() => {}); return; }
+      ArcUI.kiln(kind, () => {});
+      ArcUI.kilnPick(kind === 'fusion' ? F.id : pick.id);
+      if (done) { ArcUI._nodeAt = 0; ArcUI.kilnDo(G.kilnState().v); }
+    };
     StudentApp.arcadeGame = 'dungeon';
     StudentApp.render();
   });
@@ -546,6 +573,8 @@ const OPEN = {
     await page.evaluate(() => { ArcUI.closeModal(); window.__longShop('heart'); });
     await page.waitForTimeout(800);
   },
+  ...Object.fromEntries([['kiln-up', 'upgrade'], ['kiln-up2', 'upgrade', 1], ['kiln-fuse', 'fusion'], ['kiln-re', 'reforge', 1], ['kiln-out', 'fusion', 0, 1], ['fuse-book', 'book']]
+    .map(([id, ...a]) => [id, async page => { await page.evaluate(x => window.__kiln(...x), a); await page.waitForTimeout(900); }])),
   event: async page => {
     await page.evaluate(() => { ArcUI.closeModal(); ArcUI.event(ArcEvents.find(e => e.id === 'picnic') || ArcEvents[0], () => {}); });
     await page.waitForTimeout(800);
@@ -901,7 +930,7 @@ for (const dev of DEVICES.filter(d => !only || d.id.includes(only))) {
   await ctx.close();
 }
 /* ---------- 轉向:玩到一半轉成橫的、再轉回來 ---------- */
-const CANVAS = { lobby: '.arc-home-canvas', tunelog: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', controls: '.arc-canvas', settings: '.arc-canvas', settle: '.arc-canvas', settle100: '.arc-canvas', home: '.arc-home-canvas' };
+const CANVAS = { lobby: '.arc-home-canvas', tunelog: '.arc-home-canvas', fight: '.arc-canvas', relic: '.arc-canvas', pause: '.arc-canvas', shop: '.arc-canvas', 'shop-heart': '.arc-canvas', 'kiln-up': '.arc-canvas', 'kiln-up2': '.arc-canvas', 'kiln-fuse': '.arc-canvas', 'kiln-re': '.arc-canvas', 'kiln-out': '.arc-canvas', 'fuse-book': '.arc-canvas', event: '.arc-canvas', camp: '.arc-canvas', controls: '.arc-canvas', settings: '.arc-canvas', settle: '.arc-canvas', settle100: '.arc-canvas', home: '.arc-home-canvas' };
 const HOME = { id: 'home', name: '打完回大廳', root: '.arc-home', must: SCREENS[0].must, blocks: SCREENS[0].blocks };
 OPEN.home = async page => {
   await page.evaluate(() => { ArcUI.closeModal(); ArcLobby.exit(); });
