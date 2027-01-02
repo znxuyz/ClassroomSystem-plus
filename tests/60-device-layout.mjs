@@ -139,10 +139,11 @@ const SCREENS = [
     main: ['#arcModal .arc-panel-foot .arc-btn'], mainScroll: ['#arcModal .arc-panel'],
     sticky: { scroller: '#arcModal .arc-panel', bar: '#arcModal .arc-panel-foot' } },
   /* 3.30.0(使用者 12/23:手機上事件、商店的提示框要滾動才看得完):商店、事件、營火每一種載具都要整個放得下 */
-  { id: 'shop', name: '商店', root: '#arcModal',
-    must: ['#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'],
-    blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-panel-sub', '#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'], tag: ['#arcModal .arc-rlv'],
-    fit: [{ sel: '#arcModal .arc-panel', minH: 330 }] },
+  /* 3.95.0:一次六件,字最長的六件也要整個看得到、不用捲;每張卡角落的鎖也要點得到 */
+  ...[['shop', '商店(六件,字最長)'], ['shop-heart', '紅心商人(六件)']].map(([id, name]) => ({ id, name, root: '#arcModal',
+    must: ['#arcModal .arc-slot > .arc-choice', '#arcModal .arc-lock', '#arcModal .arc-shop-bottom .arc-btn'],
+    blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-purse', '#arcModal .arc-choice', '#arcModal .arc-shop-bottom .arc-btn'], tag: ['#arcModal .arc-rlv'],
+    fit: [{ sel: '#arcModal .arc-panel', minH: 290 }] })),
   { id: 'event', name: '事件', root: '#arcModal',
     must: ['#arcModal .arc-event-choices .arc-btn'],
     blocks: ['#arcModal .arc-panel-title', '#arcModal .arc-panel-sub', '#arcModal .arc-event-choices .arc-btn'],
@@ -437,6 +438,14 @@ async function boot(page, base) {
     m.schools = ['rune', 'tarot']; m.seenIntro = true; m.seenControls = true;
     m.tower.floor = 21; m.cleared = 20;
     ArcMeta.save = () => {};
+    /* 貨架換成說明最長的六件,第二件鎖著 */
+    window.__longShop = type => {
+      const G = ArcGame, st = G.shopState();
+      st.slots = ARC_RELICS.filter(d => d.pool === 'gen' || d.pool === G.opt.school).filter(d => !G.ownedRelic(d.id))
+        .sort((a, b) => G.relicText(b, 1).length - G.relicText(a, 1).length).slice(0, 6)
+        .map((d, i) => { const o = { id: d.id, lv: d.up ? 1 : 0, sold: false, lock: i === 1 }; o.price = G.shopPrice(o); return o; });
+      ArcUI.shop(G.shopStock(), () => {}, type);
+    };
     StudentApp.arcadeGame = 'dungeon';
     StudentApp.render();
   });
@@ -530,7 +539,11 @@ const OPEN = {
   },
   /* 一般商店(盧恩流派會多一行提醒,最長的那一種)、選項最多的事件(蘑菇野餐墊三個選項)、營火 */
   shop: async page => {
-    await page.evaluate(() => { ArcUI.closeModal(); ArcGame.opt.school = 'rune'; ArcGame.p.gold = 288; ArcUI.shop(ArcGame.shopStock(), () => {}); });
+    await page.evaluate(() => { ArcUI.closeModal(); ArcGame.opt.school = 'rune'; ArcGame.p.gold = 288; window.__longShop('normal'); });
+    await page.waitForTimeout(800);
+  },
+  'shop-heart': async page => {
+    await page.evaluate(() => { ArcUI.closeModal(); window.__longShop('heart'); });
     await page.waitForTimeout(800);
   },
   event: async page => {

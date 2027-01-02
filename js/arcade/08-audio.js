@@ -198,10 +198,10 @@ const ArcAudio = (() => {
       if (this.phase !== 'node') return;
       // 商店 = shop;事件、營火 = camp(沒有這首就照舊 shop)
       const k = this._nodeKind;
-      music(k && k !== 'shop' && K.TRACKS && K.TRACKS.camp ? 'camp' : 'shop');
+      music(k && k !== 'shop' && k !== 'kiln' && K.TRACKS && K.TRACKS.camp ? 'camp' : 'shop');
     });
     /* 記下這一次是商店、事件還是營火(betweenWaves 自己抽的,看它叫了哪一個畫面) */
-    if (typeof ArcUI !== 'undefined') ['shop', 'event', 'camp'].forEach(k => wrap(ArcUI, k, null, () => { G._nodeKind = k; }));
+    if (typeof ArcUI !== 'undefined') ['shop', 'event', 'camp', 'kiln'].forEach(k => wrap(ArcUI, k, null, () => { G._nodeKind = k; }));
     /* 離開商店走進別間:換回這一層的音樂 */
     wrap(G, 'enterRoom', function () { if (want && want.id === 'shop' && this.phase !== 'node') music(terrain(this.floor)); });
     wrap(G, 'waveCleared', function () { if (this.wave < this.WAVES) sting('waveClear'); });
@@ -366,7 +366,7 @@ const ArcAudio = (() => {
         if (d) this._relicDone = id => { if (id) sfx('relicPick'); return d(id); };
       });
       wrap(ArcUI, 'buy', function (r, [i], pre) { if (pre) sfx('buy'); },
-        function (i) { const o = this._shopStock && this._shopStock[i]; return o && !o.sold && ArcGame.p.gold >= o.price; });
+        function (i) { const o = this._shopStock && this._shopStock[i]; return ArcGame.shopSlot(o) === 'ok' && ArcGame.p.gold >= o.price; });
       wrap(ArcUI, 'buyHeal', function (r, [c], pre) { if (pre) sfx('buy'); }, c => ArcGame.p.gold >= c);
       wrap(ArcUI, 'buyTemper', function (r, [c], pre) { if (pre) sfx('buy'); }, c => ArcGame.p.gold >= c);
     }

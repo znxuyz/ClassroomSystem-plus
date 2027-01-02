@@ -5,6 +5,9 @@
    另外有分支房(商店一定有、事件一定有、一半機率再多一間營火或事件),
    分支房都是死路,從主路線的戰鬥房旁邊岔出去。
    · 每一間房 52×34 公尺(以前場地的四倍大),鏡頭只看得到大約四分之一。
+   · 3.95.0:每層再多一間工坊(kind: 'kiln'),裡面是升級、合成、重鑄三座熔爐的其中一座;
+     每三層(1–3、4–6…)三座各出現一次,順序由固定的獨立種子洗牌。排在所有房間的最後面,
+     所以舊存檔記的房間編號不會動,同一個種子原本的房間也不會變。
    · 走進沒打過的戰鬥房,出口全部關上;打完 1~3 波 → 選遺物 → 出口打開。
    · 前幾間多半 1 波,後幾間多半 3 波(probs)。怪物數量看樓層、第幾間、這間有幾波(counts)。
    · 第 3、5、8、10 層的第 10 間是 Boss 房,只有 Boss。
@@ -19,12 +22,19 @@ const ArcMaze = {
   DIRS: { e: [1, 0], w: [-1, 0], s: [0, 1], n: [0, -1] },
   OPP: { e: 'w', w: 'e', s: 'n', n: 's' },
   /* 小地圖與門的顏色 */
-  COLOR: { start: '#6d63a0', fight: '#4f4880', boss: '#ff5a6a', portal: '#d060ff', shop: '#e0b24a', event: '#3fb8a0', camp: '#e07a3a' },
+  COLOR: { start: '#6d63a0', fight: '#4f4880', boss: '#ff5a6a', portal: '#d060ff', shop: '#e0b24a', event: '#3fb8a0', camp: '#e07a3a', kiln: '#8a5cff' },
+  /* 三座熔爐各自的顏色(門、小地圖);圖和聲音在 ART_BASE + 'arcade/forge-v1/' */
+  KILNS: ['upgrade', 'fusion', 'reforge'],
+  KILN_COLOR: { upgrade: '#17a8ad', fusion: '#8a5cff', reforge: '#d9482b' },
+  KILN_NAME: { upgrade: '升級爐', fusion: '合成爐', reforge: '重鑄爐' },
+  KILN_HINT: { upgrade: '走到升級爐旁邊:花金幣把遺物升一階', fusion: '走到合成爐旁邊:把兩件對的遺物熔成一件', reforge: '走到重鑄爐旁邊:花金幣把一件遺物換成別的' },
+  colorOf(room) { return (room && room.kind === 'kiln' && this.KILN_COLOR[room.kiln]) || this.COLOR[room.kind]; },
+  nameOf(room) { return (room && room.kind === 'kiln' && this.KILN_NAME[room.kiln]) || this.NAME[room.kind]; },
   /* 商店、事件、營火的建築:放大倍數與碰撞半徑(碰到這個半徑才觸發) */
-  PROP_SCALE: { shop: 1.4, event: 1.5, camp: 1.5 },
-  PROP_R: { shop: 2.1, event: 2.0, camp: 1.6 },
+  PROP_SCALE: { shop: 1.4, event: 1.5, camp: 1.5, kiln: 1 },
+  PROP_R: { shop: 2.1, event: 2.0, camp: 1.6, kiln: 1.85 },
   PROP_HINT: { shop: '走到商人的攤位旁邊就能買東西', event: '走到石碑旁邊看看會發生什麼', camp: '走到營火旁邊休息' },
-  NAME: { start: '起點', fight: '戰鬥房', boss: 'Boss 房', portal: '傳送門', shop: '商店', event: '事件', camp: '營火' },
+  NAME: { start: '起點', fight: '戰鬥房', boss: 'Boss 房', portal: '傳送門', shop: '商店', event: '事件', camp: '營火', kiln: '工坊' },
 
   /* 41 層起商店有好幾種(3.28.0,規劃文件第 5 節):照房間的種子決定,同一間永遠同一種,
      攤位的樣子和打開的畫面才對得上。一般商店 40%,其他平分 */
@@ -68,9 +78,38 @@ const ArcMaze = {
   gen(floor, seed) {
     for (let a = 0; a < 60; a++) {
       const m = this.tryBuild(this.rng(seed * 9973 + floor * 31 + a * 7919), floor);
-      if (m) { m.seed = seed; m.floor = floor; return m; }
+      if (m) { m.seed = seed; m.floor = floor; return this.addKiln(m, floor, seed); }
     }
-    return this.line(floor, seed);
+    return this.addKiln(this.line(floor, seed), floor, seed);
+  },
+
+  /* 這一層是哪一座熔爐:每三層一組洗牌,種子只看第幾組(跟迷宮、遊戲的亂數都無關,每個人都一樣) */
+  kilnKind(floor) {
+    const f = Math.max(1, Math.floor(floor || 1)) - 1, R = this.rng(Math.imul(Math.floor(f / 3) + 1, 2654435) ^ 0x3A7F), a = this.KILNS.slice();
+    for (let i = 2; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a[f % 3];
+  },
+
+  /* 工坊:接在一間戰鬥房旁邊的空格,是死路。用自己的亂數、排在最後一間,不動到原本的房間 */
+  addKiln(m, floor, seed) {
+    const R = this.rng(Math.imul(seed | 0, 6151) + floor * 389 + 77), rooms = m.rooms, taken = new Set(rooms.map(r => r.x + ',' + r.y));
+    const near = ok => {
+      const out = [];
+      rooms.filter(ok).forEach(r => Object.entries(this.DIRS).forEach(([dir, [dx, dy]]) => {
+        const x = r.x + dx, y = r.y + dy;
+        if (x >= 0 && y >= 0 && x < this.GW && y < this.GH && r.links[dir] == null && !taken.has(x + ',' + y)) out.push({ r, dir, x, y });
+      }));
+      return out;
+    };
+    let c = near(r => r.kind === 'fight' && r.d >= 2 && r.d <= 9);
+    if (!c.length) c = near(r => r.kind === 'fight' || r.kind === 'start');
+    if (!c.length) c = near(r => r.kind !== 'portal' && r.kind !== 'boss');
+    if (!c.length) return m;
+    const p = c[Math.floor(R() * c.length)];
+    const room = { id: rooms.length, x: p.x, y: p.y, kind: 'kiln', kiln: this.kilnKind(floor), d: 0, parent: p.r.id, links: {}, seed: Math.floor(R() * 1e9) };
+    p.r.links[p.dir] = room.id; room.links[this.OPP[p.dir]] = p.r.id;
+    rooms.push(room);
+    return m;
   },
 
   tryBuild(R, floor) {
@@ -155,7 +194,7 @@ Object.assign(ArcGame, {
 
   mazeState() {
     const m = this.mz;
-    return { seed: this.maze.seed, cur: m.cur, done: [...m.done], used: [...m.used], seen: [...m.seen] };
+    return Object.assign({ seed: this.maze.seed, cur: m.cur, done: [...m.done], used: [...m.used], seen: [...m.seen] }, this.nodeSave());
   },
 
   /* 讀檔:舊存檔沒有迷宮(以前是「第幾波」)→ 前面幾間當作打過,從第 wave 間開始 */
@@ -168,6 +207,7 @@ Object.assign(ArcGame, {
       (o.used || []).forEach(id => { if (rooms[id]) m.used.add(id); });
       (o.seen || []).forEach(id => { if (rooms[id]) m.seen.add(id); });
       m.cur = rooms[o.cur] ? o.cur : this.maze.start;
+      this.nodeLoad(o);
     } else {
       const w = Math.max(1, Math.min(10, sv.wave || 1));
       for (let i = 0; i <= w; i++) m.seen.add(i);
@@ -195,16 +235,18 @@ Object.assign(ArcGame, {
       const [dx, dz] = ArcMaze.DIRS[side];
       p.x = dx * (this.W - 2.2); p.z = dz * (this.H - 2.2);
       p.face = Math.atan2(-dx, -dz);
-    } else { p.x = 0; p.z = ['portal', 'shop', 'event', 'camp'].includes(room.kind) ? 5 : 0; p.face = Math.PI; }
+    } else { p.x = 0; p.z = ['portal', 'shop', 'event', 'camp', 'kiln'].includes(room.kind) ? 5 : 0; p.face = Math.PI; }
     p.moveTarget = null; p.dash = null;
     p.iframe = Math.max(p.iframe || 0, 0.8);
     /* 3.36.32:走進新房間時,角色腳下閃一下特效庫新畫的進房傳送光(只改長相) */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.sheetFx) ArcVfx.sheetFx('arrive_warp', p.x, 1.1, p.z, { size: 2.8, life: 0.65, add: true, track: () => ({ x: p.x, z: p.z }) }); } catch (_) {}
     this._camInit = false;
+    this._propArm = true;
     const fight = room.kind === 'fight' || room.kind === 'boss';
     if (fight && !this.mz.done.has(id)) { this.startWave(room.d, resumed); return; }
     this.phase = 'explore';
-    if (['shop', 'event', 'camp'].includes(room.kind) && !this.mz.used.has(id)) {
+    if (room.kind === 'kiln') ArcUI.banner(ArcMaze.nameOf(room), ArcMaze.KILN_HINT[room.kiln]);
+    else if (['shop', 'event', 'camp'].includes(room.kind) && !this.propUsed(room)) {
       /* 使用者 12/23:碰到攤位/石碑/營火才打開(原本一進房間就跳出來) */
       const st = room.kind === 'shop' ? ArcMaze.shopType(this.floor, room) : 'normal';
       ArcUI.banner(st !== 'normal' ? ArcMaze.SHOP_NAME[st] : ArcMaze.NAME[room.kind], ArcMaze.SHOP_HINT[st] || ArcMaze.PROP_HINT[room.kind]);
@@ -238,7 +280,12 @@ Object.assign(ArcGame, {
     const p = this.p, r = this.room;
     if (!r || this.phase !== 'explore' || !this.doorsOpen()) return;
     if (r.kind === 'portal' && Math.hypot(p.x, p.z) < 1.7) { this.floorCleared(); return; }
-    if (ArcMaze.PROP_R[r.kind] && !this.mz.used.has(r.id) && Math.hypot(p.x, p.z) < ArcMaze.PROP_R[r.kind] + p.r + 0.4) { this.useProp(r); return; }
+    if (ArcMaze.PROP_R[r.kind] && !this.propUsed(r)) {
+      const d = Math.hypot(p.x, p.z), R0 = ArcMaze.PROP_R[r.kind] + p.r + 0.4;
+      /* 商店、熔爐可以一直進出:關掉之後要先走開一段,再碰才會再打開(不會站在原地一直跳) */
+      if (!this._propArm) { if (d > R0 + 0.9) this._propArm = true; }
+      else if (d < R0) { this.useProp(r); return; }
+    }
     for (const dir in r.links) {
       const to = this.maze.rooms[r.links[dir]];
       if (!to) continue;
@@ -252,10 +299,24 @@ Object.assign(ArcGame, {
     }
   },
 
-  /* 碰到商店攤位、事件石碑、營火:打開那個畫面,用完就是空房 */
+  /* 事件、營火用過就是空房;商店、熔爐同一層可以反覆進出(3.95.0),不會變成「用過」 */
+  propUsed(room) { return !['shop', 'kiln'].includes(room.kind) && this.mz.used.has(room.id); },
+
+  /* 碰到商店攤位、事件石碑、營火、熔爐:打開那個畫面 */
   useProp(room) {
     const id = room.id;
-    this._shopType = room.kind === 'shop' ? ArcMaze.shopType(this.floor, room) : 'normal';
+    if (room.kind === 'shop' || room.kind === 'kiln') {
+      this._propArm = false;
+      this._shopType = room.kind === 'shop' ? ArcMaze.shopType(this.floor, room) : 'normal';
+      this.betweenWaves(() => {
+        this._propArm = false;
+        this.phase = 'explore';
+        this.saveTower();
+        ArcUI.refresh();
+      }, room.kind);
+      return;
+    }
+    this._shopType = 'normal';
     this.betweenWaves(() => {
       this.mz.used.add(id);
       this.phase = 'explore';
@@ -291,6 +352,7 @@ Object.assign(ArcGame, {
   buildRoom() {
     const T = THREE, room = this.room;
     if (!room || !this.world) return;
+    this.dropKiln();
     if (this.roomGrp) { this.disposeTree(this.roomGrp); this.world.remove(this.roomGrp); }
     const grp = this.roomGrp = new T.Group();
     this.world.add(grp);
@@ -352,8 +414,8 @@ Object.assign(ArcGame, {
     const lockedPortal = to && to.kind === 'portal' && this.mz.done.size < this.WAVES;
     const isOpen = open && !lockedPortal;
     const hexOf = s => parseInt(s.slice(1), 16);
-    const known = to && (this.mz.seen.has(to.id) || ['shop', 'event', 'camp', 'portal'].includes(to.kind));
-    const color = !isOpen ? 0xff4a5a : known && to.kind !== 'fight' && to.kind !== 'start' ? hexOf(ArcMaze.COLOR[to.kind]) : 0xffd060;
+    const known = to && (this.mz.seen.has(to.id) || ['shop', 'event', 'camp', 'portal', 'kiln'].includes(to.kind));
+    const color = !isOpen ? 0xff4a5a : known && to.kind !== 'fight' && to.kind !== 'start' ? hexOf(ArcMaze.colorOf(to)) : 0xffd060;
     const inward = dir === 'n' || dir === 'w' ? 1 : -1;   // 群組自己的 z 方向上,房間在哪一邊
     ArcRoomArt.door(this._art, g, { D, color, isOpen, inward, lowArch: dir === 's', region: this._regKit ? ArcRegion.CFG[this.theme.id] : null });
     if (this._regKit) ArcRegion.door(this, dir, pos, color);
@@ -366,14 +428,16 @@ Object.assign(ArcGame, {
   /* 房間中間的擺設:商店攤位、事件石碑、營火、傳送門 */
   buildProp(grp, room) {
     const T = THREE, S = this.shared(), kind = room.kind;
-    if (!['shop', 'event', 'camp', 'portal'].includes(kind)) return;
-    const used = this.mz.used.has(room.id);
-    const col = parseInt(ArcMaze.COLOR[kind].slice(1), 16);
+    if (!['shop', 'event', 'camp', 'portal', 'kiln'].includes(kind)) return;
+    const used = this.propUsed(room);
+    const col = parseInt(ArcMaze.colorOf(room).slice(1), 16);
     const g = new T.Group();
     const stone = new T.MeshStandardMaterial({ color: (this.band || this.BANDS[0]).wall, roughness: 0.8, flatShading: true });
     const glow = (y, s, o) => { const sp = new T.Sprite(this.glowMat(col, used ? 0.25 : (o || 0.8))); sp.scale.setScalar(s); sp.position.y = y; g.add(sp); return sp; };
     if (kind === 'portal') {
       ArcRoomArt.portal(this._art, g, col);
+    } else if (kind === 'kiln') {
+      this.buildKiln(g, room, col);
     } else if ((this._propShop = kind === 'shop' ? ArcMaze.shopType(this.floor, room) : 'normal', ArcRoomDecor.special(this, g, kind, used, col, this._art))) {
       /* 商店攤位、事件石碑、營火的樣子在 03e-room-decor.js */
     } else if (kind === 'shop') {

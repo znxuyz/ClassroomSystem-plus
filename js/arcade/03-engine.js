@@ -84,6 +84,7 @@ const ArcGame = {
     cancelAnimationFrame(this._raf);
     this.unwire();
     if (this.actor) this.actor.dropPetModel();
+    if (this.dropKiln) this.dropKiln();
     /* 3.42.0:還在播的特效先收掉(它們的 end 才會跑:序列圖的「播放中」計數、HUD 字的貼圖),
        太陽光的影子貼圖也放掉 —— 以前每開一局就留下一張 1024~2048 的影子貼圖在顯示卡裡 */
     try { if (typeof ArcVfx !== 'undefined' && ArcVfx.G === this && ArcVfx.reset) ArcVfx.reset(); } catch (e) { }
@@ -525,7 +526,7 @@ const ArcGame = {
     this.clearArena();
     this.setSchool(ARC_DECKS[sv.school] ? sv.school : 'rune');
     (sv.relics || []).forEach(o => {
-      const def = ARC_RELICS.find(d => d.id === o.id);
+      const def = arcRelicDef(o.id);
       if (!def) return;
       const R = { def, lv: def.up ? Math.max(1, Math.min(3, o.lv || 1)) : 0, st: o.st || {}, mod: null };
       R.L = this.relicLevelData(def, R.lv);
@@ -867,6 +868,7 @@ const ArcGame = {
     const st = kind === 'shop' ? (this._shopType || 'normal') : 'normal';
     this._shopType = null;
     if (kind === 'shop') ArcUI.shop(this.shopStock(), go, st);
+    else if (kind === 'kiln') ArcUI.kiln((this.room && this.room.kiln) || ArcMaze.kilnKind(this.floor), go);
     else if (kind === 'event') ArcUI.event(this.pick(this.eventPool()), go);
     else ArcUI.camp(go);
   },
@@ -965,7 +967,8 @@ const ArcGame = {
   ownedRelic(id) { return this.relics.find(R => R.def.id === id); },
 
   /* 掉落池:沒拿過的固定遺物 + 可升級的下一階。稀有度越高越少見 */
-  /* opt.maxTier / opt.minTier:只出這幾種稀有度(開局選遺物用);天賦「慧眼識寶 II」:金、幻彩 ×1.5 */
+  /* opt.maxTier / opt.minTier:只出這幾種稀有度(開局選遺物用);天賦「慧眼識寶 II」:金、幻彩 ×1.5
+     opt.exclude:這幾個代碼不出;opt.rng:用自己的亂數(商店、熔爐);opt.list:回傳全部候選和比重,不抽 */
   relicOffer(n, priceMode, opt) {
     const school = this.opt.school || 'rune';
     const cands = [];
@@ -973,6 +976,7 @@ const ArcGame = {
     const luck = 1 + this.stat('T_Luck');
     ARC_RELICS.forEach(def => {
       if (def.pool !== 'gen' && def.pool !== school) return;
+      if (opt.exclude && opt.exclude.has(def.id)) return;
       const have = this.ownedRelic(def.id);
       if (def.up) {
         if (have && have.lv >= 3) return;
@@ -983,15 +987,16 @@ const ArcGame = {
       }
     });
     for (let i = cands.length - 1; i >= 0; i--) {
-      const c = cands[i], t = arcRelicTier(ARC_RELICS.find(d => d.id === c.id), c.lv);
+      const c = cands[i], t = arcRelicTier(arcRelicDef(c.id), c.lv);
       if ((opt.maxTier && t > opt.maxTier) || (opt.minTier && t < opt.minTier)) { cands.splice(i, 1); continue; }
       if (t >= 3) c.w *= luck;
     }
+    if (opt.list) return cands;
     const out = [];
     while (out.length < n && cands.length) {
       const sum = cands.reduce((a, c) => a + c.w, 0);
-      let x = this.rand() * sum, i = 0;
-      while (x > cands[i].w) { x -= cands[i].w; i++; }
+      let x = (opt.rng ? opt.rng() : this.rand()) * sum, i = 0;
+      while (i < cands.length - 1 && x > cands[i].w) { x -= cands[i].w; i++; }
       out.push(cands.splice(i, 1)[0]);
     }
     return out;
@@ -1117,15 +1122,7 @@ const ArcGame = {
   /* 遺物觸發的東西(子彈、地形、控場)不再觸發遺物,避免連鎖無限循環 */
   emitCard(hook, a, b, c) { if (!this._inRelic) this.emit(hook, a, b, c); },
 
-  shopStock() {
-    const price = o => {
-      const d = ARC_RELICS.find(x => x.id === o.id);
-      return d.up ? (arcRelicTier(d, o.lv) === 4 ? 200 : [0, 70, 100, 140][o.lv]) : [0, 60, 95, 140, 200][d.rarity];
-    };
-    /* 天賦「老主顧」:商店打 9 折 */
-    const off = 1 - this.stat('T_ShopOff');
-    return this.relicOffer(3).map(o => Object.assign(o, { price: Math.round(price(o) * off) }));
-  },
+  /* 商店的貨架、刷新、鎖定、買賣在 03i-shop.js;三座熔爐在 03j-forge.js */
 
   /* ---------- 輸入 ---------- */
   keys: {},

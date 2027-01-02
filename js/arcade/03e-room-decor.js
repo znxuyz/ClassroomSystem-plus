@@ -983,7 +983,7 @@ const ArcRoomDecor = {
     const R = this.rng((G.maze.seed | 0) + room.id * 15485863 + 99);
     const rr = (a, b) => a + R() * (b - a);
     const hexRgb = n => [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
-    G._decorShadows = []; G._decorLights = ['shop', 'event', 'camp'].includes(room.kind) ? (G._specialLights || []).slice() : [];
+    G._decorShadows = []; G._decorLights = ['shop', 'event', 'camp', 'kiln'].includes(room.kind) ? (G._specialLights || []).slice() : [];
     /* 門口的光(位置與顏色):用 03c 算好的門 */
     G._doorGlow = (G._doors || []).map(d => ({ x: d.x, z: d.z, rgb: hexRgb(d.color) }));
     const doors = Object.keys(room.links).map(d => { const [dx, dz] = ArcMaze.DIRS[d]; return { x: dx * W, z: dz * H }; });

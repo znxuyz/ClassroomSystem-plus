@@ -473,11 +473,12 @@ const ArcUI = {
     list.forEach(({ r, known }) => {
       const [cx, cy] = at(r), cur = r.id === m.cur, done = m.done.has(r.id) || m.used.has(r.id);
       /* 商店、事件、營火、傳送門、Boss 房:鄰近就看得到是什麼(門的顏色也會提示) */
-      const reveal = known || ['shop', 'event', 'camp', 'portal', 'boss'].includes(r.kind);
-      const fill = reveal ? ArcMaze.COLOR[r.kind] : 'transparent';
-      svg += `<rect x="${cx - 7}" y="${cy - 7}" width="14" height="14" rx="3" fill="${fill}"
+      const reveal = known || ['shop', 'event', 'camp', 'portal', 'boss', 'kiln'].includes(r.kind);
+      const fill = reveal ? ArcMaze.colorOf(r) : 'transparent';
+      svg += `<rect x="${cx - 7}" y="${cy - 7}" width="14" height="14" rx="${r.kind === 'kiln' ? 7 : 3}" fill="${fill}"
         class="mm-room${known ? '' : ' is-unknown'}${done ? ' is-done' : ''}${cur ? ' is-cur' : ''}"/>`;
-      if (reveal && lab[r.kind]) svg += `<text x="${cx}" y="${cy + 3.5}" class="mm-lab">${lab[r.kind]}</text>`;
+      const t = r.kind === 'kiln' ? { upgrade: '升', fusion: '合', reforge: '鑄' }[r.kiln] : lab[r.kind];
+      if (reveal && t) svg += `<text x="${cx}" y="${cy + 3.5}" class="mm-lab">${t}</text>`;
     });
     const w = (x1 - x0 + 1) * C, h = (y1 - y0 + 1) * C;
     el.innerHTML = `<svg viewBox="-2 -2 ${w + 4} ${h + 4}" role="img" aria-label="小地圖:打完 ${m.done.size} / ${G.WAVES} 間">${svg}</svg>`;
@@ -612,7 +613,7 @@ const ArcUI = {
   },
 
   relicCard(o, extra) {
-    const G = ArcGame, def = ARC_RELICS.find(d => d.id === o.id);
+    const G = ArcGame, def = arcRelicDef(o.id);
     return `
       <span class="arc-relic-big is-lg r${arcRelicTier(def, o.lv)}">${this.relicIcon(def)}</span>
       <span class="arc-relic-name">${escapeHtml(def.name)}${def.up ? ' <br>' + this.relicLv(o.lv, o.lv > 1 ? 'is-up' : '') : ''}</span>
@@ -624,7 +625,7 @@ const ArcUI = {
   /* 遺物卡的稀有度外觀(rar-1 銅、rar-2 銀、rar-3 金、rar-4 幻彩):
      方框底色、框線跟著圓形外框一起變。可升級的遺物看這次拿到的等級(III 階可能是幻彩) */
   relicRar(o) {
-    const def = ARC_RELICS.find(d => d.id === o.id);
+    const def = arcRelicDef(o.id);
     if (!def) return '';
     return 'is-rar rar-' + arcRelicTier(def, o.lv);
   },
@@ -707,29 +708,7 @@ const ArcUI = {
     if (type === 'forge') return this.forgeShop();
     if (type === 'trade') return this.tradeShop();
     if (type === 'bless') return this.blessShop();
-    const render = () => {
-      const p = G.p, healCost = 40, temper = 80 + G.run.shopBuys * 20;
-      this.openModal('shop', `
-        ${this.sceneArt('shop', '🛒')}
-        <div class="arc-panel-title">地城商人</div>
-        <div class="arc-panel-sub">你有 <strong>🪙 ${p.gold}</strong> 金幣。
-          ${G.opt.school === 'rune' ? '提醒:盧恩的金幣越多傷害越高,花掉就會變弱一點。' : ''}</div>
-        <div class="arc-choice-row">
-          ${this._shopStock.map((o, i) => o.sold
-            ? `<div class="arc-choice is-sold">已售出</div>`
-            : `<button class="arc-choice ${this.relicRar(o)}" ${p.gold < o.price ? 'disabled' : ''} onclick="ArcUI.buy(${i})">
-                ${this.relicCard(o, `<span class="arc-price">🪙 ${o.price}</span>`)}</button>`).join('')}
-        </div>
-        <div class="arc-shop-bottom"><div class="arc-shop-extra">
-          <button class="arc-btn" ${p.gold < healCost || p.hp >= G.stat('Max_HP') ? 'disabled' : ''}
-                  onclick="ArcUI.buyHeal(${healCost})">❤️ 回復 30% 生命 · 🪙 ${healCost}</button>
-          <button class="arc-btn" ${p.gold < temper ? 'disabled' : ''}
-                  onclick="ArcUI.buyTemper(${temper})">⚒️ 淬鍊:傷害 +8% · 🪙 ${temper}</button>
-        </div>
-        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開商店</button></div></div>`, true);
-    };
-    this._shopRender = render;
-    render();
+    this.shopSix('normal');
   },
 
   /* ---------- 41 層起的商店(3.28.0,規劃文件第 5 節) ----------
@@ -737,30 +716,7 @@ const ArcUI = {
      也可以最大生命 −10 換 60 金幣一次。每一層開頭本來就滿血重來,只影響這一層 */
   HEART_COST: [0, 8, 12, 18, 25],
   HEART_MIN: 40,
-  heartShop(stock) {
-    const G = ArcGame;
-    stock.forEach(o => { o.hpCost = this.HEART_COST[arcRelicTier(ARC_RELICS.find(d => d.id === o.id), o.lv)] || 12; });
-    this._heartCash = false;
-    const render = () => {
-      const max = Math.round(G.stat('Max_HP')), can = c => max - c >= this.HEART_MIN;
-      this.openModal('shop', `
-        ${this.sceneArt('shop-heart', '💗')}
-        <div class="arc-panel-title">紅心商人</div>
-        <div class="arc-panel-sub">這裡不收金幣,收這一層的最大生命。你現在最大生命 <strong>❤️ ${max}</strong>(最少要留 ${this.HEART_MIN})。</div>
-        <div class="arc-choice-row">
-          ${this._shopStock.map((o, i) => o.sold
-            ? `<div class="arc-choice is-sold">已售出</div>`
-            : `<button class="arc-choice ${this.relicRar(o)}" ${can(o.hpCost) ? '' : 'disabled'} onclick="ArcUI.buyHeart(${i})">
-                ${this.relicCard(o, `<span class="arc-price">❤️ −${o.hpCost} 最大生命</span>`)}</button>`).join('')}
-        </div>
-        <div class="arc-shop-bottom"><div class="arc-shop-extra">
-          <button class="arc-btn" ${this._heartCash || !can(10) ? 'disabled' : ''} onclick="ArcUI.heartCash()">🪙 最大生命 −10,換 60 金幣</button>
-        </div>
-        <div class="arc-panel-foot"><button class="arc-btn is-main" onclick="ArcUI._shopGo()">離開商店</button></div></div>`, true);
-    };
-    this._shopRender = render;
-    render();
-  },
+  heartShop() { this.shopSix('heart'); },
   payMaxHp(c) {
     const G = ArcGame;
     if (G.stat('Max_HP') - c < this.HEART_MIN) return false;
@@ -769,34 +725,32 @@ const ArcUI = {
     return true;
   },
   buyHeart(i) {
-    const G = ArcGame, o = this._shopStock[i];
-    if (!o || o.sold || !this.payMaxHp(o.hpCost)) return;
-    o.sold = true;
-    G.addRelic(o.id);
+    this.shopSay(ArcGame.shopBuy(i, o => this.payMaxHp(this.heartCost(o))) ? 'buy' : 'error');
     this._shopRender();
   },
   heartCash() {
-    if (this._heartCash || !this.payMaxHp(10)) return;
-    this._heartCash = true;
+    const st = ArcGame.shopState();
+    if (st.cash || !this.payMaxHp(10)) return;
+    st.cash = true; st.v++;
     ArcGame.p.gold += 60;
+    ArcGame.saveTower();
     this._shopRender();
   },
 
   /* 鐵匠鋪:用金幣把手上的可升級遺物升一階(I → II 80、II → III 130,老主顧打折),每一件一次;也有淬鍊 */
   forgeCost(lv) { return Math.round([0, 80, 130][lv] * (1 - ArcGame.stat('T_ShopOff'))); },
   forgeShop() {
-    const G = ArcGame;
-    this._forged = new Set();
+    const G = ArcGame, st = G.shopState();   // 升過哪幾件記在這一間(3.95.0:離開再進來不會重來)
     const render = () => {
       const p = G.p, temper = 80 + G.run.shopBuys * 20;
-      const ups = G.relics.filter(R => R.def.up && R.lv < 3);
+      const ups = G.relics.filter(R => R.def.up && (R.lv < 3 || st.forged.includes(R.def.id)));
       this.openModal('shop', `
         ${this.sceneArt('shop-forge', '⚒️')}
         <div class="arc-panel-title">鐵匠鋪</div>
         <div class="arc-panel-sub">你有 <strong>🪙 ${p.gold}</strong> 金幣。可以升級的遺物(I、II 階)在這裡升一階,每一件一次。</div>
         <div class="arc-choice-row">
           ${ups.length ? ups.map(R => {
-            const o = { id: R.def.id, lv: R.lv + 1 }, cost = this.forgeCost(R.lv), done = this._forged.has(R.def.id);
+            const o = { id: R.def.id, lv: R.lv + 1 }, cost = this.forgeCost(R.lv), done = st.forged.includes(R.def.id);
             return done ? `<div class="arc-choice is-sold">升好了</div>`
               : `<button class="arc-choice ${this.relicRar(o)}" ${p.gold < cost ? 'disabled' : ''} onclick="ArcUI.forgeUp('${R.def.id}')">
                   ${this.relicCard(o, `<span class="arc-price">🪙 ${cost}</span>`)}</button>`;
@@ -812,27 +766,29 @@ const ArcUI = {
     render();
   },
   forgeUp(id) {
-    const G = ArcGame, R = G.relics.find(x => x.def.id === id);
-    if (!R || !R.def.up || R.lv >= 3 || this._forged.has(id)) return;
+    const G = ArcGame, R = G.relics.find(x => x.def.id === id), st = G.shopState();
+    if (!R || !R.def.up || R.lv >= 3 || st.forged.includes(id)) return;
     const cost = this.forgeCost(R.lv);
     if (G.p.gold < cost) return;
     G.p.gold -= cost;
-    this._forged.add(id);
+    st.forged.push(id); st.v++;
     G.addRelic(id);
+    G.saveTower();
     this._shopRender();
   },
 
   /* 以物易物攤(61 層起):交出一件遺物,從 3 件「同等級以上」的遺物挑一件,整間店只能換一次 */
   tradeShop() {
-    const G = ArcGame;
-    this._traded = false; this._tradeFrom = null; this._tradeOffer = null;
+    const G = ArcGame, st = G.shopState();   // 換過沒、正在挑哪三件都記在這一間(離開再進來不會重骰)
+    if (st.trade && !this.looseRelics().some(R => R.def.id === st.trade.from)) st.trade = null;
+    this._traded = st.traded; this._tradeFrom = st.trade && st.trade.from; this._tradeOffer = st.trade && st.trade.offer;
     const render = () => {
       const tier = R => arcRelicTier(R.def, R.lv);
       let body;
       if (this._traded) body = '<div class="arc-panel-sub">交換好了。攤主把你的遺物收進了箱子。</div>';
       else if (this._tradeOffer) body = `<div class="arc-panel-sub">選一件帶走:</div><div class="arc-choice-row">${this._tradeOffer.map((o, i) =>
         `<button class="arc-choice ${this.relicRar(o)}" onclick="ArcUI.tradePick(${i})">${this.relicCard(o, '')}</button>`).join('')}</div>`;
-      else body = G.relics.length ? `<div class="arc-panel-sub">先選一件要交出去的遺物:</div><div class="arc-choice-row">${G.relics.map(R => {
+      else body = this.looseRelics().length ? `<div class="arc-panel-sub">先選一件要交出去的遺物:</div><div class="arc-choice-row">${this.looseRelics().map(R => {
         const o = { id: R.def.id, lv: R.lv };
         return `<button class="arc-choice ${this.relicRar(o)}" onclick="ArcUI.tradeGive('${R.def.id}')">${this.relicCard(o, `<span class="arc-price">換 ${['', '銅', '銀', '金', '幻彩'][tier(R)] || ''} 以上</span>`)}</button>`;
       }).join('')}</div>` : '<div class="arc-panel-sub">你身上還沒有遺物可以換。</div>';
@@ -847,12 +803,14 @@ const ArcUI = {
     render();
   },
   tradeGive(id) {
-    const G = ArcGame, R = G.relics.find(x => x.def.id === id);
+    const G = ArcGame, R = this.looseRelics().find(x => x.def.id === id), st = G.shopState();
     if (!R || this._traded || this._tradeOffer) return;
-    const t = arcRelicTier(R.def, R.lv);
-    let offer = G.relicOffer(3, null, { minTier: t }).filter(o => o.id !== id);
-    if (!offer.length) offer = G.relicOffer(3).filter(o => o.id !== id);
+    const t = arcRelicTier(R.def, R.lv), exclude = new Set([id]), rng = G.nodeRng(G.room, 23, 0);
+    let offer = G.relicOffer(3, null, { minTier: t, exclude, rng });
+    if (!offer.length) offer = G.relicOffer(3, null, { exclude, rng });
     if (!offer.length) return;
+    st.trade = { from: id, offer: offer.map(o => ({ id: o.id, lv: o.lv })) }; st.v++;
+    G.saveTower();
     this._tradeFrom = id; this._tradeOffer = offer;
     this._shopRender();
   },
@@ -863,6 +821,9 @@ const ArcUI = {
     G.addRelic(o.id);
     if (G.run) G.run.trades = (G.run.trades || 0) + 1;   // 成就「以物易物」
     this._traded = true; this._tradeOffer = null;
+    const st = G.shopState();
+    st.traded = true; st.trade = null; st.v++;
+    G.saveTower();
     this._shopRender();
   },
 
@@ -873,8 +834,7 @@ const ArcUI = {
     { id: 'keen', icon: '🎯', name: '銳眼', text: '這一層爆擊率 +8%', cost: 90, go: G => { G.fmod.stat = G.fmod.stat || {}; G.fmod.stat.Crit_Rate = (G.fmod.stat.Crit_Rate || 0) + 0.08; } }
   ],
   blessShop() {
-    const G = ArcGame;
-    this._blessed = new Set();
+    const G = ArcGame, st = G.shopState();
     const render = () => {
       const p = G.p;
       this.openModal('shop', `
@@ -882,7 +842,7 @@ const ArcUI = {
         <div class="arc-panel-title">祝福攤</div>
         <div class="arc-panel-sub">你有 <strong>🪙 ${p.gold}</strong> 金幣。投幾枚金幣,換這一層的祝福(每一種一次)。</div>
         <div class="arc-choice-row">
-          ${this.BLESS.map(b => this._blessed.has(b.id) ? `<div class="arc-choice is-sold">${b.icon} ${b.name}:已祝福</div>`
+          ${this.BLESS.map(b => st.blessed.includes(b.id) ? `<div class="arc-choice is-sold">${b.icon} ${b.name}:已祝福</div>`
             : `<button class="arc-choice" ${p.gold < b.cost ? 'disabled' : ''} onclick="ArcUI.buyBless('${b.id}')">
                 <div class="arc-relic-name">${b.icon} ${b.name}</div><div class="arc-relic-text">${b.text}</div><span class="arc-price">🪙 ${b.cost}</span></button>`).join('')}
         </div>
@@ -892,32 +852,29 @@ const ArcUI = {
     render();
   },
   buyBless(id) {
-    const G = ArcGame, b = this.BLESS.find(x => x.id === id);
-    if (!b || this._blessed.has(id) || G.p.gold < b.cost) return;
+    const G = ArcGame, b = this.BLESS.find(x => x.id === id), st = G.shopState();
+    if (!b || st.blessed.includes(id) || G.p.gold < b.cost) return;
     G.p.gold -= b.cost;
-    this._blessed.add(id);
+    st.blessed.push(id); st.v++;
     b.go(G);
+    G.saveTower();
     this._shopRender();
   },
 
   buy(i) {
-    const G = ArcGame, o = this._shopStock[i];
-    if (!o || o.sold || G.p.gold < o.price) return;
-    G.p.gold -= o.price;
-    o.sold = true;
-    G.addRelic(o.id);
+    this.shopSay(ArcGame.shopBuy(i) ? 'buy' : 'error');
     this._shopRender();
   },
   buyHeal(cost) {
     const G = ArcGame;
-    if (G.p.gold < cost) return;
+    if (G.p.gold < cost || this.nodeBusy()) return;
     G.p.gold -= cost;
     G.heal(Math.round(G.stat('Max_HP') * 0.3));
     this._shopRender();
   },
   buyTemper(cost) {
     const G = ArcGame;
-    if (G.p.gold < cost) return;
+    if (G.p.gold < cost || this.nodeBusy()) return;
     G.p.gold -= cost;
     G.p.extraAtk += 0.08;
     G.run.shopBuys++;
