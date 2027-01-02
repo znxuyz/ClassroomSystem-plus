@@ -431,10 +431,10 @@ const CardGame = {
     const art = A ? `;--pk-art:${pc(A.box[1] - 192, 1288)} ${pc(1000 - A.box[0] - A.box[2], 1000)} ${pc(1480 - A.box[1] - A.box[3], 1288)} ${pc(A.box[0], 1000)};--pk-mask:url('${A.mask}')` : '';
     const skin = f && f.top && f.body ? ` has-skin${A ? ' has-art' : ''}" style="--pk-top:url('${f.top}');--pk-body:url('${f.body}')${art}` : '';
     return `<div class="cg-pk${skin}">
-      <div class="cg-pk-top"><i class="cg-sheen"></i></div>
+      <div class="cg-pk-top"><i class="cg-sheen-clip"><i class="cg-sheen"></i></i></div>
       <div class="cg-pk-body">
         ${this.PACK_SHOW.map((no, i) => `<div class="cg-pk-art ${i === at ? 'is-on' : ''}"${A ? ` style="--fy:${CardFilm.artFocus(A, no) * 100}%"` : ''}>${this.cardHtml(code, no)}</div>`).join('')}
-        <i class="cg-sheen"></i>
+        <i class="cg-sheen-clip"><i class="cg-sheen"></i></i>
         <div class="cg-pk-label"><span>${escapeHtml(code)}</span><strong>${escapeHtml(this.packName(code))}</strong></div>
       </div>
     </div>`;

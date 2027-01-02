@@ -376,10 +376,13 @@ const CardFilm = (() => {
       if (mask) { g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0, w, h); }
       return cv;
     }
-    function packArt(x, y, w, a) {     // x,y = 包身左上角,w = 包身寬
+    /* x,y = 整包左上角、w = 整包寬(1000×1480 的比例)。插畫可以超過切線(192)到封口下緣:
+       還沒撕時整張貼上去;撕開後照切線分兩段,part 1 = 跟著封口飛走的上段、2 = 留在包身的下段 */
+    function packArt(x, y, w, a, part) {
       if (!cover || a <= 0.01) return;
-      const k = w / 1000;
-      c.save(); c.globalAlpha *= Math.min(1, a); c.drawImage(cover, x + BOX[0] * k, y + (BOX[1] - 192) * k, BOX[2] * k, BOX[3] * k); calls++; c.restore();
+      const k = w / 1000, up = Math.max(0, 192 - BOX[1]), t0 = part === 2 ? up : 0, t1 = part === 1 ? up : BOX[3]; if (t1 <= t0) return;
+      const r = cover.height / BOX[3];
+      c.save(); c.globalAlpha *= Math.min(1, a); c.drawImage(cover, 0, t0 * r, cover.width, (t1 - t0) * r, x + BOX[0] * k, y + (BOX[1] + t0) * k, BOX[2] * k, (t1 - t0) * k); calls++; c.restore();
     }
     const END = Y.reveal, DUR = Y.reveal + 0.05;
 
@@ -543,8 +546,14 @@ const CardFilm = (() => {
         const y = 505 - 710 * (1 - u) + 341 * w + 12 * Math.sin(5 * tt);
         glow(c, 960, y, 300, 0.6 * u, C.halo);
         put(c, body, 960, y + th / 2, pw, u * (1 - w) * (1 - w));   // 沉下去時淡得快,核心物件出來時不要疊著半透明的包身
-        packArt(960 - pw / 2, y + th / 2 - bh / 2, pw, u * (1 - w) * (1 - w));
+        const px = 960 - pw / 2, py = y + th / 2 - bh / 2 - 192 * pw / 1000;
+        if (v > 0 || w > 0) packArt(px, py, pw, u * (1 - w) * (1 - w), 2);
         put(c, top, 960 + 378 * v, y - bh / 2 - 341 * v, pw, u * (1 - v * v), 47 * v);
+        if (v <= 0 && w <= 0) packArt(px, py, pw, u);
+        else {                                                        // 封口上那一段插畫跟著封口一起轉、一起飛
+          c.save(); c.translate(960 + 378 * v, y - bh / 2 - 341 * v); c.rotate(47 * v * Math.PI / 180);
+          packArt(-pw / 2, -96 * pw / 1000, pw, u * (1 - v * v), 1); c.restore();
+        }
       }
       if (tt > 4.5 && tt < 8.6) coreY1(tt);
       if (tt >= Y.burst && FX[C.burst]) frame(c, FX[C.burst], (tt - Y.burst) * (FX[C.burst].fps || 24), 960, 523, 1024);
@@ -703,8 +712,10 @@ const CardFilm = (() => {
         c.save(); c.translate(960, -500 + d * 1000 - 37 * Math.sin(Math.PI * e(91, 98))); c.rotate((1 - d) * -0.27);
         glow(c, 0, -264, 480, tear * (1 - exit), col2);
         c.globalAlpha = (1 - exit) * (1 - exit); V(body, -250, -274 + 750 * exit, 500, 500 * body.height / body.width);   // 包身往下退時淡得快一點,不要在核心物件底下留一塊半透明
-        packArt(-250, -274 + 750 * exit, 500, (1 - exit) * (1 - exit));
-        c.save(); c.globalAlpha = 1 - tear; c.translate(755 * tear, -470 * tear); c.rotate(1.4 * tear); V(top, -250, -370, 500, 96); c.restore();
+        const whole = tear <= 0 && exit <= 0;
+        if (!whole) packArt(-250, -370 + 750 * exit, 500, (1 - exit) * (1 - exit), 2);
+        c.save(); c.globalAlpha = 1 - tear; c.translate(755 * tear, -470 * tear); c.rotate(1.4 * tear); V(top, -250, -370, 500, 96); c.globalAlpha = 1; if (!whole) packArt(-250, -370, 500, 1 - tear, 1); c.restore();
+        if (whole) packArt(-250, -370, 500, 1);
         c.restore();
       }
       const enter = e(107, 124), leave = e(159, 179);
